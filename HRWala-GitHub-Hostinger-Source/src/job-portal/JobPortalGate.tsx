@@ -2,8 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { registerPortalPwa } from './pwa';
 import './site-overflow.css';
 import JobPortalPage from './JobPortalPage';
+import PortalLoginPage from './PortalLoginPage';
+import { supabase } from '../supabase';
 import { flushSync } from 'react-dom';
 const portalPath=(path:string)=>/^\/job-portal\/?$/.test(path);
+const loginPath=(path:string)=>/^\/job-portal\/login\/?$/.test(path);
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({children}:{children:ReactNode}){
   const [path,setPath]=useState(()=>window.location.pathname);
@@ -35,6 +38,27 @@ export default function JobPortalGate({children}:{children:ReactNode}){
     ) return;
 
     const target = e.target instanceof Element ? e.target : null;
+    const action = target?.closest<HTMLButtonElement>('.jp-hero-actions button');
+    const actionLabel = action?.textContent?.trim();
+    if (portalPath(window.location.pathname) && action && !action.dataset.authenticatedAction && (actionLabel === 'Find a Job' || actionLabel === 'Post a Job')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const intent = actionLabel === 'Find a Job' ? 'find' : 'post';
+      void supabase.auth.getSession().then(({ data }) => {
+        if (!portalPath(window.location.pathname)) return;
+        if (data.session) {
+          // Keep the existing portal action available for authenticated visitors.
+          action.dataset.authenticatedAction = 'true';
+          action.click();
+          delete action.dataset.authenticatedAction;
+          return;
+        }
+        history.pushState({}, '', `/job-portal/login?intent=${intent}`);
+        update();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+      return;
+    }
     const anchor = target?.closest<HTMLAnchorElement>('a[href]');
 
     if (
@@ -85,10 +109,10 @@ export default function JobPortalGate({children}:{children:ReactNode}){
     window.addEventListener('popstate',update);document.addEventListener('click',onClick,true);
     return()=>{cleanupPwa();window.removeEventListener('popstate',update);document.removeEventListener('click',onClick,true)};
   },[]);
-  useEffect(()=>{document.documentElement.classList.toggle('hrwala-portal-active',portalPath(path));return()=>document.documentElement.classList.remove('hrwala-portal-active')},[path]);
+  useEffect(()=>{document.documentElement.classList.toggle('hrwala-portal-active',portalPath(path)||loginPath(path));return()=>document.documentElement.classList.remove('hrwala-portal-active')},[path]);
  return (
   <div className="hrwala-route" key={path}>
-    {portalPath(path) ? <JobPortalPage /> : children}
+    {loginPath(path) ? <PortalLoginPage /> : portalPath(path) ? <JobPortalPage /> : children}
   </div>
 );
 }

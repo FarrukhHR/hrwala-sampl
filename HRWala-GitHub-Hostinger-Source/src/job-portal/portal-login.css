@@ -1,0 +1,51 @@
+@font-face{font-family:PortalPoppins;src:url('/assets/portal-account/poppins-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:PortalPoppins;src:url('/assets/portal-account/poppins-medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:PortalPoppins;src:url('/assets/portal-account/poppins-semibold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:PortalPoppins;src:url('/assets/portal-account/poppins-bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:PortalPoppins;src:url('/assets/portal-account/poppins-extrabold.ttf') format('truetype');font-weight:800;font-style:normal;font-display:swap}
+.portal-login-page{max-width:1440px;margin:0 auto;background:#fff;color:#0144ab;font-family:PortalPoppins,sans-serif;min-height:960px;padding-bottom:24px}
+.portal-login-page *{box-sizing:border-box}
+.portal-login-page button,.portal-login-page input{font:inherit}
+.portal-login-page button,.portal-login-page a{-webkit-tap-highlight-color:transparent}
+.portal-login-page button{cursor:pointer}
+.portal-login-page a{text-decoration:none}
+.portal-login-header{height:106px;position:relative;display:flex;align-items:flex-start;padding:25px 73px}
+.portal-login-header>a{display:block;width:169px;height:50px}
+.portal-login-header img{display:block;object-fit:cover;width:169px;height:50px}
+.portal-login-header nav{position:absolute;left:39.4444%;top:40px;display:flex;gap:39px;white-space:nowrap;font:500 15px/normal PortalPoppins,sans-serif}
+.portal-login-header nav a{color:#232323}
+.portal-login-header nav a[aria-current]{color:#0144ab}
+.portal-login-main{position:relative;margin:0 28px;min-height:774px;border-radius:38px;background:#e6f0ff;display:grid;grid-template-columns:44.7254% 55.2746%}
+.portal-login-photo{width:100%;height:774px;object-fit:cover;border-radius:38px;position:relative;top:-2px;left:-1px}
+.portal-login-content{padding:34px 20px 66px 40px;display:flex;flex-direction:column;align-items:center}
+.portal-login-content h1{margin:0;white-space:nowrap;font:800 45px/1.45 PortalPoppins,sans-serif;letter-spacing:-1.35px}
+.portal-login-content h1 span{color:#f6ac04}
+.portal-login-tagline{margin:0;text-align:center;color:#757575;font-size:15px;line-height:1.45}
+.portal-login-form{margin:42px 0 0;width:496px;min-height:545px;border:1px solid #d7e3f2;border-radius:23px;background:white;padding:35px 39px 32px 40px}
+.portal-login-form h2{margin:0;font:800 34px/1.5 PortalPoppins,sans-serif;letter-spacing:-.68px}
+.portal-login-intro{margin:4px 0 18px;font-size:14px;line-height:21px;color:#757575}
+.portal-login-field{display:flex;flex-direction:column;gap:6px;font:600 14px/21px PortalPoppins,sans-serif;margin-bottom:18px}
+.portal-login-field input{width:100%;height:48px;border:1px solid #cecece;border-radius:9px;background:white;padding:0 15px;color:#263854;font:14px PortalPoppins,sans-serif}
+.portal-login-field input::placeholder{color:#757575;opacity:1}
+.portal-login-password{display:block;position:relative}
+.portal-login-password input{padding-right:65px;border-color:#cbd7e7}
+.portal-login-password button{position:absolute;right:16px;top:0;height:48px;border:0;background:transparent;color:#0144ab;font:600 12px PortalPoppins,sans-serif}
+.portal-login-options{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px;height:20px}
+.portal-login-options label{display:flex;align-items:center;gap:8px;color:#263854;font-size:12px}
+.portal-login-options input{appearance:none;width:16px;height:16px;margin:0;border:1px solid #cbd7e7;border-radius:4px;background:white;cursor:pointer}
+.portal-login-options input:checked{appearance:auto;accent-color:#0144ab}
+.portal-login-options button,.portal-login-switch button{border:0;background:transparent;padding:0;color:#0144ab;font:600 13px PortalPoppins,sans-serif}
+.portal-login-submit,.portal-login-google{width:100%;height:50px;border-radius:9px;font:700 15px PortalPoppins,sans-serif!important;display:flex;align-items:center;justify-content:center}
+.portal-login-submit{border:0;background:#0144ab;color:white}
+.portal-login-google{margin-top:18px;border:1px solid #cfd9e8;background:white;color:#0144ab;gap:10px}
+.portal-login-google img{display:block;flex-shrink:0}
+.portal-login-switch{margin:18px 0 0;text-align:center;color:#576780;font-size:14px;line-height:20px}
+.portal-login-switch button{font-size:14px;margin-left:5px}
+.portal-login-message{font-size:12px;text-align:center;margin:12px 0 0;color:#576780}
+.portal-login-page footer{text-align:center;margin-top:30px;color:#576780;font-size:12px;line-height:18px}
+.portal-login-page :is(a,button,input):focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
+@media(min-width:901px) and (max-width:1439px){.portal-login-page{width:1440px;zoom:calc(100vw / 1440px)}}
+@media(max-width:900px){.portal-login-page{min-height:100vh}.portal-login-header{height:100px;padding:24px}.portal-login-header nav{left:auto;right:24px;gap:22px;font-size:13px}.portal-login-main{margin:0 18px;grid-template-columns:36% 64%;min-height:720px}.portal-login-photo{height:100%;min-height:720px}.portal-login-content{padding:32px 20px}.portal-login-content h1{white-space:normal;font-size:30px;text-align:center;letter-spacing:-.9px}.portal-login-tagline{font-size:13px;margin-top:8px}.portal-login-form{width:100%;max-width:496px;margin-top:28px;padding:28px 24px;min-height:0}.portal-login-form h2{font-size:28px}.portal-login-intro{margin-top:6px}.portal-login-page footer{margin:25px 16px}}
+@media(max-width:600px){.portal-login-header{height:118px;padding:16px 22px}.portal-login-header>a,.portal-login-header img{width:135px;height:40px}.portal-login-header nav{top:79px;left:22px;right:auto;gap:30px}.portal-login-main{display:flex;flex-direction:column;margin:0 12px;border-radius:26px}.portal-login-photo{height:240px;min-height:0;width:100%;object-position:center 35%;left:0;top:0;border-radius:26px}.portal-login-content{padding:26px 16px 24px}.portal-login-content h1{font-size:29px}.portal-login-form{padding:24px 20px;margin-top:24px;border-radius:20px}.portal-login-form h2{font-size:27px}.portal-login-options{gap:8px}.portal-login-options button{font-size:12px}}
+
+
