@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import SiteHeader from '../SiteHeader';
 import './portal-login.css';
 
 const assets = '/assets/portal-account/';
@@ -11,10 +12,9 @@ export default function PortalLoginPage() {
     setMessage('Account access will be available soon.');
   }
   return <div className="portal-login-page" data-node-id="622:2">
-    <header className="portal-login-header">
-      <a href="/" aria-label="HRWala home"><img src={`${assets}logo.png`} alt="HRwala.net" width="169" height="50" /></a>
-      <nav aria-label="Main navigation"><a href="/">Discover</a><a href="/job-portal">Job Portal</a><a href="/job-portal/login" aria-current="page">My Portal</a></nav>
-    </header>
+    <div className="design-page portal-shared-header">
+      <SiteHeader />
+    </div>
     <main className="portal-login-main">
       <img className="portal-login-photo" src={`${assets}professionals.png`} alt="Chef, engineer and healthcare professional" />
       <section className="portal-login-content" aria-labelledby="portal-login-heading">
