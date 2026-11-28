@@ -1269,7 +1269,7 @@ const description = videoFile
           <h3>Explore</h3>
           <a href="/">Discover</a>
           <a href="/job-portal">Job Portal</a>
-          <a href="/#software">HRWala Software</a>
+          <a href="/#software">HRwala Software</a>
           <a href="/#certifications">Certifications</a>
           <a href="#jp-featured-jobs">Featured Jobs</a>
           <a href="#jp-featured-employees">Featured Employees</a>

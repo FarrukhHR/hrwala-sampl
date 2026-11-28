@@ -28,7 +28,7 @@ export default function PortalLoginPage() {
           <div className="portal-login-options"><label><input type="checkbox" name="remember" />Remember me</label><button type="button" onClick={() => unavailable()}>Forgot password?</button></div>
           <button className="portal-login-submit" type="submit">Log In</button>
           <button className="portal-login-google" type="button" onClick={() => unavailable()}><img src={`${assets}google.svg`} alt="" />Log in with Google</button>
-          <p className="portal-login-switch">New to HRWala? <button type="button" onClick={() => unavailable()}>Sign in</button></p>
+          <p className="portal-login-switch">New to HRwala? <button type="button" onClick={() => unavailable()}>Sign in</button></p>
           {message && <p className="portal-login-message" role="status">{message}</p>}
         </form>
       </section>
