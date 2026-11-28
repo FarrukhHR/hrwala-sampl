@@ -6,11 +6,16 @@ import PortalLoginPage from './PortalLoginPage';
 import { supabase } from '../supabase';
 import { flushSync } from 'react-dom';
 const portalPath=(path:string)=>/^\/job-portal\/?$/.test(path);
-const loginPath=(path:string)=>/^\/job-portal\/login\/?$/.test(path);
+const loginPath=(path:string)=>/^\/login\/?$/.test(path);
+const legacyLoginPath=(path:string)=>/^\/job-portal\/login\/?$/.test(path);
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({children}:{children:ReactNode}){
   const [path,setPath]=useState(()=>window.location.pathname);
   useEffect(()=>{
+    if (legacyLoginPath(window.location.pathname)) {
+      history.replaceState({}, '', `/login${window.location.search}${window.location.hash}`);
+      setPath('/login');
+    }
     const cleanupPwa=registerPortalPwa();
     const update = () => {
   const renderPage = () => {
@@ -53,7 +58,7 @@ export default function JobPortalGate({children}:{children:ReactNode}){
           delete action.dataset.authenticatedAction;
           return;
         }
-        history.pushState({}, '', `/job-portal/login?intent=${intent}`);
+        history.pushState({}, '', `/login?intent=${intent}`);
         update();
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
@@ -109,10 +114,10 @@ export default function JobPortalGate({children}:{children:ReactNode}){
     window.addEventListener('popstate',update);document.addEventListener('click',onClick,true);
     return()=>{cleanupPwa();window.removeEventListener('popstate',update);document.removeEventListener('click',onClick,true)};
   },[]);
-  useEffect(()=>{document.documentElement.classList.toggle('hrwala-portal-active',portalPath(path)||loginPath(path));return()=>document.documentElement.classList.remove('hrwala-portal-active')},[path]);
+  useEffect(()=>{document.documentElement.classList.toggle('hrwala-portal-active',portalPath(path)||loginPath(path)||legacyLoginPath(path));return()=>document.documentElement.classList.remove('hrwala-portal-active')},[path]);
  return (
   <div className="hrwala-route" key={path}>
-    {loginPath(path) ? <PortalLoginPage /> : portalPath(path) ? <JobPortalPage /> : children}
+    {loginPath(path) || legacyLoginPath(path) ? <PortalLoginPage /> : portalPath(path) ? <JobPortalPage /> : children}
   </div>
 );
 }
