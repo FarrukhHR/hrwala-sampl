@@ -1,48 +1,41 @@
-import { useEffect, useId, useRef, useState } from 'react';
-export default function SiteHeader() {
+import { useEffect, useId, useRef, useState } from "react";
+export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
-const menuRef = useRef<HTMLDivElement>(null);
-const menuId = useId();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
 
-useEffect(() => {
-  if (!menuOpen) return;
+  useEffect(() => {
+    if (!menuOpen) return;
 
-  menuRef.current
-    ?.querySelector<HTMLAnchorElement>('.site-mobile-menu a')
-    ?.focus();
+    menuRef.current?.querySelector<HTMLAnchorElement>(".site-mobile-menu a")?.focus();
 
-  const closeOutside = (event: PointerEvent) => {
-    if (event.target instanceof Node && !menuRef.current?.contains(event.target)) {
-      setMenuOpen(false);
-    }
-  };
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
 
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      setMenuOpen(false);
-      requestAnimationFrame(() => {
-        menuRef.current
-          ?.querySelector<HTMLButtonElement>('.site-mobile-menu-button')
-          ?.focus();
-      });
-    }
-  };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        requestAnimationFrame(() => {
+          menuRef.current?.querySelector<HTMLButtonElement>(".site-mobile-menu-button")?.focus();
+        });
+      }
+    };
 
-  document.addEventListener('pointerdown', closeOutside);
-  document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
 
-  return () => {
-    document.removeEventListener('pointerdown', closeOutside);
-    document.removeEventListener('keydown', closeOnEscape);
-  };
-}, [menuOpen]);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
 
   return (
     <>
-      <div
-        className="absolute contents left-[-0.94px] top-[-1.94px]"
-        data-node-id="413:617"
-      >
+      <div className="absolute contents left-[-0.94px] top-[-1.94px]" data-node-id="413:617">
         <div
           className="absolute bg-white border-0 border-black border-solid h-[87px] left-0 top-[-1px] w-[1440px]"
           data-node-id="3:7"
@@ -85,12 +78,12 @@ useEffect(() => {
         <img
           alt=""
           className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
-          src="/assets/b7c26.png"
+          src={logoSrc}
         />
       </a>
 
       <div
-        className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? ' is-menu-open' : ''}`}
+        className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
         data-node-id="474:14188"
         data-name="Maroon blazer portrait on pale blue 1"
       >
@@ -101,36 +94,39 @@ useEffect(() => {
         />
       </div>
 
-      <div
-  className={`site-mobile-navigation${menuOpen ? ' is-menu-open' : ''}`}
-  ref={menuRef}
->
-  <button
-    type="button"
-    className="site-mobile-menu-button"
-    aria-label="Navigation menu"
-    aria-expanded={menuOpen}
-    aria-controls={menuId}
-    tabIndex={menuOpen ? -1 : 0}
-    onClick={() => setMenuOpen(true)}
-  >
-    <span />
-    <span />
-    <span />
-  </button>
+      <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>
+        <button
+          type="button"
+          className="site-mobile-menu-button"
+          aria-label="Navigation menu"
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
+          tabIndex={menuOpen ? -1 : 0}
+          onClick={() => setMenuOpen(true)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
 
-  <nav
-    id={menuId}
-    className="site-mobile-menu"
-    aria-label="Main navigation"
-    aria-hidden={!menuOpen}
-    inert={!menuOpen}
-  >
-    <a href="/" onClick={() => setMenuOpen(false)}>Discover</a>
-    <a href="/job-portal" onClick={() => setMenuOpen(false)}>Job Portal</a>
-    <a href="/login" onClick={() => setMenuOpen(false)}>My Portal</a>
-  </nav>
-</div>
+        <nav
+          id={menuId}
+          className="site-mobile-menu"
+          aria-label="Main navigation"
+          aria-hidden={!menuOpen}
+          inert={!menuOpen}
+        >
+          <a href="/" onClick={() => setMenuOpen(false)}>
+            Discover
+          </a>
+          <a href="/job-portal" onClick={() => setMenuOpen(false)}>
+            Job Portal
+          </a>
+          <a href="/login" onClick={() => setMenuOpen(false)}>
+            My Portal
+          </a>
+        </nav>
+      </div>
     </>
   );
 }

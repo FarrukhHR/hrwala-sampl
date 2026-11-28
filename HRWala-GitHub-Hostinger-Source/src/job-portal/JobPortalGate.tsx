@@ -1,123 +1,143 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { registerPortalPwa } from './pwa';
-import './site-overflow.css';
-import JobPortalPage from './JobPortalPage';
-import PortalLoginPage from './PortalLoginPage';
-import { supabase } from '../supabase';
-import { flushSync } from 'react-dom';
-const portalPath=(path:string)=>/^\/job-portal\/?$/.test(path);
-const loginPath=(path:string)=>/^\/login\/?$/.test(path);
-const legacyLoginPath=(path:string)=>/^\/job-portal\/login\/?$/.test(path);
+import { useEffect, useState, type ReactNode } from "react";
+import { registerPortalPwa } from "./pwa";
+import "./site-overflow.css";
+import JobPortalPage from "./JobPortalPage";
+import PortalLoginPage from "./PortalLoginPage";
+import { supabase } from "../supabase";
+import { flushSync } from "react-dom";
+const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
+const loginPath = (path: string) => /^\/login\/?$/.test(path);
+const signupPath = (path: string) => /^\/signup\/?$/.test(path);
+const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
-export default function JobPortalGate({children}:{children:ReactNode}){
-  const [path,setPath]=useState(()=>window.location.pathname);
-  useEffect(()=>{
+export default function JobPortalGate({ children }: { children: ReactNode }) {
+  const [path, setPath] = useState(() => window.location.pathname);
+  useEffect(() => {
     if (legacyLoginPath(window.location.pathname)) {
-      history.replaceState({}, '', `/login${window.location.search}${window.location.hash}`);
-      setPath('/login');
+      history.replaceState({}, "", `/login${window.location.search}${window.location.hash}`);
+      setPath("/login");
     }
-    const cleanupPwa=registerPortalPwa();
+    const cleanupPwa = registerPortalPwa();
     const update = () => {
-  const renderPage = () => {
-    flushSync(() => setPath(window.location.pathname));
-  };
+      const renderPage = () => {
+        flushSync(() => setPath(window.location.pathname));
+      };
 
-  const transitionDocument = document as Document & {
-    startViewTransition?: (callback: () => void) => unknown;
-  };
-
-  if (
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    typeof transitionDocument.startViewTransition === 'function'
-  ) {
-    transitionDocument.startViewTransition(renderPage);
-  } else {
-    renderPage();
-  }
-};
-    function onClick(e: MouseEvent) {
-    if (
-      e.defaultPrevented ||
-      e.button !== 0 ||
-      e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
-    ) return;
-
-    const target = e.target instanceof Element ? e.target : null;
-    const action = target?.closest<HTMLButtonElement>('.jp-hero-actions button');
-    const actionLabel = action?.textContent?.trim();
-    if (portalPath(window.location.pathname) && action && !action.dataset.authenticatedAction && (actionLabel === 'Find a Job' || actionLabel === 'Post a Job')) {
-      e.preventDefault();
-      e.stopPropagation();
-      const intent = actionLabel === 'Find a Job' ? 'find' : 'post';
-      void supabase.auth.getSession().then(({ data }) => {
-        if (!portalPath(window.location.pathname)) return;
-        if (data.session) {
-          // Keep the existing portal action available for authenticated visitors.
-          action.dataset.authenticatedAction = 'true';
-          action.click();
-          delete action.dataset.authenticatedAction;
-          return;
-        }
-        history.pushState({}, '', `/login?intent=${intent}`);
-        update();
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      });
-      return;
-    }
-    const anchor = target?.closest<HTMLAnchorElement>('a[href]');
-
-    if (
-      anchor &&
-      ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download'))
-    ) return;
-
-    if (anchor) {
-      const url = new URL(anchor.href, window.location.href);
-      if (url.origin !== window.location.origin) return;
+      const transitionDocument = document as Document & {
+        startViewTransition?: (callback: () => void) => unknown;
+      };
 
       if (
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        typeof transitionDocument.startViewTransition === "function"
+      ) {
+        transitionDocument.startViewTransition(renderPage);
+      } else {
+        renderPage();
+      }
+    };
+    function onClick(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+
+      const target = e.target instanceof Element ? e.target : null;
+      const action = target?.closest<HTMLButtonElement>(".jp-hero-actions button");
+      const actionLabel = action?.textContent?.trim();
+      if (
         portalPath(window.location.pathname) &&
-        url.pathname === '/' &&
-        !url.search &&
-        !url.hash
+        action &&
+        !action.dataset.authenticatedAction &&
+        (actionLabel === "Find a Job" || actionLabel === "Post a Job")
       ) {
         e.preventDefault();
-        history.pushState({}, '', '/');
-        update();
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        e.stopPropagation();
+        const intent = actionLabel === "Find a Job" ? "find" : "post";
+        void supabase.auth.getSession().then(({ data }) => {
+          if (!portalPath(window.location.pathname)) return;
+          if (data.session) {
+            // Keep the existing portal action available for authenticated visitors.
+            action.dataset.authenticatedAction = "true";
+            action.click();
+            delete action.dataset.authenticatedAction;
+            return;
+          }
+          history.pushState({}, "", `/login?intent=${intent}`);
+          update();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        });
         return;
       }
+      const anchor = target?.closest<HTMLAnchorElement>("a[href]");
 
-      if (!portalPath(url.pathname)) return;
-    } else {
-      const button = target?.closest<HTMLElement>(
-        'button,[role="button"],[data-job-portal]'
-      );
-      const label = (button?.getAttribute('aria-label') || button?.textContent || '').trim();
-      const match = !!button && (
-        button.hasAttribute('data-job-portal') ||
-        /^(?:explore\s+)?job\s+portal$/i.test(label)
-      );
+      if (
+        anchor &&
+        ((anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download"))
+      )
+        return;
 
-      if (!match) return;
+      if (anchor) {
+        const url = new URL(anchor.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+
+        if (
+          portalPath(window.location.pathname) &&
+          url.pathname === "/" &&
+          !url.search &&
+          !url.hash
+        ) {
+          e.preventDefault();
+          history.pushState({}, "", "/");
+          update();
+          window.scrollTo({ top: 0, behavior: "auto" });
+          return;
+        }
+
+        if (!portalPath(url.pathname)) return;
+      } else {
+        const button = target?.closest<HTMLElement>('button,[role="button"],[data-job-portal]');
+        const label = (button?.getAttribute("aria-label") || button?.textContent || "").trim();
+        const match =
+          !!button &&
+          (button.hasAttribute("data-job-portal") || /^(?:explore\s+)?job\s+portal$/i.test(label));
+
+        if (!match) return;
+      }
+
+      e.preventDefault();
+
+      if (portalPath(window.location.pathname)) return;
+
+      e.stopPropagation();
+      history.pushState({}, "", "/job-portal");
+      update();
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
-
-    e.preventDefault();
-
-    if (portalPath(window.location.pathname)) return;
-
-    e.stopPropagation();
-    history.pushState({}, '', '/job-portal');
-    update();
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }
-    window.addEventListener('popstate',update);document.addEventListener('click',onClick,true);
-    return()=>{cleanupPwa();window.removeEventListener('popstate',update);document.removeEventListener('click',onClick,true)};
-  },[]);
-  useEffect(()=>{document.documentElement.classList.toggle('hrwala-portal-active',portalPath(path)||loginPath(path)||legacyLoginPath(path));return()=>document.documentElement.classList.remove('hrwala-portal-active')},[path]);
- return (
-  <div className="hrwala-route" key={path}>
-    {loginPath(path) || legacyLoginPath(path) ? <PortalLoginPage /> : portalPath(path) ? <JobPortalPage /> : children}
-  </div>
-);
+    window.addEventListener("popstate", update);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      cleanupPwa();
+      window.removeEventListener("popstate", update);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle(
+      "hrwala-portal-active",
+      portalPath(path) || loginPath(path) || signupPath(path) || legacyLoginPath(path),
+    );
+    return () => document.documentElement.classList.remove("hrwala-portal-active");
+  }, [path]);
+  return (
+    <div className="hrwala-route" key={path}>
+      {loginPath(path) || legacyLoginPath(path) ? (
+        <PortalLoginPage />
+      ) : signupPath(path) ? (
+        <PortalLoginPage initialMode="signup" />
+      ) : portalPath(path) ? (
+        <JobPortalPage />
+      ) : (
+        children
+      )}
+    </div>
+  );
 }
