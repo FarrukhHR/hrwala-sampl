@@ -432,3 +432,41 @@
     font-size: 12px;
   }
 }
+
+/* Keep the desktop login and photo within the available browser viewport. */
+@media (min-width: 901px) {
+  .portal-login-page {
+    min-height: 100dvh;
+    padding-bottom: 20px;
+  }
+
+  .portal-login-main {
+    height: calc(100dvh - 7.361111vw - 20px);
+    min-height: 560px;
+  }
+
+  .portal-login-photo {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .portal-login-content {
+    min-width: 0;
+    justify-content: center;
+    padding: 20px 26px 24px;
+  }
+
+  .portal-login-content h1 {
+    font-size: clamp(28px, 2.7vw, 42px);
+    line-height: 1.25;
+  }
+
+  .portal-login-tagline {
+    white-space: normal;
+  }
+
+  .portal-login-form {
+    margin-top: 16px;
+    padding: 22px 30px 20px;
+  }
+}
