@@ -23,8 +23,8 @@ export default function PortalLoginPage() {
         <form className="portal-login-form" onSubmit={unavailable}>
           <h2>Log in to HRwala</h2>
           <p className="portal-login-intro">Access your profile</p>
-          <label className="portal-login-field">Email Address<input type="email" name="email" autoComplete="email" placeholder="you@example.com" required /></label>
-          <label className="portal-login-field">Password<span className="portal-login-password"><input type={showPassword ? 'text' : 'password'} name="password" aria-label="Password" autoComplete="current-password" placeholder="Enter your password" required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? 'Hide' : 'Show'}</button></span></label>
+          <label className="portal-login-field">Email Address<input type="email" name="email" autoComplete="off" placeholder="you@example.com" required /></label>
+          <label className="portal-login-field">Password<span className="portal-login-password"><input type={showPassword ? 'text' : 'password'} name="password" aria-label="Password" autoComplete="new-password" placeholder="Enter your password" required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? 'Hide' : 'Show'}</button></span></label>
           <div className="portal-login-options"><label><input type="checkbox" name="remember" />Remember me</label><button type="button" onClick={() => unavailable()}>Forgot password?</button></div>
           <button className="portal-login-submit" type="submit">Log In</button>
           <button className="portal-login-google" type="button" onClick={() => unavailable()}><img src={`${assets}google.svg`} alt="" />Log in with Google</button>
@@ -33,7 +33,6 @@ export default function PortalLoginPage() {
         </form>
       </section>
     </main>
-    <footer>© 2015 HRwala.net. All rights reserved.</footer>
   </div>;
 }
 
