@@ -341,38 +341,85 @@
   }
 
   .portal-login-content {
-    padding: 30px 16px 24px;
+    padding: 28px 12px 24px;
   }
 
   .portal-login-content h1 {
-    max-width: 330px;
-    font-size: 27px;
+    width: 100%;
+    max-width: none;
+    font-size: clamp(20px, 6.15vw, 25px);
     line-height: 1.25;
+    white-space: nowrap;
+    letter-spacing: -0.7px;
   }
 
   .portal-login-tagline {
-    max-width: 310px;
-    margin-top: 10px;
+    max-width: 300px;
+    margin-top: 9px;
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
   .portal-login-form {
-    margin-top: 23px;
-    padding: 24px 20px;
-    border-radius: 20px;
+    width: 100%;
+    max-width: 330px;
+    margin-top: 20px;
+    padding: 24px 20px 22px;
+    border-radius: 18px;
   }
 
   .portal-login-form h2 {
     font-size: 27px;
   }
 
+  .portal-login-intro {
+    margin-bottom: 15px;
+    font-size: 13px;
+  }
+
+  .portal-login-field {
+    gap: 5px;
+    margin-bottom: 13px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .portal-login-field input {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .portal-login-password button {
+    height: 44px;
+    font-size: 12px;
+  }
+
+  .portal-login-options {
+    margin-bottom: 14px;
+  }
+
+  .portal-login-options label,
+  .portal-login-options button {
+    font-size: 12px;
+  }
+
+  .portal-login-submit,
+  .portal-login-google {
+    height: 44px;
+    font-size: 14px !important;
+  }
+
   .portal-login-options {
     gap: 8px;
   }
 
-  .portal-login-options button {
-    font-size: 12px;
+  .portal-login-switch {
+    margin-top: 15px;
+    font-size: 13px;
+  }
+
+  .portal-login-switch button {
+    font-size: 13px;
   }
 
   .portal-login-page footer {
