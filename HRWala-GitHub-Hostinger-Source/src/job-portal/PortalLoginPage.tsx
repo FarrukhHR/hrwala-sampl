@@ -10,7 +10,6 @@ function readIntent() {
 }
 
 export default function PortalLoginPage({ initialMode = "login" }: { initialMode?: AuthMode }) {
-  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [message, setMessage] = useState("");
@@ -23,14 +22,14 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
   }
 
   function showAuthMode(nextMode: AuthMode) {
-    setMode(nextMode);
     setMessage("");
     const route = nextMode === "signup" ? "/signup" : "/login";
     history.pushState({}, "", `${route}${window.location.search}`);
+    window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
-  const signup = mode === "signup";
+  const signup = initialMode === "signup";
 
   return (
     <div
