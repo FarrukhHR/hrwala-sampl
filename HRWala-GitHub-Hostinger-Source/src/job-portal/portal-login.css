@@ -328,6 +328,8 @@
   .portal-login-page {
     min-height: 100dvh;
     padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   .portal-shared-header {
@@ -337,6 +339,8 @@
   .portal-login-main {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    justify-content: center;
     min-height: 0;
     margin: 0 12px;
   }
@@ -346,6 +350,7 @@
   }
 
   .portal-login-content {
+    width: 100%;
     padding: 20px 8px 18px;
   }
 
