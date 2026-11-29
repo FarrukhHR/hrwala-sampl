@@ -749,48 +749,47 @@
     padding: 22px 30px 20px;
   }
 
-  .portal-login-page.is-signup {
-    height: 100dvh;
-    min-height: 0;
-    padding-bottom: 20px;
-    display: flex;
-    flex-direction: column;
-  }
-
   .is-signup .portal-login-main {
     height: calc(100dvh - 7.361111vw - 20px);
-    min-height: 0;
+    min-height: 560px;
   }
 
   .is-signup .portal-login-photo {
     min-height: 0;
+    height: 100%;
   }
 
   .is-signup .portal-login-content {
-    min-height: 0;
+    min-width: 0;
     justify-content: center;
-    padding: 14px 26px 14px 42px;
+    padding: 20px 26px 24px;
   }
 
   .is-signup .portal-login-content h1 {
-    font-size: clamp(28px, 2.5vw, 38px);
-    line-height: 1.1;
+    font-size: clamp(28px, 2.7vw, 42px);
+    line-height: 1.25;
   }
 
   .is-signup .portal-login-tagline {
-    margin-top: 4px;
+    margin-top: 1px;
     font-size: 13px;
   }
 
   .portal-signup-form {
-    width: min(500px, 100%);
-    margin-top: 10px;
-    padding: 16px 28px 12px;
+    width: min(400px, 100%);
+    min-height: 438px;
+    margin-top: 16px;
+    padding: 18px 26px 14px;
   }
 
   .portal-signup-form h2 {
-    font-size: clamp(23px, 1.9vw, 27px);
+    font-size: 23px;
     line-height: 1.2;
+  }
+
+  .portal-signup-contact {
+    grid-template-columns: minmax(0, 1fr) 126px;
+    gap: 10px;
   }
 
   .portal-signup-form .portal-login-intro {
@@ -813,9 +812,14 @@
   }
 
   .portal-cv-upload {
-    min-height: 100px;
-    margin-top: 20px;
-    padding: 10px 8px 8px;
+    min-height: 102px;
+    margin-top: 18px;
+    padding: 8px 5px;
+  }
+
+  .portal-cv-upload span {
+    font-size: 9px;
+    white-space: normal;
   }
 
   .portal-signup-terms {
