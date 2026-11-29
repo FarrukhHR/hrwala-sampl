@@ -735,13 +735,13 @@
   .portal-login-page.is-signup {
     height: 100dvh;
     min-height: 0;
-    padding-bottom: 0;
+    padding-bottom: 20px;
     display: flex;
     flex-direction: column;
   }
 
   .is-signup .portal-login-main {
-    height: calc(100dvh - 7.361111vw - 34px);
+    height: calc(100dvh - 7.361111vw - 20px);
     min-height: 0;
   }
 
@@ -812,11 +812,6 @@
     line-height: 18px;
   }
 
-  .portal-login-page.is-signup footer {
-    height: 18px;
-    margin: 7px 0 9px;
-    line-height: 18px;
-  }
 }
 
 @media (max-width: 600px) and (min-height: 650px) {
@@ -886,8 +881,4 @@
     line-height: 16px;
   }
 
-  .portal-login-page.is-signup footer {
-    margin: 2px 0 4px;
-    line-height: 15px;
-  }
 }

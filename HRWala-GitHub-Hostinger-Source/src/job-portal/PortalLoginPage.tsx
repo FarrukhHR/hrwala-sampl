@@ -228,8 +228,6 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
           )}
         </section>
       </main>
-
-      {signup && <footer>© HRWala.net. All rights reserved.</footer>}
     </div>
   );
 }
