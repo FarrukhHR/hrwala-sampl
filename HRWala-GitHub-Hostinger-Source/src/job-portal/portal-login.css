@@ -144,7 +144,7 @@
 .portal-login-form h2 {
   margin: 0;
   font:
-    800 28px/1.3 PortalPoppins,
+    800 26px/1.3 PortalPoppins,
     sans-serif;
   letter-spacing: -0.68px;
 }
@@ -160,7 +160,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   font:
     600 13px/18px PortalPoppins,
     sans-serif;
@@ -168,7 +168,7 @@
 
 .portal-login-field input {
   width: 100%;
-  height: 42px;
+  height: 44px;
   padding: 0 14px;
   border: 1px solid #cecece;
   border-radius: 9px;
@@ -322,13 +322,13 @@
 }
 
 .portal-signup-form h2 {
-  font-size: 30px;
-  line-height: 1.35;
+  font-size: 25px;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
 .portal-signup-form .portal-login-intro {
-  margin-bottom: 12px;
+  margin: 3px 0 12px;
 }
 
 .portal-signup-contact {
@@ -344,10 +344,10 @@
 }
 
 .portal-signup-form .portal-login-field {
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: 14px;
-  line-height: 20px;
+  gap: 5px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 19px;
 }
 
 .portal-signup-form .portal-login-field input {
@@ -430,7 +430,7 @@
 }
 
 .portal-signup-form .portal-login-submit {
-  height: 50px;
+  height: 44px;
 }
 
 .portal-signup-form .portal-login-switch {
@@ -439,7 +439,7 @@
 }
 
 .portal-login-switch {
-  margin: 15px 0 0;
+  margin: 14px 0 0;
   color: #576780;
   font-size: 14px;
   line-height: 20px;
@@ -586,22 +586,19 @@
   }
 
   .portal-login-tagline {
-    max-width: 310px;
-    margin-top: 7px;
-    font-size: 12px;
-    line-height: 1.4;
+    display: none;
   }
 
   .portal-login-form {
     width: calc(100% - 4px);
     max-width: 360px;
     margin-top: 16px;
-    padding: 20px 18px 18px;
+    padding: 18px 18px 16px;
     border-radius: 18px;
   }
 
   .portal-login-form h2 {
-    font-size: 24px;
+    font-size: 23px;
   }
 
   .is-signup .portal-login-main {
@@ -624,7 +621,8 @@
   }
 
   .portal-signup-form h2 {
-    font-size: 23px;
+    font-size: 21px;
+    line-height: 1.25;
   }
 
   .portal-signup-contact {
@@ -662,24 +660,23 @@
   }
 
   .portal-login-intro {
-    margin-bottom: 12px;
-    font-size: 12px;
+    display: none;
   }
 
   .portal-login-field {
-    gap: 4px;
-    margin-bottom: 10px;
+    gap: 5px;
+    margin-bottom: 11px;
     font-size: 13px;
     line-height: 20px;
   }
 
   .portal-login-field input {
-    height: 42px;
-    font-size: 14px;
+    height: 43px;
+    font-size: 13px;
   }
 
   .portal-login-password button {
-    height: 42px;
+    height: 43px;
     font-size: 12px;
   }
 
@@ -694,7 +691,7 @@
 
   .portal-login-submit,
   .portal-login-google {
-    height: 42px;
+    height: 43px;
     font-size: 14px !important;
   }
 
@@ -779,12 +776,12 @@
     width: min(400px, 100%);
     min-height: 438px;
     margin-top: 16px;
-    padding: 18px 26px 14px;
+    padding: 20px 28px 16px;
   }
 
   .portal-signup-form h2 {
-    font-size: 23px;
-    line-height: 1.2;
+    font-size: 25px;
+    line-height: 1.25;
   }
 
   .portal-signup-contact {
@@ -793,22 +790,22 @@
   }
 
   .portal-signup-form .portal-login-intro {
-    margin: 2px 0 8px;
-    line-height: 18px;
+    margin: 3px 0 10px;
+    line-height: 19px;
   }
 
   .portal-signup-form .portal-login-field {
-    gap: 2px;
-    margin-bottom: 6px;
-    line-height: 16px;
+    gap: 4px;
+    margin-bottom: 9px;
+    line-height: 18px;
   }
 
   .portal-signup-form .portal-login-field input {
-    height: 36px;
+    height: 40px;
   }
 
   .portal-signup-form .portal-login-password button {
-    height: 36px;
+    height: 40px;
   }
 
   .portal-cv-upload {
@@ -823,16 +820,16 @@
   }
 
   .portal-signup-terms {
-    margin-bottom: 7px;
+    margin-bottom: 10px;
   }
 
   .portal-signup-form .portal-login-submit {
-    height: 38px;
+    height: 42px;
   }
 
   .portal-signup-form .portal-login-switch {
-    margin-top: 5px;
-    line-height: 16px;
+    margin-top: 8px;
+    line-height: 18px;
   }
 
 }
@@ -844,8 +841,7 @@
   }
 
   .portal-login-page.is-signup .portal-login-tagline {
-    margin-top: 3px;
-    line-height: 1.25;
+    display: none;
   }
 
   .portal-signup-form {
@@ -855,23 +851,23 @@
   }
 
   .portal-signup-form h2 {
-    font-size: 21px;
+    font-size: 20px;
     line-height: 1.2;
   }
 
   .portal-signup-form .portal-login-intro {
-    margin: 2px 0 7px;
+    display: none;
   }
 
   .portal-signup-form .portal-login-field {
-    gap: 2px;
-    margin-bottom: 6px;
-    line-height: 16px;
+    gap: 4px;
+    margin-bottom: 8px;
+    line-height: 18px;
   }
 
   .portal-signup-form .portal-login-field input,
   .portal-signup-form .portal-login-password button {
-    height: 36px;
+    height: 38px;
   }
 
   .portal-cv-upload {
@@ -897,12 +893,12 @@
   }
 
   .portal-signup-form .portal-login-submit {
-    height: 38px;
+    height: 40px;
   }
 
   .portal-signup-form .portal-login-switch {
-    margin-top: 6px;
-    line-height: 16px;
+    margin-top: 7px;
+    line-height: 18px;
   }
 
 }
