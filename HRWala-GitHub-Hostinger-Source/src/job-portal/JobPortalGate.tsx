@@ -61,7 +61,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
             delete action.dataset.authenticatedAction;
             return;
           }
-          history.pushState({}, "", `/login?intent=${intent}`);
+          history.pushState({}, "", `/signup?intent=${intent}`);
           update();
           window.scrollTo({ top: 0, behavior: "auto" });
         });
