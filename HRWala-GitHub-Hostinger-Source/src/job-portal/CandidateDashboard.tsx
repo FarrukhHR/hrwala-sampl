@@ -528,24 +528,27 @@ export default function CandidateDashboard() {
                       <div className="dashboard-academic-fields">
                         <label className="dashboard-field">
                           <span>Degree</span>
-                          <input list={`degree-options-${index}`} name={`academics[${index}].degree`} value={academic.degree}
-                            placeholder="Select or type degree" required
-                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, degree: event.target.value } : entry))} />
-                          <datalist id={`degree-options-${index}`}>{degreeOptions.map(option => <option key={option} value={option} />)}</datalist>
+                          <select name={`academics[${index}].degree`} value={academic.degree} required
+                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, degree: event.target.value } : entry))}>
+                            <option value="" disabled>Select degree</option>
+                            {degreeOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                          </select>
                         </label>
                         <label className="dashboard-field">
                           <span>Field of Study</span>
-                          <input list={`field-options-${index}`} name={`academics[${index}].fieldOfStudy`} value={academic.fieldOfStudy}
-                            placeholder="Select or type field" required
-                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, fieldOfStudy: event.target.value } : entry))} />
-                          <datalist id={`field-options-${index}`}>{fieldOfStudyOptions.map(option => <option key={option} value={option} />)}</datalist>
+                          <select name={`academics[${index}].fieldOfStudy`} value={academic.fieldOfStudy} required
+                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, fieldOfStudy: event.target.value } : entry))}>
+                            <option value="" disabled>Select field of study</option>
+                            {fieldOfStudyOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                          </select>
                         </label>
                         <label className="dashboard-field">
                           <span>Institution</span>
-                          <input list={`institution-options-${index}`} name={`academics[${index}].institution`} value={academic.institution}
-                            placeholder="Select or type institution" required
-                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, institution: event.target.value } : entry))} />
-                          <datalist id={`institution-options-${index}`}>{institutionOptions.map(option => <option key={option} value={option} />)}</datalist>
+                          <select name={`academics[${index}].institution`} value={academic.institution} required
+                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, institution: event.target.value } : entry))}>
+                            <option value="" disabled>Select institution</option>
+                            {institutionOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                          </select>
                         </label>
                         <fieldset className="dashboard-field dashboard-academic-years">
                           <legend>Completion Year</legend>
