@@ -361,6 +361,40 @@
 @media(max-width:800px){.dashboard-fields .dashboard-field select{height:42px;padding:0 10px;font-size:12px}}
 @media(max-width:520px){.dashboard-academic-fields select,.dashboard-academic-years select{height:42px;font-size:12px}}
 
+.dashboard-searchable-select{position:relative;min-width:0}
+.dashboard-searchable-select>input{
+  width:100%;height:41px;padding:0 34px 0 12px;border:1px solid #bfcfe1;border-radius:8px;
+  background:#fff;color:#20344e;font:400 13px DashboardPoppins,sans-serif;outline:none
+}
+.dashboard-searchable-toggle{
+  position:absolute;top:0;right:4px;display:grid;width:30px;height:41px;place-items:center;
+  padding:0;border:0;background:transparent;color:#20344e;cursor:pointer
+}
+.dashboard-searchable-toggle svg{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .2s ease}
+.dashboard-searchable-select:has(.dashboard-searchable-menu) .dashboard-searchable-toggle svg{transform:rotate(180deg)}
+.dashboard-searchable-menu{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;max-height:230px;
+  padding:7px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;
+  box-shadow:0 8px 22px rgba(31,66,112,.12);overflow-y:auto;
+  transform-origin:top;animation:dashboard-searchable-in .22s ease-out
+}
+.dashboard-searchable-list{display:flex;flex-direction:column;gap:2px}
+.dashboard-searchable-list button,.dashboard-institution-groups button{
+  width:100%;min-height:34px;padding:7px 10px;border:0;border-radius:6px;background:#fff;
+  color:#38516f;text-align:left;font:400 12px/1.35 DashboardPoppins,sans-serif;cursor:pointer
+}
+.dashboard-searchable-list button:hover,.dashboard-institution-groups button:hover{background:#eef5ff;color:#0144ab}
+.dashboard-searchable-list button.is-selected{background:#e6f0ff;color:#0144ab;font-weight:600}
+.dashboard-institution-groups{display:flex;flex-direction:column;gap:4px}
+.dashboard-institution-groups button{display:flex;align-items:center;justify-content:space-between;font-weight:600;color:#0144ab}
+.dashboard-institution-groups button span{font-size:18px}
+.dashboard-searchable-list .dashboard-searchable-back{color:#0144ab;font-weight:600;background:#f5f8fd}
+.dashboard-searchable-list .dashboard-searchable-custom{margin-top:3px;border-top:1px solid #e1e8f1;border-radius:0;color:#0144ab;font-weight:600}
+.dashboard-searchable-list p{margin:10px;color:#748298;font-size:11px}
+@keyframes dashboard-searchable-in{from{opacity:0;transform:translateY(-6px) scaleY(.97)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+@media(max-width:800px){.dashboard-searchable-select>input,.dashboard-searchable-toggle{height:42px}.dashboard-searchable-select>input{font-size:12px}.dashboard-searchable-menu{max-height:210px}}
+@media(prefers-reduced-motion:reduce){.dashboard-searchable-menu,.dashboard-searchable-toggle svg{animation:none;transition:none}}
+
 .dashboard-fields .dashboard-field select[name="city"],
 .dashboard-fields .dashboard-field select[name="gender"]{
   appearance:none;-webkit-appearance:none;padding-right:36px;
