@@ -27,16 +27,24 @@ function readDraft(): Draft {
 export default function CandidateDashboard() {
   const stored = readDraft();
   const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const mobileSteps = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
         mobileMenu.current.open = false;
+      }
+      if (event.target instanceof Node && !mobileSteps.current?.contains(event.target) && mobileSteps.current) {
+        mobileSteps.current.open = false;
       }
     }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape" && mobileMenu.current?.open) {
         mobileMenu.current.open = false;
         mobileMenu.current.querySelector("summary")?.focus();
+      }
+      if (event.key === "Escape" && mobileSteps.current?.open) {
+        mobileSteps.current.open = false;
+        mobileSteps.current.querySelector("summary")?.focus();
       }
     }
     document.addEventListener("pointerdown", closeOutside);
@@ -55,21 +63,23 @@ export default function CandidateDashboard() {
   const [draft, setDraft] = useState<Draft>(stored);
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
-    return Number.isInteger(saved) && saved >= 0 && saved < steps.length - 1 ? saved : 0;
+    return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
   });
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Only Personal Details is editable during this preview rollout.
-    if (step !== 0) return;
     localStorage.setItem("hrwala-candidate-draft", JSON.stringify(draft));
-    selectStep(1);
+    if (step < steps.length - 1) {
+      selectStep(step + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function selectStep(index: number) {
-    if (index < 0 || index >= steps.length - 1) return;
+    if (index < 0 || index >= steps.length) return;
     setStep(index);
     sessionStorage.setItem("hrwala-onboarding-step", String(index));
+    if (mobileSteps.current) mobileSteps.current.open = false;
   }
 
   function input(name: string, label: string, type = "text", placeholder = "") {
@@ -79,9 +89,8 @@ export default function CandidateDashboard() {
         <input
           name={name}
           type={type}
-          value={step === 0 ? draft[name] || "" : ""}
+          value={draft[name] || ""}
           onChange={event => setDraft(current => ({ ...current, [name]: event.target.value }))}
-          disabled={step !== 0}
           placeholder={placeholder}
           required
         />
@@ -100,10 +109,7 @@ export default function CandidateDashboard() {
           <h1>Dashboard</h1>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
-              <span className="dashboard-menu-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-3a7 7 0 0 1 14 0v3" /></svg>
-              </span>
-              <span className="dashboard-menu-current"><small>Your dashboard</small><strong>My Profile</strong></span>
+              <span className="dashboard-menu-current"><strong>My Profile</strong></span>
               <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
             <div className="dashboard-menu-panel">
@@ -140,6 +146,28 @@ export default function CandidateDashboard() {
 
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
+          <details className="dashboard-mobile-steps" ref={mobileSteps}>
+            <summary>
+              <strong>{steps[step]}</strong>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div className="dashboard-mobile-step-list">
+              {steps.map((name, index) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={index === step ? "is-current" : index < step ? "is-complete" : ""}
+                  disabled={index > step}
+                  onClick={() => selectStep(index)}
+                >
+                  <span>{index + 1}</span>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </details>
           <form className="dashboard-step-form" onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
@@ -192,7 +220,6 @@ export default function CandidateDashboard() {
               </div>
             ) : (
               <div className="dashboard-secondary-step">
-                <p className="dashboard-preview-note">Preview only. These details will be available to complete soon.</p>
                 {step === 1 && (
                   <>
                     {input("degree", "Highest Qualification", "text", "e.g. MBA, BS Software Engineering")}
@@ -221,7 +248,7 @@ export default function CandidateDashboard() {
             )}
 
             <div className="dashboard-form-actions">
-              <button type="submit" disabled={step !== 0}>Save &amp; Next</button>
+              <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
             </div>
           </form>
         </section>
