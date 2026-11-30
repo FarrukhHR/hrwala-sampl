@@ -172,8 +172,8 @@ function SearchableSelect({
         <div className="dashboard-searchable-menu" id={`${name}-options`}>
           {grouped && !group && !query.trim() ? (
             <div className="dashboard-institution-groups">
-              <button type="button" onClick={() => setGroup("Universities")}>Universities <span>›</span></button>
-              <button type="button" onClick={() => setGroup("Colleges")}>Colleges <span>›</span></button>
+              <button type="button" onClick={() => setGroup("Universities")}>Universities <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
+              <button type="button" onClick={() => setGroup("Colleges")}>Colleges <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
             </div>
           ) : (
             <div className="dashboard-searchable-list">
