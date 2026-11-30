@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
@@ -127,6 +127,8 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 export default function CandidateDashboard() {
   const stored = readDraft();
   const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const stepIndicatorRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
@@ -191,6 +193,28 @@ export default function CandidateDashboard() {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
   });
+
+  useLayoutEffect(() => {
+    const tabs = stepsRef.current;
+    const indicator = stepIndicatorRef.current;
+    if (!tabs || !indicator || window.innerWidth <= 800) return;
+    const selected = tabs.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
+    if (!selected) return;
+    const updateIndicator = () => {
+      indicator.style.width = `${selected.offsetWidth}px`;
+      indicator.style.height = `${selected.offsetHeight}px`;
+      indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
+      indicator.style.visibility = "visible";
+    };
+    updateIndicator();
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(tabs);
+    window.addEventListener("resize", updateIndicator);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateIndicator);
+    };
+  }, [step]);
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -275,7 +299,8 @@ export default function CandidateDashboard() {
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
           <form className={`dashboard-step-form${(step >= 1 && step <= 6) ? " is-academics" : ""}`} onSubmit={updateStep}>
-          <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
+          <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps" ref={stepsRef}>
+            <span className="dashboard-steps-indicator" ref={stepIndicatorRef} aria-hidden="true" />
             {steps.map((name, index) => {
               return (
                 <button

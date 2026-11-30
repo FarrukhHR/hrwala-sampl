@@ -309,28 +309,27 @@
   .dashboard-save-notice{order:3;flex-basis:100%;font-size:11px}
 }
 
-/* Raised onboarding buttons, consistent with Browse Jobs selectors. */
+/* Sliding onboarding selector, consistent with Browse Jobs tabs. */
 @media(min-width:801px){
-  .dashboard-steps{gap:10px;padding:5px 2px 9px;border:0;border-radius:0;background:transparent;overflow:visible}
+  .dashboard-steps{position:relative;gap:10px;padding:5px 2px 9px;border:0;border-radius:0;background:transparent;overflow:visible}
+  .dashboard-steps-indicator{position:absolute;z-index:0;left:0;top:0;border-radius:10px;background:#0144ab;visibility:hidden;transition:transform .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1)}
   .dashboard-steps button{
-    min-height:43px;padding:9px 7px;border:1px solid transparent;border-radius:10px;
+    z-index:1;min-height:43px;padding:9px 7px;border:1px solid transparent;border-radius:10px;
     background:#fff;color:#0144ab;font-weight:700;
-    box-shadow:0 4px 13px rgba(27,58,102,.11);
-    transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease;
+    box-shadow:none;
+    transition:color .2s ease,background-color .2s ease;
     animation:none;
   }
   .dashboard-steps button.is-complete:not(.is-active){background:#fff}
   .dashboard-steps button.is-active{
-    border-color:transparent;background:#0144ab;color:#fff;
-    box-shadow:0 5px 14px rgba(1,68,171,.22);animation:dashboard-tab-activate .25s ease-out;
+    border-color:transparent;background:transparent;color:#fff;box-shadow:none;animation:none;
   }
-  .dashboard-steps button:hover:not(:disabled){transform:translateY(-2px);background:#f5f9ff;box-shadow:0 7px 17px rgba(27,58,102,.16)}
-  .dashboard-steps button.is-active:hover{background:#003b99;box-shadow:0 7px 18px rgba(1,68,171,.27)}
-  .dashboard-steps button:active:not(:disabled){transform:translateY(0) scale(.98);box-shadow:0 2px 6px rgba(27,58,102,.12)}
+  .dashboard-steps button:hover:not(:disabled):not(.is-active){background:#f0f5fc}
+  .dashboard-steps button.is-active:hover{background:transparent}
+  .dashboard-steps button:active:not(:disabled){transform:none}
   .dashboard-steps button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
 }
-@keyframes dashboard-tab-activate{from{transform:translateY(1px);box-shadow:0 1px 4px rgba(1,68,171,.12)}to{transform:translateY(0);box-shadow:0 5px 14px rgba(1,68,171,.22)}}
-@media(prefers-reduced-motion:reduce){.dashboard-steps button,.dashboard-steps button.is-active{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.dashboard-steps button,.dashboard-steps-indicator{transition:none;animation:none}}
 @media(min-width:801px) and (max-width:1100px){
   .dashboard-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .dashboard-steps button{min-width:0;font-size:11px;white-space:normal;line-height:1.35}
