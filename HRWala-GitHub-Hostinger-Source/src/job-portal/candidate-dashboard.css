@@ -217,7 +217,14 @@
 .dashboard-month-field{margin:0;padding:0;border:0;min-inline-size:0;display:block}
 .dashboard-month-field legend{float:none;width:auto;margin:0 0 6px;padding:0;font:inherit}
 .dashboard-month-selects{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
-.dashboard-month-selects select{min-width:0;width:100%;height:41px;padding:0 3px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;color:#20344e;font:400 11px DashboardPoppins,sans-serif;cursor:pointer}
+.dashboard-month-selects select{
+  min-width:0;width:100%;height:41px;padding:0 25px 0 8px;
+  border:1px solid #bfcfe1;border-radius:8px;background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%2320344e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;background-size:12px 8px;
+  appearance:none;-webkit-appearance:none;
+  color:#20344e;font:400 11px DashboardPoppins,sans-serif;cursor:pointer
+}
 .dashboard-month-selects select:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
 .dashboard-month-selects select:has(option[value=""]:checked){color:#748298}
 .dashboard-month-selects select[aria-invalid=true]{border-color:#c23434}
