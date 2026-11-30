@@ -134,7 +134,7 @@
   .dashboard-mobile-navigation[open] .dashboard-menu-chevron{transform:rotate(180deg)}
   .dashboard-mobile-navigation summary:focus-visible{outline:3px solid #f6ac04;outline-offset:3px;border-radius:12px}
   .dashboard-menu-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;padding:8px;border:1px solid #d5e1ef;border-radius:12px;background:#fff;box-shadow:0 10px 25px rgba(31,66,112,.12);transform-origin:top;animation:dashboard-dropdown-in .25s ease-out}
-  .dashboard-menu-panel>p{margin:4px 8px 7px;font-size:10px;line-height:1.5;color:#69798f}
+  
   .dashboard-sidebar .dashboard-menu-panel button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:45px;margin:0;padding:10px;border-radius:8px;text-align:left;font-size:12px;line-height:1.4;white-space:normal}
   .dashboard-sidebar .dashboard-menu-panel button.is-active{background:#eef5ff;color:#0144ab}
   .dashboard-sidebar .dashboard-menu-panel button:disabled{background:#fff;color:#748298;opacity:1}
@@ -172,7 +172,7 @@
   .dashboard-mobile-navigation[open]::details-content{block-size:auto}
   .dashboard-menu-panel{position:static;margin-top:8px;padding:8px;border-radius:11px;box-shadow:none;animation:none}
   .dashboard-profile h2{font-size:21px;margin-bottom:14px;letter-spacing:-.4px}
-  .dashboard-mobile-step-heading{display:block;margin:0 0 18px;padding:0;color:#0144ab;font:600 14px/1.5 DashboardPoppins,sans-serif;letter-spacing:0}
+  .dashboard-mobile-step-heading{display:block;margin:2px 0 18px;padding:0 0 10px;border-bottom:1px solid #e5ebf3;color:#263854;font:600 13px/1.5 DashboardPoppins,sans-serif;letter-spacing:.1px}
 }
 @media(prefers-reduced-motion:reduce){
   .dashboard-mobile-navigation::details-content,.dashboard-menu-chevron{transition:none}
