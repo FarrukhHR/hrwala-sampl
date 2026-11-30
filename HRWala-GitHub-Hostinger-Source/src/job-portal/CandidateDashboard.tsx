@@ -88,6 +88,13 @@ export default function CandidateDashboard() {
   }, []);
   const [draft, setDraft] = useState<Draft>(stored);
   const [academics, setAcademics] = useState<Academic[]>(() => readAcademics(stored));
+  const [certifications, setCertifications] = useState<Academic[]>(() => readAcademics({
+    academics: stored.certifications || "",
+    degree: stored.certification || "",
+    fieldOfStudy: stored.certificationField || "",
+    institution: stored.certificationProvider || "",
+    graduationYear: stored.certificationYear || "",
+  }));
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
@@ -95,7 +102,7 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics) }));
+    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications) }));
     if (step < steps.length - 1) {
       selectStep(step + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -172,7 +179,7 @@ export default function CandidateDashboard() {
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
-          <form className={`dashboard-step-form${step === 1 ? " is-academics" : ""}`} onSubmit={updateStep}>
+          <form className={`dashboard-step-form${(step === 1 || step === 2) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               const locked = index === steps.length - 1;
@@ -266,15 +273,52 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
+            ) : step === 2 ? (
+              <div className="dashboard-academics" data-node-id="695:358">
+                <div className="dashboard-academic-entries">
+                  {certifications.map((certificate, index) => (
+                    <div className="dashboard-academic-entry" key={index}>
+                      {index > 0 && <div className="dashboard-academic-entry-title">
+                        <h4>Qualification {index + 1}</h4>
+                        <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
+                          aria-label={`Remove certification ${index + 1}`}>Remove</button>
+                      </div>}
+                      <div className="dashboard-academic-fields">
+                        {([
+                          ["degree", "Certifications", "MBA"],
+                          ["fieldOfStudy", "Field", "Human Resource"],
+                          ["institution", "Institution", "Punjab University"],
+                          ["completionYear", "Completion Year", "2024"],
+                        ] as const).map(([name, label, placeholder]) => (
+                          <label className="dashboard-field" key={name}>
+                            <span>{label}</span>
+                            <input name={`certifications[${index}].${name}`} value={certificate[name]} placeholder={placeholder}
+                              type={name === "completionYear" ? "number" : "text"}
+                              min={name === "completionYear" ? 1900 : undefined}
+                              max={name === "completionYear" ? new Date().getFullYear() + 10 : undefined}
+                              step={name === "completionYear" ? 1 : undefined}
+                              required onChange={event => setCertifications(current => current.map((entry, row) =>
+                                row === index ? { ...entry, [name]: event.target.value } : entry))} />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="dashboard-academic-add">
+                  <button type="button" onClick={event => {
+                    if (!event.currentTarget.form?.reportValidity()) return;
+                    const form = event.currentTarget.form;
+                    setCertifications(current => [...current, emptyAcademic()]);
+                    requestAnimationFrame(() => {
+                      const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
+                      fields?.[0]?.focus();
+                    });
+                  }}>Add Another</button>
+                </div>
+              </div>
             ) : (
               <div className="dashboard-secondary-step">
-                {step === 2 && (
-                  <>
-                    {input("certification", "Certification", "text", "Certification name")}
-                    {input("certificationProvider", "Awarding Body", "text", "Provider")}
-                    {input("certificationYear", "Year", "text", "2025")}
-                  </>
-                )}
                 {step === 3 && (
                   <>
                     {input("company", "Company", "text", "Current or previous company")}
@@ -288,8 +332,8 @@ export default function CandidateDashboard() {
               </div>
             )}
 
-            <div className={`dashboard-form-actions${step === 1 ? " has-back" : ""}`}>
-              {step === 1 && <button className="dashboard-back" type="button" onClick={() => selectStep(0)}>Back</button>}
+            <div className={`dashboard-form-actions${(step === 1 || step === 2) ? " has-back" : ""}`}>
+              {(step === 1 || step === 2) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
             </div>
           </form>
