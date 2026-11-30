@@ -308,3 +308,26 @@
   .dashboard-form-actions.has-back:has(.dashboard-save-notice){flex-wrap:wrap}
   .dashboard-save-notice{order:3;flex-basis:100%;font-size:11px}
 }
+
+/* Raised onboarding buttons, consistent with Browse Jobs selectors. */
+@media(min-width:801px){
+  .dashboard-steps{gap:10px;padding:5px 2px 9px;border:0;border-radius:0;background:transparent;overflow:visible}
+  .dashboard-steps button{
+    min-height:43px;padding:9px 7px;border:1px solid transparent;border-radius:10px;
+    background:#fff;color:#0144ab;font-weight:700;
+    box-shadow:0 4px 13px rgba(27,58,102,.11);
+    transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease;
+    animation:none;
+  }
+  .dashboard-steps button.is-complete:not(.is-active){background:#fff}
+  .dashboard-steps button.is-active{
+    border-color:transparent;background:#0144ab;color:#fff;
+    box-shadow:0 5px 14px rgba(1,68,171,.22);animation:dashboard-tab-activate .25s ease-out;
+  }
+  .dashboard-steps button:hover:not(:disabled){transform:translateY(-2px);background:#f5f9ff;box-shadow:0 7px 17px rgba(27,58,102,.16)}
+  .dashboard-steps button.is-active:hover{background:#003b99;box-shadow:0 7px 18px rgba(1,68,171,.27)}
+  .dashboard-steps button:active:not(:disabled){transform:translateY(0) scale(.98);box-shadow:0 2px 6px rgba(27,58,102,.12)}
+  .dashboard-steps button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
+}
+@keyframes dashboard-tab-activate{from{transform:translateY(1px);box-shadow:0 1px 4px rgba(1,68,171,.12)}to{transform:translateY(0);box-shadow:0 5px 14px rgba(1,68,171,.22)}}
+@media(prefers-reduced-motion:reduce){.dashboard-steps button,.dashboard-steps button.is-active{transition:none;animation:none}}
