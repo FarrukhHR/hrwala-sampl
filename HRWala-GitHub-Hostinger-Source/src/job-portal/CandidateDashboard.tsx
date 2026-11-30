@@ -17,6 +17,19 @@ const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Sett
 
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
+type ProfessionEntry = { profession: string; sector: string; experience: string };
+const professionOptions = ["Finance", "Accounting", "Human Resources", "Administration", "Information Technology", "Engineering", "Sales", "Marketing", "Business Development", "Customer Service", "Operations", "Hospitality", "Healthcare", "Education", "Legal", "Design", "Supply Chain", "Project Management", "Consulting", "Other"];
+const sectorOptions = ["Business Development", "Information Technology", "Manufacturing", "Recruitment", "Services", "Education", "Banking", "Real Estate", "Healthcare", "Insurance", "N.G.O.", "Retail", "Accounting", "Travel", "Call Center", "Construction", "BPO", "Consultants", "Electronics", "Hospitality", "Other"];
+const emptyProfession = (): ProfessionEntry => ({ profession: "", sector: "", experience: "" });
+function readProfessions(draft: Draft): ProfessionEntry[] {
+  try {
+    const saved: unknown = JSON.parse(draft.professionEntries || "null");
+    if (Array.isArray(saved) && saved.length && saved.every(entry => entry && ["profession", "sector", "experience"].every(key => typeof entry[key] === "string"))) {
+      return saved.length === 1 ? [...saved as ProfessionEntry[], emptyProfession()] : saved as ProfessionEntry[];
+    }
+  } catch { /* Keep the earlier profession draft below. */ }
+  return [{ ...emptyProfession(), profession: draft.profession || "" }, emptyProfession()];
+}
 type SkillEntry = { skill: string; tools: string; practiced: string; level: string };
 const skillLevels = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
 const emptySkill = (): SkillEntry => ({ skill: "", tools: "", practiced: "", level: "" });
@@ -169,6 +182,8 @@ export default function CandidateDashboard() {
     institution: stored.certificationProvider || "",
     graduationYear: stored.certificationYear || "",
   }));
+  const [professionEntries, setProfessionEntries] = useState<ProfessionEntry[]>(() => readProfessions(stored));
+  const [saveNotice, setSaveNotice] = useState("");
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
@@ -179,15 +194,18 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences), expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries) }));
+    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences), expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) }));
     if (step < steps.length - 1) {
       selectStep(step + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      setSaveNotice("Profile details saved on this device.");
     }
   }
 
   function selectStep(index: number) {
     if (index < 0 || index >= steps.length) return;
+    setSaveNotice("");
     setStep(index);
     sessionStorage.setItem("hrwala-onboarding-step", String(index));
   }
@@ -256,7 +274,7 @@ export default function CandidateDashboard() {
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
-          <form className={`dashboard-step-form${(step >= 1 && step <= 5) ? " is-academics" : ""}`} onSubmit={updateStep}>
+          <form className={`dashboard-step-form${(step >= 1 && step <= 6) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               return (
@@ -517,14 +535,57 @@ export default function CandidateDashboard() {
                 </div>
               </div>
             ) : (
-              <div className="dashboard-secondary-step">
-                {step === 6 && input("profession", "Profession", "text", "Enter your profession")}
+              <div className="dashboard-academics dashboard-profession" data-node-id="695:13">
+                <div className="dashboard-academic-entries">
+                  {professionEntries.map((entry, index) => {
+                    const required = index === 0 || Object.values(entry).some(value => !!value.trim());
+                    const update = (name: keyof ProfessionEntry, value: string) => {
+                      setSaveNotice("");
+                      setProfessionEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
+                    };
+                    return <div className="dashboard-academic-entry" key={index}>
+                      {index > 1 && <div className="dashboard-academic-entry-title">
+                        <h4>Profession {index + 1}</h4>
+                        <button type="button" aria-label={`Remove profession ${index + 1}`}
+                          onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>
+                      </div>}
+                      <div className="dashboard-profession-fields">
+                        {([
+                          ["profession", "Profession", "Select profession", professionOptions],
+                          ["sector", "Sector", "Select sector", sectorOptions],
+                        ] as const).map(([name, label, placeholder, options]) => (
+                          <label className="dashboard-field" key={name}><span>{label}</span>
+                            <select name={`professions[${index}].${name}`} value={entry[name]} required={required} onChange={event => update(name, event.target.value)}>
+                              <option value="" disabled>{placeholder}</option>
+                              {entry[name] && !options.includes(entry[name]) && <option value={entry[name]}>{entry[name]}</option>}
+                              {options.map(option => <option key={option} value={option}>{option}</option>)}
+                            </select>
+                          </label>
+                        ))}
+                        <label className="dashboard-field"><span>Experience Years</span>
+                          <input name={`professions[${index}].experience`} value={entry.experience} placeholder="Enter years and months" required={required}
+                            onChange={event => update("experience", event.target.value)} />
+                        </label>
+                      </div>
+                    </div>;
+                  })}
+                </div>
+                <div className="dashboard-academic-add">
+                  <button type="button" onClick={event => {
+                    const form = event.currentTarget.form;
+                    if (!form?.reportValidity()) return;
+                    setSaveNotice("");
+                    setProfessionEntries(current => [...current, emptyProfession()]);
+                    requestAnimationFrame(() => form.querySelector<HTMLSelectElement>(".dashboard-academic-entry:last-child select")?.focus());
+                  }}>Add Another</button>
+                </div>
               </div>
             )}
 
-            <div className={`dashboard-form-actions${(step >= 1 && step <= 5) ? " has-back" : ""}`}>
-              {(step >= 1 && step <= 5) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
-              <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
+            <div className={`dashboard-form-actions${(step >= 1 && step <= 6) ? " has-back" : ""}`}>
+              {(step >= 1 && step <= 6) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
+              {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
+              <button type="submit">Save &amp; Next</button>
             </div>
           </form>
         </section>
