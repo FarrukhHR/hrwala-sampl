@@ -172,7 +172,7 @@
   .dashboard-mobile-navigation[open]::details-content{block-size:auto}
   .dashboard-menu-panel{position:static;margin-top:8px;padding:8px;border-radius:11px;box-shadow:none;animation:none}
   .dashboard-profile h2{font-size:21px;margin-bottom:14px;letter-spacing:-.4px}
-  .dashboard-mobile-step-heading{display:block;margin:2px 0 18px;padding:0 0 10px;border-bottom:1px solid #e5ebf3;color:#263854;font:600 13px/1.5 DashboardPoppins,sans-serif;letter-spacing:.1px}
+  .dashboard-mobile-step-heading{display:block;margin:2px 0 18px;padding:0 0 10px;border-bottom:1px solid #e5ebf3;color:#111;font:700 13px/1.5 DashboardPoppins,sans-serif;letter-spacing:.1px}
 }
 @media(prefers-reduced-motion:reduce){
   .dashboard-mobile-navigation::details-content,.dashboard-menu-chevron{transition:none}
