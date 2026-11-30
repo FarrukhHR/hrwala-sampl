@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
+import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 
 const assets = "/assets/portal-account/";
@@ -55,10 +56,31 @@ export default function CandidateDashboard() {
     };
   }, []);
   useEffect(() => {
-    if (!stored.fullName || !stored.email) {
-      history.replaceState({}, "", "/signup?intent=find");
-      window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
-    }
+    let active = true;
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      const user = !error ? data.user : null;
+      if (user) {
+        const authenticatedDraft = {
+          fullName:
+            (user.user_metadata?.full_name as string | undefined) ||
+            (user.user_metadata?.name as string | undefined) ||
+            stored.fullName ||
+            "",
+          email: user.email || stored.email || "",
+        };
+        localStorage.setItem("hrwala-candidate-draft", JSON.stringify(authenticatedDraft));
+        setDraft(current => ({ ...current, ...authenticatedDraft }));
+        return;
+      }
+      if (!stored.fullName || !stored.email) {
+        history.replaceState({}, "", "/signup?intent=find");
+        window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
   const [draft, setDraft] = useState<Draft>(stored);
   const [step, setStep] = useState(() => {
