@@ -1,4 +1,5 @@
 ﻿import './candidate-profile.css';
+import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
 
 type Row = string[];
 type Props = {
@@ -51,11 +52,11 @@ export default function CandidateProfile({ draft, photoUrl, academics, certifica
     <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       <dl>
-        <div><dt>Contact number:</dt><dd>{shown(draft.contact)}</dd></div>
+        <div><dt>Contact number:</dt><dd>{shown(formatPhone(draft.contact || ''))}</dd></div>
         <div><dt>Gender:</dt><dd>{shown(draft.gender)}</dd></div>
-        <div><dt>CNIC:</dt><dd>{shown(draft.cnic)}</dd></div>
-        <div><dt>Date of birth:</dt><dd>{shown(draft.dob)}</dd></div>
-        <div><dt>Age:</dt><dd>{shown(draft.age)}</dd></div>
+        <div><dt>CNIC:</dt><dd>{shown(formatCNIC(draft.cnic || ''))}</dd></div>
+        <div><dt>Date of birth:</dt><dd>{shown(displayBirthDate(draft.dob || ''))}</dd></div>
+        <div><dt>Age:</dt><dd>{shown(ageFromBirthDate(draft.dob || ''))}</dd></div>
       </dl>
     </section>
     <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />

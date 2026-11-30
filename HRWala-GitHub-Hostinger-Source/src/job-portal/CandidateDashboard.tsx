@@ -3,6 +3,7 @@ import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 import CandidateProfile from "./CandidateProfile";
+import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
 const assets = "/assets/portal-account/";
@@ -88,7 +89,8 @@ function readAcademics(draft: Draft): Academic[] {
 
 function readDraft(): Draft {
   try {
-    return JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
+    const saved = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
+    return normalizePersonalDetails(saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {});
   } catch {
     return {};
   }
@@ -240,9 +242,9 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const snapshot = { ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
+    const snapshot = normalizePersonalDetails({ ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
-      expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) };
+      expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
     try {
       localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot));
     } catch {
@@ -299,19 +301,44 @@ export default function CandidateDashboard() {
   }
 
   function input(name: string, label: string, type = "text", placeholder = "") {
-    return (
-      <label className="dashboard-field">
-        <span>{label}</span>
-        <input
-          name={name}
-          type={type}
-          value={draft[name] || ""}
-          onChange={event => setDraft(current => ({ ...current, [name]: event.target.value }))}
-          placeholder={placeholder}
-          required
-        />
-      </label>
-    );
+    if (name === "city") return <label className="dashboard-field"><span>{label}</span>
+      <select name="city" aria-label="City" value={draft.city || ""} required onChange={event => setDraft(current => ({ ...current, city: event.target.value }))}>
+        <option value="" disabled>Select your city</option>
+        {draft.city && !profileCities.includes(draft.city) && <option value={draft.city}>{draft.city}</option>}
+        {profileCities.map(city => <option key={city} value={city}>{city}</option>)}
+      </select>
+    </label>;
+    const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
+    return <label className="dashboard-field"><span>{label}</span>
+      <input name={name} type={dob ? "date" : type}
+        value={age ? ageFromBirthDate(draft.dob || "") : draft[name] || ""}
+        placeholder={age ? "Calculated from date of birth" : placeholder}
+        inputMode={phone || cnic ? "numeric" : undefined}
+        maxLength={phone ? 16 : cnic ? 15 : undefined}
+        pattern={phone ? "[0-9]{4} [0-9]{7}" : cnic ? "[0-9]{5}-[0-9]{7}-[0-9]" : undefined}
+        title={phone ? "Enter an 11-digit phone number." : cnic ? "Enter your 13-digit CNIC." : undefined}
+        min={dob ? "1900-01-01" : undefined} max={dob ? localToday() : undefined}
+        readOnly={age} required={!age}
+        onKeyDown={event => {
+          if (!phone && !cnic) return;
+          const field = event.currentTarget, start = field.selectionStart;
+          if (event.key === "Backspace" && start && start === field.selectionEnd && /[ -]/.test(field.value[start - 1])) {
+            field.setSelectionRange(Math.max(0, start - 2), start);
+          }
+        }}
+        onChange={event => {
+          const field = event.currentTarget, raw = field.value;
+          const caret = field.selectionStart;
+          const digitsBefore = caret === null ? 0 : raw.slice(0, caret).replace(/\D/g, "").length;
+          const value = phone ? formatPhone(raw) : cnic ? formatCNIC(raw) : raw;
+          setDraft(current => ({ ...current, [name]: value, ...(dob ? { age: ageFromBirthDate(value) } : {}) }));
+          if ((phone || cnic) && caret !== null) requestAnimationFrame(() => {
+            let position = 0, digits = 0;
+            while (position < value.length && digits < digitsBefore) { if (/\d/.test(value[position])) digits++; position++; }
+            if (document.activeElement === field) field.setSelectionRange(position, position);
+          });
+        }} />
+    </label>;
   }
 
   return (
