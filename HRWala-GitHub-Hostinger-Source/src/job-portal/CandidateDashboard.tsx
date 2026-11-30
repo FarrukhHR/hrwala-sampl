@@ -28,24 +28,16 @@ function readDraft(): Draft {
 export default function CandidateDashboard() {
   const stored = readDraft();
   const mobileMenu = useRef<HTMLDetailsElement>(null);
-  const mobileSteps = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
         mobileMenu.current.open = false;
-      }
-      if (event.target instanceof Node && !mobileSteps.current?.contains(event.target) && mobileSteps.current) {
-        mobileSteps.current.open = false;
       }
     }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape" && mobileMenu.current?.open) {
         mobileMenu.current.open = false;
         mobileMenu.current.querySelector("summary")?.focus();
-      }
-      if (event.key === "Escape" && mobileSteps.current?.open) {
-        mobileSteps.current.open = false;
-        mobileSteps.current.querySelector("summary")?.focus();
       }
     }
     document.addEventListener("pointerdown", closeOutside);
@@ -101,7 +93,6 @@ export default function CandidateDashboard() {
     if (index < 0 || index >= steps.length) return;
     setStep(index);
     sessionStorage.setItem("hrwala-onboarding-step", String(index));
-    if (mobileSteps.current) mobileSteps.current.open = false;
   }
 
   function input(name: string, label: string, type = "text", placeholder = "") {
@@ -168,28 +159,7 @@ export default function CandidateDashboard() {
 
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
-          <details className="dashboard-mobile-steps" ref={mobileSteps}>
-            <summary>
-              <strong>{steps[step]}</strong>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <div className="dashboard-mobile-step-list">
-              {steps.map((name, index) => (
-                <button
-                  key={name}
-                  type="button"
-                  className={index === step ? "is-current" : index < step ? "is-complete" : ""}
-                  disabled={index > step}
-                  onClick={() => selectStep(index)}
-                >
-                  <span>{index + 1}</span>
-                  {name}
-                </button>
-              ))}
-            </div>
-          </details>
+          <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
           <form className="dashboard-step-form" onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
