@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import "./candidate-dashboard.css";
 
@@ -26,6 +26,26 @@ function readDraft(): Draft {
 
 export default function CandidateDashboard() {
   const stored = readDraft();
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
+        mobileMenu.current.open = false;
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && mobileMenu.current?.open) {
+        mobileMenu.current.open = false;
+        mobileMenu.current.querySelector("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
   useEffect(() => {
     if (!stored.fullName || !stored.email) {
       history.replaceState({}, "", "/signup?intent=find");
@@ -78,16 +98,31 @@ export default function CandidateDashboard() {
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
           <h1>Dashboard</h1>
-          <label className="dashboard-mobile-navigation">
-            <span>Dashboard section</span>
-            <select aria-label="Dashboard section" defaultValue="My Profile">
+          <details className="dashboard-mobile-navigation" ref={mobileMenu}>
+            <summary>
+              <span className="dashboard-menu-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-3a7 7 0 0 1 14 0v3" /></svg>
+              </span>
+              <span className="dashboard-menu-current"><small>Your dashboard</small><strong>My Profile</strong></span>
+              <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <div className="dashboard-menu-panel">
+              <p>Dashboard sections</p>
               {sidebarItems.map((item, index) => (
-                <option key={item} value={item} disabled={index > 0}>
-                  {item}{index > 0 ? " — Coming soon" : ""}
-                </option>
+                <button key={item} type="button" disabled={index > 0}
+                  className={index === 0 ? "is-active" : ""}
+                  aria-current={index === 0 ? "page" : undefined}
+                  onClick={() => { if (mobileMenu.current) mobileMenu.current.open = false; }}>
+                  <span>{item}</span>
+                  {index === 0 ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> :
+                    <span className="dashboard-menu-status">
+                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1.5" /><path d="M5.5 7V4a2.5 2.5 0 0 1 5 0v3" /></svg>
+                      Coming soon
+                    </span>}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </details>
           <nav aria-label="Dashboard navigation">
             {sidebarItems.map((item, index) => (
               <button

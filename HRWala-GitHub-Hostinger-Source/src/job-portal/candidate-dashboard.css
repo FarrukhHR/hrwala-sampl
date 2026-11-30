@@ -122,3 +122,28 @@
   .dashboard-field input{font-size:12px}
   .dashboard-secondary-step{gap:14px}
 }
+
+@media(max-width:800px){
+  .dashboard-mobile-navigation{position:relative;margin:0 0 18px;border:1px solid #d5e1ef;border-radius:12px;background:#fff}
+  .dashboard-mobile-navigation summary{display:flex;align-items:center;gap:11px;min-height:64px;padding:11px 14px;list-style:none;cursor:pointer;color:#0144ab}
+  .dashboard-mobile-navigation summary::-webkit-details-marker{display:none}
+  .dashboard-menu-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#eff5fd;flex-shrink:0}
+  .dashboard-menu-icon svg{width:22px;height:22px}
+  .dashboard-menu-current{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .dashboard-menu-current small{font-size:10px;line-height:1.4;color:#69798f}
+  .dashboard-menu-current strong{font-size:13px;line-height:1.4}
+  .dashboard-menu-chevron{width:18px;height:18px;margin-left:auto;transition:transform .15s ease}
+  .dashboard-mobile-navigation[open] .dashboard-menu-chevron{transform:rotate(180deg)}
+  .dashboard-mobile-navigation summary:focus-visible{outline:3px solid #f6ac04;outline-offset:3px;border-radius:12px}
+  .dashboard-menu-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;padding:8px;border:1px solid #d5e1ef;border-radius:12px;background:#fff;box-shadow:none}
+  .dashboard-menu-panel>p{margin:4px 8px 7px;font-size:10px;line-height:1.5;color:#69798f}
+  .dashboard-sidebar .dashboard-menu-panel button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:45px;margin:0;padding:10px;border-radius:8px;text-align:left;font-size:12px;line-height:1.4;white-space:normal}
+  .dashboard-sidebar .dashboard-menu-panel button.is-active{background:#eef5ff;color:#0144ab}
+  .dashboard-sidebar .dashboard-menu-panel button:disabled{background:#fff;color:#748298;opacity:1}
+  .dashboard-menu-status{display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:9px;color:#748298}
+  .dashboard-menu-status svg{width:12px;height:12px}
+  .dashboard-menu-check{font-size:15px}
+  .dashboard-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .dashboard-steps button{min-height:42px;padding:7px 4px;font-size:10px;overflow-wrap:anywhere}
+  .dashboard-steps button:last-child{grid-column:auto}
+}
