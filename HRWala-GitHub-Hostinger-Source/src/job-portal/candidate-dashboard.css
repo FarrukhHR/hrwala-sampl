@@ -375,12 +375,16 @@
 .dashboard-searchable-menu{
   position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;max-height:230px;
   padding:7px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;
-  box-shadow:0 8px 22px rgba(31,66,112,.12);overflow-y:auto;
+  box-shadow:0 8px 22px rgba(31,66,112,.12);overflow-x:hidden;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#cbd8e8 transparent;
   transform-origin:top;animation:dashboard-searchable-in .4s cubic-bezier(.22,1,.36,1)
 }
+.dashboard-searchable-menu::-webkit-scrollbar{width:5px}
+.dashboard-searchable-menu::-webkit-scrollbar-track{background:transparent}
+.dashboard-searchable-menu::-webkit-scrollbar-thumb{border-radius:999px;background:#cbd8e8}
 .dashboard-searchable-list{
   display:flex;flex-direction:column;gap:2px;
-  animation:dashboard-searchable-list-in 450ms cubic-bezier(.22,1,.36,1)
+  animation:dashboard-searchable-list-in 350ms cubic-bezier(.22,1,.36,1)
 }
 .dashboard-searchable-list button,.dashboard-institution-groups button{
   width:100%;min-height:34px;padding:7px 10px;border:0;border-radius:6px;background:#fff;
@@ -391,13 +395,15 @@
 .dashboard-institution-groups{display:flex;flex-direction:column;gap:4px}
 .dashboard-institution-groups button{display:flex;align-items:center;justify-content:space-between;font-weight:600;color:#0144ab}
 .dashboard-institution-groups button svg{width:7px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.dashboard-searchable-list .dashboard-searchable-back{color:#0144ab;font-weight:600;background:#f5f8fd}
+.dashboard-searchable-list .dashboard-searchable-back{
+  position:sticky;top:-7px;z-index:1;color:#0144ab;font-weight:600;background:#f5f8fd
+}
 .dashboard-searchable-list .dashboard-searchable-custom{margin-top:3px;border-top:1px solid #e1e8f1;border-radius:0;color:#0144ab;font-weight:600}
 .dashboard-searchable-list p{margin:10px;color:#748298;font-size:11px}
 @keyframes dashboard-searchable-in{0%{opacity:0;transform:translateY(-12px) scaleY(.94)}60%{opacity:1}100%{transform:translateY(0) scaleY(1)}}
 @keyframes dashboard-searchable-list-in{
-  from{opacity:0;transform:translateX(18px)}
-  to{opacity:1;transform:translateX(0)}
+  from{opacity:0;transform:translateY(-5px)}
+  to{opacity:1;transform:translateY(0)}
 }
 @media(max-width:800px){.dashboard-searchable-select>input,.dashboard-searchable-toggle{height:42px}.dashboard-searchable-select>input{font-size:12px}.dashboard-searchable-menu{max-height:210px}}
 @media(prefers-reduced-motion:reduce){.dashboard-searchable-menu,.dashboard-searchable-list,.dashboard-searchable-toggle svg{animation:none;transition:none}}
