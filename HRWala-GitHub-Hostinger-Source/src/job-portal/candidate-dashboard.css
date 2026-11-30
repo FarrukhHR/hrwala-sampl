@@ -378,7 +378,10 @@
   box-shadow:0 8px 22px rgba(31,66,112,.12);overflow-y:auto;
   transform-origin:top;animation:dashboard-searchable-in .4s cubic-bezier(.22,1,.36,1)
 }
-.dashboard-searchable-list{display:flex;flex-direction:column;gap:2px}
+.dashboard-searchable-list{
+  display:flex;flex-direction:column;gap:2px;
+  animation:dashboard-searchable-list-in 450ms cubic-bezier(.22,1,.36,1)
+}
 .dashboard-searchable-list button,.dashboard-institution-groups button{
   width:100%;min-height:34px;padding:7px 10px;border:0;border-radius:6px;background:#fff;
   color:#38516f;text-align:left;font:400 12px/1.35 DashboardPoppins,sans-serif;cursor:pointer
@@ -392,8 +395,12 @@
 .dashboard-searchable-list .dashboard-searchable-custom{margin-top:3px;border-top:1px solid #e1e8f1;border-radius:0;color:#0144ab;font-weight:600}
 .dashboard-searchable-list p{margin:10px;color:#748298;font-size:11px}
 @keyframes dashboard-searchable-in{0%{opacity:0;transform:translateY(-12px) scaleY(.94)}60%{opacity:1}100%{transform:translateY(0) scaleY(1)}}
+@keyframes dashboard-searchable-list-in{
+  from{opacity:0;transform:translateX(18px)}
+  to{opacity:1;transform:translateX(0)}
+}
 @media(max-width:800px){.dashboard-searchable-select>input,.dashboard-searchable-toggle{height:42px}.dashboard-searchable-select>input{font-size:12px}.dashboard-searchable-menu{max-height:210px}}
-@media(prefers-reduced-motion:reduce){.dashboard-searchable-menu,.dashboard-searchable-toggle svg{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.dashboard-searchable-menu,.dashboard-searchable-list,.dashboard-searchable-toggle svg{animation:none;transition:none}}
 
 .dashboard-fields .dashboard-field select[name="city"],
 .dashboard-fields .dashboard-field select[name="gender"]{
