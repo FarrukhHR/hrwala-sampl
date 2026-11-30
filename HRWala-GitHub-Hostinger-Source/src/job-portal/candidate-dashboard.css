@@ -36,6 +36,8 @@
 .dashboard-form-actions button{width:153px;min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:700 14px DashboardPoppins,sans-serif;cursor:pointer}
 .dashboard-notice{margin:0 auto 0 0;color:#176b3a;font-size:13px}
 .candidate-dashboard :is(button,input):focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
+.dashboard-step-content{animation:dashboard-step-content-in .3s ease-out}
+@keyframes dashboard-step-content-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes dashboard-step-select{
   0%{transform:translateY(2px) scale(.97);opacity:.78}
   100%{transform:translateY(0) scale(1);opacity:1}
@@ -314,7 +316,7 @@
   .dashboard-steps{position:relative;gap:10px;padding:5px 2px 9px;border:0;border-radius:0;background:transparent;overflow:visible}
   .dashboard-steps-indicator{position:absolute;z-index:0;left:0;top:0;border-radius:10px;background:#0144ab;visibility:hidden;transition:transform .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1)}
   .dashboard-steps button{
-    z-index:1;min-height:43px;padding:9px 7px;border:1px solid transparent;border-radius:10px;
+    z-index:1;min-height:43px;padding:9px 7px;border:1px solid #d4e0ef;border-radius:10px;
     background:#fff;color:#0144ab;font-weight:700;
     box-shadow:none;
     transition:color .2s ease,background-color .2s ease;
@@ -329,7 +331,7 @@
   .dashboard-steps button:active:not(:disabled){transform:none}
   .dashboard-steps button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
 }
-@media(prefers-reduced-motion:reduce){.dashboard-steps button,.dashboard-steps-indicator{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.dashboard-steps button,.dashboard-steps-indicator,.dashboard-step-content{transition:none;animation:none}}
 @media(min-width:801px) and (max-width:1100px){
   .dashboard-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .dashboard-steps button{min-width:0;font-size:11px;white-space:normal;line-height:1.35}

@@ -318,6 +318,7 @@ export default function CandidateDashboard() {
             })}
           </div>
 
+            <div className="dashboard-step-content" key={step}>
             {step === 0 ? (
               <div className="dashboard-personal-layout">
                 <div className="dashboard-fields">
@@ -606,6 +607,7 @@ export default function CandidateDashboard() {
                 </div>
               </div>
             )}
+            </div>
 
             <div className={`dashboard-form-actions${(step >= 1 && step <= 6) ? " has-back" : ""}`}>
               {(step >= 1 && step <= 6) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
