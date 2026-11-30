@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
+import { supabase } from "../supabase";
 import "./portal-login.css";
 
 const assets = "/assets/portal-account/";
@@ -13,12 +14,57 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
   const intent = readIntent();
   const employer = intent === "post";
 
   function unavailable(event?: FormEvent) {
     event?.preventDefault();
     setMessage("Account access will be available soon.");
+  }
+
+  async function login(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+
+    setBusy(true);
+    setMessage("");
+    const fields = new FormData(event.currentTarget);
+    const email = String(fields.get("email") || "").trim();
+    const password = String(fields.get("password") || "");
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+
+    if (error) {
+      setMessage(error.message);
+      return;
+    }
+
+    const fullName =
+      (data.user?.user_metadata?.full_name as string | undefined) ||
+      (data.user?.user_metadata?.name as string | undefined) ||
+      "";
+    localStorage.setItem(
+      "hrwala-candidate-draft",
+      JSON.stringify({ fullName, email: data.user?.email || email }),
+    );
+    history.pushState({}, "", "/dashboard");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  async function loginWithGoogle() {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/dashboard` },
+    });
+    if (error) {
+      setMessage(error.message);
+      setBusy(false);
+    }
   }
 
   function showAuthMode(nextMode: AuthMode) {
@@ -194,7 +240,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
               </p>
             </form>
           ) : (
-            <form className="portal-login-form" onSubmit={unavailable}>
+            <form className="portal-login-form" onSubmit={login}>
               <h2>Log in to HRwala</h2>
               <p className="portal-login-intro">Access your profile</p>
               <label className="portal-login-field">
@@ -202,7 +248,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                 <input
                   type="email"
                   name="email"
-                  autoComplete="off"
+                  autoComplete="email"
                   placeholder="you@example.com"
                   required
                 />
@@ -236,10 +282,15 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                   Forgot password?
                 </button>
               </div>
-              <button className="portal-login-submit" type="submit" disabled>
-                Log In
+              <button className="portal-login-submit" type="submit" disabled={busy}>
+                {busy ? "Logging in..." : "Log In"}
               </button>
-              <button className="portal-login-google" type="button" disabled>
+              <button
+                className="portal-login-google"
+                type="button"
+                onClick={loginWithGoogle}
+                disabled={busy}
+              >
                 <img src={`${assets}google.svg`} alt="" />
                 Log in with Google
               </button>
