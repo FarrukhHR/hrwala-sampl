@@ -16,6 +16,18 @@ const steps = [
 const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Settings", "Account & Privacy"];
 
 type Draft = Record<string, string>;
+type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
+const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionYear: "" });
+function readAcademics(draft: Draft): Academic[] {
+  try {
+    const saved: unknown = JSON.parse(draft.academics || "null");
+    if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
+      ["degree", "fieldOfStudy", "institution", "completionYear"].every(key => typeof entry[key] === "string"))) {
+      return saved as Academic[];
+    }
+  } catch { /* Fall back to the earlier single-qualification draft. */ }
+  return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionYear: draft.graduationYear || "" }];
+}
 
 function readDraft(): Draft {
   try {
@@ -61,7 +73,7 @@ export default function CandidateDashboard() {
             "",
           email: user.email || stored.email || "",
         };
-        localStorage.setItem("hrwala-candidate-draft", JSON.stringify(authenticatedDraft));
+        localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...readDraft(), ...authenticatedDraft }));
         setDraft(current => ({ ...current, ...authenticatedDraft }));
         return;
       }
@@ -75,6 +87,7 @@ export default function CandidateDashboard() {
     };
   }, []);
   const [draft, setDraft] = useState<Draft>(stored);
+  const [academics, setAcademics] = useState<Academic[]>(() => readAcademics(stored));
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
@@ -82,7 +95,7 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    localStorage.setItem("hrwala-candidate-draft", JSON.stringify(draft));
+    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics) }));
     if (step < steps.length - 1) {
       selectStep(step + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -159,7 +172,7 @@ export default function CandidateDashboard() {
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
-          <form className="dashboard-step-form" onSubmit={updateStep}>
+          <form className={`dashboard-step-form${step === 1 ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               const locked = index === steps.length - 1;
@@ -209,15 +222,52 @@ export default function CandidateDashboard() {
                   </label>
                 </div>
               </div>
+            ) : step === 1 ? (
+              <div className="dashboard-academics" data-node-id="694:848">
+                <div className="dashboard-academic-entries">
+                  {academics.map((academic, index) => (
+                    <div className="dashboard-academic-entry" key={index}>
+                      {index > 0 && <div className="dashboard-academic-entry-title">
+                        <h4>Qualification {index + 1}</h4>
+                        <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
+                          aria-label={`Remove qualification ${index + 1}`}>Remove</button>
+                      </div>}
+                      <div className="dashboard-academic-fields">
+                        {([
+                          ["degree", "Degree", "BSCS"],
+                          ["fieldOfStudy", "Field of Study", "Computer Science"],
+                          ["institution", "Institution", "Punjab University"],
+                          ["completionYear", "Completion Year", "2024"],
+                        ] as const).map(([name, label, placeholder]) => (
+                          <label className="dashboard-field" key={name}>
+                            <span>{label}</span>
+                            <input name={`academics[${index}].${name}`} value={academic[name]} placeholder={placeholder}
+                              type={name === "completionYear" ? "number" : "text"}
+                              min={name === "completionYear" ? 1900 : undefined}
+                              max={name === "completionYear" ? new Date().getFullYear() + 10 : undefined}
+                              step={name === "completionYear" ? 1 : undefined}
+                              required onChange={event => setAcademics(current => current.map((entry, row) =>
+                                row === index ? { ...entry, [name]: event.target.value } : entry))} />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="dashboard-academic-add">
+                  <button type="button" onClick={event => {
+                    if (!event.currentTarget.form?.reportValidity()) return;
+                    const form = event.currentTarget.form;
+                    setAcademics(current => [...current, emptyAcademic()]);
+                    requestAnimationFrame(() => {
+                      const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
+                      fields?.[0]?.focus();
+                    });
+                  }}>Add Another</button>
+                </div>
+              </div>
             ) : (
               <div className="dashboard-secondary-step">
-                {step === 1 && (
-                  <>
-                    {input("degree", "Highest Qualification", "text", "e.g. MBA, BS Software Engineering")}
-                    {input("institution", "Institution", "text", "University or college")}
-                    {input("graduationYear", "Completion Year", "text", "2024")}
-                  </>
-                )}
                 {step === 2 && (
                   <>
                     {input("certification", "Certification", "text", "Certification name")}
@@ -238,7 +288,8 @@ export default function CandidateDashboard() {
               </div>
             )}
 
-            <div className="dashboard-form-actions">
+            <div className={`dashboard-form-actions${step === 1 ? " has-back" : ""}`}>
+              {step === 1 && <button className="dashboard-back" type="button" onClick={() => selectStep(0)}>Back</button>}
               <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
             </div>
           </form>

@@ -177,3 +177,30 @@
 @media(prefers-reduced-motion:reduce){
   .dashboard-mobile-navigation::details-content,.dashboard-menu-chevron{transition:none}
 }
+
+/* Academics: second profile step, matching the shared dashboard form. */
+.dashboard-academics{display:flex;flex-direction:column;gap:14px;min-height:0}
+.dashboard-academic-entries{display:flex;flex-direction:column;gap:20px;min-height:0}
+.dashboard-academic-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 26px}
+.dashboard-academic-entry-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding-top:14px;border-top:1px solid #e5ebf3}
+.dashboard-academic-entry-title h4{margin:0;font-size:13px;font-weight:600;color:#20344e}
+.dashboard-academic-entry-title button{padding:4px 0;border:0;background:transparent;color:#0144ab;font:600 11px DashboardPoppins,sans-serif;cursor:pointer}
+.dashboard-academic-add{display:flex;justify-content:flex-end}
+.dashboard-academic-add button{min-width:124px;min-height:36px;padding:7px 14px;border:1px solid #0144ab;border-radius:6px;background:#fff;color:#0144ab;font:700 12px/1.4 DashboardPoppins,sans-serif;cursor:pointer}
+.dashboard-form-actions.has-back{flex-direction:row;justify-content:space-between}
+.dashboard-form-actions button.dashboard-back{width:105px;border:1px solid #0144ab;background:#fff;color:#0144ab}
+@media(min-width:1101px){
+  .is-academics .dashboard-academics{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 2px;scrollbar-width:thin}
+  .is-academics .dashboard-academic-fields{gap:20px 26px}
+  .is-academics .dashboard-field{font-size:14px}
+  .is-academics .dashboard-field input{height:41px;font-size:13px;padding:0 12px}
+  .is-academics .dashboard-form-actions{margin-top:20px}
+}
+@media(max-width:800px){
+  .dashboard-academic-fields{gap:16px 14px}
+  .dashboard-academic-add button{min-height:40px;font-size:11px}
+  .dashboard-form-actions.has-back{gap:12px}
+  .dashboard-form-actions.has-back button{width:auto;min-width:110px}
+  .dashboard-form-actions.has-back button:last-child{margin-left:auto}
+}
+@media(max-width:520px){.dashboard-academic-fields{grid-template-columns:minmax(0,1fr)}}
