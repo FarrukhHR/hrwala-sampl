@@ -344,7 +344,8 @@
 .dashboard-fields input[type=date]{min-width:0;display:block}
 @media(max-width:800px){.dashboard-fields .dashboard-field select{height:42px;padding:0 10px;font-size:12px}}
 
-.dashboard-fields .dashboard-field select[name="city"]{
+.dashboard-fields .dashboard-field select[name="city"],
+.dashboard-fields .dashboard-field select[name="gender"]{
   appearance:none;-webkit-appearance:none;padding-right:36px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%2320344e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 15px center;background-size:9px 6px;

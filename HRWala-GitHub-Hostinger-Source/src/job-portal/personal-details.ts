@@ -1,4 +1,5 @@
-﻿export const profileCities = ['Abbottabad', 'Attock', 'Bahawalpur', 'Bannu', 'Chiniot', 'Dera Ghazi Khan', 'Faisalabad', 'Gilgit', 'Gujranwala', 'Gujrat', 'Hunza', 'Hyderabad', 'Islamabad', 'Jhelum', 'Karachi', 'Kasur', 'Kohat', 'Lahore', 'Mardan', 'Mirpur', 'Multan', 'Muzaffarabad', 'Nawabshah', 'Peshawar', 'Quetta', 'Rahim Yar Khan', 'Rawalpindi', 'Sahiwal', 'Sargodha', 'Sheikhupura', 'Sialkot', 'Skardu', 'Sukkur', 'Taxila', 'Wah Cantt'];
+import { pakistanCities } from './pakistan-cities';
+export const profileCities = pakistanCities;
 export function formatPhone(value: string) {
   let digits = value.replace(/\D/g, '');
   if (digits.startsWith('92') && digits.length >= 12) digits = '0' + digits.slice(2);
@@ -35,6 +36,7 @@ export function displayBirthDate(value: string) {
   return iso ? iso.split('-').reverse().join('/') : '';
 }
 export function normalizePersonalDetails(draft: Record<string, string>) {
-  return { ...draft, contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
+  const gender = ['Male', 'Female', 'Prefer not to say'].find(option => option.toLowerCase() === (draft.gender || '').trim().toLowerCase()) || '';
+  return { ...draft, gender, contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
     dob: normalizeBirthDate(draft.dob || ''), age: ageFromBirthDate(draft.dob || '') };
 }

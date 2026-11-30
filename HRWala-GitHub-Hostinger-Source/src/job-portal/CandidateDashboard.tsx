@@ -308,6 +308,14 @@ export default function CandidateDashboard() {
         {profileCities.map(city => <option key={city} value={city}>{city}</option>)}
       </select>
     </label>;
+    if (name === "gender") return <label className="dashboard-field"><span>{label}</span>
+      <select name="gender" aria-label="Gender" value={draft.gender || ""} required onChange={event => setDraft(current => ({ ...current, gender: event.target.value }))}>
+        <option value="" disabled>Select your gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+    </label>;
     const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
     return <label className="dashboard-field"><span>{label}</span>
       <input name={name} type={dob ? "date" : type}
