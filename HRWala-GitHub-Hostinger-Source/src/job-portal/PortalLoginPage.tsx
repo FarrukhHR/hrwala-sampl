@@ -29,6 +29,28 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
+  function createProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const password = String(fields.get("password") || "");
+    const confirmation = String(fields.get("confirmPassword") || "");
+    if (password !== confirmation) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+    localStorage.setItem(
+      "hrwala-candidate-draft",
+      JSON.stringify({
+        fullName: fields.get("name") || "",
+        email: fields.get("email") || "",
+      }),
+    );
+    history.pushState({}, "", "/dashboard");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   const signup = initialMode === "signup";
 
   return (
@@ -68,6 +90,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
           {signup ? (
             <form
               className={`portal-login-form portal-signup-form${employer ? " is-employer" : ""}`}
+              onSubmit={createProfile}
             >
               <h2>Create Your HRwala Profile</h2>
               <p className="portal-login-intro">
@@ -85,6 +108,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                       name={employer ? "company" : "name"}
                       autoComplete={employer ? "organization" : "name"}
                       placeholder={employer ? "Enter your company name" : "Enter your full name"}
+                      required
                     />
                   </label>
                   <label className="portal-login-field">
@@ -94,6 +118,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                       name="email"
                       autoComplete="email"
                       placeholder="you@example.com"
+                      required
                     />
                   </label>
                 </div>
@@ -117,6 +142,8 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                     aria-label="Password"
                     autoComplete="new-password"
                     placeholder="Create a password"
+                    minLength={6}
+                    required
                   />
                   <button
                     type="button"
@@ -137,6 +164,8 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                     aria-label="Confirm password"
                     autoComplete="new-password"
                     placeholder="Re-enter your password"
+                    minLength={6}
+                    required
                   />
                   <button
                     type="button"
@@ -149,13 +178,14 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
               </label>
 
               <label className="portal-signup-terms">
-                <input type="checkbox" name="terms" />
+                <input type="checkbox" name="terms" required />
                 <span>I agree to the Terms of Service and Privacy Policy</span>
               </label>
 
-              <button className="portal-login-submit" type="button" disabled>
+              <button className="portal-login-submit" type="submit" disabled={employer}>
                 Create Profile
               </button>
+              {message && <p className="portal-login-message" role="status">{message}</p>}
               <p className="portal-login-switch">
                 Already have an account?
                 <button type="button" onClick={() => showAuthMode("login")}>
