@@ -32,48 +32,24 @@ export default function CandidateDashboard() {
       window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
     }
   }, []);
-  const [step, setStep] = useState(Number(sessionStorage.getItem("hrwala-onboarding-step")) || 0);
-  const [completed, setCompleted] = useState<Set<number>>(() => {
-    try {
-      return new Set(JSON.parse(localStorage.getItem("hrwala-onboarding-completed") || "[]"));
-    } catch {
-      return new Set();
-    }
+  const [draft, setDraft] = useState<Draft>(stored);
+  const [step, setStep] = useState(() => {
+    const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
+    return Number.isInteger(saved) && saved >= 0 && saved < steps.length - 1 ? saved : 0;
   });
-  const [notice, setNotice] = useState("");
-  const onboardingComplete = completed.size === steps.length;
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const draft = { ...readDraft(), step: String(step) };
-    form.forEach((value, key) => {
-      if (typeof value === "string") draft[key] = value;
-    });
+    // Only Personal Details is editable during this preview rollout.
+    if (step !== 0) return;
     localStorage.setItem("hrwala-candidate-draft", JSON.stringify(draft));
-
-    const nextCompleted = new Set(completed);
-    nextCompleted.add(step);
-    setCompleted(nextCompleted);
-    localStorage.setItem("hrwala-onboarding-completed", JSON.stringify([...nextCompleted]));
-
-    if (step < steps.length - 1) {
-      const next = step + 1;
-      setStep(next);
-      sessionStorage.setItem("hrwala-onboarding-step", String(next));
-      setNotice("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      setNotice("Profile setup complete. Your dashboard sections are now available.");
-      sessionStorage.removeItem("hrwala-onboarding-step");
-    }
+    selectStep(1);
   }
 
   function selectStep(index: number) {
-    if (index > step && !completed.has(index - 1)) return;
+    if (index < 0 || index >= steps.length - 1) return;
     setStep(index);
     sessionStorage.setItem("hrwala-onboarding-step", String(index));
-    setNotice("");
   }
 
   function input(name: string, label: string, type = "text", placeholder = "") {
@@ -83,7 +59,9 @@ export default function CandidateDashboard() {
         <input
           name={name}
           type={type}
-          defaultValue={stored[name] || ""}
+          value={step === 0 ? draft[name] || "" : ""}
+          onChange={event => setDraft(current => ({ ...current, [name]: event.target.value }))}
+          disabled={step !== 0}
           placeholder={placeholder}
           required
         />
@@ -106,8 +84,8 @@ export default function CandidateDashboard() {
                 key={item}
                 type="button"
                 className={index === 0 ? "is-active" : ""}
-                disabled={index > 0 && !onboardingComplete}
-                title={index > 0 && !onboardingComplete ? "Complete your profile first" : undefined}
+                disabled={index > 0}
+                title={index > 0 ? "Coming soon" : undefined}
               >
                 {item}
               </button>
@@ -117,19 +95,20 @@ export default function CandidateDashboard() {
 
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
+          <form className="dashboard-step-form" onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
-              const locked = index > step && !completed.has(index - 1);
+              const locked = index === steps.length - 1;
               return (
                 <button
                   key={name}
                   type="button"
                   role="tab"
                   aria-selected={index === step}
-                  className={`${index === step ? "is-active" : ""}${completed.has(index) ? " is-complete" : ""}`}
+                  className={index === step ? "is-active" : ""}
                   disabled={locked}
                   onClick={() => selectStep(index)}
-                  title={locked ? "Complete the previous step first" : undefined}
+                  title={locked ? "Coming soon" : undefined}
                 >
                   {name}
                 </button>
@@ -137,7 +116,6 @@ export default function CandidateDashboard() {
             })}
           </div>
 
-          <form className="dashboard-step-form" onSubmit={updateStep}>
             {step === 0 ? (
               <div className="dashboard-personal-layout">
                 <div className="dashboard-fields">
@@ -169,6 +147,7 @@ export default function CandidateDashboard() {
               </div>
             ) : (
               <div className="dashboard-secondary-step">
+                <p className="dashboard-preview-note">Preview only. These details will be available to complete soon.</p>
                 {step === 1 && (
                   <>
                     {input("degree", "Highest Qualification", "text", "e.g. MBA, BS Software Engineering")}
@@ -197,8 +176,7 @@ export default function CandidateDashboard() {
             )}
 
             <div className="dashboard-form-actions">
-              {notice && <p className="dashboard-notice" role="status">{notice}</p>}
-              <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
+              <button type="submit" disabled={step !== 0}>Save &amp; Next</button>
             </div>
           </form>
         </section>
