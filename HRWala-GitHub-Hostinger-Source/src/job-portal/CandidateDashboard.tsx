@@ -19,7 +19,60 @@ const steps = [
 const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Settings", "Account & Privacy"];
 
 type Draft = Record<string, string>;
-type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
+type Academic = { degree: string; fieldOfStudy: string; institution: string; completionFrom: string; completionTo: string };
+const degreeOptions = [
+  "Matric / SSC", "O Levels", "Intermediate / HSSC", "A Levels", "DAE", "Diploma",
+  "Associate Degree", "BA", "BSc", "BBA", "BCom", "BS", "BEd", "BArch", "BDS",
+  "BE", "BEng", "LLB", "MBBS", "Pharm-D", "MA", "MSc", "MBA", "MCom", "MS",
+  "MPhil", "MEd", "MArch", "MDS", "LLM", "PhD", "Postdoctoral", "Professional Certificate"
+];
+const fieldOfStudyOptions = [
+  "Accounting", "Agriculture", "Architecture", "Artificial Intelligence", "Banking & Finance",
+  "Biochemistry", "Biology", "Biomedical Engineering", "Business Administration", "Chemistry",
+  "Civil Engineering", "Commerce", "Communication Studies", "Computer Science", "Data Science",
+  "Dentistry", "Economics", "Education", "Electrical Engineering", "Electronics", "English",
+  "Environmental Sciences", "Fashion & Textile", "Fine Arts", "Food Science", "Graphic Design",
+  "Hotel & Hospitality Management", "Human Resource Management", "Information Technology",
+  "International Relations", "Islamic Studies", "Journalism & Mass Communication", "Law",
+  "Marketing", "Mathematics", "Mechanical Engineering", "Media Studies", "Medicine", "Nursing",
+  "Pharmacy", "Philosophy", "Physics", "Political Science", "Psychology", "Public Administration",
+  "Social Sciences", "Sociology", "Software Engineering", "Statistics", "Supply Chain Management",
+  "Urdu", "Veterinary Sciences", "Other"
+];
+const institutionOptions = [
+  "Aga Khan University", "Air University", "Allama Iqbal Open University", "Bahauddin Zakariya University",
+  "Bahria University", "Beaconhouse National University", "Capital University of Science & Technology",
+  "COMSATS University Islamabad", "DHA Suffa University", "Dow University of Health Sciences",
+  "Fatima Jinnah Women University", "Federal Urdu University", "Forman Christian College",
+  "GIFT University", "Ghulam Ishaq Khan Institute", "Government College University Faisalabad",
+  "Government College University Lahore", "Habib University", "Hamdard University", "Hazara University",
+  "IBA Karachi", "IBA Sukkur", "Information Technology University", "International Islamic University",
+  "Iqra University", "Islamia University Bahawalpur", "Karachi Institute of Economics and Technology",
+  "Kinnaird College for Women", "Lahore College for Women University", "Lahore Garrison University",
+  "Lahore School of Economics", "Lahore University of Management Sciences", "Liaquat University of Medical & Health Sciences",
+  "Mehran University of Engineering and Technology", "National Defence University", "National Textile University",
+  "National University of Computer and Emerging Sciences", "National University of Medical Sciences",
+  "National University of Modern Languages", "National University of Sciences and Technology",
+  "NED University of Engineering and Technology", "NFC Institute of Engineering and Technology",
+  "Pakistan Institute of Engineering and Applied Sciences", "Quaid-i-Azam University", "Rawalpindi Medical University",
+  "Riphah International University", "Shaheed Zulfikar Ali Bhutto Institute of Science and Technology",
+  "Sir Syed University of Engineering and Technology", "University of Agriculture Faisalabad",
+  "University of Azad Jammu and Kashmir", "University of Balochistan", "University of Central Punjab",
+  "University of Engineering and Technology Lahore", "University of Engineering and Technology Peshawar",
+  "University of Engineering and Technology Taxila", "University of Gujrat", "University of Haripur",
+  "University of Karachi", "University of Lahore", "University of Malakand", "University of Management and Technology",
+  "University of Peshawar", "University of Sargodha", "University of Sindh", "University of Swat",
+  "University of the Punjab", "Virtual University of Pakistan", "Ziauddin University",
+  "Adamjee Government Science College", "Aitchison College", "Bahria College Karachi",
+  "Cadet College Hassan Abdal", "Cadet College Petaro", "Concordia Colleges", "DJ Science College",
+  "Fazaia Degree College", "Forman Christian College (Intermediate)", "Government College of Commerce",
+  "Government College for Women", "Government Islamia College Civil Lines", "Government Islamia College Lahore",
+  "Khyber Government College", "Kinnaird College (Intermediate)", "Liaquat College of Medicine & Dentistry",
+  "Punjab College", "Punjab Group of Colleges", "Riphah International College",
+  "Sindh Muslim Government Science College", "Superior College", "The Educators College",
+  "University College Peshawar", "Other College / University"
+];
+const academicYears = Array.from({ length: 81 }, (_, index) => String(new Date().getFullYear() + 10 - index));
 type ProfessionEntry = { profession: string; sector: string; experience: string };
 const professionOptions = ["Finance", "Accounting", "Human Resources", "Administration", "Information Technology", "Engineering", "Sales", "Marketing", "Business Development", "Customer Service", "Operations", "Hospitality", "Healthcare", "Education", "Legal", "Design", "Supply Chain", "Project Management", "Consulting", "Other"];
 const sectorOptions = ["Business Development", "Information Technology", "Manufacturing", "Recruitment", "Services", "Education", "Banking", "Real Estate", "Healthcare", "Insurance", "N.G.O.", "Retail", "Accounting", "Travel", "Call Center", "Construction", "BPO", "Consultants", "Electronics", "Hospitality", "Other"];
@@ -75,16 +128,22 @@ function experiencePeriod(from: string, to: string) {
   const years = Math.floor(months / 12), remainder = months % 12;
   return [years ? years + (years === 1 ? " year" : " years") : "", remainder || !years ? remainder + (remainder === 1 ? " month" : " months") : ""].filter(Boolean).join(", ");
 }
-const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionYear: "" });
+const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionFrom: "", completionTo: "" });
 function readAcademics(draft: Draft): Academic[] {
   try {
     const saved: unknown = JSON.parse(draft.academics || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
-      ["degree", "fieldOfStudy", "institution", "completionYear"].every(key => typeof entry[key] === "string"))) {
-      return saved as Academic[];
+      ["degree", "fieldOfStudy", "institution"].every(key => typeof entry[key] === "string"))) {
+      return (saved as Array<Record<string, string>>).map(entry => ({
+        degree: entry.degree || "",
+        fieldOfStudy: entry.fieldOfStudy || "",
+        institution: entry.institution || "",
+        completionFrom: entry.completionFrom || entry.completionYear || "",
+        completionTo: entry.completionTo || entry.completionYear || "",
+      }));
     }
   } catch { /* Fall back to the earlier single-qualification draft. */ }
-  return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionYear: draft.graduationYear || "" }];
+  return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionFrom: draft.graduationYear || "", completionTo: draft.graduationYear || "" }];
 }
 
 function readDraft(): Draft {
@@ -467,23 +526,42 @@ export default function CandidateDashboard() {
                           aria-label={`Remove qualification ${index + 1}`}>Remove</button>
                       </div>}
                       <div className="dashboard-academic-fields">
-                        {([
-                          ["degree", "Degree", "Enter your degree"],
-                          ["fieldOfStudy", "Field of Study", "Enter your field of study"],
-                          ["institution", "Institution", "Enter institution name"],
-                          ["completionYear", "Completion Year", "Enter completion year"],
-                        ] as const).map(([name, label, placeholder]) => (
-                          <label className="dashboard-field" key={name}>
-                            <span>{label}</span>
-                            <input name={`academics[${index}].${name}`} value={academic[name]} placeholder={placeholder}
-                              type={name === "completionYear" ? "number" : "text"}
-                              min={name === "completionYear" ? 1900 : undefined}
-                              max={name === "completionYear" ? new Date().getFullYear() + 10 : undefined}
-                              step={name === "completionYear" ? 1 : undefined}
-                              required onChange={event => setAcademics(current => current.map((entry, row) =>
-                                row === index ? { ...entry, [name]: event.target.value } : entry))} />
-                          </label>
-                        ))}
+                        <label className="dashboard-field">
+                          <span>Degree</span>
+                          <input list={`degree-options-${index}`} name={`academics[${index}].degree`} value={academic.degree}
+                            placeholder="Select or type degree" required
+                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, degree: event.target.value } : entry))} />
+                          <datalist id={`degree-options-${index}`}>{degreeOptions.map(option => <option key={option} value={option} />)}</datalist>
+                        </label>
+                        <label className="dashboard-field">
+                          <span>Field of Study</span>
+                          <input list={`field-options-${index}`} name={`academics[${index}].fieldOfStudy`} value={academic.fieldOfStudy}
+                            placeholder="Select or type field" required
+                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, fieldOfStudy: event.target.value } : entry))} />
+                          <datalist id={`field-options-${index}`}>{fieldOfStudyOptions.map(option => <option key={option} value={option} />)}</datalist>
+                        </label>
+                        <label className="dashboard-field">
+                          <span>Institution</span>
+                          <input list={`institution-options-${index}`} name={`academics[${index}].institution`} value={academic.institution}
+                            placeholder="Select or type institution" required
+                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, institution: event.target.value } : entry))} />
+                          <datalist id={`institution-options-${index}`}>{institutionOptions.map(option => <option key={option} value={option} />)}</datalist>
+                        </label>
+                        <fieldset className="dashboard-field dashboard-academic-years">
+                          <legend>Completion Year</legend>
+                          <div>
+                            <select name={`academics[${index}].completionFrom`} aria-label="Completion year from" value={academic.completionFrom} required
+                              onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, completionFrom: event.target.value, completionTo: Number(entry.completionTo) < Number(event.target.value) ? event.target.value : entry.completionTo } : entry))}>
+                              <option value="" disabled>From</option>
+                              {academicYears.map(year => <option key={year} value={year}>{year}</option>)}
+                            </select>
+                            <select name={`academics[${index}].completionTo`} aria-label="Completion year to" value={academic.completionTo} required
+                              onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, completionTo: event.target.value } : entry))}>
+                              <option value="" disabled>To</option>
+                              {academicYears.filter(year => !academic.completionFrom || Number(year) >= Number(academic.completionFrom)).map(year => <option key={year} value={year}>{year}</option>)}
+                            </select>
+                          </div>
+                        </fieldset>
                       </div>
                     </div>
                   ))}
