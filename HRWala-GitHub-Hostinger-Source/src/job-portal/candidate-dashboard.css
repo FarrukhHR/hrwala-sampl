@@ -36,7 +36,7 @@
 .dashboard-form-actions button{width:153px;min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:700 14px DashboardPoppins,sans-serif;cursor:pointer}
 .dashboard-notice{margin:0 auto 0 0;color:#176b3a;font-size:13px}
 .candidate-dashboard :is(button,input):focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
-.dashboard-step-content{animation:dashboard-step-content-in .3s ease-out}
+.dashboard-step-content{animation:dashboard-step-content-in .5s ease-out}
 @keyframes dashboard-step-content-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes dashboard-step-select{
   0%{transform:translateY(2px) scale(.97);opacity:.78}
@@ -78,13 +78,11 @@
     font-size:clamp(10px,.93vw,13px);
     transition:color .2s ease,background-color .2s ease,transform .2s ease,box-shadow .2s ease,border-color .2s ease
   }
-  .dashboard-steps button:hover:not(:disabled){
-    background:#e9f1fc;transform:translateY(-1px);box-shadow:0 4px 10px rgba(1,68,171,.1)
-  }
+  .dashboard-steps button:hover:not(:disabled){background:transparent;transform:none;box-shadow:none}
   .dashboard-steps button:active:not(:disabled){transform:translateY(0)}
   .dashboard-steps button.is-active{
     border-color:#0144ab;background:#0144ab;color:#fff;
-    box-shadow:0 5px 12px rgba(1,68,171,.22);animation:dashboard-step-select .22s ease-out
+    box-shadow:none;animation:dashboard-step-select .42s ease-out
   }
   .dashboard-personal-layout{grid-template-columns:minmax(0,1fr) clamp(140px,11vw,180px);gap:28px;flex:1;min-height:0}
   .dashboard-fields{gap:12px 20px;align-content:start}
@@ -314,7 +312,7 @@
 /* Sliding onboarding selector, consistent with Browse Jobs tabs. */
 @media(min-width:801px){
   .dashboard-steps{position:relative;gap:10px;padding:5px 2px 9px;border:0;border-radius:0;background:transparent;overflow:visible}
-  .dashboard-steps-indicator{position:absolute;z-index:0;left:0;top:0;border-radius:10px;background:#0144ab;visibility:hidden;transition:transform .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1)}
+  .dashboard-steps-indicator{position:absolute;z-index:0;left:0;top:0;border-radius:10px;background:#0144ab;visibility:hidden;transition:transform .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1)}
   .dashboard-steps button{
     z-index:1;min-height:43px;padding:9px 7px;border:1px solid #d4e0ef;border-radius:10px;
     background:#fff;color:#0144ab;font-weight:700;
@@ -326,7 +324,7 @@
   .dashboard-steps button.is-active{
     border-color:transparent;background:transparent;color:#fff;box-shadow:none;animation:none;
   }
-  .dashboard-steps button:hover:not(:disabled):not(.is-active){background:#f0f5fc}
+  .dashboard-steps button:hover:not(:disabled):not(.is-active){background:#fff}
   .dashboard-steps button.is-active:hover{background:transparent}
   .dashboard-steps button:active:not(:disabled){transform:none}
   .dashboard-steps button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
