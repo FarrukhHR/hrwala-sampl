@@ -17,6 +17,19 @@ const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Sett
 
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
+type SkillEntry = { skill: string; tools: string; practiced: string; level: string };
+const skillLevels = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
+const emptySkill = (): SkillEntry => ({ skill: "", tools: "", practiced: "", level: "" });
+function readSkills(draft: Draft): SkillEntry[] {
+  try {
+    const saved: unknown = JSON.parse(draft.skillEntries || "null");
+    if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
+      ["skill", "tools", "practiced", "level"].every(key => typeof entry[key] === "string"))) {
+      return saved.length === 1 ? [...saved as SkillEntry[], emptySkill()] : saved as SkillEntry[];
+    }
+  } catch { /* Keep the earlier free-text skills draft below. */ }
+  return [{ ...emptySkill(), skill: draft.skills || "" }, emptySkill()];
+}
 type Expertise = { responsibility: string; details: string };
 const emptyExpertise = (): Expertise => ({ responsibility: "", details: "" });
 function readExpertise(draft: Draft): Expertise[] {
@@ -156,6 +169,7 @@ export default function CandidateDashboard() {
     institution: stored.certificationProvider || "",
     graduationYear: stored.certificationYear || "",
   }));
+  const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
   const [step, setStep] = useState(() => {
@@ -165,7 +179,7 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences), expertiseEntries: JSON.stringify(expertiseEntries) }));
+    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences), expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries) }));
     if (step < steps.length - 1) {
       selectStep(step + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -242,7 +256,7 @@ export default function CandidateDashboard() {
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
-          <form className={`dashboard-step-form${(step >= 1 && step <= 4) ? " is-academics" : ""}`} onSubmit={updateStep}>
+          <form className={`dashboard-step-form${(step >= 1 && step <= 5) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               const locked = index === steps.length - 1;
@@ -462,15 +476,56 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
+            ) : step === 5 ? (
+              <div className="dashboard-academics dashboard-skill-set" data-node-id="695:265">
+                <div className="dashboard-academic-entries">
+                  {skillEntries.map((entry, index) => {
+                    const required = index === 0 || Object.values(entry).some(value => !!value.trim());
+                    const update = (name: keyof SkillEntry, value: string) => setSkillEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
+                    return <div className="dashboard-academic-entry" key={index}>
+                      {index > 1 && <div className="dashboard-academic-entry-title">
+                        <h4>Skill {index + 1}</h4>
+                        <button type="button" aria-label={`Remove skill ${index + 1}`}
+                          onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                      </div>}
+                      <div className="dashboard-skill-fields">
+                        {([
+                          ["skill", "Skill", "Enter your skill"],
+                          ["tools", "Tools", "Enter tools you use"],
+                          ["practiced", "Years Practiced", "Enter years and months"],
+                        ] as const).map(([name, label, placeholder]) => (
+                          <label className="dashboard-field" key={name}><span>{label}</span>
+                            <input name={`skills[${index}].${name}`} value={entry[name]} placeholder={placeholder} required={required}
+                              onChange={event => update(name, event.target.value)} />
+                          </label>
+                        ))}
+                        <label className="dashboard-field"><span>Skills Level</span>
+                          <select name={`skills[${index}].level`} value={entry.level} required={required} onChange={event => update("level", event.target.value)}>
+                            <option value="" disabled>Select skill level</option>
+                            {skillLevels.map(level => <option key={level} value={level}>{level}</option>)}
+                          </select>
+                        </label>
+                      </div>
+                    </div>;
+                  })}
+                </div>
+                <div className="dashboard-academic-add">
+                  <button type="button" onClick={event => {
+                    const form = event.currentTarget.form;
+                    if (!form?.reportValidity()) return;
+                    setSkillEntries(current => [...current, emptySkill()]);
+                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
+                  }}>Add Another</button>
+                </div>
+              </div>
             ) : (
               <div className="dashboard-secondary-step">
-                {step === 5 && input("skills", "Skills", "text", "Enter skills, separated by commas")}
                 {step === 6 && input("profession", "Profession", "text", "Enter your profession")}
               </div>
             )}
 
-            <div className={`dashboard-form-actions${(step >= 1 && step <= 4) ? " has-back" : ""}`}>
-              {(step >= 1 && step <= 4) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
+            <div className={`dashboard-form-actions${(step >= 1 && step <= 5) ? " has-back" : ""}`}>
+              {(step >= 1 && step <= 5) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
             </div>
           </form>

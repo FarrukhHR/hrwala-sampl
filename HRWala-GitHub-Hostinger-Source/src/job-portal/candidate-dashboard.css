@@ -247,3 +247,17 @@
 }
 
 .dashboard-academic-entries,.dashboard-academic-entry,.dashboard-academic-add{flex-shrink:0}
+
+.dashboard-skill-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.dashboard-skill-set .dashboard-academic-entries{gap:40px}
+.dashboard-skill-fields select{min-width:0;width:100%;height:41px;padding:0 10px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;color:#20344e;font:400 13px DashboardPoppins,sans-serif;cursor:pointer}
+.dashboard-skill-fields select:has(option[value=""]:checked){color:#748298}
+.dashboard-skill-fields select:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
+@media(max-width:1100px){.dashboard-skill-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}}
+@media(max-width:800px){
+  .dashboard-skill-fields select{height:42px;font-size:12px}
+  .dashboard-skill-set .dashboard-academic-entries{gap:22px}
+  .dashboard-skill-set .dashboard-academic-entry+.dashboard-academic-entry{padding-top:18px;border-top:1px solid #e5ebf3}
+  .dashboard-skill-set .dashboard-academic-entry-title{padding-top:0;border:0}
+}
+@media(max-width:520px){.dashboard-skill-fields{grid-template-columns:minmax(0,1fr)}}
