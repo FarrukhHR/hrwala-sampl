@@ -90,3 +90,35 @@
   .dashboard-upload{height:122px;flex-basis:122px}
   .dashboard-form-actions{margin-top:12px}
 }
+
+.dashboard-mobile-navigation{display:none}
+@media(max-width:800px){
+  .candidate-dashboard{background:#eff5fd}
+  .dashboard-shell{display:block;min-height:0;margin:0;padding:16px 14px 24px;border-radius:0}
+  .dashboard-sidebar h1{margin:0 0 12px;font-size:24px;text-align:left}
+  .dashboard-sidebar nav{display:none}
+  .dashboard-mobile-navigation{display:block;margin-bottom:18px}
+  .dashboard-mobile-navigation>span{display:block;margin-bottom:5px;font-size:11px;color:#576780}
+  .dashboard-mobile-navigation select{width:100%;height:44px;padding:0 12px;border:1px solid #c6d6e9;border-radius:10px;background:#fff;color:#0144ab;font:600 13px DashboardPoppins,sans-serif}
+  .dashboard-profile{padding:18px 14px;border-radius:16px}
+  .dashboard-profile h2{margin:0 0 14px;font-size:23px;line-height:1.3}
+  .dashboard-step-form{min-height:0;padding:0;border:0;border-radius:0}
+  .dashboard-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;margin-bottom:22px;padding:0}
+  .dashboard-steps button{min-width:0;min-height:40px;padding:8px 5px;font-size:11px;line-height:1.35;white-space:normal;border-radius:8px}
+  .dashboard-steps button:last-child{grid-column:1/-1}
+  .dashboard-personal-layout{display:block}
+  .dashboard-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  .dashboard-field{gap:5px;font-size:12px;line-height:1.4}
+  .dashboard-field input{height:42px;padding:0 10px;font-size:12px}
+  .dashboard-uploads{margin-top:18px;gap:12px}
+  .dashboard-upload{min-height:108px;padding:12px 8px}
+  .dashboard-upload strong{font-size:11px}
+  .dashboard-upload span{font-size:9px}
+  .dashboard-form-actions{margin-top:20px}
+  .dashboard-form-actions button{width:100%;min-height:44px;font-size:13px}
+}
+@media(max-width:520px){
+  .dashboard-fields{grid-template-columns:minmax(0,1fr)}
+  .dashboard-field input{font-size:12px}
+  .dashboard-secondary-step{gap:14px}
+}

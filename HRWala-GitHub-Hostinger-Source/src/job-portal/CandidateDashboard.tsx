@@ -78,6 +78,16 @@ export default function CandidateDashboard() {
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
           <h1>Dashboard</h1>
+          <label className="dashboard-mobile-navigation">
+            <span>Dashboard section</span>
+            <select aria-label="Dashboard section" defaultValue="My Profile">
+              {sidebarItems.map((item, index) => (
+                <option key={item} value={item} disabled={index > 0}>
+                  {item}{index > 0 ? " — Coming soon" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
           <nav aria-label="Dashboard navigation">
             {sidebarItems.map((item, index) => (
               <button
