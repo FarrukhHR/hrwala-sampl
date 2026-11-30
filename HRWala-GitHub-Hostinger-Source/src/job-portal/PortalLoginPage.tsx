@@ -163,7 +163,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                       type="email"
                       name="email"
                       autoComplete="email"
-                      placeholder="you@example.com"
+                      placeholder="Enter your email address"
                       required
                     />
                   </label>
@@ -249,7 +249,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="Enter your email address"
                   required
                 />
               </label>

@@ -55,6 +55,38 @@ function readDraft(): Draft {
   }
 }
 
+
+const experienceMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function ExperienceDate({ label, name, value, minimum, onChange }: {
+  label: string; name: string; value: string; minimum?: string; onChange: (value: string) => void;
+}) {
+  const [year = "", month = ""] = value.split("-");
+  const yearSelect = useRef<HTMLSelectElement>(null);
+  const complete = /^\d{4}-\d{2}$/.test(value);
+  const invalid = complete && minimum && /^\d{4}-\d{2}$/.test(minimum) && value < minimum;
+  useEffect(() => {
+    yearSelect.current?.setCustomValidity(invalid ? "End date must be on or after the start date." : "");
+  }, [invalid]);
+  const lastYear = Math.max(new Date().getFullYear() + 1, Number(year) || 0);
+  return <fieldset className="dashboard-field dashboard-month-field">
+    <legend>{label}</legend>
+    <div className="dashboard-month-selects">
+      <select name={name + ".month"} aria-label={label + " month"} value={month} required
+        onChange={event => onChange(year + "-" + event.target.value)}>
+        <option value="" disabled>Month</option>
+        {experienceMonths.map((monthName, index) => <option key={monthName} value={String(index + 1).padStart(2, "0")}>{monthName}</option>)}
+      </select>
+      <select name={name + ".year"} aria-label={label + " year"} value={year} required ref={yearSelect}
+        aria-invalid={invalid ? true : undefined}
+        onChange={event => onChange(event.target.value + "-" + month)}>
+        <option value="" disabled>Year</option>
+        {Array.from({ length: lastYear - 1899 }, (_, index) => lastYear - index).map(option => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </div>
+    {invalid && <span className="dashboard-date-error" role="alert">End date must be after or equal to start date.</span>}
+  </fieldset>;
+}
+
 export default function CandidateDashboard() {
   const stored = readDraft();
   const mobileMenu = useRef<HTMLDetailsElement>(null);
@@ -222,14 +254,14 @@ export default function CandidateDashboard() {
             {step === 0 ? (
               <div className="dashboard-personal-layout">
                 <div className="dashboard-fields">
-                  {input("fullName", "Full name", "text", "Ayesha Khan")}
-                  {input("contact", "Contact #", "tel", "0310 1234567")}
-                  {input("email", "Email address", "email", "ayesha@example.com")}
-                  {input("city", "City", "text", "Lahore")}
-                  {input("cnic", "CNIC", "text", "35202-0648408-5")}
-                  {input("gender", "Gender", "text", "Female")}
+                  {input("fullName", "Full name", "text", "Enter your full name")}
+                  {input("contact", "Contact #", "tel", "Enter your phone number")}
+                  {input("email", "Email address", "email", "Enter your email address")}
+                  {input("city", "City", "text", "Enter city")}
+                  {input("cnic", "CNIC", "text", "Enter CNIC (XXXXX-XXXXXXX-X)")}
+                  {input("gender", "Gender", "text", "Enter your gender")}
                   {input("dob", "Date of Birth", "text", "DD/MM/YYYY")}
-                  {input("age", "Age", "number", "19")}
+                  {input("age", "Age", "number", "Enter your age")}
                 </div>
 
                 <div className="dashboard-uploads">
@@ -260,10 +292,10 @@ export default function CandidateDashboard() {
                       </div>}
                       <div className="dashboard-academic-fields">
                         {([
-                          ["degree", "Degree", "BSCS"],
-                          ["fieldOfStudy", "Field of Study", "Computer Science"],
-                          ["institution", "Institution", "Punjab University"],
-                          ["completionYear", "Completion Year", "2024"],
+                          ["degree", "Degree", "Enter your degree"],
+                          ["fieldOfStudy", "Field of Study", "Enter your field of study"],
+                          ["institution", "Institution", "Enter institution name"],
+                          ["completionYear", "Completion Year", "Enter completion year"],
                         ] as const).map(([name, label, placeholder]) => (
                           <label className="dashboard-field" key={name}>
                             <span>{label}</span>
@@ -304,10 +336,10 @@ export default function CandidateDashboard() {
                       </div>}
                       <div className="dashboard-academic-fields">
                         {([
-                          ["degree", "Certifications", "MBA"],
-                          ["fieldOfStudy", "Field", "Human Resource"],
-                          ["institution", "Institution", "Punjab University"],
-                          ["completionYear", "Completion Year", "2024"],
+                          ["degree", "Certifications", "Enter certification name"],
+                          ["fieldOfStudy", "Field", "Enter certification field"],
+                          ["institution", "Institution", "Enter institution name"],
+                          ["completionYear", "Completion Year", "Enter completion year"],
                         ] as const).map(([name, label, placeholder]) => (
                           <label className="dashboard-field" key={name}>
                             <span>{label}</span>
@@ -349,9 +381,9 @@ export default function CandidateDashboard() {
                       </div>}
                       <div className="dashboard-academic-fields">
                         {([
-                          ["designation", "Designation", "Finance"],
-                          ["organization", "Organization", "Information Technology"],
-                          ["city", "City", "Lahore"],
+                          ["designation", "Designation", "Enter your job title"],
+                          ["organization", "Organization", "Enter organization name"],
+                          ["city", "City", "Enter city"],
                         ] as const).map(([name, label, placeholder]) => (
                           <label className="dashboard-field" key={name}>
                             <span>{label}</span>
@@ -360,17 +392,11 @@ export default function CandidateDashboard() {
                           </label>
                         ))}
                         <div className="dashboard-experience-dates">
-                          <label className="dashboard-field"><span>From</span>
-                            <input type="month" name={`experiences[${index}].from`} value={experience.from}
-                              min="1900-01" max={experience.to || undefined} required onChange={event => update("from", event.target.value)} />
-                          </label>
-                          <label className="dashboard-field"><span>To</span>
-                            <input type="month" name={`experiences[${index}].to`} value={experience.to}
-                              min={experience.from || "1900-01"} required onChange={event => update("to", event.target.value)} />
-                          </label>
+                          <ExperienceDate label="From" name={`experiences[${index}].from`} value={experience.from} onChange={value => update("from", value)} />
+                          <ExperienceDate label="To" name={`experiences[${index}].to`} value={experience.to} minimum={experience.from} onChange={value => update("to", value)} />
                           <label className="dashboard-field dashboard-experience-period"><span>Period</span>
                             <input name={`experiences[${index}].period`} value={experiencePeriod(experience.from, experience.to)}
-                              placeholder="2 years, 3 months" readOnly />
+                              placeholder="Auto-calculated" readOnly />
                           </label>
                         </div>
                       </div>
@@ -388,9 +414,9 @@ export default function CandidateDashboard() {
               </div>
             ) : (
               <div className="dashboard-secondary-step">
-                {step === 4 && input("expertise", "Area of Expertise", "text", "Your primary expertise")}
-                {step === 5 && input("skills", "Skills", "text", "Separate skills with commas")}
-                {step === 6 && input("profession", "Profession", "text", "e.g. HR Executive")}
+                {step === 4 && input("expertise", "Area of Expertise", "text", "Enter your area of expertise")}
+                {step === 5 && input("skills", "Skills", "text", "Enter skills, separated by commas")}
+                {step === 6 && input("profession", "Profession", "text", "Enter your profession")}
               </div>
             )}
 
