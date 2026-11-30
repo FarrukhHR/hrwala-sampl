@@ -17,6 +17,24 @@ const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Sett
 
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
+type Experience = { designation: string; organization: string; city: string; from: string; to: string };
+const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "" });
+function readExperiences(draft: Draft): Experience[] {
+  try {
+    const saved: unknown = JSON.parse(draft.experiences || "null");
+    if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
+      ["designation", "organization", "city", "from", "to"].every(key => typeof entry[key] === "string"))) return saved as Experience[];
+  } catch { /* Retain values from the earlier experience draft below. */ }
+  return [{ ...emptyExperience(), designation: draft.role || "", organization: draft.company || "" }];
+}
+function experiencePeriod(from: string, to: string) {
+  if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(to) || to < from) return "";
+  const [startYear, startMonth] = from.split("-").map(Number);
+  const [endYear, endMonth] = to.split("-").map(Number);
+  const months = (endYear - startYear) * 12 + endMonth - startMonth;
+  const years = Math.floor(months / 12), remainder = months % 12;
+  return [years ? years + (years === 1 ? " year" : " years") : "", remainder || !years ? remainder + (remainder === 1 ? " month" : " months") : ""].filter(Boolean).join(", ");
+}
 const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionYear: "" });
 function readAcademics(draft: Draft): Academic[] {
   try {
@@ -95,6 +113,7 @@ export default function CandidateDashboard() {
     institution: stored.certificationProvider || "",
     graduationYear: stored.certificationYear || "",
   }));
+  const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
@@ -102,7 +121,7 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications) }));
+    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences) }));
     if (step < steps.length - 1) {
       selectStep(step + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -179,7 +198,7 @@ export default function CandidateDashboard() {
         <section className="dashboard-profile">
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
-          <form className={`dashboard-step-form${(step === 1 || step === 2) ? " is-academics" : ""}`} onSubmit={updateStep}>
+          <form className={`dashboard-step-form${(step >= 1 && step <= 3) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               const locked = index === steps.length - 1;
@@ -317,23 +336,66 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
+            ) : step === 3 ? (
+              <div className="dashboard-academics dashboard-experience" data-node-id="695:90">
+                <div className="dashboard-academic-entries">
+                  {experiences.map((experience, index) => {
+                    const update = (name: keyof Experience, value: string) => setExperiences(current => current.map((entry, row) => row === index ? { ...entry, [name]: value } : entry));
+                    return <div className="dashboard-academic-entry" key={index}>
+                      {index > 0 && <div className="dashboard-academic-entry-title">
+                        <h4>Experience {index + 1}</h4>
+                        <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
+                          aria-label={`Remove experience ${index + 1}`}>Remove</button>
+                      </div>}
+                      <div className="dashboard-academic-fields">
+                        {([
+                          ["designation", "Designation", "Finance"],
+                          ["organization", "Organization", "Information Technology"],
+                          ["city", "City", "Lahore"],
+                        ] as const).map(([name, label, placeholder]) => (
+                          <label className="dashboard-field" key={name}>
+                            <span>{label}</span>
+                            <input name={`experiences[${index}].${name}`} value={experience[name]} placeholder={placeholder}
+                              required onChange={event => update(name, event.target.value)} />
+                          </label>
+                        ))}
+                        <div className="dashboard-experience-dates">
+                          <label className="dashboard-field"><span>From</span>
+                            <input type="month" name={`experiences[${index}].from`} value={experience.from}
+                              min="1900-01" max={experience.to || undefined} required onChange={event => update("from", event.target.value)} />
+                          </label>
+                          <label className="dashboard-field"><span>To</span>
+                            <input type="month" name={`experiences[${index}].to`} value={experience.to}
+                              min={experience.from || "1900-01"} required onChange={event => update("to", event.target.value)} />
+                          </label>
+                          <label className="dashboard-field dashboard-experience-period"><span>Period</span>
+                            <input name={`experiences[${index}].period`} value={experiencePeriod(experience.from, experience.to)}
+                              placeholder="2 years, 3 months" readOnly />
+                          </label>
+                        </div>
+                      </div>
+                    </div>;
+                  })}
+                </div>
+                <div className="dashboard-academic-add">
+                  <button type="button" onClick={event => {
+                    const form = event.currentTarget.form;
+                    if (!form?.reportValidity()) return;
+                    setExperiences(current => [...current, emptyExperience()]);
+                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
+                  }}>Add Another</button>
+                </div>
+              </div>
             ) : (
               <div className="dashboard-secondary-step">
-                {step === 3 && (
-                  <>
-                    {input("company", "Company", "text", "Current or previous company")}
-                    {input("role", "Job Title", "text", "Your role")}
-                    {input("experienceYears", "Years of Experience", "text", "e.g. 3 years")}
-                  </>
-                )}
                 {step === 4 && input("expertise", "Area of Expertise", "text", "Your primary expertise")}
                 {step === 5 && input("skills", "Skills", "text", "Separate skills with commas")}
                 {step === 6 && input("profession", "Profession", "text", "e.g. HR Executive")}
               </div>
             )}
 
-            <div className={`dashboard-form-actions${(step === 1 || step === 2) ? " has-back" : ""}`}>
-              {(step === 1 || step === 2) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
+            <div className={`dashboard-form-actions${(step >= 1 && step <= 3) ? " has-back" : ""}`}>
+              {(step >= 1 && step <= 3) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               <button type="submit">{step === steps.length - 1 ? "Complete Profile" : "Save & Next"}</button>
             </div>
           </form>
