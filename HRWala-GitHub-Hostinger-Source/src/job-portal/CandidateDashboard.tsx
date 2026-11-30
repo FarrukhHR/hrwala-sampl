@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
+import CandidateProfile from "./CandidateProfile";
+import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
 const assets = "/assets/portal-account/";
 const steps = [
@@ -93,6 +95,12 @@ function readDraft(): Draft {
 }
 
 
+function formatProfileMonth(value: string) {
+  if (!/^\d{4}-\d{2}$/.test(value)) return "";
+  const [year, month] = value.split("-").map(Number);
+  if (month < 1 || month > 12) return "";
+  return new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
 const experienceMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function ExperienceDate({ label, name, value, minimum, onChange }: {
   label: string; name: string; value: string; minimum?: string; onChange: (value: string) => void;
@@ -126,6 +134,11 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 
 export default function CandidateDashboard() {
   const stored = readDraft();
+  const [savedProfile, setSavedProfile] = useState<Draft>(stored);
+  const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [photoNotice, setPhotoNotice] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const stepsRef = useRef<HTMLDivElement>(null);
   const stepIndicatorRef = useRef<HTMLSpanElement>(null);
@@ -156,9 +169,9 @@ export default function CandidateDashboard() {
       if (user) {
         const authenticatedDraft = {
           fullName:
+            stored.fullName ||
             (user.user_metadata?.full_name as string | undefined) ||
             (user.user_metadata?.name as string | undefined) ||
-            stored.fullName ||
             "",
           email: user.email || stored.email || "",
         };
@@ -194,6 +207,15 @@ export default function CandidateDashboard() {
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
   });
 
+  useEffect(() => {
+    let active = true;
+    setPhotoUrl("");
+    if (draft.email) void loadProfilePhoto(draft.email).then(photo => photo ? profilePhotoUrl(photo) : "").then(url => {
+      if (active) setPhotoUrl(url);
+    }).catch(() => { /* Profile text remains available if local photo storage is unavailable. */ });
+    return () => { active = false; };
+  }, [draft.email]);
+
   useLayoutEffect(() => {
     const tabs = stepsRef.current;
     const indicator = stepIndicatorRef.current;
@@ -214,17 +236,59 @@ export default function CandidateDashboard() {
       observer.disconnect();
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [step]);
+  }, [step, showProfile]);
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...draft, academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences), expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) }));
+    const snapshot = { ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
+      academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
+      expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) };
+    try {
+      localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot));
+    } catch {
+      setSaveNotice("Your changes could not be saved. Please free up browser storage and try again.");
+      return;
+    }
+    setSavedProfile(snapshot);
+    setDraft(snapshot);
     if (step < steps.length - 1) {
       selectStep(step + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      setSaveNotice("Profile details saved on this device.");
+      sessionStorage.removeItem("hrwala-profile-mode");
+      setShowProfile(true);
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function viewProfile() {
+    if (savedProfile.profileComplete !== "true") return;
+    sessionStorage.removeItem("hrwala-profile-mode");
+    setShowProfile(true);
+    if (mobileMenu.current) mobileMenu.current.open = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function editProfile() {
+    sessionStorage.setItem("hrwala-profile-mode", "edit");
+    setShowProfile(false);
+    selectStep(0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function uploadProfilePhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoNotice("");
+    if (!file.type.startsWith("image/") || file.size > 4 * 1024 * 1024) {
+      setPhotoNotice("Choose an image no larger than 4 MB.");
+      return;
+    }
+    if (!draft.email) { setPhotoNotice("Enter your email address before uploading a picture."); return; }
+    setPhotoBusy(true);
+    try {
+      await storeProfilePhoto(draft.email, file);
+      setPhotoUrl(await profilePhotoUrl(file));
+    } catch { setPhotoNotice("Your picture could not be saved. Please try again."); }
+    finally { setPhotoBusy(false); }
   }
 
   function selectStep(index: number) {
@@ -251,7 +315,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className="candidate-dashboard">
+    <div className={`candidate-dashboard${showProfile ? " is-profile-summary" : ""}`}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
@@ -269,7 +333,7 @@ export default function CandidateDashboard() {
                 <button key={item} type="button" disabled={index > 0}
                   className={index === 0 ? "is-active" : ""}
                   aria-current={index === 0 ? "page" : undefined}
-                  onClick={() => { if (mobileMenu.current) mobileMenu.current.open = false; }}>
+                  onClick={() => { viewProfile(); if (mobileMenu.current) mobileMenu.current.open = false; }}>
                   <span>{item}</span>
                   {index === 0 ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> :
                     <span className="dashboard-menu-status">
@@ -288,6 +352,7 @@ export default function CandidateDashboard() {
                 className={index === 0 ? "is-active" : ""}
                 disabled={index > 0}
                 title={index > 0 ? "Coming soon" : undefined}
+                onClick={index === 0 ? viewProfile : undefined}
               >
                 {item}
               </button>
@@ -295,7 +360,15 @@ export default function CandidateDashboard() {
           </nav>
         </aside>
 
-        <section className="dashboard-profile">
+        {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
+          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
+          certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
+          professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
+          experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
+            formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to)])}
+          expertise={readExpertise(savedProfile).map(row => [row.responsibility, row.details])}
+          skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced])}
+        /> : <section className="dashboard-profile">
           <h2>Create Profile</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
           <form className={`dashboard-step-form${(step >= 1 && step <= 6) ? " is-academics" : ""}`} onSubmit={updateStep}>
@@ -334,9 +407,9 @@ export default function CandidateDashboard() {
 
                 <div className="dashboard-uploads">
                   <label className="dashboard-upload">
-                    <input type="file" name="profilePicture" accept="image/*" />
-                    <img src={`${assets}dashboard-picture-upload.svg`} alt="" width="22" height="22" />
-                    <strong>Upload Picture</strong>
+                    <input type="file" name="profilePicture" accept="image/*" disabled={photoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfilePhoto(file); }} />
+                    {photoUrl ? <img className="dashboard-upload-preview" src={photoUrl} alt="Your profile picture" /> : <img src={`${assets}dashboard-picture-upload.svg`} alt="" width="22" height="22" />}
+                    <strong>{photoBusy ? "Saving picture..." : photoUrl ? "Change Picture" : "Upload Picture"}</strong>
                     <span>Max upload size: 4 MB</span>
                   </label>
                   <label className="dashboard-upload">
@@ -609,13 +682,14 @@ export default function CandidateDashboard() {
             )}
             </div>
 
+            {photoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{photoNotice}</p>}
             <div className={`dashboard-form-actions${(step >= 1 && step <= 6) ? " has-back" : ""}`}>
               {(step >= 1 && step <= 6) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
-              <button type="submit">Save &amp; Next</button>
+              <button type="submit" disabled={photoBusy}>Save &amp; Next</button>
             </div>
           </form>
-        </section>
+        </section>}
       </main>
     </div>
   );

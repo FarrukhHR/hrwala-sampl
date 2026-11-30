@@ -1,0 +1,68 @@
+﻿import './candidate-profile.css';
+
+type Row = string[];
+type Props = {
+  draft: Record<string, string>;
+  photoUrl: string;
+  academics: Row[];
+  certifications: Row[];
+  professions: Row[];
+  experiences: Row[];
+  expertise: Row[];
+  skills: Row[];
+  onEdit: () => void;
+};
+const assets = '/assets/portal-account/';
+const shown = (value?: string) => value?.trim() || 'Not provided';
+
+function ProfileTable({ title, columns, rows, className = '' }: {
+  title: string; columns: string[]; rows: Row[]; className?: string;
+}) {
+  const populated = rows.filter(row => row.some(value => value.trim()));
+  return <section className={`candidate-profile-section ${className}`} aria-label={title}>
+    <h2>{title}</h2>
+    {populated.length ? <table>
+      <caption className="profile-sr-only">{title}</caption>
+      <thead><tr>{columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+      <tbody>{populated.map((row, index) => <tr key={index}>
+        {columns.map((column, cell) => <td key={column} data-label={column}>{shown(row[cell])}</td>)}
+      </tr>)}</tbody>
+    </table> : <p className="candidate-profile-empty">Not provided</p>}
+  </section>;
+}
+
+export default function CandidateProfile({ draft, photoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit }: Props) {
+  const name = shown(draft.fullName);
+  const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'HR';
+  const headline = [experiences[0]?.[0] || professions[0]?.[0], draft.city].filter(Boolean).join(' - ');
+  return <section className="candidate-profile-card" aria-label="My Profile" data-node-id="709:1119">
+    <header className="candidate-profile-identity">
+      {photoUrl ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> :
+        <div className="candidate-profile-initials" aria-label="Profile photo not provided">{initials}</div>}
+      <div className="candidate-profile-name">
+        <h1>{name}</h1>
+        {headline && <p>{headline}</p>}
+        <p className="candidate-profile-email">{shown(draft.email)}</p>
+      </div>
+      <button className="candidate-profile-edit" type="button" onClick={onEdit}>
+        <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
+      </button>
+    </header>
+    <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
+      <h2>Personal Details</h2>
+      <dl>
+        <div><dt>Contact number:</dt><dd>{shown(draft.contact)}</dd></div>
+        <div><dt>Gender:</dt><dd>{shown(draft.gender)}</dd></div>
+        <div><dt>CNIC:</dt><dd>{shown(draft.cnic)}</dd></div>
+        <div><dt>Date of birth:</dt><dd>{shown(draft.dob)}</dd></div>
+        <div><dt>Age:</dt><dd>{shown(draft.age)}</dd></div>
+      </dl>
+    </section>
+    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
+    <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
+    <ProfileTable title="Profession" columns={['Field', 'Sector', 'Experience']} rows={professions} />
+    <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
+    <ProfileTable title="Expertise" columns={['Responsibilities', 'Details']} rows={expertise} className="candidate-profile-expertise" />
+    <ProfileTable title="Skill Set" columns={['Skill', 'Tools', 'Skill level', 'Years practiced']} rows={skills} />
+  </section>;
+}
