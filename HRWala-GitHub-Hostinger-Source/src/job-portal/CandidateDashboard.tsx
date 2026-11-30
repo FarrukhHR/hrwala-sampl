@@ -259,7 +259,6 @@ export default function CandidateDashboard() {
           <form className={`dashboard-step-form${(step >= 1 && step <= 5) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
-              const locked = index === steps.length - 1;
               return (
                 <button
                   key={name}
@@ -267,9 +266,8 @@ export default function CandidateDashboard() {
                   role="tab"
                   aria-selected={index === step}
                   className={index === step ? "is-active" : ""}
-                  disabled={locked}
+                  disabled={false}
                   onClick={() => selectStep(index)}
-                  title={locked ? "Coming soon" : undefined}
                 >
                   {name}
                 </button>
