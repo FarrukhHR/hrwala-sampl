@@ -646,8 +646,8 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics" data-node-id="694:848">
                 <div className="dashboard-academic-entries">
                   {academics.map((academic, index) => (
-                    <div className="dashboard-academic-entry" key={index}>
-                      {index > 0 && <div className="dashboard-academic-entry-title">
+                    <div className={`dashboard-academic-entry${index < academics.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < academics.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Qualification {index + 1}</h4>
                         <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
                           aria-label={`Remove qualification ${index + 1}`}>Remove</button>
@@ -719,8 +719,8 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics" data-node-id="695:358">
                 <div className="dashboard-academic-entries">
                   {certifications.map((certificate, index) => (
-                    <div className="dashboard-academic-entry" key={index}>
-                      {index > 0 && <div className="dashboard-academic-entry-title">
+                    <div className={`dashboard-academic-entry${index < certifications.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < certifications.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Qualification {index + 1}</h4>
                         <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
                           aria-label={`Remove certification ${index + 1}`}>Remove</button>
@@ -764,8 +764,8 @@ export default function CandidateDashboard() {
                 <div className="dashboard-academic-entries">
                   {experiences.map((experience, index) => {
                     const update = (name: keyof Experience, value: string) => setExperiences(current => current.map((entry, row) => row === index ? { ...entry, [name]: value } : entry));
-                    return <div className="dashboard-academic-entry" key={index}>
-                      {index > 0 && <div className="dashboard-academic-entry-title">
+                    return <div className={`dashboard-academic-entry${index < experiences.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < experiences.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Experience {index + 1}</h4>
                         <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
                           aria-label={`Remove experience ${index + 1}`}>Remove</button>
@@ -809,8 +809,8 @@ export default function CandidateDashboard() {
                   {expertiseEntries.map((entry, index) => {
                     const required = index === 0 || !!entry.responsibility.trim() || !!entry.details.trim();
                     const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className="dashboard-academic-entry" key={index}>
-                      {index > 1 && <div className="dashboard-academic-entry-title">
+                    return <div className={`dashboard-academic-entry${index < expertiseEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Responsibility {index + 1}</h4>
                         <button type="button" aria-label={`Remove responsibility ${index + 1}`}
                           onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
@@ -847,8 +847,8 @@ export default function CandidateDashboard() {
                   {skillEntries.map((entry, index) => {
                     const required = index === 0 || Object.values(entry).some(value => !!value.trim());
                     const update = (name: keyof SkillEntry, value: string) => setSkillEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className="dashboard-academic-entry" key={index}>
-                      {index > 1 && <div className="dashboard-academic-entry-title">
+                    return <div className={`dashboard-academic-entry${index < skillEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < skillEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Skill {index + 1}</h4>
                         <button type="button" aria-label={`Remove skill ${index + 1}`}
                           onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
@@ -892,8 +892,8 @@ export default function CandidateDashboard() {
                       setSaveNotice("");
                       setProfessionEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
                     };
-                    return <div className="dashboard-academic-entry" key={index}>
-                      {index > 1 && <div className="dashboard-academic-entry-title">
+                    return <div className={`dashboard-academic-entry${index < professionEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < professionEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Profession {index + 1}</h4>
                         <button type="button" aria-label={`Remove profession ${index + 1}`}
                           onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>

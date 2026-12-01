@@ -266,6 +266,38 @@
 }
 
 .dashboard-academic-entries,.dashboard-academic-entry,.dashboard-academic-add{flex-shrink:0}
+.dashboard-academic-entry.is-compact{
+  padding:10px 12px 12px;border:1px solid #dce7f4;border-radius:10px;
+  background:#f5f9ff
+}
+.dashboard-academic-entry.is-compact .dashboard-academic-entry-title{
+  margin:0 0 8px;padding:0;border:0
+}
+.dashboard-academic-entry.is-compact :is(.dashboard-academic-fields,.dashboard-skill-fields,.dashboard-profession-fields){
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:8px
+}
+.dashboard-academic-entry.is-compact .dashboard-field>span,
+.dashboard-academic-entry.is-compact .dashboard-field>legend{display:none}
+.dashboard-academic-entry.is-compact .dashboard-field{gap:0}
+.dashboard-academic-entry.is-compact :is(input,select){
+  height:34px!important;min-height:34px!important;font-size:11px
+}
+.dashboard-academic-entry.is-compact .dashboard-academic-years>div{grid-template-columns:1fr 1fr;gap:5px}
+.dashboard-academic-entry.is-compact .dashboard-experience-dates{grid-column:auto;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.dashboard-academic-entry.is-compact .dashboard-expertise-fields{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.dashboard-academic-entry.is-compact .dashboard-expertise-textarea textarea{height:34px;min-height:34px;resize:none;padding-top:8px}
+.dashboard-academic-entry.is-compact .dashboard-character-count{display:none}
+.dashboard-academic-entry.is-compact .dashboard-academic-entry-title h4{font-size:11px}
+
+@media(max-width:800px){
+  .dashboard-academic-entry.is-compact :is(.dashboard-academic-fields,.dashboard-skill-fields,.dashboard-profession-fields){
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+}
+@media(max-width:520px){
+  .dashboard-academic-entry.is-compact :is(.dashboard-academic-fields,.dashboard-skill-fields,.dashboard-profession-fields),
+  .dashboard-academic-entry.is-compact .dashboard-expertise-fields{grid-template-columns:1fr}
+}
 
 .dashboard-skill-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .dashboard-skill-set .dashboard-academic-entries{gap:40px}
