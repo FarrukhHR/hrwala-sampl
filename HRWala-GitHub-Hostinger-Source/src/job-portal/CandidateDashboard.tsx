@@ -670,7 +670,7 @@ export default function CandidateDashboard() {
                     <input type="file" name="profilePicture" accept="image/*" disabled={photoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfilePhoto(file); }} />
                     {photoUrl ? <>
                       <img className="dashboard-upload-preview" src={photoUrl} alt="Your profile picture" />
-                      <span className="dashboard-photo-status"><span aria-hidden="true">✓</span> Photo uploaded</span>
+                      <span className="dashboard-photo-status"><span aria-hidden="true">✓</span> Uploaded</span>
                       <strong className="dashboard-photo-change">Change</strong>
                     </> : <>
                       <span className="dashboard-upload-icon" aria-hidden="true">

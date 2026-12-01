@@ -288,6 +288,9 @@
 .dashboard-academic-entry.is-compact .dashboard-academic-years>div{grid-template-columns:1fr 1fr;gap:5px}
 .dashboard-academic-entry.is-compact .dashboard-experience-dates{grid-column:auto;grid-template-columns:1fr 1fr 1fr;gap:5px}
 .dashboard-academic-entry.is-compact .dashboard-expertise-fields{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.dashboard-academic-entry.is-compact .dashboard-expertise-fields .dashboard-expertise-textarea{
+  display:block;height:34px;min-height:34px
+}
 .dashboard-academic-entry.is-compact .dashboard-expertise-textarea textarea{height:34px;min-height:34px;resize:none;padding-top:8px}
 .dashboard-academic-entry.is-compact .dashboard-character-count{display:none}
 .dashboard-academic-entry.is-compact .dashboard-academic-entry-title h4{font-size:11px}
@@ -448,4 +451,10 @@
   appearance:none;-webkit-appearance:none;padding-right:36px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%2320344e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 15px center;background-size:9px 6px;
+}
+
+/* Keep the original upload dimensions, with enough room before the action row. */
+@media(min-width:1101px){
+  .dashboard-shell:has(.dashboard-personal-layout){height:auto;min-height:max(550px,calc(100dvh - 8.194444vw - 24px))}
+  .dashboard-personal-layout{flex:1 0 auto;min-height:min-content}
 }
