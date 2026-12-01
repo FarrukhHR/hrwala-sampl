@@ -456,7 +456,7 @@ export default function CandidateDashboard() {
     setActiveSection(index);
     if (index === 0) viewProfile();
     if (mobileMenu.current) mobileMenu.current.open = false;
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   const stored = readDraft();
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
@@ -465,6 +465,8 @@ export default function CandidateDashboard() {
   const [photoNotice, setPhotoNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const sidebarNavRef = useRef<HTMLElement>(null);
+  const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   const stepsRef = useRef<HTMLDivElement>(null);
   const stepIndicatorRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -582,6 +584,28 @@ export default function CandidateDashboard() {
       window.removeEventListener("resize", updateIndicator);
     };
   }, [step, showProfile, activeSection]);
+
+  useLayoutEffect(() => {
+    const nav = sidebarNavRef.current;
+    const indicator = sidebarIndicatorRef.current;
+    if (!nav || !indicator || window.innerWidth <= 800) return;
+    const active = nav.querySelector<HTMLButtonElement>('button[aria-current="page"]');
+    if (!active) return;
+    const update = () => {
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.height = `${active.offsetHeight}px`;
+      indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      indicator.style.visibility = "visible";
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [activeSection]);
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -727,7 +751,8 @@ export default function CandidateDashboard() {
               ))}
             </div>
           </details>
-          <nav aria-label="Dashboard navigation">
+          <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
+            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => (
               <button
                 key={item}
@@ -744,6 +769,7 @@ export default function CandidateDashboard() {
           </nav>
         </aside>
 
+        <div className="dashboard-content-transition" key={`${activeSection}-${showProfile ? "profile" : "editor"}`}>
         {activeSection === 1 ? <CandidateCv owner={draft.email || ''} /> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
@@ -1222,6 +1248,7 @@ export default function CandidateDashboard() {
             </div>
           </form>
         </section>}
+        </div>
       </main>
     </div>
   );
