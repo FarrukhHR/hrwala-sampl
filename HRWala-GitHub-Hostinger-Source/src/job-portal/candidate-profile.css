@@ -1,57 +1,65 @@
 ﻿.candidate-dashboard.is-profile-summary .dashboard-shell{height:auto;min-height:calc(100dvh - 8.194444vw - 24px);align-items:start}
 .candidate-profile-card{min-width:0;width:100%;max-width:100%;padding:24px 34px 30px;border:1px solid #d9e3ef;border-radius:23px;background:#fff;color:#12171f}
-.candidate-profile-identity{display:flex;align-items:center;gap:18px;padding:0 18px 22px;min-height:118px}
-.candidate-profile-photo,.candidate-profile-initials{width:96px;height:96px;flex-shrink:0;border-radius:50%;object-fit:cover}
+.candidate-profile-identity{display:flex;align-items:center;gap:22px;padding:0 0 26px;min-height:130px}
+.candidate-profile-photo,.candidate-profile-initials{width:104px;height:104px;flex-shrink:0;border-radius:50%;object-fit:cover}
 .candidate-profile-initials{display:grid;place-items:center;background:#e4eefb;color:#0144ab;font-weight:700;font-size:28px}
 .candidate-profile-name{min-width:0;flex:1}
-.candidate-profile-name h1{margin:0 0 4px;font:700 27px/1.3 DashboardPoppins,sans-serif;letter-spacing:-.54px;overflow-wrap:anywhere;color:#111}
-.candidate-profile-name p{margin:0 0 3px;font:400 14px/1.5 DashboardPoppins,sans-serif;overflow-wrap:anywhere}
-.candidate-profile-name .candidate-profile-email{font-size:12px}
+.candidate-profile-name h1{margin:0 0 6px;font:700 32px/1.3 DashboardPoppins,sans-serif;letter-spacing:-.54px;overflow-wrap:anywhere;color:#111}
+.candidate-profile-name p{margin:0 0 4px;font:400 16px/1.6 DashboardPoppins,sans-serif;overflow-wrap:anywhere}
+.candidate-profile-name .candidate-profile-email{font-size:15px;color:#40526a}
 .candidate-profile-edit{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-width:154px;min-height:46px;padding:10px 16px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:700 14px DashboardPoppins,sans-serif;cursor:pointer}
 .candidate-profile-edit img{display:block;width:18px;height:18px;flex-shrink:0}
 .candidate-profile-edit:hover{background:#003b99}
-.candidate-profile-section{padding:18px 18px 20px;background: url('/assets/portal-account/profile-divider.svg') no-repeat top center;background-size:100% 1px}
-.candidate-profile-section h2{margin:0 0 16px;font:700 20px/1.4 DashboardPoppins,sans-serif;color:#12171f}
+.candidate-profile-section{padding:24px 0;background: url('/assets/portal-account/profile-divider.svg') no-repeat top center;background-size:100% 1px}
+.candidate-profile-section h2{margin:0 0 18px;font:700 22px/1.4 DashboardPoppins,sans-serif;color:#12171f}
 .candidate-profile-section table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
-.candidate-profile-section th{padding:0 12px 9px 0;font:700 15px/1.4 DashboardPoppins,sans-serif;vertical-align:top;overflow-wrap:anywhere}
-.candidate-profile-section td{padding:0 12px 9px 0;font:400 14px/1.5 DashboardPoppins,sans-serif;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+.candidate-profile-section th{padding:0 20px 10px 0;font:600 16px/1.5 DashboardPoppins,sans-serif;vertical-align:top;overflow-wrap:anywhere}
+.candidate-profile-section td{padding:0 20px 16px 0;font:400 16px/1.65 DashboardPoppins,sans-serif;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
 .candidate-profile-section tr:last-child td{padding-bottom:0}
 .candidate-profile-section th:last-child,.candidate-profile-section td:last-child{padding-right:0}
-.candidate-profile-personal dl{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:12px 22px;margin:0}
-.candidate-profile-personal dl>div{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:14px;line-height:1.5}
-.candidate-profile-personal dt{font-weight:700;flex-shrink:0}
+.candidate-profile-personal dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px;margin:0}
+.candidate-profile-personal dl>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;font-size:16px;line-height:1.6}
+.candidate-profile-personal dt{font-weight:600;flex-shrink:0}
 .candidate-profile-personal dd{min-width:0;margin:0;overflow-wrap:anywhere}
-.candidate-profile-experience th,.candidate-profile-experience td{font-size:13px}
 .candidate-profile-experience th:nth-child(1){width:19%}.candidate-profile-experience th:nth-child(2){width:20%}.candidate-profile-experience th:nth-child(3){width:13%}.candidate-profile-experience th:nth-child(4),.candidate-profile-experience th:nth-child(5){width:13%}.candidate-profile-experience th:nth-child(6){width:22%}
 .candidate-profile-expertise th:first-child{width:25%}
-.candidate-profile-empty{margin:0;color:#69798f;font-size:13px}
+.candidate-profile-empty{margin:0;color:#69798f;font-size:16px;line-height:1.6}
 .candidate-profile-section,.candidate-profile-section :is(table,tbody,tr,td,th){min-width:0;max-width:100%}
 .candidate-profile-personal dl>div{flex-wrap:wrap}
 .profile-sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dashboard-media-notice{margin:10px 0 0;color:#b42318;font-size:12px;line-height:1.5}
-@media(max-width:1100px){.candidate-profile-card{padding:22px}.candidate-profile-identity,.candidate-profile-section{padding-left:0;padding-right:0}.candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-profile-section td,.candidate-profile-section th{font-size:12px}.candidate-profile-name h1{font-size:24px}}
+@media(max-width:1100px){.candidate-profile-card{padding:24px}.candidate-profile-identity,.candidate-profile-section{padding-left:0;padding-right:0}.candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-profile-name h1{font-size:28px}}
 @media(max-width:800px){
  .candidate-profile-card{padding:20px 16px;border-radius:16px}
  .candidate-profile-identity{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:0 0 20px}
  .candidate-profile-photo,.candidate-profile-initials{width:64px;height:64px;font-size:22px}
- .candidate-profile-name h1{font-size:20px;letter-spacing:-.3px}
- .candidate-profile-name p{font-size:12px}
- .candidate-profile-name .candidate-profile-email{font-size:11px}
- .candidate-profile-edit{grid-column:1/-1;justify-self:end;min-height:40px;min-width:135px;padding:8px 12px;font-size:12px}
+ .candidate-profile-name h1{font-size:24px;letter-spacing:-.3px}
+ .candidate-profile-name p{font-size:14px}
+ .candidate-profile-name .candidate-profile-email{font-size:14px}
+ .candidate-profile-edit{grid-column:1/-1;justify-self:end;min-height:44px;min-width:144px;padding:10px 14px;font-size:14px}
  .candidate-profile-section{padding:20px 0}
  .candidate-profile-section:last-child{padding-bottom:0}
- .candidate-profile-section h2{font-size:17px;margin-bottom:14px}
+ .candidate-profile-section h2{font-size:20px;margin-bottom:16px}
  .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- .candidate-profile-personal dl>div{display:block;font-size:12px}
- .candidate-profile-personal dt{margin-bottom:4px;font-size:11px}
+ .candidate-profile-personal dl>div{display:block;font-size:14px}
+ .candidate-profile-personal dt{margin-bottom:6px;font-size:14px}
  .candidate-profile-section table,.candidate-profile-section tbody{display:block;width:100%}
  .candidate-profile-section thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .candidate-profile-section tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;padding:0 0 16px}
  .candidate-profile-section tbody tr+tr{padding-top:16px;border-top:1px solid #edf1f7}
  .candidate-profile-section tbody tr:last-child{padding-bottom:0}
- .candidate-profile-section tbody td{display:block;width:auto;padding:0;font-size:12px;line-height:1.6}
- .candidate-profile-section tbody td::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:11px;font-weight:700;line-height:1.4}
+ .candidate-profile-section tbody td{display:block;width:auto;padding:0;font-size:14px;line-height:1.65}
+ .candidate-profile-section tbody td::before{content:attr(data-label);display:block;margin-bottom:6px;font-size:14px;font-weight:600;line-height:1.5}
  .candidate-profile-expertise tbody tr{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:801px) and (max-width:1280px){
+ .candidate-profile-experience table,.candidate-profile-experience tbody{display:block;width:100%}
+ .candidate-profile-experience thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .candidate-profile-experience tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px;padding-bottom:20px}
+ .candidate-profile-experience tbody tr+tr{padding-top:20px;border-top:1px solid #edf1f7}
+ .candidate-profile-experience tbody tr:last-child{padding-bottom:0}
+ .candidate-profile-experience tbody td{display:block;width:auto;padding:0}
+ .candidate-profile-experience tbody td::before{content:attr(data-label);display:block;margin-bottom:6px;font-weight:600}
 }
 @media(max-width:420px){
  .candidate-profile-personal dl,.candidate-profile-section tbody tr{grid-template-columns:minmax(0,1fr)}
