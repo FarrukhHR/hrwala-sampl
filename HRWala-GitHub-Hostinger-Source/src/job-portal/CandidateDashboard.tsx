@@ -454,9 +454,24 @@ export default function CandidateDashboard() {
     else url.searchParams.delete('tab');
     history.pushState({}, '', url.pathname + url.search + url.hash);
     setActiveSection(index);
+    window.requestAnimationFrame(() => {
+      const content = document.querySelector<HTMLElement>(".dashboard-content-transition");
+      content?.animate(
+        [
+          { opacity: 0.55, transform: "translateY(8px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 350, easing: "ease-out" },
+      );
+    });
     if (index === 0) viewProfile();
     if (mobileMenu.current) mobileMenu.current.open = false;
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    window.requestAnimationFrame(() => {
+      document.querySelector(".dashboard-content-transition")?.scrollIntoView({
+        block: "nearest",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    });
   }
   const stored = readDraft();
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
@@ -769,7 +784,7 @@ export default function CandidateDashboard() {
           </nav>
         </aside>
 
-        <div className="dashboard-content-transition" key={`${activeSection}-${showProfile ? "profile" : "editor"}`}>
+        <div className="dashboard-content-transition" data-section={activeSection}>
         {activeSection === 1 ? <CandidateCv owner={draft.email || ''} /> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
