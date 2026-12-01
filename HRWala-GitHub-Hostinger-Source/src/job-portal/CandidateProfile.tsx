@@ -38,12 +38,14 @@ export default function CandidateProfile({ draft, photoUrl, academics, certifica
   const headline = [experiences[0]?.[0] || professions[0]?.[0], draft.city].filter(Boolean).join(' - ');
   return <section className="candidate-profile-card" aria-label="My Profile" data-node-id="709:1119">
     <header className="candidate-profile-identity">
+      <div className="candidate-profile-person">
       {photoUrl ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> :
         <div className="candidate-profile-initials" aria-label="Profile photo not provided">{initials}</div>}
       <div className="candidate-profile-name">
         <h1>{name}</h1>
         {headline && <p>{headline}</p>}
         <p className="candidate-profile-email">{shown(draft.email)}</p>
+      </div>
       </div>
       <button className="candidate-profile-edit" type="button" onClick={onEdit}>
         <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
