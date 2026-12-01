@@ -1,5 +1,7 @@
 @font-face{font-family:DashboardPoppins;src:url('/assets/portal-account/poppins-medium.ttf') format('truetype');font-weight:500;font-display:swap}
 .candidate-cv{min-width:0;min-height:445px;padding:20px 24px 42px 26px;border-radius:12px;background:#fff;color:#000;font-family:DashboardPoppins,sans-serif}
+.candidate-cv{display:flex;flex-direction:column}
+.candidate-cv-state{margin-top:auto}
 .candidate-cv h2{margin:0;padding:0 0 16px;border-bottom:1px solid #dfe7f1;font:700 26px/36px DashboardPoppins,sans-serif;letter-spacing:-.52px}
 .candidate-cv-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:13px}
 .candidate-cv-option{min-width:0;min-height:184px;border-radius:12px;background:#f2f7fe;padding:20px 22px}
@@ -22,4 +24,22 @@
 @media(max-width:1100px){.candidate-cv-options{gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-cv-option{padding:20px 16px}.candidate-cv-builder-option>button{margin-top:30px}}
 @media(max-width:800px){.candidate-cv{padding:20px 18px 24px;min-height:0}.candidate-cv h2{font-size:24px}.candidate-cv-state{padding:20px}.candidate-cv-options{margin-top:18px}}
 @media(max-width:600px){.candidate-cv-options{grid-template-columns:minmax(0,1fr)}.candidate-cv-option{padding:20px;min-height:184px}.candidate-cv-builder-option{min-height:160px}.candidate-cv-builder-option>button{margin-top:28px}.candidate-cv-upload{width:126px;height:90px}.candidate-cv-upload strong{font-size:12px}.candidate-cv-upload small{font-size:9px}.candidate-cv-state{margin-top:20px}.candidate-cv-option>p,.candidate-cv-state>p{font-size:14px;line-height:1.6}}
+@media(max-width:600px){
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv h2{padding-bottom:12px;font-size:22px;line-height:30px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-option{min-height:0;padding:12px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv h3{font-size:16px;line-height:24px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-option>p{font-size:12px;line-height:18px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-upload{width:98px;max-width:100%;height:70px;margin-top:10px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-upload strong{font-size:10px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-upload small{font-size:7px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-builder-option>button{margin-top:18px;font-size:12px;line-height:18px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-state{min-height:0;margin-top:12px;padding:14px}
+ .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-state>p{font-size:12px;line-height:18px}
+}
+
+@media(min-width:801px){
+  .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv{height:100%;min-height:0}
+  .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-state{margin-top:auto}
+}
 

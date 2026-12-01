@@ -591,10 +591,17 @@ export default function CandidateDashboard() {
     const active = nav.querySelector<HTMLButtonElement>('button[aria-current="page"]');
     if (!active) return;
     const update = () => {
+      const firstPosition = indicator.dataset.positioned !== 'true';
+      if (firstPosition) indicator.style.transition = 'none';
       indicator.style.width = `${active.offsetWidth}px`;
       indicator.style.height = `${active.offsetHeight}px`;
-      indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      indicator.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
       indicator.style.visibility = "visible";
+      if (firstPosition) {
+        indicator.getBoundingClientRect();
+        indicator.dataset.positioned = 'true';
+        indicator.style.transition = '';
+      }
     };
     update();
     const observer = new ResizeObserver(update);
@@ -721,7 +728,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${showProfile ? " is-profile-summary" : ""}`}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : 'profile'}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
