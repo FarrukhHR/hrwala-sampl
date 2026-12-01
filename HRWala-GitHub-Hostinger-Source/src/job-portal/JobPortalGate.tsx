@@ -15,6 +15,10 @@ const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 export default function JobPortalGate({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => window.location.pathname);
   useEffect(() => {
+    if (window.location.pathname === "/") {
+      history.replaceState({}, "", `/job-portal${window.location.search}${window.location.hash}`);
+      setPath("/job-portal");
+    }
     if (legacyLoginPath(window.location.pathname)) {
       history.replaceState({}, "", `/login${window.location.search}${window.location.hash}`);
       setPath("/login");

@@ -71,7 +71,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         />
 
         <a
-          href="/"
+          href="/discover"
           className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[575px] not-italic text-[#232323] text-[15.059px] top-[43.29px] whitespace-nowrap design-header-link"
           data-node-id="5:5"
         >
@@ -98,7 +98,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       </div>
 
       <a
-        href="/"
+        href="/job-portal"
         aria-label="HRWala home"
         className="absolute h-[56px] left-[72.06px] top-[20.06px] w-[190px] design-header-logo"
         data-node-id="469:14184"
@@ -150,7 +150,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           aria-hidden={!menuOpen}
           inert={!menuOpen}
         >
-          <a href="/" onClick={() => setMenuOpen(false)}>
+          <a href="/discover" onClick={() => setMenuOpen(false)}>
             Discover
           </a>
           <a href="/job-portal" onClick={() => setMenuOpen(false)}>
