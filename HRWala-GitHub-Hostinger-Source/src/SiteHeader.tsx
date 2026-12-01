@@ -1,8 +1,37 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileImage, setProfileImage] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+
+  useEffect(() => {
+    let active = true;
+    const refreshProfileImage = () => {
+      try {
+        const draft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
+        if (draft.profileComplete !== "true" || !draft.email) {
+          if (active) setProfileImage("");
+          return;
+        }
+        void loadProfilePhoto(draft.email)
+          .then(photo => photo ? profilePhotoUrl(photo) : "")
+          .then(url => { if (active) setProfileImage(url); })
+          .catch(() => { if (active) setProfileImage(""); });
+      } catch {
+        if (active) setProfileImage("");
+      }
+    };
+    refreshProfileImage();
+    window.addEventListener("storage", refreshProfileImage);
+    window.addEventListener("hrwala-profile-updated", refreshProfileImage);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", refreshProfileImage);
+      window.removeEventListener("hrwala-profile-updated", refreshProfileImage);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -87,11 +116,16 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         data-node-id="474:14188"
         data-name="Maroon blazer portrait on pale blue 1"
       >
-        <img
-          alt=""
-          className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
-          src="/assets/5bdd7.png"
-        />
+        {profileImage ? (
+          <img alt="Your profile" className="site-header-profile-image" src={profileImage} />
+        ) : (
+          <span className="site-header-profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 21v-2.5A7.5 7.5 0 0 1 12 11a7.5 7.5 0 0 1 7.5 7.5V21" />
+            </svg>
+          </span>
+        )}
       </div>
 
       <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>

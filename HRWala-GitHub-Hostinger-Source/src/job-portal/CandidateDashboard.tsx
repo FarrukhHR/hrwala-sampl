@@ -462,6 +462,10 @@ export default function CandidateDashboard() {
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (step === 0 && !photoUrl) {
+      setPhotoNotice("Please upload your profile picture before continuing.");
+      return;
+    }
     const snapshot = normalizePersonalDetails({ ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
@@ -476,6 +480,7 @@ export default function CandidateDashboard() {
     if (step < steps.length - 1) {
       selectStep(step + 1);
     } else {
+      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
       sessionStorage.removeItem("hrwala-profile-mode");
       setShowProfile(true);
     }
@@ -665,7 +670,7 @@ export default function CandidateDashboard() {
                     <input type="file" name="profilePicture" accept="image/*" disabled={photoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfilePhoto(file); }} />
                     {photoUrl ? <img className="dashboard-upload-preview" src={photoUrl} alt="Your profile picture" /> : <img src={`${assets}dashboard-picture-upload.svg`} alt="" width="22" height="22" />}
                     <strong>{photoBusy ? "Saving picture..." : photoUrl ? "Change Picture" : "Upload Picture"}</strong>
-                    <span>Max upload size: 4 MB</span>
+                    <span>Required · Max upload size: 4 MB</span>
                   </label>
                   <label className="dashboard-upload">
                     <input type="file" name="profileVideo" accept="video/*" />
