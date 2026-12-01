@@ -448,30 +448,14 @@ export default function CandidateDashboard() {
     return () => window.removeEventListener('popstate', updateSection);
   }, []);
   function selectSection(index: number) {
-    if (index > 1) return;
+    if (index > 1 || index === activeSection) return;
     const url = new URL(window.location.href);
     if (index === 1) url.searchParams.set('tab', 'cv');
     else url.searchParams.delete('tab');
     history.pushState({}, '', url.pathname + url.search + url.hash);
     setActiveSection(index);
-    window.requestAnimationFrame(() => {
-      const content = document.querySelector<HTMLElement>(".dashboard-content-transition");
-      content?.animate(
-        [
-          { opacity: 0.55, transform: "translateY(8px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration: 350, easing: "ease-out" },
-      );
-    });
     if (index === 0) viewProfile();
     if (mobileMenu.current) mobileMenu.current.open = false;
-    window.requestAnimationFrame(() => {
-      document.querySelector(".dashboard-content-transition")?.scrollIntoView({
-        block: "nearest",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-    });
   }
   const stored = readDraft();
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
@@ -737,7 +721,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : showProfile ? " is-profile-summary" : ""}`}>
+    <div className={`candidate-dashboard${showProfile ? " is-profile-summary" : ""}`}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
@@ -785,7 +769,8 @@ export default function CandidateDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
-        {activeSection === 1 ? <CandidateCv owner={draft.email || ''} /> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
+        <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
+        {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
@@ -1263,6 +1248,10 @@ export default function CandidateDashboard() {
             </div>
           </form>
         </section>}
+        </div>
+        <div className={`dashboard-content-panel${activeSection === 1 ? ' is-active' : ''}`} aria-hidden={activeSection !== 1} inert={activeSection !== 1}>
+          <CandidateCv owner={draft.email || ''} />
+        </div>
         </div>
       </main>
     </div>

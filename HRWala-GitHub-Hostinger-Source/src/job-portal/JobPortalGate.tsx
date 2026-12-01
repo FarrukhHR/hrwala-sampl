@@ -20,7 +20,11 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
       setPath("/login");
     }
     const cleanupPwa = registerPortalPwa();
+    let displayedPath = window.location.pathname;
     const update = () => {
+      // Dashboard tab history changes only the section, not the page or header.
+      if (window.location.pathname === displayedPath) return;
+      displayedPath = window.location.pathname;
       const renderPage = () => {
         flushSync(() => setPath(window.location.pathname));
       };

@@ -17,7 +17,12 @@
 .dashboard-sidebar nav button{position:relative;z-index:1}
 .dashboard-sidebar button{min-height:42px;padding:9px 16px;border:0;border-radius:8px;background:#fff;color:#111;font:400 15px DashboardPoppins,sans-serif;text-align:left;cursor:pointer}
 .dashboard-sidebar button.is-active{background:transparent;color:#fff;font-weight:700}
-.dashboard-content-transition{min-width:0}
+.dashboard-content-transition{display:grid;min-width:0;min-height:0;padding:24px 34px 30px;border:1px solid #d9e3ef;border-radius:23px;background:#fff;align-self:stretch}
+.dashboard-content-panel{grid-area:1/1;min-width:0;min-height:0;visibility:hidden;pointer-events:none}
+.dashboard-content-panel.is-active{visibility:visible;pointer-events:auto;animation:dashboard-step-content-in 450ms ease-out}
+.dashboard-content-panel>.candidate-profile-card,.dashboard-content-panel>.dashboard-profile,.dashboard-content-panel>.candidate-cv{width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+@media(max-width:1100px){.dashboard-content-transition{padding:24px}}
+@media(max-width:800px){.dashboard-content-transition{padding:20px 16px;border-radius:16px}}
 .dashboard-sidebar button:disabled{color:#9ca9b8;cursor:not-allowed;opacity:.72}
 .dashboard-profile{min-width:0;padding:20px 24px 24px;border:1px solid #d9e3ef;border-radius:23px;background:#fff}
 .dashboard-profile h2{margin:0 0 13px;font:700 32px/1.3 DashboardPoppins,sans-serif;letter-spacing:-.64px}
@@ -463,7 +468,7 @@
 }
 @media(max-width:800px){.dashboard-searchable-select>input,.dashboard-searchable-toggle{height:42px}.dashboard-searchable-select>input{font-size:12px}.dashboard-searchable-menu{max-height:210px}}
 @media(prefers-reduced-motion:reduce){.dashboard-searchable-menu,.dashboard-searchable-list,.dashboard-searchable-toggle svg{animation:none;transition:none}}
-@media(prefers-reduced-motion:reduce){.dashboard-sidebar-indicator,.dashboard-content-transition{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.dashboard-sidebar-indicator,.dashboard-content-transition,.dashboard-content-panel.is-active{animation:none;transition:none}}
 
 .dashboard-fields .dashboard-field select[name="city"],
 .dashboard-fields .dashboard-field select[name="gender"]{
