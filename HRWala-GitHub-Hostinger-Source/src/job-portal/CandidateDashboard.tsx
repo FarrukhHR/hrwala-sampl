@@ -222,7 +222,7 @@ function readProfessions(draft: Draft): ProfessionEntry[] {
   try {
     const saved: unknown = JSON.parse(draft.professionEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry && ["profession", "sector", "experience"].every(key => typeof entry[key] === "string"))) {
-      return saved as ProfessionEntry[];
+      return trimTrailingEmpty(saved as ProfessionEntry[]);
     }
   } catch { /* Keep the earlier profession draft below. */ }
   return [{ ...emptyProfession(), profession: draft.profession || "" }];
@@ -235,7 +235,7 @@ function readSkills(draft: Draft): SkillEntry[] {
     const saved: unknown = JSON.parse(draft.skillEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
       ["skill", "tools", "practiced", "level"].every(key => typeof entry[key] === "string"))) {
-      return saved as SkillEntry[];
+      return trimTrailingEmpty(saved as SkillEntry[]);
     }
   } catch { /* Keep the earlier free-text skills draft below. */ }
   return [{ ...emptySkill(), skill: draft.skills || "" }];
@@ -246,7 +246,7 @@ function readExpertise(draft: Draft): Expertise[] {
   try {
     const saved: unknown = JSON.parse(draft.expertiseEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry && typeof entry.responsibility === "string" && typeof entry.details === "string")) {
-      return saved as Expertise[];
+      return trimTrailingEmpty(saved as Expertise[]);
     }
   } catch { /* Retain the earlier expertise draft if present. */ }
   return [{ responsibility: draft.expertise || "", details: "" }];
@@ -257,7 +257,7 @@ function readExperiences(draft: Draft): Experience[] {
   try {
     const saved: unknown = JSON.parse(draft.experiences || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
-      ["designation", "organization", "city", "from", "to"].every(key => typeof entry[key] === "string"))) return saved as Experience[];
+      ["designation", "organization", "city", "from", "to"].every(key => typeof entry[key] === "string"))) return trimTrailingEmpty(saved as Experience[]);
   } catch { /* Retain values from the earlier experience draft below. */ }
   return [{ ...emptyExperience(), designation: draft.role || "", organization: draft.company || "" }];
 }
@@ -270,18 +270,25 @@ function experiencePeriod(from: string, to: string) {
   return [years ? years + (years === 1 ? " year" : " years") : "", remainder || !years ? remainder + (remainder === 1 ? " month" : " months") : ""].filter(Boolean).join(", ");
 }
 const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionFrom: "", completionTo: "" });
+function trimTrailingEmpty<T extends Record<string, string>>(rows: T[]): T[] {
+  const trimmed = [...rows];
+  while (trimmed.length > 1 && Object.values(trimmed[trimmed.length - 1]).every(value => !value.trim())) {
+    trimmed.pop();
+  }
+  return trimmed.length ? trimmed : rows.slice(0, 1);
+}
 function readAcademics(draft: Draft): Academic[] {
   try {
     const saved: unknown = JSON.parse(draft.academics || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
       ["degree", "fieldOfStudy", "institution"].every(key => typeof entry[key] === "string"))) {
-      return (saved as Array<Record<string, string>>).map(entry => ({
+      return trimTrailingEmpty((saved as Array<Record<string, string>>).map(entry => ({
         degree: entry.degree || "",
         fieldOfStudy: entry.fieldOfStudy || "",
         institution: entry.institution || "",
         completionFrom: entry.completionFrom || entry.completionYear || "",
         completionTo: entry.completionTo || entry.completionYear || "",
-      }));
+      })));
     }
   } catch { /* Fall back to the earlier single-qualification draft. */ }
   return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionFrom: draft.graduationYear || "", completionTo: draft.graduationYear || "" }];
