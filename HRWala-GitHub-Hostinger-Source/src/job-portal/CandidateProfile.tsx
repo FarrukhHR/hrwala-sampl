@@ -19,7 +19,7 @@ const shown = (value?: string) => value?.trim() || 'Not provided';
 function ProfileTable({ title, columns, rows, className = '' }: {
   title: string; columns: string[]; rows: Row[]; className?: string;
 }) {
-  const populated = rows.filter(row => row.some(value => value.trim()));
+  const populated = rows.filter(row => row.some(value => value?.trim()));
   return <section className={`candidate-profile-section ${className}`} aria-label={title}>
     <h2>{title}</h2>
     {populated.length ? <table>
