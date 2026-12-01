@@ -390,10 +390,28 @@ export default function CandidateDashboard() {
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
+  const [expandedEntries, setExpandedEntries] = useState<Record<number, number>>({});
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
   });
+  const isCompactEntry = (index: number, length: number) =>
+    index !== (expandedEntries[step] ?? length - 1);
+  useEffect(() => {
+    const lengths: Record<number, number> = {
+      1: academics.length,
+      2: certifications.length,
+      3: experiences.length,
+      4: expertiseEntries.length,
+      5: skillEntries.length,
+      6: professionEntries.length,
+    };
+    const length = lengths[step];
+    const active = expandedEntries[step];
+    if (length && active !== undefined && active >= length) {
+      setExpandedEntries(current => ({ ...current, [step]: length - 1 }));
+    }
+  }, [step, academics.length, certifications.length, experiences.length, expertiseEntries.length, skillEntries.length, professionEntries.length, expandedEntries]);
 
   useEffect(() => {
     let active = true;
@@ -646,11 +664,14 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics" data-node-id="694:848">
                 <div className="dashboard-academic-entries">
                   {academics.map((academic, index) => (
-                    <div className={`dashboard-academic-entry${index < academics.length - 1 ? " is-compact" : ""}`} key={index}>
+                    <div className={`dashboard-academic-entry${isCompactEntry(index, academics.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < academics.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Qualification {index + 1}</h4>
-                        <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
-                          aria-label={`Remove qualification ${index + 1}`}>Remove</button>
+                        <span className="dashboard-entry-actions">
+                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
+                            aria-label={`Remove qualification ${index + 1}`}>Remove</button>
+                        </span>
                       </div>}
                       <div className="dashboard-academic-fields">
                         <label className="dashboard-field">
@@ -707,7 +728,11 @@ export default function CandidateDashboard() {
                   <button type="button" onClick={event => {
                     if (!event.currentTarget.form?.reportValidity()) return;
                     const form = event.currentTarget.form;
-                    setAcademics(current => [...current, emptyAcademic()]);
+                    setAcademics(current => {
+                      const next = [...current, emptyAcademic()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      return next;
+                    });
                     requestAnimationFrame(() => {
                       const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
                       fields?.[0]?.focus();
@@ -719,11 +744,14 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics" data-node-id="695:358">
                 <div className="dashboard-academic-entries">
                   {certifications.map((certificate, index) => (
-                    <div className={`dashboard-academic-entry${index < certifications.length - 1 ? " is-compact" : ""}`} key={index}>
+                    <div className={`dashboard-academic-entry${isCompactEntry(index, certifications.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < certifications.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Qualification {index + 1}</h4>
-                        <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
-                          aria-label={`Remove certification ${index + 1}`}>Remove</button>
+                        <span className="dashboard-entry-actions">
+                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
+                            aria-label={`Remove certification ${index + 1}`}>Remove</button>
+                        </span>
                       </div>}
                       <div className="dashboard-academic-fields">
                         {([
@@ -751,7 +779,11 @@ export default function CandidateDashboard() {
                   <button type="button" onClick={event => {
                     if (!event.currentTarget.form?.reportValidity()) return;
                     const form = event.currentTarget.form;
-                    setCertifications(current => [...current, emptyAcademic()]);
+                    setCertifications(current => {
+                      const next = [...current, emptyAcademic()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      return next;
+                    });
                     requestAnimationFrame(() => {
                       const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
                       fields?.[0]?.focus();
@@ -764,11 +796,14 @@ export default function CandidateDashboard() {
                 <div className="dashboard-academic-entries">
                   {experiences.map((experience, index) => {
                     const update = (name: keyof Experience, value: string) => setExperiences(current => current.map((entry, row) => row === index ? { ...entry, [name]: value } : entry));
-                    return <div className={`dashboard-academic-entry${index < experiences.length - 1 ? " is-compact" : ""}`} key={index}>
+                    return <div className={`dashboard-academic-entry${isCompactEntry(index, experiences.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < experiences.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Experience {index + 1}</h4>
-                        <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
-                          aria-label={`Remove experience ${index + 1}`}>Remove</button>
+                        <span className="dashboard-entry-actions">
+                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
+                            aria-label={`Remove experience ${index + 1}`}>Remove</button>
+                        </span>
                       </div>}
                       <div className="dashboard-academic-fields">
                         {([
@@ -798,7 +833,11 @@ export default function CandidateDashboard() {
                   <button type="button" onClick={event => {
                     const form = event.currentTarget.form;
                     if (!form?.reportValidity()) return;
-                    setExperiences(current => [...current, emptyExperience()]);
+                    setExperiences(current => {
+                      const next = [...current, emptyExperience()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      return next;
+                    });
                     requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
                   }}>Add Another</button>
                 </div>
@@ -809,11 +848,14 @@ export default function CandidateDashboard() {
                   {expertiseEntries.map((entry, index) => {
                     const required = index === 0 || !!entry.responsibility.trim() || !!entry.details.trim();
                     const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className={`dashboard-academic-entry${index < expertiseEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                    return <div className={`dashboard-academic-entry${isCompactEntry(index, expertiseEntries.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Responsibility {index + 1}</h4>
-                        <button type="button" aria-label={`Remove responsibility ${index + 1}`}
-                          onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                        <span className="dashboard-entry-actions">
+                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" aria-label={`Remove responsibility ${index + 1}`}
+                            onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                        </span>
                       </div>}
                       <div className="dashboard-expertise-fields">
                         <label className="dashboard-field"><span>Responsibilities</span>
@@ -836,7 +878,11 @@ export default function CandidateDashboard() {
                   <button type="button" onClick={event => {
                     const form = event.currentTarget.form;
                     if (!form?.reportValidity()) return;
-                    setExpertiseEntries(current => [...current, emptyExpertise()]);
+                    setExpertiseEntries(current => {
+                      const next = [...current, emptyExpertise()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      return next;
+                    });
                     requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
                   }}>Add Another</button>
                 </div>
@@ -847,11 +893,14 @@ export default function CandidateDashboard() {
                   {skillEntries.map((entry, index) => {
                     const required = index === 0 || Object.values(entry).some(value => !!value.trim());
                     const update = (name: keyof SkillEntry, value: string) => setSkillEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className={`dashboard-academic-entry${index < skillEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                    return <div className={`dashboard-academic-entry${isCompactEntry(index, skillEntries.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < skillEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Skill {index + 1}</h4>
-                        <button type="button" aria-label={`Remove skill ${index + 1}`}
-                          onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                        <span className="dashboard-entry-actions">
+                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" aria-label={`Remove skill ${index + 1}`}
+                            onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                        </span>
                       </div>}
                       <div className="dashboard-skill-fields">
                         {([
@@ -878,7 +927,11 @@ export default function CandidateDashboard() {
                   <button type="button" onClick={event => {
                     const form = event.currentTarget.form;
                     if (!form?.reportValidity()) return;
-                    setSkillEntries(current => [...current, emptySkill()]);
+                    setSkillEntries(current => {
+                      const next = [...current, emptySkill()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      return next;
+                    });
                     requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
                   }}>Add Another</button>
                 </div>
@@ -892,11 +945,14 @@ export default function CandidateDashboard() {
                       setSaveNotice("");
                       setProfessionEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
                     };
-                    return <div className={`dashboard-academic-entry${index < professionEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                    return <div className={`dashboard-academic-entry${isCompactEntry(index, professionEntries.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < professionEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Profession {index + 1}</h4>
-                        <button type="button" aria-label={`Remove profession ${index + 1}`}
-                          onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>
+                        <span className="dashboard-entry-actions">
+                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" aria-label={`Remove profession ${index + 1}`}
+                            onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>
+                        </span>
                       </div>}
                       <div className="dashboard-profession-fields">
                         {([
@@ -924,7 +980,11 @@ export default function CandidateDashboard() {
                     const form = event.currentTarget.form;
                     if (!form?.reportValidity()) return;
                     setSaveNotice("");
-                    setProfessionEntries(current => [...current, emptyProfession()]);
+                    setProfessionEntries(current => {
+                      const next = [...current, emptyProfession()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      return next;
+                    });
                     requestAnimationFrame(() => form.querySelector<HTMLSelectElement>(".dashboard-academic-entry:last-child select")?.focus());
                   }}>Add Another</button>
                 </div>
