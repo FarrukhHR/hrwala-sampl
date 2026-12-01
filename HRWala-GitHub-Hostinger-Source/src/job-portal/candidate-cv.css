@@ -1,14 +1,4 @@
-.candidate-dashboard.is-cv .dashboard-shared-header{height:102px}
 @font-face{font-family:DashboardPoppins;src:url('/assets/portal-account/poppins-medium.ttf') format('truetype');font-weight:500;font-display:swap}
-@media(min-width:801px){
- .candidate-dashboard.is-cv .design-header-logo{left:73px;top:25px;width:169px;height:50px}
- .candidate-dashboard.is-cv .design-header-link{top:40px;font:500 15px/23px DashboardPoppins,sans-serif}
- .candidate-dashboard.is-cv .design-header-link[href='/discover']{left:568px}
- .candidate-dashboard.is-cv .design-header-link[href='/job-portal']{left:673px}
- .candidate-dashboard.is-cv .design-header-link[href='/dashboard'],.candidate-dashboard.is-cv .design-header-link[href^='/login']{left:790px;color:#0144ab}
- .candidate-dashboard.is-cv .design-header-link span{font:inherit;color:inherit}
- .candidate-dashboard.is-cv .site-header-avatar{left:1297px;top:15px;width:71px;height:71px}
-}
 .candidate-dashboard.is-cv .dashboard-shell{width:calc(100% - 56px);max-width:1800px;height:auto;min-height:542px;grid-template-columns:240px minmax(0,1fr);gap:28px;margin:0 32px 40px 24px;padding:26px 24px;align-items:start}
 .candidate-dashboard.is-cv .dashboard-sidebar h1{font-size:35px;line-height:48px;margin:0 0 18px;letter-spacing:-1.05px}
 .candidate-dashboard.is-cv .dashboard-sidebar nav{gap:10px;padding:12px}
