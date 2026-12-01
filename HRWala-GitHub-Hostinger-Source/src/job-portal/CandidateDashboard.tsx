@@ -275,6 +275,62 @@ function ToolsInput({
     </span>
   );
 }
+function DurationInput({
+  value,
+  onChange,
+  name,
+  label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  name: string;
+  label: string;
+}) {
+  const parts = value.match(/^(\d*)\s*(?:years?)?(?:\s*,?\s*(\d*)\s*(?:months?)?)?$/i);
+  const years = parts?.[1] || "";
+  const months = parts?.[2] || "";
+
+  function update(nextYears: string, nextMonths: string) {
+    const y = nextYears.replace(/\D/g, "").slice(0, 2);
+    const m = nextMonths.replace(/\D/g, "").slice(0, 2);
+    const safeMonths = Math.min(Number(m || 0), 11);
+    const result = [
+      y ? `${y} ${Number(y) === 1 ? "Year" : "Years"}` : "",
+      m ? `${safeMonths} ${safeMonths === 1 ? "Month" : "Months"}` : "",
+    ].filter(Boolean).join(" ");
+    onChange(result);
+  }
+
+  return (
+    <span className="dashboard-duration-input">
+      <input
+        name={`${name}.years`}
+        aria-label={`${label} years`}
+        inputMode="numeric"
+        value={years}
+        placeholder="0"
+        onChange={event => update(event.target.value, months)}
+        onKeyDown={event => {
+          if (event.key === " " && years) {
+            event.preventDefault();
+            event.currentTarget.parentElement?.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])')[1]?.focus();
+          }
+        }}
+      />
+      <span>Years</span>
+      <input
+        name={`${name}.months`}
+        aria-label={`${label} months`}
+        inputMode="numeric"
+        value={months}
+        placeholder="0"
+        onChange={event => update(years, event.target.value)}
+      />
+      <span>Months</span>
+      <input type="hidden" name={name} value={value} required />
+    </span>
+  );
+}
 type ProfessionEntry = { profession: string; sector: string; experience: string };
 const professionOptions = ["Finance", "Accounting", "Human Resources", "Administration", "Information Technology", "Engineering", "Sales", "Marketing", "Business Development", "Customer Service", "Operations", "Hospitality", "Healthcare", "Education", "Legal", "Design", "Supply Chain", "Project Management", "Consulting", "Other"];
 const sectorOptions = ["Business Development", "Information Technology", "Manufacturing", "Recruitment", "Services", "Education", "Banking", "Real Estate", "Healthcare", "Insurance", "N.G.O.", "Retail", "Accounting", "Travel", "Call Center", "Construction", "BPO", "Consultants", "Electronics", "Hospitality", "Other"];
@@ -1062,8 +1118,12 @@ export default function CandidateDashboard() {
                           <ToolsInput name={`skills[${index}].tools`} value={entry.tools} onChange={value => update("tools", value)} />
                         </label>
                         <label className="dashboard-field"><span>Years Practiced</span>
-                          <input name={`skills[${index}].practiced`} value={entry.practiced} placeholder="Enter years and months" required={required}
-                            onChange={event => update("practiced", event.target.value)} />
+                          <DurationInput
+                            name={`skills[${index}].practiced`}
+                            label="Years practiced"
+                            value={entry.practiced}
+                            onChange={value => update("practiced", value)}
+                          />
                         </label>
                         <label className="dashboard-field"><span>Skills Level</span>
                           <select name={`skills[${index}].level`} value={entry.level} required={required} onChange={event => update("level", event.target.value)}>
@@ -1124,8 +1184,12 @@ export default function CandidateDashboard() {
                           </label>
                         ))}
                         <label className="dashboard-field"><span>Experience Years</span>
-                          <input name={`professions[${index}].experience`} value={entry.experience} placeholder="Enter years and months" required={required}
-                            onChange={event => update("experience", event.target.value)} />
+                          <DurationInput
+                            name={`professions[${index}].experience`}
+                            label="Experience years"
+                            value={entry.experience}
+                            onChange={value => update("experience", value)}
+                          />
                         </label>
                       </div>
                     </div>;
