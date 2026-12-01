@@ -3,6 +3,7 @@ import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 import CandidateProfile from "./CandidateProfile";
+import CandidateCv from "./CandidateCv";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -440,6 +441,23 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 }
 
 export default function CandidateDashboard() {
+  const [activeSection, setActiveSection] = useState(() => new URLSearchParams(window.location.search).get('tab') === 'cv' ? 1 : 0);
+  useEffect(() => {
+    const updateSection = () => setActiveSection(new URLSearchParams(window.location.search).get('tab') === 'cv' ? 1 : 0);
+    window.addEventListener('popstate', updateSection);
+    return () => window.removeEventListener('popstate', updateSection);
+  }, []);
+  function selectSection(index: number) {
+    if (index > 1) return;
+    const url = new URL(window.location.href);
+    if (index === 1) url.searchParams.set('tab', 'cv');
+    else url.searchParams.delete('tab');
+    history.pushState({}, '', url.pathname + url.search + url.hash);
+    setActiveSection(index);
+    if (index === 0) viewProfile();
+    if (mobileMenu.current) mobileMenu.current.open = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
   const stored = readDraft();
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
@@ -563,7 +581,7 @@ export default function CandidateDashboard() {
       observer.disconnect();
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [step, showProfile]);
+  }, [step, showProfile, activeSection]);
 
   function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -680,7 +698,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${showProfile ? " is-profile-summary" : ""}`}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : showProfile ? " is-profile-summary" : ""}`}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
@@ -690,17 +708,17 @@ export default function CandidateDashboard() {
           <h1>Dashboard</h1>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
-              <span className="dashboard-menu-current"><strong>My Profile</strong></span>
+              <span className="dashboard-menu-current"><strong>{sidebarItems[activeSection]}</strong></span>
               <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => (
-                <button key={item} type="button" disabled={index > 0}
-                  className={index === 0 ? "is-active" : ""}
-                  aria-current={index === 0 ? "page" : undefined}
-                  onClick={() => { viewProfile(); if (mobileMenu.current) mobileMenu.current.open = false; }}>
+                <button key={item} type="button" disabled={index > 1}
+                  className={index === activeSection ? "is-active" : ""}
+                  aria-current={index === activeSection ? "page" : undefined}
+                  onClick={() => selectSection(index)}>
                   <span>{item}</span>
-                  {index === 0 ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> :
+                  {index <= 1 ? (index === activeSection ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> : null) :
                     <span className="dashboard-menu-status">
                       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1.5" /><path d="M5.5 7V4a2.5 2.5 0 0 1 5 0v3" /></svg>
                       Coming soon
@@ -714,10 +732,11 @@ export default function CandidateDashboard() {
               <button
                 key={item}
                 type="button"
-                className={index === 0 ? "is-active" : ""}
-                disabled={index > 0}
-                title={index > 0 ? "Coming soon" : undefined}
-                onClick={index === 0 ? viewProfile : undefined}
+                className={index === activeSection ? "is-active" : ""}
+                aria-current={index === activeSection ? 'page' : undefined}
+                disabled={index > 1}
+                title={index > 1 ? "Coming soon" : undefined}
+                onClick={index <= 1 ? () => selectSection(index) : undefined}
               >
                 {item}
               </button>
@@ -725,7 +744,7 @@ export default function CandidateDashboard() {
           </nav>
         </aside>
 
-        {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
+        {activeSection === 1 ? <CandidateCv owner={draft.email || ''} /> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
