@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
+import { supabase } from "./supabase";
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileImage, setProfileImage] = useState("");
+  const [accountRoute, setAccountRoute] = useState("/login?intent=find");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -13,16 +15,20 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         const draft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
         if (draft.profileComplete !== "true" || !draft.email) {
           if (active) setProfileImage("");
-          return;
+        } else {
+          if (active) setAccountRoute("/dashboard");
+          void loadProfilePhoto(draft.email)
+            .then(photo => photo ? profilePhotoUrl(photo) : "")
+            .then(url => { if (active) setProfileImage(url); })
+            .catch(() => { if (active) setProfileImage(""); });
         }
-        void loadProfilePhoto(draft.email)
-          .then(photo => photo ? profilePhotoUrl(photo) : "")
-          .then(url => { if (active) setProfileImage(url); })
-          .catch(() => { if (active) setProfileImage(""); });
       } catch {
         if (active) setProfileImage("");
       }
     };
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active && data.session) setAccountRoute("/dashboard");
+    });
     refreshProfileImage();
     window.addEventListener("storage", refreshProfileImage);
     window.addEventListener("hrwala-profile-updated", refreshProfileImage);
@@ -71,23 +77,23 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         />
 
         <a
-          href="/discover"
+          href="/job-portal"
           className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[575px] not-italic text-[#232323] text-[15.059px] top-[43.29px] whitespace-nowrap design-header-link"
           data-node-id="5:5"
-        >
-          Discover
-        </a>
-
-        <a
-          href="/job-portal"
-          className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[684.18px] not-italic text-[#232323] text-[15.059px] top-[43.29px] whitespace-nowrap design-header-link"
-          data-node-id="5:17"
         >
           Job Portal
         </a>
 
         <a
-          href="/login"
+          href="/discover"
+          className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[684.18px] not-italic text-[#232323] text-[15.059px] top-[43.29px] whitespace-nowrap design-header-link"
+          data-node-id="5:17"
+        >
+          Discover
+        </a>
+
+        <a
+          href={accountRoute}
           className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[0] left-[793.18px] not-italic text-[#505050] text-[0px] top-[42.35px] whitespace-nowrap design-header-link"
           data-node-id="5:31"
         >
@@ -111,7 +117,9 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         />
       </a>
 
-      <div
+      <a
+        href={accountRoute}
+        aria-label={accountRoute === "/dashboard" ? "Open my profile" : "Log in to my portal"}
         className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
         data-node-id="474:14188"
         data-name="Maroon blazer portrait on pale blue 1"
@@ -126,7 +134,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
             </svg>
           </span>
         )}
-      </div>
+      </a>
 
       <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>
         <button
@@ -150,13 +158,13 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           aria-hidden={!menuOpen}
           inert={!menuOpen}
         >
-          <a href="/discover" onClick={() => setMenuOpen(false)}>
-            Discover
-          </a>
           <a href="/job-portal" onClick={() => setMenuOpen(false)}>
             Job Portal
           </a>
-          <a href="/login" onClick={() => setMenuOpen(false)}>
+          <a href="/discover" onClick={() => setMenuOpen(false)}>
+            Discover
+          </a>
+          <a href={accountRoute} onClick={() => setMenuOpen(false)}>
             My Portal
           </a>
         </nav>
