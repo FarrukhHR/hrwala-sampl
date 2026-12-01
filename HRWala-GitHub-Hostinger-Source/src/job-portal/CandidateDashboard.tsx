@@ -214,6 +214,67 @@ function SearchableSelect({
     </div>
   );
 }
+function ToolsInput({
+  value,
+  onChange,
+  name,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  name: string;
+}) {
+  const tools = value ? value.split(",").map(tool => tool.trim()).filter(Boolean) : [];
+  const [current, setCurrent] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  function commit(text = current) {
+    const additions = text.split(/[,\s]+/).map(tool => tool.trim()).filter(Boolean);
+    if (!additions.length) return;
+    const next = [...tools];
+    additions.forEach(tool => {
+      if (!next.some(existing => existing.toLowerCase() === tool.toLowerCase())) next.push(tool);
+    });
+    onChange(next.join(", "));
+    setCurrent("");
+  }
+
+  return (
+    <span className="dashboard-tools-input" onClick={() => input.current?.focus()}>
+      {tools.map(tool => (
+        <span className="dashboard-tool-chip" key={tool}>
+          {tool}
+          <button type="button" aria-label={`Remove ${tool}`} onClick={event => {
+            event.stopPropagation();
+            onChange(tools.filter(item => item !== tool).join(", "));
+          }}>×</button>
+        </span>
+      ))}
+      <input
+        ref={input}
+        name={`${name}.entry`}
+        aria-label="Tools"
+        value={current}
+        placeholder={tools.length ? "Add tool..." : "Enter tools you use"}
+        onChange={event => {
+          const next = event.target.value;
+          if (/[,\s]$/.test(next)) commit(next);
+          else setCurrent(next);
+        }}
+        onBlur={() => commit()}
+        onKeyDown={event => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+          }
+          if (event.key === "Backspace" && !current && tools.length) {
+            onChange(tools.slice(0, -1).join(", "));
+          }
+        }}
+      />
+      <input type="hidden" name={name} value={value} required />
+    </span>
+  );
+}
 type ProfessionEntry = { profession: string; sector: string; experience: string };
 const professionOptions = ["Finance", "Accounting", "Human Resources", "Administration", "Information Technology", "Engineering", "Sales", "Marketing", "Business Development", "Customer Service", "Operations", "Hospitality", "Healthcare", "Education", "Legal", "Design", "Supply Chain", "Project Management", "Consulting", "Other"];
 const sectorOptions = ["Business Development", "Information Technology", "Manufacturing", "Recruitment", "Services", "Education", "Banking", "Real Estate", "Healthcare", "Insurance", "N.G.O.", "Retail", "Accounting", "Travel", "Call Center", "Construction", "BPO", "Consultants", "Electronics", "Hospitality", "Other"];
@@ -993,16 +1054,17 @@ export default function CandidateDashboard() {
                         </span>
                       </div>}
                       <div className="dashboard-skill-fields">
-                        {([
-                          ["skill", "Skill", "Enter your skill"],
-                          ["tools", "Tools", "Enter tools you use"],
-                          ["practiced", "Years Practiced", "Enter years and months"],
-                        ] as const).map(([name, label, placeholder]) => (
-                          <label className="dashboard-field" key={name}><span>{label}</span>
-                            <input name={`skills[${index}].${name}`} value={entry[name]} placeholder={placeholder} required={required}
-                              onChange={event => update(name, event.target.value)} />
-                          </label>
-                        ))}
+                        <label className="dashboard-field"><span>Skill</span>
+                          <input name={`skills[${index}].skill`} value={entry.skill} placeholder="Enter your skill" required={required}
+                            onChange={event => update("skill", event.target.value)} />
+                        </label>
+                        <label className="dashboard-field"><span>Tools</span>
+                          <ToolsInput name={`skills[${index}].tools`} value={entry.tools} onChange={value => update("tools", value)} />
+                        </label>
+                        <label className="dashboard-field"><span>Years Practiced</span>
+                          <input name={`skills[${index}].practiced`} value={entry.practiced} placeholder="Enter years and months" required={required}
+                            onChange={event => update("practiced", event.target.value)} />
+                        </label>
                         <label className="dashboard-field"><span>Skills Level</span>
                           <select name={`skills[${index}].level`} value={entry.level} required={required} onChange={event => update("level", event.target.value)}>
                             <option value="" disabled>Select skill level</option>

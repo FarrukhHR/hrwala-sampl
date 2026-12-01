@@ -306,6 +306,15 @@
 }
 
 .dashboard-skill-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.dashboard-tools-input{
+  display:flex;align-items:center;gap:5px;width:100%;min-width:0;height:41px;padding:4px 7px;
+  border:1px solid #bfcfe1;border-radius:8px;background:#fff;overflow:hidden;
+  cursor:text
+}
+.dashboard-tools-input:focus-within{outline:3px solid #f6ac04;outline-offset:1px}
+.dashboard-tool-chip{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;padding:4px 6px;border-radius:999px;background:#e8f1ff;color:#0144ab;font:600 10px/1 DashboardPoppins,sans-serif;white-space:nowrap}
+.dashboard-tool-chip button{display:grid;width:13px;height:13px;place-items:center;padding:0;border:0;background:transparent;color:#0144ab;font:700 13px/1 DashboardPoppins,sans-serif;cursor:pointer}
+.dashboard-tools-input>input{flex:1 0 70px;width:70px;min-width:70px;height:100%!important;padding:0 2px!important;border:0!important;background:transparent;outline:0!important;font-size:11px}
 .dashboard-skill-set .dashboard-academic-entries{gap:40px}
 .dashboard-skill-fields select{
   min-width:0;width:100%;height:41px;padding:0 25px 0 10px;
@@ -320,6 +329,7 @@
 @media(max-width:1100px){.dashboard-skill-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}}
 @media(max-width:800px){
   .dashboard-skill-fields select{height:42px;font-size:12px}
+  .dashboard-tools-input{height:42px}
   .dashboard-skill-set .dashboard-academic-entries{gap:22px}
   .dashboard-skill-set .dashboard-academic-entry+.dashboard-academic-entry{padding-top:18px;border-top:1px solid #e5ebf3}
   .dashboard-skill-set .dashboard-academic-entry-title{padding-top:0;border:0}
