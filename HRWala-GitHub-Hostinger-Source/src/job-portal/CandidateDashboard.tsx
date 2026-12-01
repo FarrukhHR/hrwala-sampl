@@ -1,5 +1,3 @@
-import ProfileEntry from "./ProfileEntry";
-import "./profile-editor.css";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
@@ -18,35 +16,10 @@ const steps = [
   "Skill Set",
   "Profession",
 ] as const;
-const stepDescriptions = [
- "Start with your contact information and a clear profile photo.",
- "Add your education, institutions and completion years.",
- "Highlight the certifications that support your career.",
- "Show where you have worked and the experience you bring.",
- "Describe your responsibilities and the work you do best.",
- "Bring your skills, tools and proficiency together.",
- "Choose your professional field, sector and experience.",
-];
 const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Settings", "Account & Privacy"];
 
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionFrom: string; completionTo: string };
-
-type Certification = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
-const emptyCertification = (): Certification => ({ degree: "", fieldOfStudy: "", institution: "", completionYear: "" });
-function readCertifications(draft: Draft): Certification[] {
-  try {
-    const saved: unknown = JSON.parse(draft.certifications || "null");
-    if (Array.isArray(saved) && saved.length) return saved.map(entry => ({
-      degree: typeof entry?.degree === "string" ? entry.degree : "",
-      fieldOfStudy: typeof entry?.fieldOfStudy === "string" ? entry.fieldOfStudy : "",
-      institution: typeof entry?.institution === "string" ? entry.institution : "",
-      completionYear: [entry?.completionYear, entry?.completionTo, entry?.completionFrom].find(value => typeof value === "string" && value) || "",
-    }));
-  } catch { /* Retain the earlier certificate fields below. */ }
-  return [{ degree: draft.certification || "", fieldOfStudy: draft.certificationField || "", institution: draft.certificationProvider || "", completionYear: draft.certificationYear || "" }];
-}
-
 const degreeOptions = [
   "Matric / SSC", "O Levels", "Intermediate / HSSC", "A Levels", "DAE", "Diploma",
   "Associate Degree", "BA", "BSc", "BBA", "BCom", "BS", "BEd", "BArch", "BDS",
@@ -405,7 +378,13 @@ export default function CandidateDashboard() {
   }, []);
   const [draft, setDraft] = useState<Draft>(stored);
   const [academics, setAcademics] = useState<Academic[]>(() => readAcademics(stored));
-  const [certifications, setCertifications] = useState<Certification[]>(() => readCertifications(stored));
+  const [certifications, setCertifications] = useState<Academic[]>(() => readAcademics({
+    academics: stored.certifications || "",
+    degree: stored.certification || "",
+    fieldOfStudy: stored.certificationField || "",
+    institution: stored.certificationProvider || "",
+    graduationYear: stored.certificationYear || "",
+  }));
   const [professionEntries, setProfessionEntries] = useState<ProfessionEntry[]>(() => readProfessions(stored));
   const [saveNotice, setSaveNotice] = useState("");
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
@@ -603,8 +582,8 @@ export default function CandidateDashboard() {
         </aside>
 
         {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
-          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, [row.completionFrom, row.completionTo].filter(Boolean).join(" – ")])}
-          certifications={readCertifications(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
+          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
+          certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
           experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
             formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to)])}
@@ -634,7 +613,6 @@ export default function CandidateDashboard() {
           </div>
 
             <div className="dashboard-step-content" key={step}>
-<div className="dashboard-section-intro"><div><h3>{steps[step]}</h3><p>{stepDescriptions[step]}</p></div><span className="dashboard-section-progress">{step + 1} of {steps.length}</span></div>
             {step === 0 ? (
               <div className="dashboard-personal-layout">
                 <div className="dashboard-fields">
@@ -668,11 +646,13 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics" data-node-id="694:848">
                 <div className="dashboard-academic-entries">
                   {academics.map((academic, index) => (
-                    <ProfileEntry key={index} title={`Qualification ${index + 1}`} latest={index === academics.length - 1}
- populated={Object.values(academic).some(value => !!value.trim())}
- summary={[['Degree', academic.degree], ['Field of study', academic.fieldOfStudy], ['Institution', academic.institution], ['Completion year', [academic.completionFrom, academic.completionTo].filter(Boolean).join(' – ')]]}
- onRemove={academics.length > 1 ? () => { setSaveNotice(""); setAcademics(current => current.filter((_, row) => row !== index)); } : undefined}>
-<div className="dashboard-academic-fields">
+                    <div className={`dashboard-academic-entry${index < academics.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < academics.length - 1) && <div className="dashboard-academic-entry-title">
+                        <h4>Qualification {index + 1}</h4>
+                        <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
+                          aria-label={`Remove qualification ${index + 1}`}>Remove</button>
+                      </div>}
+                      <div className="dashboard-academic-fields">
                         <label className="dashboard-field">
                           <span>Degree</span>
                           <SearchableSelect
@@ -720,7 +700,7 @@ export default function CandidateDashboard() {
                           </div>
                         </fieldset>
                       </div>
-</ProfileEntry>
+                    </div>
                   ))}
                 </div>
                 <div className="dashboard-academic-add">
@@ -739,11 +719,13 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics" data-node-id="695:358">
                 <div className="dashboard-academic-entries">
                   {certifications.map((certificate, index) => (
-                    <ProfileEntry key={index} title={`Certification ${index + 1}`} latest={index === certifications.length - 1}
- populated={Object.values(certificate).some(value => !!value.trim())}
- summary={[['Certification', certificate.degree], ['Field', certificate.fieldOfStudy], ['Institution', certificate.institution], ['Completion year', certificate.completionYear]]}
- onRemove={certifications.length > 1 ? () => { setSaveNotice(""); setCertifications(current => current.filter((_, row) => row !== index)); } : undefined}>
-<div className="dashboard-academic-fields">
+                    <div className={`dashboard-academic-entry${index < certifications.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < certifications.length - 1) && <div className="dashboard-academic-entry-title">
+                        <h4>Qualification {index + 1}</h4>
+                        <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
+                          aria-label={`Remove certification ${index + 1}`}>Remove</button>
+                      </div>}
+                      <div className="dashboard-academic-fields">
                         {([
                           ["degree", "Certifications", "Enter certification name"],
                           ["fieldOfStudy", "Field", "Enter certification field"],
@@ -762,14 +744,14 @@ export default function CandidateDashboard() {
                           </label>
                         ))}
                       </div>
-</ProfileEntry>
+                    </div>
                   ))}
                 </div>
                 <div className="dashboard-academic-add">
                   <button type="button" onClick={event => {
                     if (!event.currentTarget.form?.reportValidity()) return;
                     const form = event.currentTarget.form;
-                    setCertifications(current => [...current, emptyCertification()]);
+                    setCertifications(current => [...current, emptyAcademic()]);
                     requestAnimationFrame(() => {
                       const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
                       fields?.[0]?.focus();
@@ -782,11 +764,13 @@ export default function CandidateDashboard() {
                 <div className="dashboard-academic-entries">
                   {experiences.map((experience, index) => {
                     const update = (name: keyof Experience, value: string) => setExperiences(current => current.map((entry, row) => row === index ? { ...entry, [name]: value } : entry));
-                    return <ProfileEntry key={index} title={`Experience ${index + 1}`} latest={index === experiences.length - 1}
- populated={Object.values(experience).some(value => !!value.trim())}
- summary={[['Designation', experience.designation], ['Organization', experience.organization], ['City', experience.city], ['Dates', [formatProfileMonth(experience.from), formatProfileMonth(experience.to)].filter(Boolean).join(' – ')], ['Period', experiencePeriod(experience.from, experience.to)]]}
- onRemove={experiences.length > 1 ? () => { setSaveNotice(""); setExperiences(current => current.filter((_, row) => row !== index)); } : undefined}>
-<div className="dashboard-academic-fields">
+                    return <div className={`dashboard-academic-entry${index < experiences.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < experiences.length - 1) && <div className="dashboard-academic-entry-title">
+                        <h4>Experience {index + 1}</h4>
+                        <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
+                          aria-label={`Remove experience ${index + 1}`}>Remove</button>
+                      </div>}
+                      <div className="dashboard-academic-fields">
                         {([
                           ["designation", "Designation", "Enter your job title"],
                           ["organization", "Organization", "Enter organization name"],
@@ -807,7 +791,7 @@ export default function CandidateDashboard() {
                           </label>
                         </div>
                       </div>
-</ProfileEntry>;
+                    </div>;
                   })}
                 </div>
                 <div className="dashboard-academic-add">
@@ -825,11 +809,13 @@ export default function CandidateDashboard() {
                   {expertiseEntries.map((entry, index) => {
                     const required = index === 0 || !!entry.responsibility.trim() || !!entry.details.trim();
                     const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <ProfileEntry key={index} title={`Responsibility ${index + 1}`} latest={index === expertiseEntries.length - 1}
- populated={Object.values(entry).some(value => !!value.trim())}
- summary={[['Responsibility', entry.responsibility], ['Details', entry.details]]}
- onRemove={expertiseEntries.length > 1 ? () => { setSaveNotice(""); setExpertiseEntries(current => current.filter((_, row) => row !== index)); } : undefined}>
-<div className="dashboard-expertise-fields">
+                    return <div className={`dashboard-academic-entry${index < expertiseEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
+                        <h4>Responsibility {index + 1}</h4>
+                        <button type="button" aria-label={`Remove responsibility ${index + 1}`}
+                          onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                      </div>}
+                      <div className="dashboard-expertise-fields">
                         <label className="dashboard-field"><span>Responsibilities</span>
                           <input name={`expertise[${index}].responsibility`} value={entry.responsibility} required={required}
                             placeholder="Enter your responsibility" onChange={event => update("responsibility", event.target.value)} />
@@ -843,7 +829,7 @@ export default function CandidateDashboard() {
                           </span>
                         </label>
                       </div>
-</ProfileEntry>;
+                    </div>;
                   })}
                 </div>
                 <div className="dashboard-academic-add">
@@ -861,11 +847,13 @@ export default function CandidateDashboard() {
                   {skillEntries.map((entry, index) => {
                     const required = index === 0 || Object.values(entry).some(value => !!value.trim());
                     const update = (name: keyof SkillEntry, value: string) => setSkillEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <ProfileEntry key={index} title={`Skill ${index + 1}`} latest={index === skillEntries.length - 1}
- populated={Object.values(entry).some(value => !!value.trim())}
- summary={[['Skill', entry.skill], ['Tools', entry.tools], ['Skill level', entry.level], ['Years practiced', entry.practiced]]}
- onRemove={skillEntries.length > 1 ? () => { setSaveNotice(""); setSkillEntries(current => current.filter((_, row) => row !== index)); } : undefined}>
-<div className="dashboard-skill-fields">
+                    return <div className={`dashboard-academic-entry${index < skillEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < skillEntries.length - 1) && <div className="dashboard-academic-entry-title">
+                        <h4>Skill {index + 1}</h4>
+                        <button type="button" aria-label={`Remove skill ${index + 1}`}
+                          onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
+                      </div>}
+                      <div className="dashboard-skill-fields">
                         {([
                           ["skill", "Skill", "Enter your skill"],
                           ["tools", "Tools", "Enter tools you use"],
@@ -883,7 +871,7 @@ export default function CandidateDashboard() {
                           </select>
                         </label>
                       </div>
-</ProfileEntry>;
+                    </div>;
                   })}
                 </div>
                 <div className="dashboard-academic-add">
@@ -904,11 +892,13 @@ export default function CandidateDashboard() {
                       setSaveNotice("");
                       setProfessionEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
                     };
-                    return <ProfileEntry key={index} title={`Profession ${index + 1}`} latest={index === professionEntries.length - 1}
- populated={Object.values(entry).some(value => !!value.trim())}
- summary={[['Profession', entry.profession], ['Sector', entry.sector], ['Experience', entry.experience]]}
- onRemove={professionEntries.length > 1 ? () => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); } : undefined}>
-<div className="dashboard-profession-fields">
+                    return <div className={`dashboard-academic-entry${index < professionEntries.length - 1 ? " is-compact" : ""}`} key={index}>
+                      {(index > 0 || index < professionEntries.length - 1) && <div className="dashboard-academic-entry-title">
+                        <h4>Profession {index + 1}</h4>
+                        <button type="button" aria-label={`Remove profession ${index + 1}`}
+                          onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>
+                      </div>}
+                      <div className="dashboard-profession-fields">
                         {([
                           ["profession", "Profession", "Select profession", professionOptions],
                           ["sector", "Sector", "Select sector", sectorOptions],
@@ -926,7 +916,7 @@ export default function CandidateDashboard() {
                             onChange={event => update("experience", event.target.value)} />
                         </label>
                       </div>
-</ProfileEntry>;
+                    </div>;
                   })}
                 </div>
                 <div className="dashboard-academic-add">
