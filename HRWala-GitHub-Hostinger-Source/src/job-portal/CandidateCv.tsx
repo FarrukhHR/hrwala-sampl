@@ -71,6 +71,11 @@ export default function CandidateCv({ owner }: { owner: string }) {
         <h3>Your CV</h3>
         <p className="candidate-cv-filename">{file.name}</p>
         <p>{(file.size / 1024 / 1024).toFixed(2)} MB · Saved on this device</p>
+        {file.type === 'application/pdf' || /\.pdf$/i.test(file.name) ? (
+          <div className="candidate-cv-preview">
+            <iframe src={`${fileUrl}#page=1&view=FitH&toolbar=0&navpanes=0`} title="CV first page preview" />
+          </div>
+        ) : null}
         <div className="candidate-cv-file-actions">
           <a href={fileUrl} download={file.name}>Download CV</a>
           <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>Change</button>
