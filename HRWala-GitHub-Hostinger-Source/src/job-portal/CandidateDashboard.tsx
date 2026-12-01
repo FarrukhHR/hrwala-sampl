@@ -286,49 +286,30 @@ function DurationInput({
   name: string;
   label: string;
 }) {
-  const parts = value.match(/^(\d*)\s*(?:years?)?(?:\s*,?\s*(\d*)\s*(?:months?)?)?$/i);
-  const years = parts?.[1] || "";
-  const months = parts?.[2] || "";
-
-  function update(nextYears: string, nextMonths: string) {
-    const y = nextYears.replace(/\D/g, "").slice(0, 2);
-    const m = nextMonths.replace(/\D/g, "").slice(0, 2);
-    const safeMonths = Math.min(Number(m || 0), 11);
-    const result = [
-      y ? `${y} ${Number(y) === 1 ? "Year" : "Years"}` : "",
-      m ? `${safeMonths} ${safeMonths === 1 ? "Month" : "Months"}` : "",
-    ].filter(Boolean).join(" ");
-    onChange(result);
-  }
-
   return (
-    <span className="dashboard-duration-input">
-      <input
-        name={`${name}.years`}
-        aria-label={`${label} years`}
-        inputMode="numeric"
-        value={years}
-        placeholder="0"
-        onChange={event => update(event.target.value, months)}
-        onKeyDown={event => {
-          if (event.key === " " && years) {
-            event.preventDefault();
-            event.currentTarget.parentElement?.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])')[1]?.focus();
-          }
-        }}
-      />
-      <span>Years</span>
-      <input
-        name={`${name}.months`}
-        aria-label={`${label} months`}
-        inputMode="numeric"
-        value={months}
-        placeholder="0"
-        onChange={event => update(years, event.target.value)}
-      />
-      <span>Months</span>
-      <input type="hidden" name={name} value={value} required />
-    </span>
+    <input
+      name={name}
+      aria-label={label}
+      value={value}
+      placeholder="Enter years and months"
+      required
+      onChange={event => onChange(event.target.value)}
+      onKeyDown={event => {
+        if (event.key !== " ") return;
+        const yearMatch = value.trim().match(/^(\d+)$/);
+        if (yearMatch) {
+          event.preventDefault();
+          onChange(`${yearMatch[1]} ${Number(yearMatch[1]) === 1 ? "Year" : "Years"} `);
+          return;
+        }
+        const monthMatch = value.match(/^(\d+)\s+Years?\s+(\d+)$/i);
+        if (monthMatch) {
+          event.preventDefault();
+          const months = Number(monthMatch[2]);
+          onChange(`${monthMatch[1]} ${Number(monthMatch[1]) === 1 ? "Year" : "Years"} ${Math.min(months, 11)} ${months === 1 ? "Month" : "Months"}`);
+        }
+      }}
+    />
   );
 }
 type ProfessionEntry = { profession: string; sector: string; experience: string };
