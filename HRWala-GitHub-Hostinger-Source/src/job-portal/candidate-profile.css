@@ -51,7 +51,20 @@
  .candidate-profile-section tbody td::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:11px;font-weight:700;line-height:1.4}
  .candidate-profile-expertise tbody tr{grid-template-columns:minmax(0,1fr)}
 }
-.dashboard-upload img.dashboard-upload-preview{
-  width:72px;height:72px;border:3px solid #fff;border-radius:50%;
-  object-fit:cover;margin:0 0 7px;box-shadow:0 0 0 1px #bfcfe1
+.dashboard-upload.has-photo{padding:0;overflow:hidden;border-style:solid;background:#eaf2ff}
+.dashboard-upload.has-photo img.dashboard-upload-preview{
+  position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;
+  object-fit:cover;margin:0;box-shadow:none
 }
+.dashboard-photo-status{
+  position:absolute!important;left:8px;bottom:8px;display:flex;align-items:center;gap:4px;
+  margin:0!important;padding:5px 7px;border-radius:999px;background:rgba(255,255,255,.94);
+  color:#0144ab!important;font-size:9px!important;font-weight:600;line-height:1!important
+}
+.dashboard-photo-status span{display:grid;width:14px;height:14px;place-items:center;border-radius:50%;background:#0144ab;color:#fff;font-size:9px}
+.dashboard-photo-change{
+  position:absolute;right:8px;bottom:8px;padding:5px 7px;border-radius:6px;background:#0144ab;
+  color:#fff!important;font-size:9px!important;line-height:1!important
+}
+.dashboard-upload-icon{display:grid;width:38px;height:38px;place-items:center;margin-bottom:7px;border-radius:12px;background:#eef5ff}
+.dashboard-upload-icon svg{width:22px;height:22px;stroke:#0144ab;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

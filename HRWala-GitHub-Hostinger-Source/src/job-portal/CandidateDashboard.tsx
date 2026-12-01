@@ -666,11 +666,19 @@ export default function CandidateDashboard() {
                 </div>
 
                 <div className="dashboard-uploads">
-                  <label className="dashboard-upload">
+                  <label className={`dashboard-upload${photoUrl ? " has-photo" : ""}`}>
                     <input type="file" name="profilePicture" accept="image/*" disabled={photoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfilePhoto(file); }} />
-                    {photoUrl ? <img className="dashboard-upload-preview" src={photoUrl} alt="Your profile picture" /> : <img src={`${assets}dashboard-picture-upload.svg`} alt="" width="22" height="22" />}
-                    <strong>{photoBusy ? "Saving picture..." : photoUrl ? "Change Picture" : "Upload Picture"}</strong>
-                    <span>Required · Max upload size: 4 MB</span>
+                    {photoUrl ? <>
+                      <img className="dashboard-upload-preview" src={photoUrl} alt="Your profile picture" />
+                      <span className="dashboard-photo-status"><span aria-hidden="true">✓</span> Photo uploaded</span>
+                      <strong className="dashboard-photo-change">Change</strong>
+                    </> : <>
+                      <span className="dashboard-upload-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4.5" /></svg>
+                      </span>
+                      <strong>{photoBusy ? "Saving picture..." : "Upload Picture"}</strong>
+                      <span>Required · Max upload size: 4 MB</span>
+                    </>}
                   </label>
                   <label className="dashboard-upload">
                     <input type="file" name="profileVideo" accept="video/*" />
