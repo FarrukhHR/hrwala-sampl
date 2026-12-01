@@ -24,9 +24,10 @@
 .dashboard-field{display:flex;min-width:0;flex-direction:column;gap:6px;color:#111;font:700 14px/1.35 DashboardPoppins,sans-serif}
 .dashboard-field input{width:100%;height:41px;padding:0 12px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;color:#20344e;font:400 13px DashboardPoppins,sans-serif;outline:none}
 .dashboard-field input:focus{border-color:#0144ab;box-shadow:0 0 0 3px rgba(1,68,171,.12)}
-.dashboard-uploads{display:flex;flex-direction:column;gap:28px}
+.dashboard-uploads{display:flex;min-width:0;flex-direction:column;gap:20px;align-self:start}
 .dashboard-upload{position:relative;display:flex;min-height:132px;align-items:center;justify-content:center;flex-direction:column;padding:16px 8px;border:1.5px dashed #0144ab;border-radius:10px;color:#0144ab;text-align:center;cursor:pointer}
 .dashboard-upload input{position:absolute;width:1px;height:1px;opacity:0}
+.dashboard-upload:focus-within{outline:3px solid #f6ac04;outline-offset:3px}
 .dashboard-upload img{margin-bottom:9px}
 .dashboard-upload strong{font-size:13px;line-height:1.35}
 .dashboard-upload span,.dashboard-upload small{color:#576780;font-size:11px;line-height:1.35}
@@ -278,7 +279,7 @@
 .dashboard-academic-entry.is-compact :is(.dashboard-academic-fields,.dashboard-skill-fields,.dashboard-profession-fields){
   grid-template-columns:repeat(4,minmax(0,1fr));gap:8px
 }
-.dashboard-academic-entry.is-compact .dashboard-field>span,
+.dashboard-academic-entry.is-compact .dashboard-field>span:first-child,
 .dashboard-academic-entry.is-compact .dashboard-field>legend{display:none}
 .dashboard-academic-entry.is-compact .dashboard-field{gap:0}
 .dashboard-academic-entry.is-compact :is(input,select){

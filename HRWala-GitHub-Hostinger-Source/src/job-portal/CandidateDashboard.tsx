@@ -222,10 +222,10 @@ function readProfessions(draft: Draft): ProfessionEntry[] {
   try {
     const saved: unknown = JSON.parse(draft.professionEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry && ["profession", "sector", "experience"].every(key => typeof entry[key] === "string"))) {
-      return saved.length === 1 ? [...saved as ProfessionEntry[], emptyProfession()] : saved as ProfessionEntry[];
+      return saved as ProfessionEntry[];
     }
   } catch { /* Keep the earlier profession draft below. */ }
-  return [{ ...emptyProfession(), profession: draft.profession || "" }, emptyProfession()];
+  return [{ ...emptyProfession(), profession: draft.profession || "" }];
 }
 type SkillEntry = { skill: string; tools: string; practiced: string; level: string };
 const skillLevels = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
@@ -235,10 +235,10 @@ function readSkills(draft: Draft): SkillEntry[] {
     const saved: unknown = JSON.parse(draft.skillEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
       ["skill", "tools", "practiced", "level"].every(key => typeof entry[key] === "string"))) {
-      return saved.length === 1 ? [...saved as SkillEntry[], emptySkill()] : saved as SkillEntry[];
+      return saved as SkillEntry[];
     }
   } catch { /* Keep the earlier free-text skills draft below. */ }
-  return [{ ...emptySkill(), skill: draft.skills || "" }, emptySkill()];
+  return [{ ...emptySkill(), skill: draft.skills || "" }];
 }
 type Expertise = { responsibility: string; details: string };
 const emptyExpertise = (): Expertise => ({ responsibility: "", details: "" });
@@ -246,10 +246,10 @@ function readExpertise(draft: Draft): Expertise[] {
   try {
     const saved: unknown = JSON.parse(draft.expertiseEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry && typeof entry.responsibility === "string" && typeof entry.details === "string")) {
-      return saved.length === 1 ? [...saved as Expertise[], emptyExpertise()] : saved as Expertise[];
+      return saved as Expertise[];
     }
   } catch { /* Retain the earlier expertise draft if present. */ }
-  return [{ responsibility: draft.expertise || "", details: "" }, emptyExpertise()];
+  return [{ responsibility: draft.expertise || "", details: "" }];
 }
 type Experience = { designation: string; organization: string; city: string; from: string; to: string };
 const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "" });
