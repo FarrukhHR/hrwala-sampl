@@ -734,7 +734,7 @@ export default function CandidateDashboard() {
           expertise={readExpertise(savedProfile).map(row => [row.responsibility, row.details])}
           skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced])}
         /> : <section className="dashboard-profile">
-          <h2>Create Profile</h2>
+          <h2>{sessionStorage.getItem("hrwala-profile-mode") === "edit" ? "Edit Profile" : "Create Profile"}</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
           <form className={`dashboard-step-form${(step >= 1 && step <= 6) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps" ref={stepsRef}>
@@ -1197,7 +1197,9 @@ export default function CandidateDashboard() {
             <div className={`dashboard-form-actions${(step >= 1 && step <= 6) ? " has-back" : ""}`}>
               {(step >= 1 && step <= 6) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
-              <button type="submit" disabled={photoBusy}>Save &amp; Next</button>
+              <button type="submit" disabled={photoBusy}>
+                {step === steps.length - 1 ? "Create" : "Save & Next"}
+              </button>
             </div>
           </form>
         </section>}
