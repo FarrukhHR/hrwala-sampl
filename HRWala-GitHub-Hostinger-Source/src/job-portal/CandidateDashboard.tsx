@@ -864,8 +864,19 @@ export default function CandidateDashboard() {
                         ] as const).map(([name, label, placeholder]) => (
                           <label className="dashboard-field" key={name}>
                             <span>{label}</span>
-                            <input name={`experiences[${index}].${name}`} value={experience[name]} placeholder={placeholder}
-                              required onChange={event => update(name, event.target.value)} />
+                            {name === "city" ? (
+                              <SearchableSelect
+                                name={`experiences[${index}].city`}
+                                label="City"
+                                value={experience.city}
+                                options={profileCities}
+                                placeholder="Select or type city"
+                                onChange={value => update("city", value)}
+                              />
+                            ) : (
+                              <input name={`experiences[${index}].${name}`} value={experience[name]} placeholder={placeholder}
+                                required onChange={event => update(name, event.target.value)} />
+                            )}
                           </label>
                         ))}
                         <div className="dashboard-experience-dates">
