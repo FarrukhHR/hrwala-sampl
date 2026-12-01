@@ -745,8 +745,8 @@ export default function CandidateDashboard() {
         </aside>
 
         {activeSection === 1 ? <CandidateCv owner={draft.email || ''} /> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
-          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
-          certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
+          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
+          certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
           experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
             formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to)])}
