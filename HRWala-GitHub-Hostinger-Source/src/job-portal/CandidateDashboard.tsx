@@ -397,6 +397,8 @@ export default function CandidateDashboard() {
   });
   const isCompactEntry = (index: number, length: number) =>
     index !== (expandedEntries[step] ?? length - 1);
+  const finishEditingEntry = () =>
+    setExpandedEntries(current => ({ ...current, [step]: -1 }));
   useEffect(() => {
     const lengths: Record<number, number> = {
       1: academics.length,
@@ -668,7 +670,11 @@ export default function CandidateDashboard() {
                       {(index > 0 || index < academics.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Qualification {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => isCompactEntry(index, academics.length)
+                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            : finishEditingEntry()}>
+                            {isCompactEntry(index, academics.length) ? "Edit" : "Done"}
+                          </button>
                           <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
                             aria-label={`Remove qualification ${index + 1}`}>Remove</button>
                         </span>
@@ -748,7 +754,11 @@ export default function CandidateDashboard() {
                       {(index > 0 || index < certifications.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Qualification {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => isCompactEntry(index, certifications.length)
+                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            : finishEditingEntry()}>
+                            {isCompactEntry(index, certifications.length) ? "Edit" : "Done"}
+                          </button>
                           <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
                             aria-label={`Remove certification ${index + 1}`}>Remove</button>
                         </span>
@@ -800,7 +810,11 @@ export default function CandidateDashboard() {
                       {(index > 0 || index < experiences.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Experience {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => isCompactEntry(index, experiences.length)
+                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            : finishEditingEntry()}>
+                            {isCompactEntry(index, experiences.length) ? "Edit" : "Done"}
+                          </button>
                           <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
                             aria-label={`Remove experience ${index + 1}`}>Remove</button>
                         </span>
@@ -852,7 +866,11 @@ export default function CandidateDashboard() {
                       {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Responsibility {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => isCompactEntry(index, expertiseEntries.length)
+                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            : finishEditingEntry()}>
+                            {isCompactEntry(index, expertiseEntries.length) ? "Edit" : "Done"}
+                          </button>
                           <button type="button" aria-label={`Remove responsibility ${index + 1}`}
                             onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
                         </span>
@@ -897,7 +915,11 @@ export default function CandidateDashboard() {
                       {(index > 0 || index < skillEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Skill {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => isCompactEntry(index, skillEntries.length)
+                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            : finishEditingEntry()}>
+                            {isCompactEntry(index, skillEntries.length) ? "Edit" : "Done"}
+                          </button>
                           <button type="button" aria-label={`Remove skill ${index + 1}`}
                             onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
                         </span>
@@ -949,7 +971,11 @@ export default function CandidateDashboard() {
                       {(index > 0 || index < professionEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Profession {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => setExpandedEntries(current => ({ ...current, [step]: index }))}>Edit</button>
+                          <button type="button" onClick={() => isCompactEntry(index, professionEntries.length)
+                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            : finishEditingEntry()}>
+                            {isCompactEntry(index, professionEntries.length) ? "Edit" : "Done"}
+                          </button>
                           <button type="button" aria-label={`Remove profession ${index + 1}`}
                             onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>
                         </span>
