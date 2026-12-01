@@ -73,6 +73,20 @@ const institutionOptions = [
   "University College Peshawar", "Other College / University"
 ];
 const academicYears = Array.from({ length: 81 }, (_, index) => String(new Date().getFullYear() + 10 - index));
+const certificateOptions = [
+  "ACCA", "CA", "CFA", "CIMA", "CPA", "CIPFA", "ICMA Pakistan", "PIPFA",
+  "AWS Certified Solutions Architect", "AWS Cloud Practitioner", "Microsoft Azure Fundamentals",
+  "Microsoft Office Specialist", "Cisco CCNA", "Cisco CCNP", "CompTIA A+", "CompTIA Security+",
+  "Google Data Analytics", "Google Digital Marketing", "Google UX Design", "Meta Social Media Marketing",
+  "PMP", "PRINCE2", "CAPM", "Six Sigma White Belt", "Six Sigma Yellow Belt", "Six Sigma Green Belt",
+  "Six Sigma Black Belt", "Lean Management", "SCRUM Master", "SHRM-CP", "SHRM-SCP", "CIPD",
+  "IOSH", "NEBOSH", "ISO 9001 Lead Auditor", "ISO 14001", "OHSAS 18001",
+  "IELTS", "TOEFL", "PTE Academic", "TESOL", "TEFL", "Diploma in Information Technology",
+  "Dars-e-Nizami", "Hifz Certification", "Red Cross First Aid", "Nursing Diploma",
+  "Frontend Development", "Backend Development", "Full Stack Development", "UI/UX Design",
+  "Graphic Design", "Digital Marketing", "SEO", "Freelancing", "QuickBooks", "SAP",
+  "Python Programming", "Data Science", "Cyber Security", "Cloud Computing", "Other"
+];
 const collegeStart = institutionOptions.indexOf("Adamjee Government Science College");
 const universityOptions = institutionOptions.slice(0, collegeStart);
 const collegeOptions = institutionOptions.slice(collegeStart);
@@ -764,23 +778,46 @@ export default function CandidateDashboard() {
                         </span>
                       </div>}
                       <div className="dashboard-academic-fields">
-                        {([
-                          ["degree", "Certifications", "Enter certification name"],
-                          ["fieldOfStudy", "Field", "Enter certification field"],
-                          ["institution", "Institution", "Enter institution name"],
-                          ["completionYear", "Completion Year", "Enter completion year"],
-                        ] as const).map(([name, label, placeholder]) => (
-                          <label className="dashboard-field" key={name}>
-                            <span>{label}</span>
-                            <input name={`certifications[${index}].${name}`} value={certificate[name]} placeholder={placeholder}
-                              type={name === "completionYear" ? "number" : "text"}
-                              min={name === "completionYear" ? 1900 : undefined}
-                              max={name === "completionYear" ? new Date().getFullYear() + 10 : undefined}
-                              step={name === "completionYear" ? 1 : undefined}
-                              required onChange={event => setCertifications(current => current.map((entry, row) =>
-                                row === index ? { ...entry, [name]: event.target.value } : entry))} />
-                          </label>
-                        ))}
+                        <label className="dashboard-field">
+                          <span>Certification</span>
+                          <SearchableSelect name={`certifications[${index}].degree`} label="Certification"
+                            value={certificate.degree} options={certificateOptions} placeholder="Select or type certification"
+                            onChange={value => setCertifications(current => current.map((entry, row) =>
+                              row === index ? { ...entry, degree: value } : entry))} />
+                        </label>
+                        <label className="dashboard-field">
+                          <span>Field</span>
+                          <select name={`certifications[${index}].fieldOfStudy`} value={certificate.fieldOfStudy} required
+                            onChange={event => setCertifications(current => current.map((entry, row) =>
+                              row === index ? { ...entry, fieldOfStudy: event.target.value } : entry))}>
+                            <option value="" disabled>Select certification field</option>
+                            {fieldOfStudyOptions.map(option => <option key={option}>{option}</option>)}
+                          </select>
+                        </label>
+                        <label className="dashboard-field">
+                          <span>Institution</span>
+                          <SearchableSelect name={`certifications[${index}].institution`} label="Certification institution"
+                            value={certificate.institution} options={institutionOptions} placeholder="Select or type institution" grouped
+                            onChange={value => setCertifications(current => current.map((entry, row) =>
+                              row === index ? { ...entry, institution: value } : entry))} />
+                        </label>
+                        <fieldset className="dashboard-field dashboard-academic-years">
+                          <legend>Completion Year</legend>
+                          <div>
+                            <select aria-label="Certification completion year from" name={`certifications[${index}].completionFrom`} value={certificate.completionFrom} required
+                              onChange={event => setCertifications(current => current.map((entry, row) =>
+                                row === index ? { ...entry, completionFrom: event.target.value, completionTo: Number(entry.completionTo) < Number(event.target.value) ? event.target.value : entry.completionTo } : entry))}>
+                              <option value="" disabled>From</option>
+                              {academicYears.map(year => <option key={year}>{year}</option>)}
+                            </select>
+                            <select aria-label="Certification completion year to" name={`certifications[${index}].completionTo`} value={certificate.completionTo} required
+                              onChange={event => setCertifications(current => current.map((entry, row) =>
+                                row === index ? { ...entry, completionTo: event.target.value } : entry))}>
+                              <option value="" disabled>To</option>
+                              {academicYears.filter(year => !certificate.completionFrom || Number(year) >= Number(certificate.completionFrom)).map(year => <option key={year}>{year}</option>)}
+                            </select>
+                          </div>
+                        </fieldset>
                       </div>
                     </div>
                   ))}
