@@ -138,7 +138,6 @@ const imgVector = `${assetPathPrefix}/b2689.svg`;
 const imgVector1 = `${assetPathPrefix}/52db4.svg`;
 const imgVector2 = `${assetPathPrefix}/c1819.svg`;
 const imgGroup1 = `${assetPathPrefix}/596bb.svg`;
-const imgRectangle13 = `${assetPathPrefix}/fa697.svg`;
 const imgGroup86 = `${assetPathPrefix}/2ae3d.svg`;
 const imgEllipse17 = `${assetPathPrefix}/fb31c.svg`;
 const imgEllipse28 = `${assetPathPrefix}/e4895.svg`;
@@ -1253,7 +1252,7 @@ useEffect(() => {
     <div
       className={
         className ||
-        "border-[0.941px] border-black border-solid h-[7330px] overflow-clip relative w-[1440px]"
+        "border-[0.941px] border-black border-solid h-[7330px] overflow-x-clip overflow-y-visible relative w-[1440px]"
       }
       id="home"
       data-node-id="3:6"
@@ -1306,7 +1305,6 @@ useEffect(() => {
 </article>
       <article
         className="hussain-team-card new-team-card new-team-abdul"
-        style={{ left: 119, top: 6200, scale: 0.82 }}
         aria-label="Abdul Rauf"
       >
         <div className="hussain-card-lines" aria-hidden="true">
@@ -1318,12 +1316,11 @@ useEffect(() => {
         <h3>Abdul Rauf</h3>
         <p className="hussain-card-role">Graphic Designer &amp; Video Editor</p>
         <p className="hussain-card-description">
-          Graphic Designer and Video Editor with 3 years of experience. Co-Founder of Hoverizon Tech Solutions, also leading HRwala design and visual branding.
+          Graphic Designer and Video Editor with 3+ years of experience in visual storytelling. Co-Founder of Hoverizon Tech Solutions, shaping HRwala’s design and brand identity.
         </p>
       </article>
       <article
         className="hussain-team-card new-team-card new-team-tanzeela"
-        style={{ left: 427, top: 6200, scale: 0.82 }}
         aria-label="Tanzeela"
       >
         <div className="hussain-card-lines" aria-hidden="true">
@@ -1333,9 +1330,9 @@ useEffect(() => {
         </div>
         <img className="hussain-card-photo" src={`${assetPathPrefix}/tanzeela.png`} alt="Tanzeela" />
         <h3>Tanzeela</h3>
-        <p className="hussain-card-role">Digital Marketing Expert</p>
+        <p className="hussain-card-role">Digital Marketing Strategist</p>
         <p className="hussain-card-description">
-          Digital Marketing Expert with 3 years of experience and CEO of Hoverizon Tech Solutions. Leads HRwala digital marketing strategy and campaigns.
+          Digital Marketing Strategist with 3+ years of experience in growth and brand campaigns. CEO of Hoverizon Tech Solutions, driving HRwala’s digital presence and outreach.
         </p>
       </article>
       <button className="design-action-button" style={{ left: 82.29, top: 1605.65, width: 157.176, height: 39.529 }} type="button" aria-label="Explore Job Portal" onClick={() => window.location.assign("https://hrwala.net/job-portal")} />
@@ -1349,13 +1346,13 @@ useEffect(() => {
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle12} />
       </div>
       <div
-        className="absolute h-[591px] left-[17.06px] top-[6488.06px] w-[1385px]"
+        className="absolute h-[591px] left-[17.06px] top-[6853.06px] w-[1385px]"
         data-node-id="432:13544"
       >
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle35} />
       </div>
       <p
-        className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[85px] leading-[19.765px] left-[63.06px] not-italic text-[#757575] text-[15.059px] text-justify top-[6637.76px] tracking-[-0.3012px] w-[509px]"
+        className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[85px] leading-[19.765px] left-[63.06px] not-italic text-[#757575] text-[15.059px] text-justify top-[7002.76px] tracking-[-0.3012px] w-[509px]"
         data-node-id="513:712"
       >{`Whether you're exploring new career opportunities, looking for the right talent, or interested in our HR solutions, we're here to assist you. Connect with our team to discuss your goals, explore our services, and find the right support for your career or business.`}</p>
       <p
@@ -1963,7 +1960,7 @@ useEffect(() => {
         </div>
       </div>
       <p
-        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[71.06px] not-italic text-[0px] text-black top-[calc(50%+2589px)] tracking-[-2.2588px] w-[349.176px]"
+        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[71.06px] not-italic text-[0px] text-black top-[calc(50%+2954px)] tracking-[-2.2588px] w-[349.176px]"
         data-node-id="274:62"
       >
         <span className="leading-[normal] text-[#f6ac04] text-[37.647px]">Featured</span>
@@ -1994,7 +1991,7 @@ useEffect(() => {
         </div>
       </div>
       <p
-        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[63.71px] not-italic text-[0px] text-black top-[calc(50%+2852.53px)] tracking-[-2.2588px] w-[349.176px]"
+        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[63.71px] not-italic text-[0px] text-black top-[calc(50%+3217.53px)] tracking-[-2.2588px] w-[349.176px]"
         dir="auto"
         data-node-id="274:203"
       >
@@ -2003,37 +2000,37 @@ useEffect(() => {
         <span className="leading-[normal] text-[#0144ab] text-[37.647px]">Question?</span>
       </p>
       <p
-        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[45.176px] leading-[37.647px] left-[63.71px] not-italic text-[#0144ab] text-[37.647px] top-[calc(50%+2925px)] tracking-[-2.2588px] w-[555.294px]"
+        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[45.176px] leading-[37.647px] left-[63.71px] not-italic text-[#0144ab] text-[37.647px] top-[calc(50%+3290px)] tracking-[-2.2588px] w-[555.294px]"
         dir="auto"
         data-node-id="274:206"
       >{`Let's Connect & Move Forward`}</p>
       <p
-        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50px] leading-[37.647px] left-[64.35px] not-italic text-[#0144ab] text-[23.529px] top-[calc(50%+3100.35px)] tracking-[-1.4118px] w-[352px]"
+        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50px] leading-[37.647px] left-[64.35px] not-italic text-[#0144ab] text-[23.529px] top-[calc(50%+3465.35px)] tracking-[-1.4118px] w-[352px]"
         dir="auto"
         data-node-id="289:47"
       >
         Frequently Asked Questions
       </p>
       <p
-        className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[29px] leading-[19.765px] left-[64.35px] not-italic text-[#f6ac04] text-[15.059px] text-justify top-[6737.41px] tracking-[-0.3012px] w-[240px]"
+        className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[29px] leading-[19.765px] left-[64.35px] not-italic text-[#f6ac04] text-[15.059px] text-justify top-[7102.41px] tracking-[-0.3012px] w-[240px]"
         data-node-id="289:46"
       >
         NEED MORE INFORMATION?
       </p>
       <ContactForm />
-      <div className="absolute contents left-[770.53px] top-[6509.76px]" data-node-id="289:45">
+      <div className="absolute contents left-[770.53px] top-[6874.76px]" data-node-id="289:45">
         <div
-          className="absolute bg-[#0144ab] h-[527.059px] left-[771.47px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[6510.71px] w-[482.824px]"
+          className="absolute bg-[#0144ab] h-[527.059px] left-[771.47px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[6875.71px] w-[482.824px]"
           data-node-id="278:5"
         />
         <p
-          className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.235px] leading-[19.765px] left-[796.88px] not-italic text-[#eaeaea] text-[15.059px] text-justify top-[6571.88px] tracking-[-0.3012px] w-[226.824px]"
+          className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.235px] leading-[19.765px] left-[796.88px] not-italic text-[#eaeaea] text-[15.059px] text-justify top-[6936.88px] tracking-[-0.3012px] w-[226.824px]"
           data-node-id="285:23"
         >
           Tell us how we can assist you.
         </p>
         <div
-          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[38.588px] justify-center leading-[0] left-[796.88px] not-italic text-[18.824px] text-white top-[calc(50%+2895.35px)] tracking-[-0.5647px] w-[420.706px]"
+          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[38.588px] justify-center leading-[0] left-[796.88px] not-italic text-[18.824px] text-white top-[calc(50%+3260.35px)] tracking-[-0.5647px] w-[420.706px]"
           data-node-id="278:9"
         >
           <p className="leading-[normal]" dir="auto">
@@ -2041,63 +2038,63 @@ useEffect(() => {
           </p>
         </div>
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[825.38px] not-italic text-[12.235px] text-center text-white top-[6614.76px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[825.38px] not-italic text-[12.235px] text-center text-white top-[6979.76px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="278:10"
         >
           <p className="leading-[normal]">Full Name</p>
         </div>
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[812.88px] not-italic text-[12.235px] text-center text-white top-[6686.29px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[812.88px] not-italic text-[12.235px] text-center text-white top-[7051.29px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="289:25"
         >
           <p className="leading-[normal]">Email</p>
         </div>
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[836.88px] not-italic text-[12.235px] text-center text-white top-[6835px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[836.88px] not-italic text-[12.235px] text-center text-white top-[7200px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="289:37"
         >
           <p className="leading-[normal]">Your Message</p>
         </div>
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[849.88px] not-italic text-[12.235px] text-center text-white top-[6758.76px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[849.88px] not-italic text-[12.235px] text-center text-white top-[7123.76px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="289:31"
         >
           <p className="leading-[normal]">How Can We Help?</p>
         </div>
         <div
-          className="absolute bg-[rgba(154,183,228,0.43)] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[6630.24px] w-[445.176px]"
+          className="absolute bg-[rgba(154,183,228,0.43)] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[6995.24px] w-[445.176px]"
           data-node-id="278:12"
         />
         <div
-          className="absolute bg-[#4376c3] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[6701.76px] w-[445.176px]"
+          className="absolute bg-[#4376c3] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[7066.76px] w-[445.176px]"
           data-node-id="289:26"
         />
         <div
-          className="absolute bg-[#f6ac04] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[6972.82px] w-[445.176px]"
+          className="absolute bg-[#f6ac04] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[7337.82px] w-[445.176px]"
           data-node-id="289:40"
         />
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[1000.47px] not-italic text-[12.235px] text-center text-white top-[6991.24px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[1000.47px] not-italic text-[12.235px] text-center text-white top-[7356.24px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="289:42"
         >
           <p className="leading-[normal]">Submit</p>
         </div>
         <div
-          className="absolute bg-[#4376c3] h-[107.294px] left-[790.29px] rounded-[16.941px] top-[6850.47px] w-[445.176px]"
+          className="absolute bg-[#4376c3] h-[107.294px] left-[790.29px] rounded-[16.941px] top-[7215.47px] w-[445.176px]"
           data-node-id="289:38"
         />
         <div
-          className="absolute bg-[#4376c3] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[6774.24px] w-[445.176px]"
+          className="absolute bg-[#4376c3] h-[36.706px] left-[790.29px] rounded-[16.941px] top-[7139.24px] w-[445.176px]"
           data-node-id="289:32"
         />
         <div
-          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[6648.65px] tracking-[-0.7341px] w-[175.059px]"
+          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[7013.65px] tracking-[-0.7341px] w-[175.059px]"
           data-node-id="283:15"
         >
           <p className="leading-[normal]">Enter your name</p>
         </div>
         <div
-          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[6720.18px] tracking-[-0.7341px] w-[175.059px]"
+          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[7085.18px] tracking-[-0.7341px] w-[175.059px]"
           data-node-id="289:27"
         >
           <p className="leading-[normal]" dir="auto">
@@ -2105,7 +2102,7 @@ useEffect(() => {
           </p>
         </div>
         <div
-          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[6868.88px] tracking-[-0.7341px] w-[175.059px]"
+          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[7233.88px] tracking-[-0.7341px] w-[175.059px]"
           data-node-id="289:39"
         >
           <p className="leading-[normal]" dir="auto">
@@ -2113,7 +2110,7 @@ useEffect(() => {
           </p>
         </div>
         <div
-          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[6792.65px] tracking-[-0.7341px] w-[175.059px]"
+          className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[809.12px] not-italic text-[12.235px] text-white top-[7157.65px] tracking-[-0.7341px] w-[175.059px]"
           data-node-id="289:33"
         >
           <p className="leading-[normal]" dir="auto">
@@ -2121,7 +2118,7 @@ useEffect(() => {
           </p>
         </div>
         <div
-          className="absolute h-[5.176px] left-[1199.71px] top-[6792.12px] w-[9.412px]"
+          className="absolute h-[5.176px] left-[1199.71px] top-[7157.12px] w-[9.412px]"
           data-node-id="289:34"
         >
           <div className="absolute inset-[-6.12%_-3.7%_-13.51%_-3.7%]">
@@ -2130,25 +2127,25 @@ useEffect(() => {
         </div>
       </div>
       <FAQAccordion />
-      <div className="absolute contents left-[57.12px] top-[6810.48px]" data-node-id="289:54">
+      <div className="absolute contents left-[57.12px] top-[7175.48px]" data-node-id="289:54">
         <div
-          className="absolute bg-white h-[77.431px] left-[58.06px] rounded-[7.529px] top-[6812.47px] w-[479.235px]"
+          className="absolute bg-white h-[77.431px] left-[58.06px] rounded-[7.529px] top-[7177.47px] w-[479.235px]"
           data-node-id="289:48"
         />
         <p
-          className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[42.247px] leading-[37.647px] left-[75.99px] not-italic text-[15.059px] text-black top-[6811.42px] tracking-[-0.9035px] w-[348.969px]"
+          className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[42.247px] leading-[37.647px] left-[75.99px] not-italic text-[15.059px] text-black top-[7176.42px] tracking-[-0.9035px] w-[348.969px]"
           data-node-id="289:50"
         >
           How can HRWala.net help me find a job?
         </p>
         <p
-          className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[36.623px] leading-[16px] left-[75.99px] not-italic text-[#757575] text-[10.353px] text-justify top-[6845.95px] tracking-[-0.2071px] w-[424.261px]"
+          className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[36.623px] leading-[16px] left-[75.99px] not-italic text-[#757575] text-[10.353px] text-justify top-[7210.95px] tracking-[-0.2071px] w-[424.261px]"
           data-node-id="289:51"
         >
           Explore job opportunities and connect with potential employers through our job portal.
         </p>
         <div
-          className="absolute h-0 left-[507.42px] top-[6832.35px] w-[11.951px]"
+          className="absolute h-0 left-[507.42px] top-[7197.35px] w-[11.951px]"
           data-node-id="289:53"
         >
           <div className="absolute inset-[-0.94px_0_0_0]">
@@ -2156,14 +2153,14 @@ useEffect(() => {
           </div>
         </div>
       </div>
-      <div className="absolute contents left-[57.12px] top-[6893.14px]" data-node-id="289:64">
-        <div className="absolute contents left-[58.06px] top-[6894.08px]" data-node-id="289:55">
+      <div className="absolute contents left-[57.12px] top-[7258.14px]" data-node-id="289:64">
+        <div className="absolute contents left-[58.06px] top-[7259.08px]" data-node-id="289:55">
           <div
-            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[6894.66px] w-[419.593px]"
+            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[7259.66px] w-[419.593px]"
             data-node-id="289:56"
           />
           <div
-            className="absolute flex h-[10.464px] items-center justify-center left-[456.72px] top-[6910.83px] w-0"
+            className="absolute flex h-[10.464px] items-center justify-center left-[456.72px] top-[7275.83px] w-0"
             data-node-id="289:61"
           >
             <div className="flex-none rotate-90">
@@ -2175,13 +2172,13 @@ useEffect(() => {
             </div>
           </div>
           <p
-            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[22.881px] leading-[37.647px] left-[73.75px] not-italic text-[15.059px] text-black top-[6894.08px] tracking-[-0.9035px] w-[305.539px]"
+            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[22.881px] leading-[37.647px] left-[73.75px] not-italic text-[15.059px] text-black top-[7259.08px] tracking-[-0.9035px] w-[305.539px]"
             data-node-id="289:57"
           >
             How can HRWala.net help me find a job?
           </p>
           <div
-            className="absolute h-0 left-[451.49px] top-[6916.51px] w-[10.464px]"
+            className="absolute h-0 left-[451.49px] top-[7281.51px] w-[10.464px]"
             data-node-id="289:59"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
@@ -2190,14 +2187,14 @@ useEffect(() => {
           </div>
         </div>
       </div>
-      <div className="absolute contents left-[57.12px] top-[6893.14px]" data-node-id="289:65">
-        <div className="absolute contents left-[58.06px] top-[6894.08px]" data-node-id="289:66">
+      <div className="absolute contents left-[57.12px] top-[7258.14px]" data-node-id="289:65">
+        <div className="absolute contents left-[58.06px] top-[7259.08px]" data-node-id="289:66">
           <div
-            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[6894.66px] w-[479.235px]"
+            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[7259.66px] w-[479.235px]"
             data-node-id="289:67"
           />
           <div
-            className="absolute flex h-[10.464px] items-center justify-center left-[513.39px] top-[6910.83px] w-0"
+            className="absolute flex h-[10.464px] items-center justify-center left-[513.39px] top-[7275.83px] w-0"
             data-node-id="289:68"
           >
             <div className="flex-none rotate-90">
@@ -2209,13 +2206,13 @@ useEffect(() => {
             </div>
           </div>
           <p
-            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[23.02px] leading-[37.647px] left-[75.99px] not-italic text-[15.059px] text-black top-[6894.08px] tracking-[-0.9035px] w-[418.285px]"
+            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[23.02px] leading-[37.647px] left-[75.99px] not-italic text-[15.059px] text-black top-[7259.08px] tracking-[-0.9035px] w-[418.285px]"
             data-node-id="289:69"
           >
             Can employers use HRWala.net for recruitment?
           </p>
           <div
-            className="absolute h-0 left-[507.42px] top-[6916.51px] w-[11.951px]"
+            className="absolute h-0 left-[507.42px] top-[7281.51px] w-[11.951px]"
             data-node-id="289:70"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
@@ -2224,14 +2221,14 @@ useEffect(() => {
           </div>
         </div>
       </div>
-      <div className="absolute contents left-[57.12px] top-[6940.23px]" data-node-id="289:77">
-        <div className="absolute contents left-[58.06px] top-[6941.17px]" data-node-id="289:78">
+      <div className="absolute contents left-[57.12px] top-[7305.23px]" data-node-id="289:77">
+        <div className="absolute contents left-[58.06px] top-[7306.17px]" data-node-id="289:78">
           <div
-            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[6941.74px] w-[479.235px]"
+            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[7306.74px] w-[479.235px]"
             data-node-id="289:79"
           />
           <div
-            className="absolute flex h-[10.464px] items-center justify-center left-[513.39px] top-[6957.91px] w-0"
+            className="absolute flex h-[10.464px] items-center justify-center left-[513.39px] top-[7322.91px] w-0"
             data-node-id="289:80"
           >
             <div className="flex-none rotate-90">
@@ -2243,13 +2240,13 @@ useEffect(() => {
             </div>
           </div>
           <p
-            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[23.02px] leading-[37.647px] left-[75.99px] not-italic text-[15.059px] text-black top-[6941.17px] tracking-[-0.9035px] w-[424.261px]"
+            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[23.02px] leading-[37.647px] left-[75.99px] not-italic text-[15.059px] text-black top-[7306.17px] tracking-[-0.9035px] w-[424.261px]"
             data-node-id="289:81"
           >
             What HR services does HRWala.net offer?
           </p>
           <div
-            className="absolute h-0 left-[507.42px] top-[6963.6px] w-[11.951px]"
+            className="absolute h-0 left-[507.42px] top-[7328.6px] w-[11.951px]"
             data-node-id="289:82"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
@@ -2258,14 +2255,14 @@ useEffect(() => {
           </div>
         </div>
       </div>
-      <div className="absolute contents left-[57.12px] top-[6987.32px]" data-node-id="289:90">
-        <div className="absolute contents left-[58.06px] top-[6988.26px]" data-node-id="289:91">
+      <div className="absolute contents left-[57.12px] top-[7352.32px]" data-node-id="289:90">
+        <div className="absolute contents left-[58.06px] top-[7353.26px]" data-node-id="289:91">
           <div
-            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[6988.83px] w-[479.235px]"
+            className="absolute bg-white h-[42.329px] left-[58.06px] rounded-[7.529px] top-[7353.83px] w-[479.235px]"
             data-node-id="289:92"
           />
           <div
-            className="absolute flex h-[10.464px] items-center justify-center left-[513.39px] top-[7005px] w-0"
+            className="absolute flex h-[10.464px] items-center justify-center left-[513.39px] top-[7370px] w-0"
             data-node-id="289:93"
           >
             <div className="flex-none rotate-90">
@@ -2277,13 +2274,13 @@ useEffect(() => {
             </div>
           </div>
           <p
-            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[23.02px] leading-[37.647px] left-[75.99px] not-italic text-[13.176px] text-black top-[6988.26px] tracking-[-0.7906px] w-[443.382px]"
+            className="[word-break:break-word] absolute font-['Poppins:SemiBold'] h-[23.02px] leading-[37.647px] left-[75.99px] not-italic text-[13.176px] text-black top-[7353.26px] tracking-[-0.7906px] w-[443.382px]"
             data-node-id="289:94"
           >
             How can I get information about professional certifications?
           </p>
           <div
-            className="absolute h-0 left-[507.42px] top-[7010.68px] w-[11.951px]"
+            className="absolute h-0 left-[507.42px] top-[7375.68px] w-[11.951px]"
             data-node-id="289:95"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
@@ -2293,15 +2290,15 @@ useEffect(() => {
         </div>
       </div>
       <div
-        className="absolute bg-[#0144ab] h-[251px] left-[22.06px] rounded-[16.941px] top-[7104.06px] w-[1380px]"
+        className="absolute bg-[#0144ab] h-[251px] left-[22.06px] rounded-[16.941px] top-[7469.06px] w-[1380px]"
         data-node-id="296:2"
       />
       <div
-        className="absolute bg-[#4376c3] h-[33.882px] left-[901.35px] rounded-[16.941px] top-[7194px] w-[278.588px]"
+        className="absolute bg-[#4376c3] h-[33.882px] left-[901.35px] rounded-[16.941px] top-[7559px] w-[278.588px]"
         data-node-id="299:37"
       />
       <p
-        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[908.88px] not-italic text-[0px] text-black top-[calc(50%+3480.29px)] tracking-[-1.2047px] w-[478.118px] whitespace-pre-wrap"
+        className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[908.88px] not-italic text-[0px] text-black top-[calc(50%+3845.29px)] tracking-[-1.2047px] w-[478.118px] whitespace-pre-wrap"
         dir="auto"
         data-node-id="299:35"
       >
@@ -2310,7 +2307,7 @@ useEffect(() => {
       </p>
       <NewsletterForm />
       <p
-        className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[98.824px] leading-[19.765px] left-[63.71px] not-italic text-[#eaeaea] text-[11.294px] text-justify top-[7194px] tracking-[-0.2259px] w-[322.824px]"
+        className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[98.824px] leading-[19.765px] left-[63.71px] not-italic text-[#eaeaea] text-[11.294px] text-justify top-[7559px] tracking-[-0.2259px] w-[322.824px]"
         data-node-id="299:5"
       >
         HRWala.net brings together talent, opportunities, and innovative HR solutions on one
@@ -2323,7 +2320,7 @@ useEffect(() => {
       <a
         href="#home"
         aria-label="HRWala home"
-        className="absolute h-[44.235px] left-[63.71px] top-[7141.29px] w-[152.975px] design-footer-logo"
+        className="absolute h-[44.235px] left-[63.71px] top-[7506.29px] w-[152.975px] design-footer-logo"
         data-node-id="297:4"
         data-name="HRWala-full-white-gold 1"
       >
@@ -2333,9 +2330,9 @@ useEffect(() => {
           src={imgHrWalaFullWhiteGold1}
         />
       </a>
-      <div className="absolute contents left-[63.71px] top-[7292.82px]" data-node-id="299:20">
+      <div className="absolute contents left-[63.71px] top-[7657.82px]" data-node-id="299:20">
         <div
-          className="absolute h-0 left-[64.65px] top-[7293.76px] w-[1286.588px]"
+          className="absolute h-0 left-[64.65px] top-[7658.76px] w-[1286.588px]"
           data-node-id="299:7"
         >
           <div className="absolute inset-[-0.94px_0_0_0]">
@@ -2343,57 +2340,57 @@ useEffect(() => {
           </div>
         </div>
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Medium'] justify-center leading-[0] left-[calc(50%-12.06px)] not-italic text-[12.235px] text-center text-white top-[7313.18px] tracking-[-0.2447px] w-[258.824px]"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Medium'] justify-center leading-[0] left-[calc(50%-12.06px)] not-italic text-[12.235px] text-center text-white top-[7678.18px] tracking-[-0.2447px] w-[258.824px]"
           data-node-id="299:19"
         >
           <p className="leading-[19.765px]">© 2015 HRwala.net. All rights reserved.</p>
         </div>
       </div>
       <div
-        className="[word-break:break-word] absolute contents leading-[19.765px] left-[525.82px] not-italic text-justify top-[7144.12px] whitespace-nowrap"
+        className="[word-break:break-word] absolute contents leading-[19.765px] left-[525.82px] not-italic text-justify top-[7509.12px] whitespace-nowrap"
         data-node-id="299:25"
       >
-        <a href="#home" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7173.29px] tracking-[-0.2259px] design-footer-link" data-node-id="299:22">
+        <a href="#home" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7538.29px] tracking-[-0.2259px] design-footer-link" data-node-id="299:22">
           Discover
         </a>
-        <a href="https://hrwala.net/job-portal" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7201.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:23">
+        <a href="https://hrwala.net/job-portal" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7566.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:23">
           Job Portal
         </a>
-        <a href="#software" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7228.82px] tracking-[-0.2259px] design-footer-link" data-node-id="299:24">
+        <a href="#software" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7593.82px] tracking-[-0.2259px] design-footer-link" data-node-id="299:24">
           HRWala Software
         </a>
-        <a href="#certifications" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7256.12px] tracking-[-0.2259px] design-footer-link" data-node-id="299:34">
+        <a href="#certifications" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7621.12px] tracking-[-0.2259px] design-footer-link" data-node-id="299:34">
           Certifications
         </a>
         <p
-          className="absolute font-['Poppins:Bold'] left-[526.76px] text-[#f6ac04] text-[17.882px] top-[7145.06px] tracking-[-0.3576px]"
+          className="absolute font-['Poppins:Bold'] left-[526.76px] text-[#f6ac04] text-[17.882px] top-[7510.06px] tracking-[-0.3576px]"
           data-node-id="299:21"
         >
           Explore
         </p>
       </div>
       <div
-        className="[word-break:break-word] absolute contents leading-[19.765px] left-[709.35px] not-italic text-justify top-[7148.82px] whitespace-nowrap"
+        className="[word-break:break-word] absolute contents leading-[19.765px] left-[709.35px] not-italic text-justify top-[7513.82px] whitespace-nowrap"
         data-node-id="299:27"
       >
-        <a href="tel:+923008523878" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7178px] tracking-[-0.2259px] design-footer-link" data-node-id="299:28">
+        <a href="tel:+923008523878" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7543px] tracking-[-0.2259px] design-footer-link" data-node-id="299:28">
           +92 300 8523878
         </a>
-        <a href="tel:+923055243737" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7206.24px] tracking-[-0.2259px] design-footer-link" data-node-id="299:29">
+        <a href="tel:+923055243737" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7571.24px] tracking-[-0.2259px] design-footer-link" data-node-id="299:29">
           +92 305 5243737
         </a>
-        <a href="mailto:hello@hrwala.net" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7233.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:30">
+        <a href="mailto:hello@hrwala.net" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7598.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:30">
           hello@hrwala.net
         </a>
         <p
-          className="absolute font-['Poppins:Bold'] left-[710.29px] text-[#f6ac04] text-[17.882px] top-[7149.76px] tracking-[-0.3576px]"
+          className="absolute font-['Poppins:Bold'] left-[710.29px] text-[#f6ac04] text-[17.882px] top-[7514.76px] tracking-[-0.3576px]"
           data-node-id="299:31"
         >
           Contact
         </p>
       </div>
       <div
-        className="absolute flex h-[96.941px] items-center justify-center left-[445.82px] top-[7157.29px] w-0"
+        className="absolute flex h-[96.941px] items-center justify-center left-[445.82px] top-[7522.29px] w-0"
         data-node-id="299:26"
       >
         <div className="flex-none rotate-90">
@@ -2405,20 +2402,20 @@ useEffect(() => {
         </div>
       </div>
       <div
-        className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[923.94px] not-italic text-[12.235px] text-white top-[7209.59px] tracking-[-0.7341px] w-[175.059px]"
+        className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Regular'] justify-center leading-[0] left-[923.94px] not-italic text-[12.235px] text-white top-[7574.59px] tracking-[-0.7341px] w-[175.059px]"
         data-node-id="299:38"
       >
         <p className="leading-[normal]" dir="auto">
           Enter your email
         </p>
       </div>
-      <div className="absolute contents left-[1186.53px] top-[7194px]" data-node-id="299:61">
+      <div className="absolute contents left-[1186.53px] top-[7559px]" data-node-id="299:61">
         <div
-          className="absolute bg-[#f6ac04] h-[36.706px] left-[1187.47px] rounded-[16.941px] top-[7194.94px] w-[127.059px]"
+          className="absolute bg-[#f6ac04] h-[36.706px] left-[1187.47px] rounded-[16.941px] top-[7559.94px] w-[127.059px]"
           data-node-id="299:40"
         />
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[1250.79px] not-italic text-[12.235px] text-center text-white top-[7213.35px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[1250.79px] not-italic text-[12.235px] text-center text-white top-[7578.35px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="299:41"
         >
           <p className="leading-[normal]">Subscribe</p>
@@ -3171,15 +3168,9 @@ useEffect(() => {
       </nav>
       <div className="absolute contents left-[27.06px] top-[4970.06px]" data-node-id="531:1062">
         <div
-          className="absolute h-[1245px] left-[28px] top-[4971px] w-[1385px]"
+          className="absolute bg-[#e7f1ff] h-[1610px] left-[28px] rounded-[47.06px] top-[4971px] w-[1385px]"
           data-node-id="260:36"
-        >
-                    <img
-            alt=""
-            className="absolute block inset-0 max-w-none size-full"
-            src={imgRectangle13}
-          />
-        </div>
+        />
 
         <p
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[70px] not-italic text-[0px] text-black top-[calc(50%+1347.06px)] tracking-[-2.499px] w-[349.176px]"
@@ -3830,7 +3821,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[-86px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[-86px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:1496"
             data-name="Best Western logo on blue gradient 10"
           >
@@ -3841,7 +3832,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[121px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[121px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:1508"
             data-name="Best Western logo on blue gradient 11"
           >
@@ -3852,7 +3843,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[326px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[326px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:5279"
             data-name="Best Western logo on blue gradient 12"
           >
@@ -3863,7 +3854,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[531px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[531px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:5291"
             data-name="Best Western logo on blue gradient 13"
           >
@@ -3874,7 +3865,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[736px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[736px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:5303"
             data-name="Best Western logo on blue gradient 14"
           >
@@ -3885,7 +3876,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[941px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[941px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:5315"
             data-name="Best Western logo on blue gradient 15"
           >
@@ -3896,7 +3887,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[1146px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[1146px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:5327"
             data-name="Best Western logo on blue gradient 16"
           >
@@ -3907,7 +3898,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[1146px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[1146px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:5339"
             data-name="Best Western logo on blue gradient 17"
           >
@@ -3918,7 +3909,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute border border-[#cecece] border-solid h-[98px] left-[1351px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6338px] w-[175px]"
+            className="absolute border border-[#cecece] border-solid h-[98px] left-[1351px] rounded-[16.94px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] top-[6703px] w-[175px]"
             data-node-id="431:7851"
             data-name="Best Western logo on blue gradient 18"
           >
@@ -4118,7 +4109,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[72px] size-[14.118px] top-[6379px]"
+            className="absolute left-[72px] size-[14.118px] top-[6744px]"
             data-node-id="431:1509"
           >
             <img
@@ -4128,7 +4119,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[277px] size-[14.118px] top-[6379px]"
+            className="absolute left-[277px] size-[14.118px] top-[6744px]"
             data-node-id="431:5280"
           >
             <img
@@ -4138,7 +4129,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[482px] size-[14.118px] top-[6379px]"
+            className="absolute left-[482px] size-[14.118px] top-[6744px]"
             data-node-id="431:5292"
           >
             <img
@@ -4148,7 +4139,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[687px] size-[14.118px] top-[6379px]"
+            className="absolute left-[687px] size-[14.118px] top-[6744px]"
             data-node-id="431:5304"
           >
             <img
@@ -4158,7 +4149,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[892px] size-[14.118px] top-[6379px]"
+            className="absolute left-[892px] size-[14.118px] top-[6744px]"
             data-node-id="431:5316"
           >
             <img
@@ -4168,7 +4159,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[1097px] size-[14.118px] top-[6379px]"
+            className="absolute left-[1097px] size-[14.118px] top-[6744px]"
             data-node-id="431:5328"
           >
             <img
@@ -4178,7 +4169,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[1097px] size-[14.118px] top-[6379px]"
+            className="absolute left-[1097px] size-[14.118px] top-[6744px]"
             data-node-id="431:5340"
           >
             <img
@@ -4188,7 +4179,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[1302px] size-[14.118px] top-[6379px]"
+            className="absolute left-[1302px] size-[14.118px] top-[6744px]"
             data-node-id="431:7852"
           >
             <img
@@ -4338,7 +4329,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[126px] size-[14.118px] top-[6379px]"
+            className="absolute left-[126px] size-[14.118px] top-[6744px]"
             data-node-id="431:1510"
           >
             <img
@@ -4348,7 +4339,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[331px] size-[14.118px] top-[6379px]"
+            className="absolute left-[331px] size-[14.118px] top-[6744px]"
             data-node-id="431:5281"
           >
             <img
@@ -4358,7 +4349,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[536px] size-[14.118px] top-[6379px]"
+            className="absolute left-[536px] size-[14.118px] top-[6744px]"
             data-node-id="431:5293"
           >
             <img
@@ -4368,7 +4359,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[741px] size-[14.118px] top-[6379px]"
+            className="absolute left-[741px] size-[14.118px] top-[6744px]"
             data-node-id="431:5305"
           >
             <img
@@ -4378,7 +4369,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[946px] size-[14.118px] top-[6379px]"
+            className="absolute left-[946px] size-[14.118px] top-[6744px]"
             data-node-id="431:5317"
           >
             <img
@@ -4388,7 +4379,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[1151px] size-[14.118px] top-[6379px]"
+            className="absolute left-[1151px] size-[14.118px] top-[6744px]"
             data-node-id="431:5329"
           >
             <img
@@ -4398,7 +4389,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[1151px] size-[14.118px] top-[6379px]"
+            className="absolute left-[1151px] size-[14.118px] top-[6744px]"
             data-node-id="431:5341"
           >
             <img
@@ -4408,7 +4399,7 @@ useEffect(() => {
             />
           </div>
           <div
-            className="absolute left-[1356px] size-[14.118px] top-[6379px]"
+            className="absolute left-[1356px] size-[14.118px] top-[6744px]"
             data-node-id="431:7853"
           >
             <img
@@ -4545,33 +4536,33 @@ useEffect(() => {
             <img alt="" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
-        <div className="absolute h-0 left-[84px] top-[6386.06px] w-[44px]" data-node-id="431:1511">
+        <div className="absolute h-0 left-[84px] top-[6751.06px] w-[44px]" data-node-id="431:1511">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
             <img alt="" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
-        <div className="absolute h-0 left-[289px] top-[6386.06px] w-[44px]" data-node-id="431:5282">
+        <div className="absolute h-0 left-[289px] top-[6751.06px] w-[44px]" data-node-id="431:5282">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
             <img alt="" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
-        <div className="absolute h-0 left-[494px] top-[6386.06px] w-[44px]" data-node-id="431:5294">
+        <div className="absolute h-0 left-[494px] top-[6751.06px] w-[44px]" data-node-id="431:5294">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
             <img alt="" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
-        <div className="absolute h-0 left-[699px] top-[6386.06px] w-[44px]" data-node-id="431:5306">
+        <div className="absolute h-0 left-[699px] top-[6751.06px] w-[44px]" data-node-id="431:5306">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
             <img alt="" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
-        <div className="absolute h-0 left-[904px] top-[6386.06px] w-[44px]" data-node-id="431:5318">
+        <div className="absolute h-0 left-[904px] top-[6751.06px] w-[44px]" data-node-id="431:5318">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
             <img alt="" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
-          className="absolute h-0 left-[1109px] top-[6386.06px] w-[44px]"
+          className="absolute h-0 left-[1109px] top-[6751.06px] w-[44px]"
           data-node-id="431:5330"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
@@ -4579,7 +4570,7 @@ useEffect(() => {
           </div>
         </div>
         <div
-          className="absolute h-0 left-[1109px] top-[6386.06px] w-[44px]"
+          className="absolute h-0 left-[1109px] top-[6751.06px] w-[44px]"
           data-node-id="431:5342"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
@@ -4587,7 +4578,7 @@ useEffect(() => {
           </div>
         </div>
         <div
-          className="absolute h-0 left-[1314px] top-[6386.06px] w-[44px]"
+          className="absolute h-0 left-[1314px] top-[6751.06px] w-[44px]"
           data-node-id="431:7854"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">

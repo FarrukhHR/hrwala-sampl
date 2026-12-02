@@ -150,7 +150,8 @@ html {
   position: relative;
   width: 1440px;
   height: 7330px;
-  overflow: clip;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .hero-carousel-copy {
@@ -242,7 +243,6 @@ html {
 .design-header-link { color: #232323; }
 .design-header-link:hover,
 .design-header-link.is-active { color: #0144ab; }
-.design-header-link.is-active { font-weight: 600; }
 .design-footer-link { color: #fff; }
 .design-footer-link:hover { color: #f6ac04 !important; }
 
@@ -459,7 +459,7 @@ html {
 
   .contact-form-panel {
     position: absolute;
-    top: 6510.71px;
+    top: 6875.71px;
     left: 771.47px;
     z-index: 2;
     box-sizing: border-box;
@@ -588,7 +588,7 @@ html {
 
   .newsletter-form {
     position: absolute;
-    top: 7194px;
+    top: 7559px;
     left: 901.35px;
     z-index: 45;
     display: grid;
@@ -651,7 +651,7 @@ html {
 
   .faq-accordion {
     position: absolute;
-    top: 6812px;
+    top: 7177px;
     left: 58.06px;
     z-index: 2;
     display: flex;
@@ -758,7 +758,7 @@ html {
 
   .featured-partners-marquee {
   position: absolute;
-  top: 6322px;
+  top: 6687px;
   left: 0;
   z-index: 60;
   width: 1440px;
@@ -1171,6 +1171,20 @@ html {
   background: #fff;
   color: #000;
   overflow: visible;
+}
+
+#home .hussain-team-card.new-team-abdul {
+  left: 119px;
+  top: 6206px;
+}
+
+#home .hussain-team-card.new-team-tanzeela {
+  left: 427px;
+  top: 6206px;
+}
+
+#home .hussain-team-card.new-team-card .hussain-card-photo {
+  object-position: center top;
 }
 
 .hussain-card-photo {
@@ -1890,7 +1904,7 @@ html {
   #home.design-page .footer-social-links {
     position: absolute;
     left: 908px;
-    top: 7242px;
+    top: 7607px;
     z-index: 50;
     display: flex;
     align-items: center;
@@ -1923,7 +1937,7 @@ html {
 
 @media (min-width: 768px) {
   #home.design-page [data-node-id="296:2"] { height: 228.54px !important; }
-  #home.design-page [data-node-id="299:19"] { top: 7203.18px !important; }
+  #home.design-page [data-node-id="299:19"] { top: 7568.18px !important; }
 }
 /* no download */
 body {

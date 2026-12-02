@@ -665,15 +665,17 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Reporting to</span>
-            <input
-              type="text"
+            <select
               name="reportingTo"
+              aria-label="Reporting to"
               value={draft.reportingTo}
-              placeholder="Supervisor's role (optional)"
-              list="ejp-reporting-roles"
               onChange={event => updateField("reportingTo", event.target.value)}
-            />
-            <datalist id="ejp-reporting-roles">{reportingOptions.map(option => <option key={option} value={option} />)}</datalist>
+            >
+              <option value="">Supervisor's role (optional)</option>
+              {reportingOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
           </label>
 
           <label className="ejp-field">

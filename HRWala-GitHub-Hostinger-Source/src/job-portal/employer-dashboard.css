@@ -132,3 +132,6 @@
 @media(max-width:520px){
   .employer-dashboard .employer-fields{grid-template-columns:minmax(0,1fr);gap:12px}
 }
+.employer-dashboard .dashboard-sidebar h1{
+  font-weight:700;
+}
