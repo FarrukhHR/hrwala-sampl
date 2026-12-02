@@ -8,6 +8,7 @@ import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
 import { verifyDashboardSessionRole } from "./auth-role";
+import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -445,20 +446,38 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 }
 
 export default function CandidateDashboard() {
+  const stored = readDraft();
+  const [savedProfile, setSavedProfile] = useState<Draft>(stored);
+  const isProfileComplete = savedProfile.profileComplete === "true";
   const [activeSection, setActiveSection] = useState(() => {
+    if (stored.profileComplete !== "true") return 0;
     const tab = new URLSearchParams(window.location.search).get('tab');
     return tab === 'privacy' ? 5 : tab === 'settings' ? 4 : tab === 'messages' ? 3 : tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0;
   });
   useEffect(() => {
     const updateSection = () => {
+      if (readDraft().profileComplete !== "true") {
+        setActiveSection(0);
+        if (new URLSearchParams(window.location.search).has("tab")) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("tab");
+          history.replaceState({}, "", url.pathname + url.search + url.hash);
+        }
+        return;
+      }
       const tab = new URLSearchParams(window.location.search).get('tab');
       setActiveSection(tab === 'privacy' ? 5 : tab === 'settings' ? 4 : tab === 'messages' ? 3 : tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0);
     };
+    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      history.replaceState({}, "", url.pathname + url.search + url.hash);
+    }
     window.addEventListener('popstate', updateSection);
     return () => window.removeEventListener('popstate', updateSection);
-  }, []);
+  }, [isProfileComplete]);
   function selectSection(index: number) {
-    if (index > 5 || index === activeSection) return;
+    if (index > 5 || (!isProfileComplete && index > 0) || index === activeSection) return;
     const url = new URL(window.location.href);
     if (index === 5) url.searchParams.set('tab', 'privacy');
     else if (index === 4) url.searchParams.set('tab', 'settings');
@@ -471,8 +490,6 @@ export default function CandidateDashboard() {
     if (index === 0) viewProfile();
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
-  const stored = readDraft();
-  const [savedProfile, setSavedProfile] = useState<Draft>(stored);
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
   const [photoUrl, setPhotoUrl] = useState("");
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
@@ -635,12 +652,115 @@ export default function CandidateDashboard() {
     };
   }, [activeSection]);
 
+  function validateStepData(stepIndex: number): string | null {
+    if (stepIndex === 0) {
+      if (!draft.fullName?.trim()) return "Please enter your full name.";
+      if (!/^\d{4} \d{7}$/.test(formatPhone(draft.contact || ""))) {
+        return "Please enter a valid 11-digit contact number.";
+      }
+      const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
+      if (!emailCheck.ok) return emailCheck.message;
+      if (!draft.city?.trim()) return "Please select your city.";
+      if (!/^\d{5}-\d{7}-\d$/.test(formatCNIC(draft.cnic || ""))) {
+        return "Please enter a valid 13-digit CNIC.";
+      }
+      if (!draft.gender?.trim()) return "Please select your gender.";
+      if (!draft.dob?.trim() || !ageFromBirthDate(draft.dob || "")) {
+        return "Please enter a valid date of birth.";
+      }
+      if (!photoUrl) return "Please upload your profile picture before continuing.";
+      return null;
+    }
+    if (stepIndex === 1) {
+      const valid =
+        academics.length > 0 &&
+        academics.every(
+          entry =>
+            entry.degree.trim() &&
+            entry.fieldOfStudy.trim() &&
+            entry.institution.trim() &&
+            entry.completionFrom.trim() &&
+            entry.completionTo.trim() &&
+            Number(entry.completionTo) >= Number(entry.completionFrom),
+        );
+      return valid ? null : "Please complete all qualification fields before continuing.";
+    }
+    if (stepIndex === 2) {
+      const valid =
+        certifications.length > 0 &&
+        certifications.every(
+          entry =>
+            entry.degree.trim() &&
+            entry.fieldOfStudy.trim() &&
+            entry.institution.trim() &&
+            entry.completionFrom.trim() &&
+            entry.completionTo.trim() &&
+            Number(entry.completionTo) >= Number(entry.completionFrom),
+        );
+      return valid ? null : "Please complete all certification fields before continuing.";
+    }
+    if (stepIndex === 3) {
+      const valid =
+        experiences.length > 0 &&
+        experiences.every(
+          entry =>
+            entry.designation.trim() &&
+            entry.organization.trim() &&
+            entry.city.trim() &&
+            /^\d{4}-\d{2}$/.test(entry.from) &&
+            /^\d{4}-\d{2}$/.test(entry.to) &&
+            entry.to >= entry.from,
+        );
+      return valid ? null : "Please complete all experience fields with valid dates before continuing.";
+    }
+    if (stepIndex === 4) {
+      const valid =
+        expertiseEntries.length > 0 &&
+        expertiseEntries.every(entry => entry.responsibility.trim() && entry.details.trim());
+      return valid ? null : "Please complete all expertise fields before continuing.";
+    }
+    if (stepIndex === 5) {
+      const valid =
+        skillEntries.length > 0 &&
+        skillEntries.every(
+          entry => entry.skill.trim() && entry.tools.trim() && entry.practiced.trim() && entry.level.trim(),
+        );
+      return valid ? null : "Please complete all skill set fields (including tools) before continuing.";
+    }
+    const valid =
+      professionEntries.length > 0 &&
+      professionEntries.every(entry => entry.profession.trim() && entry.sector.trim() && entry.experience.trim());
+    return valid ? null : "Please complete all profession fields before creating your profile.";
+  }
+
+  let firstIncompleteStep = 0;
+  while (firstIncompleteStep < steps.length && validateStepData(firstIncompleteStep) === null) {
+    firstIncompleteStep++;
+  }
+
   async function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step === 0 && !photoUrl) {
-      setPhotoNotice("Please upload your profile picture before continuing.");
+    const stepError = validateStepData(step);
+    if (stepError) {
+      if (step === 0 && !photoUrl) setPhotoNotice(stepError);
+      else setSaveNotice(stepError);
       return;
     }
+
+    if (step === steps.length - 1) {
+      for (let i = 0; i < steps.length; i++) {
+        const missing = validateStepData(i);
+        if (missing) {
+          setStep(i);
+          sessionStorage.setItem("hrwala-onboarding-step", String(i));
+          if (i === 0 && !photoUrl) setPhotoNotice(missing);
+          else setSaveNotice(missing);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+      }
+    }
+
     const snapshot = normalizePersonalDetails({ ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
@@ -661,7 +781,10 @@ export default function CandidateDashboard() {
     setSavedProfile(snapshot);
     setDraft(snapshot);
     if (step < steps.length - 1) {
-      selectStep(step + 1);
+      const nextStep = step + 1;
+      setSaveNotice("");
+      setStep(nextStep);
+      sessionStorage.setItem("hrwala-onboarding-step", String(nextStep));
     } else {
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
       sessionStorage.removeItem("hrwala-profile-mode");
@@ -703,6 +826,10 @@ export default function CandidateDashboard() {
 
   function selectStep(index: number) {
     if (index < 0 || index >= steps.length) return;
+    if (!isProfileComplete && index > firstIncompleteStep) {
+      setSaveNotice("Please complete all required fields in the current step before continuing.");
+      return;
+    }
     setSaveNotice("");
     setStep(index);
     sessionStorage.setItem("hrwala-onboarding-step", String(index));
@@ -772,36 +899,46 @@ export default function CandidateDashboard() {
               <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
             <div className="dashboard-menu-panel">
-              {sidebarItems.map((item, index) => (
-                <button key={item} type="button" disabled={index > 5}
+              {sidebarItems.map((item, index) => {
+                const isLocked = index > 5 || (!isProfileComplete && index > 0);
+                return (
+                <button key={item} type="button" disabled={isLocked}
+                  title={isLocked ? "Complete Create Profile to unlock" : undefined}
                   className={index === activeSection ? "is-active" : ""}
                   aria-current={index === activeSection ? "page" : undefined}
                   onClick={() => selectSection(index)}>
                   <span>{item}</span>
-                  {index <= 5 ? (index === activeSection ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> : null) :
-                    <span className="dashboard-menu-status">
-                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1.5" /><path d="M5.5 7V4a2.5 2.5 0 0 1 5 0v3" /></svg>
-                      Coming soon
-                    </span>}
+                  {index === activeSection ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> :
+                    isLocked ? <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3.5" y="7" width="9" height="7" rx="1.5" /><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" /></svg> : null}
                 </button>
-              ))}
+                );
+              })}
             </div>
           </details>
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
-            {sidebarItems.map((item, index) => (
-              <button
-                key={item}
-                type="button"
-                className={index === activeSection ? "is-active" : ""}
-                aria-current={index === activeSection ? 'page' : undefined}
-                disabled={index > 5}
-                title={index > 5 ? "Coming soon" : undefined}
-                onClick={index <= 5 ? () => selectSection(index) : undefined}
-              >
-                {item}
-              </button>
-            ))}
+            {sidebarItems.map((item, index) => {
+              const isLocked = index > 5 || (!isProfileComplete && index > 0);
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={index === activeSection ? "is-active" : ""}
+                  aria-current={index === activeSection ? 'page' : undefined}
+                  disabled={isLocked}
+                  title={isLocked ? "Complete Create Profile to unlock" : undefined}
+                  onClick={!isLocked ? () => selectSection(index) : undefined}
+                >
+                  <span>{item}</span>
+                  {isLocked ? (
+                    <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                      <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
+                      <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" />
+                    </svg>
+                  ) : null}
+                </button>
+              );
+            })}
           </nav>
         </aside>
 
@@ -822,14 +959,17 @@ export default function CandidateDashboard() {
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps" ref={stepsRef}>
             <span className="dashboard-steps-indicator" ref={stepIndicatorRef} aria-hidden="true" />
             {steps.map((name, index) => {
+              const stepLocked = !isProfileComplete && index > firstIncompleteStep;
+              const stepCompleted = index < firstIncompleteStep && index !== step;
               return (
                 <button
                   key={name}
                   type="button"
                   role="tab"
                   aria-selected={index === step}
-                  className={index === step ? "is-active" : ""}
-                  disabled={false}
+                  className={`${index === step ? "is-active" : ""}${stepCompleted ? " is-complete" : ""}`}
+                  disabled={stepLocked}
+                  title={stepLocked ? "Complete the current step first" : undefined}
                   onClick={() => selectStep(index)}
                 >
                   {name}
@@ -1108,7 +1248,7 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics dashboard-expertise" data-node-id="695:178">
                 <div className="dashboard-academic-entries">
                   {expertiseEntries.map((entry, index) => {
-                    const required = index === 0 || !!entry.responsibility.trim() || !!entry.details.trim();
+                    const required = true;
                     const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
                     return <div className={`dashboard-academic-entry${isCompactEntry(index, expertiseEntries.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
@@ -1157,7 +1297,7 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics dashboard-skill-set" data-node-id="695:265">
                 <div className="dashboard-academic-entries">
                   {skillEntries.map((entry, index) => {
-                    const required = index === 0 || Object.values(entry).some(value => !!value.trim());
+                    const required = true;
                     const update = (name: keyof SkillEntry, value: string) => setSkillEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
                     return <div className={`dashboard-academic-entry${isCompactEntry(index, skillEntries.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < skillEntries.length - 1) && <div className="dashboard-academic-entry-title">
@@ -1215,7 +1355,7 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics dashboard-profession" data-node-id="695:13">
                 <div className="dashboard-academic-entries">
                   {professionEntries.map((entry, index) => {
-                    const required = index === 0 || Object.values(entry).some(value => !!value.trim());
+                    const required = true;
                     const update = (name: keyof ProfessionEntry, value: string) => {
                       setSaveNotice("");
                       setProfessionEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));

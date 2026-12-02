@@ -165,6 +165,15 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
+  function openSelectProfile(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    if (window.location.pathname !== "/select-profile") {
+      history.pushState({}, "", "/select-profile");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   return (
     <>
       <div className="absolute contents left-[-0.94px] top-[-1.94px]" data-node-id="413:617">
@@ -233,19 +242,21 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           ) : null}
         </a>
       ) : (
-        <div
-          aria-hidden="true"
-          className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar is-guest${menuOpen ? " is-menu-open" : ""}`}
+        <a
+          href="/select-profile"
+          onClick={openSelectProfile}
+          aria-label="Select your profile"
+          className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
           data-node-id="474:14188"
           data-name="Maroon blazer portrait on pale blue 1"
         >
-          <span className="site-header-profile-icon">
+          <span className="site-header-profile-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="8" r="4" />
               <path d="M4.5 21v-2.5A7.5 7.5 0 0 1 12 11a7.5 7.5 0 0 1 7.5 7.5V21" />
             </svg>
           </span>
-        </div>
+        </a>
       )}
 
       <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>

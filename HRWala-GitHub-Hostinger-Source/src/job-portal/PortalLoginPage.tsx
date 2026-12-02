@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import {
@@ -11,6 +11,8 @@ import {
   saveRememberedLogin,
   type PortalRole,
 } from "./auth-role";
+import { saveCandidateCvs } from "./candidate-cv-storage";
+import { validateRoleEmail } from "./email-validation";
 import "./portal-login.css";
 
 const assets = "/assets/portal-account/";
@@ -38,8 +40,11 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [loginEmail, setLoginEmail] = useState(() => readRememberedLogin(targetRole).email);
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvError, setCvError] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const signupInFlight = useRef(false);
 
   useEffect(() => {
     const remembered = readRememberedLogin(targetRole);
@@ -126,6 +131,13 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
 
     setBusy(true);
     setMessage("");
+    const emailCheck = await validateRoleEmail(email, targetRole);
+    if (!emailCheck.ok) {
+      setBusy(false);
+      setMessage(emailCheck.message);
+      return;
+    }
+
     saveRememberedLogin(targetRole, email, rememberMe);
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -181,92 +193,149 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
 
   function showAuthMode(nextMode: AuthMode) {
     setMessage("");
+    setCvFile(null);
+    setCvError(false);
     const route = nextMode === "signup" ? "/signup" : "/login";
     history.pushState({}, "", `${route}${window.location.search}`);
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
+  function handleCvChange(file?: File) {
+    setCvError(false);
+    setMessage("");
+    if (!file) return;
+    if (!/\.(pdf|doc|docx)$/i.test(file.name) || file.size === 0 || file.size > 4 * 1024 * 1024) {
+      setCvFile(null);
+      setCvError(true);
+      setMessage("Please upload a valid PDF or Word CV (.pdf, .doc, .docx) up to 4 MB.");
+      return;
+    }
+    setCvFile(file);
+  }
+
   async function createProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || signupInFlight.current) return;
 
     const fields = new FormData(event.currentTarget);
-    const email = String(fields.get("email") || "").trim();
+    const email = String(fields.get("email") || "").trim().toLowerCase();
     const companyName = String(fields.get("company") || "").trim();
     const fullName = String(fields.get("name") || "").trim();
     const password = String(fields.get("password") || "");
     const confirmation = String(fields.get("confirmPassword") || "");
+
+    if (employer ? !companyName : !fullName) {
+      setMessage(employer ? "Please enter your company name." : "Please enter your full name.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setMessage("Password must be at least 6 characters long.");
+      return;
+    }
 
     if (password !== confirmation) {
       setMessage("Passwords do not match.");
       return;
     }
 
-    const existingLocalRole = getRegisteredAccountRole(email);
-    if (existingLocalRole && existingLocalRole !== targetRole) {
-      setMessage(getOppositeRoleError(existingLocalRole, targetRole));
-      return;
-    }
-    if (existingLocalRole === targetRole) {
-      setMessage("Account already exists with this email. Please log in.");
+    if (!employer && !cvFile) {
+      setCvError(true);
+      setMessage("Please upload your CV before creating your profile.");
       return;
     }
 
+    signupInFlight.current = true;
     setBusy(true);
     setMessage("");
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: employer
-          ? { portal_role: "employer", company_name: companyName, full_name: companyName }
-          : { portal_role: "candidate", full_name: fullName },
-        emailRedirectTo: `${window.location.origin}/login?intent=${intent}`,
-      },
-    });
-    setBusy(false);
+    try {
+      const emailCheck = await validateRoleEmail(email, targetRole);
+      if (!emailCheck.ok) {
+        setMessage(emailCheck.message);
+        return;
+      }
 
-    const alreadyRegistered =
-      (error && /already.*(registered|exists|in use)/i.test(error.message)) ||
-      (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+      const existingLocalRole = getRegisteredAccountRole(email);
+      if (existingLocalRole && existingLocalRole !== targetRole) {
+        setMessage(getOppositeRoleError(existingLocalRole, targetRole));
+        return;
+      }
+      if (existingLocalRole === targetRole) {
+        setMessage("Account already exists with this email. Please log in.");
+        return;
+      }
 
-    if (alreadyRegistered) {
-      setMessage("Account already exists with this email. Please log in.");
-      return;
-    }
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: employer
+            ? { portal_role: "employer", company_name: companyName, full_name: companyName }
+            : { portal_role: "candidate", full_name: fullName },
+          emailRedirectTo: `${window.location.origin}/login?intent=${intent}`,
+        },
+      });
 
-    if (error) {
-      setMessage(error.message);
-      return;
-    }
+      const alreadyRegistered =
+        (error && /already.*(registered|exists|in use)/i.test(error.message)) ||
+        (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
 
-    registerAccountRole(email, targetRole);
+      if (alreadyRegistered) {
+        setMessage("Account already exists with this email. Please log in.");
+        return;
+      }
 
-    if (data.session) {
+      if (error) {
+        setMessage(
+          error.code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message)
+            ? "We could not reach the signup service cleanly right now. Please try again shortly, or log in if you already registered."
+            : error.status === 429
+              ? "Too many requests. Please wait a moment before trying again."
+              : error.message,
+        );
+        return;
+      }
+
+      if (!data.session) {
+        await supabase.auth.signInWithPassword({ email, password }).catch(() => {});
+      }
+
+      registerAccountRole(email, targetRole);
+
       if (employer) {
         localStorage.setItem("hrwala-portal-role", "employer");
         localStorage.setItem(
           "hrwala-employer-draft",
-          JSON.stringify({ companyName, email }),
+          JSON.stringify({ companyName, email, profileComplete: "" }),
         );
+        sessionStorage.removeItem("hrwala-employer-profile-mode");
         window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
         history.pushState({}, "", "/employer-dashboard");
       } else {
+        try {
+          await saveCandidateCvs(email, [cvFile!]);
+        } catch {
+          // Proceed with profile setup even if IndexedDB CV storage encounters a transient issue
+        }
         localStorage.setItem("hrwala-portal-role", "candidate");
         localStorage.setItem(
           "hrwala-candidate-draft",
-          JSON.stringify({ fullName, email }),
+          JSON.stringify({ fullName, email, profileComplete: "" }),
         );
+        sessionStorage.removeItem("hrwala-onboarding-step");
+        sessionStorage.removeItem("hrwala-profile-mode");
         window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
         history.pushState({}, "", "/dashboard");
       }
       window.dispatchEvent(new PopStateEvent("popstate"));
       window.scrollTo({ top: 0, behavior: "auto" });
-      return;
+    } catch {
+      setMessage("We could not reach the signup service. Please check your connection and try again.");
+    } finally {
+      signupInFlight.current = false;
+      setBusy(false);
     }
-
-    setMessage("Account created! Please check your email to confirm your account, then log in.");
   }
 
   const signup = initialMode === "signup";
@@ -330,23 +399,49 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                     />
                   </label>
                   <label className="portal-login-field">
-                    Email Address
+                    {employer ? "Business Email Address" : "Personal Email Address"}
                     <input
                       type="email"
                       name="email"
                       autoComplete="email"
-                      placeholder="Enter your email address"
+                      placeholder={
+                        employer
+                          ? "Enter your business email (e.g. name@company.com)"
+                          : "Enter your personal email (e.g. name@gmail.com)"
+                      }
                       required
                     />
                   </label>
                 </div>
 
                 {!employer && (
-                  <label className="portal-cv-upload">
-                    <input type="file" name="cv" accept=".pdf,.doc,.docx" />
-                    <img src={`${assets}upload-cv.svg`} alt="" width="24" height="25" />
-                    <strong>Upload CV</strong>
-                    <span>Max upload size: 4 MB</span>
+                  <label
+                    className={`portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}`}
+                  >
+                    <input
+                      type="file"
+                      name="cv"
+                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={event => {
+                        const selected = event.target.files?.[0];
+                        event.target.value = "";
+                        handleCvChange(selected);
+                      }}
+                    />
+                    {cvFile ? (
+                      <>
+                        <span className="portal-cv-upload-check" aria-hidden="true">✓</span>
+                        <strong>Uploaded</strong>
+                        <span className="portal-cv-filename" title={cvFile.name}>{cvFile.name}</span>
+                        <small>Click to change</small>
+                      </>
+                    ) : (
+                      <>
+                        <img src={`${assets}upload-cv.svg`} alt="" width="24" height="25" />
+                        <strong>Upload CV *</strong>
+                        <span>Required · Max 4 MB</span>
+                      </>
+                    )}
                   </label>
                 )}
               </div>
@@ -418,14 +513,18 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
               <h2>Log in to HRwala</h2>
               <p className="portal-login-intro">Access your profile</p>
               <label className="portal-login-field">
-                Email Address
+                {employer ? "Business Email Address" : "Personal Email Address"}
                 <input
                   type="email"
                   name="email"
                   autoComplete="email"
                   value={loginEmail}
                   onChange={event => setLoginEmail(event.target.value)}
-                  placeholder="Enter your email address"
+                  placeholder={
+                    employer
+                      ? "Enter your business email (e.g. name@company.com)"
+                      : "Enter your personal email (e.g. name@gmail.com)"
+                  }
                   required
                 />
               </label>

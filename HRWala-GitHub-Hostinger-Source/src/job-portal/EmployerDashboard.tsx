@@ -12,6 +12,7 @@ import {
   type JobApplication,
 } from "./applications";
 import { verifyDashboardSessionRole } from "./auth-role";
+import { validateRoleEmailSync } from "./email-validation";
 import EmployerBannerModal from "./EmployerBannerModal";
 import EmployerCandidates, { type JobFilterSelection } from "./EmployerCandidates";
 import EmployerJobPost, {
@@ -129,10 +130,13 @@ function sectionFromSearch(search: string): number {
 }
 
 export default function EmployerDashboard() {
-  const [activeSection, setActiveSection] = useState(() => sectionFromSearch(window.location.search));
   const initialDraft = readEmployerDraft();
   const [savedProfile, setSavedProfile] = useState<EmployerDraft>(initialDraft);
   const [draft, setDraft] = useState<EmployerDraft>(initialDraft);
+  const isProfileComplete = savedProfile.profileComplete === "true";
+  const [activeSection, setActiveSection] = useState(() =>
+    initialDraft.profileComplete === "true" ? sectionFromSearch(window.location.search) : 0,
+  );
   const [showProfile, setShowProfile] = useState(
     () =>
       initialDraft.profileComplete === "true" &&
@@ -158,10 +162,27 @@ export default function EmployerDashboard() {
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const updateSection = () => setActiveSection(sectionFromSearch(window.location.search));
+    const updateSection = () => {
+      const complete = readEmployerDraft().profileComplete === "true";
+      if (!complete) {
+        setActiveSection(0);
+        if (new URLSearchParams(window.location.search).has("tab")) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("tab");
+          history.replaceState({}, "", url.pathname + url.search + url.hash);
+        }
+        return;
+      }
+      setActiveSection(sectionFromSearch(window.location.search));
+    };
+    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tab");
+      history.replaceState({}, "", url.pathname + url.search + url.hash);
+    }
     window.addEventListener("popstate", updateSection);
     return () => window.removeEventListener("popstate", updateSection);
-  }, []);
+  }, [isProfileComplete]);
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
@@ -324,6 +345,7 @@ export default function EmployerDashboard() {
   }, [savedProfile.email]);
 
   function selectSection(index: number) {
+    if (!isProfileComplete && index > 0) return;
     if (index === 0 && savedProfile.profileComplete === "true") {
       sessionStorage.removeItem("hrwala-employer-profile-mode");
       setShowProfile(true);
@@ -465,19 +487,69 @@ export default function EmployerDashboard() {
   async function saveCompanyProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice(null);
+
+    const trimmedCompany = draft.companyName.trim();
+    const formattedContact = formatPhone(draft.contact || "");
+    const trimmedEmail = draft.email.trim();
+    const formattedNtn = formatNTN(draft.ntn || "");
+    const trimmedAddress = draft.address.trim();
+    const trimmedWebsite = draft.website.trim();
+    const trimmedOverview = draft.overview.trim();
+
+    if (!trimmedCompany) {
+      setNotice({ error: true, text: "Please enter your company name." });
+      return;
+    }
+    if (!/^\d{4} \d{7}$/.test(formattedContact)) {
+      setNotice({ error: true, text: "Please enter a valid 11-digit contact number." });
+      return;
+    }
+    const emailCheck = validateRoleEmailSync(trimmedEmail, "employer");
+    if (!emailCheck.ok) {
+      setNotice({ error: true, text: emailCheck.message });
+      return;
+    }
+    if (!draft.city.trim()) {
+      setNotice({ error: true, text: "Please select your city." });
+      return;
+    }
+    if (!/^\d{5}-\d{7}-\d$/.test(formattedNtn)) {
+      setNotice({ error: true, text: "Please enter a valid 13-digit NTN number." });
+      return;
+    }
+    if (!draft.sector.trim()) {
+      setNotice({ error: true, text: "Please select your sector." });
+      return;
+    }
+    if (!trimmedAddress) {
+      setNotice({ error: true, text: "Please enter your company address." });
+      return;
+    }
+    if (!trimmedWebsite) {
+      setNotice({ error: true, text: "Please enter your company website." });
+      return;
+    }
+    if (!trimmedOverview) {
+      setNotice({ error: true, text: "Please write your company overview." });
+      return;
+    }
     if (!logoUrl) {
       setNotice({ error: true, text: "Please upload your company logo before creating your profile." });
       return;
     }
+    if (!bannerUrl) {
+      setNotice({ error: true, text: "Please upload your company banner before creating your profile." });
+      return;
+    }
     const snapshot: EmployerDraft = {
       ...draft,
-      companyName: draft.companyName.trim(),
-      contact: formatPhone(draft.contact || ""),
-      email: draft.email.trim(),
-      ntn: formatNTN(draft.ntn || ""),
-      address: draft.address.trim(),
-      website: draft.website.trim(),
-      overview: draft.overview.trim(),
+      companyName: trimmedCompany,
+      contact: formattedContact,
+      email: trimmedEmail,
+      ntn: formattedNtn,
+      address: trimmedAddress,
+      website: trimmedWebsite,
+      overview: trimmedOverview,
       profileComplete: "true",
     };
     try {
@@ -531,36 +603,57 @@ export default function EmployerDashboard() {
               </svg>
             </summary>
             <div className="dashboard-menu-panel">
-              {sidebarItems.map((item, index) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={index === activeSection ? "is-active" : ""}
-                  aria-current={index === activeSection ? "page" : undefined}
-                  onClick={() => selectSection(index)}
-                >
-                  <span>{item}</span>
-                  {index === activeSection ? (
-                    <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span>
-                  ) : null}
-                </button>
-              ))}
+              {sidebarItems.map((item, index) => {
+                const isLocked = !isProfileComplete && index > 0;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    disabled={isLocked}
+                    title={isLocked ? "Complete Company Profile to unlock" : undefined}
+                    className={index === activeSection ? "is-active" : ""}
+                    aria-current={index === activeSection ? "page" : undefined}
+                    onClick={() => selectSection(index)}
+                  >
+                    <span>{item}</span>
+                    {index === activeSection ? (
+                      <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span>
+                    ) : isLocked ? (
+                      <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                        <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
+                        <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" />
+                      </svg>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
           </details>
 
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
-            {sidebarItems.map((item, index) => (
-              <button
-                key={item}
-                type="button"
-                className={index === activeSection ? "is-active" : ""}
-                aria-current={index === activeSection ? "page" : undefined}
-                onClick={() => selectSection(index)}
-              >
-                {item}
-              </button>
-            ))}
+            {sidebarItems.map((item, index) => {
+              const isLocked = !isProfileComplete && index > 0;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  disabled={isLocked}
+                  title={isLocked ? "Complete Company Profile to unlock" : undefined}
+                  className={index === activeSection ? "is-active" : ""}
+                  aria-current={index === activeSection ? "page" : undefined}
+                  onClick={() => selectSection(index)}
+                >
+                  <span>{item}</span>
+                  {isLocked ? (
+                    <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                      <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
+                      <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" />
+                    </svg>
+                  ) : null}
+                </button>
+              );
+            })}
           </nav>
         </aside>
 
@@ -710,6 +803,7 @@ export default function EmployerDashboard() {
                         name="website"
                         value={draft.website}
                         placeholder="www.yourcompany.com"
+                        required
                         onChange={event =>
                           setDraft(current => ({ ...current, website: event.target.value }))
                         }
@@ -780,7 +874,7 @@ export default function EmployerDashboard() {
                           <>
                             <img src={`${assets}employer-banner-upload.svg`} alt="" width="19" height="18" />
                             <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}</strong>
-                            <span>Optional · Max upload size: 4 MB</span>
+                            <span>Required · Max upload size: 4 MB</span>
                             <small>1017 x 127</small>
                           </>
                         )}

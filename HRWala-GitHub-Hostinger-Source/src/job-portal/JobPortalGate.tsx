@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
+import SelectProfilePage from "./SelectProfilePage";
 import PortalLoginPage from "./PortalLoginPage";
 import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
@@ -12,6 +13,7 @@ import { flushSync } from "react-dom";
 const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
 const isPortalRoute = (path: string) => path === "/" || portalPath(path);
+const selectProfilePath = (path: string) => /^\/select-profile\/?$/.test(path);
 const loginPath = (path: string) => /^\/login\/?$/.test(path);
 const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
@@ -78,7 +80,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
               return;
             }
             const role =
-              resolveUserRole(data.user) ||
+              resolveUserRole(data.session.user) ||
               (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate");
             if (role === "employer") {
               history.pushState({}, "", "/employer-dashboard?tab=job-post");
@@ -152,6 +154,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
       allJobsPath(path) || isPortalRoute(path) ||
+        selectProfilePath(path) ||
         loginPath(path) ||
         signupPath(path) ||
         dashboardPath(path) ||
@@ -162,7 +165,9 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   }, [path]);
   return (
     <div className="hrwala-route" key={path}>
-      {allJobsPath(path) ? <AllJobsPage /> : loginPath(path) || legacyLoginPath(path) ? (
+      {allJobsPath(path) ? <AllJobsPage /> : selectProfilePath(path) ? (
+        <SelectProfilePage />
+      ) : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />
       ) : signupPath(path) ? (
         <PortalLoginPage initialMode="signup" />

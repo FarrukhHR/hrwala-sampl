@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { validateRoleEmailSync } from "./email-validation";
 
 export type PortalRole = "candidate" | "employer";
 
@@ -106,6 +107,24 @@ export async function verifyDashboardSessionRole(
   user: NonNullable<MinimalUser>,
   expectedRole: PortalRole,
 ): Promise<{ ok: true } | { ok: false; redirectTo: string }> {
+  if (user.email) {
+    const emailCheck = validateRoleEmailSync(user.email, expectedRole);
+    if (!emailCheck.ok) {
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // Proceed with cleanup even if network fails
+      }
+      localStorage.removeItem("hrwala-portal-role");
+      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+      setPendingAuthError(emailCheck.message);
+      return {
+        ok: false,
+        redirectTo: expectedRole === "employer" ? "/login?intent=post" : "/login?intent=find",
+      };
+    }
+  }
+
   const existingRole = resolveUserRole(user);
   if (existingRole && existingRole !== expectedRole) {
     try {
