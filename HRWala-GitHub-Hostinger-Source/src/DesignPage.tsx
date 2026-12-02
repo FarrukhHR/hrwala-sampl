@@ -96,10 +96,10 @@ function PartnerLogo({ logo, duplicate }: { logo: string; duplicate: boolean }) 
       aria-label={`Visit ${partner.name}`}
       tabIndex={duplicate ? -1 : undefined}
     >
-      <img src={logo} alt="" draggable="false" />
+      <img src={logo} alt="" aria-hidden="true" draggable="false" />
     </a>
   ) : (
-    <img src={logo} alt="" draggable="false" />
+    <img src={logo} alt="" aria-hidden="true" draggable="false" />
   );
 }
 const imgFormalPortraitOnGray1 = `${assetPathPrefix}/58341.png`;
@@ -209,7 +209,7 @@ function HeroCarousel() {
         className={`hero-carousel-copy${visible ? "" : " is-hidden"}`}
         aria-hidden={!visible}
       >
-        <h1 className="hero-carousel-heading">{slide.heading}</h1>
+        <h2 className="hero-carousel-heading">{slide.heading}</h2>
 
         <ul className="hero-carousel-bullets">
           {slide.bullets.map((bullet) => (
@@ -1259,6 +1259,7 @@ useEffect(() => {
       data-name="Desktop - 1"
     >
       <div aria-hidden className="absolute bg-white inset-0 pointer-events-none" />
+      <h1 className="sr-only">About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1>
       <article
   className="hussain-team-card absolute left-[1043px] top-[5841px]"
   aria-label="Hussain Raza"
@@ -1343,13 +1344,13 @@ useEffect(() => {
         className="absolute h-[756px] left-[26.06px] top-[1252.71px] w-[1386px]"
         data-node-id="207:31"
       >
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle12} />
+        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgRectangle12} />
       </div>
       <div
         className="absolute h-[591px] left-[17.06px] top-[6853.06px] w-[1385px]"
         data-node-id="432:13544"
       >
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle35} />
+        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgRectangle35} />
       </div>
       <p
         className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[85px] leading-[19.765px] left-[63.06px] not-italic text-[#757575] text-[15.059px] text-justify top-[7002.76px] tracking-[-0.3012px] w-[509px]"
@@ -1375,7 +1376,7 @@ useEffect(() => {
           data-node-id="33:87"
         >
           <div className="absolute inset-[-0.47px_-2.78%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine1} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine1} />
           </div>
         </div>
       </div>
@@ -1385,7 +1386,7 @@ useEffect(() => {
         data-name="Conference Table Meeting by City Windows-2 1"
       >
         <img
-          alt=""
+          alt="HR team meeting around a conference table"
           className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
           src={imgConferenceTableMeetingByCityWindows21}
         />
@@ -1447,7 +1448,7 @@ useEffect(() => {
             data-node-id="118:120"
           >
             <div className="absolute inset-[-14%_-0.26%_-14.01%_-0.26%]">
-              <img alt="" className="block max-w-none size-full" src={imgGroup20} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup20} />
             </div>
           </div>
           <div className="absolute contents left-[104.88px] top-[1833px]" data-node-id="118:35">
@@ -1462,7 +1463,7 @@ useEffect(() => {
               data-node-id="118:37"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine2} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
               </div>
             </div>
           </div>
@@ -1478,7 +1479,7 @@ useEffect(() => {
               data-node-id="118:69"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine2} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
               </div>
             </div>
           </div>
@@ -1494,7 +1495,7 @@ useEffect(() => {
               data-node-id="118:60"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine2} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
               </div>
             </div>
           </div>
@@ -1510,7 +1511,7 @@ useEffect(() => {
               data-node-id="118:72"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine2} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
               </div>
             </div>
           </div>
@@ -1549,7 +1550,7 @@ useEffect(() => {
             data-node-id="118:126"
           >
             <div className="absolute inset-[-14%_-0.26%_-14.01%_-0.26%]">
-              <img alt="" className="block max-w-none size-full" src={imgGroup21} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup21} />
             </div>
           </div>
           <div className="absolute contents left-[825.33px] top-[1830px]" data-node-id="118:129">
@@ -1564,7 +1565,7 @@ useEffect(() => {
               data-node-id="118:131"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine3} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
               </div>
             </div>
           </div>
@@ -1580,7 +1581,7 @@ useEffect(() => {
               data-node-id="118:134"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine3} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
               </div>
             </div>
           </div>
@@ -1596,7 +1597,7 @@ useEffect(() => {
               data-node-id="118:137"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine3} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
               </div>
             </div>
           </div>
@@ -1612,7 +1613,7 @@ useEffect(() => {
               data-node-id="118:140"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine3} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
               </div>
             </div>
           </div>
@@ -1677,7 +1678,7 @@ useEffect(() => {
           data-node-id="92:58"
         >
           <div className="absolute inset-[-29.99%_-0.68%_-30%_-0.68%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine4} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine4} />
           </div>
         </div>
         <div
@@ -1687,7 +1688,7 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine5} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
               </div>
             </div>
           </div>
@@ -1727,7 +1728,7 @@ useEffect(() => {
           data-node-id="101:115"
         >
           <div className="absolute inset-[-29.99%_-0.68%_-30%_-0.68%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine4} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine4} />
           </div>
         </div>
         <div
@@ -1737,7 +1738,7 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine5} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
               </div>
             </div>
           </div>
@@ -1777,7 +1778,7 @@ useEffect(() => {
           data-node-id="101:131"
         >
           <div className="absolute inset-[-29.99%_-0.68%_-30%_-0.68%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine4} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine4} />
           </div>
         </div>
         <div
@@ -1787,7 +1788,7 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine5} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
               </div>
             </div>
           </div>
@@ -1829,7 +1830,7 @@ useEffect(() => {
           data-node-id="101:139"
         >
           <div className="absolute inset-[-29.99%_-0.68%_-30%_-0.68%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine4} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine4} />
           </div>
         </div>
         <div
@@ -1839,7 +1840,7 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine5} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
               </div>
             </div>
           </div>
@@ -1852,7 +1853,7 @@ useEffect(() => {
       >
         <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[16.94px]">
           <img
-            alt=""
+            alt="HR leader portrait"
             className="absolute left-[-13.99%] max-w-none size-[128%] top-[0.05%]"
             src={imgWomanInPeachOnGrayBackdrop1}
           />
@@ -1864,7 +1865,7 @@ useEffect(() => {
       >
         <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[16.94px]">
           <img
-            alt=""
+            alt="Executive HR consultant portrait"
             className="absolute inset-0 size-full object-cover"
             src={imgStraightOnPortraitInCharcoalSuit}
           />
@@ -1876,7 +1877,7 @@ useEffect(() => {
           className="absolute h-[603.294px] left-[32px] top-[115.76px] w-[1385.412px]"
           data-node-id="9:4"
         >
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle2} />
+          <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgRectangle2} />
         </div>
         <div className="absolute contents left-[94.12px] top-[225px]" data-node-id="412:1222">
           <HeroCarousel />
@@ -1892,7 +1893,7 @@ useEffect(() => {
               data-node-id="118:40"
             >
               <div className="absolute inset-[-0.47px_-2.78%]">
-                <img alt="" className="block max-w-none size-full" src={imgLine1} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine1} />
               </div>
             </div>
           </div>
@@ -1952,7 +1953,7 @@ useEffect(() => {
             data-name="Woman portraits in cyan rings 1"
           >
             <img
-              alt=""
+              alt="HR professional in HRwala portal ring"
               className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
               src={imgWomanPortraitsInCyanRings1}
             />
@@ -2122,7 +2123,7 @@ useEffect(() => {
           data-node-id="289:34"
         >
           <div className="absolute inset-[-6.12%_-3.7%_-13.51%_-3.7%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine45} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine45} />
           </div>
         </div>
       </div>
@@ -2149,7 +2150,7 @@ useEffect(() => {
           data-node-id="289:53"
         >
           <div className="absolute inset-[-0.94px_0_0_0]">
-            <img alt="" className="block max-w-none size-full" src={imgLine46} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
           </div>
         </div>
       </div>
@@ -2166,7 +2167,7 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine47} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine47} />
                 </div>
               </div>
             </div>
@@ -2182,7 +2183,7 @@ useEffect(() => {
             data-node-id="289:59"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" className="block max-w-none size-full" src={imgLine48} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine48} />
             </div>
           </div>
         </div>
@@ -2200,7 +2201,7 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine49} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine49} />
                 </div>
               </div>
             </div>
@@ -2216,7 +2217,7 @@ useEffect(() => {
             data-node-id="289:70"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" className="block max-w-none size-full" src={imgLine46} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
             </div>
           </div>
         </div>
@@ -2234,7 +2235,7 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine49} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine49} />
                 </div>
               </div>
             </div>
@@ -2250,7 +2251,7 @@ useEffect(() => {
             data-node-id="289:82"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" className="block max-w-none size-full" src={imgLine46} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
             </div>
           </div>
         </div>
@@ -2268,7 +2269,7 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine49} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine49} />
                 </div>
               </div>
             </div>
@@ -2284,7 +2285,7 @@ useEffect(() => {
             data-node-id="289:95"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" className="block max-w-none size-full" src={imgLine46} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
             </div>
           </div>
         </div>
@@ -2325,7 +2326,7 @@ useEffect(() => {
         data-name="HRWala-full-white-gold 1"
       >
         <img
-          alt=""
+          alt="HRwala.net logo"
           className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
           src={imgHrWalaFullWhiteGold1}
         />
@@ -2336,7 +2337,7 @@ useEffect(() => {
           data-node-id="299:7"
         >
           <div className="absolute inset-[-0.94px_0_0_0]">
-            <img alt="" className="block max-w-none size-full" src={imgLine50} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine50} />
           </div>
         </div>
         <div
@@ -2396,7 +2397,7 @@ useEffect(() => {
         <div className="flex-none rotate-90">
           <div className="h-0 relative w-[96.941px]">
             <div className="absolute inset-[-1.88px_0_0_0]">
-              <img alt="" className="block max-w-none size-full" src={imgLine51} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine51} />
             </div>
           </div>
         </div>
@@ -2429,7 +2430,7 @@ useEffect(() => {
             data-node-id="207:35"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgRectangle3}
             />
@@ -2500,7 +2501,7 @@ useEffect(() => {
                 data-node-id="228:109"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2510,7 +2511,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2547,7 +2548,7 @@ useEffect(() => {
                 data-node-id="228:117"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2557,7 +2558,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2594,7 +2595,7 @@ useEffect(() => {
                 data-node-id="228:125"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2604,7 +2605,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2640,7 +2641,7 @@ useEffect(() => {
                 data-node-id="228:133"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2650,7 +2651,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2687,7 +2688,7 @@ useEffect(() => {
                 data-node-id="228:143"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2697,7 +2698,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2734,7 +2735,7 @@ useEffect(() => {
                 data-node-id="228:151"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2744,7 +2745,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2781,7 +2782,7 @@ useEffect(() => {
                 data-node-id="228:159"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2791,7 +2792,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2829,7 +2830,7 @@ useEffect(() => {
                 data-node-id="228:167"
               >
                 <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine6} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
                 </div>
               </div>
               <div
@@ -2839,7 +2840,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.55px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine7} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
                     </div>
                   </div>
                 </div>
@@ -2876,7 +2877,7 @@ useEffect(() => {
                 data-node-id="228:209"
               >
                 <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine8} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
                 </div>
               </div>
               <div
@@ -2886,7 +2887,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.48px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine9} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
                     </div>
                   </div>
                 </div>
@@ -2923,7 +2924,7 @@ useEffect(() => {
                 data-node-id="228:217"
               >
                 <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine8} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
                 </div>
               </div>
               <div
@@ -2933,7 +2934,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.48px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine9} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
                     </div>
                   </div>
                 </div>
@@ -2970,7 +2971,7 @@ useEffect(() => {
                 data-node-id="228:225"
               >
                 <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine8} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
                 </div>
               </div>
               <div
@@ -2980,7 +2981,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.48px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine9} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
                     </div>
                   </div>
                 </div>
@@ -3016,7 +3017,7 @@ useEffect(() => {
                 data-node-id="228:233"
               >
                 <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine8} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
                 </div>
               </div>
               <div
@@ -3026,7 +3027,7 @@ useEffect(() => {
                 <div className="-scale-y-100 flex-none rotate-180">
                   <div className="h-[5.48px] relative w-[83.765px]">
                     <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" className="block max-w-none size-full" src={imgLine9} />
+                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
                     </div>
                   </div>
                 </div>
@@ -3086,7 +3087,7 @@ useEffect(() => {
             data-name="Woman presenting HR dashboard inside blue ring 1"
           >
             <img
-              alt=""
+              alt="HRwala HR software dashboard presentation"
               className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
               src={imgWomanPresentingHrDashboardInsideBlueRing1}
             />
@@ -3103,7 +3104,7 @@ useEffect(() => {
           className="absolute h-[57.412px] left-[87.88px] top-[3177.59px] w-[400px]"
           data-node-id="224:21"
         >
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup46} />
+          <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgGroup46} />
         </div>
         <p
           className="[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[102px] not-italic text-[#f6ac04] text-[16.941px] top-[3234.06px] tracking-[-1.0165px] whitespace-nowrap"
@@ -3144,16 +3145,16 @@ useEffect(() => {
       </div>
       <nav className="footer-social-links" aria-label="Social media">
         <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-          <img src={imgVector} alt="" />
+          <img src={imgVector} alt="" aria-hidden="true" />
         </a>
         <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
-          <img src={imgGroup1} alt="" />
+          <img src={imgGroup1} alt="" aria-hidden="true" />
         </a>
         <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
-          <img src={imgVector1} alt="" />
+          <img src={imgVector1} alt="" aria-hidden="true" />
         </a>
         <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube">
-          <img src={imgVector2} alt="" />
+          <img src={imgVector2} alt="" aria-hidden="true" />
         </a>
         <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3229,7 +3230,7 @@ useEffect(() => {
               data-node-id="437:13718"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
           </div>
@@ -3239,7 +3240,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Farrukh Shah — CEO HRwala"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie1}
             />
@@ -3276,7 +3277,7 @@ useEffect(() => {
               data-node-id="437:13929"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
           </div>
@@ -3286,7 +3287,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Faisal Nadeem — Director Strategy"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie2}
             />
@@ -3332,7 +3333,7 @@ useEffect(() => {
               data-node-id="442:14076"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
           </div>
@@ -3342,7 +3343,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Taimur Ali Mirza — Director Legal"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie3}
             />
@@ -3382,7 +3383,7 @@ useEffect(() => {
               data-node-id="437:13863"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
           </div>
@@ -3393,7 +3394,7 @@ useEffect(() => {
           >
             <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[16.94px]">
               <img
-                alt=""
+                alt="Rana Azeem — Culinary Professional"
                 className="absolute h-[122.8%] left-[-11.11%] max-w-none top-[-0.06%] w-[123%]"
                 src={imgManInBlueSuitRedPatternedTie4}
               />
@@ -3425,7 +3426,7 @@ useEffect(() => {
               data-node-id="437:13940"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
             <div
@@ -3443,7 +3444,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Munir Ahmad — Financial Controller"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie5}
             />
@@ -3474,7 +3475,7 @@ useEffect(() => {
               data-node-id="437:14017"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
             <div
@@ -3490,7 +3491,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Zeeshan Anjum — HR Leader"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie6}
             />
@@ -3534,7 +3535,7 @@ useEffect(() => {
               data-node-id="437:13885"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
           </div>
@@ -3544,7 +3545,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Bilal Shaukat — Operations Specialist"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie7}
             />
@@ -3575,7 +3576,7 @@ useEffect(() => {
               data-node-id="437:13951"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
             <div
@@ -3594,7 +3595,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Haris Pervaiz — Business Consultant"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie8}
             />
@@ -3625,7 +3626,7 @@ useEffect(() => {
               data-node-id="437:14028"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
             <div
@@ -3644,7 +3645,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Mian Asif — Corporate Lawyer"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie9}
             />
@@ -3684,7 +3685,7 @@ useEffect(() => {
               data-node-id="437:13907"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
           </div>
@@ -3694,7 +3695,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Qamar Butt — Strategic Hospitality & F&B Leader"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie10}
             />
@@ -3725,7 +3726,7 @@ useEffect(() => {
               data-node-id="437:13962"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" className="block max-w-none size-full" src={imgGroup86} />
+                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
               </div>
             </div>
             <div
@@ -3744,7 +3745,7 @@ useEffect(() => {
             data-name="Man in blue suit, red patterned tie 1"
           >
             <img
-              alt=""
+              alt="Arjumand Saqib — Cyber Security Specialist"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgManInBlueSuitRedPatternedTie11}
             />
@@ -3757,7 +3758,7 @@ useEffect(() => {
         data-name="Arch Villas Gold Logo on Crimson Background 2"
       >
         <img
-          alt=""
+          alt="Arch Villas — Featured HRwala Partner"
           className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
           src={imgArchVillasGoldLogoOnCrimsonBackground2}
         />
@@ -3766,13 +3767,13 @@ useEffect(() => {
         className="absolute left-[-660.94px] size-[14.118px] top-[6083.06px]"
         data-node-id="274:166"
       >
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse17} />
+        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgEllipse17} />
       </div>
       <div
         className="absolute left-[-453.94px] size-[14.118px] top-[6083.06px]"
         data-node-id="431:719"
       >
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse28} />
+        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgEllipse28} />
       </div>
       <div className="absolute contents left-[-1966.94px] top-[6051.06px]" data-node-id="431:1586">
         <div className="absolute contents left-[-1928px] top-[6052px]" data-node-id="429:640">
@@ -3782,7 +3783,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 6"
           >
             <img
-              alt=""
+              alt="Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient6}
             />
@@ -3793,7 +3794,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 7"
           >
             <img
-              alt=""
+              alt="Khoj Resorts — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient7}
             />
@@ -3804,7 +3805,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 8"
           >
             <img
-              alt=""
+              alt="Mushrooms — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient8}
             />
@@ -3815,7 +3816,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 9"
           >
             <img
-              alt=""
+              alt="Pakistan Society of Hospitality Professionals — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient9}
             />
@@ -3826,7 +3827,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 10"
           >
             <img
-              alt=""
+              alt="Radisson Blu — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient10}
             />
@@ -3837,7 +3838,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 11"
           >
             <img
-              alt=""
+              alt="Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient6}
             />
@@ -3848,7 +3849,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 12"
           >
             <img
-              alt=""
+              alt="Khoj Resorts — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient7}
             />
@@ -3859,7 +3860,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 13"
           >
             <img
-              alt=""
+              alt="Mushrooms — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient8}
             />
@@ -3870,7 +3871,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 14"
           >
             <img
-              alt=""
+              alt="Pakistan Society of Hospitality Professionals — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient9}
             />
@@ -3881,7 +3882,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 15"
           >
             <img
-              alt=""
+              alt="Radisson Blu — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient10}
             />
@@ -3892,7 +3893,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 16"
           >
             <img
-              alt=""
+              alt="Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient6}
             />
@@ -3903,7 +3904,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 17"
           >
             <img
-              alt=""
+              alt="Ramada — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient17}
             />
@@ -3914,7 +3915,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 18"
           >
             <img
-              alt=""
+              alt="Sariya's — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient18}
             />
@@ -3925,7 +3926,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 19"
           >
             <img
-              alt=""
+              alt="Regal Immigration — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient19}
             />
@@ -3936,7 +3937,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 20"
           >
             <img
-              alt=""
+              alt="Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient20}
             />
@@ -3947,7 +3948,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 21"
           >
             <img
-              alt=""
+              alt="Resorts Holding — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient21}
             />
@@ -3958,7 +3959,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 22"
           >
             <img
-              alt=""
+              alt="Riphah International University — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient22}
             />
@@ -3969,7 +3970,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 1"
           >
             <img
-              alt=""
+              alt="Hoverizon Tech Solutions — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient1}
             />
@@ -3980,7 +3981,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 2"
           >
             <img
-              alt=""
+              alt="PakNova Enterprise — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient2}
             />
@@ -3991,7 +3992,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 3"
           >
             <img
-              alt=""
+              alt="Destinations Connect — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient3}
             />
@@ -4002,7 +4003,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 4"
           >
             <img
-              alt=""
+              alt="Best Western — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient4}
             />
@@ -4013,7 +4014,7 @@ useEffect(() => {
             data-name="Best Western logo on blue gradient 5"
           >
             <img
-              alt=""
+              alt="Four Points by Sheraton — Featured HRwala Partner"
               className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
               src={imgBestWesternLogoOnBlueGradient5}
             />
@@ -4023,7 +4024,7 @@ useEffect(() => {
             data-node-id="274:178"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4033,7 +4034,7 @@ useEffect(() => {
             data-node-id="431:728"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4043,7 +4044,7 @@ useEffect(() => {
             data-node-id="431:736"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4053,7 +4054,7 @@ useEffect(() => {
             data-node-id="431:744"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4063,7 +4064,7 @@ useEffect(() => {
             data-node-id="431:752"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4073,7 +4074,7 @@ useEffect(() => {
             data-node-id="431:1461"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4083,7 +4084,7 @@ useEffect(() => {
             data-node-id="431:1473"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4093,7 +4094,7 @@ useEffect(() => {
             data-node-id="431:1485"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4103,7 +4104,7 @@ useEffect(() => {
             data-node-id="431:1497"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4113,7 +4114,7 @@ useEffect(() => {
             data-node-id="431:1509"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4123,7 +4124,7 @@ useEffect(() => {
             data-node-id="431:5280"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4133,7 +4134,7 @@ useEffect(() => {
             data-node-id="431:5292"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4143,7 +4144,7 @@ useEffect(() => {
             data-node-id="431:5304"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4153,7 +4154,7 @@ useEffect(() => {
             data-node-id="431:5316"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4163,7 +4164,7 @@ useEffect(() => {
             data-node-id="431:5328"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4173,7 +4174,7 @@ useEffect(() => {
             data-node-id="431:5340"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4183,7 +4184,7 @@ useEffect(() => {
             data-node-id="431:7852"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4193,7 +4194,7 @@ useEffect(() => {
             data-node-id="431:7864"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4203,7 +4204,7 @@ useEffect(() => {
             data-node-id="431:7876"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4213,7 +4214,7 @@ useEffect(() => {
             data-node-id="431:7888"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4223,7 +4224,7 @@ useEffect(() => {
             data-node-id="431:7900"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4233,7 +4234,7 @@ useEffect(() => {
             data-node-id="274:167"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4243,7 +4244,7 @@ useEffect(() => {
             data-node-id="431:721"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4253,7 +4254,7 @@ useEffect(() => {
             data-node-id="431:729"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4263,7 +4264,7 @@ useEffect(() => {
             data-node-id="431:737"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4273,7 +4274,7 @@ useEffect(() => {
             data-node-id="431:745"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4283,7 +4284,7 @@ useEffect(() => {
             data-node-id="431:753"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4293,7 +4294,7 @@ useEffect(() => {
             data-node-id="431:1462"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4303,7 +4304,7 @@ useEffect(() => {
             data-node-id="431:1474"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4313,7 +4314,7 @@ useEffect(() => {
             data-node-id="431:1486"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4323,7 +4324,7 @@ useEffect(() => {
             data-node-id="431:1498"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4333,7 +4334,7 @@ useEffect(() => {
             data-node-id="431:1510"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4343,7 +4344,7 @@ useEffect(() => {
             data-node-id="431:5281"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4353,7 +4354,7 @@ useEffect(() => {
             data-node-id="431:5293"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4363,7 +4364,7 @@ useEffect(() => {
             data-node-id="431:5305"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4373,7 +4374,7 @@ useEffect(() => {
             data-node-id="431:5317"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4383,7 +4384,7 @@ useEffect(() => {
             data-node-id="431:5329"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4393,7 +4394,7 @@ useEffect(() => {
             data-node-id="431:5341"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4403,7 +4404,7 @@ useEffect(() => {
             data-node-id="431:7853"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4413,7 +4414,7 @@ useEffect(() => {
             data-node-id="431:7865"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4423,7 +4424,7 @@ useEffect(() => {
             data-node-id="431:7877"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4433,7 +4434,7 @@ useEffect(() => {
             data-node-id="431:7889"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4443,7 +4444,7 @@ useEffect(() => {
             data-node-id="431:7901"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4453,7 +4454,7 @@ useEffect(() => {
             data-node-id="432:13449"
           >
             <img
-              alt=""
+              alt="" aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4464,7 +4465,7 @@ useEffect(() => {
           data-node-id="274:165"
         >
           <div className="absolute inset-[-3.94px_-12.05%_-5.94px_-12.05%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine39} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine39} />
           </div>
         </div>
         <div
@@ -4472,7 +4473,7 @@ useEffect(() => {
           data-node-id="431:722"
         >
           <div className="absolute inset-[-3.94px_-12.35%_-5.94px_-12.35%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine52} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine52} />
           </div>
         </div>
         <div
@@ -4480,7 +4481,7 @@ useEffect(() => {
           data-node-id="431:730"
         >
           <div className="absolute inset-[-3.94px_-12.35%_-5.94px_-12.35%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine52} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine52} />
           </div>
         </div>
         <div
@@ -4488,7 +4489,7 @@ useEffect(() => {
           data-node-id="431:738"
         >
           <div className="absolute inset-[-3.94px_-12.35%_-5.94px_-12.35%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine52} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine52} />
           </div>
         </div>
         <div
@@ -4496,12 +4497,12 @@ useEffect(() => {
           data-node-id="431:746"
         >
           <div className="absolute inset-[-3.94px_-12.35%_-5.94px_-12.35%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine52} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine52} />
           </div>
         </div>
         <div className="absolute h-0 left-[-939px] top-[6101.06px] w-[40px]" data-node-id="431:754">
           <div className="absolute inset-[-3.94px_-12.35%_-5.94px_-12.35%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine52} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine52} />
           </div>
         </div>
         <div
@@ -4509,7 +4510,7 @@ useEffect(() => {
           data-node-id="431:1463"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4517,7 +4518,7 @@ useEffect(() => {
           data-node-id="431:1475"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4525,7 +4526,7 @@ useEffect(() => {
           data-node-id="431:1487"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4533,32 +4534,32 @@ useEffect(() => {
           data-node-id="431:1499"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div className="absolute h-0 left-[84px] top-[6751.06px] w-[44px]" data-node-id="431:1511">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div className="absolute h-0 left-[289px] top-[6751.06px] w-[44px]" data-node-id="431:5282">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div className="absolute h-0 left-[494px] top-[6751.06px] w-[44px]" data-node-id="431:5294">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div className="absolute h-0 left-[699px] top-[6751.06px] w-[44px]" data-node-id="431:5306">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div className="absolute h-0 left-[904px] top-[6751.06px] w-[44px]" data-node-id="431:5318">
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4566,7 +4567,7 @@ useEffect(() => {
           data-node-id="431:5330"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4574,7 +4575,7 @@ useEffect(() => {
           data-node-id="431:5342"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4582,7 +4583,7 @@ useEffect(() => {
           data-node-id="431:7854"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4590,7 +4591,7 @@ useEffect(() => {
           data-node-id="431:7866"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4598,7 +4599,7 @@ useEffect(() => {
           data-node-id="431:7878"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4606,7 +4607,7 @@ useEffect(() => {
           data-node-id="431:7890"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
         <div
@@ -4614,7 +4615,7 @@ useEffect(() => {
           data-node-id="431:7902"
         >
           <div className="absolute inset-[-3.94px_-11.23%_-5.94px_-11.23%]">
-            <img alt="" className="block max-w-none size-full" src={imgLine55} />
+            <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine55} />
           </div>
         </div>
       </div>
@@ -4624,7 +4625,7 @@ useEffect(() => {
         data-name="Formal Portrait on Gray 1"
       >
         <img
-          alt=""
+          alt="HR service advisor portrait"
           className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
           src={imgFormalPortraitOnGray1}
         />
@@ -4750,7 +4751,7 @@ useEffect(() => {
           data-name="Complete HR certificate with blue-gold borders 1"
         >
           <img
-            alt=""
+            alt="Complete HR Practitioner Certificate"
             className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
             src={imgCompleteHrCertificateWithBlueGoldBorders1}
           />
@@ -4761,7 +4762,7 @@ useEffect(() => {
           data-name="Certified HR Business Partner Certificate 2"
         >
           <img
-            alt=""
+            alt="Certified HR Business Partner Certificate"
             className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
             src={imgCertifiedHrBusinessPartnerCertificate2}
           />
@@ -4772,7 +4773,7 @@ useEffect(() => {
           data-name="Ready to Serve HR credential badge-1 1"
         >
           <img
-            alt=""
+            alt="Ready to Serve HR Credential Badge"
             className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
             src={imgReadyToServeHrCredentialBadge11}
           />
@@ -4783,7 +4784,7 @@ useEffect(() => {
           data-name="Skilled Professional HR Credential Badge-2 1"
         >
           <img
-            alt=""
+            alt="Skilled Professional HR Credential Badge"
             className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
             src={imgSkilledProfessionalHrCredentialBadge21}
           />
@@ -4794,7 +4795,7 @@ useEffect(() => {
           data-name="Featured Associate Credential Badge-3 1"
         >
           <img
-            alt=""
+            alt="Featured Associate HR Credential Badge"
             className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
             src={imgFeaturedAssociateCredentialBadge31}
           />
@@ -4817,7 +4818,7 @@ useEffect(() => {
           data-name="Blue and Gold L&D Certificate 1"
         >
           <img
-            alt=""
+            alt="Learning and Development HR Certificate"
             className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
             src={imgBlueAndGoldLDCertificate1}
           />
@@ -4855,7 +4856,7 @@ useEffect(() => {
             data-node-id="159:43"
           >
             <div className="absolute inset-[-34.47%_-0.72%_-34.48%_-0.72%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine10} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine10} />
             </div>
           </div>
           <div
@@ -4865,7 +4866,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[6.471px] relative w-[79.499px]">
                 <div className="absolute inset-[-21.82%_-1.78%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine11} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine11} />
                 </div>
               </div>
             </div>
@@ -4892,7 +4893,7 @@ useEffect(() => {
             data-node-id="159:281"
           >
             <div className="absolute inset-[-36.5%_-0.71%_-36.52%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine12} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine12} />
             </div>
           </div>
           <div
@@ -4902,7 +4903,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[6.111px] relative w-[79.573px]">
                 <div className="absolute inset-[-23.1%_-1.77%_-23.11%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine13} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine13} />
                 </div>
               </div>
             </div>
@@ -4929,7 +4930,7 @@ useEffect(() => {
             data-node-id="159:305"
           >
             <div className="absolute inset-[-36.5%_-0.71%_-36.52%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine12} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine12} />
             </div>
           </div>
           <div
@@ -4939,7 +4940,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[6.111px] relative w-[79.573px]">
                 <div className="absolute inset-[-23.1%_-1.77%_-23.11%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine13} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine13} />
                 </div>
               </div>
             </div>
@@ -4966,7 +4967,7 @@ useEffect(() => {
             data-node-id="159:51"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine14} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
             </div>
           </div>
           <div
@@ -4976,7 +4977,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine15} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
                 </div>
               </div>
             </div>
@@ -5002,7 +5003,7 @@ useEffect(() => {
             data-node-id="159:287"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine16} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine16} />
             </div>
           </div>
           <div
@@ -5012,7 +5013,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine17} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine17} />
                 </div>
               </div>
             </div>
@@ -5039,7 +5040,7 @@ useEffect(() => {
             data-node-id="159:311"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine14} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
             </div>
           </div>
           <div
@@ -5049,7 +5050,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine15} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
                 </div>
               </div>
             </div>
@@ -5077,7 +5078,7 @@ useEffect(() => {
             data-node-id="159:59"
           >
             <div className="absolute inset-[-40.12%_-0.71%_-40.13%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine18} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine18} />
             </div>
           </div>
           <div
@@ -5087,7 +5088,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.561px] relative w-[79.614px]">
                 <div className="absolute inset-[-25.39%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine19} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine19} />
                 </div>
               </div>
             </div>
@@ -5113,7 +5114,7 @@ useEffect(() => {
             data-node-id="159:293"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine14} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
             </div>
           </div>
           <div
@@ -5123,7 +5124,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine15} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
                 </div>
               </div>
             </div>
@@ -5152,7 +5153,7 @@ useEffect(() => {
             data-node-id="159:317"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine14} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
             </div>
           </div>
           <div
@@ -5162,7 +5163,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine15} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
                 </div>
               </div>
             </div>
@@ -5190,7 +5191,7 @@ useEffect(() => {
             data-node-id="159:67"
           >
             <div className="absolute inset-[-40.4%_-0.71%_-40.42%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine20} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine20} />
             </div>
           </div>
           <div
@@ -5200,7 +5201,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.521px] relative w-[79.523px]">
                 <div className="absolute inset-[-25.57%_-1.78%_-25.58%_-1.78%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine21} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine21} />
                 </div>
               </div>
             </div>
@@ -5228,7 +5229,7 @@ useEffect(() => {
             data-node-id="159:299"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine22} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine22} />
             </div>
           </div>
           <div
@@ -5238,7 +5239,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine23} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine23} />
                 </div>
               </div>
             </div>
@@ -5268,7 +5269,7 @@ useEffect(() => {
             data-node-id="159:323"
           >
             <div className="absolute inset-[-39.48%_-0.71%_-39.49%_-0.71%]">
-              <img alt="" className="block max-w-none size-full" src={imgLine24} />
+              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine24} />
             </div>
           </div>
           <div
@@ -5278,7 +5279,7 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.651px] relative w-[79.573px]">
                 <div className="absolute inset-[-24.98%_-1.77%_-24.99%_-1.77%]">
-                  <img alt="" className="block max-w-none size-full" src={imgLine25} />
+                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine25} />
                 </div>
               </div>
             </div>
@@ -5306,7 +5307,7 @@ useEffect(() => {
           data-name="Mr. Farrukh-team 1"
         >
           <img
-            alt=""
+            alt="HRwala executive team spotlight"
             className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[16.94px] size-full"
             src={imgMrFarrukhTeam1}
           />

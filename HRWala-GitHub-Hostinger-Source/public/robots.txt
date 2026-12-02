@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /employer-dashboard
+Disallow: /login
+Disallow: /signup
+Disallow: /select-profile
+
+Sitemap: https://hrwala.net/sitemap.xml

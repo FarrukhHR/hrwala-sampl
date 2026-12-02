@@ -1,7 +1,12 @@
 {
-  "description": "A human resources platform that helps businesses manage employee information and streamline everyday HR tasks.",
+  "title": "Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad | HRwala",
+  "description": "Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.",
+  "language": "en",
   "robots": {
-    "index": false
+    "index": true
+  },
+  "openGraph": {
+    "image": "https://hrwala.net/og-image.png"
   },
   "accessibility": {
     "addBypassLinks": false,

@@ -9,9 +9,11 @@ import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
 import { supabase } from "../supabase";
 import { readLocalSignedInRole, resolveUserRole } from "./auth-role";
+import { applyRouteSeo } from "./seo";
 import { flushSync } from "react-dom";
 const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
+const discoverPath = (path: string) => /^\/discover\/?$/.test(path);
 const isPortalRoute = (path: string) => path === "/" || portalPath(path);
 const selectProfilePath = (path: string) => /^\/select-profile\/?$/.test(path);
 const loginPath = (path: string) => /^\/login\/?$/.test(path);
@@ -140,7 +142,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
       if (isPortalRoute(window.location.pathname)) return;
 
       e.stopPropagation();
-      history.pushState({}, "", "/job-portal");
+      history.pushState({}, "", "/");
       update();
       window.scrollTo({ top: 0, behavior: "auto" });
     }
@@ -153,6 +155,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
+    applyRouteSeo(path);
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
       allJobsPath(path) || isPortalRoute(path) ||
@@ -179,8 +182,19 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         <CandidateDashboard />
       ) : portalPath(path) || path === "/" ? (
         <JobPortalPage />
-      ) : (
+      ) : discoverPath(path) ? (
         children
+      ) : (
+        <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "24px", background: "#f4f8ff", color: "#161f2e", fontFamily: "PortalPoppins, DashboardPoppins, system-ui, sans-serif" }}>
+          <div style={{ maxWidth: 460, width: "100%", padding: "36px 28px", borderRadius: 20, background: "#fff", border: "1px solid #d7e3f2", textAlign: "center", boxShadow: "0 12px 32px rgba(1,68,171,.08)" }}>
+            <h1 style={{ margin: "0 0 10px", color: "#0144ab", fontSize: 28, fontWeight: 800 }}>404 — Page Not Found</h1>
+            <p style={{ margin: "0 0 22px", color: "#576780", fontSize: 15, lineHeight: 1.6 }}>The page you requested does not exist on HRwala.net.</p>
+            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <a href="/" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 42, padding: "0 18px", borderRadius: 10, background: "#0144ab", color: "#fff", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Go to Job Portal</a>
+              <a href="/discover" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 42, padding: "0 18px", borderRadius: 10, border: "1px solid #cbd7e7", background: "#fff", color: "#0144ab", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Explore HRwala</a>
+            </div>
+          </div>
+        </main>
       )}
       {employeePostNotice && (
         <div className="portal-role-dialog-backdrop" role="presentation" onClick={() => setEmployeePostNotice(false)}>

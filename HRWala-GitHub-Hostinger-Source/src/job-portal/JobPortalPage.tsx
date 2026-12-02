@@ -722,7 +722,7 @@ function EmployerLogo({ name, image, onBrowse }: {
   onBrowse: () => void;
 }) {
   const url = employerSites[name];
-  const logo = <img src={image} alt="" width="97" height="55" loading="lazy" />;
+  const logo = <img src={image} alt={name} width="97" height="55" loading="lazy" />;
 
   return url ? (
     <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${name}`}>
@@ -1117,12 +1117,13 @@ const description = videoFile
             previewClassName="jp-employee-video-preview"
           />
         ) : (
-          <img src={`/assets/${imageOrDescription}`} alt="" loading="lazy" />
+          <img src={`/assets/${imageOrDescription}`} alt={name} loading="lazy" />
         )}
         <img
           className="jp-featured-badge"
           src={asset("Yellow Featured badge with thicker white ring.png")}
           alt=""
+          aria-hidden="true"
         />
       </div>
 
@@ -1259,10 +1260,10 @@ const description = videoFile
       {
         <div className="jp-footer-links">
           <h3>Explore</h3>
-          <a href="/">Discover</a>
-          <a href="/job-portal">Job Portal</a>
-          <a href="/#software">HRwala Software</a>
-          <a href="/#certifications">Certifications</a>
+          <a href="/discover">Discover</a>
+          <a href="/">Job Portal</a>
+          <a href="/discover#software">HRwala Software</a>
+          <a href="/discover#certifications">Certifications</a>
           <a href="#jp-featured-jobs">Featured Jobs</a>
           <a href="#jp-featured-employees">Featured Employees</a>
         </div>
@@ -1302,9 +1303,9 @@ const description = videoFile
     <div className="jp-footer-links">
       <h3>International Jobs</h3>
       {['Saudi Arabia', 'Bahrain', 'Qatar', 'UAE', 'Malaysia', 'Afghanistan'].map(country => (
-        <a key={country} href="#" onClick={e => e.preventDefault()}>
+        <button type="button" key={country} onClick={() => quickSearch(country)}>
           Jobs in {country}
-        </a>
+        </button>
       ))}
     </div>
   </div>

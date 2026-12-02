@@ -184,7 +184,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
         <nav className="site-header-nav" aria-label="Primary navigation">
           <a
-            href="/job-portal"
+            href="/"
             aria-current={isJobPortalActive ? "page" : undefined}
             className={`[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isJobPortalActive ? " is-active" : ""}`}
             data-node-id="5:5"
@@ -204,14 +204,14 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       </div>
 
       <a
-        href="/job-portal"
+        href="/"
         aria-label="HRWala home"
         className="absolute h-[56px] left-[72.06px] top-[20.06px] w-[190px] design-header-logo"
         data-node-id="469:14184"
         data-name="HRwala-full-blue-gold 1"
       >
         <img
-          alt=""
+          alt="HRwala.net"
           className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
           src={logoSrc}
         />
@@ -282,7 +282,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           inert={!menuOpen}
         >
           <a
-            href="/job-portal"
+            href="/"
             className={isJobPortalActive ? "is-active" : undefined}
             aria-current={isJobPortalActive ? "page" : undefined}
             onClick={() => setMenuOpen(false)}

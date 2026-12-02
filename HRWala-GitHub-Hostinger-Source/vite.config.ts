@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
 react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
+      hrwalaSeoPrerender(),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
@@ -447,6 +448,299 @@ function figmaLinkedPackageSourcemaps(): Plugin {
       })
       delete map.sourceRoot
       return { code: code.replace(sourceMappingUrl, ''), map }
+    },
+  }
+}
+
+function hrwalaSeoPrerender(): Plugin {
+  const siteOrigin = 'https://hrwala.net'
+  const ogImage = `${siteOrigin}/og-image.png`
+
+  const faqs = [
+    {
+      q: 'How can HRWala.net help me find a job?',
+      a: 'Explore current opportunities through our job portal, build your profile and connect with employers looking for your skills.',
+    },
+    {
+      q: 'Can employers use HRWala.net for recruitment?',
+      a: 'Yes. Employers can share vacancies and connect with candidates through the HRWala job portal.',
+    },
+    {
+      q: 'What HR services does HRWala.net offer?',
+      a: 'We provide HR consulting, practical workplace guidance, HR systems support and services tailored to your organization.',
+    },
+    {
+      q: 'How can I get information about professional certifications?',
+      a: 'Contact our team using the form and select Certifications. We can share current program and enrollment information.',
+    },
+  ]
+
+  const orgSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'HRwala.net',
+    url: `${siteOrigin}/`,
+    logo: `${siteOrigin}/hrwala-app/icon-512.png`,
+    email: 'hello@hrwala.net',
+    telephone: '+92-305-5243737',
+    areaServed: 'PK',
+  }
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'HRwala.net',
+    url: `${siteOrigin}/`,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteOrigin}/jobs?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  }
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  }
+
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+  function renderHead(opts: {
+    baseHead: string
+    title: string
+    ogTitle?: string
+    description: string
+    robots: string
+    canonical: string
+    schemas?: object[]
+  }) {
+    const cleanedHead = opts.baseHead
+      .replace(/<title>[\s\S]*?<\/title>/gi, '')
+      .replace(/<meta\s+name=["']description["'][^>]*>\s*/gi, '')
+      .replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, '')
+      .replace(/<meta\s+property=["']og:[^"']+["'][^>]*>\s*/gi, '')
+      .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*>\s*/gi, '')
+      .replace(/<link\s+rel=["']canonical["'][^>]*>\s*/gi, '')
+      .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '')
+
+    const ogTitle = opts.ogTitle || opts.title
+    const seoTags = [
+      `<title>${esc(opts.title)}</title>`,
+      `<meta name="description" content="${esc(opts.description)}" />`,
+      `<meta name="robots" content="${esc(opts.robots)}" />`,
+      `<link rel="canonical" href="${esc(opts.canonical)}" />`,
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:site_name" content="HRwala.net" />`,
+      `<meta property="og:title" content="${esc(ogTitle)}" />`,
+      `<meta property="og:description" content="${esc(opts.description)}" />`,
+      `<meta property="og:url" content="${esc(opts.canonical)}" />`,
+      `<meta property="og:image" content="${esc(ogImage)}" />`,
+      `<meta property="og:image:width" content="512" />`,
+      `<meta property="og:image:height" content="512" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+      `<meta name="twitter:title" content="${esc(ogTitle)}" />`,
+      `<meta name="twitter:description" content="${esc(opts.description)}" />`,
+      `<meta name="twitter:image" content="${esc(ogImage)}" />`,
+      ...(opts.schemas || []).map(
+        (schema) => `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema)}</script>`,
+      ),
+    ].join('\n    ')
+
+    return `${cleanedHead.trim()}\n    ${seoTags}`
+  }
+
+  function renderRouteHtml(opts: {
+    lang: string
+    baseHead: string
+    scripts: string
+    title: string
+    ogTitle?: string
+    description: string
+    robots: string
+    canonical: string
+    schemas?: object[]
+    prerenderBody: string
+  }) {
+    const head = renderHead(opts)
+    return `<!doctype html>
+<html lang="${esc(opts.lang)}">
+  <head>
+    ${head}
+  </head>
+  <body>
+    <div id="root">${opts.prerenderBody}</div>
+    ${opts.scripts}
+  </body>
+</html>
+`
+  }
+
+  const sharedNav = `<header><nav aria-label="Primary navigation"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/select-profile">Select Profile</a></nav></header>`
+  const sharedFooter = `<footer><p>HRwala.net — Bringing together talent, opportunities, and innovative HR solutions across Pakistan.</p><nav aria-label="Explore"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/discover#software">HRwala Software</a> <a href="/discover#certifications">Certifications</a></nav><p>Contact: <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> | <a href="https://wa.me/923055243737">+92 305 5243737</a></p></footer>`
+
+  const homeBody = `${sharedNav}<main><h1>Find a Job That Opens New Doors</h1><p>The Right JOB Changes Everything. Connect with leading employers and employees across Pakistan.</p><p><a href="/jobs">Browse All Jobs</a> <a href="/discover">Explore HRwala Services</a></p><section><h2>Browse Jobs in Pakistan</h2><ul><li><a href="/jobs?city=Lahore">Jobs in Lahore</a></li><li><a href="/jobs?city=Karachi">Jobs in Karachi</a></li><li><a href="/jobs?city=Islamabad">Jobs in Islamabad</a></li><li><a href="/jobs?city=Rawalpindi">Jobs in Rawalpindi</a></li><li><a href="/jobs?city=Faisalabad">Jobs in Faisalabad</a></li><li><a href="/jobs?city=Remote">Remote Jobs in Pakistan</a></li></ul></section><section><h2>Top Employers on HRwala.net</h2><p>Hoverizon Tech Solutions, Best Western, PakNova Enterprise, Four Points by Sheraton, Destinations Connect, Arch Villas, Khoj Resorts, Radisson Blu, Ramada, Riphah International University.</p></section><section><h2>Why HRwala.net</h2><p>Employer profiles, candidate verification, HR consulting, recruitment support, and career tools built for Pakistan's workforce.</p></section></main>${sharedFooter}`
+
+  const discoverBody = `${sharedNav}<main><h1>About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1><p>A' La Carte: We Offer comprehensive HR services, talent acquisition, compliance, leadership training, and career development.</p><section id="software"><h2>HRwala HR Software</h2><p>All-in-one HR and recruitment software built to streamline employee management, hiring pipelines, and everyday HR operations.</p></section><section id="certifications"><h2>HR Certifications &amp; Training</h2><p>Industry-recognized HR certifications and capability-building programs for HR practitioners and business leaders in Pakistan.</p></section><section><h2>HRwala Leadership &amp; Team</h2><p>Led by experienced HR leaders, corporate lawyers, hospitality executives, cybersecurity specialists, technology builders, designers, and digital marketers.</p></section><section><h2>Frequently Asked Questions</h2>${faqs.map((f) => `<article><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></article>`).join('')}</section><section><h2>Get in Touch</h2><p>Contact HRwala.net at <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> or <a href="https://wa.me/923055243737">+92 305 5243737</a>.</p></section></main>${sharedFooter}`
+
+  const jobsBody = `${sharedNav}<main><h1>Find Your Next Role in Pakistan</h1><p>Filter open opportunities across Pakistan by role, city, sector, experience, skills, education, and certification on HRwala.net.</p><p><a href="/">Back to Job Portal</a> <a href="/discover">Explore HRwala</a></p></main>${sharedFooter}`
+
+  return {
+    name: 'hrwala-seo-prerender',
+    apply: 'build' as const,
+    closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist')
+      const indexFile = path.join(distDir, 'index.html')
+      if (!fs.existsSync(indexFile)) return
+
+      const builtHtml = fs.readFileSync(indexFile, 'utf8')
+      const langMatch = builtHtml.match(/<html[^>]*lang=["']([^"']+)["']/i)
+      const headMatch = builtHtml.match(/<head>([\s\S]*?)<\/head>/i)
+      const bodyMatch = builtHtml.match(/<body>([\s\S]*?)<\/body>/i)
+      if (!headMatch || !bodyMatch) return
+
+      const lang = langMatch?.[1] || 'en'
+      const baseHead = headMatch[1]
+      const scripts = bodyMatch[1].replace(/<div\s+id=["']root["'][^>]*>[\s\S]*?<\/div>/i, '').trim()
+
+      const routes: Array<{
+        fileName: string
+        title: string
+        ogTitle?: string
+        description: string
+        robots: string
+        canonical: string
+        schemas?: object[]
+        prerenderBody: string
+      }> = [
+        {
+          fileName: 'index.html',
+          title: 'Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad | HRwala',
+          ogTitle: 'HRwala.net — Jobs in Pakistan',
+          description:
+            'Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.',
+          robots: 'index, follow',
+          canonical: `${siteOrigin}/`,
+          schemas: [orgSchema, websiteSchema],
+          prerenderBody: homeBody,
+        },
+        {
+          fileName: 'discover.html',
+          title: 'About HRwala — HR Software, Recruitment & Certifications in Pakistan',
+          ogTitle: 'About HRwala — HR Software, Recruitment & Certifications in Pakistan',
+          description:
+            "Learn about HRwala.net, our A' La Carte HR services, HRwala HR software, HR certifications, leadership team and partner network across Pakistan.",
+          robots: 'index, follow',
+          canonical: `${siteOrigin}/discover`,
+          schemas: [orgSchema, faqSchema],
+          prerenderBody: discoverBody,
+        },
+        {
+          fileName: 'jobs.html',
+          title: 'Browse Jobs in Pakistan — Search Open Vacancies | HRwala.net',
+          ogTitle: 'Browse Jobs in Pakistan | HRwala.net',
+          description:
+            'Search open positions in Pakistan by role, city, sector, experience and skills on HRwala.net.',
+          robots: 'index, follow',
+          canonical: `${siteOrigin}/jobs`,
+          schemas: [orgSchema],
+          prerenderBody: jobsBody,
+        },
+        {
+          fileName: 'login.html',
+          title: 'Log In | HRwala.net',
+          description: 'Log in to your HRwala.net account.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/login`,
+          prerenderBody: '<main><h1>Log in to HRwala</h1></main>',
+        },
+        {
+          fileName: 'signup.html',
+          title: 'Create Your Account | HRwala.net',
+          description: 'Create your candidate or employer account on HRwala.net.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/signup`,
+          prerenderBody: '<main><h1>Create Your HRwala Profile</h1></main>',
+        },
+        {
+          fileName: 'select-profile.html',
+          title: 'Select Your Profile | HRwala.net',
+          description: 'Choose how you want to use HRwala.net.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/select-profile`,
+          prerenderBody: '<main><h1>How would you like to use HRwala?</h1></main>',
+        },
+        {
+          fileName: 'dashboard.html',
+          title: 'Candidate Dashboard | HRwala.net',
+          description: 'Private candidate dashboard on HRwala.net.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/dashboard`,
+          prerenderBody: '<main><h1>Candidate Dashboard</h1></main>',
+        },
+        {
+          fileName: 'employer-dashboard.html',
+          title: 'Employer Dashboard | HRwala.net',
+          description: 'Private employer dashboard on HRwala.net.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/employer-dashboard`,
+          prerenderBody: '<main><h1>Employer Dashboard</h1></main>',
+        },
+      ]
+
+      for (const route of routes) {
+        const html = renderRouteHtml({
+          lang,
+          baseHead,
+          scripts,
+          title: route.title,
+          ogTitle: route.ogTitle,
+          description: route.description,
+          robots: route.robots,
+          canonical: route.canonical,
+          schemas: route.schemas,
+          prerenderBody: route.prerenderBody,
+        })
+        fs.writeFileSync(path.join(distDir, route.fileName), html, 'utf8')
+      }
+
+      const notFoundHtml = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Not Found | HRwala.net</title>
+    <meta name="description" content="The page you are looking for does not exist on HRwala.net." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f8ff;color:#161f2e;font-family:system-ui,-apple-system,sans-serif}
+      .card{max-width:460px;width:100%;padding:36px 28px;border-radius:20px;background:#fff;border:1px solid #d7e3f2;text-align:center;box-shadow:0 12px 32px rgba(1,68,171,.08)}
+      h1{margin:0 0 10px;color:#0144ab;font-size:28px}
+      p{margin:0 0 22px;color:#576780;font-size:15px;line-height:1.6}
+      .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+      a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none}
+      .primary{background:#0144ab;color:#fff}
+      .secondary{border:1px solid #cbd7e7;color:#0144ab;background:#fff}
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>404 — Page Not Found</h1>
+      <p>The page you requested does not exist on HRwala.net.</p>
+      <div class="actions">
+        <a class="primary" href="/">Go to Job Portal</a>
+        <a class="secondary" href="/discover">Explore HRwala</a>
+      </div>
+    </main>
+  </body>
+</html>
+`
+      fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8')
     },
   }
 }

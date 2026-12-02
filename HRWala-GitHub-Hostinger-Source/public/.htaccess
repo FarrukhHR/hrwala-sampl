@@ -1,8 +1,34 @@
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ index.html [L]
+  # Force HTTPS and redirect www to canonical non-www domain
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\.hrwala\.net$ [NC]
+  RewriteRule ^(.*)$ https://hrwala.net/$1 [R=301,L]
+
+  # Redirect duplicate /job-portal URL to canonical homepage /
+  RewriteRule ^job-portal/?$ https://hrwala.net/ [R=301,L,QSA]
+
+  # Redirect legacy login URL
+  RewriteRule ^job-portal/login/?$ https://hrwala.net/login [R=301,L,QSA]
+
+  # Serve existing static files, directories, and sitemaps directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Serve pre-rendered / dedicated HTML shells for valid app routes
+  RewriteRule ^discover/?$ discover.html [L]
+  RewriteRule ^jobs/?$ jobs.html [L]
+  RewriteRule ^select-profile/?$ select-profile.html [L]
+  RewriteRule ^login/?$ login.html [L]
+  RewriteRule ^signup/?$ signup.html [L]
+  RewriteRule ^dashboard/?$ dashboard.html [L]
+  RewriteRule ^employer-dashboard/?$ employer-dashboard.html [L]
+
+  # Return a real HTTP 404 for unknown / non-existent routes (prevent soft 404s)
+  RewriteRule ^ - [R=404,L]
 </IfModule>
