@@ -7,6 +7,7 @@ import CandidateDashboard from "./CandidateDashboard";
 import { supabase } from "../supabase";
 import { flushSync } from "react-dom";
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
+const isPortalRoute = (path: string) => path === "/" || portalPath(path);
 const loginPath = (path: string) => /^\/login\/?$/.test(path);
 const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
@@ -50,7 +51,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
       const action = target?.closest<HTMLButtonElement>(".jp-hero-actions button");
       const actionLabel = action?.textContent?.trim();
       if (
-        portalPath(window.location.pathname) &&
+        isPortalRoute(window.location.pathname) &&
         action &&
         !action.dataset.authenticatedAction &&
         (actionLabel === "Find a Job" || actionLabel === "Post a Job")
@@ -59,7 +60,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         e.stopPropagation();
         const intent = actionLabel === "Find a Job" ? "find" : "post";
         void supabase.auth.getSession().then(({ data }) => {
-          if (!portalPath(window.location.pathname)) return;
+          if (!isPortalRoute(window.location.pathname)) return;
           if (data.session) {
             // Keep the existing portal action available for authenticated visitors.
             action.dataset.authenticatedAction = "true";
@@ -86,7 +87,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         if (url.origin !== window.location.origin) return;
 
         if (
-          portalPath(window.location.pathname) &&
+          isPortalRoute(window.location.pathname) &&
           url.pathname === "/" &&
           !url.search &&
           !url.hash
@@ -98,7 +99,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           return;
         }
 
-        if (!portalPath(url.pathname)) return;
+        if (!isPortalRoute(url.pathname)) return;
       } else {
         const button = target?.closest<HTMLElement>('button,[role="button"],[data-job-portal]');
         const label = (button?.getAttribute("aria-label") || button?.textContent || "").trim();
@@ -111,7 +112,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
 
       e.preventDefault();
 
-      if (portalPath(window.location.pathname)) return;
+      if (isPortalRoute(window.location.pathname)) return;
 
       e.stopPropagation();
       history.pushState({}, "", "/job-portal");
@@ -129,7 +130,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
-      portalPath(path) ||
+      isPortalRoute(path) ||
         loginPath(path) ||
         signupPath(path) ||
         dashboardPath(path) ||
