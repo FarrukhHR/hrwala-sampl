@@ -1,0 +1,37 @@
+.candidate-settings{min-width:0;height:100%;padding:0;color:#111;font-family:DashboardPoppins,sans-serif}
+.candidate-settings>h2{margin:0;font:700 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
+.candidate-settings-divider{height:1px;margin:16px 0 0;background:#dfe7f1}
+.candidate-settings-row{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:30px 0 24px;border-bottom:1px solid #dfe7f1}
+.candidate-settings-row h3,.candidate-settings-section h3{margin:0;font:700 20px/1.4 DashboardPoppins,sans-serif;letter-spacing:-.4px}
+.candidate-settings-row p,.candidate-settings-section p{margin:6px 0 0;color:#757575;font-size:13px;line-height:1.5}
+.candidate-settings-row>button,.candidate-email-control button{min-height:46px;padding:10px 24px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:700 15px DashboardPoppins,sans-serif;cursor:pointer}
+.candidate-notifications{position:relative;display:flex;flex-direction:column;gap:20px;padding:30px 0 28px;border-bottom:1px solid #dfe7f1}
+.candidate-notifications>h3{margin:0 0 2px;font:700 17px/1.4 DashboardPoppins,sans-serif}
+.candidate-email-heading{position:absolute;top:72px;right:0;color:#3d3d3d;font:600 14px DashboardPoppins,sans-serif}
+.candidate-notification-row{display:flex;align-items:center;justify-content:space-between;color:#757575;font-size:15px}
+.candidate-toggle{position:relative;display:inline-flex;width:40px;height:22px;flex-shrink:0;cursor:pointer}
+.candidate-toggle input{position:absolute;opacity:0}
+.candidate-toggle>span{position:absolute;inset:0;border-radius:11px;background:#c9d5e4;transition:background .2s ease}
+.candidate-toggle>span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s ease}
+.candidate-toggle input:checked+span{background:#0144ab}
+.candidate-toggle input:checked+span::after{transform:translateX(18px)}
+.candidate-settings-section{padding:24px 0;border-bottom:1px solid #dfe7f1}
+.candidate-alert-preferences>p{margin-top:14px}
+.candidate-radio-options{display:flex;gap:38px;margin-top:16px}
+.candidate-radio-options label{display:flex;align-items:center;gap:8px;color:#20344e;font-size:14px;cursor:pointer}
+.candidate-radio-options input{width:17px;height:17px;margin:0;accent-color:#0144ab}
+.candidate-email-row{align-items:flex-start}
+.candidate-email-control{display:flex;gap:12px;align-items:center}
+.candidate-email-control input{width:260px;height:46px;padding:0 14px;border:1px solid #bfcfe1;border-radius:8px;font:400 13px DashboardPoppins,sans-serif}
+.candidate-contact-settings{display:flex;align-items:center;justify-content:space-between}
+.candidate-contact-settings h3{margin-bottom:14px}
+.candidate-contact-settings p strong{color:#3d3d3d;font-size:15px}
+.candidate-account-actions{border-bottom:0}
+.candidate-account-actions>div{display:flex;gap:14px;margin-top:18px}
+.candidate-account-actions button{min-height:40px;padding:9px 18px;border:0;border-radius:8px;font:500 14px DashboardPoppins,sans-serif;cursor:pointer}
+.candidate-signout{background:#f2f7fe;color:#0144ab}
+.candidate-delete{background:#fdf0f0;color:#aa2f36}
+.candidate-delete-warning{color:#aa2f36!important}
+.candidate-settings-notice{margin:14px 0 0;color:#176b3a;font-size:13px;line-height:1.5}
+.candidate-settings button:focus-visible,.candidate-settings input:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
+@media(max-width:800px){.candidate-settings>h2{font-size:22px}.candidate-settings-row,.candidate-contact-settings{align-items:flex-start;flex-direction:column}.candidate-email-control{width:100%;flex-direction:column;align-items:stretch}.candidate-email-control input{width:100%}.candidate-settings-row>button{width:100%}.candidate-radio-options{flex-wrap:wrap;gap:16px 24px}.candidate-email-heading{top:68px}.candidate-account-actions>div{flex-wrap:wrap}.candidate-settings-row h3,.candidate-settings-section h3{font-size:18px}}
