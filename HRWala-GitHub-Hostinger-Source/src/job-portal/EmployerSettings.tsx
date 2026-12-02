@@ -155,6 +155,7 @@ export default function EmployerSettings({
       // Clear local session state cleanly even if network call fails
     }
     localStorage.removeItem("hrwala-portal-role");
+    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
     history.pushState({}, "", "/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   }

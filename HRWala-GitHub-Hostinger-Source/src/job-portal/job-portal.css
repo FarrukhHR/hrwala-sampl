@@ -174,7 +174,8 @@
   color: #232323;
 }
 
-.jp-page .jp-shared-header .design-header-link:hover {
+.jp-page .jp-shared-header .design-header-link:hover,
+.jp-page .jp-shared-header .design-header-link.is-active {
   color: #0144ab;
 }
 

@@ -11,6 +11,7 @@ import {
   type ApplicationStatus,
   type JobApplication,
 } from "./applications";
+import { verifyDashboardSessionRole } from "./auth-role";
 import EmployerBannerModal from "./EmployerBannerModal";
 import EmployerCandidates, { type JobFilterSelection } from "./EmployerCandidates";
 import EmployerJobPost, {
@@ -138,6 +139,7 @@ export default function EmployerDashboard() {
       sessionStorage.getItem("hrwala-employer-profile-mode") !== "edit",
   );
   const [logoUrl, setLogoUrl] = useState("");
+  const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [bannerUrl, setBannerUrl] = useState("");
   const [logoBusy, setLogoBusy] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
@@ -184,10 +186,17 @@ export default function EmployerDashboard() {
   useEffect(() => {
     let active = true;
     const stored = readEmployerDraft();
-    void supabase.auth.getUser().then(({ data, error }) => {
+    void supabase.auth.getUser().then(async ({ data, error }) => {
       if (!active) return;
       const user = !error ? data.user : null;
       if (user) {
+        const verification = await verifyDashboardSessionRole(user, "employer");
+        if (!active) return;
+        if (!verification.ok) {
+          history.replaceState({}, "", verification.redirectTo);
+          window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
+          return;
+        }
         const meta = user.user_metadata as Record<string, unknown> | undefined;
         const nextDraft: EmployerDraft = {
           ...stored,
@@ -415,12 +424,14 @@ export default function EmployerDashboard() {
         setNotice({ error: true, text: `Please upload a square company profile picture (1:1), for example 500 × 500 px. Your image is ${image.naturalWidth} × ${image.naturalHeight} px. Maximum file size: 4 MB.` });
         return;
       }
+      if (kind === "logo") {
+        setLogoUrl(await profilePhotoUrl(file));
+        setPendingLogoFile(file);
+        return;
+      }
       const ownerKey = `employer-${kind}:${(draft.email || "default").toLowerCase()}`;
       await storeProfilePhoto(ownerKey, file);
       setPreview(await profilePhotoUrl(file));
-      if (kind === "logo") {
-        window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      }
     } catch {
       setNotice({ error: true, text: `Your company ${kind} could not be saved. Please try again.` });
     } finally {
@@ -428,7 +439,7 @@ export default function EmployerDashboard() {
     }
   }
 
-  function saveCompanyProfile(event: FormEvent<HTMLFormElement>) {
+  async function saveCompanyProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice(null);
     if (!logoUrl) {
@@ -447,6 +458,13 @@ export default function EmployerDashboard() {
       profileComplete: "true",
     };
     try {
+      if (pendingLogoFile) {
+        setLogoBusy(true);
+        const ownerKey = `employer-logo:${(snapshot.email || "default").toLowerCase()}`;
+        await storeProfilePhoto(ownerKey, pendingLogoFile);
+        setLogoUrl(await profilePhotoUrl(pendingLogoFile));
+        setPendingLogoFile(null);
+      }
       localStorage.setItem("hrwala-portal-role", "employer");
       localStorage.setItem("hrwala-employer-draft", JSON.stringify(snapshot));
       setSavedProfile(snapshot);
@@ -460,6 +478,8 @@ export default function EmployerDashboard() {
         error: true,
         text: "Your changes could not be saved. Please free up browser storage and try again.",
       });
+    } finally {
+      setLogoBusy(false);
     }
   }
 

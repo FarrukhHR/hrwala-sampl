@@ -63,6 +63,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
       return;
     }
     localStorage.removeItem("hrwala-portal-role");
+    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
     history.pushState({}, "", "/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   }

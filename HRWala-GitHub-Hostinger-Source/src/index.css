@@ -19,6 +19,31 @@
 .site-header-profile-image {
   object-fit: cover;
   pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 420ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.site-header-profile-image.is-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.site-header-avatar.is-guest {
+  cursor: default;
+  pointer-events: none;
+}
+
+.site-header-nav {
+  position: absolute;
+  left: 50%;
+  top: 43.29px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  z-index: 2;
 }
 
 .site-header-profile-icon {
@@ -215,7 +240,9 @@ html {
 }
 .design-header-logo { display: block; }
 .design-header-link { color: #232323; }
-.design-header-link:hover { color: #0144ab; }
+.design-header-link:hover,
+.design-header-link.is-active { color: #0144ab; }
+.design-header-link.is-active { font-weight: 600; }
 .design-footer-link { color: #fff; }
 .design-footer-link:hover { color: #f6ac04 !important; }
 

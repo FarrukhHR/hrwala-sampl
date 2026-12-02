@@ -7,6 +7,7 @@ import CandidateCv from "./CandidateCv";
 import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
+import { verifyDashboardSessionRole } from "./auth-role";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -474,6 +475,7 @@ export default function CandidateDashboard() {
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
   const [photoNotice, setPhotoNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
@@ -502,10 +504,17 @@ export default function CandidateDashboard() {
   }, []);
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(({ data, error }) => {
+    void supabase.auth.getUser().then(async ({ data, error }) => {
       if (!active) return;
       const user = !error ? data.user : null;
       if (user) {
+        const verification = await verifyDashboardSessionRole(user, "candidate");
+        if (!active) return;
+        if (!verification.ok) {
+          history.replaceState({}, "", verification.redirectTo);
+          window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
+          return;
+        }
         const authenticatedDraft = {
           fullName:
             stored.fullName ||
@@ -626,7 +635,7 @@ export default function CandidateDashboard() {
     };
   }, [activeSection]);
 
-  function updateStep(event: FormEvent<HTMLFormElement>) {
+  async function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step === 0 && !photoUrl) {
       setPhotoNotice("Please upload your profile picture before continuing.");
@@ -636,10 +645,18 @@ export default function CandidateDashboard() {
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
     try {
+      if (step === steps.length - 1 && pendingPhotoFile && snapshot.email) {
+        setPhotoBusy(true);
+        await storeProfilePhoto(snapshot.email, pendingPhotoFile);
+        setPhotoUrl(await profilePhotoUrl(pendingPhotoFile));
+        setPendingPhotoFile(null);
+      }
       localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot));
     } catch {
       setSaveNotice("Your changes could not be saved. Please free up browser storage and try again.");
       return;
+    } finally {
+      setPhotoBusy(false);
     }
     setSavedProfile(snapshot);
     setDraft(snapshot);
@@ -678,9 +695,9 @@ export default function CandidateDashboard() {
     if (!draft.email) { setPhotoNotice("Enter your email address before uploading a picture."); return; }
     setPhotoBusy(true);
     try {
-      await storeProfilePhoto(draft.email, file);
       setPhotoUrl(await profilePhotoUrl(file));
-    } catch { setPhotoNotice("Your picture could not be saved. Please try again."); }
+      setPendingPhotoFile(file);
+    } catch { setPhotoNotice("Your picture could not be loaded. Please try again."); }
     finally { setPhotoBusy(false); }
   }
 

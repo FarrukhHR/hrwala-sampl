@@ -1865,6 +1865,7 @@
 }
 
 @media (max-width: 767px) {
+  .design-page .site-header-nav,
   .design-page .design-header-link,
   .design-page [data-node-id="474:14188"] {
     display: none;
@@ -2009,7 +2010,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 36px;
     border: 0;
     background: transparent;
     box-shadow: none;
@@ -2029,9 +2030,15 @@
 
   .site-mobile-menu a {
     padding: 20px 8px;
+    color: #232323;
     font-size: 46px;
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  .site-mobile-menu a.is-active {
+    color: #0144ab;
+    font-weight: 700;
   }
 
   @media (prefers-reduced-motion: reduce) {

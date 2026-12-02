@@ -1,60 +1,117 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { resolveUserRole } from "./job-portal/auth-role";
 import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
 import { supabase } from "./supabase";
+
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [profileImage, setProfileImage] = useState("");
-  const [accountRoute, setAccountRoute] = useState("/login?intent=find");
+  const [imageReady, setImageReady] = useState(false);
+  const [accountRoute, setAccountRoute] = useState<"/dashboard" | "/employer-dashboard" | "">("");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
   useEffect(() => {
     let active = true;
-    const isEmployerSession = () =>
-      window.location.pathname.startsWith("/employer-dashboard") ||
-      localStorage.getItem("hrwala-portal-role") === "employer";
 
-    const refreshProfileImage = () => {
+    const refreshHeaderSession = async () => {
       try {
-        if (isEmployerSession()) {
-          const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
-          if (active) setAccountRoute("/employer-dashboard");
-          if (!employerDraft.email) {
-            if (active) setProfileImage("");
-          } else {
-            void loadProfilePhoto(`employer-logo:${String(employerDraft.email).toLowerCase()}`)
-              .then(photo => photo ? profilePhotoUrl(photo) : "")
-              .then(url => { if (active) setProfileImage(url); })
-              .catch(() => { if (active) setProfileImage(""); });
-          }
+        if (active) setPathname(window.location.pathname);
+        const { data } = await supabase.auth.getSession();
+        const session = data.session;
+        if (!active) return;
+
+        if (!session?.user) {
+          setIsAuthenticated(false);
+          setAccountRoute("");
+          setImageReady(false);
+          setProfileImage("");
           return;
         }
-        const draft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
-        if (draft.profileComplete !== "true" || !draft.email) {
-          if (active) setProfileImage("");
-        } else {
-          if (active) setAccountRoute("/dashboard");
-          void loadProfilePhoto(draft.email)
-            .then(photo => photo ? profilePhotoUrl(photo) : "")
-            .then(url => { if (active) setProfileImage(url); })
-            .catch(() => { if (active) setProfileImage(""); });
+
+        const storedRole = localStorage.getItem("hrwala-portal-role");
+        const role =
+          resolveUserRole(session.user) ||
+          (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard")
+            ? "employer"
+            : "candidate");
+
+        setIsAuthenticated(true);
+        setAccountRoute(role === "employer" ? "/employer-dashboard" : "/dashboard");
+
+        if (role === "employer") {
+          const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
+          if (employerDraft.profileComplete !== "true" || !employerDraft.email) {
+            setImageReady(false);
+            setProfileImage("");
+            return;
+          }
+          const photo = await loadProfilePhoto(
+            `employer-logo:${String(employerDraft.email).toLowerCase()}`,
+          );
+          if (!active) return;
+          if (!photo) {
+            setImageReady(false);
+            setProfileImage("");
+            return;
+          }
+          const nextUrl = await profilePhotoUrl(photo);
+          if (!active) return;
+          setProfileImage(prev => {
+            if (prev !== nextUrl) setImageReady(false);
+            return nextUrl;
+          });
+          return;
         }
+
+        const candidateDraft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
+        if (candidateDraft.profileComplete !== "true" || !candidateDraft.email) {
+          setImageReady(false);
+          setProfileImage("");
+          return;
+        }
+        const photo = await loadProfilePhoto(candidateDraft.email);
+        if (!active) return;
+        if (!photo) {
+          setImageReady(false);
+          setProfileImage("");
+          return;
+        }
+        const nextUrl = await profilePhotoUrl(photo);
+        if (!active) return;
+        setProfileImage(prev => {
+          if (prev !== nextUrl) setImageReady(false);
+          return nextUrl;
+        });
       } catch {
-        if (active) setProfileImage("");
+        if (active) {
+          setImageReady(false);
+          setProfileImage("");
+        }
       }
     };
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) {
-        setAccountRoute(isEmployerSession() ? "/employer-dashboard" : "/dashboard");
-      }
+
+    const triggerRefresh = () => {
+      void refreshHeaderSession();
+    };
+
+    const { data: authSubscription } = supabase.auth.onAuthStateChange(() => {
+      triggerRefresh();
     });
-    refreshProfileImage();
-    window.addEventListener("storage", refreshProfileImage);
-    window.addEventListener("hrwala-profile-updated", refreshProfileImage);
+
+    triggerRefresh();
+    window.addEventListener("storage", triggerRefresh);
+    window.addEventListener("hrwala-profile-updated", triggerRefresh);
+    window.addEventListener("popstate", triggerRefresh);
+
     return () => {
       active = false;
-      window.removeEventListener("storage", refreshProfileImage);
-      window.removeEventListener("hrwala-profile-updated", refreshProfileImage);
+      authSubscription.subscription.unsubscribe();
+      window.removeEventListener("storage", triggerRefresh);
+      window.removeEventListener("hrwala-profile-updated", triggerRefresh);
+      window.removeEventListener("popstate", triggerRefresh);
     };
   }, []);
 
@@ -87,6 +144,19 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
     };
   }, [menuOpen]);
 
+  const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
+  const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
+
+  function openAccount(event: MouseEvent<HTMLAnchorElement>) {
+    if (!accountRoute) return;
+    event.preventDefault();
+    if (window.location.pathname !== accountRoute) {
+      history.pushState({}, "", accountRoute);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   return (
     <>
       <div className="absolute contents left-[-0.94px] top-[-1.94px]" data-node-id="413:617">
@@ -95,31 +165,25 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           data-node-id="3:7"
         />
 
-        <a
-          href="/job-portal"
-          className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[575px] not-italic text-[#232323] text-[15.059px] top-[43.29px] whitespace-nowrap design-header-link"
-          data-node-id="5:5"
-        >
-          Job Portal
-        </a>
+        <nav className="site-header-nav" aria-label="Primary navigation">
+          <a
+            href="/job-portal"
+            aria-current={isJobPortalActive ? "page" : undefined}
+            className={`[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isJobPortalActive ? " is-active" : ""}`}
+            data-node-id="5:5"
+          >
+            Job Portal
+          </a>
 
-        <a
-          href="/discover"
-          className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[684.18px] not-italic text-[#232323] text-[15.059px] top-[43.29px] whitespace-nowrap design-header-link"
-          data-node-id="5:17"
-        >
-          Discover
-        </a>
-
-        <a
-          href={accountRoute}
-          className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[0] left-[793.18px] not-italic text-[#505050] text-[0px] top-[42.35px] whitespace-nowrap design-header-link"
-          data-node-id="5:31"
-        >
-          <span className="leading-[normal] text-[#232323] text-[15.059px]">My</span>
-          <span className="leading-[normal] text-[15.059px]"> </span>
-          <span className="leading-[normal] text-[#232323] text-[15.059px]">Portal</span>
-        </a>
+          <a
+            href="/discover"
+            aria-current={isDiscoverActive ? "page" : undefined}
+            className={`[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isDiscoverActive ? " is-active" : ""}`}
+            data-node-id="5:17"
+          >
+            Discover
+          </a>
+        </nav>
       </div>
 
       <a
@@ -136,24 +200,45 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         />
       </a>
 
-      <a
-        href={accountRoute}
-        aria-label={accountRoute === "/dashboard" || accountRoute === "/employer-dashboard" ? "Open my profile" : "Log in to my portal"}
-        className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
-        data-node-id="474:14188"
-        data-name="Maroon blazer portrait on pale blue 1"
-      >
-        {profileImage ? (
-          <img alt="Your profile" className="site-header-profile-image" src={profileImage} />
-        ) : (
+      {isAuthenticated && accountRoute ? (
+        <a
+          href={accountRoute}
+          onClick={openAccount}
+          aria-label="Open my profile"
+          className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
+          data-node-id="474:14188"
+          data-name="Maroon blazer portrait on pale blue 1"
+        >
           <span className="site-header-profile-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="8" r="4" />
               <path d="M4.5 21v-2.5A7.5 7.5 0 0 1 12 11a7.5 7.5 0 0 1 7.5 7.5V21" />
             </svg>
           </span>
-        )}
-      </a>
+          {profileImage ? (
+            <img
+              alt="Your profile"
+              className={`site-header-profile-image${imageReady ? " is-ready" : ""}`}
+              src={profileImage}
+              onLoad={() => setImageReady(true)}
+            />
+          ) : null}
+        </a>
+      ) : (
+        <div
+          aria-hidden="true"
+          className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar is-guest${menuOpen ? " is-menu-open" : ""}`}
+          data-node-id="474:14188"
+          data-name="Maroon blazer portrait on pale blue 1"
+        >
+          <span className="site-header-profile-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 21v-2.5A7.5 7.5 0 0 1 12 11a7.5 7.5 0 0 1 7.5 7.5V21" />
+            </svg>
+          </span>
+        </div>
+      )}
 
       <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>
         <button
@@ -177,14 +262,21 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           aria-hidden={!menuOpen}
           inert={!menuOpen}
         >
-          <a href="/job-portal" onClick={() => setMenuOpen(false)}>
+          <a
+            href="/job-portal"
+            className={isJobPortalActive ? "is-active" : undefined}
+            aria-current={isJobPortalActive ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             Job Portal
           </a>
-          <a href="/discover" onClick={() => setMenuOpen(false)}>
+          <a
+            href="/discover"
+            className={isDiscoverActive ? "is-active" : undefined}
+            aria-current={isDiscoverActive ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             Discover
-          </a>
-          <a href={accountRoute} onClick={() => setMenuOpen(false)}>
-            My Portal
           </a>
         </nav>
       </div>
