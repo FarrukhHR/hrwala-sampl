@@ -5,6 +5,7 @@ import "./candidate-dashboard.css";
 import CandidateProfile from "./CandidateProfile";
 import CandidateCv from "./CandidateCv";
 import CandidateJobs from "./CandidateJobs";
+import CandidateMessages from "./CandidateMessages";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -444,20 +445,21 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 export default function CandidateDashboard() {
   const [activeSection, setActiveSection] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get('tab');
-    return tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0;
+    return tab === 'messages' ? 3 : tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0;
   });
   useEffect(() => {
     const updateSection = () => {
       const tab = new URLSearchParams(window.location.search).get('tab');
-      setActiveSection(tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0);
+      setActiveSection(tab === 'messages' ? 3 : tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0);
     };
     window.addEventListener('popstate', updateSection);
     return () => window.removeEventListener('popstate', updateSection);
   }, []);
   function selectSection(index: number) {
-    if (index > 2 || index === activeSection) return;
+    if (index > 3 || index === activeSection) return;
     const url = new URL(window.location.href);
-    if (index === 2) url.searchParams.set('tab', 'jobs');
+    if (index === 3) url.searchParams.set('tab', 'messages');
+    else if (index === 2) url.searchParams.set('tab', 'jobs');
     else if (index === 1) url.searchParams.set('tab', 'cv');
     else url.searchParams.delete('tab');
     history.pushState({}, '', url.pathname + url.search + url.hash);
@@ -751,12 +753,12 @@ export default function CandidateDashboard() {
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => (
-                <button key={item} type="button" disabled={index > 2}
+                <button key={item} type="button" disabled={index > 3}
                   className={index === activeSection ? "is-active" : ""}
                   aria-current={index === activeSection ? "page" : undefined}
                   onClick={() => selectSection(index)}>
                   <span>{item}</span>
-                  {index <= 2 ? (index === activeSection ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> : null) :
+                  {index <= 3 ? (index === activeSection ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> : null) :
                     <span className="dashboard-menu-status">
                       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1.5" /><path d="M5.5 7V4a2.5 2.5 0 0 1 5 0v3" /></svg>
                       Coming soon
@@ -773,9 +775,9 @@ export default function CandidateDashboard() {
                 type="button"
                 className={index === activeSection ? "is-active" : ""}
                 aria-current={index === activeSection ? 'page' : undefined}
-                disabled={index > 2}
-                title={index > 2 ? "Coming soon" : undefined}
-                onClick={index <= 2 ? () => selectSection(index) : undefined}
+                disabled={index > 3}
+                title={index > 3 ? "Coming soon" : undefined}
+                onClick={index <= 3 ? () => selectSection(index) : undefined}
               >
                 {item}
               </button>
@@ -1269,6 +1271,9 @@ export default function CandidateDashboard() {
         </div>
         <div className={`dashboard-content-panel${activeSection === 2 ? ' is-active' : ''}`} aria-hidden={activeSection !== 2} inert={activeSection !== 2}>
           <CandidateJobs />
+        </div>
+        <div className={`dashboard-content-panel${activeSection === 3 ? ' is-active' : ''}`} aria-hidden={activeSection !== 3} inert={activeSection !== 3}>
+          <CandidateMessages />
         </div>
         </div>
       </main>
