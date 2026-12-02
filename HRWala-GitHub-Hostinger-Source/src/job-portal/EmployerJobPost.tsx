@@ -150,6 +150,14 @@ const jobLevelOptions = [
   "Director",
   "Executive / C-Level",
 ] as const;
+const experienceOptions = ['No experience required', 'Less than 1 year', '1–2 years', '3–5 years', '6–10 years', '10+ years'];
+const educationOptions = ['No formal education required', 'Matric / O Levels', 'Intermediate / A Levels', 'Diploma / Certification', 'Bachelor’s degree', 'Master’s degree', 'MPhil / MS', 'Doctorate / PhD'];
+const reportingOptions = ['Team Lead', 'Department Manager', 'Department Head', 'Director', 'CEO / Managing Director'];
+const formatSalaryAmount = (value: string) => {
+  const digits = value.replace(/\D/g, '').slice(0, 12);
+  return digits ? Number(digits).toLocaleString('en-US') : '';
+};
+const normalizeList = (value: string) => value.split(/[,\n]+/).map(item => item.trim()).filter(Boolean).join(', ');
 
 const jobTypeOptions = [
   "Full-time, on-site",
@@ -205,12 +213,12 @@ function trimDraft(draft: JobPostDraft): JobPostDraft {
     jobTitle: draft.jobTitle.trim(),
     experienceYears: draft.experienceYears.trim(),
     education: draft.education.trim(),
-    benefits: draft.benefits.trim(),
+    benefits: normalizeList(draft.benefits),
     salaryRange: draft.salaryRange.trim(),
     jobLevel: draft.jobLevel.trim(),
     certification: draft.certification.trim(),
-    skills: draft.skills.trim(),
-    technicalSkills: draft.technicalSkills.trim(),
+    skills: normalizeList(draft.skills),
+    technicalSkills: normalizeList(draft.technicalSkills),
     location: draft.location.trim(),
     industry: draft.industry.trim(),
     jobType: draft.jobType.trim(),
@@ -233,6 +241,10 @@ export default function EmployerJobPost({
 }: Props) {
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const [draft, setDraft] = useState<JobPostDraft>(emptyJobDraft);
+  const [salaryMinimum, setSalaryMinimum] = useState('');
+  const [salaryMaximum, setSalaryMaximum] = useState('');
+  const salaryError = salaryMinimum && salaryMaximum && Number(salaryMinimum.replace(/,/g, '')) > Number(salaryMaximum.replace(/,/g, ''))
+    ? 'Maximum salary must be greater than or equal to minimum salary.' : '';
   const [lastPosted, setLastPosted] = useState<PostedJobRecord | null>(null);
 
   const locationOptions = useMemo(() => {
@@ -256,6 +268,10 @@ export default function EmployerJobPost({
 
   function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (salaryError) {
+      event.currentTarget.querySelector<HTMLInputElement>('[name="salaryMaximum"]')?.focus();
+      return;
+    }
     setDraft(current => trimDraft(current));
     setStep("preview");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -287,12 +303,14 @@ export default function EmployerJobPost({
 
   function handlePostAnother() {
     setDraft(emptyJobDraft);
+    setSalaryMinimum(''); setSalaryMaximum('');
     setStep("form");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleViewAllJobs() {
     setDraft(emptyJobDraft);
+    setSalaryMinimum(''); setSalaryMaximum('');
     setStep("form");
     onViewAllJobs();
   }
@@ -457,34 +475,36 @@ export default function EmployerJobPost({
               type="text"
               name="jobTitle"
               value={draft.jobTitle}
-              placeholder="Manager Human Resources"
+              placeholder="Enter the job title"
               required
               onChange={event => updateField("jobTitle", event.target.value)}
             />
           </label>
 
           <label className="ejp-field">
-            <span>Experience Years</span>
-            <input
-              type="text"
+            <span>Experience Required</span>
+            <select
               name="experienceYears"
               value={draft.experienceYears}
-              placeholder="5–7 years in HR"
               required
               onChange={event => updateField("experienceYears", event.target.value)}
-            />
+            >
+              <option value="" disabled>Select required experience</option>
+              {experienceOptions.map(option => <option key={option} value={option}>{option}</option>)}
+            </select>
           </label>
 
           <label className="ejp-field">
             <span>Education</span>
-            <input
-              type="text"
+            <select
               name="education"
               value={draft.education}
-              placeholder="Bachelor's in HR or Business"
               required
               onChange={event => updateField("education", event.target.value)}
-            />
+            >
+              <option value="" disabled>Select minimum qualification</option>
+              {educationOptions.map(option => <option key={option} value={option}>{option}</option>)}
+            </select>
           </label>
 
           <label className="ejp-field ejp-span-2">
@@ -493,22 +513,27 @@ export default function EmployerJobPost({
               type="text"
               name="benefits"
               value={draft.benefits}
-              placeholder="Provident fund, Medical coverage, Life insurance, Housing allowance"
+              placeholder="Benefits, separated by commas"
               onChange={event => updateField("benefits", event.target.value)}
             />
           </label>
 
-          <label className="ejp-field">
-            <span>Salary Range</span>
-            <input
-              type="text"
-              name="salaryRange"
-              value={draft.salaryRange}
-              placeholder="PKR 180,000–230,000"
-              required
-              onChange={event => updateField("salaryRange", event.target.value)}
-            />
-          </label>
+          <fieldset className="ejp-field ejp-salary-field">
+            <legend>Salary Range (PKR / month)</legend>
+            <div className="ejp-salary-inputs">
+              <input type="text" name="salaryMinimum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMinimum} placeholder="Minimum" aria-label="Minimum monthly salary (PKR)" required onChange={event => {
+                const value = formatSalaryAmount(event.target.value);
+                setSalaryMinimum(value);
+                updateField('salaryRange', value && salaryMaximum ? `PKR ${value} – ${salaryMaximum} / month` : '');
+              }} />
+              <input type="text" name="salaryMaximum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMaximum} placeholder="Maximum" aria-label="Maximum monthly salary (PKR)" aria-invalid={!!salaryError} aria-describedby={salaryError ? 'ejp-salary-error' : undefined} required onChange={event => {
+                const value = formatSalaryAmount(event.target.value);
+                setSalaryMaximum(value);
+                updateField('salaryRange', salaryMinimum && value ? `PKR ${salaryMinimum} – ${value} / month` : '');
+              }} />
+            </div>
+            {salaryError && <small className="ejp-field-error" id="ejp-salary-error" role="alert">{salaryError}</small>}
+          </fieldset>
 
           <label className="ejp-field">
             <span>Job Level</span>
@@ -532,7 +557,7 @@ export default function EmployerJobPost({
               type="text"
               name="certification"
               value={draft.certification}
-              placeholder="SHRM-CP preferred"
+              placeholder="Certifications (optional)"
               onChange={event => updateField("certification", event.target.value)}
             />
           </label>
@@ -543,7 +568,7 @@ export default function EmployerJobPost({
               type="text"
               name="skills"
               value={draft.skills}
-              placeholder="Hiring, coaching, employee relations"
+              placeholder="Skills, separated by commas"
               required
               onChange={event => updateField("skills", event.target.value)}
             />
@@ -555,7 +580,7 @@ export default function EmployerJobPost({
               type="text"
               name="technicalSkills"
               value={draft.technicalSkills}
-              placeholder="HRIS, Excel, payroll software"
+              placeholder="Tools / technologies (optional)"
               onChange={event => updateField("technicalSkills", event.target.value)}
             />
           </label>
@@ -614,9 +639,11 @@ export default function EmployerJobPost({
               type="text"
               name="reportingTo"
               value={draft.reportingTo}
-              placeholder="Director of Operations"
+              placeholder="Supervisor's role (optional)"
+              list="ejp-reporting-roles"
               onChange={event => updateField("reportingTo", event.target.value)}
             />
+            <datalist id="ejp-reporting-roles">{reportingOptions.map(option => <option key={option} value={option} />)}</datalist>
           </label>
 
           <label className="ejp-field">
@@ -624,10 +651,12 @@ export default function EmployerJobPost({
             <input
               type="number"
               name="vacancies"
+              inputMode="numeric"
+              step={1}
               min={1}
               max={999}
               value={draft.vacancies}
-              placeholder="1"
+              placeholder="Enter number of openings"
               required
               onChange={event => updateField("vacancies", event.target.value)}
             />
@@ -654,13 +683,13 @@ export default function EmployerJobPost({
               type="text"
               name="licenseRegistration"
               value={draft.licenseRegistration}
-              placeholder="Driving License"
+              placeholder="Licence / registration (optional)"
               onChange={event => updateField("licenseRegistration", event.target.value)}
             />
           </label>
 
           <label className="ejp-field">
-            <span>Timeline</span>
+            <span>Application Deadline</span>
             <input
               type="date"
               name="timeline"
@@ -672,18 +701,18 @@ export default function EmployerJobPost({
           </label>
 
           <label className="ejp-field ejp-span-full">
-            <span>Role specs</span>
+            <span>Role Description</span>
             <div className="ejp-textarea-wrap">
               <textarea
                 name="roleSpecs"
-                maxLength={150}
+                maxLength={5000}
                 value={draft.roleSpecs}
-                placeholder="Lead hiring, payroll and HR operations"
+                placeholder="Describe the role, key responsibilities and requirements."
                 required
                 onChange={event => updateField("roleSpecs", event.target.value)}
               />
               <span className="ejp-char-count" aria-live="polite">
-                {draft.roleSpecs.length}/150
+                {draft.roleSpecs.length}/5000
               </span>
             </div>
           </label>

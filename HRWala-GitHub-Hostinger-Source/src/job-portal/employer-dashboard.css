@@ -54,8 +54,10 @@
   position:relative;height:100%;overflow:hidden
 }
 .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-transition{
-  position:relative;border-color:#d9e3ef
+  position:relative;height:auto;min-height:0;overflow:visible;border-color:#d9e3ef
 }
+.employer-dashboard[data-dashboard-section='job-post'] main.dashboard-shell{height:auto;min-height:calc(100dvh - 8.194444cqw - 24px);grid-template-rows:auto;align-items:start}
+.employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-panel.is-active{height:auto;min-height:0;overflow:visible}
 .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{
   padding:26px 28px 22px;border-color:#d9e3ef
 }

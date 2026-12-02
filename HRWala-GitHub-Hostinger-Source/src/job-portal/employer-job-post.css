@@ -17,7 +17,11 @@
 .ejp-span-2{grid-column:span 2}
 .ejp-span-full{grid-column:1/-1}
 .ejp-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ejp-field>span{font:700 14px/1.35 DashboardPoppins,sans-serif;color:#101928}
+.ejp-field>span,.ejp-field>legend{font:700 14px/1.35 DashboardPoppins,sans-serif;color:#101928}
+.ejp-salary-field{margin:0;padding:0;border:0}
+.ejp-salary-field>legend{margin-bottom:6px;padding:0}
+.ejp-salary-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ejp-field-error{color:#b42318;font-size:12px;line-height:1.5}
 .ejp-field input,.ejp-field select{
   min-width:0;width:100%;height:42px;padding:0 14px;border:1px solid #bfcfe1;border-radius:8px;
   background:#fff;color:#20344e;font:400 13px/1.4 DashboardPoppins,sans-serif;
@@ -38,12 +42,12 @@
 }
 .ejp-textarea-wrap{position:relative}
 .ejp-textarea-wrap textarea{
-  display:block;width:100%;min-height:138px;padding:12px 14px 28px;border:1px solid #bfcfe1;border-radius:8px;
+  display:block;width:100%;min-height:138px;padding:12px 14px;border:1px solid #bfcfe1;border-radius:8px;
   background:#fff;color:#20344e;font:400 13px/1.55 DashboardPoppins,sans-serif;resize:vertical;
   transition:border-color 160ms ease,box-shadow 160ms ease
 }
 .ejp-char-count{
-  position:absolute;right:12px;bottom:9px;font:500 11px/1 DashboardPoppins,sans-serif;
+  display:block;margin-top:6px;text-align:right;font:500 11px/1 DashboardPoppins,sans-serif;
   color:#576780;pointer-events:none
 }
 .ejp-form-actions{display:flex;justify-content:flex-end;margin-top:24px}
@@ -109,6 +113,8 @@
   .ejp-detail-item dt{font-size:13.5px}
   .ejp-detail-item dd,.ejp-specs-copy{font-size:14px}
   .ejp-grid{gap:14px}
+  .ejp-field input,.ejp-field select,.ejp-textarea-wrap textarea{font-size:16px}
+  .ejp-field input,.ejp-field select{height:44px}
   .employer-job-post.is-success{min-height:360px;padding:8px 0}
   .ejp-success-card{padding:28px 18px}
   .ejp-success-card h2{font-size:21px}
