@@ -89,6 +89,9 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{
     height:auto;overflow:visible
   }
+  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel:not(.is-active){
+    overflow:hidden
+  }
   .candidate-dashboard[data-dashboard-section='profile'] .dashboard-content-transition{
     padding:18px 16px 22px;border-color:transparent
   }
