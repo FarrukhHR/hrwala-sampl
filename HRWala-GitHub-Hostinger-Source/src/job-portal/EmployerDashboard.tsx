@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
 import CandidateSettings from "./CandidateSettings";
+import EmployerProfile from "./EmployerProfile";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 
@@ -27,6 +28,7 @@ const sectionKeys = [
 ] as const;
 
 const sectorOptions = [
+  "Technology & Digital Services",
   "Business Development",
   "Information Technology",
   "Manufacturing",
@@ -34,9 +36,13 @@ const sectorOptions = [
   "Services",
   "Education",
   "Banking",
+  "Finance",
   "Real Estate",
   "Healthcare",
   "Insurance",
+  "Marketing & Advertising",
+  "Telecommunications",
+  "Logistics & Supply Chain",
   "N.G.O.",
   "Retail",
   "Accounting",
@@ -49,6 +55,11 @@ const sectorOptions = [
   "Hospitality",
   "Other",
 ] as const;
+
+function formatNTN(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 13);
+  return [digits.slice(0, 5), digits.slice(5, 12), digits.slice(12)].filter(Boolean).join("-");
+}
 
 type EmployerDraft = {
   companyName: string;
@@ -79,7 +90,12 @@ const emptyDraft: EmployerDraft = {
 function readEmployerDraft(): EmployerDraft {
   try {
     const raw = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
-    return { ...emptyDraft, ...(raw && typeof raw === "object" ? raw : {}) };
+    const merged = { ...emptyDraft, ...(raw && typeof raw === "object" ? raw : {}) };
+    return {
+      ...merged,
+      contact: formatPhone(merged.contact || ""),
+      ntn: formatNTN(merged.ntn || ""),
+    };
   } catch {
     return emptyDraft;
   }
@@ -97,7 +113,14 @@ function sectionFromSearch(search: string): number {
 
 export default function EmployerDashboard() {
   const [activeSection, setActiveSection] = useState(() => sectionFromSearch(window.location.search));
-  const [draft, setDraft] = useState<EmployerDraft>(() => readEmployerDraft());
+  const initialDraft = readEmployerDraft();
+  const [savedProfile, setSavedProfile] = useState<EmployerDraft>(initialDraft);
+  const [draft, setDraft] = useState<EmployerDraft>(initialDraft);
+  const [showProfile, setShowProfile] = useState(
+    () =>
+      initialDraft.profileComplete === "true" &&
+      sessionStorage.getItem("hrwala-employer-profile-mode") !== "edit",
+  );
   const [logoUrl, setLogoUrl] = useState("");
   const [bannerUrl, setBannerUrl] = useState("");
   const [logoBusy, setLogoBusy] = useState(false);
@@ -153,6 +176,7 @@ export default function EmployerDashboard() {
         };
         localStorage.setItem("hrwala-portal-role", "employer");
         localStorage.setItem("hrwala-employer-draft", JSON.stringify(nextDraft));
+        setSavedProfile(nextDraft);
         setDraft(nextDraft);
         return;
       }
@@ -224,6 +248,10 @@ export default function EmployerDashboard() {
   }, [activeSection]);
 
   function selectSection(index: number) {
+    if (index === 0 && savedProfile.profileComplete === "true") {
+      sessionStorage.removeItem("hrwala-employer-profile-mode");
+      setShowProfile(true);
+    }
     if (index === activeSection) {
       if (mobileMenu.current) mobileMenu.current.open = false;
       return;
@@ -235,6 +263,45 @@ export default function EmployerDashboard() {
     history.pushState({}, "", url.pathname + url.search + url.hash);
     setActiveSection(index);
     if (mobileMenu.current) mobileMenu.current.open = false;
+  }
+
+  function editProfile() {
+    setNotice(null);
+    sessionStorage.setItem("hrwala-employer-profile-mode", "edit");
+    setDraft(savedProfile);
+    setShowProfile(false);
+    setActiveSection(0);
+  }
+
+  function formattedFieldHandlers(fieldName: "contact" | "ntn", formatter: (value: string) => string) {
+    return {
+      onKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => {
+        const field = event.currentTarget;
+        const start = field.selectionStart;
+        if (event.key === "Backspace" && start && start === field.selectionEnd && /[ -]/.test(field.value[start - 1])) {
+          field.setSelectionRange(Math.max(0, start - 2), start);
+        }
+      },
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        const field = event.currentTarget;
+        const raw = field.value;
+        const caret = field.selectionStart;
+        const digitsBefore = caret === null ? 0 : raw.slice(0, caret).replace(/\D/g, "").length;
+        const value = formatter(raw);
+        setDraft(current => ({ ...current, [fieldName]: value }));
+        if (caret !== null) {
+          requestAnimationFrame(() => {
+            let position = 0;
+            let digits = 0;
+            while (position < value.length && digits < digitsBefore) {
+              if (/\d/.test(value[position])) digits++;
+              position++;
+            }
+            if (document.activeElement === field) field.setSelectionRange(position, position);
+          });
+        }
+      },
+    };
   }
 
   async function uploadCompanyImage(kind: "logo" | "banner", file?: File) {
@@ -268,12 +335,20 @@ export default function EmployerDashboard() {
   function saveCompanyProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice(null);
+    if (!logoUrl) {
+      setNotice({ error: true, text: "Please upload your company logo before creating your profile." });
+      return;
+    }
+    if (!bannerUrl) {
+      setNotice({ error: true, text: "Please upload your company banner before creating your profile." });
+      return;
+    }
     const snapshot: EmployerDraft = {
       ...draft,
       companyName: draft.companyName.trim(),
       contact: formatPhone(draft.contact || ""),
       email: draft.email.trim(),
-      ntn: draft.ntn.trim(),
+      ntn: formatNTN(draft.ntn || ""),
       address: draft.address.trim(),
       website: draft.website.trim(),
       overview: draft.overview.trim(),
@@ -282,9 +357,12 @@ export default function EmployerDashboard() {
     try {
       localStorage.setItem("hrwala-portal-role", "employer");
       localStorage.setItem("hrwala-employer-draft", JSON.stringify(snapshot));
+      setSavedProfile(snapshot);
       setDraft(snapshot);
+      sessionStorage.removeItem("hrwala-employer-profile-mode");
+      setShowProfile(true);
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      setNotice({ error: false, text: "Company profile saved." });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setNotice({
         error: true,
@@ -294,10 +372,11 @@ export default function EmployerDashboard() {
   }
 
   const sectionKey = sectionKeys[activeSection] || "company-profile";
+  const isEditMode = sessionStorage.getItem("hrwala-employer-profile-mode") === "edit";
 
   return (
     <div
-      className="candidate-dashboard employer-dashboard"
+      className={`candidate-dashboard employer-dashboard${showProfile && activeSection === 0 ? " is-company-summary" : ""}`}
       data-dashboard-section={sectionKey}
     >
       <div className="design-page dashboard-shared-header">
@@ -356,8 +435,16 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 0}
             inert={activeSection !== 0}
           >
+            {showProfile ? (
+              <EmployerProfile
+                profile={savedProfile}
+                logoUrl={logoUrl}
+                bannerUrl={bannerUrl}
+                onEdit={editProfile}
+              />
+            ) : (
             <section className="employer-profile-section" aria-label="Company Profile">
-              <h2>Create Profile</h2>
+              <h2>{isEditMode ? "Edit Profile" : "Create Profile"}</h2>
               <form className="employer-profile-form" onSubmit={saveCompanyProfile}>
                 <div className="employer-form-layout">
                   <div className="employer-fields">
@@ -387,9 +474,7 @@ export default function EmployerDashboard() {
                         value={draft.contact}
                         placeholder="0310 1234567"
                         required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, contact: formatPhone(event.target.value) }))
-                        }
+                        {...formattedFieldHandlers("contact", formatPhone)}
                       />
                     </label>
 
@@ -433,12 +518,14 @@ export default function EmployerDashboard() {
                       <input
                         type="text"
                         name="ntn"
+                        inputMode="numeric"
+                        maxLength={15}
+                        pattern="[0-9]{5}-[0-9]{7}-[0-9]"
+                        title="Enter a 13-digit NTN (XXXXX-XXXXXXX-X)."
                         value={draft.ntn}
-                        placeholder="e.g. 35202-0648408-5"
+                        placeholder="35202-0648408-5"
                         required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, ntn: event.target.value }))
-                        }
+                        {...formattedFieldHandlers("ntn", formatNTN)}
                       />
                     </label>
 
@@ -480,10 +567,11 @@ export default function EmployerDashboard() {
                     <label className="dashboard-field">
                       <span>Website</span>
                       <input
-                        type="url"
+                        type="text"
+                        inputMode="url"
                         name="website"
                         value={draft.website}
-                        placeholder="https://yourcompany.com"
+                        placeholder="www.yourcompany.com"
                         onChange={event =>
                           setDraft(current => ({ ...current, website: event.target.value }))
                         }
@@ -530,7 +618,7 @@ export default function EmployerDashboard() {
                           <>
                             <img src={`${assets}employer-logo-upload.svg`} alt="" width="18" height="17" />
                             <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}</strong>
-                            <span>Max upload size: 4 MB</span>
+                            <span>Required · Max upload size: 4 MB</span>
                           </>
                         )}
                       </label>
@@ -559,7 +647,7 @@ export default function EmployerDashboard() {
                           <>
                             <img src={`${assets}employer-banner-upload.svg`} alt="" width="19" height="18" />
                             <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}</strong>
-                            <span>Max upload size: 4 MB</span>
+                            <span>Required · Max upload size: 4 MB</span>
                             <small>1017 x 127</small>
                           </>
                         )}
@@ -572,7 +660,7 @@ export default function EmployerDashboard() {
                         type="submit"
                         disabled={logoBusy || bannerBusy}
                       >
-                        Create Profile
+                        {isEditMode ? "Save Profile" : "Create Profile"}
                       </button>
                     </div>
                   </div>
@@ -587,6 +675,7 @@ export default function EmployerDashboard() {
                 )}
               </form>
             </section>
+            )}
           </div>
 
           <div
