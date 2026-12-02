@@ -10,8 +10,8 @@
   margin:0 0 18px 2px;font:700 32px/1.25 DashboardPoppins,sans-serif;letter-spacing:-.64px;color:#000
 }
 .ejp-form-card{
-  padding:26px 28px 24px;border:1px solid #dfe7f2;border-radius:14px;background:#fff;
-  box-shadow:0 4px 18px rgba(16,25,40,.04)
+  padding:26px 28px 24px;border:1px solid #e1e1e1;border-radius:14px;background:#fff;
+  box-shadow:none
 }
 .ejp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 26px}
 .ejp-span-2{grid-column:span 2}
@@ -22,6 +22,17 @@
 .ejp-salary-field>legend{margin-bottom:6px;padding:0}
 .ejp-salary-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ejp-field-error{color:#b42318;font-size:12px;line-height:1.5}
+.ejp-benefits-field{margin:0;padding:0;border:0}
+.ejp-benefits-field>legend{margin-bottom:6px;padding:0}
+.ejp-benefits-input{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;min-height:42px;padding:5px 8px;border:1px solid #bfcfe1;border-radius:8px;background:#fff}
+.ejp-benefits-input:focus-within{border-color:#0144ab;outline:2px solid #0b57d0;outline-offset:1px}
+.ejp-benefits-input>input:not([type='hidden']){flex:1 1 180px;min-width:100px;width:100%;height:30px;padding:0 5px;border:0;background:transparent;box-shadow:none}
+.employer-job-post .ejp-benefits-input>input:focus-visible{outline:none!important;box-shadow:none!important}
+.ejp-benefit-tag{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 8px 5px 10px;border-radius:6px;background:#0144ab;color:#fff;font:500 13px/20px DashboardPoppins,sans-serif}
+.ejp-benefit-tag>span{min-width:0;overflow-wrap:anywhere}
+.ejp-benefit-tag>button{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;margin:-2px 0;padding:0;border:0;border-radius:4px;background:transparent;color:#fff;font:20px/1 DashboardPoppins,sans-serif;cursor:pointer}
+.ejp-benefit-tag>button:hover{background:#ffffff26}
+.ejp-benefit-help{font:400 11px/1.5 DashboardPoppins,sans-serif;color:#576780}
 .ejp-field input,.ejp-field select{
   min-width:0;width:100%;height:42px;padding:0 14px;border:1px solid #bfcfe1;border-radius:8px;
   background:#fff;color:#20344e;font:400 13px/1.4 DashboardPoppins,sans-serif;

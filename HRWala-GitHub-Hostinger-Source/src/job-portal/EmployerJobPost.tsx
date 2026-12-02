@@ -207,6 +207,13 @@ function parseBenefits(raw: string) {
     .map(item => item.trim())
     .filter(Boolean);
 }
+function mergeBenefits(current: string, incoming: string) {
+  const items = parseBenefits(current);
+  for (const item of parseBenefits(incoming)) {
+    if (!items.some(existing => existing.toLowerCase() === item.toLowerCase())) items.push(item);
+  }
+  return items.join(', ');
+}
 
 function trimDraft(draft: JobPostDraft): JobPostDraft {
   return {
@@ -241,6 +248,12 @@ export default function EmployerJobPost({
 }: Props) {
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const [draft, setDraft] = useState<JobPostDraft>(emptyJobDraft);
+  const [benefitInput, setBenefitInput] = useState('');
+  const benefits = parseBenefits(draft.benefits);
+  function addBenefits(value: string) {
+    setDraft(current => ({ ...current, benefits: mergeBenefits(current.benefits, value) }));
+    setBenefitInput('');
+  }
   const [salaryMinimum, setSalaryMinimum] = useState('');
   const [salaryMaximum, setSalaryMaximum] = useState('');
   const salaryError = salaryMinimum && salaryMaximum && Number(salaryMinimum.replace(/,/g, '')) > Number(salaryMaximum.replace(/,/g, ''))
@@ -272,7 +285,8 @@ export default function EmployerJobPost({
       event.currentTarget.querySelector<HTMLInputElement>('[name="salaryMaximum"]')?.focus();
       return;
     }
-    setDraft(current => trimDraft(current));
+    setDraft(current => trimDraft({ ...current, benefits: mergeBenefits(current.benefits, benefitInput) }));
+    setBenefitInput('');
     setStep("preview");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -303,6 +317,7 @@ export default function EmployerJobPost({
 
   function handlePostAnother() {
     setDraft(emptyJobDraft);
+    setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
     setStep("form");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -310,6 +325,7 @@ export default function EmployerJobPost({
 
   function handleViewAllJobs() {
     setDraft(emptyJobDraft);
+    setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
     setStep("form");
     onViewAllJobs();
@@ -507,16 +523,30 @@ export default function EmployerJobPost({
             </select>
           </label>
 
-          <label className="ejp-field ejp-span-2">
-            <span>Benefits</span>
-            <input
-              type="text"
-              name="benefits"
-              value={draft.benefits}
-              placeholder="Benefits, separated by commas"
-              onChange={event => updateField("benefits", event.target.value)}
-            />
-          </label>
+          <fieldset className="ejp-field ejp-span-2 ejp-benefits-field">
+            <legend>Benefits</legend>
+            <div className="ejp-benefits-input">
+              {benefits.map(benefit => <span className="ejp-benefit-tag" key={benefit}>
+                <span>{benefit}</span>
+                <button type="button" aria-label={`Remove ${benefit}`} onMouseDown={event => event.preventDefault()} onClick={() => setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }))}>×</button>
+              </span>)}
+              <input id="ejp-benefit-entry" type="text" name="benefitEntry" aria-label="Add a benefit" aria-describedby="ejp-benefit-help" value={benefitInput} placeholder={benefits.length ? 'Add another benefit' : 'Type a benefit and press Space'} onChange={event => {
+                const value = event.target.value;
+                if (/[\s,]$/.test(value) && !(event.nativeEvent as InputEvent).isComposing) addBenefits(value);
+                else setBenefitInput(value);
+              }} onKeyDown={event => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === ' ' && event.shiftKey) {
+                  event.preventDefault(); setBenefitInput(current => current + ' '); return;
+                }
+                if (event.key === ' ' || event.key === 'Enter' || event.key === ',') {
+                  event.preventDefault(); addBenefits(benefitInput);
+                }
+              }} onBlur={() => { if (benefitInput.trim()) addBenefits(benefitInput); }} />
+              <input type="hidden" name="benefits" value={draft.benefits} />
+            </div>
+            <small id="ejp-benefit-help" className="ejp-benefit-help">Space or Enter to add · Shift + Space within a benefit</small>
+          </fieldset>
 
           <fieldset className="ejp-field ejp-salary-field">
             <legend>Salary Range (PKR / month)</legend>
