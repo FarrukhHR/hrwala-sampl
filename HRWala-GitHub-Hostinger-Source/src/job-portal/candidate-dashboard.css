@@ -54,12 +54,19 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-panel.is-active{height:100%;overflow:hidden}
 @media(max-width:800px){
  .candidate-dashboard[data-dashboard-section='cv'] main.dashboard-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;height:calc(100dvh - 13.194444cqw)}
+ .candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell,
+ .candidate-dashboard[data-dashboard-section='messages'] main.dashboard-shell,
  .candidate-dashboard[data-dashboard-section='settings'] main.dashboard-shell,
  .candidate-dashboard[data-dashboard-section='privacy'] main.dashboard-shell{height:auto}
+ .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition,
+ .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-transition,
  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-transition,
  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-transition,
+ .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active,
+ .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-panel.is-active,
  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-panel.is-active,
  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
+ .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{padding:16px 14px 18px}
 }
 .dashboard-content-panel>.candidate-profile-card,.dashboard-content-panel>.dashboard-profile,.dashboard-content-panel>.candidate-cv{width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
 .dashboard-content-panel>.candidate-settings{height:auto;min-height:0}
