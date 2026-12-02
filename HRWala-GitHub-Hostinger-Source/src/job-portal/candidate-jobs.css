@@ -29,7 +29,9 @@
 .candidate-jobs-empty{margin:50px 0;color:#69798f;text-align:center}
 @media(max-width:1100px){.candidate-job-row{grid-template-columns:58px minmax(170px,1.1fr) minmax(110px,0.9fr) 138px;gap:14px}.candidate-job-row.is-saved{grid-template-columns:minmax(190px,33%) minmax(125px,19%) minmax(125px,19%) minmax(70px,1fr);padding-right:34px}.candidate-job-row.is-alert{grid-template-columns:minmax(220px,1fr) 75px;padding-right:34px}.candidate-job-main h2{font-size:19px}.candidate-job-date{font-size:13px}.candidate-job-status{font-size:15px}}
 @media(max-width:800px){
-  .candidate-jobs{height:auto;overflow:visible}
+  .candidate-jobs{height:100%;overflow:hidden}
+  .candidate-jobs-content{height:calc(100% - 72px);overflow:hidden}
+  .candidate-job-list{max-height:100%;overflow:hidden}
   .candidate-jobs-tabs{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:0}
   .candidate-jobs-tabs button{min-width:0;min-height:40px;padding:8px 6px;border-width:1.5px;border-radius:9px;font-size:12px;line-height:1.25;white-space:nowrap}
   .candidate-jobs-indicator{border-radius:9px}
