@@ -69,9 +69,14 @@ export default function CandidateJobs() {
                 <h2>{job.title}</h2>
                 <p>{job.company} · {job.location}</p>
               </div>
-              <p className="candidate-job-date">
-                {tab === 1 ? <>Date Posted: 18 Nov<br />Last Date: 18 Nov</> : job.date}
-              </p>
+              {tab === 1 ? (
+                <>
+                  <p className="candidate-job-date">Date Posted: 18 Nov</p>
+                  <p className="candidate-job-date">Last Date: 18 Nov</p>
+                </>
+              ) : (
+                <p className="candidate-job-date">{job.date}</p>
+              )}
               {tab === 0 ? (
                 <p className="candidate-job-status">
                   <span style={{ backgroundColor: job.color }} />
