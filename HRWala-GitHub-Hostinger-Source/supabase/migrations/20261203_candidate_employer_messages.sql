@@ -41,3 +41,11 @@ create policy "Application participants send messages"
         and (application.candidate_id = auth.uid() or job.employer_id = auth.uid())
     )
   );
+
+do $$
+begin
+  alter publication supabase_realtime add table public.hrwala_messages;
+exception
+  when duplicate_object then null;
+end
+$$;
