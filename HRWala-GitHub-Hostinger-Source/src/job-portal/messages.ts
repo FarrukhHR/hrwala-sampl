@@ -32,21 +32,26 @@ export async function loadMessages(applicationIds: string[]): Promise<PortalMess
   const ids = [...new Set(applicationIds.filter(Boolean))];
   if (!ids.length) return [];
 
-  const { data, error } = await supabase
-    .from("hrwala_messages")
-    .select("id,application_id,sender_id,body,created_at")
-    .in("application_id", ids)
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    throw new Error("Messages could not be loaded. Please try again.");
+  const result: PortalMessage[] = [];
+  for (let batch = 0; batch < ids.length; batch += 100) {
+    for (let offset = 0; ; offset += 500) {
+      const { data, error } = await supabase.from('hrwala_messages')
+        .select('id,application_id,sender_id,body,created_at')
+        .in('application_id', ids.slice(batch, batch + 100))
+        .order('created_at', { ascending: true }).order('id')
+        .range(offset, offset + 499);
+      if (error) throw new Error('Messages could not be loaded. Please try again.');
+      result.push(...normalizeMessages(data));
+      if (!data || data.length < 500) break;
+    }
   }
-  return normalizeMessages(data);
+  return result.sort((a,b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
-export async function sendMessage(applicationId: string, body: string): Promise<PortalMessage> {
+export async function sendMessage(applicationId: string, body: string, messageId = crypto.randomUUID()): Promise<PortalMessage> {
   const message = body.trim();
   if (!message) throw new Error("Please enter a message.");
+  if (message.length > 5000) throw new Error("Messages must be 5,000 characters or fewer.");
 
   const {
     data: { user },
@@ -57,6 +62,7 @@ export async function sendMessage(applicationId: string, body: string): Promise<
   const { data, error } = await supabase
     .from("hrwala_messages")
     .insert({
+      id: messageId,
       application_id: applicationId,
       sender_id: user.id,
       body: message,
@@ -74,7 +80,7 @@ export async function sendMessage(applicationId: string, body: string): Promise<
 
 export function subscribeMessages(listener: () => void): () => void {
   const channel = supabase
-    .channel("hrwala-messages")
+    .channel(`hrwala-messages-${crypto.randomUUID()}`)
     .on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "hrwala_messages" },
@@ -85,10 +91,12 @@ export function subscribeMessages(listener: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
     if (!event.key || event.key === "hrwala-messages-last-sent") onUpdate();
   };
+  const polling = window.setInterval(() => { if (!document.hidden) onUpdate(); }, 15000);
   window.addEventListener(MESSAGES_UPDATED_EVENT, onUpdate);
   window.addEventListener("storage", onStorage);
 
   return () => {
+    window.clearInterval(polling);
     void supabase.removeChannel(channel);
     window.removeEventListener(MESSAGES_UPDATED_EVENT, onUpdate);
     window.removeEventListener("storage", onStorage);

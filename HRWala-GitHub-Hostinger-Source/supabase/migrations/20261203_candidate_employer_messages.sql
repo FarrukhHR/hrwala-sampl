@@ -1,3 +1,4 @@
+begin;
 create table if not exists public.hrwala_messages (
   id uuid primary key default gen_random_uuid(),
   application_id text not null references public.hrwala_job_applications(id) on delete cascade,
@@ -11,8 +12,9 @@ create index if not exists hrwala_messages_application_idx
 
 alter table public.hrwala_messages enable row level security;
 revoke all on public.hrwala_messages from anon, authenticated;
-grant select, insert (application_id, sender_id, body) on public.hrwala_messages to authenticated;
+grant select, insert (id, application_id, sender_id, body) on public.hrwala_messages to authenticated;
 
+drop policy if exists "Application participants read messages" on public.hrwala_messages;
 create policy "Application participants read messages"
   on public.hrwala_messages
   for select
@@ -21,12 +23,15 @@ create policy "Application participants read messages"
     exists (
       select 1
       from public.hrwala_job_applications application
-      join public.hrwala_jobs job on job.id = application.job_id
       where application.id = hrwala_messages.application_id
-        and (application.candidate_id = auth.uid() or job.employer_id = auth.uid())
+        and (application.candidate_id = auth.uid() or exists (
+          select 1 from public.hrwala_jobs job
+          where job.id = application.job_id and job.employer_id = auth.uid()
+        ))
     )
   );
 
+drop policy if exists "Application participants send messages" on public.hrwala_messages;
 create policy "Application participants send messages"
   on public.hrwala_messages
   for insert
@@ -36,9 +41,11 @@ create policy "Application participants send messages"
     and exists (
       select 1
       from public.hrwala_job_applications application
-      join public.hrwala_jobs job on job.id = application.job_id
       where application.id = hrwala_messages.application_id
-        and (application.candidate_id = auth.uid() or job.employer_id = auth.uid())
+        and (application.candidate_id = auth.uid() or exists (
+          select 1 from public.hrwala_jobs job
+          where job.id = application.job_id and job.employer_id = auth.uid()
+        ))
     )
   );
 
@@ -49,3 +56,7 @@ exception
   when duplicate_object then null;
 end
 $$;
+
+notify pgrst, 'reload schema';
+
+commit;

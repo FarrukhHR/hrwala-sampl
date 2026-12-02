@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
 import { loadRemoteApplications } from "./live-jobs";
 import {
@@ -35,6 +35,8 @@ export default function CandidateMessages({ mode = "candidate", applications: su
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const sendingRef = useRef(false);
+  const bubbleList = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (suppliedApplications) setApplications(suppliedApplications);
@@ -42,8 +44,10 @@ export default function CandidateMessages({ mode = "candidate", applications: su
 
   useEffect(() => {
     let active = true;
+    let version = 0;
 
     async function refresh() {
+      const request = ++version;
       try {
         setError("");
         const [{ data, error: userError }, loadedApplications] = await Promise.all([
@@ -51,17 +55,17 @@ export default function CandidateMessages({ mode = "candidate", applications: su
           suppliedApplications ? Promise.resolve(suppliedApplications) : loadRemoteApplications(),
         ]);
         if (userError || !data.user) throw new Error("Please sign in again to view messages.");
-        if (!active) return;
+        if (!active || request !== version) return;
         setUserId(data.user.id);
         setApplications(loadedApplications);
         const loadedMessages = await loadMessages(loadedApplications.map(app => app.id));
-        if (active) setMessages(loadedMessages);
+        if (active && request === version) setMessages(loadedMessages);
       } catch (reason) {
-        if (active) {
+        if (active && request === version) {
           setError(reason instanceof Error ? reason.message : "Messages could not be loaded.");
         }
       } finally {
-        if (active) setLoading(false);
+        if (active && request === version) setLoading(false);
       }
     }
 
@@ -105,18 +109,25 @@ export default function CandidateMessages({ mode = "candidate", applications: su
 
   const selected = conversations.find(item => item.application.id === selectedApplicationId) || null;
 
+  useEffect(() => {
+    const list = bubbleList.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [selectedApplicationId, selected?.latest?.id]);
+
   async function submitReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || sending) return;
+    if (!selected || sendingRef.current || !reply.trim()) return;
+    sendingRef.current = true;
     setSending(true);
     setError("");
     try {
       const created = await sendMessage(selected.application.id, reply);
-      setMessages(current => [...current, created]);
+      setMessages(current => [...current.filter(item => item.id !== created.id), created]);
       setReply("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Your message could not be sent.");
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   }
@@ -171,7 +182,7 @@ export default function CandidateMessages({ mode = "candidate", applications: su
                   <p>{selected.application.jobTitle}</p>
                 </div>
               </header>
-              <div className="candidate-message-bubbles" aria-live="polite">
+              <div ref={bubbleList} className="candidate-message-bubbles" aria-live="polite">
                 {selected.messages.map(message => {
                   const mine = message.senderId === userId;
                   return (
