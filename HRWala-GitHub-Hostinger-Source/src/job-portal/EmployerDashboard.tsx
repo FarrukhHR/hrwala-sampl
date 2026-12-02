@@ -398,6 +398,18 @@ export default function EmployerDashboard() {
     const setPreview = kind === "logo" ? setLogoUrl : setBannerUrl;
     setBusy(true);
     try {
+      const imageUrl = URL.createObjectURL(file);
+      const image = new Image();
+      try {
+        image.src = imageUrl;
+        await image.decode();
+      } finally {
+        URL.revokeObjectURL(imageUrl);
+      }
+      if (kind === "logo" && image.naturalWidth !== image.naturalHeight) {
+        setNotice({ error: true, text: `Please upload a square company profile picture (1:1), for example 500 × 500 px. Your image is ${image.naturalWidth} × ${image.naturalHeight} px. Maximum file size: 4 MB.` });
+        return;
+      }
       const ownerKey = `employer-${kind}:${(draft.email || "default").toLowerCase()}`;
       await storeProfilePhoto(ownerKey, file);
       setPreview(await profilePhotoUrl(file));
@@ -416,10 +428,6 @@ export default function EmployerDashboard() {
     setNotice(null);
     if (!logoUrl) {
       setNotice({ error: true, text: "Please upload your company logo before creating your profile." });
-      return;
-    }
-    if (!bannerUrl) {
-      setNotice({ error: true, text: "Please upload your company banner before creating your profile." });
       return;
     }
     const snapshot: EmployerDraft = {
@@ -698,6 +706,7 @@ export default function EmployerDashboard() {
                             <img src={`${assets}employer-logo-upload.svg`} alt="" width="18" height="17" />
                             <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}</strong>
                             <span>Required · Max upload size: 4 MB</span>
+                            <small>Square image (1:1), e.g. 500 × 500 px</small>
                           </>
                         )}
                       </label>
@@ -726,7 +735,7 @@ export default function EmployerDashboard() {
                           <>
                             <img src={`${assets}employer-banner-upload.svg`} alt="" width="19" height="18" />
                             <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}</strong>
-                            <span>Required · Max upload size: 4 MB</span>
+                            <span>Optional · Max upload size: 4 MB</span>
                             <small>1017 x 127</small>
                           </>
                         )}

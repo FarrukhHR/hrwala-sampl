@@ -63,9 +63,6 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit }:
         {bannerUrl ? (
           <img className="employer-cover-image" src={bannerUrl} alt={`${name} banner`} />
         ) : null}
-        <button type="button" className="employer-edit-btn" onClick={onEdit}>
-          Edit Profile
-        </button>
       </div>
 
       <header className="employer-identity">
@@ -82,6 +79,9 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit }:
           <h1>{name}</h1>
           <p>{subtitle}</p>
         </div>
+        <button type="button" className="employer-edit-btn" onClick={onEdit}>
+          Edit Profile
+        </button>
       </header>
 
       <div className="employer-identity-divider" aria-hidden="true" />
