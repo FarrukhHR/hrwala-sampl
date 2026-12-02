@@ -17,6 +17,7 @@ type Props = {
   logoUrl: string;
   bannerUrl: string;
   onEdit: () => void;
+  onAdjustBanner?: () => void;
 };
 
 const shown = (value?: string) => value?.trim() || "Not provided";
@@ -38,7 +39,7 @@ function mapsHref(address?: string, city?: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit }: Props) {
+export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }: Props) {
   const name = shown(profile.companyName);
   const initials =
     profile.companyName
@@ -62,6 +63,15 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit }:
       <div className="employer-cover">
         {bannerUrl ? (
           <img className="employer-cover-image" src={bannerUrl} alt={`${name} banner`} />
+        ) : null}
+        {onAdjustBanner ? (
+          <button
+            type="button"
+            className="employer-adjust-banner-btn"
+            onClick={onAdjustBanner}
+          >
+            {bannerUrl ? "Adjust Banner" : "Add Banner"}
+          </button>
         ) : null}
       </div>
 

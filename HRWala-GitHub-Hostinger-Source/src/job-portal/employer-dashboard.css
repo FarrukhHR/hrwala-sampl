@@ -28,6 +28,7 @@
   min-height:131px;height:131px;flex:0 0 131px;padding:14px 8px;
   border:1.5px dashed #0144ab;border-radius:10px;background:transparent;cursor:pointer
 }
+.employer-dashboard button.employer-upload-box{width:100%;appearance:none;font:inherit}
 .employer-dashboard .employer-upload-box:not(.has-photo)>img{display:block;margin-bottom:10px}
 .employer-dashboard .employer-upload-box small{margin-top:4px;color:#576780;font-size:9px;line-height:1.35}
 .employer-dashboard .employer-submit-wrap{margin-top:auto;padding-top:18px}

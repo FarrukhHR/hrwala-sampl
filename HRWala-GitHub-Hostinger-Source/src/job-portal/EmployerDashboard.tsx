@@ -11,6 +11,7 @@ import {
   type ApplicationStatus,
   type JobApplication,
 } from "./applications";
+import EmployerBannerModal from "./EmployerBannerModal";
 import EmployerCandidates, { type JobFilterSelection } from "./EmployerCandidates";
 import EmployerJobPost, {
   readEmployerJobs,
@@ -140,6 +141,10 @@ export default function EmployerDashboard() {
   const [bannerUrl, setBannerUrl] = useState("");
   const [logoBusy, setLogoBusy] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
+  const [bannerModal, setBannerModal] = useState<{ open: boolean; step: "prompt" | "crop" }>({
+    open: false,
+    step: "prompt",
+  });
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
   const [applications, setApplications] = useState<JobApplication[]>(() => readApplications());
@@ -528,6 +533,9 @@ export default function EmployerDashboard() {
                 logoUrl={logoUrl}
                 bannerUrl={bannerUrl}
                 onEdit={editProfile}
+                onAdjustBanner={() =>
+                  setBannerModal({ open: true, step: bannerUrl ? "crop" : "prompt" })
+                }
               />
             ) : (
             <section className="employer-profile-section" aria-label="Company Profile">
@@ -711,18 +719,12 @@ export default function EmployerDashboard() {
                         )}
                       </label>
 
-                      <label className={`dashboard-upload employer-upload-box${bannerUrl ? " has-photo" : ""}`}>
-                        <input
-                          type="file"
-                          name="companyBanner"
-                          accept="image/*"
-                          disabled={bannerBusy}
-                          onChange={event => {
-                            const file = event.target.files?.[0];
-                            event.target.value = "";
-                            void uploadCompanyImage("banner", file);
-                          }}
-                        />
+                      <button
+                        type="button"
+                        className={`dashboard-upload employer-upload-box${bannerUrl ? " has-photo" : ""}`}
+                        disabled={bannerBusy}
+                        onClick={() => setBannerModal({ open: true, step: "prompt" })}
+                      >
                         {bannerUrl ? (
                           <>
                             <img className="dashboard-upload-preview" src={bannerUrl} alt="Company banner" />
@@ -739,7 +741,7 @@ export default function EmployerDashboard() {
                             <small>1017 x 127</small>
                           </>
                         )}
-                      </label>
+                      </button>
                     </div>
 
                     <div className="employer-submit-wrap">
@@ -828,6 +830,17 @@ export default function EmployerDashboard() {
           </div>
         </div>
       </main>
+
+      <EmployerBannerModal
+        open={bannerModal.open}
+        initialStep={bannerModal.step}
+        existingBannerUrl={bannerUrl}
+        companyName={draft.companyName || savedProfile.companyName}
+        sector={draft.sector || savedProfile.sector}
+        busy={bannerBusy}
+        onClose={() => setBannerModal(current => ({ ...current, open: false }))}
+        onSaveBanner={file => uploadCompanyImage("banner", file)}
+      />
     </div>
   );
 }
