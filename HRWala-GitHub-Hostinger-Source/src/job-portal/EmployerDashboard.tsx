@@ -4,7 +4,12 @@ import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
 import CandidateSettings from "./CandidateSettings";
-import EmployerJobPost from "./EmployerJobPost";
+import EmployerJobPost, {
+  readEmployerJobs,
+  writeEmployerJobs,
+  type PostedJobRecord,
+} from "./EmployerJobPost";
+import EmployerJobs from "./EmployerJobs";
 import EmployerProfile from "./EmployerProfile";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
@@ -127,6 +132,7 @@ export default function EmployerDashboard() {
   const [logoBusy, setLogoBusy] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
 
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
@@ -272,6 +278,22 @@ export default function EmployerDashboard() {
     setDraft(savedProfile);
     setShowProfile(false);
     setActiveSection(0);
+  }
+
+  function handleJobPosted(job: PostedJobRecord) {
+    setPostedJobs(current => {
+      const next = [job, ...current];
+      writeEmployerJobs(next);
+      return next;
+    });
+  }
+
+  function handleJobStatusChange(jobId: string, nextStatus: "Open" | "Closed") {
+    setPostedJobs(current => {
+      const next = current.map(job => (job.id === jobId ? { ...job, status: nextStatus } : job));
+      writeEmployerJobs(next);
+      return next;
+    });
   }
 
   function formattedFieldHandlers(fieldName: "contact" | "ntn", formatter: (value: string) => string) {
@@ -689,7 +711,8 @@ export default function EmployerDashboard() {
               defaultCity={savedProfile.city}
               defaultSector={savedProfile.sector}
               sectorOptions={sectorOptions}
-              onGoToProfile={() => selectSection(0)}
+              onViewAllJobs={() => selectSection(2)}
+              onJobPosted={handleJobPosted}
             />
           </div>
 
@@ -698,14 +721,12 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 2}
             inert={activeSection !== 2}
           >
-            <section className="employer-placeholder" aria-label="Jobs">
-              <h2>Jobs</h2>
-              <div className="employer-placeholder-divider" />
-              <div className="employer-placeholder-card">
-                <h3>Your Active Listings</h3>
-                <p>Jobs you publish will appear here so you can manage status and track views.</p>
-              </div>
-            </section>
+            <EmployerJobs
+              jobs={postedJobs}
+              fallbackCompanyName={savedProfile.companyName}
+              onPostJob={() => selectSection(1)}
+              onChangeStatus={handleJobStatusChange}
+            />
           </div>
 
           <div

@@ -27,7 +27,9 @@ export type PostedJobRecord = JobPostDraft & {
   id: string;
   postedAt: string;
   companyName: string;
-  status: "Active";
+  status: "Open" | "Closed";
+  viewedApplicants?: number;
+  newApplicants?: number;
 };
 
 type Props = {
@@ -35,10 +37,86 @@ type Props = {
   defaultCity?: string;
   defaultSector?: string;
   sectorOptions: readonly string[];
-  onGoToProfile: () => void;
+  onViewAllJobs: () => void;
+  onJobPosted: (job: PostedJobRecord) => void;
 };
 
 const STORAGE_KEY = "hrwala-employer-jobs";
+
+export function formatJobDeadline(isoDate: string) {
+  const clean = isoDate.trim();
+  if (!clean) return "Not specified";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+  if (!match) return clean;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) return clean;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
+  if (!raw || typeof raw !== "object") return null;
+  const item = raw as Record<string, unknown>;
+  const str = (key: keyof JobPostDraft | "id" | "postedAt" | "companyName") =>
+    typeof item[key] === "string" ? (item[key] as string) : "";
+  const jobTitle = str("jobTitle").trim();
+  if (!jobTitle) return null;
+  const rawStatus = typeof item.status === "string" ? item.status : "Open";
+  const status: "Open" | "Closed" = rawStatus === "Closed" ? "Closed" : "Open";
+  const viewed = typeof item.viewedApplicants === "number" && Number.isFinite(item.viewedApplicants) ? item.viewedApplicants : 0;
+  const fresh = typeof item.newApplicants === "number" && Number.isFinite(item.newApplicants) ? item.newApplicants : 0;
+  return {
+    jobTitle,
+    experienceYears: str("experienceYears"),
+    education: str("education"),
+    benefits: str("benefits"),
+    salaryRange: str("salaryRange"),
+    jobLevel: str("jobLevel"),
+    certification: str("certification"),
+    skills: str("skills"),
+    technicalSkills: str("technicalSkills"),
+    location: str("location"),
+    industry: str("industry"),
+    jobType: str("jobType"),
+    reportingTo: str("reportingTo"),
+    vacancies: str("vacancies"),
+    ageRange: str("ageRange"),
+    licenseRegistration: str("licenseRegistration"),
+    timeline: str("timeline"),
+    roleSpecs: str("roleSpecs"),
+    id: str("id") || `job-${Date.now()}`,
+    postedAt: str("postedAt") || new Date().toISOString(),
+    companyName: str("companyName"),
+    status,
+    viewedApplicants: viewed,
+    newApplicants: fresh,
+  };
+}
+
+export function readEmployerJobs(): PostedJobRecord[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(normalizePostedJob).filter((item): item is PostedJobRecord => item !== null);
+  } catch {
+    return [];
+  }
+}
+
+export function writeEmployerJobs(jobs: PostedJobRecord[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
 
 const emptyJobDraft: JobPostDraft = {
   jobTitle: "",
@@ -111,21 +189,8 @@ function formatVacancies(val: string) {
 }
 
 function formatTimeline(isoDate: string) {
-  const clean = isoDate.trim();
-  if (!clean) return "Not specified";
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
-  if (!match) return clean;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  if (Number.isNaN(date.getTime())) return clean;
-  const formatted = new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-  return `Apply by ${formatted}`;
+  const formatted = formatJobDeadline(isoDate);
+  return formatted === "Not specified" ? formatted : `Apply by ${formatted}`;
 }
 
 function parseBenefits(raw: string) {
@@ -163,7 +228,8 @@ export default function EmployerJobPost({
   defaultCity,
   defaultSector,
   sectorOptions,
-  onGoToProfile,
+  onViewAllJobs,
+  onJobPosted,
 }: Props) {
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const [draft, setDraft] = useState<JobPostDraft>(emptyJobDraft);
@@ -209,16 +275,11 @@ export default function EmployerJobPost({
         : `job-${Date.now()}`,
       postedAt: new Date().toISOString(),
       companyName: companyName.trim() || "HRwala Employer",
-      status: "Active",
+      status: "Open",
+      viewedApplicants: 0,
+      newApplicants: 0,
     };
-    try {
-      const existingRaw = localStorage.getItem(STORAGE_KEY);
-      const parsed = existingRaw ? JSON.parse(existingRaw) : [];
-      const existing = Array.isArray(parsed) ? parsed : [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([record, ...existing]));
-    } catch {
-      // Ignore storage quota errors while still completing UI flow
-    }
+    onJobPosted(record);
     setLastPosted(record);
     setStep("success");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -230,10 +291,10 @@ export default function EmployerJobPost({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handleGoToProfile() {
+  function handleViewAllJobs() {
     setDraft(emptyJobDraft);
     setStep("form");
-    onGoToProfile();
+    onViewAllJobs();
   }
 
   if (step === "preview") {
@@ -376,8 +437,8 @@ export default function EmployerJobPost({
             <button type="button" className="ejp-primary-btn" onClick={handlePostAnother}>
               Post another
             </button>
-            <button type="button" className="ejp-outline-btn" onClick={handleGoToProfile}>
-              Go to profile
+            <button type="button" className="ejp-outline-btn" onClick={handleViewAllJobs}>
+              View all jobs
             </button>
           </div>
         </div>

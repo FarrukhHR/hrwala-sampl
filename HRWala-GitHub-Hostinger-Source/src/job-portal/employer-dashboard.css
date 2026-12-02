@@ -56,6 +56,9 @@
 .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-transition{
   position:relative;border-color:#d9e3ef
 }
+.employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{
+  padding:26px 28px 22px;border-color:#d9e3ef
+}
 .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition{
   padding:20px 24px 22px;border-color:#d5e1f0
 }
@@ -64,6 +67,7 @@
 }
 .employer-dashboard[data-dashboard-section='company-profile'] .dashboard-content-panel:not(.is-active),
 .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-panel:not(.is-active),
+.employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel:not(.is-active),
 .employer-dashboard[data-dashboard-section='candidates'] .dashboard-content-panel:not(.is-active){
   position:absolute;inset:0;overflow:hidden
 }
@@ -90,12 +94,15 @@
 }
 @media(max-width:800px){
   .employer-dashboard[data-dashboard-section='company-profile'] main.dashboard-shell,
-  .employer-dashboard[data-dashboard-section='job-post'] main.dashboard-shell{display:block;height:auto;padding:16px 14px 24px;overflow:visible}
+  .employer-dashboard[data-dashboard-section='job-post'] main.dashboard-shell,
+  .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{display:block;height:auto;padding:16px 14px 24px;overflow:visible}
   .employer-dashboard[data-dashboard-section='company-profile'] .dashboard-content-transition,
-  .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-transition{height:auto;padding:18px 16px 22px;overflow:visible;border-color:transparent}
+  .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-transition,
+  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{height:auto;padding:18px 16px 22px;overflow:visible;border-color:transparent}
   .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition{padding:16px 14px 20px;border-color:transparent}
   .employer-dashboard[data-dashboard-section='company-profile'] .dashboard-content-panel.is-active,
-  .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
+  .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-panel.is-active,
+  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
   .employer-dashboard[data-dashboard-section='candidates'] main.dashboard-shell{
     display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
     height:calc(100dvh - 13.194444cqw);min-height:0;padding:12px 14px 14px;overflow:hidden
