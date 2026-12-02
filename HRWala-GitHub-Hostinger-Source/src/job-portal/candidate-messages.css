@@ -2,14 +2,13 @@
 .candidate-messages>h2{margin:0;font:700 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
 .candidate-messages-divider{height:1px;margin-top:16px;background:#dfe7f1}
 .candidate-message-list{display:flex;flex-direction:column;gap:13px;margin-top:22px}
-.candidate-message-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;min-height:105px;padding:18px 24px;border:1.5px solid #0144ab;border-radius:12px;background:#fff;transition:min-height .25s ease}
+.candidate-message-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;min-height:105px;padding:18px 24px;border:1.5px solid #0144ab;border-radius:12px;background:#fff}
 .candidate-message-row h3{margin:0;font:700 22px/1.35 DashboardPoppins,sans-serif}
 .candidate-message-row p{margin:9px 0 0;color:#576780;font-size:14px;line-height:1.5}
 .candidate-message-row>button{justify-self:end;padding:0;border:0;background:transparent;color:#111;font:600 14px DashboardPoppins,sans-serif;text-decoration:underline;cursor:pointer}
 .candidate-message-row.is-open{min-height:170px}
-.candidate-message-detail{grid-column:1/-1;padding:12px 14px;border-radius:8px;background:#eff5fd;animation:candidate-message-open .25s ease-out}
+.candidate-message-detail{grid-column:1/-1;padding:12px 14px;border-radius:8px;background:#eff5fd}
 .candidate-message-detail strong{font-size:14px;color:#20344e}
 .candidate-message-detail p{margin-top:5px}
-@keyframes candidate-message-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:800px){.candidate-messages>h2{font-size:22px}.candidate-message-row{min-height:96px;padding:15px}.candidate-message-row h3{font-size:18px}.candidate-message-row p{font-size:12px}.candidate-message-row>button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.candidate-message-row,.candidate-message-detail{animation:none;transition:none}}
