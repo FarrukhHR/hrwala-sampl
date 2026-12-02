@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
+import pdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import { readCandidateCv, saveCandidateCv } from './candidate-cv-storage';
 import './candidate-cv.css';
+
+GlobalWorkerOptions.workerSrc = pdfWorker;
 
 export default function CandidateCv({ owner }: { owner: string }) {
   const [file, setFile] = useState<File>();
@@ -8,6 +12,8 @@ export default function CandidateCv({ owner }: { owner: string }) {
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
+  const previewCanvas = useRef<HTMLCanvasElement>(null);
+  const [previewError, setPreviewError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -23,6 +29,36 @@ export default function CandidateCv({ owner }: { owner: string }) {
     const url = URL.createObjectURL(file);
     setFileUrl(url);
     return () => URL.revokeObjectURL(url);
+  }, [file]);
+  useEffect(() => {
+    if (!file || !/\.(pdf)$/i.test(file.name) || !previewCanvas.current) {
+      setPreviewError('');
+      return;
+    }
+    let cancelled = false;
+    setPreviewError('');
+    void file.arrayBuffer().then(data => getDocument({ data }).promise)
+      .then(pdf => pdf.getPage(1))
+      .then(page => {
+        if (cancelled) return;
+        const canvas = previewCanvas.current;
+        if (!canvas) return;
+        const containerWidth = canvas.parentElement?.clientWidth || 900;
+        const base = page.getViewport({ scale: 1 });
+        const scale = Math.min(1.5, Math.max(0.65, (containerWidth - 24) / base.width));
+        const viewport = page.getViewport({ scale });
+        const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas unavailable');
+        canvas.width = Math.floor(viewport.width * outputScale);
+        canvas.height = Math.floor(viewport.height * outputScale);
+        canvas.style.width = `${viewport.width}px`;
+        canvas.style.height = `${viewport.height}px`;
+        context.setTransform(outputScale, 0, 0, outputScale, 0, 0);
+        return page.render({ canvasContext: context, canvas, viewport }).promise;
+      })
+      .catch(() => { if (!cancelled) setPreviewError('Preview unavailable. You can still download this CV.'); });
+    return () => { cancelled = true; };
   }, [file]);
 
   async function upload(next?: File) {
@@ -73,7 +109,8 @@ export default function CandidateCv({ owner }: { owner: string }) {
         <p>{(file.size / 1024 / 1024).toFixed(2)} MB · Saved on this device</p>
         {file.type === 'application/pdf' || /\.pdf$/i.test(file.name) ? (
           <div className="candidate-cv-preview">
-            <iframe src={`${fileUrl}#page=1&view=FitH&toolbar=0&navpanes=0`} title="CV first page preview" />
+            <canvas ref={previewCanvas} aria-label="CV first page preview" />
+            {previewError && <p className="candidate-cv-preview-error">{previewError}</p>}
           </div>
         ) : null}
         <div className="candidate-cv-file-actions">
