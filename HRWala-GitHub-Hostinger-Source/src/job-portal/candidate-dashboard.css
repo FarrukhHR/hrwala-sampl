@@ -69,14 +69,17 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
  .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{padding:16px 14px 18px}
 }
 @media(max-width:800px){
-  .candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{
+  .candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell,
+  .candidate-dashboard[data-dashboard-section='messages'] main.dashboard-shell{
     display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
     height:calc(100dvh - 13.194444cqw);min-height:0;padding:12px 14px 14px;overflow:hidden
   }
-  .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{
+  .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition,
+  .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-transition{
     height:100%;min-height:0;padding:14px 14px 16px;overflow:hidden
   }
-  .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{
+  .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active,
+  .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-panel.is-active{
     height:100%;overflow:hidden
   }
 }
