@@ -1,3 +1,4 @@
+import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
@@ -7,7 +8,6 @@ import {
   loadSelfCandidatePhoto,
   readApplications,
   subscribeApplications,
-  updateApplicationStatus,
   type ApplicationStatus,
   type JobApplication,
 } from "./applications";
@@ -149,7 +149,7 @@ export default function EmployerDashboard() {
   });
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
-  const [applications, setApplications] = useState<JobApplication[]>(() => readApplications());
+  const [applications, setApplications] = useState<JobApplication[]>([]);
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
 
@@ -254,7 +254,7 @@ export default function EmployerDashboard() {
   useEffect(() => {
     let active = true;
     const syncApps = () => {
-      if (active) setApplications(readApplications());
+      if (active) void loadRemoteApplications().then(apps => { if(active) setApplications(apps); }).catch(() => {});
     };
     const syncSelfPhoto = () => {
       void loadSelfCandidatePhoto().then(url => {
@@ -302,6 +302,27 @@ export default function EmployerDashboard() {
     };
   }, [activeSection]);
 
+  useEffect(() => {
+    let active = true;
+    let busy = false;
+    async function sync() {
+      if (busy) return;
+      busy = true;
+      try {
+        await migrateLocalJobs(readEmployerJobs());
+        const [jobs, apps] = await Promise.all([loadEmployerJobs(), loadRemoteApplications()]);
+        if (active) { setPostedJobs(jobs); setApplications(apps); }
+      } catch(error) {
+        if(active) setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to sync jobs.'});
+      } finally { busy = false; }
+    }
+    void sync();
+    const interval = window.setInterval(() => { if (!document.hidden) void sync(); }, 30000);
+    const refresh = () => { void sync(); };
+    window.addEventListener('focus', refresh);
+    return () => { active = false; clearInterval(interval); window.removeEventListener('focus', refresh); };
+  }, [savedProfile.email]);
+
   function selectSection(index: number) {
     if (index === 0 && savedProfile.profileComplete === "true") {
       sessionStorage.removeItem("hrwala-employer-profile-mode");
@@ -331,24 +352,26 @@ export default function EmployerDashboard() {
     setActiveSection(0);
   }
 
-  function handleJobPosted(job: PostedJobRecord) {
-    setPostedJobs(current => {
-      const next = [job, ...current];
-      writeEmployerJobs(next);
-      return next;
-    });
+  async function handleJobPosted(job: PostedJobRecord) {
+    await publishJob(job);
+    const next = [job, ...postedJobs];
+    writeEmployerJobs(next);
+    setPostedJobs(next);
   }
 
-  function handleJobStatusChange(jobId: string, nextStatus: "Open" | "Closed") {
-    setPostedJobs(current => {
-      const next = current.map(job => (job.id === jobId ? { ...job, status: nextStatus } : job));
-      writeEmployerJobs(next);
-      return next;
-    });
+  async function handleJobStatusChange(jobId: string, nextStatus: "Open" | "Closed") {
+    try {
+      await setPublishedJobStatus(jobId, nextStatus);
+      const next = postedJobs.map(job => job.id === jobId ? {...job, status:nextStatus} : job);
+      writeEmployerJobs(next); setPostedJobs(next);
+    } catch(error) { setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update job.'}); }
   }
 
-  function handleApplicationStatusChange(applicationId: string, nextStatus: ApplicationStatus) {
-    setApplications(updateApplicationStatus(applicationId, nextStatus));
+  async function handleApplicationStatusChange(applicationId: string, nextStatus: ApplicationStatus) {
+    try {
+      await setRemoteApplicationStatus(applicationId, nextStatus);
+      setApplications(current => current.map(app => app.id === applicationId ? {...app,status:nextStatus} : app));
+    } catch(error) { setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update application.'}); }
   }
 
   function openJobCandidates(job: PostedJobRecord) {

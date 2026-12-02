@@ -35,7 +35,7 @@ export function displayBirthDate(value: string) {
   const iso = normalizeBirthDate(value);
   return iso ? iso.split('-').reverse().join('/') : '';
 }
-export function normalizePersonalDetails(draft: Record<string, string>) {
+export function normalizePersonalDetails(draft: Record<string, string>): Record<string, string> {
   const gender = ['Male', 'Female', 'Prefer not to say'].find(option => option.toLowerCase() === (draft.gender || '').trim().toLowerCase()) || '';
   return { ...draft, gender, contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
     dob: normalizeBirthDate(draft.dob || ''), age: ageFromBirthDate(draft.dob || '') };

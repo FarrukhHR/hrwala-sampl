@@ -1,4 +1,3 @@
-import type { PostedJobRecord } from "./EmployerJobPost";
 import { normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -86,6 +85,9 @@ export type CandidateProfileSnapshot = {
 };
 
 export type JobApplication = {
+  submissionKind?: "profile" | "cv";
+  cvPath?: string;
+  remote?: boolean;
   id: string;
   jobId: string;
   jobTitle: string;
@@ -294,256 +296,6 @@ export async function loadSelfCandidatePhoto(): Promise<string> {
   }
 }
 
-function createSeedApplications(): JobApplication[] {
-  const self = buildSelfCandidateSnapshot();
-  return [
-    {
-      id: "app-ayesha-khan",
-      jobId: "seed-web-development",
-      jobTitle: "Web Development",
-      jobCategory: "Information Technology",
-      companyName: "Hoverizon",
-      jobLocation: "Lahore",
-      appliedDate: "18 Nov 2026",
-      status: "Hired",
-      candidateSource: "sample",
-      candidateName: "Ayesha Khan",
-      candidateEmail: "ayesha.khan@example.com",
-      candidateCity: "Lahore",
-      candidateHeadline: "Web design",
-      avatarUrl: "/assets/portal-account/candidate-ayesha.png",
-      profile: {
-        draft: {
-          fullName: "Ayesha Khan",
-          email: "ayesha.khan@example.com",
-          contact: "0321 4489120",
-          gender: "Female",
-          cnic: "35202-4918273-4",
-          dob: "1998-05-14",
-          city: "Lahore",
-        },
-        photoUrl: "/assets/portal-account/candidate-ayesha.png",
-        academics: [["BS", "Computer Science", "FAST National University", "2020"]],
-        certifications: [["Google UX Design", "Product Design", "Coursera", "2022"]],
-        professions: [["Web Designer & Frontend Developer", "Information Technology", "4 Years"]],
-        experiences: [
-          ["Frontend Web Designer", "Systems Studio", "Lahore", "Mar 2022", "Nov 2026", "4 years, 8 months"],
-          ["Junior UI Developer", "PixelCraft", "Lahore", "Jul 2020", "Feb 2022", "1 year, 7 months"],
-        ],
-        expertise: [
-          ["Responsive Web Design", "Built accessible marketing sites and SaaS web portals in React and CSS."],
-        ],
-        skills: [
-          ["Web Design & UI", "Figma, React, TypeScript, CSS", "Expert", "4 years"],
-          ["Office Productivity", "MS Office, Notion", "Advanced", "4 years"],
-        ],
-        sector: "Information Technology",
-        experienceYears: 4,
-        educationLevel: "Bachelor's",
-        license: "No license required",
-      },
-    },
-    {
-      id: "app-sana-ali",
-      jobId: "seed-talent-acquisition",
-      jobTitle: "Talent Acquisition Specialist",
-      jobCategory: "Recruitment",
-      companyName: "Hoverizon",
-      jobLocation: "Karachi",
-      appliedDate: "16 Nov 2026",
-      status: "Viewed",
-      candidateSource: "sample",
-      candidateName: "Sana Ali",
-      candidateEmail: "sana.ali@example.com",
-      candidateCity: "Karachi",
-      candidateHeadline: "Recruitment",
-      profile: {
-        draft: {
-          fullName: "Sana Ali",
-          email: "sana.ali@example.com",
-          contact: "0300 8124590",
-          gender: "Female",
-          cnic: "42101-7382910-2",
-          dob: "1996-09-22",
-          city: "Karachi",
-        },
-        photoUrl: "",
-        academics: [
-          ["MBA", "Human Resource Management", "IBA Karachi", "2021"],
-          ["BBA", "Business Administration", "University of Karachi", "2019"],
-        ],
-        certifications: [["SHRM-CP", "Human Resources", "SHRM", "2023"]],
-        professions: [["Talent Acquisition Specialist", "Recruitment", "3 Years"]],
-        experiences: [
-          ["Talent Acquisition Specialist", "NorthStar Tech", "Karachi", "Jan 2023", "Nov 2026", "3 years, 10 months"],
-        ],
-        expertise: [
-          ["Full-Cycle Hiring", "Managed technical sourcing, structured interviews, and offer closures across engineering and product roles."],
-        ],
-        skills: [
-          ["Recruitment & Sourcing", "LinkedIn Recruiter, HRIS, ATS", "Expert", "3 years"],
-          ["Reporting", "MS Office, Excel", "Advanced", "4 years"],
-        ],
-        sector: "Recruitment",
-        experienceYears: 3,
-        educationLevel: "Master's",
-        license: "No license required",
-      },
-    },
-    {
-      id: "app-hamza-raza",
-      jobId: "seed-payroll-officer",
-      jobTitle: "Payroll Officer",
-      jobCategory: "Finance",
-      companyName: "Hoverizon",
-      jobLocation: "Lahore",
-      appliedDate: "14 Nov 2026",
-      status: "Shortlisted",
-      candidateSource: "sample",
-      candidateName: "Hamza Raza",
-      candidateEmail: "hamza.raza@example.com",
-      candidateCity: "Lahore",
-      candidateHeadline: "Payroll",
-      profile: {
-        draft: {
-          fullName: "Hamza Raza",
-          email: "hamza.raza@example.com",
-          contact: "0333 9451120",
-          gender: "Male",
-          cnic: "35201-6642189-5",
-          dob: "1994-11-08",
-          city: "Lahore",
-        },
-        photoUrl: "",
-        academics: [["BCom", "Accounting & Finance", "University of the Punjab", "2018"]],
-        certifications: [["PIPFA", "Public Finance & Accounting", "PIPFA", "2020"]],
-        professions: [["Payroll & Compensation Officer", "Finance", "5 Years"]],
-        experiences: [
-          ["Payroll Officer", "Crescent Group", "Lahore", "Jun 2021", "Nov 2026", "5 years, 5 months"],
-        ],
-        expertise: [
-          ["Payroll & Tax Compliance", "Processed monthly payroll for 450+ staff, EOBI/PESSI filings, and annual salary audits."],
-        ],
-        skills: [
-          ["Payroll Administration", "Payroll Software, SAP, Excel", "Expert", "5 years"],
-          ["Documentation", "MS Office", "Advanced", "5 years"],
-        ],
-        sector: "Finance",
-        experienceYears: 5,
-        educationLevel: "Bachelor's",
-        license: "Driving License",
-      },
-    },
-    {
-      id: "app-mariam-shah",
-      jobId: "seed-hr-coordinator",
-      jobTitle: "HR Coordinator",
-      jobCategory: "Services",
-      companyName: "Hoverizon",
-      jobLocation: "Islamabad",
-      appliedDate: "12 Nov 2026",
-      status: "Interviewed",
-      candidateSource: "sample",
-      candidateName: "Mariam Shah",
-      candidateEmail: "mariam.shah@example.com",
-      candidateCity: "Islamabad",
-      candidateHeadline: "HR operations",
-      profile: {
-        draft: {
-          fullName: "Mariam Shah",
-          email: "mariam.shah@example.com",
-          contact: "0345 7710293",
-          gender: "Female",
-          cnic: "61101-8392014-6",
-          dob: "1999-02-19",
-          city: "Islamabad",
-        },
-        photoUrl: "",
-        academics: [["BBA", "Human Resources", "NUST", "2022"]],
-        certifications: [["CIPD Level 3", "People Practice", "CIPD", "2024"]],
-        professions: [["HR Coordinator", "Services", "2 Years"]],
-        experiences: [
-          ["HR Coordinator", "Capital Consulting", "Islamabad", "Feb 2024", "Nov 2026", "2 years, 9 months"],
-        ],
-        expertise: [
-          ["Employee Onboarding", "Coordinated joining documentation, attendance tracking, and engagement surveys."],
-        ],
-        skills: [
-          ["HR Operations", "HRIS, Onboarding, Leave Management", "Advanced", "2 years"],
-          ["General Office", "MS Office, Google Workspace", "Advanced", "3 years"],
-        ],
-        sector: "Services",
-        experienceYears: 2,
-        educationLevel: "Bachelor's",
-        license: "No license required",
-      },
-    },
-    {
-      id: "app-self-graphic-designer",
-      jobId: "seed-graphic-designer",
-      jobTitle: "Graphic Designer",
-      jobCategory: "Design",
-      companyName: "Studio North",
-      jobLocation: "Lahore",
-      appliedDate: "18 Nov 2026",
-      status: "Applied",
-      candidateSource: "self",
-      candidateName: self.name,
-      candidateEmail: self.email,
-      candidateCity: self.city,
-      candidateHeadline: self.headline,
-      profile: self.snapshot,
-    },
-    {
-      id: "app-self-brand-designer",
-      jobId: "seed-brand-designer",
-      jobTitle: "Brand Designer",
-      jobCategory: "Marketing & Advertising",
-      companyName: "Atlas Creative",
-      jobLocation: "Karachi",
-      appliedDate: "18 Nov 2026",
-      status: "Viewed",
-      candidateSource: "self",
-      candidateName: self.name,
-      candidateEmail: self.email,
-      candidateCity: self.city,
-      candidateHeadline: self.headline,
-      profile: self.snapshot,
-    },
-    {
-      id: "app-self-visual-designer",
-      jobId: "seed-visual-designer",
-      jobTitle: "Visual Designer",
-      jobCategory: "Design",
-      companyName: "Forma Studio",
-      jobLocation: "Remote",
-      appliedDate: "18 Nov 2026",
-      status: "Shortlisted",
-      candidateSource: "self",
-      candidateName: self.name,
-      candidateEmail: self.email,
-      candidateCity: self.city,
-      candidateHeadline: self.headline,
-      profile: self.snapshot,
-    },
-  ];
-}
-
-function hydrateSelfApplications(apps: JobApplication[]): JobApplication[] {
-  const self = buildSelfCandidateSnapshot();
-  return apps.map(app => {
-    if (app.candidateSource !== "self") return app;
-    return {
-      ...app,
-      candidateName: self.name,
-      candidateEmail: self.email,
-      candidateCity: self.city,
-      candidateHeadline: self.headline,
-      profile: self.snapshot,
-    };
-  });
-}
-
 function normalizeStatus(raw: unknown): ApplicationStatus {
   if (typeof raw === "string" && (APPLICATION_STATUSES as readonly string[]).includes(raw)) {
     return raw as ApplicationStatus;
@@ -553,28 +305,9 @@ function normalizeStatus(raw: unknown): ApplicationStatus {
 
 export function readApplications(): JobApplication[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const seeded = createSeedApplications();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
-    }
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.length) {
-      const seeded = createSeedApplications();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
-    }
-    const valid = parsed
-      .filter((item): item is JobApplication => Boolean(item && typeof item === "object" && typeof item.id === "string"))
-      .map(item => ({
-        ...item,
-        status: normalizeStatus(item.status),
-      }));
-    return hydrateSelfApplications(valid);
-  } catch {
-    return createSeedApplications();
-  }
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.filter(item => item && item.candidateSource !== 'sample' && !String(item.jobId).startsWith('seed-')).map(item => ({...item,status:normalizeStatus(item.status)})) : [];
+  } catch { return []; }
 }
 
 export function writeApplications(apps: JobApplication[]) {
@@ -584,51 +317,6 @@ export function writeApplications(apps: JobApplication[]) {
     // Ignore storage quota errors
   }
   window.dispatchEvent(new CustomEvent("hrwala-applications-updated"));
-}
-
-export function updateApplicationStatus(applicationId: string, status: ApplicationStatus): JobApplication[] {
-  const current = readApplications();
-  const next = current.map(app => (app.id === applicationId ? { ...app, status } : app));
-  writeApplications(next);
-  return next;
-}
-
-export function applyAsSelfToJob(job: PostedJobRecord): JobApplication[] {
-  const current = readApplications();
-  const alreadyApplied = current.some(
-    app =>
-      app.candidateSource === "self" &&
-      (app.jobId === job.id || app.jobTitle.trim().toLowerCase() === job.jobTitle.trim().toLowerCase()),
-  );
-  if (alreadyApplied) return current;
-
-  const self = buildSelfCandidateSnapshot();
-  const todayFormatted = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date());
-
-  const newApp: JobApplication = {
-    id: `app-self-${job.id}-${Date.now()}`,
-    jobId: job.id,
-    jobTitle: job.jobTitle,
-    jobCategory: job.industry || "General",
-    companyName: job.companyName || "HRwala Employer",
-    jobLocation: job.location || "Lahore",
-    appliedDate: todayFormatted,
-    status: "Applied",
-    candidateSource: "self",
-    candidateName: self.name,
-    candidateEmail: self.email,
-    candidateCity: self.city,
-    candidateHeadline: self.headline,
-    profile: self.snapshot,
-  };
-
-  const next = [newApp, ...current];
-  writeApplications(next);
-  return next;
 }
 
 export function subscribeApplications(listener: () => void): () => void {

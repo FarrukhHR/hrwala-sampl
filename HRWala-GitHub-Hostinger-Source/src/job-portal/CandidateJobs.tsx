@@ -1,188 +1,145 @@
 import { useEffect, useState } from "react";
+import { supabase } from "../supabase";
 import {
   APPLICATION_STATUS_META,
-  applyAsSelfToJob,
-  readApplications,
   subscribeApplications,
   type JobApplication,
 } from "./applications";
-import { readEmployerJobs, type PostedJobRecord } from "./EmployerJobPost";
+import { listPublicJobs, loadRemoteApplications } from "./live-jobs";
+import type { Job } from "./jobs";
+import JobPreviewSheet from "./JobPreviewSheet";
 import "./candidate-jobs.css";
-
-type StaticJobItem = {
-  title: string;
-  company: string;
-  location: string;
-  date: string;
-};
-
-const tabs = ["Applied For", "Saved Jobs", "Jobs Alert"] as const;
-const defaultSavedJobs: StaticJobItem[] = [
-  { title: "Graphic Designer", company: "Studio North", location: "Lahore", date: "18 Nov 2026" },
-  { title: "Brand Designer", company: "Atlas Creative", location: "Karachi", date: "18 Nov 2026" },
-  { title: "Visual Designer", company: "Forma Studio", location: "Remote", date: "18 Nov 2026" },
-];
-
+const tabs = ["Applied For", "Saved Jobs", "Jobs Alert"];
 export default function CandidateJobs() {
-  const [tab, setTab] = useState(0);
-  const [alerts, setAlerts] = useState<StaticJobItem[]>(defaultSavedJobs);
-  const [applications, setApplications] = useState<JobApplication[]>(() =>
-    readApplications().filter(app => app.candidateSource === "self"),
-  );
-  const [employerJobs, setEmployerJobs] = useState<PostedJobRecord[]>(() =>
-    readEmployerJobs().filter(job => job.status === "Open"),
-  );
-
+  const [tab, setTab] = useState(0),
+    [jobs, setJobs] = useState<Job[]>([]),
+    [saved, setSaved] = useState<Job[]>([]),
+    [applications, setApplications] = useState<JobApplication[]>([]),
+    [selected, setSelected] = useState<Job | null>(null),
+    [error, setError] = useState(""),
+    [cleared, setCleared] = useState(false);
   useEffect(() => {
-    const sync = () => {
-      setApplications(readApplications().filter(app => app.candidateSource === "self"));
-      setEmployerJobs(readEmployerJobs().filter(job => job.status === "Open"));
+    let active = true;
+    async function sync() {
+      try {
+        const [
+          rows,
+          apps,
+          {
+            data: { user },
+          },
+        ] = await Promise.all([
+          listPublicJobs(),
+          loadRemoteApplications(),
+          supabase.auth.getUser(),
+        ]);
+        if (!active) return;
+        setJobs(rows);
+        setApplications(apps);
+        setError("");
+        if (user) {
+          try {
+            setSaved(JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${user.id}`) || "[]"));
+          } catch {
+            setSaved([]);
+          }
+        }
+      } catch {
+        if (active) setError("Unable to load your jobs. Please try again.");
+      }
+    }
+    void sync();
+    const update = () => {
+      void sync();
     };
-    sync();
-    const unsub = subscribeApplications(sync);
-    const onStorage = (event: StorageEvent) => {
-      if (!event.key || event.key === "hrwala-employer-jobs") sync();
-    };
-    window.addEventListener("storage", onStorage);
+    const unsub = subscribeApplications(update);
+    window.addEventListener("hrwala-saved-jobs-updated", update);
+    window.addEventListener("focus", update);
     return () => {
+      active = false;
       unsub();
-      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("hrwala-saved-jobs-updated", update);
+      window.removeEventListener("focus", update);
     };
   }, []);
-
-  function isAppliedToEmployerJob(job: PostedJobRecord) {
-    return applications.some(
-      app =>
-        app.jobId === job.id ||
-        app.jobTitle.trim().toLowerCase() === job.jobTitle.trim().toLowerCase(),
-    );
-  }
-
   return (
     <section className="candidate-jobs" aria-label="Jobs">
       <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
-        {tabs.map((name, index) => (
+        {tabs.map((name, i) => (
           <button
             key={name}
             type="button"
             role="tab"
-            aria-selected={tab === index}
-            className={tab === index ? "is-active" : ""}
-            onClick={() => setTab(index)}
+            aria-selected={tab === i}
+            className={tab === i ? "is-active" : ""}
+            onClick={() => setTab(i)}
           >
             {name}
           </button>
         ))}
       </div>
-
       <div className="candidate-jobs-divider" aria-hidden="true" />
-
       <div className="candidate-jobs-content" key={tab}>
-        {tab === 2 && (employerJobs.length > 0 || alerts.length > 0) && (
-          <button
-            type="button"
-            className="candidate-jobs-clear"
-            onClick={() => {
-              setAlerts([]);
-              setEmployerJobs([]);
-            }}
-          >
+        {error && <p role="alert">{error}</p>}
+        {tab === 2 && !cleared && jobs.length > 0 && (
+          <button type="button" className="candidate-jobs-clear" onClick={() => setCleared(true)}>
             Clear Alerts
           </button>
         )}
         <div className="candidate-job-list">
           {tab === 0 &&
-            applications.map(app => {
+            applications.map((app) => {
               const meta = APPLICATION_STATUS_META[app.status];
               return (
-                <article className="candidate-job-row is-applied" key={app.id}>
-                  <img src="/assets/portal-account/jobs-company.png" alt="" />
+                <article key={app.id} className="candidate-job-row is-applied">
                   <div className="candidate-job-main">
                     <h2>{app.jobTitle}</h2>
-                    <p>{app.companyName} · {app.jobLocation}</p>
+                    <p>
+                      {app.companyName} · {app.jobLocation}
+                    </p>
+                    <small>Sent {app.submissionKind === "cv" ? "CV" : "Profile"}</small>
                   </div>
                   <p className="candidate-job-date">{app.appliedDate}</p>
-                  <p className="candidate-job-status">
-                    <span style={{ backgroundColor: meta.dotColor }} />
+                  <span
+                    className="candidate-job-status"
+                    style={{ background: meta.pillBg, color: meta.pillText }}
+                  >
                     {meta.label}
-                  </p>
+                  </span>
                 </article>
               );
             })}
-
-          {tab === 0 && applications.length === 0 && (
-            <p className="candidate-jobs-empty">You have not applied to any jobs yet.</p>
+          {tab === 0 && !applications.length && (
+            <p className="candidate-jobs-empty">You haven’t applied for a job yet.</p>
           )}
-
-          {tab === 1 &&
-            defaultSavedJobs.map(job => (
-              <article className="candidate-job-row is-saved" key={`saved-${job.title}`}>
-                <div className="candidate-job-main">
-                  <h2>{job.title}</h2>
-                  <p>{job.company} · {job.location}</p>
-                </div>
-                <p className="candidate-job-date">Date Posted: 18 Nov</p>
-                <p className="candidate-job-date">Last Date: 18 Nov</p>
-                <button
-                  type="button"
-                  className="candidate-job-action"
-                  onClick={() => window.open("/job-portal", "_blank", "noopener,noreferrer")}
-                >
-                  View job
-                </button>
-              </article>
-            ))}
-
-          {tab === 2 && (
-            <>
-              {employerJobs.map(job => {
-                const applied = isAppliedToEmployerJob(job);
-                return (
-                  <article className="candidate-job-row is-alert" key={`emp-${job.id}`}>
-                    <div className="candidate-job-main">
-                      <h2>{job.jobTitle}</h2>
-                      <p>{job.companyName} · {job.location} · {job.jobType}</p>
-                    </div>
-                    <p className="candidate-job-date">{job.timeline}</p>
-                    <button
-                      type="button"
-                      className="candidate-job-action"
-                      disabled={applied}
-                      onClick={() => {
-                        applyAsSelfToJob(job);
-                        setApplications(readApplications().filter(app => app.candidateSource === "self"));
-                      }}
-                    >
-                      {applied ? "Applied ✓" : "Apply"}
-                    </button>
-                  </article>
-                );
-              })}
-
-              {alerts.map(job => (
-                <article className="candidate-job-row is-alert" key={`alert-${job.title}`}>
-                  <div className="candidate-job-main">
-                    <h2>{job.title}</h2>
-                    <p>{job.company} · {job.location}</p>
-                  </div>
-                  <p className="candidate-job-date">{job.date}</p>
-                  <button
-                    type="button"
-                    className="candidate-job-action"
-                    onClick={() => window.open("/job-portal", "_blank", "noopener,noreferrer")}
-                  >
-                    View job
-                  </button>
-                </article>
-              ))}
-
-              {employerJobs.length === 0 && alerts.length === 0 && (
-                <p className="candidate-jobs-empty">No job alerts right now.</p>
-              )}
-            </>
+          {(tab === 1 ? saved : tab === 2 && !cleared ? jobs : []).map((job) => (
+            <article
+              key={job.id}
+              className={`candidate-job-row ${tab === 1 ? "is-saved" : "is-alert"}`}
+            >
+              <div className="candidate-job-main">
+                <h2>{job.title}</h2>
+                <p>
+                  {job.company} · {job.city}
+                </p>
+              </div>
+              <p className="candidate-job-date">{job.record?.timeline || ""}</p>
+              <button
+                type="button"
+                className="candidate-job-action"
+                onClick={() => setSelected(job)}
+              >
+                View job
+              </button>
+            </article>
+          ))}
+          {tab === 1 && !saved.length && <p className="candidate-jobs-empty">No saved jobs yet.</p>}
+          {tab === 2 && (cleared || !jobs.length) && (
+            <p className="candidate-jobs-empty">No job alerts right now.</p>
           )}
         </div>
       </div>
+      {selected && <JobPreviewSheet job={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }

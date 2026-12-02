@@ -1,3 +1,4 @@
+import { openApplicationCv } from './live-jobs';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CandidateProfile from "./CandidateProfile";
@@ -354,6 +355,7 @@ export default function EmployerCandidates({
   );
 
   function resolvePhoto(app: JobApplication) {
+    if (app.remote) return app.avatarUrl || app.profile.photoUrl || "";
     if (app.candidateSource === "self") return selfPhotoUrl || app.avatarUrl || "";
     return app.avatarUrl || app.profile.photoUrl || "";
   }
@@ -361,6 +363,10 @@ export default function EmployerCandidates({
   function openCandidateProfile(app: JobApplication) {
     if (app.status === "Applied") {
       onChangeStatus(app.id, "Viewed");
+    }
+    if (app.submissionKind === "cv" && app.cvPath) {
+      void openApplicationCv(app.cvPath).catch(error => window.alert(error.message));
+      return;
     }
     setActiveProfileId(app.id);
   }
@@ -447,6 +453,7 @@ export default function EmployerCandidates({
                       <span className="ecand-person-text">
                         <strong>{app.candidateName}</strong>
                         <small>{subtitle || "Candidate profile"}</small>
+                        <small className="ecand-submission-kind">{app.submissionKind === "cv" ? "CV" : "Profile"}</small>
                       </span>
                     </button>
 

@@ -1,3 +1,4 @@
+import AllJobsPage from './AllJobsPage';
 import { useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
@@ -7,6 +8,7 @@ import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
 import { supabase } from "../supabase";
 import { flushSync } from "react-dom";
+const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
 const isPortalRoute = (path: string) => path === "/" || portalPath(path);
 const loginPath = (path: string) => /^\/login\/?$/.test(path);
@@ -132,7 +134,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
-      isPortalRoute(path) ||
+      allJobsPath(path) || isPortalRoute(path) ||
         loginPath(path) ||
         signupPath(path) ||
         dashboardPath(path) ||
@@ -143,7 +145,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   }, [path]);
   return (
     <div className="hrwala-route" key={path}>
-      {loginPath(path) || legacyLoginPath(path) ? (
+      {allJobsPath(path) ? <AllJobsPage /> : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />
       ) : signupPath(path) ? (
         <PortalLoginPage initialMode="signup" />

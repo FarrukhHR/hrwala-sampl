@@ -38,7 +38,7 @@ type Props = {
   defaultSector?: string;
   sectorOptions: readonly string[];
   onViewAllJobs: () => void;
-  onJobPosted: (job: PostedJobRecord) => void;
+  onJobPosted: (job: PostedJobRecord) => Promise<void>;
 };
 
 const STORAGE_KEY = "hrwala-employer-jobs";
@@ -113,6 +113,7 @@ export function readEmployerJobs(): PostedJobRecord[] {
 export function writeEmployerJobs(jobs: PostedJobRecord[]) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+    window.dispatchEvent(new CustomEvent("hrwala-jobs-updated"));
   } catch {
     // Ignore storage quota errors cleanly
   }
@@ -296,7 +297,12 @@ export default function EmployerJobPost({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handlePost() {
+  const [posting, setPosting] = useState(false);
+  const [postError, setPostError] = useState('');
+  async function handlePost() {
+    if (posting) return;
+    setPosting(true); setPostError('');
+    try {
     const clean = trimDraft(draft);
     const record: PostedJobRecord = {
       ...clean,
@@ -309,10 +315,12 @@ export default function EmployerJobPost({
       viewedApplicants: 0,
       newApplicants: 0,
     };
-    onJobPosted(record);
+    await onJobPosted(record);
     setLastPosted(record);
     setStep("success");
     window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) { setPostError(error instanceof Error ? error.message : 'Unable to publish your job.'); }
+    finally { setPosting(false); }
   }
 
   function handlePostAnother() {
@@ -435,12 +443,13 @@ export default function EmployerJobPost({
           <p className="ejp-specs-copy">{draft.roleSpecs}</p>
         </section>
 
+        {postError && <p role="alert">{postError}</p>}
         <div className="ejp-preview-actions">
           <button type="button" className="ejp-outline-btn" onClick={handleBack}>
             Back
           </button>
-          <button type="button" className="ejp-primary-btn" onClick={handlePost}>
-            Post
+          <button type="button" className="ejp-primary-btn" onClick={() => void handlePost()} disabled={posting}>
+            {posting ? "Publishing..." : "Post"}
           </button>
         </div>
       </section>

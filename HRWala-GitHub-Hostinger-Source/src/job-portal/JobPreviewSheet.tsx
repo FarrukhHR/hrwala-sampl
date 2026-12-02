@@ -1,0 +1,348 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Job } from "./jobs";
+import { formatJobDeadline } from "./EmployerJobPost";
+import { submitJobApplication } from "./submit-application";
+import { readCandidateCvs } from "./candidate-cv-storage";
+import { supabase } from "../supabase";
+import "./public-jobs.css";
+const assets = "/assets/job-listings/";
+export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: () => void }) {
+  const [closing, setClosing] = useState(false),
+    [applyOpen, setApplyOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [message, setMessage] = useState(""),
+    [success, setSuccess] = useState(false);
+  const [cvs, setCvs] = useState<File[]>([]),
+    [cv, setCv] = useState<File>(),
+    [saved, setSaved] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null),
+    apply = useRef<HTMLDivElement>(null),
+    closeTimer = useRef<number | undefined>(undefined);
+  const record = job.record;
+  function close() {
+    if (busy) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(onClose, 230);
+  }
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const root = document.getElementById("root");
+    const wasInert = root?.inert;
+    if (root) root.inert = true;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    sheet.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (!busy) {
+          if (applyOpen) setApplyOpen(false);
+          else close();
+        }
+      }
+      if (e.key === "Tab") {
+        const container = applyOpen ? apply.current : sheet.current;
+        const items = Array.from(
+          container?.querySelectorAll<HTMLElement>(
+            "button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled)",
+          ) || [],
+        ).filter((x) => x.getClientRects().length);
+        const first = items[0],
+          last = items.at(-1);
+        if (!first) return;
+        if (
+          e.shiftKey &&
+          (document.activeElement === first || !container?.contains(document.activeElement))
+        ) {
+          e.preventDefault();
+          last?.focus();
+        } else if (
+          !e.shiftKey &&
+          (document.activeElement === last || !container?.contains(document.activeElement))
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+      if (root) root.inert = !!wasInert;
+      previous?.focus();
+    };
+  }, [applyOpen, busy]);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(() => {
+    if (applyOpen) apply.current?.querySelector<HTMLButtonElement>("button")?.focus();
+  }, [applyOpen]);
+  async function beginApply() {
+    setMessage("");
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      sessionStorage.setItem("hrwala-return-job", job.id);
+      window.location.assign("/login?intent=find");
+      return;
+    }
+    const files = await readCandidateCvs(user.email || "").catch(() => []);
+    setCvs(files);
+    setCv(files[0]);
+    setApplyOpen(true);
+  }
+  async function send(kind: "profile" | "cv") {
+    if (!record || busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await submitJobApplication(record, kind, cv);
+      setSuccess(true);
+      setMessage("Application sent successfully.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to send your application.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function save() {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setMessage("Please log in to save this job.");
+      return;
+    }
+    const key = `hrwala-saved-jobs:${user.id}`;
+    let jobs: Job[] = [];
+    try {
+      jobs = JSON.parse(localStorage.getItem(key) || "[]");
+    } catch {}
+    const next = jobs.some((j) => j.id === job.id)
+      ? jobs.filter((j) => j.id !== job.id)
+      : [job, ...jobs];
+    localStorage.setItem(key, JSON.stringify(next));
+    setSaved(next.some((j) => j.id === job.id));
+    window.dispatchEvent(new CustomEvent("hrwala-saved-jobs-updated"));
+  }
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        try {
+          setSaved(
+            JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${user.id}`) || "[]").some(
+              (j: Job) => j.id === job.id,
+            ),
+          );
+        } catch {}
+      }
+    });
+  }, [job.id]);
+  return createPortal(
+    <div
+      className={`job-sheet-backdrop${closing ? " is-closing" : ""}`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div
+        ref={sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="job-preview-title"
+        className="job-preview-sheet"
+      >
+        <div aria-hidden={applyOpen || undefined} inert={applyOpen || undefined}>
+          <button type="button" className="job-back" onClick={close}>
+            <img src={`${assets}back.svg`} alt="" />
+            Back to jobs
+          </button>
+          <section className="job-summary">
+            <div>
+              <h1 id="job-preview-title">{job.title}</h1>
+              <p>
+                {job.company} · {job.city}
+                {job.city !== "Remote" ? ", Pakistan" : ""}
+              </p>
+              <div className="job-tags">
+                <span>{job.type}</span>
+                <span>{job.remote ? "Remote" : "On-site"}</span>
+                {job.experience && <span>{job.experience}</span>}
+              </div>
+            </div>
+            <div className="job-summary-action">
+              <strong>{record?.salaryRange || "Salary not disclosed"}</strong>
+              <p>
+                {record?.timeline
+                  ? `Apply by ${formatJobDeadline(record.timeline)}`
+                  : "Applications open"}
+              </p>
+              <div>
+                <button
+                  type="button"
+                  className="jobs-primary"
+                  onClick={() => void beginApply()}
+                  disabled={!record}
+                >
+                  Apply now
+                </button>
+                <button
+                  type="button"
+                  className="jobs-save"
+                  onClick={() => void save()}
+                  aria-pressed={saved}
+                >
+                  <img src={`${assets}save.svg`} alt="" />
+                  {saved ? "Saved" : "Save job"}
+                </button>
+              </div>
+            </div>
+          </section>
+          <img className="job-overview-divider" src={`${assets}divider.svg`} alt="" />
+          <div className="job-preview-columns">
+            <div className="job-role-copy">
+              <section>
+                <h2>About the role</h2>
+                <p>{record?.roleSpecs || job.description || "No description provided."}</p>
+              </section>
+              <section>
+                <h2>What you’ll do</h2>
+                <p>{record?.roleSpecs || "See the role description above."}</p>
+              </section>
+              <section>
+                <h2>What you’ll need</h2>
+                <ul>
+                  {[
+                    job.experience,
+                    record?.education,
+                    record?.certification,
+                    record?.skills,
+                    record?.technicalSkills,
+                    record?.licenseRegistration,
+                  ]
+                    .filter(Boolean)
+                    .map((v, i) => (
+                      <li key={i}>{v}</li>
+                    ))}
+                </ul>
+              </section>
+              {record?.benefits && (
+                <section>
+                  <h2>Benefits</h2>
+                  <p>{record.benefits}</p>
+                </section>
+              )}
+            </div>
+            <aside className="job-details">
+              <div className="job-details-heading">
+                <h2>Job details</h2>
+                <span>
+                  {record?.vacancies || 1} open{" "}
+                  {Number(record?.vacancies || 1) === 1 ? "position" : "positions"}
+                </span>
+              </div>
+              <dl>
+                {[
+                  ["Department", job.role],
+                  ["Industry", job.sector],
+                  ["Job level", record?.jobLevel],
+                  ["Age range", record?.ageRange || "Open to all ages"],
+                  ["Reports to", record?.reportingTo || "Not specified"],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value || "Not specified"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </aside>
+          </div>
+          {message && !applyOpen && <p role="status">{message}</p>}
+        </div>
+        {applyOpen && (
+          <div className="job-apply-backdrop">
+            <div
+              ref={apply}
+              className="job-apply-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="apply-title"
+            >
+              <button
+                type="button"
+                className="job-apply-close"
+                onClick={() => setApplyOpen(false)}
+                disabled={busy}
+                aria-label="Close application options"
+              >
+                ×
+              </button>
+              <h2 id="apply-title">{success ? "Application sent" : "Apply for this job"}</h2>
+              <p>
+                {job.title} · {job.company}
+              </p>
+              {!success && (
+                <>
+                  <button
+                    type="button"
+                    className="job-send-profile"
+                    disabled={busy}
+                    onClick={() => void send("profile")}
+                  >
+                    <strong>Send profile</strong>
+                    <span>Recommended</span>
+                    <small>Share your complete HRWala profile with this employer.</small>
+                  </button>
+                  <div className="job-send-cv">
+                    <strong>Send CV</strong>
+                    <p>Send a PDF CV instead (maximum 4 MB).</p>
+                    {cvs.length > 0 && (
+                      <select
+                        aria-label="Choose saved CV"
+                        value={cvs.indexOf(cv!)}
+                        onChange={(e) => setCv(cvs[Number(e.target.value)])}
+                      >
+                        {cvs.map((file, i) => (
+                          <option value={i} key={i}>
+                            {file.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    <label>
+                      Choose PDF CV
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        disabled={busy}
+                        onChange={(e) => setCv(e.target.files?.[0])}
+                      />
+                    </label>
+                    {cv && <small>{cv.name}</small>}
+                    <button
+                      type="button"
+                      className="jobs-primary"
+                      disabled={busy || !cv}
+                      onClick={() => void send("cv")}
+                    >
+                      {busy ? "Sending..." : "Send CV"}
+                    </button>
+                  </div>
+                </>
+              )}
+              <p role={success ? "status" : "alert"}>{message}</p>
+              {success && (
+                <button type="button" className="jobs-primary" onClick={() => setApplyOpen(false)}>
+                  Done
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}

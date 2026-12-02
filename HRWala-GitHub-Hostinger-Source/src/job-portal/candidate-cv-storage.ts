@@ -20,7 +20,7 @@ export async function readCandidateCvs(owner: string): Promise<File[]> {
       resolve(Array.isArray(value) ? value.filter(file => file instanceof File) : value instanceof File ? [value] : []);
     };
     request.onerror = () => reject(request.error);
-    request.transaction.oncomplete = () => db.close();
+    if (request.transaction) request.transaction.oncomplete = () => db.close();
   });
 }
 

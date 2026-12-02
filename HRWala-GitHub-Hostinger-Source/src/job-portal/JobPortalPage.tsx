@@ -1,7 +1,10 @@
+import PublicJobCard from './PublicJobCard';
+import JobPreviewSheet from './JobPreviewSheet';
+import { JOBS_EVENT } from './live-jobs';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import CitySelect from './CitySelect';
-import { demoJobs, filterJobs, type Job } from './jobs';
+import { filterJobs, type Job } from './jobs';
 import { loadPublishedJobs, sendInquiry, subscribe } from './backend';
 import { pakistanCities } from './pakistanCities';
 import { useInstallApp } from './pwa';
@@ -755,19 +758,6 @@ function InquiryForm({subject}:{subject:string}){
     <button className="jp-primary" disabled={busy||success}>{busy?'Submitting…':success?'Submitted':'Send inquiry'}</button><p role="status" className="jp-status">{status}</p>
   </form></>;
 }
-function JobCard({job,onOpen}:{job:Job;onOpen:(job:Job)=>void}){
-  return <article className={`jp-job-card ${job.featured?'jp-featured-card':''}`}>
-    <div className="jp-card-lines" aria-hidden="true"><img className="jp-card-line top-left" src={asset(job.featured?'imgGroup118.svg':'imgLine80.svg')} alt=""/><img className="jp-card-line top-right" src={asset(job.featured?'imgGroup115.svg':'imgLine78.svg')} alt=""/><img className="jp-card-line bottom-left" src={asset(job.featured?'imgGroup117.svg':'imgLine79.svg')} alt=""/><img className="jp-card-line bottom-right" src={asset(job.featured?'imgGroup116.svg':'imgLine77.svg')} alt=""/></div>
-    {job.featured && (
-  <img
-    className="jp-featured-badge"
-    src={asset('Yellow Featured badge with thicker white ring.png')}
-    alt="Featured job"
-  />
-)}
-    <h3><button type="button" onClick={()=>onOpen(job)}>{job.title}</button></h3><p>{job.company}</p><div className="jp-card-bottom"><span>{job.remote?'Remote':job.city}</span><button type="button" onClick={()=>onOpen(job)}>View Job</button></div>
-  </article>;
-}
 export default function JobPortalPage(){
     const [heroIndex, setHeroIndex] = useState(0);
   const [heroLeaving, setHeroLeaving] = useState(false);
@@ -819,7 +809,7 @@ useLayoutEffect(() => {
       motion.removeEventListener('change', updateMotion);
     };
   }, []);
-  const [jobs,setJobs]=useState(demoJobs),[live,setLive]=useState(false),[loadError,setLoadError]=useState(''),[loading,setLoading]=useState(false);
+  const [jobs,setJobs]=useState<Job[]>([]),[live,setLive]=useState(false),[loadError,setLoadError]=useState(''),[loading,setLoading]=useState(false);
   const [query,setQuery]=useState(''),[city,setCity]=useState(''),[search,setSearch]=useState({query:'',city:''});
   const [tab,setTab]=useState('Role'),[browse,setBrowse]=useState<{tab:string;value:string}|null>(null),[searched,setSearched]=useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -889,9 +879,17 @@ useLayoutEffect(() => {
     window.removeEventListener('resize', updateWidth);
   };
 }, []);
-  useEffect(()=>{const controller=new AbortController();setLoading(true);loadPublishedJobs(controller.signal).then(rows=>{if(rows!==null){setJobs(rows);setLive(true)}}).catch(error=>{if(!controller.signal.aborted){setJobs([]);setLoadError(error instanceof Error?error.message:'Unable to load jobs.')}}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});return()=>controller.abort()},[]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    async function refresh(){setLoading(true);setLoadError('');try{const rows=await loadPublishedJobs(controller.signal);if(!controller.signal.aborted){setJobs(rows);setLive(true);}}catch(error){if(!controller.signal.aborted)setLoadError(error instanceof Error?error.message:'Unable to load jobs.');}finally{if(!controller.signal.aborted)setLoading(false);}}
+    void refresh();
+    const update=()=>{void refresh();};
+    window.addEventListener(JOBS_EVENT,update);window.addEventListener('focus',update);
+    const timer=window.setInterval(()=>{if(!document.hidden)update();},30000);
+    return()=>{controller.abort();clearInterval(timer);window.removeEventListener(JOBS_EVENT,update);window.removeEventListener('focus',update);};
+  },[]);
   const filtered=useMemo(()=>filterJobs(jobs,search.query,search.city,browse),[jobs,search,browse]);
-  const top=filtered.filter(j=>!j.featured),featured=filtered.filter(j=>j.featured);
+  const top=filtered.slice(0,8),featured=filtered.filter(j=>j.featured).slice(0,8);
   const browseItems = useMemo(
   () =>
     tab === 'City' ? pakistanCities :
@@ -910,7 +908,7 @@ useLayoutEffect(() => {
   function reset(){setQuery('');setCity('');setSearch({query:'',city:''});setBrowse(null);setSearched(false)}
   async function newsletter(e:FormEvent){e.preventDefault();if(newsletterBusy)return;setNewsletterBusy(true);setNewsletterStatus('');try{await subscribe(email);setNewsletterStatus('Thank you for subscribing!');setEmail('')}catch(error){setNewsletterStatus(error instanceof Error?error.message:'Unable to subscribe. Please try again.')}finally{setNewsletterBusy(false)}}
   async function installApp(){const message=await install();if(message)setModal({kind:'info',title:'Install HRwala',message})}
-  function showAll(){reset();scrollResults()}
+  function showAll(){history.pushState({},'',`/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}`);window.dispatchEvent(new PopStateEvent('popstate'));window.scrollTo(0,0);}
   return <div
     className="jp-page"
     style={{ zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined }}
@@ -1073,8 +1071,8 @@ useLayoutEffect(() => {
 </section>
       <section className="jp-results" id="jp-job-results" ref={results} aria-label="Job opportunities" tabIndex={-1} data-filtered={searched}>
         <div className="jp-result-status" role="status">{loading?'Loading jobs…':loadError|| (searched?`${filtered.length} matching ${filtered.length===1?'job':'jobs'}${search.city?` · ${search.city}`:''}${browse?` · ${browse.value}`:''}`:'')}{searched&&<button type="button" onClick={reset}>Clear filters</button>}</div>
-        {filtered.length===0&&!loading&&<div className="jp-empty"><h2>{loadError?'Jobs unavailable':'No matching jobs'}</h2><p>{loadError?'Please try again later.':'Try another title, city or category. The current design listings have limited locations.'}</p><button type="button" className="jp-primary" onClick={reset}>Show all jobs</button></div>}
-        <div className="jp-job-panels">{[{title:'Top',jobs:top},{title:'Featured',jobs:featured}].map(group=><section className="jp-job-panel" key={group.title} aria-label={`${group.title} jobs`} id={group.title === 'Featured' ? 'jp-featured-jobs' : undefined}><h2><span>{group.title}</span> Jobs</h2><div className="jp-job-grid">{group.jobs.map(job=><JobCard key={job.id} job={job} onOpen={j=>setModal({kind:'job',job:j})}/>)}</div>{!group.jobs.length&&filtered.length>0&&<p className="jp-panel-empty">No {group.title.toLowerCase()} jobs match these filters.</p>}<button type="button" className="jp-view-all" onClick={showAll}>View all →</button></section>)}</div>
+        {filtered.length===0&&!loading&&<div className="jp-empty"><h2>{loadError?'Jobs unavailable':'No matching jobs'}</h2><p>{loadError?'Please try again later.':'Try another title, city or category. New employer postings will appear here.'}</p><button type="button" className="jp-primary" onClick={reset}>Show all jobs</button></div>}
+        <div className="jp-job-panels">{[{title:'Top',jobs:top},{title:'Featured',jobs:featured}].map(group=><section className="jp-job-panel" key={group.title} aria-label={`${group.title} jobs`} id={group.title === 'Featured' ? 'jp-featured-jobs' : undefined}><h2><span>{group.title}</span> Jobs</h2><div className="jp-job-grid">{group.jobs.map(job=><PublicJobCard key={job.id} job={job} onOpen={j=>setModal({kind:'job',job:j})}/>)}</div>{!group.jobs.length&&filtered.length>0&&<p className="jp-panel-empty">No {group.title.toLowerCase()} jobs match these filters.</p>}<button type="button" className="jp-view-all" onClick={showAll}>View all →</button></section>)}</div>
       </section>
 
       <section className="jp-employees" aria-labelledby="featured-employees-title">
@@ -1321,6 +1319,7 @@ const description = videoFile
     © 2015 HRwala.net. All rights reserved.
   </p>
 </footer>
-    {modal&&<Modal title={modal.kind==='job'?modal.job.title:modal.kind==='contact'?modal.subject:modal.title} onClose={()=>setModal(null)}>{modal.kind==='job'?<><p className="jp-modal-company">{modal.job.company}</p><p>{modal.job.remote?'Remote':modal.job.city} · {modal.job.type} · {modal.job.experience}</p><p className="jp-job-description">{modal.job.description||`Explore this ${modal.job.title} opportunity with ${modal.job.company}. Contact HRwala for further information about this role.`}</p>{!live&&<p className="jp-demo-note">Example listing from the page design. Vacancy availability has not been verified.</p>}{modal.job.apply_url&&/^https:\/\//i.test(modal.job.apply_url)?<a className="jp-primary jp-apply-link" href={modal.job.apply_url} target="_blank" rel="noopener noreferrer">Apply at source ↗</a>:<button type="button" className="jp-primary" onClick={()=>setModal({kind:'contact',subject:`Job inquiry: ${modal.job.title} — ${modal.job.company}`})}>Enquire about this job</button>}</>:modal.kind==='contact'?<InquiryForm subject={modal.subject}/>:<p>{modal.message}</p>}</Modal>}
+    {modal?.kind==='job'&&<JobPreviewSheet job={modal.job} onClose={()=>setModal(null)}/>}
+    {modal&&modal.kind!=='job'&&<Modal title={modal.kind==='contact'?modal.subject:modal.title} onClose={()=>setModal(null)}>{modal.kind==='contact'?<InquiryForm subject={modal.subject}/>:<p>{modal.message}</p>}</Modal>}
   </div>;
 }
