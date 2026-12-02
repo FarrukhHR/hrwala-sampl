@@ -130,8 +130,10 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
       <button type="button" onClick={changePassword}>Change Password</button>
     </section>
     <section className="candidate-notifications">
-      <h3>Notifications</h3>
-      <span className="candidate-email-heading">Email</span>
+      <div className="candidate-notifications-header">
+        <h3>Notifications</h3>
+        <span className="candidate-email-heading">Email</span>
+      </div>
       {[
         ["application", "Application Updates"],
         ["interviews", "Interview Updates"],
