@@ -37,6 +37,12 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{
   height:100%;overflow:hidden
 }
+.candidate-dashboard :is(input,select,textarea,button):focus-visible,
+.candidate-dashboard :is(.dashboard-upload,.dashboard-tools-input):focus-within{
+  outline:2px solid #0b57d0!important;
+  outline-offset:1px;
+  box-shadow:0 0 0 4px rgba(11,87,208,.12)!important
+}
 .dashboard-content-panel{grid-area:1/1;min-width:0;min-height:0;visibility:hidden;pointer-events:none}
 .dashboard-content-panel:not(.is-active) *{visibility:hidden!important}
 .dashboard-content-panel.is-active{visibility:visible;pointer-events:auto;animation:dashboard-step-content-in 450ms ease-out}
@@ -111,7 +117,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-form-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:auto;padding-top:20px}
 .dashboard-form-actions button{width:153px;min-height:40px;padding:8px 14px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:700 14px DashboardPoppins,sans-serif;cursor:pointer}
 .dashboard-notice{margin:0 auto 0 0;color:#176b3a;font-size:13px}
-.candidate-dashboard :is(button,input):focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
+.candidate-dashboard :is(button,input):focus-visible{outline:2px solid #0b57d0;outline-offset:1px;box-shadow:0 0 0 4px rgba(11,87,208,.12)}
 .dashboard-step-content{animation:dashboard-step-content-in 450ms ease-out}
 @keyframes dashboard-step-content-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes dashboard-step-select{

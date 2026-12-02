@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Consistent, accessible focus treatment across all site forms. */
+:where(input,select,textarea,button,a):focus-visible{
+  outline:2px solid #0b57d0;
+  outline-offset:1px;
+  box-shadow:0 0 0 4px rgba(11,87,208,.12);
+}
+
 .site-header-profile-image,
 .site-header-profile-icon {
   position: absolute;
