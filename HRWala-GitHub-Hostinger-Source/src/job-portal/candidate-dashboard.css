@@ -58,24 +58,30 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   .candidate-dashboard[data-dashboard-section='cv'] main.dashboard-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;height:calc(100dvh - 13.194444cqw)}
   .candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell,
   .candidate-dashboard[data-dashboard-section='messages'] main.dashboard-shell,
-  .candidate-dashboard[data-dashboard-section='settings'] main.dashboard-shell,
-  .candidate-dashboard[data-dashboard-section='privacy'] main.dashboard-shell{
+  .candidate-dashboard[data-dashboard-section='settings'] main.dashboard-shell{
     display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
     height:calc(100dvh - 13.194444cqw);min-height:0;padding:12px 14px 14px;overflow:hidden
   }
   .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition,
   .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-transition,
-  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-transition,
-  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-transition{
+  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-transition{
     height:100%;min-height:0;padding:14px 14px 16px;overflow:hidden
   }
   .candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active,
   .candidate-dashboard[data-dashboard-section='messages'] .dashboard-content-panel.is-active,
-  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-panel.is-active,
-  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{
+  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-panel.is-active{
     height:100%;overflow:hidden
   }
-  .dashboard-content-panel>.candidate-settings{height:100%}
+  .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-panel>.candidate-settings{height:100%}
+  .candidate-dashboard[data-dashboard-section='privacy'] main.dashboard-shell{
+    display:block;height:auto;min-height:0;padding:16px 14px 28px;overflow:visible
+  }
+  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-transition{
+    height:auto;min-height:0;padding:20px 18px 24px;overflow:visible
+  }
+  .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{
+    height:auto;overflow:visible
+  }
 }
 @media(max-width:1100px){.dashboard-content-transition{padding:24px}}
 @media(max-width:800px){.dashboard-content-transition{padding:20px 16px;border-radius:16px}}
