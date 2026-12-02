@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import "./candidate-jobs.css";
 
 const tabs = ["Applied For", "Saved Jobs", "Jobs Alert"] as const;
@@ -11,36 +11,12 @@ const jobs = [
 export default function CandidateJobs() {
   const [tab, setTab] = useState(0);
   const [alerts, setAlerts] = useState(jobs);
-  const tabRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const container = tabRef.current;
-    const indicator = indicatorRef.current;
-    const active = container?.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
-    if (!container || !indicator || !active) return;
-    const update = () => {
-      indicator.style.width = `${active.offsetWidth}px`;
-      indicator.style.height = `${active.offsetHeight}px`;
-      indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
-      indicator.style.visibility = "visible";
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, [tab]);
 
   const visibleJobs = tab === 2 ? alerts : jobs;
 
   return (
     <section className="candidate-jobs" aria-label="Jobs">
-      <div className="candidate-jobs-tabs" ref={tabRef} role="tablist" aria-label="Job lists">
-        <span className="candidate-jobs-indicator" ref={indicatorRef} aria-hidden="true" />
+      <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
         {tabs.map((name, index) => (
           <button
             key={name}
