@@ -15,15 +15,24 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
   useEffect(() => {
     let active = true;
+    let refreshVersion = 0;
 
     const refreshHeaderSession = async () => {
+      const version = ++refreshVersion;
+      const isCurrent = () => active && version === refreshVersion;
       try {
         if (active) setPathname(window.location.pathname);
         const { data } = await supabase.auth.getSession();
         const session = data.session;
-        if (!active) return;
+        if (!isCurrent()) return;
 
-        if (!session?.user) {
+        const storedRole = localStorage.getItem("hrwala-portal-role");
+        const localDraftKey = storedRole === "employer" ? "hrwala-employer-draft" : "hrwala-candidate-draft";
+        const localDraft = JSON.parse(localStorage.getItem(localDraftKey) || "{}");
+        // Dashboards also support a saved local profile without a Supabase session.
+        const hasLocalProfile = (storedRole === "employer" || storedRole === "candidate") &&
+          localDraft.profileComplete === "true" && Boolean(localDraft.email);
+        if (!session?.user && !hasLocalProfile) {
           setIsAuthenticated(false);
           setAccountRoute("");
           setImageReady(false);
@@ -31,9 +40,8 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           return;
         }
 
-        const storedRole = localStorage.getItem("hrwala-portal-role");
         const role =
-          resolveUserRole(session.user) ||
+          resolveUserRole(session?.user) ||
           (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard")
             ? "employer"
             : "candidate");
@@ -51,14 +59,14 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           const photo = await loadProfilePhoto(
             `employer-logo:${String(employerDraft.email).toLowerCase()}`,
           );
-          if (!active) return;
+          if (!isCurrent()) return;
           if (!photo) {
             setImageReady(false);
             setProfileImage("");
             return;
           }
           const nextUrl = await profilePhotoUrl(photo);
-          if (!active) return;
+          if (!isCurrent()) return;
           setProfileImage(prev => {
             if (prev !== nextUrl) setImageReady(false);
             return nextUrl;
@@ -73,20 +81,20 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           return;
         }
         const photo = await loadProfilePhoto(candidateDraft.email);
-        if (!active) return;
+        if (!isCurrent()) return;
         if (!photo) {
           setImageReady(false);
           setProfileImage("");
           return;
         }
         const nextUrl = await profilePhotoUrl(photo);
-        if (!active) return;
+        if (!isCurrent()) return;
         setProfileImage(prev => {
           if (prev !== nextUrl) setImageReady(false);
           return nextUrl;
         });
       } catch {
-        if (active) {
+        if (isCurrent()) {
           setImageReady(false);
           setProfileImage("");
         }

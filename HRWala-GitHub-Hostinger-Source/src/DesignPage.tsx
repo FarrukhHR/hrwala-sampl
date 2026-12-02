@@ -1194,17 +1194,9 @@ useEffect(() => {
     }
   });
 
-  const hussain = page.querySelector<HTMLElement>(
-    ".hussain-team-card"
-  );
-
-  if (hussain) {
-    cards.push({
-      wrapper: hussain,
-      trigger: hussain,
-      shell: false,
-    });
-  }
+  page.querySelectorAll<HTMLElement>(".hussain-team-card").forEach(card => {
+    cards.push({ wrapper: card, trigger: card, shell: false });
+  });
 
   // Pehle wrappers prepare karein.
   cards.forEach(({ wrapper, shell }) => {
@@ -1312,6 +1304,40 @@ useEffect(() => {
     Web & Application Developer with 3 years of experience in digital solutions. Founder of Hoverizon Tech Solutions, helping businesses strengthen their digital presence.
   </p>
 </article>
+      <article
+        className="hussain-team-card new-team-card new-team-abdul"
+        style={{ left: 119, top: 6200, scale: 0.82 }}
+        aria-label="Abdul Rauf"
+      >
+        <div className="hussain-card-lines" aria-hidden="true">
+          <svg width="56.471" height="34" viewBox="0 0 56.471 34" fill="none">
+            <path d="M0 1H56.471 M0 17H56.471 M0 33H56.471" stroke="black" strokeWidth="1.8" />
+          </svg>
+        </div>
+        <img className="hussain-card-photo" src={`${assetPathPrefix}/abdul-rauf.png`} alt="Abdul Rauf" />
+        <h3>Abdul Rauf</h3>
+        <p className="hussain-card-role">Graphic Designer &amp; Video Editor</p>
+        <p className="hussain-card-description">
+          Graphic Designer and Video Editor with 3 years of experience. Co-Founder of Hoverizon Tech Solutions, also leading HRwala design and visual branding.
+        </p>
+      </article>
+      <article
+        className="hussain-team-card new-team-card new-team-tanzeela"
+        style={{ left: 427, top: 6200, scale: 0.82 }}
+        aria-label="Tanzeela"
+      >
+        <div className="hussain-card-lines" aria-hidden="true">
+          <svg width="56.471" height="34" viewBox="0 0 56.471 34" fill="none">
+            <path d="M0 1H56.471 M0 17H56.471 M0 33H56.471" stroke="black" strokeWidth="1.8" />
+          </svg>
+        </div>
+        <img className="hussain-card-photo" src={`${assetPathPrefix}/tanzeela.png`} alt="Tanzeela" />
+        <h3>Tanzeela</h3>
+        <p className="hussain-card-role">Digital Marketing Expert</p>
+        <p className="hussain-card-description">
+          Digital Marketing Expert with 3 years of experience and CEO of Hoverizon Tech Solutions. Leads HRwala digital marketing strategy and campaigns.
+        </p>
+      </article>
       <button className="design-action-button" style={{ left: 82.29, top: 1605.65, width: 157.176, height: 39.529 }} type="button" aria-label="Explore Job Portal" onClick={() => window.location.assign("https://hrwala.net/job-portal")} />
       <button className="design-action-button" style={{ left: 105, top: 1902, width: 157.176, height: 39.529 }} type="button" aria-label="Find Your Dream Job" onClick={() => window.location.assign("https://hrwala.net/job-portal")} />
       <button className="design-action-button" style={{ left: 824, top: 1902, width: 138, height: 39.529 }} type="button" aria-label="Start Hiring" onClick={() => window.location.assign("https://hrwala.net/login")} />
