@@ -1,4 +1,4 @@
-﻿.candidate-dashboard.is-profile-summary .dashboard-shell{height:auto;min-height:calc(100dvh - 8.194444vw - 24px);align-items:start}
+.candidate-dashboard.is-profile-summary .dashboard-shell{height:auto;min-height:calc(100dvh - 8.194444vw - 24px);align-items:start}
 .candidate-profile-card{min-width:0;width:100%;max-width:100%;padding:24px 34px 30px;border:1px solid #d9e3ef;border-radius:23px;background:#fff;color:#12171f}
 .candidate-profile-identity{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding:8px 0 28px;min-height:140px}
 .candidate-profile-person{grid-column:1;display:flex;align-items:center;justify-content:flex-start;gap:22px;min-width:0;max-width:100%}

@@ -80,14 +80,14 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   }
   .candidate-dashboard[data-dashboard-section='settings'] .dashboard-content-panel>.candidate-settings{height:100%}
   .candidate-dashboard[data-dashboard-section='privacy'] main.dashboard-shell{
-    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
-    height:calc(100dvh - 13.194444cqw);min-height:0;padding:12px 14px 14px;overflow:hidden
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+    height:auto;min-height:calc(100dvh - 13.194444cqw);padding:12px 14px 14px;overflow:visible
   }
   .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-transition{
-    height:100%;min-height:0;padding:14px 14px 16px;overflow:hidden
+    height:auto;min-height:0;padding:14px 14px 20px;overflow:visible
   }
   .candidate-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{
-    height:100%;overflow:hidden
+    height:auto;overflow:visible
   }
   .candidate-dashboard[data-dashboard-section='profile'] .dashboard-content-transition{
     padding:18px 16px 22px;border-color:transparent
