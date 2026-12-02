@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
 import "./employer-jobs.css";
 
 type Props = {
   jobs: PostedJobRecord[];
+  applications: JobApplication[];
   fallbackCompanyName?: string;
   onPostJob: () => void;
+  onSelectJob: (job: PostedJobRecord) => void;
   onChangeStatus: (jobId: string, nextStatus: "Open" | "Closed") => void;
 };
 
@@ -13,8 +16,10 @@ const statusCaretSrc = "/assets/portal-account/employer-status-caret.svg";
 
 export default function EmployerJobs({
   jobs,
+  applications,
   fallbackCompanyName,
   onPostJob,
+  onSelectJob,
   onChangeStatus,
 }: Props) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -73,8 +78,20 @@ export default function EmployerJobs({
             jobs.map(job => {
               const isOpen = job.status === "Open";
               const menuOpen = openMenuId === job.id;
+              const jobApps = applications.filter(
+                app =>
+                  app.jobId === job.id ||
+                  app.jobTitle.trim().toLowerCase() === job.jobTitle.trim().toLowerCase(),
+              );
+              const viewedCount = jobApps.length
+                ? jobApps.filter(app => app.status !== "Applied").length
+                : (job.viewedApplicants ?? 0);
+              const newCount = jobApps.length
+                ? jobApps.filter(app => app.status === "Applied").length
+                : (job.newApplicants ?? 0);
               const meta = [
                 job.companyName || fallbackCompanyName || "Company",
+                job.industry,
                 job.location,
                 job.jobType,
               ]
@@ -84,8 +101,14 @@ export default function EmployerJobs({
               return (
                 <article key={job.id} className="ejobs-row">
                   <div className="ejobs-title-cell">
-                    <h3>{job.jobTitle}</h3>
-                    <p className="ejobs-meta">{meta}</p>
+                    <button
+                      type="button"
+                      className="ejobs-title-btn"
+                      onClick={() => onSelectJob(job)}
+                    >
+                      <h3>{job.jobTitle}</h3>
+                      <p className="ejobs-meta">{meta}</p>
+                    </button>
                   </div>
 
                   <div className="ejobs-cell ejobs-cell-deadline" data-label="Deadline">
@@ -93,11 +116,25 @@ export default function EmployerJobs({
                   </div>
 
                   <div className="ejobs-cell ejobs-cell-count" data-label="Viewed">
-                    <span>{job.viewedApplicants ?? 0}</span>
+                    <button
+                      type="button"
+                      className="ejobs-count-btn"
+                      aria-label={`View ${viewedCount} reviewed applicants for ${job.jobTitle}`}
+                      onClick={() => onSelectJob(job)}
+                    >
+                      {viewedCount}
+                    </button>
                   </div>
 
                   <div className="ejobs-cell ejobs-cell-count" data-label="New">
-                    <span>{job.newApplicants ?? 0}</span>
+                    <button
+                      type="button"
+                      className="ejobs-count-btn"
+                      aria-label={`View ${newCount} new applicants for ${job.jobTitle}`}
+                      onClick={() => onSelectJob(job)}
+                    >
+                      {newCount}
+                    </button>
                   </div>
 
                   <div className="ejobs-status-cell">

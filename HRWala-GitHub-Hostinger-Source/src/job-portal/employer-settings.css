@@ -1,0 +1,77 @@
+.employer-settings{
+  min-width:0;height:100%;overflow-y:auto;color:#111;font-family:DashboardPoppins,sans-serif
+}
+.employer-settings>h2{
+  margin:0;font:700 28px/1.3 DashboardPoppins,sans-serif;letter-spacing:-.4px;color:#000
+}
+.esettings-divider{height:1px;margin:14px 0 0;background:#dfe7f1}
+.esettings-password-row{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:24px 0;border-bottom:1px solid #dfe7f1
+}
+.esettings-password-row h3{
+  margin:0;font:700 20px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.4px;color:#000
+}
+.esettings-password-row p{
+  margin:6px 0 0;font:400 13px/1.5 DashboardPoppins,sans-serif;color:#757575
+}
+.esettings-password-btn{
+  min-width:177px;min-height:46px;padding:10px 22px;border:0;border-radius:8px;
+  background:#0144ab;color:#fff;font:700 15px/1.4 DashboardPoppins,sans-serif;
+  cursor:pointer;flex-shrink:0;transition:background-color 150ms ease
+}
+.esettings-password-btn:hover{background:#003b99}
+.esettings-password-btn:disabled{opacity:.6;cursor:not-allowed}
+.esettings-notifications{padding-top:24px}
+.esettings-notifications-head{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px
+}
+.esettings-notifications-head h3{
+  margin:0;font:700 18px/1.35 DashboardPoppins,sans-serif;color:#000
+}
+.esettings-email-col{
+  min-width:40px;text-align:center;font:600 14px/1.3 DashboardPoppins,sans-serif;color:#3d3d3d
+}
+.esettings-list{display:flex;flex-direction:column}
+.esettings-row{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:16px 0;border-bottom:1px solid #dfe7f1;cursor:pointer
+}
+.esettings-row-text{min-width:0}
+.esettings-row-text strong{
+  display:block;font:600 15px/1.4 DashboardPoppins,sans-serif;color:#000
+}
+.esettings-row-text small{
+  display:block;margin-top:3px;font:400 13px/1.45 DashboardPoppins,sans-serif;color:#757575
+}
+.esettings-toggle{position:relative;display:inline-flex;width:40px;height:22px;flex-shrink:0;cursor:pointer}
+.esettings-toggle input{position:absolute;opacity:0;width:0;height:0}
+.esettings-toggle>span{
+  position:absolute;inset:0;border-radius:11px;background:#c9d5e4;transition:background-color .2s ease
+}
+.esettings-toggle>span::after{
+  content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .2s ease
+}
+.esettings-toggle input:checked+span{background:#0144ab}
+.esettings-toggle input:checked+span::after{transform:translateX(18px)}
+.esettings-notice{margin:16px 0 0;color:#176b3a;font-size:13px;line-height:1.5}
+.esettings-notice.is-error{color:#b42318}
+@media(min-width:1101px) and (max-height:760px){
+  .esettings-password-row{padding:18px 0}
+  .esettings-notifications{padding-top:18px}
+  .esettings-row{padding:13px 0}
+}
+@media(max-width:800px){
+  .employer-settings{height:auto;overflow:visible}
+  .employer-settings>h2{font-size:21px}
+  .esettings-password-row{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 0}
+  .esettings-password-row h3{font-size:16px}
+  .esettings-password-btn{width:100%;min-width:0;min-height:42px;border-radius:10px;font-size:14px}
+  .esettings-notifications{padding-top:18px}
+  .esettings-notifications-head h3{font-size:16px}
+  .esettings-email-col{font-size:13px}
+  .esettings-row{gap:14px;padding:14px 0}
+  .esettings-row-text strong{font-size:14px}
+  .esettings-row-text small{font-size:12.5px}
+}

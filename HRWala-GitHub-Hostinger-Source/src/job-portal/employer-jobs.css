@@ -39,12 +39,23 @@
 .ejobs-row:last-child{border-bottom:0}
 .ejobs-row:hover{background:#fafcff}
 .ejobs-title-cell{min-width:0}
-.ejobs-title-cell h3{
-  margin:0;font:700 17px/1.35 DashboardPoppins,sans-serif;color:#000;overflow-wrap:anywhere
+.ejobs-title-btn{
+  display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer
 }
+.ejobs-title-btn h3{
+  margin:0;font:700 17px/1.35 DashboardPoppins,sans-serif;color:#000;overflow-wrap:anywhere;
+  transition:color 140ms ease
+}
+.ejobs-title-btn:hover h3{color:#0144ab;text-decoration:underline;text-underline-offset:3px}
 .ejobs-meta{margin:4px 0 0;font:400 13px/1.45 DashboardPoppins,sans-serif;color:#757575;overflow-wrap:anywhere}
 .ejobs-cell{font:400 15px/1.4 DashboardPoppins,sans-serif;color:#192d49}
 .ejobs-cell-count{text-align:center}
+.ejobs-count-btn{
+  padding:2px 8px;border:0;border-radius:6px;background:transparent;
+  font:400 15px/1.4 DashboardPoppins,sans-serif;color:#192d49;cursor:pointer;
+  transition:background-color 140ms ease,color 140ms ease
+}
+.ejobs-count-btn:hover{background:#edf3fb;color:#0144ab}
 .ejobs-status-cell{display:flex;justify-content:center}
 .ejobs-status-wrap{position:relative;display:inline-flex}
 .ejobs-status-pill{

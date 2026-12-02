@@ -3,7 +3,16 @@ import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
+import {
+  loadSelfCandidatePhoto,
+  readApplications,
+  subscribeApplications,
+  updateApplicationStatus,
+  type ApplicationStatus,
+  type JobApplication,
+} from "./applications";
 import CandidateSettings from "./CandidateSettings";
+import EmployerCandidates, { type JobFilterSelection } from "./EmployerCandidates";
 import EmployerJobPost, {
   readEmployerJobs,
   writeEmployerJobs,
@@ -11,6 +20,7 @@ import EmployerJobPost, {
 } from "./EmployerJobPost";
 import EmployerJobs from "./EmployerJobs";
 import EmployerProfile from "./EmployerProfile";
+import EmployerSettings from "./EmployerSettings";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 
@@ -133,6 +143,9 @@ export default function EmployerDashboard() {
   const [bannerBusy, setBannerBusy] = useState(false);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
+  const [applications, setApplications] = useState<JobApplication[]>(() => readApplications());
+  const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
+  const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
 
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
@@ -225,6 +238,28 @@ export default function EmployerDashboard() {
     };
   }, [draft.email]);
 
+  useEffect(() => {
+    let active = true;
+    const syncApps = () => {
+      if (active) setApplications(readApplications());
+    };
+    const syncSelfPhoto = () => {
+      void loadSelfCandidatePhoto().then(url => {
+        if (active) setSelfPhotoUrl(url);
+      });
+    };
+    syncApps();
+    syncSelfPhoto();
+    const unsub = subscribeApplications(() => {
+      syncApps();
+      syncSelfPhoto();
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
+
   useLayoutEffect(() => {
     const nav = sidebarNavRef.current;
     const indicator = sidebarIndicatorRef.current;
@@ -258,6 +293,9 @@ export default function EmployerDashboard() {
     if (index === 0 && savedProfile.profileComplete === "true") {
       sessionStorage.removeItem("hrwala-employer-profile-mode");
       setShowProfile(true);
+    }
+    if (index === 3) {
+      setSelectedJobFilter(null);
     }
     if (index === activeSection) {
       if (mobileMenu.current) mobileMenu.current.open = false;
@@ -294,6 +332,25 @@ export default function EmployerDashboard() {
       writeEmployerJobs(next);
       return next;
     });
+  }
+
+  function handleApplicationStatusChange(applicationId: string, nextStatus: ApplicationStatus) {
+    setApplications(updateApplicationStatus(applicationId, nextStatus));
+  }
+
+  function openJobCandidates(job: PostedJobRecord) {
+    setSelectedJobFilter({
+      jobId: job.id,
+      jobTitle: job.jobTitle,
+      jobCategory: job.industry,
+    });
+    if (activeSection !== 3) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", "candidates");
+      history.pushState({}, "", url.pathname + url.search + url.hash);
+      setActiveSection(3);
+    }
+    if (mobileMenu.current) mobileMenu.current.open = false;
   }
 
   function formattedFieldHandlers(fieldName: "contact" | "ntn", formatter: (value: string) => string) {
@@ -723,8 +780,10 @@ export default function EmployerDashboard() {
           >
             <EmployerJobs
               jobs={postedJobs}
+              applications={applications}
               fallbackCompanyName={savedProfile.companyName}
               onPostJob={() => selectSection(1)}
+              onSelectJob={openJobCandidates}
               onChangeStatus={handleJobStatusChange}
             />
           </div>
@@ -734,14 +793,14 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 3}
             inert={activeSection !== 3}
           >
-            <section className="employer-placeholder" aria-label="Candidates">
-              <h2>Candidates</h2>
-              <div className="employer-placeholder-divider" />
-              <div className="employer-placeholder-card">
-                <h3>Applicant Pipeline</h3>
-                <p>Candidate applications for your job openings will appear here for review and shortlisting.</p>
-              </div>
-            </section>
+            <EmployerCandidates
+              applications={applications}
+              selfPhotoUrl={selfPhotoUrl}
+              selectedJob={selectedJobFilter}
+              onClearJobFilter={() => setSelectedJobFilter(null)}
+              onSelectJobFilter={job => setSelectedJobFilter(job)}
+              onChangeStatus={handleApplicationStatusChange}
+            />
           </div>
 
           <div
@@ -749,7 +808,7 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 4}
             inert={activeSection !== 4}
           >
-            <CandidateSettings mode="settings" />
+            <EmployerSettings employerEmail={savedProfile.email} />
           </div>
 
           <div

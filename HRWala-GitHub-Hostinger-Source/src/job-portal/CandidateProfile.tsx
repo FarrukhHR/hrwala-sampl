@@ -1,4 +1,4 @@
-﻿import './candidate-profile.css';
+import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
 
 type Row = string[];
