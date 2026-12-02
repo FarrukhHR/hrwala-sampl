@@ -35,6 +35,10 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .candidate-dashboard[data-dashboard-section='cv'] .dashboard-content-transition{position:relative;height:100%;overflow:hidden}
 .candidate-dashboard[data-dashboard-section='cv'] .dashboard-content-panel:not(.is-active){position:absolute;inset:0}
 .candidate-dashboard[data-dashboard-section='cv'] .dashboard-content-panel.is-active{height:100%;overflow:hidden}
+.candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{height:calc(100dvh - 8.194444cqw - 24px);min-height:0;grid-template-rows:minmax(0,1fr);align-items:start}
+.candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{position:relative;height:100%;overflow:hidden}
+.candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel:not(.is-active){position:absolute;inset:0}
+.candidate-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{height:100%;overflow:hidden}
 @media(max-width:800px){
  .candidate-dashboard[data-dashboard-section='cv'] main.dashboard-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;height:calc(100dvh - 13.194444cqw)}
 }

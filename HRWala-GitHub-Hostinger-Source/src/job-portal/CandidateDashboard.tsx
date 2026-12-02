@@ -741,7 +741,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : 'profile'}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : 'profile'}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
