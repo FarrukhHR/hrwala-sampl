@@ -11,7 +11,8 @@ type Props = {
   experiences: Row[];
   expertise: Row[];
   skills: Row[];
-  onEdit: () => void;
+  onEdit?: () => void;
+  readOnly?: boolean;
 };
 const assets = '/assets/portal-account/';
 const shown = (value?: string) => value?.trim() || 'Not provided';
@@ -32,7 +33,7 @@ function ProfileTable({ title, columns, rows, className = '' }: {
   </section>;
 }
 
-export default function CandidateProfile({ draft, photoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit }: Props) {
+export default function CandidateProfile({ draft, photoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false }: Props) {
   const name = shown(draft.fullName);
   const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'HR';
   const headline = [experiences[0]?.[0] || professions[0]?.[0], draft.city].filter(Boolean).join(' - ');
@@ -47,9 +48,11 @@ export default function CandidateProfile({ draft, photoUrl, academics, certifica
         <p className="candidate-profile-email">{shown(draft.email)}</p>
       </div>
       </div>
-      <button className="candidate-profile-edit" type="button" onClick={onEdit}>
-        <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
-      </button>
+      {!readOnly && onEdit ? (
+        <button className="candidate-profile-edit" type="button" onClick={onEdit}>
+          <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
+        </button>
+      ) : null}
     </header>
     <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
