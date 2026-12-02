@@ -553,6 +553,22 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 }
 
 /* Keep the original upload dimensions, with enough room before the action row. */
+@media(max-width:800px){
+  .candidate-dashboard{background:#fff}
+  .candidate-dashboard main.dashboard-shell{border-top-left-radius:24px;border-top-right-radius:24px}
+  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) main.dashboard-shell{
+    height:auto;min-height:calc(100dvh - 13.194444cqw);grid-template-rows:auto auto;align-content:start;gap:0;overflow:visible
+  }
+  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .dashboard-mobile-navigation{margin-bottom:12px}
+  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .dashboard-content-transition{
+    height:auto;min-height:0;padding:18px 16px 20px;overflow:visible
+  }
+  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .dashboard-content-panel.is-active{
+    height:auto;overflow:visible
+  }
+  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .dashboard-content-panel:not(.is-active){overflow:hidden}
+  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .dashboard-content-panel>.candidate-settings{height:auto;min-height:0;overflow:visible}
+}
 @media(min-width:1101px){
   .dashboard-shell:has(.dashboard-personal-layout){height:auto;min-height:max(550px,calc(100dvh - 8.194444vw - 24px))}
   .dashboard-personal-layout{flex:1 0 auto;min-height:min-content}
