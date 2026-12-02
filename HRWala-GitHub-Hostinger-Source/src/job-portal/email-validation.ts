@@ -155,14 +155,6 @@ export function validateRoleEmailSync(
     };
   }
 
-  if (role === "employer" && PERSONAL_EMAIL_DOMAINS.has(domain)) {
-    return {
-      ok: false,
-      message:
-        "Employers must use an original business email address (e.g., name@yourcompany.com). Personal emails like Gmail, Yahoo, or Outlook are not allowed.",
-    };
-  }
-
   return { ok: true, domain };
 }
 
@@ -220,13 +212,13 @@ export async function validateRoleEmail(
   const sync = validateRoleEmailSync(email, role);
   if (!sync.ok) return sync;
 
-  if (role === "employer") {
+  if (role === "employer" && !PERSONAL_EMAIL_DOMAINS.has(sync.domain)) {
     const hasMx = await verifyDomainHasMailServer(sync.domain);
     if (hasMx === false) {
       return {
         ok: false,
         message:
-          "This business email domain could not be verified as an active mail domain. Please enter an original company email address.",
+          "This email domain could not be verified as an active mail domain. Please enter a valid email address.",
       };
     }
   }

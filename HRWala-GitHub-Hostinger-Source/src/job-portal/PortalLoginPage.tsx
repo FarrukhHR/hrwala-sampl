@@ -401,14 +401,14 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                     />
                   </label>
                   <label className="portal-login-field">
-                    {employer ? "Business Email Address" : "Personal Email Address"}
+                    {employer ? "Email Address" : "Personal Email Address"}
                     <input
                       type="email"
                       name="email"
                       autoComplete="email"
                       placeholder={
                         employer
-                          ? "Enter your business email (e.g. name@company.com)"
+                          ? "Enter your email (e.g. name@gmail.com)"
                           : "Enter your personal email (e.g. name@gmail.com)"
                       }
                       required
@@ -515,7 +515,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
               <h2>Log in to HRwala</h2>
               <p className="portal-login-intro">Access your profile</p>
               <label className="portal-login-field">
-                {employer ? "Business Email Address" : "Personal Email Address"}
+                {employer ? "Email Address" : "Personal Email Address"}
                 <input
                   type="email"
                   name="email"
@@ -524,7 +524,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                   onChange={event => setLoginEmail(event.target.value)}
                   placeholder={
                     employer
-                      ? "Enter your business email (e.g. name@company.com)"
+                      ? "Enter your email (e.g. name@gmail.com)"
                       : "Enter your personal email (e.g. name@gmail.com)"
                   }
                   required
