@@ -55,6 +55,8 @@ export default function CandidateJobs() {
         ))}
       </div>
 
+      <div className="candidate-jobs-divider" aria-hidden="true" />
+
       <div className="candidate-jobs-content" key={tab}>
         {tab === 2 && visibleJobs.length > 0 && (
           <button type="button" className="candidate-jobs-clear" onClick={() => setAlerts([])}>
