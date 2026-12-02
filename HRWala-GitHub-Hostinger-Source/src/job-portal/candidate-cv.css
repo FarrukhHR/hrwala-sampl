@@ -24,13 +24,14 @@
 .candidate-cv-preview-error{margin:auto;color:#576780;font-size:13px}
 .candidate-cv-state>p{margin:3px 0 0;color:#757575;font-size:13px;line-height:20px;overflow-wrap:anywhere}
 .candidate-cv-state .candidate-cv-filename{color:#0144ab;font-weight:600}
-.candidate-cv-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
-.candidate-cv-file-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:16px 18px;border:1px solid #d9e3ef;border-radius:10px;background:#fff}
+.candidate-cv-state h3{margin-bottom:0}
+.candidate-cv-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.candidate-cv-file-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;min-height:68px;padding:12px 16px;border:1px solid #d9e3ef;border-radius:10px;background:#fff}
 .candidate-cv-file-row:first-child:last-child{grid-column:1/-1}
 .candidate-cv-file-row>div:first-child{min-width:0}
 .candidate-cv-file-row p{margin:3px 0 0;color:#69798f;font-size:12px}
 .candidate-cv-file-row .candidate-cv-filename{overflow:hidden;margin:0;color:#0144ab;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
-.candidate-cv-file-actions{display:flex;flex-wrap:nowrap;gap:16px;margin-top:0;flex-shrink:0}
+.candidate-cv-file-actions{display:flex;align-items:center;flex-wrap:nowrap;gap:16px;margin-top:0;flex-shrink:0}
 .candidate-cv-file-actions :is(a,button){padding:0;border:0;background:transparent;color:#0144ab;font:600 13px/20px DashboardPoppins,sans-serif;text-decoration:underline;cursor:pointer}
 .candidate-cv-file-actions .is-delete{color:#b42318}
 .candidate-cv-notice{margin:16px 0 0;color:#40526a;font-size:13px;line-height:1.6}

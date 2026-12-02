@@ -45,7 +45,7 @@ export default function CandidateCv({ owner }: { owner: string }) {
       const updated = [...files, next];
       await saveCandidateCvs(owner, updated);
       setFiles(updated);
-      setNotice('Your CV has been saved on this device.');
+      setNotice('');
     } catch {
       setNotice('Your CV could not be saved. Please try again.');
     } finally {
@@ -59,7 +59,7 @@ export default function CandidateCv({ owner }: { owner: string }) {
       const updated = files.filter((_, row) => row !== index);
       await saveCandidateCvs(owner, updated);
       setFiles(updated);
-      setNotice('Your CV has been removed from this device.');
+      setNotice('');
     } catch {
       setNotice('Your CV could not be removed. Please try again.');
     } finally {
