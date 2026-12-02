@@ -7,6 +7,7 @@ import PortalLoginPage from "./PortalLoginPage";
 import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
 import { supabase } from "../supabase";
+import { resolveUserRole } from "./auth-role";
 import { flushSync } from "react-dom";
 const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
@@ -19,6 +20,7 @@ const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => window.location.pathname);
+  const [employeePostNotice, setEmployeePostNotice] = useState(false);
   useEffect(() => {
     if (legacyLoginPath(window.location.pathname)) {
       history.replaceState({}, "", `/login${window.location.search}${window.location.hash}`);
@@ -66,10 +68,25 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         void supabase.auth.getSession().then(({ data }) => {
           if (!isPortalRoute(window.location.pathname)) return;
           if (data.session) {
-            // Keep the existing portal action available for authenticated visitors.
-            action.dataset.authenticatedAction = "true";
-            action.click();
-            delete action.dataset.authenticatedAction;
+            if (intent === "find") {
+              const search = document.querySelector<HTMLInputElement>(".jp-search input");
+              search?.focus();
+              search?.scrollIntoView({
+                block: "center",
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+              });
+              return;
+            }
+            const role =
+              resolveUserRole(data.user) ||
+              (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate");
+            if (role === "employer") {
+              history.pushState({}, "", "/employer-dashboard?tab=job-post");
+              update();
+              window.scrollTo({ top: 0, behavior: "auto" });
+            } else {
+              setEmployeePostNotice(true);
+            }
             return;
           }
           history.pushState({}, "", `/signup?intent=${intent}`);
@@ -157,6 +174,15 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         <JobPortalPage />
       ) : (
         children
+      )}
+      {employeePostNotice && (
+        <div className="portal-role-dialog-backdrop" role="presentation" onClick={() => setEmployeePostNotice(false)}>
+          <div className="portal-role-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-role-dialog-title" onClick={event => event.stopPropagation()}>
+            <h2 id="portal-role-dialog-title">Employer account required</h2>
+            <p>You are currently signed in as an employee. Posting a job is available from an employer account.</p>
+            <button type="button" onClick={() => setEmployeePostNotice(false)}>Got it</button>
+          </div>
+        </div>
       )}
     </div>
   );
