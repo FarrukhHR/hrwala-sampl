@@ -237,13 +237,13 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   .dashboard-mobile-navigation summary{display:flex;align-items:center;justify-content:center;gap:11px;min-height:48px;padding:8px 44px;list-style:none;cursor:pointer;color:#fff;text-align:center}
   .dashboard-mobile-navigation summary::-webkit-details-marker{display:none}
   .dashboard-menu-current{display:flex;min-width:0;align-items:center;justify-content:center}
-  .dashboard-menu-current strong{font-size:15px;line-height:1.25;font-weight:700;color:#fff}
+  .dashboard-menu-current strong{font-size:16px;line-height:1.25;font-weight:700;color:#fff}
   .dashboard-menu-chevron{position:absolute;right:16px;width:18px;height:18px;transition:transform .25s ease}
   .dashboard-mobile-navigation[open] .dashboard-menu-chevron{transform:rotate(180deg)}
   .dashboard-mobile-navigation summary:focus-visible{outline:3px solid #f6ac04;outline-offset:3px;border-radius:12px}
   .dashboard-menu-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;padding:8px;border:1px solid #d5e1ef;border-radius:12px;background:#fff;box-shadow:0 10px 25px rgba(31,66,112,.12);transform-origin:top;animation:dashboard-dropdown-in .25s ease-out}
   
-  .dashboard-sidebar .dashboard-menu-panel button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:45px;margin:0;padding:10px;border-radius:8px;text-align:left;font-size:12px;line-height:1.4;white-space:normal}
+  .dashboard-sidebar .dashboard-menu-panel button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:47px;margin:0;padding:11px 12px;border-radius:8px;text-align:left;font-size:13.5px;line-height:1.4;white-space:normal}
   .dashboard-sidebar .dashboard-menu-panel button.is-active{background:#eef5ff;color:#0144ab}
   .dashboard-sidebar .dashboard-menu-panel button:disabled{background:#fff;color:#748298;opacity:1}
   .dashboard-menu-status{display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:9px;color:#748298}

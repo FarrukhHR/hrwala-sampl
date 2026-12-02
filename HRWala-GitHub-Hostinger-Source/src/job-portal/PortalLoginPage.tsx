@@ -44,11 +44,35 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
       (data.user?.user_metadata?.full_name as string | undefined) ||
       (data.user?.user_metadata?.name as string | undefined) ||
       "";
-    localStorage.setItem(
-      "hrwala-candidate-draft",
-      JSON.stringify({ fullName, email: data.user?.email || email }),
-    );
-    history.pushState({}, "", "/dashboard");
+    const resolvedEmail = data.user?.email || email;
+    if (employer) {
+      localStorage.setItem("hrwala-portal-role", "employer");
+      let existing: Record<string, string> = {};
+      try {
+        existing = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
+      } catch {
+        existing = {};
+      }
+      const sameAccount =
+        typeof existing.email === "string" &&
+        existing.email.toLowerCase() === resolvedEmail.toLowerCase();
+      const companyName =
+        (sameAccount && existing.companyName) ||
+        (data.user?.user_metadata?.company_name as string | undefined) ||
+        fullName;
+      localStorage.setItem(
+        "hrwala-employer-draft",
+        JSON.stringify({ ...(sameAccount ? existing : {}), companyName, email: resolvedEmail }),
+      );
+      history.pushState({}, "", "/employer-dashboard");
+    } else {
+      localStorage.setItem("hrwala-portal-role", "candidate");
+      localStorage.setItem(
+        "hrwala-candidate-draft",
+        JSON.stringify({ fullName, email: resolvedEmail }),
+      );
+      history.pushState({}, "", "/dashboard");
+    }
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }
@@ -57,9 +81,12 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
     if (busy) return;
     setBusy(true);
     setMessage("");
+    localStorage.setItem("hrwala-portal-role", employer ? "employer" : "candidate");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/dashboard` },
+      options: {
+        redirectTo: `${window.location.origin}${employer ? "/employer-dashboard" : "/dashboard"}`,
+      },
     });
     if (error) {
       setMessage(error.message);
@@ -85,14 +112,27 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
       setMessage("Passwords do not match.");
       return;
     }
-    localStorage.setItem(
-      "hrwala-candidate-draft",
-      JSON.stringify({
-        fullName: fields.get("name") || "",
-        email: fields.get("email") || "",
-      }),
-    );
-    history.pushState({}, "", "/dashboard");
+    if (employer) {
+      localStorage.setItem("hrwala-portal-role", "employer");
+      localStorage.setItem(
+        "hrwala-employer-draft",
+        JSON.stringify({
+          companyName: String(fields.get("company") || ""),
+          email: String(fields.get("email") || ""),
+        }),
+      );
+      history.pushState({}, "", "/employer-dashboard");
+    } else {
+      localStorage.setItem("hrwala-portal-role", "candidate");
+      localStorage.setItem(
+        "hrwala-candidate-draft",
+        JSON.stringify({
+          fullName: fields.get("name") || "",
+          email: fields.get("email") || "",
+        }),
+      );
+      history.pushState({}, "", "/dashboard");
+    }
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }
@@ -230,7 +270,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                 <span>I agree to the Terms of Service and Privacy Policy</span>
               </label>
 
-              <button className="portal-login-submit" type="submit" disabled={employer}>
+              <button className="portal-login-submit" type="submit">
                 Create Profile
               </button>
               {message && <p className="portal-login-message" role="status">{message}</p>}

@@ -1,0 +1,656 @@
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import SiteHeader from "../SiteHeader";
+import { supabase } from "../supabase";
+import "./candidate-dashboard.css";
+import "./employer-dashboard.css";
+import CandidateSettings from "./CandidateSettings";
+import { formatPhone, profileCities } from "./personal-details";
+import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
+
+const assets = "/assets/portal-account/";
+const sidebarItems = [
+  "Company Profile",
+  "Job Post",
+  "Jobs",
+  "Candidates",
+  "Settings",
+  "Account & Privacy",
+] as const;
+
+const sectionKeys = [
+  "company-profile",
+  "job-post",
+  "jobs",
+  "candidates",
+  "settings",
+  "privacy",
+] as const;
+
+const sectorOptions = [
+  "Business Development",
+  "Information Technology",
+  "Manufacturing",
+  "Recruitment",
+  "Services",
+  "Education",
+  "Banking",
+  "Real Estate",
+  "Healthcare",
+  "Insurance",
+  "N.G.O.",
+  "Retail",
+  "Accounting",
+  "Travel",
+  "Call Center",
+  "Construction",
+  "BPO",
+  "Consultants",
+  "Electronics",
+  "Hospitality",
+  "Other",
+] as const;
+
+type EmployerDraft = {
+  companyName: string;
+  contact: string;
+  email: string;
+  city: string;
+  ntn: string;
+  sector: string;
+  address: string;
+  website: string;
+  overview: string;
+  profileComplete: string;
+};
+
+const emptyDraft: EmployerDraft = {
+  companyName: "",
+  contact: "",
+  email: "",
+  city: "",
+  ntn: "",
+  sector: "",
+  address: "",
+  website: "",
+  overview: "",
+  profileComplete: "",
+};
+
+function readEmployerDraft(): EmployerDraft {
+  try {
+    const raw = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
+    return { ...emptyDraft, ...(raw && typeof raw === "object" ? raw : {}) };
+  } catch {
+    return emptyDraft;
+  }
+}
+
+function sectionFromSearch(search: string): number {
+  const tab = new URLSearchParams(search).get("tab");
+  if (tab === "privacy") return 5;
+  if (tab === "settings") return 4;
+  if (tab === "candidates") return 3;
+  if (tab === "jobs") return 2;
+  if (tab === "job-post") return 1;
+  return 0;
+}
+
+export default function EmployerDashboard() {
+  const [activeSection, setActiveSection] = useState(() => sectionFromSearch(window.location.search));
+  const [draft, setDraft] = useState<EmployerDraft>(() => readEmployerDraft());
+  const [logoUrl, setLogoUrl] = useState("");
+  const [bannerUrl, setBannerUrl] = useState("");
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [bannerBusy, setBannerBusy] = useState(false);
+  const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const sidebarNavRef = useRef<HTMLElement>(null);
+  const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const updateSection = () => setActiveSection(sectionFromSearch(window.location.search));
+    window.addEventListener("popstate", updateSection);
+    return () => window.removeEventListener("popstate", updateSection);
+  }, []);
+
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
+        mobileMenu.current.open = false;
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && mobileMenu.current?.open) {
+        mobileMenu.current.open = false;
+        mobileMenu.current.querySelector("summary")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const stored = readEmployerDraft();
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      const user = !error ? data.user : null;
+      if (user) {
+        const meta = user.user_metadata as Record<string, unknown> | undefined;
+        const nextDraft: EmployerDraft = {
+          ...stored,
+          companyName:
+            stored.companyName ||
+            (typeof meta?.company_name === "string" ? meta.company_name : "") ||
+            (typeof meta?.full_name === "string" ? meta.full_name : "") ||
+            (typeof meta?.name === "string" ? meta.name : ""),
+          email: user.email || stored.email || "",
+        };
+        localStorage.setItem("hrwala-portal-role", "employer");
+        localStorage.setItem("hrwala-employer-draft", JSON.stringify(nextDraft));
+        setDraft(nextDraft);
+        return;
+      }
+      if (!stored.email) {
+        history.replaceState({}, "", "/login?intent=post");
+        window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
+      } else {
+        localStorage.setItem("hrwala-portal-role", "employer");
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const ownerEmail = (draft.email || "default").toLowerCase();
+    setLogoUrl("");
+    setBannerUrl("");
+    void loadProfilePhoto(`employer-logo:${ownerEmail}`)
+      .then(photo => (photo ? profilePhotoUrl(photo) : ""))
+      .then(url => {
+        if (active) setLogoUrl(url);
+      })
+      .catch(() => {
+        if (active) setLogoUrl("");
+      });
+    void loadProfilePhoto(`employer-banner:${ownerEmail}`)
+      .then(photo => (photo ? profilePhotoUrl(photo) : ""))
+      .then(url => {
+        if (active) setBannerUrl(url);
+      })
+      .catch(() => {
+        if (active) setBannerUrl("");
+      });
+    return () => {
+      active = false;
+    };
+  }, [draft.email]);
+
+  useLayoutEffect(() => {
+    const nav = sidebarNavRef.current;
+    const indicator = sidebarIndicatorRef.current;
+    if (!nav || !indicator || window.innerWidth <= 800) return;
+    const active = nav.querySelector<HTMLButtonElement>('button[aria-current="page"]');
+    if (!active) return;
+    const update = () => {
+      const firstPosition = indicator.dataset.positioned !== "true";
+      if (firstPosition) indicator.style.transition = "none";
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.height = `${active.offsetHeight}px`;
+      indicator.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      indicator.style.visibility = "visible";
+      if (firstPosition) {
+        indicator.getBoundingClientRect();
+        indicator.dataset.positioned = "true";
+        indicator.style.transition = "";
+      }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [activeSection]);
+
+  function selectSection(index: number) {
+    if (index === activeSection) {
+      if (mobileMenu.current) mobileMenu.current.open = false;
+      return;
+    }
+    const url = new URL(window.location.href);
+    const key = sectionKeys[index];
+    if (key === "company-profile") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", key);
+    history.pushState({}, "", url.pathname + url.search + url.hash);
+    setActiveSection(index);
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }
+
+  async function uploadCompanyImage(kind: "logo" | "banner", file?: File) {
+    if (!file) return;
+    setNotice(null);
+    if (!file.type.startsWith("image/")) {
+      setNotice({ error: true, text: "Please choose a valid image file." });
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setNotice({ error: true, text: "Image must be 4 MB or smaller." });
+      return;
+    }
+    const setBusy = kind === "logo" ? setLogoBusy : setBannerBusy;
+    const setPreview = kind === "logo" ? setLogoUrl : setBannerUrl;
+    setBusy(true);
+    try {
+      const ownerKey = `employer-${kind}:${(draft.email || "default").toLowerCase()}`;
+      await storeProfilePhoto(ownerKey, file);
+      setPreview(await profilePhotoUrl(file));
+      if (kind === "logo") {
+        window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+      }
+    } catch {
+      setNotice({ error: true, text: `Your company ${kind} could not be saved. Please try again.` });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function saveCompanyProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice(null);
+    const snapshot: EmployerDraft = {
+      ...draft,
+      companyName: draft.companyName.trim(),
+      contact: formatPhone(draft.contact || ""),
+      email: draft.email.trim(),
+      ntn: draft.ntn.trim(),
+      address: draft.address.trim(),
+      website: draft.website.trim(),
+      overview: draft.overview.trim(),
+      profileComplete: "true",
+    };
+    try {
+      localStorage.setItem("hrwala-portal-role", "employer");
+      localStorage.setItem("hrwala-employer-draft", JSON.stringify(snapshot));
+      setDraft(snapshot);
+      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+      setNotice({ error: false, text: "Company profile saved." });
+    } catch {
+      setNotice({
+        error: true,
+        text: "Your changes could not be saved. Please free up browser storage and try again.",
+      });
+    }
+  }
+
+  const sectionKey = sectionKeys[activeSection] || "company-profile";
+
+  return (
+    <div
+      className="candidate-dashboard employer-dashboard"
+      data-dashboard-section={sectionKey}
+    >
+      <div className="design-page dashboard-shared-header">
+        <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
+      </div>
+
+      <main className="dashboard-shell">
+        <aside className="dashboard-sidebar">
+          <h1>Dashboard</h1>
+          <details className="dashboard-mobile-navigation" ref={mobileMenu}>
+            <summary>
+              <span className="dashboard-menu-current">
+                <strong>{sidebarItems[activeSection]}</strong>
+              </span>
+              <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div className="dashboard-menu-panel">
+              {sidebarItems.map((item, index) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={index === activeSection ? "is-active" : ""}
+                  aria-current={index === activeSection ? "page" : undefined}
+                  onClick={() => selectSection(index)}
+                >
+                  <span>{item}</span>
+                  {index === activeSection ? (
+                    <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </details>
+
+          <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
+            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
+            {sidebarItems.map((item, index) => (
+              <button
+                key={item}
+                type="button"
+                className={index === activeSection ? "is-active" : ""}
+                aria-current={index === activeSection ? "page" : undefined}
+                onClick={() => selectSection(index)}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        <div className="dashboard-content-transition" data-section={activeSection}>
+          <div
+            className={`dashboard-content-panel${activeSection === 0 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 0}
+            inert={activeSection !== 0}
+          >
+            <section className="employer-profile-section" aria-label="Company Profile">
+              <h2>Create Profile</h2>
+              <form className="employer-profile-form" onSubmit={saveCompanyProfile}>
+                <div className="employer-form-layout">
+                  <div className="employer-fields">
+                    <label className="dashboard-field">
+                      <span>Company Name</span>
+                      <input
+                        type="text"
+                        name="companyName"
+                        value={draft.companyName}
+                        placeholder="Enter company name"
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, companyName: event.target.value }))
+                        }
+                      />
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>Contact #</span>
+                      <input
+                        type="tel"
+                        name="contact"
+                        inputMode="numeric"
+                        maxLength={16}
+                        pattern="[0-9]{4} [0-9]{7}"
+                        title="Enter an 11-digit phone number."
+                        value={draft.contact}
+                        placeholder="0310 1234567"
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, contact: formatPhone(event.target.value) }))
+                        }
+                      />
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>Email address</span>
+                      <input
+                        type="email"
+                        name="email"
+                        value={draft.email}
+                        placeholder="company@example.com"
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, email: event.target.value }))
+                        }
+                      />
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>City</span>
+                      <select
+                        name="city"
+                        aria-label="City"
+                        value={draft.city}
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, city: event.target.value }))
+                        }
+                      >
+                        <option value="" disabled>Select city</option>
+                        {draft.city && !profileCities.includes(draft.city) && (
+                          <option value={draft.city}>{draft.city}</option>
+                        )}
+                        {profileCities.map(city => (
+                          <option key={city} value={city}>{city}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>NTN - no.</span>
+                      <input
+                        type="text"
+                        name="ntn"
+                        value={draft.ntn}
+                        placeholder="e.g. 35202-0648408-5"
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, ntn: event.target.value }))
+                        }
+                      />
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>Sector</span>
+                      <select
+                        name="sector"
+                        aria-label="Sector"
+                        value={draft.sector}
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, sector: event.target.value }))
+                        }
+                      >
+                        <option value="" disabled>Select sector</option>
+                        {draft.sector && !(sectorOptions as readonly string[]).includes(draft.sector) && (
+                          <option value={draft.sector}>{draft.sector}</option>
+                        )}
+                        {sectorOptions.map(sector => (
+                          <option key={sector} value={sector}>{sector}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>Address</span>
+                      <input
+                        type="text"
+                        name="address"
+                        value={draft.address}
+                        placeholder="Enter company address"
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, address: event.target.value }))
+                        }
+                      />
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>Website</span>
+                      <input
+                        type="url"
+                        name="website"
+                        value={draft.website}
+                        placeholder="https://yourcompany.com"
+                        onChange={event =>
+                          setDraft(current => ({ ...current, website: event.target.value }))
+                        }
+                      />
+                    </label>
+
+                    <label className="dashboard-field employer-overview-field">
+                      <span>Overview</span>
+                      <textarea
+                        name="overview"
+                        value={draft.overview}
+                        placeholder="Write company overview"
+                        required
+                        onChange={event =>
+                          setDraft(current => ({ ...current, overview: event.target.value }))
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  <div className="employer-side-column">
+                    <div className="employer-uploads">
+                      <label className={`dashboard-upload employer-upload-box${logoUrl ? " has-photo" : ""}`}>
+                        <input
+                          type="file"
+                          name="companyLogo"
+                          accept="image/*"
+                          disabled={logoBusy}
+                          onChange={event => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            void uploadCompanyImage("logo", file);
+                          }}
+                        />
+                        {logoUrl ? (
+                          <>
+                            <img className="dashboard-upload-preview" src={logoUrl} alt="Company logo" />
+                            <span className="dashboard-photo-status">
+                              <span aria-hidden="true">✓</span> Uploaded
+                            </span>
+                            <strong className="dashboard-photo-change">Change</strong>
+                          </>
+                        ) : (
+                          <>
+                            <img src={`${assets}employer-logo-upload.svg`} alt="" width="18" height="17" />
+                            <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}</strong>
+                            <span>Max upload size: 4 MB</span>
+                          </>
+                        )}
+                      </label>
+
+                      <label className={`dashboard-upload employer-upload-box${bannerUrl ? " has-photo" : ""}`}>
+                        <input
+                          type="file"
+                          name="companyBanner"
+                          accept="image/*"
+                          disabled={bannerBusy}
+                          onChange={event => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            void uploadCompanyImage("banner", file);
+                          }}
+                        />
+                        {bannerUrl ? (
+                          <>
+                            <img className="dashboard-upload-preview" src={bannerUrl} alt="Company banner" />
+                            <span className="dashboard-photo-status">
+                              <span aria-hidden="true">✓</span> Uploaded
+                            </span>
+                            <strong className="dashboard-photo-change">Change</strong>
+                          </>
+                        ) : (
+                          <>
+                            <img src={`${assets}employer-banner-upload.svg`} alt="" width="19" height="18" />
+                            <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}</strong>
+                            <span>Max upload size: 4 MB</span>
+                            <small>1017 x 127</small>
+                          </>
+                        )}
+                      </label>
+                    </div>
+
+                    <div className="employer-submit-wrap">
+                      <button
+                        className="employer-submit-btn"
+                        type="submit"
+                        disabled={logoBusy || bannerBusy}
+                      >
+                        Create Profile
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                {notice && (
+                  <p
+                    className={`employer-form-notice${notice.error ? " is-error" : ""}`}
+                    role={notice.error ? "alert" : "status"}
+                  >
+                    {notice.text}
+                  </p>
+                )}
+              </form>
+            </section>
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 1 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 1}
+            inert={activeSection !== 1}
+          >
+            <section className="employer-placeholder" aria-label="Job Post">
+              <h2>Job Post</h2>
+              <div className="employer-placeholder-divider" />
+              <div className="employer-placeholder-card">
+                <h3>Post a New Job</h3>
+                <p>Complete your company profile first to publish job openings on the HRwala Job Portal.</p>
+              </div>
+            </section>
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 2 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 2}
+            inert={activeSection !== 2}
+          >
+            <section className="employer-placeholder" aria-label="Jobs">
+              <h2>Jobs</h2>
+              <div className="employer-placeholder-divider" />
+              <div className="employer-placeholder-card">
+                <h3>Your Active Listings</h3>
+                <p>Jobs you publish will appear here so you can manage status and track views.</p>
+              </div>
+            </section>
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 3 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 3}
+            inert={activeSection !== 3}
+          >
+            <section className="employer-placeholder" aria-label="Candidates">
+              <h2>Candidates</h2>
+              <div className="employer-placeholder-divider" />
+              <div className="employer-placeholder-card">
+                <h3>Applicant Pipeline</h3>
+                <p>Candidate applications for your job openings will appear here for review and shortlisting.</p>
+              </div>
+            </section>
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 4 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 4}
+            inert={activeSection !== 4}
+          >
+            <CandidateSettings mode="settings" />
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 5 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 5}
+            inert={activeSection !== 5}
+          >
+            <CandidateSettings mode="privacy" />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

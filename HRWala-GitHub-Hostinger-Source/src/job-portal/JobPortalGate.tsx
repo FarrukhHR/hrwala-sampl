@@ -4,6 +4,7 @@ import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
 import PortalLoginPage from "./PortalLoginPage";
 import CandidateDashboard from "./CandidateDashboard";
+import EmployerDashboard from "./EmployerDashboard";
 import { supabase } from "../supabase";
 import { flushSync } from "react-dom";
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
@@ -11,6 +12,7 @@ const isPortalRoute = (path: string) => path === "/" || portalPath(path);
 const loginPath = (path: string) => /^\/login\/?$/.test(path);
 const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
+const employerDashboardPath = (path: string) => /^\/employer-dashboard\/?$/.test(path);
 const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({ children }: { children: ReactNode }) {
@@ -134,6 +136,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         loginPath(path) ||
         signupPath(path) ||
         dashboardPath(path) ||
+        employerDashboardPath(path) ||
         legacyLoginPath(path),
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
@@ -144,6 +147,8 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         <PortalLoginPage />
       ) : signupPath(path) ? (
         <PortalLoginPage initialMode="signup" />
+      ) : employerDashboardPath(path) ? (
+        <EmployerDashboard />
       ) : dashboardPath(path) ? (
         <CandidateDashboard />
       ) : portalPath(path) || path === "/" ? (

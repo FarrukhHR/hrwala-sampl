@@ -10,8 +10,25 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
   useEffect(() => {
     let active = true;
+    const isEmployerSession = () =>
+      window.location.pathname.startsWith("/employer-dashboard") ||
+      localStorage.getItem("hrwala-portal-role") === "employer";
+
     const refreshProfileImage = () => {
       try {
+        if (isEmployerSession()) {
+          const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
+          if (active) setAccountRoute("/employer-dashboard");
+          if (!employerDraft.email) {
+            if (active) setProfileImage("");
+          } else {
+            void loadProfilePhoto(`employer-logo:${String(employerDraft.email).toLowerCase()}`)
+              .then(photo => photo ? profilePhotoUrl(photo) : "")
+              .then(url => { if (active) setProfileImage(url); })
+              .catch(() => { if (active) setProfileImage(""); });
+          }
+          return;
+        }
         const draft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
         if (draft.profileComplete !== "true" || !draft.email) {
           if (active) setProfileImage("");
@@ -27,7 +44,9 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       }
     };
     void supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) setAccountRoute("/dashboard");
+      if (active && data.session) {
+        setAccountRoute(isEmployerSession() ? "/employer-dashboard" : "/dashboard");
+      }
     });
     refreshProfileImage();
     window.addEventListener("storage", refreshProfileImage);
@@ -119,7 +138,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
       <a
         href={accountRoute}
-        aria-label={accountRoute === "/dashboard" ? "Open my profile" : "Log in to my portal"}
+        aria-label={accountRoute === "/dashboard" || accountRoute === "/employer-dashboard" ? "Open my profile" : "Log in to my portal"}
         className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
         data-node-id="474:14188"
         data-name="Maroon blazer portrait on pale blue 1"
