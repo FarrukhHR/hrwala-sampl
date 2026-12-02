@@ -1312,7 +1312,7 @@ useEffect(() => {
             <path d="M0 1H56.471 M0 17H56.471 M0 33H56.471" stroke="black" strokeWidth="1.8" />
           </svg>
         </div>
-        <img className="hussain-card-photo" src={`${assetPathPrefix}/abdul-rauf.png`} alt="Abdul Rauf" />
+        <img className="hussain-card-photo" src={`${assetPathPrefix}/abdul-rauf-gray-suit.png`} alt="Abdul Rauf" />
         <h3>Abdul Rauf</h3>
         <p className="hussain-card-role">Graphic Designer &amp; Video Editor</p>
         <p className="hussain-card-description">
