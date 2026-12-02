@@ -1,0 +1,639 @@
+import { useMemo, useState, type FormEvent } from "react";
+import "./employer-job-post.css";
+import { localToday, profileCities } from "./personal-details";
+
+export type JobPostDraft = {
+  jobTitle: string;
+  experienceYears: string;
+  education: string;
+  benefits: string;
+  salaryRange: string;
+  jobLevel: string;
+  certification: string;
+  skills: string;
+  technicalSkills: string;
+  location: string;
+  industry: string;
+  jobType: string;
+  reportingTo: string;
+  vacancies: string;
+  ageRange: string;
+  licenseRegistration: string;
+  timeline: string;
+  roleSpecs: string;
+};
+
+export type PostedJobRecord = JobPostDraft & {
+  id: string;
+  postedAt: string;
+  companyName: string;
+  status: "Active";
+};
+
+type Props = {
+  companyName: string;
+  defaultCity?: string;
+  defaultSector?: string;
+  sectorOptions: readonly string[];
+  onGoToProfile: () => void;
+};
+
+const STORAGE_KEY = "hrwala-employer-jobs";
+
+const emptyJobDraft: JobPostDraft = {
+  jobTitle: "",
+  experienceYears: "",
+  education: "",
+  benefits: "",
+  salaryRange: "",
+  jobLevel: "",
+  certification: "",
+  skills: "",
+  technicalSkills: "",
+  location: "",
+  industry: "",
+  jobType: "",
+  reportingTo: "",
+  vacancies: "",
+  ageRange: "",
+  licenseRegistration: "",
+  timeline: "",
+  roleSpecs: "",
+};
+
+const jobLevelOptions = [
+  "Intern",
+  "Entry Level",
+  "Associate",
+  "Mid-Senior",
+  "Manager",
+  "Senior Manager",
+  "Department Head",
+  "Director",
+  "Executive / C-Level",
+] as const;
+
+const jobTypeOptions = [
+  "Full-time, on-site",
+  "Full-time, hybrid",
+  "Full-time, remote",
+  "Part-time, on-site",
+  "Part-time, hybrid",
+  "Part-time, remote",
+  "Contract",
+  "Internship",
+] as const;
+
+const ageRangeOptions = [
+  "Open to all ages",
+  "18–25 years",
+  "22–30 years",
+  "25–35 years",
+  "30–45 years",
+  "35–50 years",
+  "40+ years",
+] as const;
+
+function formatLocation(loc: string) {
+  const clean = loc.trim();
+  if (!clean) return "Not specified";
+  if (clean.toLowerCase() === "remote" || clean.includes(",")) return clean;
+  return `${clean}, Pakistan`;
+}
+
+function formatVacancies(val: string) {
+  const clean = val.trim();
+  const parsed = Number.parseInt(clean, 10);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return `${parsed} ${parsed === 1 ? "position" : "positions"}`;
+  }
+  return clean || "1 position";
+}
+
+function formatTimeline(isoDate: string) {
+  const clean = isoDate.trim();
+  if (!clean) return "Not specified";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+  if (!match) return clean;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) return clean;
+  const formatted = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+  return `Apply by ${formatted}`;
+}
+
+function parseBenefits(raw: string) {
+  return raw
+    .split(/[,\n]+/)
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
+function trimDraft(draft: JobPostDraft): JobPostDraft {
+  return {
+    jobTitle: draft.jobTitle.trim(),
+    experienceYears: draft.experienceYears.trim(),
+    education: draft.education.trim(),
+    benefits: draft.benefits.trim(),
+    salaryRange: draft.salaryRange.trim(),
+    jobLevel: draft.jobLevel.trim(),
+    certification: draft.certification.trim(),
+    skills: draft.skills.trim(),
+    technicalSkills: draft.technicalSkills.trim(),
+    location: draft.location.trim(),
+    industry: draft.industry.trim(),
+    jobType: draft.jobType.trim(),
+    reportingTo: draft.reportingTo.trim(),
+    vacancies: draft.vacancies.trim(),
+    ageRange: draft.ageRange.trim(),
+    licenseRegistration: draft.licenseRegistration.trim(),
+    timeline: draft.timeline.trim(),
+    roleSpecs: draft.roleSpecs.trim(),
+  };
+}
+
+export default function EmployerJobPost({
+  companyName,
+  defaultCity,
+  defaultSector,
+  sectorOptions,
+  onGoToProfile,
+}: Props) {
+  const [step, setStep] = useState<"form" | "preview" | "success">("form");
+  const [draft, setDraft] = useState<JobPostDraft>(emptyJobDraft);
+  const [lastPosted, setLastPosted] = useState<PostedJobRecord | null>(null);
+
+  const locationOptions = useMemo(() => {
+    const base = [...profileCities, "Remote"];
+    const extra = defaultCity?.trim();
+    if (extra && !base.includes(extra)) base.unshift(extra);
+    return base;
+  }, [defaultCity]);
+
+  const industryOptions = useMemo(() => {
+    const base = [...sectorOptions];
+    if (!base.includes("IT Services")) base.unshift("IT Services");
+    const extra = defaultSector?.trim();
+    if (extra && !base.includes(extra)) base.unshift(extra);
+    return base;
+  }, [sectorOptions, defaultSector]);
+
+  function updateField<K extends keyof JobPostDraft>(key: K, value: JobPostDraft[K]) {
+    setDraft(current => ({ ...current, [key]: value }));
+  }
+
+  function handleCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDraft(current => trimDraft(current));
+    setStep("preview");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleBack() {
+    setStep("form");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handlePost() {
+    const clean = trimDraft(draft);
+    const record: PostedJobRecord = {
+      ...clean,
+      id: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `job-${Date.now()}`,
+      postedAt: new Date().toISOString(),
+      companyName: companyName.trim() || "HRwala Employer",
+      status: "Active",
+    };
+    try {
+      const existingRaw = localStorage.getItem(STORAGE_KEY);
+      const parsed = existingRaw ? JSON.parse(existingRaw) : [];
+      const existing = Array.isArray(parsed) ? parsed : [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([record, ...existing]));
+    } catch {
+      // Ignore storage quota errors while still completing UI flow
+    }
+    setLastPosted(record);
+    setStep("success");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handlePostAnother() {
+    setDraft(emptyJobDraft);
+    setStep("form");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleGoToProfile() {
+    setDraft(emptyJobDraft);
+    setStep("form");
+    onGoToProfile();
+  }
+
+  if (step === "preview") {
+    const benefitItems = parseBenefits(draft.benefits);
+    const metaLine = [draft.industry, formatLocation(draft.location), draft.jobType]
+      .filter(Boolean)
+      .join("  ·  ");
+
+    return (
+      <section key="preview" className="employer-job-post is-preview" aria-label="Job Preview">
+        <header className="ejp-preview-head">
+          <h2>{draft.jobTitle}</h2>
+          <p className="ejp-preview-meta">{metaLine}</p>
+        </header>
+
+        <section className="ejp-preview-section" aria-label="Role overview">
+          <h3>Role overview</h3>
+          <dl className="ejp-detail-grid">
+            <div className="ejp-detail-item">
+              <dt>Job Level</dt>
+              <dd>{draft.jobLevel || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Reporting to</dt>
+              <dd>{draft.reportingTo.trim() || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Industry</dt>
+              <dd>{draft.industry || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Vacancies</dt>
+              <dd>{formatVacancies(draft.vacancies)}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Timeline</dt>
+              <dd>{formatTimeline(draft.timeline)}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="ejp-preview-section" aria-label="Candidate requirements">
+          <h3>Candidate requirements</h3>
+          <dl className="ejp-detail-grid">
+            <div className="ejp-detail-item">
+              <dt>Experience Years</dt>
+              <dd>{draft.experienceYears || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Education</dt>
+              <dd>{draft.education || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Certification</dt>
+              <dd>{draft.certification.trim() || "Not required"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Skills</dt>
+              <dd>{draft.skills || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Technical Skills</dt>
+              <dd>{draft.technicalSkills.trim() || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>License &amp; Registration</dt>
+              <dd>{draft.licenseRegistration.trim() || "No registration required"}</dd>
+            </div>
+            <div className="ejp-detail-item">
+              <dt>Age range</dt>
+              <dd>{draft.ageRange || "Open to all ages"}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="ejp-preview-section" aria-label="Compensation and benefits">
+          <h3>Compensation and benefits</h3>
+          <dl className="ejp-detail-grid">
+            <div className="ejp-detail-item">
+              <dt>Salary Range</dt>
+              <dd>{draft.salaryRange || "Not specified"}</dd>
+            </div>
+            <div className="ejp-detail-item ejp-detail-span-2">
+              <dt>Benefits</dt>
+              <dd>
+                {benefitItems.length > 0 ? (
+                  <div className="ejp-benefit-list">
+                    {benefitItems.map(item => (
+                      <span key={item} className="ejp-benefit-pill">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  "Not specified"
+                )}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="ejp-preview-section" aria-label="Role specifications">
+          <h3>Role specifications</h3>
+          <p className="ejp-specs-copy">{draft.roleSpecs}</p>
+        </section>
+
+        <div className="ejp-preview-actions">
+          <button type="button" className="ejp-outline-btn" onClick={handleBack}>
+            Back
+          </button>
+          <button type="button" className="ejp-primary-btn" onClick={handlePost}>
+            Post
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (step === "success") {
+    const summaryLine = lastPosted
+      ? [lastPosted.jobTitle, formatLocation(lastPosted.location), lastPosted.jobType]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+
+    return (
+      <section key="success" className="employer-job-post is-success" aria-label="Job Posted Confirmation">
+        <div className="ejp-success-card" role="status" aria-live="polite">
+          <div className="ejp-success-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+          <h2>Your Job is posted successfully</h2>
+          {summaryLine ? <p className="ejp-success-meta">{summaryLine}</p> : null}
+          <p className="ejp-success-note">
+            Candidates can now view and apply to your job listing on HRwala.
+          </p>
+          <div className="ejp-success-actions">
+            <button type="button" className="ejp-primary-btn" onClick={handlePostAnother}>
+              Post another
+            </button>
+            <button type="button" className="ejp-outline-btn" onClick={handleGoToProfile}>
+              Go to profile
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section key="form" className="employer-job-post is-form" aria-label="Post a Job">
+      <h2>Post a Job</h2>
+      <form className="ejp-form-card" onSubmit={handleCreate}>
+        <div className="ejp-grid">
+          <label className="ejp-field">
+            <span>Job Title</span>
+            <input
+              type="text"
+              name="jobTitle"
+              value={draft.jobTitle}
+              placeholder="Manager Human Resources"
+              required
+              onChange={event => updateField("jobTitle", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Experience Years</span>
+            <input
+              type="text"
+              name="experienceYears"
+              value={draft.experienceYears}
+              placeholder="5–7 years in HR"
+              required
+              onChange={event => updateField("experienceYears", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Education</span>
+            <input
+              type="text"
+              name="education"
+              value={draft.education}
+              placeholder="Bachelor's in HR or Business"
+              required
+              onChange={event => updateField("education", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field ejp-span-2">
+            <span>Benefits</span>
+            <input
+              type="text"
+              name="benefits"
+              value={draft.benefits}
+              placeholder="Provident fund, Medical coverage, Life insurance, Housing allowance"
+              onChange={event => updateField("benefits", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Salary Range</span>
+            <input
+              type="text"
+              name="salaryRange"
+              value={draft.salaryRange}
+              placeholder="PKR 180,000–230,000"
+              required
+              onChange={event => updateField("salaryRange", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Job Level</span>
+            <select
+              name="jobLevel"
+              aria-label="Job Level"
+              value={draft.jobLevel}
+              required
+              onChange={event => updateField("jobLevel", event.target.value)}
+            >
+              <option value="" disabled>Select job level</option>
+              {jobLevelOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="ejp-field">
+            <span>Certification</span>
+            <input
+              type="text"
+              name="certification"
+              value={draft.certification}
+              placeholder="SHRM-CP preferred"
+              onChange={event => updateField("certification", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Skills</span>
+            <input
+              type="text"
+              name="skills"
+              value={draft.skills}
+              placeholder="Hiring, coaching, employee relations"
+              required
+              onChange={event => updateField("skills", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Technical Skills</span>
+            <input
+              type="text"
+              name="technicalSkills"
+              value={draft.technicalSkills}
+              placeholder="HRIS, Excel, payroll software"
+              onChange={event => updateField("technicalSkills", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Location</span>
+            <select
+              name="location"
+              aria-label="Location"
+              value={draft.location}
+              required
+              onChange={event => updateField("location", event.target.value)}
+            >
+              <option value="" disabled>Select location</option>
+              {locationOptions.map(city => (
+                <option key={city} value={city}>{city}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="ejp-field">
+            <span>Industry</span>
+            <select
+              name="industry"
+              aria-label="Industry"
+              value={draft.industry}
+              required
+              onChange={event => updateField("industry", event.target.value)}
+            >
+              <option value="" disabled>Select industry</option>
+              {industryOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="ejp-field">
+            <span>Job Type</span>
+            <select
+              name="jobType"
+              aria-label="Job Type"
+              value={draft.jobType}
+              required
+              onChange={event => updateField("jobType", event.target.value)}
+            >
+              <option value="" disabled>Select job type</option>
+              {jobTypeOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="ejp-field">
+            <span>Reporting to</span>
+            <input
+              type="text"
+              name="reportingTo"
+              value={draft.reportingTo}
+              placeholder="Director of Operations"
+              onChange={event => updateField("reportingTo", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Vacancies</span>
+            <input
+              type="number"
+              name="vacancies"
+              min={1}
+              max={999}
+              value={draft.vacancies}
+              placeholder="1"
+              required
+              onChange={event => updateField("vacancies", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Age range</span>
+            <select
+              name="ageRange"
+              aria-label="Age range"
+              value={draft.ageRange}
+              onChange={event => updateField("ageRange", event.target.value)}
+            >
+              <option value="" disabled>Select age range</option>
+              {ageRangeOptions.map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="ejp-field">
+            <span>License &amp; Registration</span>
+            <input
+              type="text"
+              name="licenseRegistration"
+              value={draft.licenseRegistration}
+              placeholder="Driving License"
+              onChange={event => updateField("licenseRegistration", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Timeline</span>
+            <input
+              type="date"
+              name="timeline"
+              min={localToday()}
+              value={draft.timeline}
+              required
+              onChange={event => updateField("timeline", event.target.value)}
+            />
+          </label>
+
+          <label className="ejp-field ejp-span-full">
+            <span>Role specs</span>
+            <div className="ejp-textarea-wrap">
+              <textarea
+                name="roleSpecs"
+                maxLength={150}
+                value={draft.roleSpecs}
+                placeholder="Lead hiring, payroll and HR operations"
+                required
+                onChange={event => updateField("roleSpecs", event.target.value)}
+              />
+              <span className="ejp-char-count" aria-live="polite">
+                {draft.roleSpecs.length}/150
+              </span>
+            </div>
+          </label>
+        </div>
+
+        <div className="ejp-form-actions">
+          <button type="submit" className="ejp-primary-btn">
+            Create
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}

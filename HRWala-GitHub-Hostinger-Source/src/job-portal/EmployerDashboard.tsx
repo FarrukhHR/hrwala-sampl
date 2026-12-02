@@ -4,6 +4,7 @@ import { supabase } from "../supabase";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
 import CandidateSettings from "./CandidateSettings";
+import EmployerJobPost from "./EmployerJobPost";
 import EmployerProfile from "./EmployerProfile";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
@@ -683,14 +684,13 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 1}
             inert={activeSection !== 1}
           >
-            <section className="employer-placeholder" aria-label="Job Post">
-              <h2>Job Post</h2>
-              <div className="employer-placeholder-divider" />
-              <div className="employer-placeholder-card">
-                <h3>Post a New Job</h3>
-                <p>Complete your company profile first to publish job openings on the HRwala Job Portal.</p>
-              </div>
-            </section>
+            <EmployerJobPost
+              companyName={savedProfile.companyName}
+              defaultCity={savedProfile.city}
+              defaultSector={savedProfile.sector}
+              sectorOptions={sectorOptions}
+              onGoToProfile={() => selectSection(0)}
+            />
           </div>
 
           <div
