@@ -20,12 +20,6 @@ const featuredEmployees = [
   ["Fatma Tariq", "Fatma Tariq.mp4", "Fashion marketing and merchandising graduate with social content experience at LAAM, blending trend insight, data skills, and a self-taught artist’s creative eye."],
   ["Imaan Rao", "Imaan Rao.mp4", "Investment and real estate professional with UAE experience, specializing in strategic advisory, property consultancy, media marketing, client relations, and bilingual communication, seeking new opportunities."],
   ["Musician Zahid Shah", "Amaan.mp4", "Musician, Poianist, Vocalist, Hotel Lobbies, Music Nights, Events."],
-  ["Rana Azeem", "Ayesha Tariq.mp4", "Culinary Professional | Brand Ambassador", "Cluster Executive Chef, Culinary Professional, and Brand Ambassador overseeing culinary operations across the Central Region."],
-  ["Munir Ahmad", "Chef Zaheer.mp4", "Seasoned Financial Controller", "Seasoned Financial Controller with over 20 years of experience in manufacturing finance, financial management, cost control, and compliance."],
-  ["Mian Asif", "Fatma Tariq.mp4", "Corporate Lawyer", "Legal professional with 25 years of experience in criminal, civil, and corporate law."],
-  ["Qamar Butt", "Imaan Rao.mp4", "Strategic Hospitality & F&B Leader", "Head of F&B with over 27 years of experience in hospitality operations, business development, and guest service. Holds an MBA and an MS in HRM."],
-  ["Arjumand Saqib", "Amaan.mp4", "Cyber Security Specialist", "Information technology and cybersecurity specialist with a background at Stanford University in the U.S."],
-  ["Hussain Raza", "Ayesha Tariq.mp4", "Web & Application Developer", "Web & Application Developer with 3 years of experience in digital solutions. Founder of Hoverizon Tech Solutions, helping businesses strengthen their digital presence."],
 ];
 const areaCities = [
   'Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad',
@@ -1078,7 +1072,7 @@ useLayoutEffect(() => {
       <section className="jp-employees" aria-labelledby="featured-employees-title">
   <h2 id="featured-employees-title"><span>Featured</span> Employees</h2>
 
-  {[0, 1].map(row => (
+  {[0].map(row => (
     <div
       className="jp-employee-window"
       key={row}
