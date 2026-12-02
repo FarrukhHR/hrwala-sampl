@@ -10,10 +10,10 @@
 .candidate-cv-upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:150px;height:112px;margin-top:17px;border:1.5px dashed #0144ab;border-radius:12px;background:#e4edff;color:#0144ab;cursor:pointer}
 .candidate-cv-upload input{position:absolute;width:1px;height:1px;opacity:0}
 .candidate-cv-upload img{display:block;width:28px;height:28px;margin-bottom:2px}
-.candidate-cv-upload strong{font-size:12px;font-weight:700;line-height:17px}
-.candidate-cv-upload small{font-size:9px;color:#576780;line-height:14px;white-space:nowrap}
+.candidate-cv-upload strong{font-size:14px;font-weight:700;line-height:19px}
+.candidate-cv-upload small{font-size:10px;color:#576780;line-height:15px;white-space:nowrap}
 .candidate-cv-upload.is-busy{cursor:wait}
-.candidate-cv-builder-option>button{display:block;margin-top:31px;padding:0;border:0;background:transparent;color:#0144ab;font:700 15px/22px DashboardPoppins,sans-serif;text-align:left;cursor:pointer}
+.candidate-cv-builder-option>button{display:block;margin-top:54px;padding:0;border:0;background:transparent;color:#0144ab;font:700 15px/22px DashboardPoppins,sans-serif;text-align:left;cursor:pointer}
 .candidate-cv-state{margin-top:28px;min-height:104px;padding:23px 24px 22px;background:#f2f7fe;border-radius:12px}
 .candidate-cv-state:has(.candidate-cv-preview){min-height:520px}
 .candidate-cv-preview{width:100%;height:560px;margin-top:18px;overflow:auto;border:1px solid #d9e3ef;border-radius:10px;background:#e7edf5}
