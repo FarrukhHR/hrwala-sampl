@@ -1,7 +1,7 @@
 @font-face{font-family:DashboardPoppins;src:url('/assets/portal-account/poppins-medium.ttf') format('truetype');font-weight:500;font-display:swap}
 .candidate-cv{min-width:0;min-height:445px;padding:20px 24px 42px 26px;border-radius:12px;background:#fff;color:#000;font-family:DashboardPoppins,sans-serif}
 .candidate-cv{display:flex;flex-direction:column}
-.candidate-cv-state{margin-top:auto}
+.candidate-cv-state{margin-top:34px}
 .candidate-cv h2{margin:0;padding:0 0 16px;border-bottom:1px solid #dfe7f1;font:700 26px/36px DashboardPoppins,sans-serif;letter-spacing:-.52px}
 .candidate-cv-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:18px}
 .candidate-cv-option{min-width:0;min-height:230px;border-radius:12px;background:#f2f7fe;padding:22px 24px}
@@ -16,8 +16,11 @@
 .candidate-cv-builder-option>button{display:block;margin-top:54px;padding:0;border:0;background:transparent;color:#0144ab;font:700 15px/22px DashboardPoppins,sans-serif;text-align:left;cursor:pointer}
 .candidate-cv-state{margin-top:28px;min-height:104px;padding:23px 24px 22px;background:#f2f7fe;border-radius:12px}
 .candidate-cv-state:has(.candidate-cv-preview){min-height:520px}
-.candidate-cv-preview{display:flex;justify-content:center;width:100%;max-height:720px;margin-top:18px;padding:20px 12px;overflow:auto;border:1px solid #d9e3ef;border-radius:10px;background:#e7edf5}
+.candidate-cv-preview{display:flex;align-items:flex-start;justify-content:center;width:100%;height:600px;max-height:none;margin-top:20px;padding:20px 12px;overflow-y:auto;overflow-x:hidden;border:1px solid #d9e3ef;border-radius:10px;background:#e7edf5;scrollbar-width:thin}
 .candidate-cv-preview canvas{display:block;max-width:none;height:auto;background:#fff;box-shadow:0 2px 12px rgba(31,66,112,.12)}
+.candidate-cv-preview::-webkit-scrollbar{width:8px}
+.candidate-cv-preview::-webkit-scrollbar-track{background:#e7edf5;border-radius:999px}
+.candidate-cv-preview::-webkit-scrollbar-thumb{background:#aebed3;border-radius:999px}
 .candidate-cv-preview-error{margin:auto;color:#576780;font-size:13px}
 .candidate-cv-state>p{margin:3px 0 0;color:#757575;font-size:13px;line-height:20px;overflow-wrap:anywhere}
 .candidate-cv-state .candidate-cv-filename{color:#0144ab;font-weight:600}
@@ -48,6 +51,7 @@
 
 @media(min-width:801px){
   .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv{height:100%;min-height:0}
-  .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-state{margin-top:auto}
+  .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-state{margin-top:28px}
+  .candidate-dashboard[data-dashboard-section='cv'] .candidate-cv-state:has(.candidate-cv-preview){flex:1;min-height:0}
 }
 
