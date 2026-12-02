@@ -194,6 +194,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
                   >
                     {showPassword ? "Hide" : "Show"}
@@ -216,6 +217,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                   <button
                     type="button"
                     onClick={() => setShowConfirmation((value) => !value)}
+                    aria-label={showConfirmation ? "Hide confirm password" : "Show confirm password"}
                     aria-pressed={showConfirmation}
                   >
                     {showConfirmation ? "Hide" : "Show"}
@@ -260,13 +262,14 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
                     type={showPassword ? "text" : "password"}
                     name="password"
                     aria-label="Password"
-                    autoComplete="new-password"
+                    autoComplete="current-password"
                     placeholder="Enter your password"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
                   >
                     {showPassword ? "Hide" : "Show"}
