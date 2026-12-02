@@ -555,7 +555,8 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 /* Keep the original upload dimensions, with enough room before the action row. */
 @media(max-width:800px){
   .candidate-dashboard{background:#fff}
-  .candidate-dashboard main.dashboard-shell{border-top-left-radius:24px;border-top-right-radius:24px}
+  .candidate-dashboard main.dashboard-shell{border-top-left-radius:24px;border-top-right-radius:24px;row-gap:0}
+  .candidate-dashboard .dashboard-mobile-navigation{margin-bottom:12px}
   .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) main.dashboard-shell{
     height:auto;min-height:calc(100dvh - 13.194444cqw);grid-template-rows:auto auto;align-content:start;gap:0;overflow:visible
   }
