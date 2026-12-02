@@ -1,5 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
+import { JobSessionExpiredError } from "./live-jobs";
 import { localToday, profileCities } from "./personal-details";
 
 export type JobPostDraft = {
@@ -33,6 +34,7 @@ export type PostedJobRecord = JobPostDraft & {
 };
 
 type Props = {
+  ownerEmail: string;
   companyName: string;
   defaultCity?: string;
   defaultSector?: string;
@@ -240,6 +242,7 @@ function trimDraft(draft: JobPostDraft): JobPostDraft {
 }
 
 export default function EmployerJobPost({
+  ownerEmail,
   companyName,
   defaultCity,
   defaultSector,
@@ -248,15 +251,22 @@ export default function EmployerJobPost({
   onJobPosted,
 }: Props) {
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
-  const [draft, setDraft] = useState<JobPostDraft>(emptyJobDraft);
+  const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
+  const [draft, setDraft] = useState<JobPostDraft>(() => {
+    try { return { ...emptyJobDraft, ...JSON.parse(sessionStorage.getItem(draftKey) || "{}") }; }
+    catch { return emptyJobDraft; }
+  });
+  useEffect(() => {
+    try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* Storage may be unavailable. */ }
+  }, [draft, draftKey]);
   const [benefitInput, setBenefitInput] = useState('');
   const benefits = parseBenefits(draft.benefits);
   function addBenefits(value: string) {
     setDraft(current => ({ ...current, benefits: mergeBenefits(current.benefits, value) }));
     setBenefitInput('');
   }
-  const [salaryMinimum, setSalaryMinimum] = useState('');
-  const [salaryMaximum, setSalaryMaximum] = useState('');
+  const [salaryMinimum, setSalaryMinimum] = useState(() => draft.salaryRange.match(/[\d,]+/g)?.[0] || '');
+  const [salaryMaximum, setSalaryMaximum] = useState(() => draft.salaryRange.match(/[\d,]+/g)?.[1] || '');
   const salaryError = salaryMinimum && salaryMaximum && Number(salaryMinimum.replace(/,/g, '')) > Number(salaryMaximum.replace(/,/g, ''))
     ? 'Maximum salary must be greater than or equal to minimum salary.' : '';
   const [lastPosted, setLastPosted] = useState<PostedJobRecord | null>(null);
@@ -299,9 +309,10 @@ export default function EmployerJobPost({
 
   const [posting, setPosting] = useState(false);
   const [postError, setPostError] = useState('');
+  const [needsLogin, setNeedsLogin] = useState(false);
   async function handlePost() {
     if (posting) return;
-    setPosting(true); setPostError('');
+    setPosting(true); setPostError(''); setNeedsLogin(false);
     try {
     const clean = trimDraft(draft);
     const record: PostedJobRecord = {
@@ -316,10 +327,11 @@ export default function EmployerJobPost({
       newApplicants: 0,
     };
     await onJobPosted(record);
+    sessionStorage.removeItem(draftKey);
     setLastPosted(record);
     setStep("success");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (error) { setPostError(error instanceof Error ? error.message : 'Unable to publish your job.'); }
+    } catch (error) { setNeedsLogin(error instanceof JobSessionExpiredError); setPostError(error instanceof Error ? error.message : 'Unable to publish your job.'); }
     finally { setPosting(false); }
   }
 
@@ -444,6 +456,7 @@ export default function EmployerJobPost({
         </section>
 
         {postError && <p role="alert">{postError}</p>}
+        {needsLogin && <a className="ejp-primary-btn" href="/login?intent=post&next=job-post">Sign in to publish</a>}
         <div className="ejp-preview-actions">
           <button type="button" className="ejp-outline-btn" onClick={handleBack}>
             Back

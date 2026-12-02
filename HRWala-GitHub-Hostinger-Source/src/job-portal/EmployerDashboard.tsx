@@ -238,12 +238,9 @@ export default function EmployerDashboard() {
         setDraft(nextDraft);
         return;
       }
-      if (!stored.email) {
-        history.replaceState({}, "", "/login?intent=post");
-        window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
-      } else {
-        localStorage.setItem("hrwala-portal-role", "employer");
-      }
+      if (error && (!error.status || error.status >= 500)) return;
+      history.replaceState({}, "", "/login?intent=post");
+      window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
     });
     return () => {
       active = false;
@@ -915,6 +912,8 @@ export default function EmployerDashboard() {
             inert={activeSection !== 1}
           >
             <EmployerJobPost
+              key={savedProfile.email}
+              ownerEmail={savedProfile.email}
               companyName={savedProfile.companyName}
               defaultCity={savedProfile.city}
               defaultSector={savedProfile.sector}

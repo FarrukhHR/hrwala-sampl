@@ -49,11 +49,36 @@ export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
   }
   return rows;
 }
+export class JobSessionExpiredError extends Error {
+  constructor() {
+    super("Your login session has expired. Sign in again to publish; your job draft is saved.");
+    this.name = "JobSessionExpiredError";
+  }
+}
+
+export async function requirePublishingUser() {
+  let result = await supabase.auth.getUser();
+  if (result.data.user && !result.error) return result.data.user;
+  // A failed network request must not be reported as a logged-out account.
+  if (result.error && (!result.error.status || result.error.status >= 500)) {
+    throw new Error("Unable to verify your login. Check your connection and try again.");
+  }
+  const { data } = await supabase.auth.getSession();
+  if (data.session?.refresh_token) {
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.error && (!refreshed.error.status || refreshed.error.status >= 500)) {
+      throw new Error("Unable to refresh your login. Check your connection and try again.");
+    }
+    if (refreshed.data.session) {
+      result = await supabase.auth.getUser();
+      if (result.data.user && !result.error) return result.data.user;
+    }
+  }
+  throw new JobSessionExpiredError();
+}
+
 export async function publishJob(job: PostedJobRecord): Promise<PostedJobRecord> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Please log in to your employer account to publish this job.");
+  const user = await requirePublishingUser();
   const { error } = await supabase
     .from("hrwala_jobs")
     .insert({

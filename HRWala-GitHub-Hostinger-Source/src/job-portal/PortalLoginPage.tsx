@@ -35,6 +35,8 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
   const intent = readIntent();
   const employer = intent === "post";
   const targetRole: PortalRole = employer ? "employer" : "candidate";
+  const employerDestination = new URLSearchParams(window.location.search).get("next") === "job-post"
+    ? "/employer-dashboard?tab=job-post" : "/employer-dashboard";
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -59,17 +61,17 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
       return;
     }
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active || !data.session?.user) return;
-      const existingRole = resolveUserRole(data.session.user);
+    void supabase.auth.getUser().then(({ data }) => {
+      if (!active || !data.user) return;
+      const existingRole = resolveUserRole(data.user);
       if (existingRole && existingRole !== targetRole) {
         return;
       }
-      if (data.session.user.email) {
-        registerAccountRole(data.session.user.email, targetRole);
+      if (data.user.email) {
+        registerAccountRole(data.user.email, targetRole);
       }
       localStorage.setItem("hrwala-portal-role", targetRole);
-      const destination = employer ? "/employer-dashboard" : "/dashboard";
+      const destination = employer ? employerDestination : "/dashboard";
       history.replaceState({}, "", destination);
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
@@ -96,7 +98,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
         JSON.stringify({ ...(sameAccount ? existing : {}), companyName, email: resolvedEmail }),
       );
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      history.pushState({}, "", "/employer-dashboard");
+      history.pushState({}, "", employerDestination);
     } else {
       localStorage.setItem("hrwala-portal-role", "candidate");
       const existing = readStoredDraft("hrwala-candidate-draft");
@@ -182,7 +184,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}${employer ? "/employer-dashboard" : "/dashboard"}`,
+        redirectTo: `${window.location.origin}${employer ? employerDestination : "/dashboard"}`,
       },
     });
     if (error) {
@@ -311,7 +313,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
         );
         sessionStorage.removeItem("hrwala-employer-profile-mode");
         window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-        history.pushState({}, "", "/employer-dashboard");
+        history.pushState({}, "", employerDestination);
       } else {
         try {
           await saveCandidateCvs(email, [cvFile!]);

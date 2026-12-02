@@ -27,12 +27,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         if (!isCurrent()) return;
 
         const storedRole = localStorage.getItem("hrwala-portal-role");
-        const localDraftKey = storedRole === "employer" ? "hrwala-employer-draft" : "hrwala-candidate-draft";
-        const localDraft = JSON.parse(localStorage.getItem(localDraftKey) || "{}");
-        // Dashboards also support a saved local profile without a Supabase session.
-        const hasLocalProfile = (storedRole === "employer" || storedRole === "candidate") &&
-          localDraft.profileComplete === "true" && Boolean(localDraft.email);
-        if (!session?.user && !hasLocalProfile) {
+        if (!session?.user) {
           setIsAuthenticated(false);
           setAccountRoute("");
           setImageReady(false);
