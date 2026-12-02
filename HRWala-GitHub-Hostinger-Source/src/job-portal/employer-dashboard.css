@@ -65,7 +65,8 @@
 .employer-dashboard[data-dashboard-section='candidates'] .dashboard-content-transition{
   padding:24px 26px 22px;border-color:#d9e3ef
 }
-.employer-dashboard[data-dashboard-section='settings'] .dashboard-content-transition{
+.employer-dashboard[data-dashboard-section='settings'] .dashboard-content-transition,
+.employer-dashboard[data-dashboard-section='privacy'] .dashboard-content-transition{
   padding:24px 30px 26px;border-color:#d9e3ef
 }
 .employer-dashboard[data-dashboard-section='company-profile'] .dashboard-content-panel:not(.is-active),
@@ -100,18 +101,21 @@
   .employer-dashboard[data-dashboard-section='job-post'] main.dashboard-shell,
   .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell,
   .employer-dashboard[data-dashboard-section='candidates'] main.dashboard-shell,
-  .employer-dashboard[data-dashboard-section='settings'] main.dashboard-shell{display:block;height:auto;padding:16px 14px 24px;overflow:visible}
+  .employer-dashboard[data-dashboard-section='settings'] main.dashboard-shell,
+  .employer-dashboard[data-dashboard-section='privacy'] main.dashboard-shell{display:block;height:auto;padding:16px 14px 24px;overflow:visible}
   .employer-dashboard[data-dashboard-section='company-profile'] .dashboard-content-transition,
   .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-transition,
   .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition,
   .employer-dashboard[data-dashboard-section='candidates'] .dashboard-content-transition,
-  .employer-dashboard[data-dashboard-section='settings'] .dashboard-content-transition{height:auto;padding:18px 16px 22px;overflow:visible;border-color:transparent}
+  .employer-dashboard[data-dashboard-section='settings'] .dashboard-content-transition,
+  .employer-dashboard[data-dashboard-section='privacy'] .dashboard-content-transition{height:auto;padding:18px 16px 22px;overflow:visible;border-color:transparent}
   .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition{padding:16px 14px 20px;border-color:transparent}
   .employer-dashboard[data-dashboard-section='company-profile'] .dashboard-content-panel.is-active,
   .employer-dashboard[data-dashboard-section='job-post'] .dashboard-content-panel.is-active,
   .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active,
   .employer-dashboard[data-dashboard-section='candidates'] .dashboard-content-panel.is-active,
-  .employer-dashboard[data-dashboard-section='settings'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
+  .employer-dashboard[data-dashboard-section='settings'] .dashboard-content-panel.is-active,
+  .employer-dashboard[data-dashboard-section='privacy'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
   .employer-dashboard .employer-form-layout{display:block}
   .employer-dashboard .employer-profile-form{padding:0;border:0;border-radius:0}
   .employer-dashboard .employer-profile-section>h2{margin:0 0 14px;font-size:21px}

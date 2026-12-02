@@ -1,25 +1,29 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
 import "./employer-settings.css";
 
-type EmployerNotificationSettings = {
+type EmployerSettingsData = {
   newApplications: boolean;
   candidateMessages: boolean;
   interviewUpdates: boolean;
   jobListingExpiry: boolean;
+  companyVisibility: "everyone" | "candidates";
 };
+
+type NotificationKey = "newApplications" | "candidateMessages" | "interviewUpdates" | "jobListingExpiry";
 
 const STORAGE_KEY = "hrwala-employer-settings";
 
-const defaultSettings: EmployerNotificationSettings = {
+const defaultSettings: EmployerSettingsData = {
   newApplications: true,
   candidateMessages: false,
   interviewUpdates: true,
   jobListingExpiry: true,
+  companyVisibility: "everyone",
 };
 
 const notificationRows: Array<{
-  key: keyof EmployerNotificationSettings;
+  key: NotificationKey;
   title: string;
   description: string;
 }> = [
@@ -45,26 +49,39 @@ const notificationRows: Array<{
   },
 ];
 
-function readEmployerSettings(): EmployerNotificationSettings {
+function readEmployerSettings(): EmployerSettingsData {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    return { ...defaultSettings, ...(raw && typeof raw === "object" ? raw : {}) };
+    const merged = { ...defaultSettings, ...(raw && typeof raw === "object" ? raw : {}) };
+    return {
+      ...merged,
+      companyVisibility: merged.companyVisibility === "candidates" ? "candidates" : "everyone",
+    };
   } catch {
     return defaultSettings;
   }
 }
 
-export default function EmployerSettings({ employerEmail }: { employerEmail: string }) {
-  const [settings, setSettings] = useState<EmployerNotificationSettings>(readEmployerSettings);
+export default function EmployerSettings({
+  mode,
+  employerEmail,
+}: {
+  mode: "settings" | "privacy";
+  employerEmail: string;
+}) {
+  const [settings, setSettings] = useState<EmployerSettingsData>(readEmployerSettings);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editingEmail, setEditingEmail] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
-  function toggleSetting(key: keyof EmployerNotificationSettings, checked: boolean) {
-    const next = { ...settings, [key]: checked };
+  function savePatch(patch: Partial<EmployerSettingsData>, message = "Settings saved.") {
+    const next = { ...readEmployerSettings(), ...patch };
     setSettings(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setNotice({ error: false, text: "Settings saved." });
+      setNotice({ error: false, text: message });
     } catch {
       setNotice({ error: true, text: "Settings updated for this session." });
     }
@@ -99,6 +116,163 @@ export default function EmployerSettings({ employerEmail }: { employerEmail: str
     } finally {
       setBusy(false);
     }
+  }
+
+  async function submitChangeEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice(null);
+    const email = newEmail.trim();
+    if (!email) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ email });
+      if (error) {
+        setNotice({ error: true, text: error.message });
+        return;
+      }
+      setNotice({
+        error: false,
+        text: "Confirmation links sent to your old and new email addresses.",
+      });
+      setEditingEmail(false);
+      setNewEmail("");
+    } catch {
+      setNotice({ error: true, text: "Could not update your email address. Please try again." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setNotice(null);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setNotice({ error: true, text: error.message });
+        return;
+      }
+    } catch {
+      // Clear local session state cleanly even if network call fails
+    }
+    localStorage.removeItem("hrwala-portal-role");
+    history.pushState({}, "", "/");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }
+
+  function deleteAccount() {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      setNotice(null);
+      return;
+    }
+    setNotice({
+      error: false,
+      text: "Account deletion requires backend review. Please contact hello@hrwala.net to complete the request.",
+    });
+  }
+
+  if (mode === "privacy") {
+    return (
+      <section className="employer-settings is-privacy" aria-label="Account and Privacy">
+        <h2>Account &amp; Privacy</h2>
+        <div className="esettings-divider" aria-hidden="true" />
+
+        <div className="esettings-email-section">
+          <div className="esettings-password-row is-email-header">
+            <div>
+              <h3>Change Your Email Address</h3>
+              <p>Enter the new email address you’d like to use for your HRwala account.</p>
+            </div>
+            <button
+              type="button"
+              className="esettings-email-btn"
+              aria-expanded={editingEmail}
+              onClick={() => {
+                setEditingEmail(current => !current);
+                setNotice(null);
+              }}
+            >
+              Change Email
+            </button>
+          </div>
+
+          {editingEmail ? (
+            <form className="esettings-email-form" onSubmit={event => void submitChangeEmail(event)}>
+              <input
+                type="email"
+                aria-label="New email address"
+                value={newEmail}
+                placeholder="new-email@example.com"
+                required
+                onChange={event => setNewEmail(event.target.value)}
+              />
+              <button type="submit" className="esettings-email-save" disabled={busy}>
+                {busy ? "Sending..." : "Save Email"}
+              </button>
+              <button
+                type="button"
+                className="esettings-email-cancel"
+                onClick={() => {
+                  setEditingEmail(false);
+                  setNewEmail("");
+                }}
+              >
+                Cancel
+              </button>
+            </form>
+          ) : null}
+        </div>
+
+        <section className="esettings-section" aria-label="Company Profile Visibility">
+          <h3>Company Profile Visibility</h3>
+          <p>Choose who can view your company profile.</p>
+          <div className="esettings-radio-group">
+            {[
+              ["everyone", "Everyone"],
+              ["candidates", "Signed-in candidates"],
+            ].map(([value, label]) => (
+              <label key={value} className="esettings-radio-option">
+                <input
+                  type="radio"
+                  name="companyVisibility"
+                  checked={settings.companyVisibility === value}
+                  onChange={() =>
+                    savePatch(
+                      { companyVisibility: value as EmployerSettingsData["companyVisibility"] },
+                      "Visibility preference saved.",
+                    )
+                  }
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="esettings-manage" aria-label="Manage Account">
+          <h3>Manage Account</h3>
+          <div className="esettings-account-actions">
+            <button type="button" className="esettings-signout" onClick={() => void signOut()}>
+              Sign Out
+            </button>
+            <button type="button" className="esettings-delete" onClick={deleteAccount}>
+              {confirmDelete ? "Request deletion again" : "Delete Account"}
+            </button>
+          </div>
+          {confirmDelete ? (
+            <p className="esettings-delete-warning">
+              For security, account deletion is completed by HRwala support.
+            </p>
+          ) : null}
+        </section>
+
+        {notice ? (
+          <p className={`esettings-notice${notice.error ? " is-error" : ""}`} role="status">
+            {notice.text}
+          </p>
+        ) : null}
+      </section>
+    );
   }
 
   return (
@@ -140,7 +314,7 @@ export default function EmployerSettings({ employerEmail }: { employerEmail: str
                   role="switch"
                   checked={settings[row.key]}
                   aria-label={`${row.title} email notifications`}
-                  onChange={event => toggleSetting(row.key, event.target.checked)}
+                  onChange={event => savePatch({ [row.key]: event.target.checked })}
                 />
                 <span aria-hidden="true" />
               </span>

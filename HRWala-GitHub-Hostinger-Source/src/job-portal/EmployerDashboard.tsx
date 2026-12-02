@@ -11,7 +11,6 @@ import {
   type ApplicationStatus,
   type JobApplication,
 } from "./applications";
-import CandidateSettings from "./CandidateSettings";
 import EmployerCandidates, { type JobFilterSelection } from "./EmployerCandidates";
 import EmployerJobPost, {
   readEmployerJobs,
@@ -808,7 +807,7 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 4}
             inert={activeSection !== 4}
           >
-            <EmployerSettings employerEmail={savedProfile.email} />
+            <EmployerSettings mode="settings" employerEmail={savedProfile.email} />
           </div>
 
           <div
@@ -816,7 +815,7 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 5}
             inert={activeSection !== 5}
           >
-            <CandidateSettings mode="privacy" />
+            <EmployerSettings mode="privacy" employerEmail={savedProfile.email} />
           </div>
         </div>
       </main>
