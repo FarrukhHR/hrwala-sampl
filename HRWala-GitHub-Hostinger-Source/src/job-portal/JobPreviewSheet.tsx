@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Job } from "./jobs";
 import { formatJobDeadline } from "./EmployerJobPost";
+import { readLocalSignedInRole, resolveUserRole } from "./auth-role";
 import { submitJobApplication } from "./submit-application";
 import { readCandidateCvs } from "./candidate-cv-storage";
 import { supabase } from "../supabase";
@@ -15,7 +16,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     [success, setSuccess] = useState(false);
   const [cvs, setCvs] = useState<File[]>([]),
     [cv, setCv] = useState<File>(),
-    [saved, setSaved] = useState(false);
+    [saved, setSaved] = useState(false),
+    [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
     closeTimer = useRef<number | undefined>(undefined);
@@ -83,6 +85,13 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    const employerActive =
+      (user && resolveUserRole(user) === "employer") || readLocalSignedInRole() === "employer";
+    if (employerActive) {
+      setIsEmployer(true);
+      setMessage("Employer accounts cannot apply for jobs. Please switch to a candidate account.");
+      return;
+    }
     if (!user) {
       sessionStorage.setItem("hrwala-return-job", job.id);
       window.location.assign("/login?intent=find");
@@ -130,6 +139,9 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   useEffect(() => {
     void supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
+        if (resolveUserRole(user) === "employer") {
+          setIsEmployer(true);
+        }
         try {
           setSaved(
             JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${user.id}`) || "[]").some(
@@ -184,7 +196,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   type="button"
                   className="jobs-primary"
                   onClick={() => void beginApply()}
-                  disabled={!record}
+                  disabled={!record || isEmployer}
+                  title={isEmployer ? "Employer accounts cannot apply for jobs" : undefined}
                 >
                   Apply now
                 </button>
@@ -198,6 +211,11 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   {saved ? "Saved" : "Save job"}
                 </button>
               </div>
+              {isEmployer && (
+                <p className="job-employer-note">
+                  Signed in as Employer — only candidate accounts can apply for jobs.
+                </p>
+              )}
             </div>
           </section>
           <img className="job-overview-divider" src={`${assets}divider.svg`} alt="" />

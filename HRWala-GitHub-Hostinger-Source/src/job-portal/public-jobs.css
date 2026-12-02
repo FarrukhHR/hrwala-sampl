@@ -210,8 +210,15 @@
   background: #003781;
 }
 .jobs-primary:disabled {
-  opacity: 0.55;
-  cursor: wait;
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.job-employer-note {
+  margin: 8px 0 0;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 .all-jobs-search .jobs-primary {
   white-space: nowrap;

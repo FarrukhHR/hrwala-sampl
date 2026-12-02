@@ -23,6 +23,7 @@ import EmployerJobPost, {
 import EmployerJobs from "./EmployerJobs";
 import EmployerProfile from "./EmployerProfile";
 import EmployerSettings from "./EmployerSettings";
+import CandidateMessages from "./CandidateMessages";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 
@@ -32,6 +33,7 @@ const sidebarItems = [
   "Job Post",
   "Jobs",
   "Candidates",
+  "Messages",
   "Settings",
   "Account & Privacy",
 ] as const;
@@ -41,6 +43,7 @@ const sectionKeys = [
   "job-post",
   "jobs",
   "candidates",
+  "messages",
   "settings",
   "privacy",
 ] as const;
@@ -121,8 +124,9 @@ function readEmployerDraft(): EmployerDraft {
 
 function sectionFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
-  if (tab === "privacy") return 5;
-  if (tab === "settings") return 4;
+  if (tab === "privacy") return 6;
+  if (tab === "settings") return 5;
+  if (tab === "messages") return 4;
   if (tab === "candidates") return 3;
   if (tab === "jobs") return 2;
   if (tab === "job-post") return 1;
@@ -955,13 +959,21 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 4}
             inert={activeSection !== 4}
           >
-            <EmployerSettings mode="settings" employerEmail={savedProfile.email} />
+            <CandidateMessages mode="employer" applications={applications} />
           </div>
 
           <div
             className={`dashboard-content-panel${activeSection === 5 ? " is-active" : ""}`}
             aria-hidden={activeSection !== 5}
             inert={activeSection !== 5}
+          >
+            <EmployerSettings mode="settings" employerEmail={savedProfile.email} />
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 6 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 6}
+            inert={activeSection !== 6}
           >
             <EmployerSettings mode="privacy" employerEmail={savedProfile.email} />
           </div>

@@ -103,6 +103,21 @@ export function consumePendingAuthError(): string {
   }
 }
 
+export function readLocalSignedInRole(): PortalRole | null {
+  try {
+    const storedRole = localStorage.getItem("hrwala-portal-role");
+    if (storedRole !== "employer" && storedRole !== "candidate") return null;
+    const draftKey = storedRole === "employer" ? "hrwala-employer-draft" : "hrwala-candidate-draft";
+    const draft = JSON.parse(localStorage.getItem(draftKey) || "{}");
+    if (draft?.profileComplete === "true" && typeof draft?.email === "string" && draft.email.trim()) {
+      return storedRole;
+    }
+  } catch {
+    // Ignore storage read errors cleanly
+  }
+  return null;
+}
+
 export async function verifyDashboardSessionRole(
   user: NonNullable<MinimalUser>,
   expectedRole: PortalRole,

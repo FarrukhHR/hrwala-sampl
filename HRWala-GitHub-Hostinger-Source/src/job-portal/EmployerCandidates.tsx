@@ -8,6 +8,7 @@ import {
   type ApplicationStatus,
   type JobApplication,
 } from "./applications";
+import { sendMessage } from "./messages";
 import { ageFromBirthDate, profileCities } from "./personal-details";
 import "./employer-candidates.css";
 
@@ -269,12 +270,22 @@ export default function EmployerCandidates({
 }: Props) {
   const [filters, setFilters] = useState<AtsFilters>(emptyFilters);
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [messageText, setMessageText] = useState("");
+  const [messageBusy, setMessageBusy] = useState(false);
+  const [messageStatus, setMessageStatus] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
 
   const activeApplication = useMemo(
     () => applications.find(app => app.id === activeProfileId) || null,
     [applications, activeProfileId],
   );
+
+  useEffect(() => {
+    setMessageOpen(false);
+    setMessageText("");
+    setMessageStatus("");
+  }, [activeProfileId]);
 
   useEffect(() => {
     if (!activeApplication) return;
@@ -378,6 +389,22 @@ export default function EmployerCandidates({
   function clearAllFilters() {
     setFilters(emptyFilters);
     if (selectedJob) onClearJobFilter();
+  }
+
+  async function sendCandidateMessage() {
+    if (!activeApplication || messageBusy) return;
+    setMessageBusy(true);
+    setMessageStatus("");
+    try {
+      await sendMessage(activeApplication.id, messageText);
+      setMessageText("");
+      setMessageStatus("Message sent successfully.");
+      setMessageOpen(false);
+    } catch (error) {
+      setMessageStatus(error instanceof Error ? error.message : "Your message could not be sent.");
+    } finally {
+      setMessageBusy(false);
+    }
   }
 
   return (
@@ -691,6 +718,16 @@ export default function EmployerCandidates({
                       candidateName={activeApplication.candidateName}
                       onSelect={nextStatus => onChangeStatus(activeApplication.id, nextStatus)}
                     />
+                    <button
+                      type="button"
+                      className="ecand-message-btn"
+                      onClick={() => {
+                        setMessageOpen(current => !current);
+                        setMessageStatus("");
+                      }}
+                    >
+                      Message Candidate
+                    </button>
                   </div>
                   <button
                     type="button"
@@ -702,6 +739,37 @@ export default function EmployerCandidates({
                     <span>Close</span>
                   </button>
                 </header>
+
+                {messageOpen ? (
+                  <form
+                    className="ecand-message-composer"
+                    onSubmit={event => {
+                      event.preventDefault();
+                      void sendCandidateMessage();
+                    }}
+                  >
+                    <label>
+                      <span>Message to {activeApplication.candidateName}</span>
+                      <textarea
+                        autoFocus
+                        required
+                        maxLength={5000}
+                        value={messageText}
+                        placeholder="Write your message..."
+                        onChange={event => setMessageText(event.target.value)}
+                      />
+                    </label>
+                    <div className="ecand-message-actions">
+                      {messageStatus ? <p role="status">{messageStatus}</p> : null}
+                      <button type="button" onClick={() => setMessageOpen(false)}>Cancel</button>
+                      <button type="submit" disabled={messageBusy || !messageText.trim()}>
+                        {messageBusy ? "Sending..." : "Send Message"}
+                      </button>
+                    </div>
+                  </form>
+                ) : messageStatus ? (
+                  <p className="ecand-message-notice" role="status">{messageStatus}</p>
+                ) : null}
 
                 <div className="ecand-modal-body">
                   <CandidateProfile

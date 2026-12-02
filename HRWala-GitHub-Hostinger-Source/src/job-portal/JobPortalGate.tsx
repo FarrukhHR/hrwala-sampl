@@ -8,7 +8,7 @@ import PortalLoginPage from "./PortalLoginPage";
 import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
 import { supabase } from "../supabase";
-import { resolveUserRole } from "./auth-role";
+import { readLocalSignedInRole, resolveUserRole } from "./auth-role";
 import { flushSync } from "react-dom";
 const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
@@ -69,7 +69,12 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         const intent = actionLabel === "Find a Job" ? "find" : "post";
         void supabase.auth.getSession().then(({ data }) => {
           if (!isPortalRoute(window.location.pathname)) return;
-          if (data.session) {
+          const activeRole = data.session?.user
+            ? resolveUserRole(data.session.user) ||
+              (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate")
+            : readLocalSignedInRole();
+
+          if (activeRole) {
             if (intent === "find") {
               const search = document.querySelector<HTMLInputElement>(".jp-search input");
               search?.focus();
@@ -79,10 +84,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
               });
               return;
             }
-            const role =
-              resolveUserRole(data.session.user) ||
-              (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate");
-            if (role === "employer") {
+            if (activeRole === "employer") {
               history.pushState({}, "", "/employer-dashboard?tab=job-post");
               update();
               window.scrollTo({ top: 0, behavior: "auto" });

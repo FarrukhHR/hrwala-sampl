@@ -1,37 +1,205 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { supabase } from "../supabase";
+import { loadRemoteApplications } from "./live-jobs";
+import {
+  loadMessages,
+  sendMessage,
+  subscribeMessages,
+  type PortalMessage,
+} from "./messages";
+import type { JobApplication } from "./applications";
 import "./candidate-messages.css";
 
-const conversations = [
-  { company: "Hoverizon Tech Solutions", role: "Product Designer", message: "Please confirm your interview slot." },
-  { company: "FameFing Technologies", role: "Product Designer", message: "Please confirm your interview slot." },
-  { company: "Avari Hotels", role: "Product Designer", message: "Please confirm your interview slot." },
-] as const;
+type Props = {
+  mode?: "candidate" | "employer";
+  applications?: JobApplication[];
+};
 
-export default function CandidateMessages() {
-  const [selected, setSelected] = useState<number | null>(null);
+function formatMessageTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export default function CandidateMessages({ mode = "candidate", applications: suppliedApplications }: Props) {
+  const [applications, setApplications] = useState<JobApplication[]>(suppliedApplications || []);
+  const [messages, setMessages] = useState<PortalMessage[]>([]);
+  const [userId, setUserId] = useState("");
+  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
+  const [reply, setReply] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (suppliedApplications) setApplications(suppliedApplications);
+  }, [suppliedApplications]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function refresh() {
+      try {
+        setError("");
+        const [{ data, error: userError }, loadedApplications] = await Promise.all([
+          supabase.auth.getUser(),
+          suppliedApplications ? Promise.resolve(suppliedApplications) : loadRemoteApplications(),
+        ]);
+        if (userError || !data.user) throw new Error("Please sign in again to view messages.");
+        if (!active) return;
+        setUserId(data.user.id);
+        setApplications(loadedApplications);
+        const loadedMessages = await loadMessages(loadedApplications.map(app => app.id));
+        if (active) setMessages(loadedMessages);
+      } catch (reason) {
+        if (active) {
+          setError(reason instanceof Error ? reason.message : "Messages could not be loaded.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void refresh();
+    const unsubscribe = subscribeMessages(() => void refresh());
+    const onFocus = () => void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [suppliedApplications]);
+
+  const conversations = useMemo(
+    () =>
+      applications
+        .map(application => {
+          const thread = messages.filter(message => message.applicationId === application.id);
+          return {
+            application,
+            messages: thread,
+            latest: thread[thread.length - 1],
+          };
+        })
+        .filter(conversation => conversation.messages.length > 0)
+        .sort(
+          (a, b) =>
+            new Date(b.latest?.createdAt || 0).getTime() -
+            new Date(a.latest?.createdAt || 0).getTime(),
+        ),
+    [applications, messages],
+  );
+
+  useEffect(() => {
+    if (selectedApplicationId && conversations.some(item => item.application.id === selectedApplicationId)) {
+      return;
+    }
+    setSelectedApplicationId(conversations[0]?.application.id || null);
+  }, [conversations, selectedApplicationId]);
+
+  const selected = conversations.find(item => item.application.id === selectedApplicationId) || null;
+
+  async function submitReply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const created = await sendMessage(selected.application.id, reply);
+      setMessages(current => [...current, created]);
+      setReply("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Your message could not be sent.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const heading = mode === "candidate" ? "Employer Conversations" : "Candidate Conversations";
+
   return (
-    <section className="candidate-messages" aria-label="Employer Conversations">
-      <h2>Employer Conversations</h2>
+    <section className="candidate-messages" aria-label={heading}>
+      <h2>{heading}</h2>
       <div className="candidate-messages-divider" />
-      <div className="candidate-message-list">
-        {conversations.map((conversation, index) => (
-          <article className={`candidate-message-row${selected === index ? " is-open" : ""}`} key={conversation.company}>
-            <div>
-              <h3>{conversation.company}</h3>
-              <p>{conversation.role} · {conversation.message}</p>
-            </div>
-            <button type="button" onClick={() => setSelected(current => current === index ? null : index)}>
-              {selected === index ? "Close" : "View message"}
-            </button>
-            {selected === index && (
-              <div className="candidate-message-detail">
-                <strong>Interview invitation</strong>
-                <p>Hi, we reviewed your profile and would like to schedule an interview. Please confirm a suitable time slot.</p>
+
+      {loading ? (
+        <p className="candidate-messages-state">Loading messages...</p>
+      ) : conversations.length === 0 ? (
+        <div className="candidate-messages-empty">
+          <h3>No messages yet</h3>
+          <p>
+            {mode === "employer"
+              ? "Open a candidate profile and select Message Candidate to start a conversation."
+              : "Messages from employers will appear here."}
+          </p>
+        </div>
+      ) : (
+        <div className="candidate-messages-workspace">
+          <div className="candidate-message-list" aria-label="Conversations">
+            {conversations.map(({ application, latest }) => (
+              <button
+                type="button"
+                className={`candidate-message-row${selectedApplicationId === application.id ? " is-open" : ""}`}
+                key={application.id}
+                onClick={() => setSelectedApplicationId(application.id)}
+              >
+                <span>
+                  <strong>{mode === "candidate" ? application.companyName : application.candidateName}</strong>
+                  <small>{application.jobTitle}</small>
+                  <span className="candidate-message-preview">{latest?.body}</span>
+                </span>
+                <time dateTime={latest?.createdAt}>{latest ? formatMessageTime(latest.createdAt) : ""}</time>
+              </button>
+            ))}
+          </div>
+
+          {selected ? (
+            <div className="candidate-message-thread">
+              <header>
+                <div>
+                  <h3>
+                    {mode === "candidate"
+                      ? selected.application.companyName
+                      : selected.application.candidateName}
+                  </h3>
+                  <p>{selected.application.jobTitle}</p>
+                </div>
+              </header>
+              <div className="candidate-message-bubbles" aria-live="polite">
+                {selected.messages.map(message => {
+                  const mine = message.senderId === userId;
+                  return (
+                    <div className={`candidate-message-bubble${mine ? " is-mine" : ""}`} key={message.id}>
+                      <p>{message.body}</p>
+                      <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </article>
-        ))}
-      </div>
+              <form className="candidate-message-reply" onSubmit={submitReply}>
+                <textarea
+                  aria-label="Write a reply"
+                  value={reply}
+                  maxLength={5000}
+                  placeholder="Write a message..."
+                  onChange={event => setReply(event.target.value)}
+                />
+                <button type="submit" disabled={sending || !reply.trim()}>
+                  {sending ? "Sending..." : "Send"}
+                </button>
+              </form>
+            </div>
+          ) : null}
+        </div>
+      )}
+
+      {error ? <p className="candidate-messages-error" role="alert">{error}</p> : null}
     </section>
   );
 }
