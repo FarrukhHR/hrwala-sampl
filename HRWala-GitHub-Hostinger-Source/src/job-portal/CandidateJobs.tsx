@@ -63,7 +63,7 @@ export default function CandidateJobs() {
         )}
         <div className="candidate-job-list">
           {visibleJobs.map(job => (
-            <article className="candidate-job-row" key={`${tab}-${job.title}`}>
+            <article className={`candidate-job-row is-${tab === 0 ? "applied" : tab === 1 ? "saved" : "alert"}`} key={`${tab}-${job.title}`}>
               {tab === 0 && <img src="/assets/portal-account/jobs-company.png" alt="" />}
               <div className="candidate-job-main">
                 <h2>{job.title}</h2>
