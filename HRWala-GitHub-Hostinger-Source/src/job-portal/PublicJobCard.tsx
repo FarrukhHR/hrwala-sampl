@@ -22,11 +22,13 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
         onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) { event.preventDefault(); onOpen(job); } }}
         aria-label={`View ${job.title} at ${job.company}`}
       >
-        <h3>{job.title}</h3>
-        <p>{job.company}</p>
-        <strong>{job.record?.salaryRange || "Salary not disclosed"}</strong>
+        <div className="public-job-head">
+          <h3>{job.title}</h3>
+          <p>{job.company}</p>
+        </div>
+        <strong className="public-job-salary">{job.record?.salaryRange || "Salary not disclosed"}</strong>
         <div className="public-job-meta">
-          <div>
+          <div className="public-job-chips">
             <span className="public-job-location">
               {job.city}
               <span aria-hidden="true"> · </span>

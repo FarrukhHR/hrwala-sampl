@@ -183,7 +183,12 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         </section>
         <div className="all-jobs-body">
           <aside className="jobs-filters">
-            <h2>ATS Filters</h2>
+            <div className="jobs-filters-head">
+              <h2>
+                ATS <span>Filters</span>
+              </h2>
+              <p>Refine openings by role, skills &amp; criteria</p>
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();

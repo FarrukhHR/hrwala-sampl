@@ -7807,25 +7807,33 @@ function PublicJobCard({ job, onOpen }) {
 			},
 			"aria-label": `View ${job.title} at ${job.company}`,
 			children: [
-				/* @__PURE__ */ jsx("h3", { children: job.title }),
-				/* @__PURE__ */ jsx("p", { children: job.company }),
-				/* @__PURE__ */ jsx("strong", { children: job.record?.salaryRange || "Salary not disclosed" }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "public-job-head",
+					children: [/* @__PURE__ */ jsx("h3", { children: job.title }), /* @__PURE__ */ jsx("p", { children: job.company })]
+				}),
+				/* @__PURE__ */ jsx("strong", {
+					className: "public-job-salary",
+					children: job.record?.salaryRange || "Salary not disclosed"
+				}),
 				/* @__PURE__ */ jsxs("div", {
 					className: "public-job-meta",
-					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("span", {
-						className: "public-job-location",
-						children: [
-							job.city,
-							/* @__PURE__ */ jsx("span", {
-								"aria-hidden": "true",
-								children: " · "
-							}),
-							job.remote ? "Remote" : "On-site"
-						]
-					}), jobMode && /* @__PURE__ */ jsx("span", {
-						className: "public-job-type",
-						children: jobMode
-					})] }), /* @__PURE__ */ jsx("span", {
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "public-job-chips",
+						children: [/* @__PURE__ */ jsxs("span", {
+							className: "public-job-location",
+							children: [
+								job.city,
+								/* @__PURE__ */ jsx("span", {
+									"aria-hidden": "true",
+									children: " · "
+								}),
+								job.remote ? "Remote" : "On-site"
+							]
+						}), jobMode && /* @__PURE__ */ jsx("span", {
+							className: "public-job-type",
+							children: jobMode
+						})]
+					}), /* @__PURE__ */ jsx("span", {
 						className: "public-job-view",
 						"aria-hidden": "true",
 						children: "View Job"
@@ -10864,7 +10872,10 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 					className: "all-jobs-body",
 					children: [/* @__PURE__ */ jsxs("aside", {
 						className: "jobs-filters",
-						children: [/* @__PURE__ */ jsx("h2", { children: "ATS Filters" }), /* @__PURE__ */ jsxs("form", {
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "jobs-filters-head",
+							children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), /* @__PURE__ */ jsx("p", { children: "Refine openings by role, skills & criteria" })]
+						}), /* @__PURE__ */ jsxs("form", {
 							onSubmit: (e) => {
 								e.preventDefault();
 								setApplied({ ...filters });
