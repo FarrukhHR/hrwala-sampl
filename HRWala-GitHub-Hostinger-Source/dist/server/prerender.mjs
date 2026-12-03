@@ -10883,9 +10883,15 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			...f,
 			[key]: e.target.value
 		})),
-		children: [/* @__PURE__ */ jsxs("option", {
+		children: [/* @__PURE__ */ jsx("option", {
 			value: "",
-			children: ["Any ", label.toLowerCase()]
+			children: {
+				experience: "Any experience",
+				education: "Any education",
+				license: "Any license",
+				technical: "Any tools",
+				skills: "Any skills"
+			}[key] || `Any ${label.toLowerCase()}`
 		}), [...new Set(jobs.flatMap((j) => (get(j) || "").split(",").map((s) => s.trim())).filter(Boolean))].sort().map((value) => /* @__PURE__ */ jsx("option", { children: value }, value))]
 	})] }, key);
 	return /* @__PURE__ */ jsxs("div", {

@@ -151,7 +151,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         value={filters[key]}
         onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
       >
-        <option value="">Any {label.toLowerCase()}</option>
+        <option value="">{({ experience: "Any experience", education: "Any education", license: "Any license", technical: "Any tools", skills: "Any skills" } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`}</option>
         {[
           ...new Set(
             jobs

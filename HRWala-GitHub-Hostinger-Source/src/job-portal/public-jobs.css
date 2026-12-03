@@ -1000,3 +1000,16 @@
   .job-details-heading { padding-bottom:12px;margin-bottom:20px; }
   .job-details dl { gap:28px 20px; }
 }
+
+/* Readable filter controls beneath the existing ATS heading. */
+.jobs-filters-body { background:#fff;padding:24px 22px; }
+.jobs-filter-group-title { color:#0144ab;font-size:14px;font-weight:700;line-height:1.5;letter-spacing:0;text-transform:none;margin-bottom:16px; }
+.jobs-filter-group + .jobs-filter-group { margin-top:24px;padding-top:22px;border-color:#e8edf5; }
+.jobs-filter-fields { gap:18px 14px; }
+.jobs-filter-fields label,.jobs-keywords { color:#27364b;font-size:13px;font-weight:600;gap:8px;line-height:1.5; }
+.jobs-filter-fields select,.jobs-filter-fields input,.jobs-keywords input { height:46px;border-color:#dce3ed;border-radius:9px;background-color:#f8fafc;color:#46566d;font-size:13px;padding-left:12px; }
+.jobs-filter-fields select.is-active,.jobs-keywords input.is-active { background-color:#edf4ff;border-color:#8baee1;color:#0144ab; }
+.jobs-keywords input::placeholder { color:#8390a2; }
+.jobs-filter-actions { background:#fff;border-color:#e8edf5;padding:18px 22px 22px;gap:12px; }
+.jobs-filter-actions .jobs-primary,.jobs-filter-actions > button:last-child { height:46px;font-size:14px;border-radius:9px; }
+.jobs-filter-actions > button:last-child { background:#f8fafc;border-color:#dce3ed;color:#46566d;font-weight:500; }
