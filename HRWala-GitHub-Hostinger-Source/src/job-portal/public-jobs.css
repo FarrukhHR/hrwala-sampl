@@ -441,7 +441,7 @@
   inset: 0;
   z-index: 20000;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   background: rgba(10, 20, 35, 0.45);
   backdrop-filter: blur(5px);
@@ -451,14 +451,15 @@
 }
 .job-preview-sheet {
   width: min(1440px, calc(100% - 32px));
-  max-height: calc(100dvh - 16px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   position: relative;
   background: white;
   border: 1px solid #dbe5f2;
-  border-radius: 15px 15px 0 0;
-  padding: 8px 38px 20px;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  padding: 8px 38px 28px;
   animation: job-sheet-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .job-sheet-backdrop.is-closing {
@@ -987,7 +988,7 @@
 .job-role-copy li { padding-left:3px;margin:3px 0; }
 .job-role-copy li::marker { color:#0144ab; }
 @media(min-width:901px) {
-  .job-preview-sheet { max-height:calc(100dvh - 48px);overflow:hidden;padding:8px 38px 24px; }
+  .job-preview-sheet { min-height:calc(100dvh - 36px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:8px 38px 32px; }
   .job-summary { padding:24px 56px 28px; }
   .job-summary h1 { font-size:40px; }
   .job-summary p { margin:6px 0 16px; }
