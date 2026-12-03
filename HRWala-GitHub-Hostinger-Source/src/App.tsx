@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import DesignPage from "./DesignPage";
-import "./mobile-top.css";
+
 
 const DESIGN_WIDTH = 1440;
 const MOBILE_EXTRA = 1450;

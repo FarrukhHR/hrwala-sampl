@@ -1,14 +1,17 @@
-import AllJobsPage from './AllJobsPage';
-import { useEffect, useState, type ReactNode } from "react";
+const PublicContentPage = lazy(() => import("./PublicContentPage"));
+const JobDetailPage = lazy(() => import("./JobDetailPage"));
+import { publicPages, cityPages } from "./public-content";
+const AllJobsPage = lazy(() => import("./AllJobsPage"));
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
 import SelectProfilePage from "./SelectProfilePage";
-import PortalLoginPage from "./PortalLoginPage";
-import CandidateDashboard from "./CandidateDashboard";
-import EmployerDashboard from "./EmployerDashboard";
+const PortalLoginPage = lazy(() => import("./PortalLoginPage"));
+const CandidateDashboard = lazy(() => import("./CandidateDashboard"));
+const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
 import { supabase } from "../supabase";
-import { readLocalSignedInRole, resolveUserRole } from "./auth-role";
+import { resolveUserRole } from "./auth-role";
 import { applyRouteSeo } from "./seo";
 import { flushSync } from "react-dom";
 const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
@@ -74,7 +77,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           const activeRole = data.session?.user
             ? resolveUserRole(data.session.user) ||
               (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate")
-            : readLocalSignedInRole();
+            : null;
 
           if (activeRole) {
             if (intent === "find") {
@@ -158,7 +161,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     applyRouteSeo(path);
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
-      allJobsPath(path) || isPortalRoute(path) ||
+      publicPages.some(p=>p.path===path) || cityPages.some(p=>p.path===path) || /^\/jobs\/[^/]+$/.test(path) || allJobsPath(path) || isPortalRoute(path) ||
         selectProfilePath(path) ||
         loginPath(path) ||
         signupPath(path) ||
@@ -168,9 +171,29 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
   }, [path]);
+  const privatePage = employerDashboardPath(path) || dashboardPath(path);
+  const [access, setAccess] = useState<"checking" | "allowed" | "denied">("checking");
+  useEffect(() => {
+    let active = true;
+    if (!privatePage) return;
+    setAccess("checking");
+    const check = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (!active) return;
+      if (!error && data.user?.email_confirmed_at) { setAccess("allowed"); return; }
+      setAccess("denied");
+      const intent = employerDashboardPath(path) ? "post" : "find";
+      history.replaceState({}, "", `/login?intent=${intent}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    };
+    void check();
+    const { data } = supabase.auth.onAuthStateChange(() => { window.setTimeout(() => { if (active) void check(); }, 0); });
+    return () => { active = false; data.subscription.unsubscribe(); };
+  }, [path, privatePage]);
+  if (privatePage && access !== "allowed") return <main className="public-content-page"><p role="status">Checking your login...</p></main>;
   return (
-    <div className="hrwala-route" key={path}>
-      {allJobsPath(path) ? <AllJobsPage /> : selectProfilePath(path) ? (
+    <Suspense fallback={<p role="status" style={{padding:32}}>Loading HRwala...</p>}><div className="hrwala-route" key={path}>
+      {publicPages.some(p=>p.path===path) ? <PublicContentPage path={path}/> : /^\/jobs\/[^/]+$/.test(path) ? <JobDetailPage path={path}/> : cityPages.some(p=>p.path===path) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===path)?.city}/> : allJobsPath(path) ? <AllJobsPage /> : selectProfilePath(path) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />
@@ -205,6 +228,6 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-    </div>
+    </div></Suspense>
   );
 }

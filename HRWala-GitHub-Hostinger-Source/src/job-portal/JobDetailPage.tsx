@@ -1,0 +1,108 @@
+import { useEffect, useState } from "react";
+import PublicPageHeader from "./PublicPageHeader";
+import { supabase } from "../supabase";
+import { jobFromRecord } from "./live-jobs";
+import { jobIdFromPath, jobPath, jobSchema } from "./job-seo";
+import type { PostedJobRecord } from "./EmployerJobPost";
+import JobPreviewSheet from "./JobPreviewSheet";
+import { localToday } from "./personal-details";
+import "./public-content.css";
+export default function JobDetailPage({ path }: { path: string }) {
+  const [job, setJob] = useState<PostedJobRecord | null>(null),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(false),
+    [apply, setApply] = useState(() => window.location.hash === "#apply");
+  useEffect(() => {
+    let active = true;
+    void supabase
+      .from("hrwala_jobs")
+      .select("*")
+      .eq("id", jobIdFromPath(path))
+      .eq("status", "Open")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        setLoading(false);
+        setError(Boolean(error));
+        if (data && (!data.payload.timeline || data.payload.timeline >= localToday()))
+          setJob({ ...data.payload, id: data.id, postedAt: data.created_at, status: data.status });
+      });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+  useEffect(() => {
+    if (!job) return;
+    document.title = `${job.jobTitle} at ${job.companyName} | HRwala`;
+    const description = `${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    for (const property of ["og:title", "twitter:title"])
+      document
+        .querySelector(`meta[property="${property}"],meta[name="${property}"]`)
+        ?.setAttribute("content", document.title);
+    for (const property of ["og:description", "twitter:description"])
+      document
+        .querySelector(`meta[property="${property}"],meta[name="${property}"]`)
+        ?.setAttribute("content", description);
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", `https://hrwala.net${jobPath(job)}`);
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", "index, follow");
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify(jobSchema(job));
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [job]);
+  return (
+    <div className="job-portal-page">
+      <PublicPageHeader />
+      <main className="public-content-page">
+        <a href="/jobs">All jobs</a>
+        {loading ? (
+          <p role="status">Loading job...</p>
+        ) : error ? (
+          <p role="alert">Unable to load this job. Please try again.</p>
+        ) : !job ? (
+          <article>
+            <h1>Job unavailable</h1>
+            <p>This job is closed, expired or no longer available.</p>
+          </article>
+        ) : (
+          <article>
+            <h1>{job.jobTitle}</h1>
+            <p>
+              {job.companyName} | {job.location} | {job.jobType}
+            </p>
+            <p>{job.salaryRange || "Salary not disclosed"}</p>
+            <p>
+              Posted: {new Date(job.postedAt).toLocaleDateString("en-GB")}
+              {job.timeline && ` | Apply by: ${job.timeline}`}
+            </p>
+            <button className="job-detail-apply" onClick={() => setApply(true)}>
+              Apply for this job
+            </button>
+            {[
+              ["Role specifications", job.roleSpecs],
+              ["Experience", job.experienceYears],
+              ["Education", job.education],
+              ["Skills", job.skills],
+              ["Technical skills", job.technicalSkills],
+              ["Benefits", job.benefits],
+              ["Certification", job.certification],
+              ["Job level", job.jobLevel],
+            ]
+              .filter(([, value]) => value)
+              .map(([title, value]) => (
+                <section key={title}>
+                  <h2>{title}</h2>
+                  <p style={{ whiteSpace: "pre-wrap" }}>{value}</p>
+                </section>
+              ))}
+          </article>
+        )}
+      </main>
+      {apply && job && <JobPreviewSheet job={jobFromRecord(job)} onClose={() => setApply(false)} />}
+    </div>
+  );
+}

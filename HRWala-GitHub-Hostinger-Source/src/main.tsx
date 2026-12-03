@@ -1,7 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App'
+const App = React.lazy(() => import('./App'))
 import './index.css'
+import './mobile-top.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
 
 function ContentProtection() {
@@ -44,7 +45,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ContentProtection />
     <JobPortalGate>
-      <App />
+      <React.Suspense fallback={<p role="status">Loading HRwala...</p>}><App /></React.Suspense>
     </JobPortalGate>
   </React.StrictMode>,
 )

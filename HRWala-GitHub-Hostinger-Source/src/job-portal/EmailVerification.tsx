@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "../supabase";
+
+export default function EmailVerification({
+  email,
+  onVerified,
+  onBack,
+}: {
+  email: string;
+  onVerified: (user: User) => void;
+  onBack: () => void;
+}) {
+  const [token, setToken] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(60);
+  const inFlight = useRef(false),
+    finished = useRef(false);
+  const complete = useRef(onVerified);
+  complete.current = onVerified;
+  function accept(user: User | null) {
+    if (
+      !finished.current &&
+      user?.email_confirmed_at &&
+      user.email?.toLowerCase() === email.toLowerCase()
+    ) {
+      finished.current = true;
+      complete.current(user);
+    }
+  }
+  useEffect(() => {
+    const timer = window.setInterval(() => setCooldown((n) => Math.max(0, n - 1)), 1000);
+    const check = () => {
+      void supabase.auth.getUser().then(({ data }) => accept(data.user));
+    };
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      // No async auth calls inside the auth callback lock.
+      if (session?.user) window.setTimeout(check, 0);
+    });
+    window.addEventListener("focus", check);
+    check();
+    return () => {
+      window.clearInterval(timer);
+      data.subscription.unsubscribe();
+      window.removeEventListener("focus", check);
+    };
+  }, [email]);
+  async function verify(event: FormEvent) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email,
+        token: token.trim(),
+        type: "email",
+      });
+      if (error) {
+        setMessage("This code is invalid or has expired. Try again or request a new code.");
+        return;
+      }
+      if (!data.session || !data.user?.email_confirmed_at) {
+        setMessage("Verification could not be completed. Please try again.");
+        return;
+      }
+      accept(data.user);
+    } catch {
+      setMessage("Unable to verify right now. Check your connection and try again.");
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+  async function resend() {
+    if (inFlight.current || cooldown) return;
+    inFlight.current = true;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: window.location.href },
+      });
+      if (error) {
+        setMessage(
+          error.status === 429
+            ? "Please wait before requesting another email."
+            : "Verification email could not be sent. Please try again shortly.",
+        );
+        return;
+      }
+      setCooldown(60);
+      setMessage("A new verification email has been requested. Check your inbox and spam folder.");
+    } catch {
+      setMessage("Check your connection and try again.");
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <section
+      className="portal-login-form portal-verification"
+      aria-labelledby="verify-email-heading"
+    >
+      <h2 id="verify-email-heading">Verify your email</h2>
+      <p>
+        Enter the verification code sent to <strong>{email}</strong>, or use the confirmation link
+        in your email.
+      </p>
+      <form onSubmit={verify}>
+        <label htmlFor="email-verification-code">Verification code</label>
+        <input
+          id="email-verification-code"
+          className="portal-otp-input"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6,10}"
+          minLength={6}
+          maxLength={10}
+          required
+          value={token}
+          onChange={(e) => setToken(e.target.value.replace(/\D/g, ""))}
+          placeholder="Enter your code"
+        />
+        <button className="portal-login-submit" type="submit" disabled={busy}>
+          {busy ? "Please wait..." : "Verify email"}
+        </button>
+      </form>
+      {message && (
+        <p role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
+      <button
+        className="portal-verification-link"
+        type="button"
+        disabled={busy || cooldown > 0}
+        onClick={() => void resend()}
+      >
+        {cooldown ? `Resend email in ${cooldown}s` : "Resend verification email"}
+      </button>
+      <button className="portal-verification-link" type="button" disabled={busy} onClick={onBack}>
+        Use a different email
+      </button>
+    </section>
+  );
+}

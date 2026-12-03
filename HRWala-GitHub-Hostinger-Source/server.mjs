@@ -1,0 +1,198 @@
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { jobPath, jobSchema, jobIdFromPath } from "./dist/job-seo.mjs";
+const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
+const api = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
+const key =
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
+const pages = new Set(JSON.parse(await fs.readFile(path.join(dist, "public-pages.json"), "utf8")));
+const escape = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+async function jobs(id) {
+  const query = id ? `&id=eq.${encodeURIComponent(id)}` : "";
+  let result = [];
+  for (let offset = 0; ; offset += 500) {
+    const r = await fetch(
+      `${api}/rest/v1/hrwala_jobs?select=*&status=eq.Open${query}&order=created_at.desc,id&offset=${offset}&limit=500`,
+      { headers: { apikey: key }, signal: AbortSignal.timeout(10000) },
+    );
+    if (!r.ok) throw Error("Job service unavailable");
+    const rows = await r.json();
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Karachi",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    result.push(
+      ...rows
+        .filter((r) => !r.payload.timeline || r.payload.timeline >= today)
+        .map((r) => ({ ...r.payload, id: r.id, postedAt: r.created_at, status: r.status })),
+    );
+    if (rows.length < 500) break;
+  }
+  return result;
+}
+function rewriteJob(html, job) {
+  const title = `${job.jobTitle} at ${job.companyName} | HRwala`;
+  const canonical = `https://hrwala.net${jobPath(job)}`;
+  const description = `${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
+  html = html
+    .replace(/<title>.*?<\/title>/s, `<title>${escape(title)}</title>`)
+    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${canonical}">`)
+    .replace(
+      /<meta name="description"[^>]*>/,
+      `<meta name="description" content="${escape(description)}">`,
+    )
+    .replace(
+      /<meta property="og:title"[^>]*>/,
+      `<meta property="og:title" content="${escape(title)}">`,
+    )
+    .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${canonical}">`)
+    .replace(
+      /<meta property="og:description"[^>]*>/,
+      `<meta property="og:description" content="${escape(description)}">`,
+    );
+  const body = `<main><nav><a href="/">Home</a> | <a href="/jobs">All jobs</a></nav><h1>${escape(job.jobTitle)}</h1><p>${escape(job.companyName)} | ${escape(job.location)} | ${escape(job.jobType)}</p><p>${escape(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${escape(job.postedAt)} | Apply by: ${escape(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${escape(job.roleSpecs)}</p><h2>Requirements</h2><p>${escape(job.education)} | ${escape(job.experienceYears)} | ${escape(job.skills)}</p><h2>Benefits</h2><p>${escape(job.benefits)}</p><a href="${canonical}#apply">Apply for this job</a></main>`;
+  return html
+    .replace(/<div id="root">[\s\S]*<\/div>/, `<div id="root">${body}</div>`)
+    .replace(
+      "</head>",
+      `<script type="application/ld+json">${JSON.stringify(jobSchema(job)).replace(/</g, "\\u003c")}</script></head>`,
+    );
+}
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".mp4": "video/mp4",
+  ".pdf": "application/pdf",
+};
+export const server = http.createServer(async (req, res) => {
+  const send = (status, body, type = "text/html; charset=utf-8") => {
+    res.writeHead(status, {
+      "Content-Type": type,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "no-cache",
+    });
+    res.end(req.method === "HEAD" ? undefined : body);
+  };
+  try {
+    const url = new URL(req.url, "https://hrwala.net");
+    if (!["GET", "HEAD"].includes(req.method)) {
+      send(405, "Method not allowed", "text/plain");
+      return;
+    }
+    if (
+      req.headers.host?.split(":")[0] === "www.hrwala.net" ||
+      url.pathname === "/job-portal" ||
+      url.pathname === "/job-portal/" ||
+      req.headers["x-forwarded-proto"] === "http"
+    ) {
+      res.writeHead(301, {
+        Location: `https://hrwala.net${url.pathname.startsWith("/job-portal") ? "/" : url.pathname}${url.search}`,
+      });
+      res.end();
+      return;
+    }
+    if (url.pathname === "/job-portal/login") {
+      res.writeHead(301, { Location: `https://hrwala.net/login${url.search}` });
+      res.end();
+      return;
+    }
+    if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
+      res.writeHead(301, { Location: url.pathname.slice(0, -1) + url.search });
+      res.end();
+      return;
+    }
+    if (url.pathname === "/" || url.pathname === "/jobs") {
+      const current = await jobs();
+      let html = await fs.readFile(
+        path.join(dist, url.pathname === "/" ? "index.html" : "jobs.html"),
+        "utf8",
+      );
+      const list = `<section><h2>Current open jobs</h2><ul>${current.map((job) => `<li><a href="${jobPath(job)}">${escape(job.jobTitle)} at ${escape(job.companyName)}</a> ? ${escape(job.location)} | ${escape(job.jobType)} | ${escape(job.salaryRange || "Salary not disclosed")}</li>`).join("") || "<li>No open jobs right now.</li>"}</ul></section>`;
+      html = html.replace("</main>", `${list}</main>`);
+      send(200, html);
+      return;
+    }
+    if (url.pathname === "/sitemap.xml") {
+      const urls = ["/", "/discover", "/jobs", ...pages, ...(await jobs()).map(jobPath)];
+      send(
+        200,
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://hrwala.net${escape(p)}</loc></url>`).join("")}</urlset>`,
+        mime[".xml"],
+      );
+      return;
+    }
+    if (/^\/jobs\/[^/]+$/.test(url.pathname)) {
+      const job = (await jobs(jobIdFromPath(url.pathname)))[0];
+      if (!job) {
+        send(404, await fs.readFile(path.join(dist, "404.html")));
+        return;
+      }
+      if (url.pathname !== jobPath(job)) {
+        res.writeHead(301, { Location: jobPath(job) });
+        res.end();
+        return;
+      }
+      send(200, rewriteJob(await fs.readFile(path.join(dist, "jobs.html"), "utf8"), job));
+      return;
+    }
+    let route = decodeURIComponent(url.pathname);
+    if (route.includes("\0") || route.split("/").includes("..")) {
+      send(400, "Bad request");
+      return;
+    }
+    if (route === "/") route = "/index.html";
+    else if (
+      [
+        "/discover",
+        "/jobs",
+        "/login",
+        "/signup",
+        "/select-profile",
+        "/dashboard",
+        "/employer-dashboard",
+        ...pages,
+      ].includes(route)
+    )
+      route += ".html";
+    const file = path.resolve(dist, "." + route);
+    if (!file.startsWith(dist + path.sep)) {
+      send(404, "Not found");
+      return;
+    }
+    try {
+      const data = await fs.readFile(file);
+      send(200, data, mime[path.extname(file)] || "application/octet-stream");
+    } catch {
+      send(404, await fs.readFile(path.join(dist, "404.html")));
+    }
+  } catch (error) {
+    send(
+      503,
+      "The service is temporarily unavailable. Please try again.",
+      "text/plain; charset=utf-8",
+    );
+  }
+});
+if (process.env.NODE_ENV !== "test") server.listen(Number(process.env.PORT || 3000), "0.0.0.0");

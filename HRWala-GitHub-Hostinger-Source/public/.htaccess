@@ -29,6 +29,12 @@ ErrorDocument 404 /404.html
   RewriteRule ^dashboard/?$ dashboard.html [L]
   RewriteRule ^employer-dashboard/?$ employer-dashboard.html [L]
 
+  # Public content and location pages generated during the build.
+  RewriteRule ^(about|contact|privacy-policy|terms|blog|jobs-in-(lahore|karachi|islamabad|rawalpindi|faisalabad|remote))/?$ $1.html [L]
+  RewriteRule ^blog/(write-a-cv-pakistan|prepare-for-job-interview)/?$ blog/$1.html [L]
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(jobs/[^/]+)/?$ $1.html [L]
+
   # Return a real HTTP 404 for unknown / non-existent routes (prevent soft 404s)
   RewriteRule ^ - [R=404,L]
 </IfModule>

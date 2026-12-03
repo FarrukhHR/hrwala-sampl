@@ -33,14 +33,14 @@ const empty: Filters = {
   age: "",
   keywords: "",
 };
-export default function AllJobsPage() {
+export default function AllJobsPage({ initialCity = "" }: { initialCity?: string }) {
   const params = new URLSearchParams(location.search);
   const [jobs, setJobs] = useState<Job[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Job | null>(null);
   const [query, setQuery] = useState(params.get("q") || ""),
-    [city, setCity] = useState(params.get("city") || ""),
+    [city, setCity] = useState(params.get("city") || initialCity),
     [search, setSearch] = useState({ query, city });
   const [filters, setFilters] = useState<Filters>(empty),
     [applied, setApplied] = useState<Filters>(empty),

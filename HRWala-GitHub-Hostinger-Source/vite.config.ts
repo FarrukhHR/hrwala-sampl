@@ -1,3 +1,6 @@
+import { publicPages, cityPages } from "./src/job-portal/public-content";
+import { jobPath, jobSchema } from "./src/job-portal/job-seo";
+import ts from "typescript";
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -96,7 +99,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   const favicon = config.icons?.icon ?? '/favicon.png'
   const socialImage = config.openGraph?.image ?? ''
   const language = sanitizeHtmlValue(config.language) || 'en'
-  const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId)
+  const googleAnalyticsId = sanitizeHtmlValue(process.env.VITE_GA_MEASUREMENT_ID || config.analytics?.googleAnalyticsId)
   const headStart = config.customScripts?.headStart ?? ''
   const headEnd = config.customScripts?.headEnd ?? ''
   const bodyStart = config.customScripts?.bodyStart ?? ''
@@ -547,7 +550,7 @@ function hrwalaSeoPrerender(): Plugin {
       `<meta name="twitter:description" content="${esc(opts.description)}" />`,
       `<meta name="twitter:image" content="${esc(ogImage)}" />`,
       ...(opts.schemas || []).map(
-        (schema) => `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema)}</script>`,
+        (schema) => `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`,
       ),
     ].join('\n    ')
 
@@ -583,7 +586,7 @@ function hrwalaSeoPrerender(): Plugin {
   const sharedNav = `<header><nav aria-label="Primary navigation"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/select-profile">Select Profile</a></nav></header>`
   const sharedFooter = `<footer><p>HRwala.net — Bringing together talent, opportunities, and innovative HR solutions across Pakistan.</p><nav aria-label="Explore"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/discover#software">HRwala Software</a> <a href="/discover#certifications">Certifications</a></nav><p>Contact: <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> | <a href="https://wa.me/923055243737">+92 305 5243737</a></p></footer>`
 
-  const homeBody = `${sharedNav}<main><h1>Find a Job That Opens New Doors</h1><p>The Right JOB Changes Everything. Connect with leading employers and employees across Pakistan.</p><p><a href="/jobs">Browse All Jobs</a> <a href="/discover">Explore HRwala Services</a></p><section><h2>Browse Jobs in Pakistan</h2><ul><li><a href="/jobs?city=Lahore">Jobs in Lahore</a></li><li><a href="/jobs?city=Karachi">Jobs in Karachi</a></li><li><a href="/jobs?city=Islamabad">Jobs in Islamabad</a></li><li><a href="/jobs?city=Rawalpindi">Jobs in Rawalpindi</a></li><li><a href="/jobs?city=Faisalabad">Jobs in Faisalabad</a></li><li><a href="/jobs?city=Remote">Remote Jobs in Pakistan</a></li></ul></section><section><h2>Top Employers on HRwala.net</h2><p>Hoverizon Tech Solutions, Best Western, PakNova Enterprise, Four Points by Sheraton, Destinations Connect, Arch Villas, Khoj Resorts, Radisson Blu, Ramada, Riphah International University.</p></section><section><h2>Why HRwala.net</h2><p>Employer profiles, candidate verification, HR consulting, recruitment support, and career tools built for Pakistan's workforce.</p></section></main>${sharedFooter}`
+  const homeBody = `${sharedNav}<main><h1>Find a Job That Opens New Doors</h1><p>The Right JOB Changes Everything. Connect with leading employers and employees across Pakistan.</p><p><a href="/jobs">Browse All Jobs</a> <a href="/discover">Explore HRwala Services</a></p><section><h2>Browse Jobs in Pakistan</h2><ul><li><a href="/jobs-in-lahore">Jobs in Lahore</a></li><li><a href="/jobs-in-karachi">Jobs in Karachi</a></li><li><a href="/jobs-in-islamabad">Jobs in Islamabad</a></li><li><a href="/jobs-in-rawalpindi">Jobs in Rawalpindi</a></li><li><a href="/jobs-in-faisalabad">Jobs in Faisalabad</a></li><li><a href="/jobs-in-remote">Remote Jobs in Pakistan</a></li></ul></section><section><h2>Top Employers on HRwala.net</h2><p>Hoverizon Tech Solutions, Best Western, PakNova Enterprise, Four Points by Sheraton, Destinations Connect, Arch Villas, Khoj Resorts, Radisson Blu, Ramada, Riphah International University.</p></section><section><h2>Why HRwala.net</h2><p>Employer profiles, candidate verification, HR consulting, recruitment support, and career tools built for Pakistan's workforce.</p></section></main>${sharedFooter}`
 
   const discoverBody = `${sharedNav}<main><h1>About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1><p>A' La Carte: We Offer comprehensive HR services, talent acquisition, compliance, leadership training, and career development.</p><section id="software"><h2>HRwala HR Software</h2><p>All-in-one HR and recruitment software built to streamline employee management, hiring pipelines, and everyday HR operations.</p></section><section id="certifications"><h2>HR Certifications &amp; Training</h2><p>Industry-recognized HR certifications and capability-building programs for HR practitioners and business leaders in Pakistan.</p></section><section><h2>HRwala Leadership &amp; Team</h2><p>Led by experienced HR leaders, corporate lawyers, hospitality executives, cybersecurity specialists, technology builders, designers, and digital marketers.</p></section><section><h2>Frequently Asked Questions</h2>${faqs.map((f) => `<article><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></article>`).join('')}</section><section><h2>Get in Touch</h2><p>Contact HRwala.net at <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> or <a href="https://wa.me/923055243737">+92 305 5243737</a>.</p></section></main>${sharedFooter}`
 
@@ -592,7 +595,7 @@ function hrwalaSeoPrerender(): Plugin {
   return {
     name: 'hrwala-seo-prerender',
     apply: 'build' as const,
-    closeBundle() {
+    async closeBundle() {
       const distDir = path.resolve(__dirname, 'dist')
       const indexFile = path.join(distDir, 'index.html')
       if (!fs.existsSync(indexFile)) return
@@ -604,7 +607,8 @@ function hrwalaSeoPrerender(): Plugin {
       if (!headMatch || !bodyMatch) return
 
       const lang = langMatch?.[1] || 'en'
-      const baseHead = headMatch[1]
+      const verification = process.env.GOOGLE_SITE_VERIFICATION;
+      const baseHead = headMatch[1] + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : "")
       const scripts = bodyMatch[1].replace(/<div\s+id=["']root["'][^>]*>[\s\S]*?<\/div>/i, '').trim()
 
       const routes: Array<{
@@ -692,6 +696,30 @@ function hrwalaSeoPrerender(): Plugin {
         },
       ]
 
+      for (const page of publicPages) {
+        routes.push({fileName: `${page.path.slice(1)}.html`,title:`${page.title} | HRwala.net`,description:page.description,robots:"index, follow",canonical:`${siteOrigin}${page.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p>${page.sections.map(section=>`<section><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p></section>`).join("")}${page.path === "/blog" ? `<ul>${publicPages.filter(p=>p.path.startsWith("/blog/")).map(p=>`<li><a href="${p.path}">${esc(p.title)}</a></li>`).join("")}</ul>` : ""}</main>${sharedFooter}`});
+      }
+      for(const city of cityPages) routes.push({fileName:`${city.path.slice(1)}.html`,title:`${city.title} | HRwala.net`,description:`Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${siteOrigin}${city.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(city.title)}</h1><p>Find open opportunities and filter by experience, skills and sector.</p><a href="/jobs?city=${encodeURIComponent(city.city)}">Browse ${esc(city.title)}</a></main>${sharedFooter}`});
+      let liveJobs: any[] = [];
+      const apiUrl = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
+      const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
+      try {
+        for(let offset=0;;offset+=500){
+          const response=await fetch(`${apiUrl}/rest/v1/hrwala_jobs?select=*&status=eq.Open&order=created_at.desc,id&offset=${offset}&limit=500`,{headers:{apikey:apiKey},signal:AbortSignal.timeout(15000)});
+          if(!response.ok) throw new Error(`Job API status ${response.status}`);
+          const rows=await response.json() as any[];
+          liveJobs.push(...rows.filter(row=>!row.payload.timeline || row.payload.timeline >= new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())).map(row=>({...row.payload,id:row.id,postedAt:row.created_at,status:row.status})));
+          if(rows.length<500)break;
+        }
+      } catch(error) { throw new Error(`Cannot generate a reliable jobs sitemap: ${error instanceof Error ? error.message : error}`); }
+      const jobLinks=liveJobs.map(job=>`<li><a href="${jobPath(job)}">${esc(job.jobTitle)} at ${esc(job.companyName)}</a> ? ${esc(job.location)} | ${esc(job.jobType)} | ${esc(job.salaryRange || "Salary not disclosed")}</li>`).join("");
+      routes.find(route=>route.fileName === "jobs.html")!.prerenderBody += `<section><h2>Current vacancies</h2><ul>${jobLinks || "<li>No open jobs right now.</li>"}</ul></section>`;
+      routes.find(route=>route.fileName === "index.html")!.prerenderBody += `<section><h2>Latest jobs</h2><ul>${jobLinks}</ul><p><a href="/blog">Career guides</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a></p></section>`;
+      for(const job of liveJobs) routes.push({fileName:`${jobPath(job).slice(1)}.html`,title:`${job.jobTitle} at ${job.companyName} | HRwala`,description:`${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,robots:"index, follow",canonical:`${siteOrigin}${jobPath(job)}`,schemas:[jobSchema(job)],prerenderBody:`${sharedNav}<main><h1>${esc(job.jobTitle)}</h1><p>${esc(job.companyName)} | ${esc(job.location)} | ${esc(job.jobType)}</p><p>${esc(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${esc(job.postedAt)} | Apply by: ${esc(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${esc(job.roleSpecs)}</p><h2>Requirements</h2><p>${esc(job.education)} | ${esc(job.experienceYears)} | ${esc(job.skills)}</p><h2>Benefits</h2><p>${esc(job.benefits)}</p><a href="${jobPath(job)}#apply">Apply for this job</a></main>${sharedFooter}`});
+      const urls=routes.filter(route=>route.robots.startsWith("index")).map(route=>`  <url><loc>${esc(route.canonical)}</loc></url>`).join("\n");
+      fs.writeFileSync(path.join(distDir,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+      fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path)]));
+      fs.writeFileSync(path.join(distDir,"job-seo.mjs"),ts.transpileModule(fs.readFileSync(path.resolve(__dirname,"src/job-portal/job-seo.ts"),"utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
       for (const route of routes) {
         const html = renderRouteHtml({
           lang,
@@ -705,6 +733,7 @@ function hrwalaSeoPrerender(): Plugin {
           schemas: route.schemas,
           prerenderBody: route.prerenderBody,
         })
+        fs.mkdirSync(path.dirname(path.join(distDir,route.fileName)),{recursive:true})
         fs.writeFileSync(path.join(distDir, route.fileName), html, 'utf8')
       }
 

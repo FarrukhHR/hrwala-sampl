@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import EmailVerification from "./EmailVerification";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import {
@@ -47,6 +48,15 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const signupInFlight = useRef(false);
+  const pendingKey = `hrwala-pending-verification:${targetRole}`;
+  const [verificationEmail, setVerificationEmail] = useState(() => {
+    try { return sessionStorage.getItem(pendingKey) || ""; } catch { return ""; }
+  });
+  function awaitVerification(email: string) {
+    sessionStorage.setItem(pendingKey, email);
+    setVerificationEmail(email); setMessage("");
+  }
+
 
   useEffect(() => {
     const remembered = readRememberedLogin(targetRole);
@@ -62,7 +72,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
     }
     let active = true;
     void supabase.auth.getUser().then(({ data }) => {
-      if (!active || !data.user) return;
+      if (!active || !data.user || !data.user.email_confirmed_at) return;
       const existingRole = resolveUserRole(data.user);
       if (existingRole && existingRole !== targetRole) {
         return;
@@ -146,6 +156,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
 
     if (error) {
       setBusy(false);
+      if (error.code === "email_not_confirmed") { awaitVerification(email); return; }
       setMessage(error.message);
       return;
     }
@@ -299,39 +310,14 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
         return;
       }
 
-      if (!data.session) {
-        await supabase.auth.signInWithPassword({ email, password }).catch(() => {});
+      if (!employer && cvFile) {
+        try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
       }
-
-      registerAccountRole(email, targetRole);
-
-      if (employer) {
-        localStorage.setItem("hrwala-portal-role", "employer");
-        localStorage.setItem(
-          "hrwala-employer-draft",
-          JSON.stringify({ companyName, email, profileComplete: "" }),
-        );
-        sessionStorage.removeItem("hrwala-employer-profile-mode");
-        window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-        history.pushState({}, "", employerDestination);
-      } else {
-        try {
-          await saveCandidateCvs(email, [cvFile!]);
-        } catch {
-          // Proceed with profile setup even if IndexedDB CV storage encounters a transient issue
-        }
-        localStorage.setItem("hrwala-portal-role", "candidate");
-        localStorage.setItem(
-          "hrwala-candidate-draft",
-          JSON.stringify({ fullName, email, profileComplete: "" }),
-        );
-        sessionStorage.removeItem("hrwala-onboarding-step");
-        sessionStorage.removeItem("hrwala-profile-mode");
-        window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-        history.pushState({}, "", "/dashboard");
+      if (!data.session || !data.user?.email_confirmed_at) {
+        awaitVerification(email);
+        return;
       }
-      window.dispatchEvent(new PopStateEvent("popstate"));
-      window.scrollTo({ top: 0, behavior: "auto" });
+      syncDraftOnAuth(email, employer ? companyName : fullName, companyName);
     } catch {
       setMessage("We could not reach the signup service. Please check your connection and try again.");
     } finally {
@@ -376,7 +362,12 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
               : "Bring what you’ve learned to a role that challenges you to grow."}
           </p>
 
-          {signup ? (
+          {verificationEmail ? <EmailVerification email={verificationEmail} onBack={() => {
+            sessionStorage.removeItem(pendingKey); setVerificationEmail("");
+          }} onVerified={user => {
+            sessionStorage.removeItem(pendingKey);
+            syncDraftOnAuth(user.email || verificationEmail, String(user.user_metadata?.full_name || ""), String(user.user_metadata?.company_name || ""));
+          }} /> : signup ? (
             <form
               className={`portal-login-form portal-signup-form${employer ? " is-employer" : ""}`}
               onSubmit={event => void createProfile(event)}
@@ -496,7 +487,7 @@ export default function PortalLoginPage({ initialMode = "login" }: { initialMode
 
               <label className="portal-signup-terms">
                 <input type="checkbox" name="terms" required />
-                <span>I agree to the Terms of Service and Privacy Policy</span>
+                <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
               </label>
 
               <button className="portal-login-submit" type="submit" disabled={busy}>

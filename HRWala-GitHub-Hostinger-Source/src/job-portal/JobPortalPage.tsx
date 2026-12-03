@@ -1013,9 +1013,7 @@ useLayoutEffect(() => {
       </h3>
       <div key={tab} className="jp-browse-options jp-browse-enter">
         {browseItems.map(item => (
-          <button type="button" key={item} onClick={() => browseSearch(item)}>
-            {item}
-          </button>
+          <a key={item} href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`} onClick={event => { if(!event.ctrlKey && !event.metaKey && !event.shiftKey){ event.preventDefault(); browseSearch(item); } }}>{item}</a>
         ))}
       </div>
     </div>
@@ -1275,41 +1273,21 @@ const description = videoFile
           <a href="mailto:hello@hrwala.net">hello@hrwala.net</a>
 
           <nav className="jp-socials" aria-label="Social media">
-        {[
-          ['imgVector.svg', 'LinkedIn', 'https://www.linkedin.com/'],
-          ['imgVector4.svg', 'Facebook', 'https://www.facebook.com/'],
-          ['imgVector1.svg', 'Instagram', 'https://www.instagram.com/'],
-          ['imgVector2.svg', 'YouTube', 'https://www.youtube.com/'],
-        ].map(([file, name, url]) => (
-          <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name}>
-            <img src={asset(file)} alt="" loading="lazy" />
-          </a>
-        ))}
-
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M16.5 2c.2 2.4 1.6 3.9 4 4.1v3.2a8.3 8.3 0 0 1-4-1.2v6.8a6 6 0 1 1-5.2-5.9v3.3a2.8 2.8 0 1 0 2 2.7V2h3.2Z" />
-          </svg>
-        </a>
-        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.2-8.3L1.8 2h6.5l4.4 6.7L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z" />
-          </svg>
-        </a>
-      </nav>
+            {[["imgVector.svg", "LinkedIn", "https://www.linkedin.com/company/hrwalanet/"], ["imgVector4.svg", "Facebook", "https://www.facebook.com/profile.php?id=61596751557523"], ["imgVector1.svg", "Instagram", "https://www.instagram.com/hrwala.net.official/"], ["imgVector2.svg", "YouTube", "https://www.youtube.com/@hrwaladotnet"]].map(([file,name,url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name}><img src={asset(file)} alt="" loading="lazy"/></a>)}
+            <a href="https://www.tiktok.com/@hrwala.net" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 2c.2 2.4 1.6 3.9 4 4.1v3.2a8.3 8.3 0 0 1-4-1.2v6.8a6 6 0 1 1-5.2-5.9v3.3a2.8 2.8 0 1 0 2 2.7V2h3.2Z"/></svg></a>
+          </nav>
         </div>
       }
       </div>
     <div className="jp-footer-links">
       <h3>International Jobs</h3>
       {['Saudi Arabia', 'Bahrain', 'Qatar', 'UAE', 'Malaysia', 'Afghanistan'].map(country => (
-        <button type="button" key={country} onClick={() => quickSearch(country)}>
-          Jobs in {country}
-        </button>
+        <a key={country} href={`/jobs?q=${encodeURIComponent(country)}`}>Jobs in {country}</a>
       ))}
     </div>
   </div>
 
+  <nav className="jp-footer-links public-content-links" aria-label="About and policies"><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Career Guides</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
   <p className="jp-copyright">
     © 2015 HRwala.net. All rights reserved.
   </p>
