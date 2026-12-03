@@ -128,18 +128,48 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
       sessionStorage.removeItem("hrwala-return-job");
     }
   }, [jobs]);
-  const fields: [keyof Filters, string, (j: Job) => string][] = [
+  const coreFields: [keyof Filters, string, (j: Job) => string][] = [
     ["role", "Role", (j) => j.role],
-    ["experience", "Experience Range", (j) => j.experience],
-    ["sector", "Sector", (j) => j.sector],
     ["city", "City", (j) => j.city],
+    ["sector", "Sector", (j) => j.sector],
+    ["experience", "Experience Range", (j) => j.experience],
+  ];
+  const qualificationFields: [keyof Filters, string, (j: Job) => string][] = [
     ["technical", "Technical Skills", (j) => j.record?.technicalSkills || ""],
     ["skills", "General Skills", (j) => j.record?.skills || ""],
     ["education", "Minimum Education", (j) => j.record?.education || ""],
     ["certification", "Certification", (j) => j.record?.certification || ""],
     ["license", "License & Registration", (j) => j.record?.licenseRegistration || ""],
-    ["age", "Age range", (j) => j.record?.ageRange || ""],
+    ["age", "Age Range", (j) => j.record?.ageRange || ""],
   ];
+  const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
+  const renderFilterSelect = ([key, label, get]: [keyof Filters, string, (j: Job) => string]) => (
+    <label key={key}>
+      {label}
+      <select
+        className={filters[key] ? "is-active" : undefined}
+        value={filters[key]}
+        onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
+      >
+        <option value="">Any {label.toLowerCase()}</option>
+        {[
+          ...new Set(
+            jobs
+              .flatMap((j) =>
+                (get(j) || "")
+                  .split(",")
+                  .map((s) => s.trim()),
+              )
+              .filter(Boolean),
+          ),
+        ]
+          .sort()
+          .map((value) => (
+            <option key={value}>{value}</option>
+          ))}
+      </select>
+    </label>
+  );
   return (
     <div className="all-jobs-page">
       <PublicPageHeader />
@@ -187,7 +217,9 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               <h2>
                 ATS <span>Filters</span>
               </h2>
-              <p>Refine openings by role, skills &amp; criteria</p>
+              {activeFilterCount > 0 && (
+                <span className="jobs-filters-count">{activeFilterCount} active</span>
+              )}
             </div>
             <form
               onSubmit={(e) => {
@@ -195,41 +227,30 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
                 setApplied({ ...filters });
               }}
             >
-              <div className="jobs-filter-fields">
-                {fields.map(([key, label, get]) => (
-                  <label key={key}>
-                    {label}
-                    <select
-                      value={filters[key]}
-                      onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-                    >
-                      <option value="">Any {label.toLowerCase()}</option>
-                      {[
-                        ...new Set(
-                          jobs
-                            .flatMap((j) =>
-                              (get(j) || "")
-                                .split(",")
-                                .map((s) => s.trim()),
-                            )
-                            .filter(Boolean),
-                        ),
-                      ]
-                        .sort()
-                        .map((value) => (
-                          <option key={value}>{value}</option>
-                        ))}
-                    </select>
+              <div className="jobs-filters-body">
+                <div className="jobs-filter-group">
+                  <p className="jobs-filter-group-title">Core Criteria</p>
+                  <div className="jobs-filter-fields">
+                    {coreFields.map(renderFilterSelect)}
+                  </div>
+                </div>
+                <div className="jobs-filter-group">
+                  <p className="jobs-filter-group-title">Skills &amp; Qualifications</p>
+                  <div className="jobs-filter-fields">
+                    {qualificationFields.map(renderFilterSelect)}
+                  </div>
+                </div>
+                <div className="jobs-filter-group">
+                  <label className="jobs-keywords">
+                    Role Keywords
+                    <input
+                      className={filters.keywords.trim() ? "is-active" : undefined}
+                      value={filters.keywords}
+                      placeholder="e.g. Figma, React, Sales..."
+                      onChange={(e) => setFilters((f) => ({ ...f, keywords: e.target.value }))}
+                    />
                   </label>
-                ))}
-                <label className="jobs-keywords">
-                  Role Keywords
-                  <input
-                    value={filters.keywords}
-                    placeholder="Search keywords"
-                    onChange={(e) => setFilters((f) => ({ ...f, keywords: e.target.value }))}
-                  />
-                </label>
+                </div>
               </div>
               <div className="jobs-filter-actions">
                 <button type="submit" className="jobs-primary">

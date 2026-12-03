@@ -36,7 +36,6 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
             </span>
             {jobMode && <span className="public-job-type">{jobMode}</span>}
           </div>
-          <span className="public-job-view" aria-hidden="true">View Job</span>
         </div>
       </a>
     </article>

@@ -7815,9 +7815,9 @@ function PublicJobCard({ job, onOpen }) {
 					className: "public-job-salary",
 					children: job.record?.salaryRange || "Salary not disclosed"
 				}),
-				/* @__PURE__ */ jsxs("div", {
+				/* @__PURE__ */ jsx("div", {
 					className: "public-job-meta",
-					children: [/* @__PURE__ */ jsxs("div", {
+					children: /* @__PURE__ */ jsxs("div", {
 						className: "public-job-chips",
 						children: [/* @__PURE__ */ jsxs("span", {
 							className: "public-job-location",
@@ -7833,11 +7833,7 @@ function PublicJobCard({ job, onOpen }) {
 							className: "public-job-type",
 							children: jobMode
 						})]
-					}), /* @__PURE__ */ jsx("span", {
-						className: "public-job-view",
-						"aria-hidden": "true",
-						children: "View Job"
-					})]
+					})
 				})
 			]
 		})]
@@ -10825,6 +10821,73 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			sessionStorage.removeItem("hrwala-return-job");
 		}
 	}, [jobs]);
+	const coreFields = [
+		[
+			"role",
+			"Role",
+			(j) => j.role
+		],
+		[
+			"city",
+			"City",
+			(j) => j.city
+		],
+		[
+			"sector",
+			"Sector",
+			(j) => j.sector
+		],
+		[
+			"experience",
+			"Experience Range",
+			(j) => j.experience
+		]
+	];
+	const qualificationFields = [
+		[
+			"technical",
+			"Technical Skills",
+			(j) => j.record?.technicalSkills || ""
+		],
+		[
+			"skills",
+			"General Skills",
+			(j) => j.record?.skills || ""
+		],
+		[
+			"education",
+			"Minimum Education",
+			(j) => j.record?.education || ""
+		],
+		[
+			"certification",
+			"Certification",
+			(j) => j.record?.certification || ""
+		],
+		[
+			"license",
+			"License & Registration",
+			(j) => j.record?.licenseRegistration || ""
+		],
+		[
+			"age",
+			"Age Range",
+			(j) => j.record?.ageRange || ""
+		]
+	];
+	const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
+	const renderFilterSelect = ([key, label, get]) => /* @__PURE__ */ jsxs("label", { children: [label, /* @__PURE__ */ jsxs("select", {
+		className: filters[key] ? "is-active" : void 0,
+		value: filters[key],
+		onChange: (e) => setFilters((f) => ({
+			...f,
+			[key]: e.target.value
+		})),
+		children: [/* @__PURE__ */ jsxs("option", {
+			value: "",
+			children: ["Any ", label.toLowerCase()]
+		}), [...new Set(jobs.flatMap((j) => (get(j) || "").split(",").map((s) => s.trim())).filter(Boolean))].sort().map((value) => /* @__PURE__ */ jsx("option", { children: value }, value))]
+	})] }, key);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "all-jobs-page",
 		children: [
@@ -10874,86 +10937,54 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 						className: "jobs-filters",
 						children: [/* @__PURE__ */ jsxs("div", {
 							className: "jobs-filters-head",
-							children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), /* @__PURE__ */ jsx("p", { children: "Refine openings by role, skills & criteria" })]
+							children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), activeFilterCount > 0 && /* @__PURE__ */ jsxs("span", {
+								className: "jobs-filters-count",
+								children: [activeFilterCount, " active"]
+							})]
 						}), /* @__PURE__ */ jsxs("form", {
 							onSubmit: (e) => {
 								e.preventDefault();
 								setApplied({ ...filters });
 							},
 							children: [/* @__PURE__ */ jsxs("div", {
-								className: "jobs-filter-fields",
-								children: [[
-									[
-										"role",
-										"Role",
-										(j) => j.role
-									],
-									[
-										"experience",
-										"Experience Range",
-										(j) => j.experience
-									],
-									[
-										"sector",
-										"Sector",
-										(j) => j.sector
-									],
-									[
-										"city",
-										"City",
-										(j) => j.city
-									],
-									[
-										"technical",
-										"Technical Skills",
-										(j) => j.record?.technicalSkills || ""
-									],
-									[
-										"skills",
-										"General Skills",
-										(j) => j.record?.skills || ""
-									],
-									[
-										"education",
-										"Minimum Education",
-										(j) => j.record?.education || ""
-									],
-									[
-										"certification",
-										"Certification",
-										(j) => j.record?.certification || ""
-									],
-									[
-										"license",
-										"License & Registration",
-										(j) => j.record?.licenseRegistration || ""
-									],
-									[
-										"age",
-										"Age range",
-										(j) => j.record?.ageRange || ""
-									]
-								].map(([key, label, get]) => /* @__PURE__ */ jsxs("label", { children: [label, /* @__PURE__ */ jsxs("select", {
-									value: filters[key],
-									onChange: (e) => setFilters((f) => ({
-										...f,
-										[key]: e.target.value
-									})),
-									children: [/* @__PURE__ */ jsxs("option", {
-										value: "",
-										children: ["Any ", label.toLowerCase()]
-									}), [...new Set(jobs.flatMap((j) => (get(j) || "").split(",").map((s) => s.trim())).filter(Boolean))].sort().map((value) => /* @__PURE__ */ jsx("option", { children: value }, value))]
-								})] }, key)), /* @__PURE__ */ jsxs("label", {
-									className: "jobs-keywords",
-									children: ["Role Keywords", /* @__PURE__ */ jsx("input", {
-										value: filters.keywords,
-										placeholder: "Search keywords",
-										onChange: (e) => setFilters((f) => ({
-											...f,
-											keywords: e.target.value
-										}))
-									})]
-								})]
+								className: "jobs-filters-body",
+								children: [
+									/* @__PURE__ */ jsxs("div", {
+										className: "jobs-filter-group",
+										children: [/* @__PURE__ */ jsx("p", {
+											className: "jobs-filter-group-title",
+											children: "Core Criteria"
+										}), /* @__PURE__ */ jsx("div", {
+											className: "jobs-filter-fields",
+											children: coreFields.map(renderFilterSelect)
+										})]
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "jobs-filter-group",
+										children: [/* @__PURE__ */ jsx("p", {
+											className: "jobs-filter-group-title",
+											children: "Skills & Qualifications"
+										}), /* @__PURE__ */ jsx("div", {
+											className: "jobs-filter-fields",
+											children: qualificationFields.map(renderFilterSelect)
+										})]
+									}),
+									/* @__PURE__ */ jsx("div", {
+										className: "jobs-filter-group",
+										children: /* @__PURE__ */ jsxs("label", {
+											className: "jobs-keywords",
+											children: ["Role Keywords", /* @__PURE__ */ jsx("input", {
+												className: filters.keywords.trim() ? "is-active" : void 0,
+												value: filters.keywords,
+												placeholder: "e.g. Figma, React, Sales...",
+												onChange: (e) => setFilters((f) => ({
+													...f,
+													keywords: e.target.value
+												}))
+											})]
+										})
+									})
+								]
 							}), /* @__PURE__ */ jsxs("div", {
 								className: "jobs-filter-actions",
 								children: [/* @__PURE__ */ jsx("button", {
