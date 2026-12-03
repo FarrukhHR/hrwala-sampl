@@ -844,3 +844,7 @@
     transition: none !important;
   }
 }
+
+.public-job-card { align-self:start; }
+.all-jobs-grid { align-content:start;align-items:start; }
+.public-page-header.all-jobs-page { min-height:0;background:white; }

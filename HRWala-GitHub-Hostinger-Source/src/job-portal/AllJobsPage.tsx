@@ -1,6 +1,6 @@
 import { readPrerenderJobs } from "./prerender-data";
 import { useEffect, useMemo, useState } from "react";
-import SiteHeader from "../SiteHeader";
+import PublicPageHeader from "./PublicPageHeader";
 import PublicJobCard from "./PublicJobCard";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { listPublicJobs, JOBS_EVENT } from "./live-jobs";
@@ -46,7 +46,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
   const [filters, setFilters] = useState<Filters>(empty),
     [applied, setApplied] = useState<Filters>(empty),
     [visible, setVisible] = useState(24);
-  const [width, setWidth] = useState(() => typeof document === "undefined" ? 1440 : document.documentElement.clientWidth);
   async function refresh(signal?: AbortSignal) {
     setError("");
     try {
@@ -74,11 +73,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
       window.removeEventListener(JOBS_EVENT, update);
       window.removeEventListener("focus", update);
     };
-  }, []);
-  useEffect(() => {
-    const resize = () => setWidth(document.documentElement.clientWidth);
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
   }, []);
   const filtered = useMemo(
     () =>
@@ -148,11 +142,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
   ];
   return (
     <div className="all-jobs-page">
-      <div className="jp-page jobs-header-wrap">
-        <div className="design-page jp-shared-header" style={{ zoom: width / 1440 }}>
-          <SiteHeader />
-        </div>
-      </div>
+      <PublicPageHeader />
       <main className="all-jobs-main">
         <section className="all-jobs-search">
           <div>

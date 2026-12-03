@@ -1586,3 +1586,13 @@
     min-height: 0;
   }
 }
+/* Available panel space must not stretch a single vacancy card. */
+.jp-page .jp-job-grid {
+  flex:0 0 auto;
+  grid-auto-rows:auto;
+  align-content:start;
+  align-items:start;
+}
+@media(min-width:768px) {
+  .jp-page .jp-shared-header { height:106px !important; }
+}
