@@ -22,7 +22,7 @@ Source: user-supplied HRwala-SEO-Audit 2026-12-02.pdf (9 pages). Existing approv
 ## Hosted setup
 
 - Email steps: `docs/EMAIL-VERIFICATION-SETUP.md`; template: `supabase/templates/confirm-signup.html`.
-- For instantly refreshed job URLs/sitemaps and expiry handling, run the provided Node runtime with `pnpm start` / `node server.mjs`, entrypoint `server.mjs`, Node 22+, project root `HRWala-GitHub-Hostinger-Source`, build `pnpm run build`. Hostinger sets PORT. Keep existing Supabase publishable environment values. No service-role key required. Static .htaccess hosting serves build-time job snapshots and new public pages; newly posted job URLs require a rebuild until the Node runtime is enabled.
+- For instantly refreshed job URLs/sitemaps and expiry handling, run the provided Node runtime with `pnpm start` / `node server.mjs`, entrypoint `server.mjs`, Node 22+, project root `HRWala-GitHub-Hostinger-Source`, build `pnpm run build`. Hostinger sets PORT. Keep existing Supabase publishable environment values. No service-role key required. Static .htaccess hosting serves build-time job snapshots and new public pages; newly posted job URLs load through a non-indexed application shell until the next rebuild. Enable the Node runtime for immediate crawlable HTML, live sitemap updates and accurate closed-job 404 status.
 - GA4: set VITE_GA_MEASUREMENT_ID to the actual G-... value in deployment environment, then rebuild. Do not send email addresses, CV information or OTP values to analytics.
 - Search Console: verify the domain via DNS or set GOOGLE_SITE_VERIFICATION to the HTML verification value and rebuild; submit https://hrwala.net/sitemap.xml. No private/dashboard URLs belong in the sitemap.
 - Public content policies are initial site copy and should be kept consistent with actual retention, provider and account-deletion behavior as the service evolves.
@@ -35,3 +35,7 @@ Source: user-supplied HRwala-SEO-Audit 2026-12-02.pdf (9 pages). Existing approv
 - Mocked Node service: dynamically generated job HTML/schema/sitemap, live listing links, escaped user-controlled content, canonical redirect, missing-job and unknown-path 404s.
 - Existing two-way candidate/employer messaging regression.
 - Inbox delivery is not asserted by mocked tests; verify with a controlled mailbox after hosted template save.
+
+## Live verification
+
+After commit 57634d8 deployed: /about returned HTTP 200 with its H1 in source; sitemap.xml included the new career guides; unknown URLs returned HTTP 404. Hosting browser access was unavailable (all Chrome windows minimized and no activation capability exposed), so switching the existing static hosting to the supplied Node runtime remains a hosted configuration step. OTP inbox delivery remains pending the owner's template save.

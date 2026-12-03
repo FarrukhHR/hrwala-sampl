@@ -35,6 +35,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(jobs/[^/]+)/?$ $1.html [L]
 
+  # Newly posted jobs load through the app until the next static rebuild.
+  # The Node runtime provides live HTML and missing-job status.
+  RewriteRule ^jobs/[^/]+/?$ job-detail.html [L]
+
   # Return a real HTTP 404 for unknown / non-existent routes (prevent soft 404s)
   RewriteRule ^ - [R=404,L]
 </IfModule>
