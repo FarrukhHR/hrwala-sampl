@@ -1,3 +1,4 @@
+import { readPrerenderJob } from "./prerender-data";
 import { useEffect, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import { supabase } from "../supabase";
@@ -7,11 +8,11 @@ import type { PostedJobRecord } from "./EmployerJobPost";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { localToday } from "./personal-details";
 import "./public-content.css";
-export default function JobDetailPage({ path }: { path: string }) {
-  const [job, setJob] = useState<PostedJobRecord | null>(null),
-    [loading, setLoading] = useState(true),
+export default function JobDetailPage({ path, initialJob = readPrerenderJob() }: { path: string; initialJob?: PostedJobRecord | null }) {
+  const [job, setJob] = useState<PostedJobRecord | null>(initialJob),
+    [loading, setLoading] = useState(!initialJob),
     [error, setError] = useState(false),
-    [apply, setApply] = useState(() => window.location.hash === "#apply");
+    [apply, setApply] = useState(() => typeof window !== "undefined" && window.location.hash === "#apply");
   useEffect(() => {
     let active = true;
     void supabase
@@ -26,6 +27,7 @@ export default function JobDetailPage({ path }: { path: string }) {
         setError(Boolean(error));
         if (data && (!data.payload.timeline || data.payload.timeline >= localToday()))
           setJob({ ...data.payload, id: data.id, postedAt: data.created_at, status: data.status });
+        else if (!error) setJob(null);
       });
     return () => {
       active = false;

@@ -15,6 +15,9 @@ ErrorDocument 404 /404.html
   # Redirect legacy login URL
   RewriteRule ^job-portal/login/?$ https://hrwala.net/login [R=301,L,QSA]
 
+  # Keep the generated Node renderer internal.
+  RewriteRule ^server/ - [R=404,L]
+
   # Serve existing static files, directories, and sitemaps directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
@@ -24,7 +27,11 @@ ErrorDocument 404 /404.html
   RewriteRule ^discover/?$ discover.html [L]
   RewriteRule ^jobs/?$ jobs.html [L]
   RewriteRule ^select-profile/?$ select-profile.html [L]
+  RewriteCond %{QUERY_STRING} (^|&)intent=post(&|$) [NC]
+  RewriteRule ^login/?$ login-employer.html [L]
   RewriteRule ^login/?$ login.html [L]
+  RewriteCond %{QUERY_STRING} (^|&)intent=post(&|$) [NC]
+  RewriteRule ^signup/?$ signup-employer.html [L]
   RewriteRule ^signup/?$ signup.html [L]
   RewriteRule ^dashboard/?$ dashboard.html [L]
   RewriteRule ^employer-dashboard/?$ employer-dashboard.html [L]

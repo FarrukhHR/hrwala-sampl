@@ -1,7 +1,7 @@
 import { publicPages, cityPages } from "./src/job-portal/public-content";
-import { jobPath, jobSchema } from "./src/job-portal/job-seo";
+import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo";
 import ts from "typescript";
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { build as buildSsr, createServer, defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
@@ -568,15 +568,24 @@ function hrwalaSeoPrerender(): Plugin {
     canonical: string
     schemas?: object[]
     prerenderBody: string
+    publicJobs?: unknown[]
+    publicJob?: unknown
   }) {
     const head = renderHead(opts)
     return `<!doctype html>
 <html lang="${esc(opts.lang)}">
   <head>
     ${head}
+    <style id="hrwala-prerender-viewport">
+      #root[data-prerender] .jp-tabs button[aria-selected="true"]{background:#0144ab!important;border-color:#0144ab!important;color:white!important}
+      @media(min-width:768px){#root[data-prerender]>.jp-page{zoom:calc(100vw / 1440px)!important}#root[data-prerender] .all-jobs-page .jp-shared-header{zoom:calc(100vw / 1440px)!important}#root[data-prerender]>.design-viewport{height:calc(100vw * 5.2688)!important}#root[data-prerender]>.design-viewport>.design-canvas{transform:scale(calc(100vw / 1440px)) translateX(-50%)!important}}
+      @media(max-width:767px){#root[data-prerender]>.design-viewport{height:calc(100vw * 6.0972)!important}#root[data-prerender]>.design-viewport>.design-canvas{transform:scale(calc(100vw / 1440px)) translateX(-50%)!important}#root[data-prerender]>.jp-page{zoom:1!important}#root[data-prerender] .jp-shared-header{zoom:calc(100vw / 1440px)!important}}
+    </style>
   </head>
   <body>
-    <div id="root">${opts.prerenderBody}</div>
+    <div id="root" data-prerender="true">${opts.prerenderBody.replace(/<form(?![^>]*\bmethod=)/g, '<form method="post"')}</div>
+    <script id="hrwala-public-jobs" type="application/json">${JSON.stringify(opts.publicJobs || []).replace(/</g,"\\u003c")}</script>
+    <script id="hrwala-public-job" type="application/json">${JSON.stringify(opts.publicJob || null).replace(/</g,"\\u003c")}</script>
     ${opts.scripts}
   </body>
 </html>
@@ -701,6 +710,10 @@ function hrwalaSeoPrerender(): Plugin {
       }
       for(const city of cityPages) routes.push({fileName:`${city.path.slice(1)}.html`,title:`${city.title} | HRwala.net`,description:`Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${siteOrigin}${city.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(city.title)}</h1><p>Find open opportunities and filter by experience, skills and sector.</p><a href="/jobs?city=${encodeURIComponent(city.city)}">Browse ${esc(city.title)}</a></main>${sharedFooter}`});
       routes.push({fileName:"job-detail.html",title:"Job Details | HRwala.net",description:"View job requirements and apply on HRwala.net.",robots:"noindex, follow",canonical:`${siteOrigin}/jobs`,prerenderBody:`${sharedNav}<main><h1>Job details</h1><p>Loading the current vacancy. <a href="/jobs">Browse all jobs</a>.</p></main>${sharedFooter}`});
+      for(const mode of ["login","signup"]) {
+        const base=routes.find(route=>route.fileName===`${mode}.html`)!;
+        routes.push({...base,fileName:`${mode}-employer.html`});
+      }
       let liveJobs: any[] = [];
       const apiUrl = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
       const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
@@ -721,6 +734,17 @@ function hrwalaSeoPrerender(): Plugin {
       fs.writeFileSync(path.join(distDir,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
       fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path)]));
       fs.writeFileSync(path.join(distDir,"job-seo.mjs"),ts.transpileModule(fs.readFileSync(path.resolve(__dirname,"src/job-portal/job-seo.ts"),"utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
+      const ssrServer = await createServer({root:__dirname,configFile:false,cacheDir:path.join(__dirname,"node_modules/.vite-prerender"),plugins:[react()],optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true},appType:"custom"});
+      const publicJobs = liveJobs.map(record=>({id:record.id,title:record.jobTitle,company:record.companyName,city:record.location,featured:false,sector:record.industry,role:record.jobTitle,type:record.jobType,experience:record.experienceYears,remote:record.location === "Remote",description:record.roleSpecs,record}));
+      let renderPublicRoute: (path:string,jobs:unknown[],job:unknown,intent?:"find"|"post")=>string|null;
+      try {
+        const module = await ssrServer.ssrLoadModule("/src/prerender.tsx");
+        renderPublicRoute = module.renderPublicRoute;
+        for (const route of routes) {
+          const styledBody = renderPublicRoute(new URL(route.canonical).pathname,publicJobs,liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,route.fileName.includes("-employer") ? "post" : "find");
+          if(styledBody !== null) route.prerenderBody = styledBody;
+        }
+      } finally { await ssrServer.close(); }
       for (const route of routes) {
         const html = renderRouteHtml({
           lang,
@@ -733,11 +757,14 @@ function hrwalaSeoPrerender(): Plugin {
           canonical: route.canonical,
           schemas: route.schemas,
           prerenderBody: route.prerenderBody,
+          publicJobs,
+          publicJob: liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,
         })
         fs.mkdirSync(path.dirname(path.join(distDir,route.fileName)),{recursive:true})
         fs.writeFileSync(path.join(distDir, route.fileName), html, 'utf8')
       }
 
+      await buildSsr({root:__dirname,configFile:false,plugins:[react()],logLevel:"warn",build:{ssr:path.resolve(__dirname,"src/prerender.tsx"),copyPublicDir:false,outDir:path.join(distDir,"server"),emptyOutDir:true,rollupOptions:{output:{entryFileNames:"prerender.mjs"}}}});
       const notFoundHtml = `<!doctype html>
 <html lang="en">
   <head>

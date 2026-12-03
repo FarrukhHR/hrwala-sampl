@@ -5,7 +5,7 @@ import { supabase } from "./supabase";
 
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const [pathname, setPathname] = useState(() => typeof window === "undefined" ? "/" : window.location.pathname);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [profileImage, setProfileImage] = useState("");
   const [imageReady, setImageReady] = useState(false);

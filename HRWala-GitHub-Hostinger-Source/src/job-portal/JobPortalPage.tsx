@@ -1,3 +1,4 @@
+import { readPrerenderJobs } from "./prerender-data";
 import PublicJobCard from './PublicJobCard';
 import JobPreviewSheet from './JobPreviewSheet';
 import { JOBS_EVENT } from './live-jobs';
@@ -752,7 +753,7 @@ function InquiryForm({subject}:{subject:string}){
     <button className="jp-primary" disabled={busy||success}>{busy?'Submitting…':success?'Submitted':'Send inquiry'}</button><p role="status" className="jp-status">{status}</p>
   </form></>;
 }
-export default function JobPortalPage(){
+export default function JobPortalPage({ initialJobs = readPrerenderJobs() }: { initialJobs?: Job[] } = {}){
     const [heroIndex, setHeroIndex] = useState(0);
   const [heroLeaving, setHeroLeaving] = useState(false);
   const wordMeasure = useRef<HTMLSpanElement>(null);
@@ -803,7 +804,7 @@ useLayoutEffect(() => {
       motion.removeEventListener('change', updateMotion);
     };
   }, []);
-  const [jobs,setJobs]=useState<Job[]>([]),[live,setLive]=useState(false),[loadError,setLoadError]=useState(''),[loading,setLoading]=useState(false);
+  const [jobs,setJobs]=useState<Job[]>(initialJobs),[live,setLive]=useState(false),[loadError,setLoadError]=useState(''),[loading,setLoading]=useState(false);
   const [query,setQuery]=useState(''),[city,setCity]=useState(''),[search,setSearch]=useState({query:'',city:''});
   const [tab,setTab]=useState('Role'),[browse,setBrowse]=useState<{tab:string;value:string}|null>(null),[searched,setSearched]=useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -842,8 +843,8 @@ useLayoutEffect(() => {
   const results=useRef<HTMLElement>(null),queryInput=useRef<HTMLInputElement>(null);
   const {mobile,install}=useInstallApp();
 const [viewportSize, setViewportSize] = useState(() => ({
-  pageWidth: document.documentElement.clientWidth,
-  viewportWidth: window.innerWidth,
+  pageWidth: typeof document === "undefined" ? 1440 : document.documentElement.clientWidth,
+  viewportWidth: typeof window === "undefined" ? 1440 : window.innerWidth,
 }));
 
 const { pageWidth, viewportWidth } = viewportSize;

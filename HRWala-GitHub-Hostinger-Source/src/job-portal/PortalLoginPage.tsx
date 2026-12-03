@@ -20,7 +20,7 @@ const assets = "/assets/portal-account/";
 type AuthMode = "login" | "signup";
 
 function readIntent() {
-  return new URLSearchParams(window.location.search).get("intent") === "post" ? "post" : "find";
+  return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("intent") === "post" ? "post" : "find";
 }
 
 function readStoredDraft(key: string): Record<string, string> {
@@ -32,11 +32,11 @@ function readStoredDraft(key: string): Record<string, string> {
   }
 }
 
-export default function PortalLoginPage({ initialMode = "login" }: { initialMode?: AuthMode }) {
-  const intent = readIntent();
+export default function PortalLoginPage({ initialMode = "login", initialIntent }: { initialMode?: AuthMode; initialIntent?: "find" | "post" }) {
+  const intent = initialIntent || readIntent();
   const employer = intent === "post";
   const targetRole: PortalRole = employer ? "employer" : "candidate";
-  const employerDestination = new URLSearchParams(window.location.search).get("next") === "job-post"
+  const employerDestination = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("next") === "job-post"
     ? "/employer-dashboard?tab=job-post" : "/employer-dashboard";
 
   const [showPassword, setShowPassword] = useState(false);

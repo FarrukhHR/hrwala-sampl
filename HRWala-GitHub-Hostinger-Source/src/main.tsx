@@ -5,6 +5,13 @@ import './index.css'
 import './mobile-top.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
 
+function PrerenderHandoff() {
+  React.useLayoutEffect(() => {
+    document.getElementById("root")?.removeAttribute("data-prerender");
+  }, []);
+  return null;
+}
+
 function ContentProtection() {
   React.useEffect(() => {
     const onCopy = (event: ClipboardEvent) => {
@@ -43,6 +50,7 @@ function ContentProtection() {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
+    <PrerenderHandoff />
     <ContentProtection />
     <JobPortalGate>
       <App />

@@ -1,3 +1,4 @@
+import { renderPublicRoute } from "./dist/server/prerender.mjs";
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -40,33 +41,24 @@ async function jobs(id) {
   }
   return result;
 }
+function publicJob(record) {
+ return {id:record.id,title:record.jobTitle,company:record.companyName,city:record.location,featured:false,sector:record.industry,role:record.jobTitle,type:record.jobType,experience:record.experienceYears,remote:record.location === "Remote",description:record.roleSpecs,record};
+}
+function serialize(data) { return JSON.stringify(data).replace(/</g,"\\u003c"); }
+function replaceRoot(html, body) { return html.replace(/<div id="root"[^>]*>[\s\S]*<\/div>/,()=>`<div id="root" data-prerender="true">${body}</div>`); }
 function rewriteJob(html, job) {
-  const title = `${job.jobTitle} at ${job.companyName} | HRwala`;
-  const canonical = `https://hrwala.net${jobPath(job)}`;
-  const description = `${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
-  html = html
-    .replace(/<title>.*?<\/title>/s, `<title>${escape(title)}</title>`)
-    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${canonical}">`)
-    .replace(
-      /<meta name="description"[^>]*>/,
-      `<meta name="description" content="${escape(description)}">`,
-    )
-    .replace(
-      /<meta property="og:title"[^>]*>/,
-      `<meta property="og:title" content="${escape(title)}">`,
-    )
-    .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${canonical}">`)
-    .replace(
-      /<meta property="og:description"[^>]*>/,
-      `<meta property="og:description" content="${escape(description)}">`,
-    );
-  const body = `<main><nav><a href="/">Home</a> | <a href="/jobs">All jobs</a></nav><h1>${escape(job.jobTitle)}</h1><p>${escape(job.companyName)} | ${escape(job.location)} | ${escape(job.jobType)}</p><p>${escape(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${escape(job.postedAt)} | Apply by: ${escape(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${escape(job.roleSpecs)}</p><h2>Requirements</h2><p>${escape(job.education)} | ${escape(job.experienceYears)} | ${escape(job.skills)}</p><h2>Benefits</h2><p>${escape(job.benefits)}</p><a href="${canonical}#apply">Apply for this job</a></main>`;
-  return html
-    .replace(/<div id="root">[\s\S]*<\/div>/, `<div id="root">${body}</div>`)
-    .replace(
-      "</head>",
-      `<script type="application/ld+json">${JSON.stringify(jobSchema(job)).replace(/</g, "\\u003c")}</script></head>`,
-    );
+ const title=`${job.jobTitle} at ${job.companyName} | HRwala`;
+ const canonical=`https://hrwala.net${jobPath(job)}`;
+ const description=`${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
+ html=html.replace(/<title>.*?<\/title>/s,()=>`<title>${escape(title)}</title>`)
+ .replace(/<link rel="canonical"[^>]*>/,()=>`<link rel="canonical" href="${canonical}">`)
+ .replace(/<meta name="description"[^>]*>/,()=>`<meta name="description" content="${escape(description)}">`)
+ .replace(/<meta property="og:title"[^>]*>/,()=>`<meta property="og:title" content="${escape(title)}">`)
+ .replace(/<meta property="og:url"[^>]*>/,()=>`<meta property="og:url" content="${canonical}">`)
+ .replace(/<meta property="og:description"[^>]*>/,()=>`<meta property="og:description" content="${escape(description)}">`);
+ html=replaceRoot(html,renderPublicRoute(jobPath(job),[],job));
+ html=html.replace(/(<script id="hrwala-public-job"[^>]*>)[\s\S]*?(<\/script>)/,(_match,open,close)=>open+serialize(job)+close);
+ return html.replace("</head>",()=>`<script type="application/ld+json">${serialize(jobSchema(job))}</script></head>`);
 }
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -129,8 +121,8 @@ export const server = http.createServer(async (req, res) => {
         path.join(dist, url.pathname === "/" ? "index.html" : "jobs.html"),
         "utf8",
       );
-      const list = `<section><h2>Current open jobs</h2><ul>${current.map((job) => `<li><a href="${jobPath(job)}">${escape(job.jobTitle)} at ${escape(job.companyName)}</a> ? ${escape(job.location)} | ${escape(job.jobType)} | ${escape(job.salaryRange || "Salary not disclosed")}</li>`).join("") || "<li>No open jobs right now.</li>"}</ul></section>`;
-      html = html.replace("</main>", `${list}</main>`);
+      html = replaceRoot(html,renderPublicRoute(url.pathname,current.map(publicJob),null));
+      html = html.replace(/(<script id="hrwala-public-jobs"[^>]*>)[\s\S]*?(<\/script>)/,(_match,open,close)=>open+serialize(current.map(publicJob))+close);
       send(200, html);
       return;
     }
@@ -157,12 +149,14 @@ export const server = http.createServer(async (req, res) => {
       send(200, rewriteJob(await fs.readFile(path.join(dist, "jobs.html"), "utf8"), job));
       return;
     }
+    if (url.pathname.startsWith("/server/")) { send(404, await fs.readFile(path.join(dist,"404.html"))); return; }
     let route = decodeURIComponent(url.pathname);
     if (route.includes("\0") || route.split("/").includes("..")) {
       send(400, "Bad request");
       return;
     }
-    if (route === "/") route = "/index.html";
+    if ((route === "/login" || route === "/signup") && url.searchParams.get("intent") === "post") route += "-employer.html";
+    else if (route === "/") route = "/index.html";
     else if (
       [
         "/discover",

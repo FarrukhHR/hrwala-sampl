@@ -30,7 +30,7 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
           {job.city}
           {job.remote ? " · Remote" : " · On-site"}
         </span>
-        <span>{job.type} ? {job.record?.postedAt ? new Date(job.record.postedAt).toLocaleDateString("en-GB") : ""}</span>
+        <span>{job.type} | {job.record?.postedAt ? new Date(job.record.postedAt).toLocaleDateString("en-GB") : ""}</span>
       </a>
       <button type="button" className="public-job-view" onClick={() => onOpen(job)}>
         View Job

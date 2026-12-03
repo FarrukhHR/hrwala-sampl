@@ -4,7 +4,7 @@ Source: user-supplied HRwala-SEO-Audit 2026-12-02.pdf (9 pages). Existing approv
 
 | Audit area | Result |
 | --- | --- |
-| Homepage empty source | Existing build prerender retained; current real job links included in source. Pages are imported eagerly to avoid a visible loading screen on landing or navigation, per the owner's follow-up request. |
+| Homepage empty source | Public routes now prerender the actual React design and CSS classes rather than a separate plain-text SEO body. Current public job data is safely embedded so the live app starts with the same listings. Pages are imported eagerly to avoid a visible loading screen on landing or navigation, per the owner's follow-up request. |
 | noindex, Figma social title | Already corrected. Public pages index/follow; account/dashboard pages noindex/nofollow. Open Graph and Twitter tags retained; unique metadata added for new pages. |
 | robots | Already allows public crawling and lists the sitemap; private account paths remain disallowed. |
 | sitemap | Existing XML retained and expanded to real content/location/job URLs. Closed/expired jobs are excluded. Runtime Node server generates it from the live jobs feed. |
@@ -39,3 +39,7 @@ Source: user-supplied HRwala-SEO-Audit 2026-12-02.pdf (9 pages). Existing approv
 ## Live verification
 
 After commit 57634d8 deployed: /about returned HTTP 200 with its H1 in source; sitemap.xml included the new career guides; unknown URLs returned HTTP 404. Hosting browser access was unavailable (all Chrome windows minimized and no activation capability exposed), so switching the existing static hosting to the supplied Node runtime remains a hosted configuration step. OTP inbox delivery remains pending the owner's template save.
+
+## Styled first paint
+
+The plain-text SEO body was replaced with the actual React page renderer for public routes. The initial HTML includes the real header, hero, forms and public content; no hiding or crawler-only content is used. Inline viewport CSS preserves the existing desktop/mobile canvas sizes until React commits its measured layout. Pre-app forms use POST rather than exposing typed values in GET URLs. Tested with JavaScript disabled and delayed at 1440px and 390px, including the app handoff. The Node runtime reuses the same generated internal renderer for live jobs.

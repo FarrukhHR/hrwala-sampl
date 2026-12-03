@@ -1,3 +1,4 @@
+import { readPrerenderJobs } from "./prerender-data";
 import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../SiteHeader";
 import PublicJobCard from "./PublicJobCard";
@@ -33,10 +34,10 @@ const empty: Filters = {
   age: "",
   keywords: "",
 };
-export default function AllJobsPage({ initialCity = "" }: { initialCity?: string }) {
-  const params = new URLSearchParams(location.search);
-  const [jobs, setJobs] = useState<Job[]>([]),
-    [loading, setLoading] = useState(true),
+export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
+  const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
+  const [jobs, setJobs] = useState<Job[]>(initialJobs),
+    [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Job | null>(null);
   const [query, setQuery] = useState(params.get("q") || ""),
@@ -45,7 +46,7 @@ export default function AllJobsPage({ initialCity = "" }: { initialCity?: string
   const [filters, setFilters] = useState<Filters>(empty),
     [applied, setApplied] = useState<Filters>(empty),
     [visible, setVisible] = useState(24);
-  const [width, setWidth] = useState(() => document.documentElement.clientWidth);
+  const [width, setWidth] = useState(() => typeof document === "undefined" ? 1440 : document.documentElement.clientWidth);
   async function refresh(signal?: AbortSignal) {
     setError("");
     try {
@@ -212,7 +213,7 @@ export default function AllJobsPage({ initialCity = "" }: { initialCity?: string
                         ...new Set(
                           jobs
                             .flatMap((j) =>
-                              get(j)
+                              (get(j) || "")
                                 .split(",")
                                 .map((s) => s.trim()),
                             )
