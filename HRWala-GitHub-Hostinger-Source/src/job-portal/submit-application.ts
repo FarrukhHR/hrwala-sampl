@@ -113,4 +113,5 @@ export async function submitJobApplication(
   }
   // Local cache is only for the applicant's own dashboard, never the public listings.
   writeApplications([{ ...application, cvPath }, ...readApplications().filter((a) => a.id !== id)]);
+  window.dispatchEvent(new CustomEvent("hrwala-jobs-updated"));
 }

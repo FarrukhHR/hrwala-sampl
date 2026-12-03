@@ -9,11 +9,15 @@ import { supabase } from "../supabase";
 import "./public-jobs.css";
 const assets = "/assets/job-listings/";
 export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: () => void }) {
+  const record = job.record;
   const [closing, setClosing] = useState(false),
     [applyOpen, setApplyOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
-    [success, setSuccess] = useState(false);
+    [success, setSuccess] = useState(false),
+    [remainingVacancies, setRemainingVacancies] = useState(() =>
+      Math.max(0, Number(record?.vacancies || 1) || 1),
+    );
   const [cvs, setCvs] = useState<File[]>([]),
     [cv, setCv] = useState<File>(),
     [saved, setSaved] = useState(false),
@@ -21,7 +25,6 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
     closeTimer = useRef<number | undefined>(undefined);
-  const record = job.record;
   function close() {
     if (busy) return;
     setClosing(true);
@@ -108,6 +111,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     setMessage("");
     try {
       await submitJobApplication(record, kind, cv);
+      setRemainingVacancies((current) => Math.max(0, current - 1));
       setSuccess(true);
       setMessage("Application sent successfully.");
     } catch (error) {
@@ -257,8 +261,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               <div className="job-details-heading">
                 <h2>Job details</h2>
                 <span>
-                  {record?.vacancies || 1} open{" "}
-                  {Number(record?.vacancies || 1) === 1 ? "position" : "positions"}
+                  {remainingVacancies} open {remainingVacancies === 1 ? "position" : "positions"}
                 </span>
               </div>
               <dl>

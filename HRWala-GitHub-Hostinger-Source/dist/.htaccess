@@ -1,5 +1,9 @@
 ErrorDocument 404 /404.html
 
+<IfModule mod_dir.c>
+  DirectorySlash Off
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -18,10 +22,10 @@ ErrorDocument 404 /404.html
   # Keep the generated Node renderer internal.
   RewriteRule ^server/ - [R=404,L]
 
-  # Serve existing static files, directories, and sitemaps directly
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Serve existing static files directly, and map root / to index.html
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+  RewriteRule ^$ index.html [L]
 
   # Serve pre-rendered / dedicated HTML shells for valid app routes
   RewriteRule ^discover/?$ discover.html [L]

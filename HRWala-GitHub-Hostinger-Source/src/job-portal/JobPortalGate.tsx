@@ -27,6 +27,7 @@ const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => window.location.pathname);
+  const routePath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const [employeePostNotice, setEmployeePostNotice] = useState(false);
   useEffect(() => {
     if (legacyLoginPath(window.location.pathname)) {
@@ -158,19 +159,19 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
-    applyRouteSeo(path);
+    applyRouteSeo(routePath);
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
-      publicPages.some(p=>p.path===path) || cityPages.some(p=>p.path===path) || /^\/jobs\/[^/]+$/.test(path) || allJobsPath(path) || isPortalRoute(path) ||
-        selectProfilePath(path) ||
-        loginPath(path) ||
-        signupPath(path) ||
-        dashboardPath(path) ||
-        employerDashboardPath(path) ||
-        legacyLoginPath(path),
+      publicPages.some(p=>p.path===routePath) || cityPages.some(p=>p.path===routePath) || /^\/jobs\/[^/]+$/.test(routePath) || allJobsPath(routePath) || isPortalRoute(routePath) ||
+        selectProfilePath(routePath) ||
+        loginPath(routePath) ||
+        signupPath(routePath) ||
+        dashboardPath(routePath) ||
+        employerDashboardPath(routePath) ||
+        legacyLoginPath(routePath),
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
-  }, [path]);
+  }, [routePath]);
   const privatePage = employerDashboardPath(path) || dashboardPath(path);
   const [access, setAccess] = useState<"checking" | "allowed" | "denied">("checking");
   useEffect(() => {
@@ -193,7 +194,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   if (privatePage && access !== "allowed") return <main className="public-content-page"><p role="status">Checking your login...</p></main>;
   return (
     <div className="hrwala-route" key={path}>
-      {publicPages.some(p=>p.path===path) ? <PublicContentPage path={path}/> : /^\/jobs\/[^/]+$/.test(path) ? <JobDetailPage path={path}/> : cityPages.some(p=>p.path===path) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===path)?.city}/> : allJobsPath(path) ? <AllJobsPage /> : selectProfilePath(path) ? (
+      {publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />

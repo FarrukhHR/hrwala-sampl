@@ -764,6 +764,15 @@ function hrwalaSeoPrerender(): Plugin {
         fs.writeFileSync(path.join(distDir, route.fileName), html, 'utf8')
       }
 
+      for (const dirRoute of ['jobs', 'blog']) {
+        const srcHtml = path.join(distDir, `${dirRoute}.html`)
+        const destDir = path.join(distDir, dirRoute)
+        if (fs.existsSync(srcHtml)) {
+          fs.mkdirSync(destDir, { recursive: true })
+          fs.copyFileSync(srcHtml, path.join(destDir, 'index.html'))
+        }
+      }
+
       await buildSsr({root:__dirname,configFile:false,plugins:[react()],logLevel:"warn",build:{ssr:path.resolve(__dirname,"src/prerender.tsx"),copyPublicDir:false,outDir:path.join(distDir,"server"),emptyOutDir:true,rollupOptions:{output:{entryFileNames:"prerender.mjs"}}}});
       const notFoundHtml = `<!doctype html>
 <html lang="en">

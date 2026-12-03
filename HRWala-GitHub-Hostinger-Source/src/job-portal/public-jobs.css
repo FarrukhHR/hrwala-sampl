@@ -327,7 +327,7 @@
   inset: 0;
   z-index: 20000;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   background: rgba(10, 20, 35, 0.45);
   backdrop-filter: blur(5px);
@@ -337,14 +337,14 @@
 }
 .job-preview-sheet {
   width: min(1440px, calc(100% - 32px));
-  max-height: 90dvh;
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
   position: relative;
   background: white;
   border: 1px solid #dbe5f2;
   border-radius: 15px 15px 0 0;
-  padding: 8px 38px 35px;
+  padding: 8px 38px 20px;
   animation: job-sheet-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .job-sheet-backdrop.is-closing {
@@ -352,6 +352,11 @@
 }
 .is-closing .job-preview-sheet {
   animation: job-sheet-out 0.23s ease both;
+}
+@media (min-width: 901px) and (min-height: 650px) {
+  .job-preview-sheet {
+    overflow-y: hidden;
+  }
 }
 .job-back {
   display: flex;
@@ -363,28 +368,28 @@
   font:
     600 13px/1.5 HRwalaPoppins,
     sans-serif;
-  padding: 4px 24px 12px;
+  padding: 2px 24px 8px;
   cursor: pointer;
 }
 .job-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 24px;
-  padding: 24px 56px 28px;
+  padding: 18px 56px 20px;
   background: #e7f1ff;
   border-radius: 18px;
 }
 .job-summary h1 {
   margin: 0;
   color: #000;
-  font-size: 40px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: -1.2px;
   overflow-wrap: anywhere;
 }
 .job-summary p {
-  margin: 6px 0 16px;
+  margin: 4px 0 10px;
   color: #757575;
   font-size: 16px;
   line-height: 1.5;
@@ -445,22 +450,22 @@
   display: block;
   width: calc(100% - 50px);
   height: 1px;
-  margin: 25px auto;
+  margin: 14px auto;
 }
 .job-preview-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
-  gap: 70px;
+  gap: 48px;
   padding: 0 0 0 32px;
   align-items: start;
 }
 .job-role-copy section {
-  margin: 0 0 30px;
+  margin: 0 0 17px;
 }
 .job-role-copy h2 {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   color: black;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.45;
   font-weight: 700;
   letter-spacing: -0.5px;
@@ -469,8 +474,8 @@
 .job-role-copy ul {
   margin: 0;
   color: #757575;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -480,7 +485,7 @@
 .job-details {
   background: #e8f2ff;
   border-radius: 14px;
-  padding: 24px 26px;
+  padding: 18px 26px;
 }
 .job-details-heading {
   display: flex;
@@ -488,8 +493,8 @@
   justify-content: space-between;
   gap: 10px;
   border-bottom: 1px solid #cbd9e9;
-  padding-bottom: 12px;
-  margin-bottom: 20px;
+  padding-bottom: 9px;
+  margin-bottom: 14px;
 }
 .job-details h2 {
   margin: 0;
@@ -507,7 +512,7 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 20px;
+  gap: 18px 20px;
 }
 .job-details dt {
   font-size: 12px;
@@ -713,6 +718,9 @@
   }
 }
 @media (max-width: 600px) {
+  .job-sheet-backdrop {
+    align-items: flex-end;
+  }
   .all-jobs-main {
     padding: 16px;
   }

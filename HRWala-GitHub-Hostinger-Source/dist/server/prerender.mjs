@@ -1036,6 +1036,7 @@ async function submitJobApplication(job, kind, cv) {
 		...application,
 		cvPath
 	}, ...readApplications().filter((a) => a.id !== id)]);
+	window.dispatchEvent(new CustomEvent("hrwala-jobs-updated"));
 }
 // src/job-portal/candidate-cv-storage.ts
 var databaseName = "hrwala-candidate-cvs";
@@ -1079,10 +1080,10 @@ async function saveCandidateCvs(owner, files) {
 // src/job-portal/JobPreviewSheet.tsx
 var assets$1 = "/assets/job-listings/";
 function JobPreviewSheet({ job, onClose }) {
-	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false);
+	const record = job.record;
+	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false), [remainingVacancies, setRemainingVacancies] = useState(() => Math.max(0, Number(record?.vacancies || 1) || 1));
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
 	const sheet = useRef(null), apply = useRef(null), closeTimer = useRef(void 0);
-	const record = job.record;
 	function close() {
 		if (busy) return;
 		setClosing(true);
@@ -1154,6 +1155,7 @@ function JobPreviewSheet({ job, onClose }) {
 		setMessage("");
 		try {
 			await submitJobApplication(record, kind, cv);
+			setRemainingVacancies((current) => Math.max(0, current - 1));
 			setSuccess(true);
 			setMessage("Application sent successfully.");
 		} catch (error) {
@@ -1289,10 +1291,9 @@ function JobPreviewSheet({ job, onClose }) {
 							children: [/* @__PURE__ */ jsxs("div", {
 								className: "job-details-heading",
 								children: [/* @__PURE__ */ jsx("h2", { children: "Job details" }), /* @__PURE__ */ jsxs("span", { children: [
-									record?.vacancies || 1,
-									" open",
-									" ",
-									Number(record?.vacancies || 1) === 1 ? "position" : "positions"
+									remainingVacancies,
+									" open ",
+									remainingVacancies === 1 ? "position" : "positions"
 								] })]
 							}), /* @__PURE__ */ jsx("dl", { children: [
 								["Department", job.role],
