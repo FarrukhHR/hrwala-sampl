@@ -10725,7 +10725,6 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		city
 	});
 	const [filters, setFilters] = useState(empty), [applied, setApplied] = useState(empty), [visible, setVisible] = useState(24);
-	const [width, setWidth] = useState(() => typeof document === "undefined" ? 1440 : document.documentElement.clientWidth);
 	async function refresh(signal) {
 		setError("");
 		try {
@@ -10753,11 +10752,6 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			window.removeEventListener(JOBS_EVENT, update);
 			window.removeEventListener("focus", update);
 		};
-	}, []);
-	useEffect(() => {
-		const resize = () => setWidth(document.documentElement.clientWidth);
-		window.addEventListener("resize", resize);
-		return () => window.removeEventListener("resize", resize);
 	}, []);
 	const filtered = useMemo(() => jobs.filter((job) => {
 		const r = job.record;
@@ -10797,14 +10791,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 	return /* @__PURE__ */ jsxs("div", {
 		className: "all-jobs-page",
 		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "jp-page jobs-header-wrap",
-				children: /* @__PURE__ */ jsx("div", {
-					className: "design-page jp-shared-header",
-					style: { zoom: width / 1440 },
-					children: /* @__PURE__ */ jsx(SiteHeader, {})
-				})
-			}),
+			/* @__PURE__ */ jsx(PublicPageHeader, {}),
 			/* @__PURE__ */ jsxs("main", {
 				className: "all-jobs-main",
 				children: [/* @__PURE__ */ jsxs("section", {

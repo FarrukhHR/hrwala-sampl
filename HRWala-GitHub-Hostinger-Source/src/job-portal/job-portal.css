@@ -62,8 +62,8 @@
 .jp-browse>h2{margin-bottom:20px}
 .jp-browse-layout{display:grid;grid-template-columns:135px minmax(0,1.3fr) minmax(0,1fr);gap:32px;min-width:0}
 .jp-tabs{display:flex;flex-direction:column;justify-content:space-between;padding-top:9px;gap:16px}
-.jp-tabs button{height:43px;min-height:43px;border:1px solid #ddd;border-radius:8px;font-size:15px;font-weight:700;background:#fff}
-.jp-tabs button[aria-selected=true]{color:#fff;background:var(--jp-blue);border-color:var(--jp-blue);box-shadow:1px 1px 1px #0004}
+.jp-tabs button{height:43px;min-height:43px;border:1px solid #d5e3f8;border-radius:10px;font-size:15px;font-weight:700;background:#f4f8ff}
+.jp-tabs button[aria-selected=true]{color:#fff;background:var(--jp-blue);border-color:var(--jp-blue);box-shadow:none}
 .jp-browse-panel{background:var(--jp-pale);border-radius:17px;padding:17px 27px 22px;min-width:0;height:374px;display:flex;flex-direction:column}
 .jp-browse-panel h3{font-size:18px;font-weight:700;letter-spacing:-.54px;margin-bottom:16px}
 .jp-browse-options{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);grid-template-columns:1.25fr 1fr .85fr;gap:18px 14px;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#7da8e6 transparent;padding-right:5px;padding-bottom:5px}
@@ -359,9 +359,9 @@
   left: 0;
   z-index: 0;
   visibility: hidden;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--jp-blue);
-  box-shadow: 0 4px 10px #0144ab30;
+  box-shadow: none;
   transition: transform 450ms ease, width 450ms ease, height 450ms ease;
   pointer-events: none;
 }
@@ -369,14 +369,21 @@
 .jp-page .jp-tabs button {
   position: relative;
   z-index: 1;
-  border: 0;
-  background: transparent;
-  box-shadow: 0 3px 12px #163c7020;
+  border: 1px solid #d5e3f8;
+  border-radius: 10px;
+  background: #f4f8ff;
+  box-shadow: none;
   color: var(--jp-blue);
-  transition: color 450ms ease, box-shadow 450ms ease;
+  transition: color 300ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+.jp-page .jp-tabs button:not([aria-selected="true"]):hover {
+  background: #e6f0ff;
+  border-color: #9ec0f2;
 }
 
 .jp-page .jp-tabs button[aria-selected="true"] {
+  border-color: transparent;
   background: transparent;
   color: white;
   box-shadow: none;
@@ -988,7 +995,7 @@
   background: transparent;
   border-radius: 0;
 }
-.jp-employees > h2 { margin: 0 36px 20px; }
+.jp-employees > h2 { margin: 0 74px 20px; }
 .jp-employee-window { padding: 5px 0; }
 .jp-employee-track { width: 300%; }
 
@@ -1043,7 +1050,7 @@
 
 @media (max-width: 767px) {
   .jp-employees { margin: 0 0 28px; padding: 0; }
-  .jp-employees > h2 { margin: 0 20px 16px; }
+  .jp-employees > h2 { margin: 0 34px 16px; }
   .jp-employee-track { width: 400%; }
   .jp-employee-card { min-height: 0; margin-right: 8px; padding: 8px; }
   .jp-employee-card > img:not(.jp-featured-badge) {
