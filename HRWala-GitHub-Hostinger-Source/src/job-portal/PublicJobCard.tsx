@@ -1,11 +1,10 @@
 import { jobPath } from "./job-seo";
 import type { Job } from "./jobs";
+import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./public-jobs.css";
 export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job: Job) => void }) {
-  const jobMode = job.type
-    ?.replace(/\s*[·,/-]\s*(on[- ]site|remote)\s*$/i, "")
-    .replace(/\s+(on[- ]site|remote)\s*$/i, "")
-    .trim();
+  const jobMode = jobTypeLabel(job.type);
+  const workMode = jobWorkMode(job.type, job.city);
 
   return (
     <article className={`public-job-card${job.featured ? " is-featured" : ""}`}>
@@ -32,7 +31,7 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
             <span className="public-job-location">
               {job.city}
               <span aria-hidden="true"> · </span>
-              {job.remote ? "Remote" : "On-site"}
+              {job.remote ? "Remote" : workMode}
             </span>
             {jobMode && <span className="public-job-type">{jobMode}</span>}
           </div>

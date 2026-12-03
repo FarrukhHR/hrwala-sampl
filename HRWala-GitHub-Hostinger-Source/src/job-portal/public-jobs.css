@@ -125,14 +125,14 @@
 }
 @media (min-width: 768px) {
   .all-jobs-page .jobs-header-wrap .jp-shared-header {
-    height: 90px !important;
+    height: 106px !important;
   }
 }
 .all-jobs-main {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 6px 30px 48px;
+  padding: 0.625vw 30px 48px;
 }
 .all-jobs-search {
   display: flex;

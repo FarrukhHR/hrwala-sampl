@@ -675,6 +675,16 @@ async function listPublicJobs(signal) {
 	}
 	return rows;
 }
+// src/job-portal/job-format.ts
+function jobTypeLabel(value) {
+	return (value || "").replace(/\s*[,\-–—/·]\s*(on[- ]site|hybrid|remote)\s*$/i, "").replace(/\s+(on[- ]site|hybrid|remote)\s*$/i, "").trim();
+}
+function jobWorkMode(jobType, location) {
+	const normalizedType = jobType?.toLowerCase() || "";
+	if (normalizedType.includes("hybrid")) return "Hybrid";
+	if (normalizedType.includes("remote") || location?.trim().toLowerCase() === "remote") return "Remote";
+	return "On-site";
+}
 // src/job-portal/job-seo.ts
 function jobPath(job) {
 	return `/jobs/${[
@@ -725,7 +735,7 @@ function jobSchema(job) {
 				addressCountry: "PK"
 			}
 		} },
-		...type[job.jobType] ? { employmentType: type[job.jobType] } : {},
+		...type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {},
 		...salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0] ? { baseSalary: {
 			"@type": "MonetaryAmount",
 			currency: "PKR",
@@ -1257,8 +1267,8 @@ function JobPreviewSheet({ job, onClose }) {
 							/* @__PURE__ */ jsxs("div", {
 								className: "job-tags",
 								children: [
-									/* @__PURE__ */ jsx("span", { children: job.type }),
-									/* @__PURE__ */ jsx("span", { children: job.remote ? "Remote" : "On-site" }),
+									/* @__PURE__ */ jsx("span", { children: jobTypeLabel(job.type) }),
+									/* @__PURE__ */ jsx("span", { children: job.remote ? "Remote" : jobWorkMode(job.type, job.city) }),
 									job.experience && /* @__PURE__ */ jsx("span", { children: job.experience })
 								]
 							})
@@ -1476,7 +1486,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 						" | ",
 						job.location,
 						" | ",
-						job.jobType
+						jobTypeLabel(job.jobType)
 					] }),
 					/* @__PURE__ */ jsx("p", { children: job.salaryRange || "Salary not disclosed" }),
 					/* @__PURE__ */ jsxs("p", { children: [
@@ -7789,7 +7799,8 @@ function App() {
 }
 // src/job-portal/PublicJobCard.tsx
 function PublicJobCard({ job, onOpen }) {
-	const jobMode = job.type?.replace(/\s*[·,/-]\s*(on[- ]site|remote)\s*$/i, "").replace(/\s+(on[- ]site|remote)\s*$/i, "").trim();
+	const jobMode = jobTypeLabel(job.type);
+	const workMode = jobWorkMode(job.type, job.city);
 	return /* @__PURE__ */ jsxs("article", {
 		className: `public-job-card${job.featured ? " is-featured" : ""}`,
 		children: [job.featured && /* @__PURE__ */ jsx("img", {
@@ -7827,7 +7838,7 @@ function PublicJobCard({ job, onOpen }) {
 									"aria-hidden": "true",
 									children: " · "
 								}),
-								job.remote ? "Remote" : "On-site"
+								job.remote ? "Remote" : workMode
 							]
 						}), jobMode && /* @__PURE__ */ jsx("span", {
 							className: "public-job-type",
@@ -9950,6 +9961,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		search,
 		browse
 	]);
+	const topJobs = useMemo(() => [...filtered].sort((a, b) => (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 9), [filtered]);
 	const browseItems = useMemo(() => tab === "City" ? pakistanCities : tab === "Company" ? [...new Set(jobs.map((job) => job.company))] : tab === "Role" ? roleTitles : tab === "Sector" ? sectors : tab === "Job Type" ? [
 		"Full-time",
 		"Part-time",
@@ -10257,22 +10269,48 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 								id: "jp-browse-panel",
 								role: "tabpanel",
 								"aria-labelledby": `jp-tab-${tab.replace(" ", "-")}`,
-								children: [/* @__PURE__ */ jsxs("h3", {
-									className: "jp-browse-enter",
-									children: ["Select ", tab]
-								}, `title-${tab}`), /* @__PURE__ */ jsx("div", {
-									className: "jp-browse-options jp-browse-enter",
-									children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
-										href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
-										onClick: (event) => {
-											if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-												event.preventDefault();
-												browseSearch(item);
-											}
-										},
-										children: item
-									}, item))
-								}, tab)]
+								children: [
+									/* @__PURE__ */ jsxs("h3", {
+										className: "jp-browse-enter",
+										children: ["Select ", tab]
+									}, `title-${tab}`),
+									/* @__PURE__ */ jsx("div", {
+										className: "jp-browse-options jp-browse-enter",
+										children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
+											href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
+											onClick: (event) => {
+												if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+													event.preventDefault();
+													browseSearch(item);
+												}
+											},
+											children: item
+										}, item))
+									}, tab),
+									/* @__PURE__ */ jsxs("section", {
+										className: "jp-disclaimer",
+										"aria-labelledby": "jp-disclaimer-title",
+										children: [
+											/* @__PURE__ */ jsx("h3", {
+												id: "jp-disclaimer-title",
+												children: "Disclaimer"
+											}),
+											/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
+											/* @__PURE__ */ jsxs("ol", { children: [
+												/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
+												/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
+												/* @__PURE__ */ jsx("li", { children: "Employers may view my profile and contact me." }),
+												/* @__PURE__ */ jsx("li", { children: "Interviews occur on Zoom; its privacy terms apply." }),
+												/* @__PURE__ */ jsx("li", { children: "Data is used only for professional job placement." }),
+												/* @__PURE__ */ jsx("li", { children: "Information I provide is true and accurate." }),
+												/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
+												/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
+												/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
+												/* @__PURE__ */ jsx("li", { children: "hrwala.net isn’t liable for third-party conduct or misuse." })
+											] })
+										]
+									})
+								]
 							}),
 							/* @__PURE__ */ jsxs("aside", {
 								className: "jp-employers",
@@ -10358,7 +10396,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Jobs"] }),
 									/* @__PURE__ */ jsx("div", {
 										className: "jp-job-grid",
-										children: filtered.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+										children: topJobs.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
 											job,
 											onOpen: (j) => setModal({
 												kind: "job",
@@ -10490,29 +10528,6 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 												role: "status",
 												children: newsletterStatus
 											})
-										]
-									}),
-									/* @__PURE__ */ jsxs("section", {
-										className: "jp-disclaimer",
-										"aria-labelledby": "jp-disclaimer-title",
-										children: [
-											/* @__PURE__ */ jsx("h3", {
-												id: "jp-disclaimer-title",
-												children: "Disclaimer"
-											}),
-											/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
-											/* @__PURE__ */ jsxs("ol", { children: [
-												/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
-												/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
-												/* @__PURE__ */ jsx("li", { children: "Employers may view my profile and contact me." }),
-												/* @__PURE__ */ jsx("li", { children: "Interviews occur on Zoom; its privacy terms apply." }),
-												/* @__PURE__ */ jsx("li", { children: "Data is used only for professional job placement." }),
-												/* @__PURE__ */ jsx("li", { children: "Information I provide is true and accurate." }),
-												/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
-												/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
-												/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
-												/* @__PURE__ */ jsx("li", { children: "hrwala.net isn’t liable for third-party conduct or misuse." })
-											] })
 										]
 									})
 								]

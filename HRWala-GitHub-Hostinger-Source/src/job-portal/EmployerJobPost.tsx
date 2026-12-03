@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
 import { JobSessionExpiredError } from "./live-jobs";
 import { localToday, profileCities } from "./personal-details";
+import { jobTypeLabel } from "./job-format";
 
 export type JobPostDraft = {
   jobTitle: string;
@@ -85,7 +86,7 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     technicalSkills: str("technicalSkills"),
     location: str("location"),
     industry: str("industry"),
-    jobType: str("jobType"),
+    jobType: jobTypeLabel(str("jobType")),
     reportingTo: str("reportingTo"),
     vacancies: str("vacancies"),
     ageRange: str("ageRange"),
@@ -163,12 +164,8 @@ const formatSalaryAmount = (value: string) => {
 const normalizeList = (value: string) => value.split(/[,\n]+/).map(item => item.trim()).filter(Boolean).join(', ');
 
 const jobTypeOptions = [
-  "Full-time, on-site",
-  "Full-time, hybrid",
-  "Full-time, remote",
-  "Part-time, on-site",
-  "Part-time, hybrid",
-  "Part-time, remote",
+  "Full-time",
+  "Part-time",
   "Contract",
   "Internship",
 ] as const;
@@ -253,7 +250,14 @@ export default function EmployerJobPost({
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
   const [draft, setDraft] = useState<JobPostDraft>(() => {
-    try { return { ...emptyJobDraft, ...JSON.parse(sessionStorage.getItem(draftKey) || "{}") }; }
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(draftKey) || "{}");
+      return {
+        ...emptyJobDraft,
+        ...stored,
+        jobType: jobTypeLabel(stored.jobType),
+      };
+    }
     catch { return emptyJobDraft; }
   });
   useEffect(() => {
@@ -353,7 +357,7 @@ export default function EmployerJobPost({
 
   if (step === "preview") {
     const benefitItems = parseBenefits(draft.benefits);
-    const metaLine = [draft.industry, formatLocation(draft.location), draft.jobType]
+    const metaLine = [draft.industry, formatLocation(draft.location), jobTypeLabel(draft.jobType)]
       .filter(Boolean)
       .join("  ·  ");
 
@@ -471,7 +475,7 @@ export default function EmployerJobPost({
 
   if (step === "success") {
     const summaryLine = lastPosted
-      ? [lastPosted.jobTitle, formatLocation(lastPosted.location), lastPosted.jobType]
+      ? [lastPosted.jobTitle, formatLocation(lastPosted.location), jobTypeLabel(lastPosted.jobType)]
           .filter(Boolean)
           .join(" · ")
       : "";

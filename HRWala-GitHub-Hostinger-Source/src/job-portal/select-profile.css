@@ -73,7 +73,7 @@
 .select-profile-main {
   height: calc(100dvh - 7.361111vw - 18px);
   min-height: 0;
-  padding: 0 18px;
+  padding: 0.625vw 18px 0;
 }
 
 .select-profile-card {

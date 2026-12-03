@@ -6,6 +6,7 @@ import { readLocalSignedInRole, resolveUserRole } from "./auth-role";
 import { submitJobApplication } from "./submit-application";
 import { readCandidateCvs } from "./candidate-cv-storage";
 import { supabase } from "../supabase";
+import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./public-jobs.css";
 const assets = "/assets/job-listings/";
 export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: () => void }) {
@@ -201,8 +202,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                 {job.city !== "Remote" ? ", Pakistan" : ""}
               </p>
               <div className="job-tags">
-                <span>{job.type}</span>
-                <span>{job.remote ? "Remote" : "On-site"}</span>
+                <span>{jobTypeLabel(job.type)}</span>
+                <span>{job.remote ? "Remote" : jobWorkMode(job.type, job.city)}</span>
                 {job.experience && <span>{job.experience}</span>}
               </div>
             </div>

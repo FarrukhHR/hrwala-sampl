@@ -1,3 +1,4 @@
+import { jobTypeLabel } from "./job-format";
 export function jobPath(job) {
     const slug = [job.jobTitle, job.companyName, job.location]
         .join("-")
@@ -51,7 +52,7 @@ export function jobSchema(job) {
                     },
                 },
             }),
-        ...(type[job.jobType] ? { employmentType: type[job.jobType] } : {}),
+        ...(type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {}),
         ...(salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0]
             ? {
                 baseSalary: {

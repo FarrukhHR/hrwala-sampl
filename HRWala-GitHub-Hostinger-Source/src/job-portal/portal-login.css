@@ -613,7 +613,8 @@
 
   .portal-login-main {
     height: auto;
-    min-height: calc(100dvh - 6.388889vw - 14px);
+    min-height: calc(100dvh - 7.986111vw - 14px);
+    margin: 1.597222vw 20px 0;
     border-radius: 32px;
   }
 
@@ -656,7 +657,8 @@
 
   .is-signup .portal-login-main {
     height: auto;
-    min-height: calc(100dvh - 6.388889vw - 14px);
+    min-height: calc(100dvh - 7.986111vw - 14px);
+    margin: 1.597222vw 20px 0;
     border-radius: 32px;
   }
 

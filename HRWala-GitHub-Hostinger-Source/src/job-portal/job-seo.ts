@@ -1,4 +1,5 @@
 import type { PostedJobRecord } from "./EmployerJobPost";
+import { jobTypeLabel } from "./job-format";
 export function jobPath(
   job: Pick<PostedJobRecord, "id" | "jobTitle" | "companyName" | "location">,
 ) {
@@ -53,7 +54,7 @@ export function jobSchema(job: PostedJobRecord) {
             },
           },
         }),
-    ...(type[job.jobType] ? { employmentType: type[job.jobType] } : {}),
+    ...(type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {}),
     ...(salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0]
       ? {
           baseSalary: {

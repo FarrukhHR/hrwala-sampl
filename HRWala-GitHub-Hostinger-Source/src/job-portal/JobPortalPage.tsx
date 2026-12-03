@@ -1019,6 +1019,26 @@ useLayoutEffect(() => {
           <a key={item} href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`} onClick={event => { if(!event.ctrlKey && !event.metaKey && !event.shiftKey){ event.preventDefault(); browseSearch(item); } }}>{item}</a>
         ))}
       </div>
+
+      <section className="jp-disclaimer" aria-labelledby="jp-disclaimer-title">
+        <h3 id="jp-disclaimer-title">Disclaimer</h3>
+        <p>
+          By signing-in / Loging-in and checking the empty
+          box, to the following:
+        </p>
+        <ol>
+          <li>I voluntarily share my CV, photo, contact details.</li>
+          <li>My 30-second video may be publicly displayed.</li>
+          <li>Employers may view my profile and contact me.</li>
+          <li>Interviews occur on Zoom; its privacy terms apply.</li>
+          <li>Data is used only for professional job placement.</li>
+          <li>Information I provide is true and accurate.</li>
+          <li>hrwala.net does not guarantee jobs, hiring.</li>
+          <li>I may withdraw consent and delete data anytime.</li>
+          <li>Data may be stored on servers outside Pakistan.</li>
+          <li>hrwala.net isn’t liable for third-party conduct or misuse.</li>
+        </ol>
+      </section>
     </div>
 
     <aside className="jp-employers">
@@ -1180,28 +1200,6 @@ const description = videoFile
         </form>
         <p className="jp-newsletter-status" role="status">{newsletterStatus}</p>
       </div>
-
-      
-
-      <section className="jp-disclaimer" aria-labelledby="jp-disclaimer-title">
-  <h3 id="jp-disclaimer-title">Disclaimer</h3>
-  <p>
-    By signing-in / Loging-in and checking the empty
-    box, to the following:
-  </p>
-  <ol>
-    <li>I voluntarily share my CV, photo, contact details.</li>
-    <li>My 30-second video may be publicly displayed.</li>
-    <li>Employers may view my profile and contact me.</li>
-    <li>Interviews occur on Zoom; its privacy terms apply.</li>
-    <li>Data is used only for professional job placement.</li>
-    <li>Information I provide is true and accurate.</li>
-    <li>hrwala.net does not guarantee jobs, hiring.</li>
-    <li>I may withdraw consent and delete data anytime.</li>
-    <li>Data may be stored on servers outside Pakistan.</li>
-    <li>hrwala.net isn’t liable for third-party conduct or misuse.</li>
-  </ol>
-</section>
     </div>
 
     <div className="jp-footer-links">

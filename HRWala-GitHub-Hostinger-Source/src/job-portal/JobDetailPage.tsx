@@ -6,6 +6,7 @@ import { jobFromRecord } from "./live-jobs";
 import { jobIdFromPath, jobPath, jobSchema } from "./job-seo";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import JobPreviewSheet from "./JobPreviewSheet";
+import { jobTypeLabel } from "./job-format";
 import { localToday } from "./personal-details";
 import "./public-content.css";
 export default function JobDetailPage({ path, initialJob = readPrerenderJob() }: { path: string; initialJob?: PostedJobRecord | null }) {
@@ -74,7 +75,7 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
           <article>
             <h1>{job.jobTitle}</h1>
             <p>
-              {job.companyName} | {job.location} | {job.jobType}
+              {job.companyName} | {job.location} | {jobTypeLabel(job.jobType)}
             </p>
             <p>{job.salaryRange || "Salary not disclosed"}</p>
             <p>

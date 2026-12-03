@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
 import "./employer-jobs.css";
+import { jobTypeLabel } from "./job-format";
 
 type Props = {
   jobs: PostedJobRecord[];
@@ -93,7 +94,7 @@ export default function EmployerJobs({
                 job.companyName || fallbackCompanyName || "Company",
                 job.industry,
                 job.location,
-                job.jobType,
+                jobTypeLabel(job.jobType),
               ]
                 .filter(Boolean)
                 .join(" · ");
