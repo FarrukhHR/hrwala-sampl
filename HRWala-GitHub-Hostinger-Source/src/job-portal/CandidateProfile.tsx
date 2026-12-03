@@ -1,3 +1,4 @@
+import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
 
@@ -5,6 +6,7 @@ type Row = string[];
 type Props = {
   draft: Record<string, string>;
   photoUrl: string;
+  videoUrl?: string;
   academics: Row[];
   certifications: Row[];
   professions: Row[];
@@ -33,7 +35,7 @@ function ProfileTable({ title, columns, rows, className = '' }: {
   </section>;
 }
 
-export default function CandidateProfile({ draft, photoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false }: Props) {
+export default function CandidateProfile({ draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false }: Props) {
   const name = shown(draft.fullName);
   const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'HR';
   const headline = [experiences[0]?.[0] || professions[0]?.[0], draft.city].filter(Boolean).join(' - ');
@@ -70,5 +72,9 @@ export default function CandidateProfile({ draft, photoUrl, academics, certifica
     <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
     <ProfileTable title="Expertise" columns={['Responsibilities', 'Details']} rows={expertise} className="candidate-profile-expertise" />
     <ProfileTable title="Skill Set" columns={['Skill', 'Tools', 'Skill level', 'Years practiced']} rows={skills} />
+    {videoUrl && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
+      <h2>Profile Video</h2>
+      <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
+    </section>}
   </section>;
 }

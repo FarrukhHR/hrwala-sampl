@@ -12,6 +12,8 @@ import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
+import { loadProfileVideo, storeProfileVideo } from "./profile-video";
+
 const assets = "/assets/portal-account/";
 const steps = [
   "Personal Details",
@@ -492,6 +494,11 @@ export default function CandidateDashboard() {
   }
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoName, setVideoName] = useState("");
+  const [videoBusy, setVideoBusy] = useState(false);
+  const [videoNotice, setVideoNotice] = useState("");
+  const videoObjectUrl = useRef("");
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
   const [photoNotice, setPhotoNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -554,6 +561,23 @@ export default function CandidateDashboard() {
     };
   }, []);
   const [draft, setDraft] = useState<Draft>(stored);
+  useEffect(() => {
+    let active = true;
+    setVideoUrl("");
+    setVideoName("");
+    if (draft.email) void loadProfileVideo(draft.email).then(video => {
+      if (!active || !video) return;
+      if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
+      videoObjectUrl.current = URL.createObjectURL(video);
+      setVideoUrl(videoObjectUrl.current);
+      setVideoName(video instanceof File ? video.name : "Profile video");
+    }).catch(() => { if (active) setVideoNotice("Your saved video could not be loaded. Please try again."); });
+    return () => {
+      active = false;
+      if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
+      videoObjectUrl.current = "";
+    };
+  }, [draft.email]);
   const [academics, setAcademics] = useState<Academic[]>(() => readAcademics(stored));
   const [certifications, setCertifications] = useState<Academic[]>(() => readAcademics({
     academics: stored.certifications || "",
@@ -824,6 +848,22 @@ export default function CandidateDashboard() {
     finally { setPhotoBusy(false); }
   }
 
+  async function uploadProfileVideo(file?: File) {
+    if (!file) return;
+    setVideoNotice("");
+    if (!draft.email) { setVideoNotice("Enter your email address before uploading a video."); return; }
+    setVideoBusy(true);
+    try {
+      await storeProfileVideo(draft.email, file);
+      if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
+      videoObjectUrl.current = URL.createObjectURL(file);
+      setVideoUrl(videoObjectUrl.current);
+      setVideoName(file.name);
+    } catch (error) {
+      setVideoNotice(error instanceof Error ? error.message : "Your video could not be saved. Please try again.");
+    } finally { setVideoBusy(false); }
+  }
+
   function selectStep(index: number) {
     if (index < 0 || index >= steps.length) return;
     if (!isProfileComplete && index > firstIncompleteStep) {
@@ -944,7 +984,7 @@ export default function CandidateDashboard() {
 
         <div className="dashboard-content-transition" data-section={activeSection}>
         <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
-        {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} onEdit={editProfile}
+        {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
@@ -1008,11 +1048,11 @@ export default function CandidateDashboard() {
                     </>}
                   </label>
                   <label className="dashboard-upload">
-                    <input type="file" name="profileVideo" accept="video/*" />
+                    <input type="file" name="profileVideo" accept="video/*" disabled={videoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfileVideo(file); }} />
                     <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />
-                    <strong>Upload Video</strong>
-                    <span>Max upload size: 4 MB</span>
-                    <small>(Optional)</small>
+                    <strong>{videoBusy ? "Saving video..." : videoUrl ? "Video uploaded" : "Upload Video"}</strong>
+                    <span className="dashboard-video-filename">{videoUrl ? videoName : "Max upload size: 4 MB"}</span>
+                    <small>{videoUrl ? "Change video" : "(Optional)"}</small>
                   </label>
                 </div>
               </div>
@@ -1415,11 +1455,12 @@ export default function CandidateDashboard() {
             )}
             </div>
 
+            {videoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{videoNotice}</p>}
             {photoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{photoNotice}</p>}
             <div className={`dashboard-form-actions${(step >= 1 && step <= 6) ? " has-back" : ""}`}>
               {(step >= 1 && step <= 6) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
-              <button type="submit" disabled={photoBusy}>
+              <button type="submit" disabled={photoBusy || videoBusy}>
                 {step === steps.length - 1 ? "Create" : "Save & Next"}
               </button>
             </div>

@@ -93,3 +93,8 @@
 }
 .dashboard-upload-icon{display:grid;width:38px;height:38px;place-items:center;margin-bottom:7px;border-radius:12px;background:#eef5ff}
 .dashboard-upload-icon svg{width:22px;height:22px;stroke:#0144ab;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.candidate-profile-video { display:flex;flex-direction:column;align-items:flex-end;gap:16px; }
+.candidate-profile-video h2 { align-self:stretch; }
+.candidate-profile-video-preview { position:relative;width:301.6px;max-width:100%;aspect-ratio:301.6 / 172.057;border-radius:16.94px; }
+.dashboard-video-filename { max-width:100%;overflow-wrap:anywhere; }
