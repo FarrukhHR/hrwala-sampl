@@ -1,15 +1,9 @@
 import { jobPath } from "./job-seo";
 import type { Job } from "./jobs";
 import "./public-jobs.css";
-const assets = "/assets/job-listings/";
 export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job: Job) => void }) {
   return (
     <article className={`public-job-card${job.featured ? " is-featured" : ""}`}>
-      <div className="public-job-border" aria-hidden="true">
-        {["tl", "tr", "bl", "br"].map((c) => (
-          <img key={c} className={`card-${c}`} src={`${assets}card-${c}.svg`} alt="" />
-        ))}
-      </div>
       {job.featured && (
         <img
           className="public-featured-badge"
@@ -26,11 +20,11 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
         <h3>{job.title}</h3>
         <p>{job.company}</p>
         <strong>{job.record?.salaryRange || "Salary not disclosed"}</strong>
-        <span>
+        <span className="public-job-location">
           {job.city}
           {job.remote ? " · Remote" : " · On-site"}
         </span>
-        <span>{job.type} | {job.record?.postedAt ? new Date(job.record.postedAt).toLocaleDateString("en-GB") : ""}</span>
+        {job.type && <span className="public-job-type">{job.type}</span>}
       </a>
       <button type="button" className="public-job-view" onClick={() => onOpen(job)}>
         View Job

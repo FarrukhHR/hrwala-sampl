@@ -62,7 +62,7 @@
 .jp-browse>h2{margin-bottom:20px}
 .jp-browse-layout{display:grid;grid-template-columns:135px minmax(0,1.3fr) minmax(0,1fr);gap:32px;min-width:0}
 .jp-tabs{display:flex;flex-direction:column;justify-content:space-between;padding-top:9px;gap:16px}
-.jp-tabs button{height:43px;min-height:43px;border:1px solid #d5e3f8;border-radius:10px;font-size:15px;font-weight:700;background:#f4f8ff}
+.jp-tabs button{height:43px;min-height:43px;border:1px solid #d5e3f8;border-radius:10px;font-size:15px;font-weight:700;background:#fff}
 .jp-tabs button[aria-selected=true]{color:#fff;background:var(--jp-blue);border-color:var(--jp-blue);box-shadow:none}
 .jp-browse-panel{background:var(--jp-pale);border-radius:17px;padding:17px 27px 22px;min-width:0;height:374px;display:flex;flex-direction:column}
 .jp-browse-panel h3{font-size:18px;font-weight:700;letter-spacing:-.54px;margin-bottom:16px}
@@ -371,7 +371,7 @@
   z-index: 1;
   border: 1px solid #d5e3f8;
   border-radius: 10px;
-  background: #f4f8ff;
+  background: #fff;
   box-shadow: none;
   color: var(--jp-blue);
   transition: color 300ms ease, background-color 200ms ease, border-color 200ms ease;

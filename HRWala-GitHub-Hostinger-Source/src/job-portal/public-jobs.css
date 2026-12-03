@@ -2,11 +2,14 @@
 .public-job-card {
   position: relative;
   isolation: isolate;
+  box-sizing: border-box;
   min-width: 0;
-  min-height: 115px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
+  min-height: 128px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
   color: #0144ab;
   font-family: HRwalaPoppins, DashboardPoppins, sans-serif;
   transition:
@@ -17,88 +20,88 @@
   box-shadow: 0 6px 20px #0144ab12;
   transform: translateY(-2px);
 }
-.public-job-border {
-  position: absolute;
-  inset: -1px;
-  overflow: hidden;
-  border-radius: 11px;
-  pointer-events: none;
-  z-index: 2;
-}
-.public-job-border img {
-  position: absolute;
-  max-width: none;
-  pointer-events: none;
-}
-.public-job-border .card-tl {
-  left: 0;
-  top: 0;
-  transform: rotate(180deg) scaleY(-1);
-}
-.public-job-border .card-tr {
-  right: 0;
-  top: 0;
-}
-.public-job-border .card-bl {
-  left: 0;
-  bottom: 0;
-  transform: scaleY(-1);
-}
-.public-job-border .card-br {
-  right: 0;
-  bottom: 0;
-  transform: rotate(180deg);
-}
-.public-job-main {
+.public-job-card a.public-job-main {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
   width: 100%;
-  min-height: 115px;
-  padding: 11px 15px 12px;
+  min-height: 124px;
+  padding: 13px 16px 14px;
   background: transparent;
   border: 0;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
   overflow-wrap: anywhere;
+}
+.public-job-card a.public-job-main:hover {
+  text-decoration: none;
 }
 .public-job-main h3 {
   margin: 0;
   color: #0144ab;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.38;
 }
 .public-job-main p {
-  margin: 2px 0 5px;
+  margin: 2px 0 6px;
   color: #757575;
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  line-height: 1.4;
 }
 .public-job-main strong {
+  color: #0144ab;
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.5;
-}
-.public-job-main > span {
-  margin-top: 10px;
-  padding-right: 65px;
-  font-size: 11px;
   line-height: 1.45;
 }
-.public-job-view {
+.public-job-main .public-job-location {
+  margin-top: 9px;
+  color: #0144ab;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.public-job-main .public-job-type {
+  margin-top: 3px;
+  padding-right: 92px;
+  color: #0144ab;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.public-job-card button.public-job-view {
   position: absolute;
   right: 14px;
-  bottom: 10px;
-  border: 0;
-  background: transparent;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 1px solid #c9dcf8;
+  border-radius: 7px;
+  background: #eef4ff;
   color: #0144ab;
-  font-size: 11px;
+  font-family: HRwalaPoppins, DashboardPoppins, sans-serif;
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
 }
-.public-job-view:hover {
-  text-decoration: underline;
+.public-job-card button.public-job-view:hover {
+  background: #0144ab;
+  border-color: #0144ab;
+  color: #fff;
+  text-decoration: none;
 }
 .public-featured-badge {
   position: absolute;
@@ -110,7 +113,9 @@
   z-index: 3;
 }
 .public-job-card.is-featured {
-  background: #fffdf3;
+  background:
+    linear-gradient(#fffdf3, #fffdf3) padding-box,
+    linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
 }
 .all-jobs-page {
   min-height: 100dvh;
@@ -757,17 +762,21 @@
     margin-bottom: 16px;
   }
   .public-job-card {
-    min-height: 125px;
+    min-height: 132px;
   }
-  .public-job-main {
-    min-height: 125px;
+  .public-job-card a.public-job-main {
+    min-height: 128px;
     padding: 14px 16px;
   }
   .public-job-main p {
     font-size: 12px;
   }
-  .public-job-main > span {
+  .public-job-main .public-job-location,
+  .public-job-main .public-job-type {
     font-size: 12px;
+  }
+  .public-job-main .public-job-type {
+    padding-right: 96px;
   }
   .job-preview-sheet {
     width: 100%;

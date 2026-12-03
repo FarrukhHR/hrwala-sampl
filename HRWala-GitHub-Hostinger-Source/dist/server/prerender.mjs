@@ -1077,7 +1077,7 @@ async function saveCandidateCvs(owner, files) {
 	});
 }
 // src/job-portal/JobPreviewSheet.tsx
-var assets$2 = "/assets/job-listings/";
+var assets$1 = "/assets/job-listings/";
 function JobPreviewSheet({ job, onClose }) {
 	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false);
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
@@ -1208,7 +1208,7 @@ function JobPreviewSheet({ job, onClose }) {
 						className: "job-back",
 						onClick: close,
 						children: [/* @__PURE__ */ jsx("img", {
-							src: `${assets$2}back.svg`,
+							src: `${assets$1}back.svg`,
 							alt: ""
 						}), "Back to jobs"]
 					}),
@@ -1251,7 +1251,7 @@ function JobPreviewSheet({ job, onClose }) {
 									onClick: () => void save(),
 									"aria-pressed": saved,
 									children: [/* @__PURE__ */ jsx("img", {
-										src: `${assets$2}save.svg`,
+										src: `${assets$1}save.svg`,
 										alt: ""
 									}), saved ? "Saved" : "Save job"]
 								})] }),
@@ -1264,7 +1264,7 @@ function JobPreviewSheet({ job, onClose }) {
 					}),
 					/* @__PURE__ */ jsx("img", {
 						className: "job-overview-divider",
-						src: `${assets$2}divider.svg`,
+						src: `${assets$1}divider.svg`,
 						alt: ""
 					}),
 					/* @__PURE__ */ jsxs("div", {
@@ -1482,6 +1482,128 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 			})
 		]
 	});
+}
+// src/ProfileVideoPlayer.tsx
+function ProfileVideoPlayer({ src, className = "", label = "Profile video" }) {
+	const [isOpen, setIsOpen] = useState(false);
+	const [previewError, setPreviewError] = useState(false);
+	const previewRef = useRef(null);
+	const videoRef = useRef(null);
+	const triggerRef = useRef(null);
+	const closeRef = useRef(null);
+	const playPreview = () => {
+		const preview = previewRef.current;
+		if (!preview) return;
+		preview.muted = true;
+		preview.defaultMuted = true;
+		preview.play().catch(() => {});
+	};
+	useEffect(() => {
+		playPreview();
+		const resume = () => {
+			if (!document.hidden && !isOpen) playPreview();
+		};
+		document.addEventListener("visibilitychange", resume);
+		return () => {
+			document.removeEventListener("visibilitychange", resume);
+		};
+	}, [isOpen]);
+	useEffect(() => {
+		if (!isOpen) return;
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		closeRef.current?.focus();
+		const handleKeyDown = (event) => {
+			if (event.key === "Escape") setIsOpen(false);
+			if (event.key === "Tab") {
+				const first = closeRef.current;
+				const last = videoRef.current;
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last?.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first?.focus();
+				}
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			window.removeEventListener("keydown", handleKeyDown);
+			triggerRef.current?.focus();
+		};
+	}, [isOpen]);
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
+		className: `hr-video-preview ${className}`,
+		onMouseEnter: () => {
+			if (!isOpen) playPreview();
+		},
+		children: [
+			/* @__PURE__ */ jsx("video", {
+				ref: previewRef,
+				src,
+				autoPlay: true,
+				muted: true,
+				loop: true,
+				playsInline: true,
+				preload: "auto",
+				"aria-hidden": "true",
+				tabIndex: -1,
+				onLoadedData: playPreview,
+				onCanPlay: () => {
+					if (!isOpen) playPreview();
+				},
+				onError: () => setPreviewError(true)
+			}),
+			/* @__PURE__ */ jsx("button", {
+				ref: triggerRef,
+				type: "button",
+				className: "hr-video-trigger",
+				"aria-label": "Play video in larger player",
+				"aria-haspopup": "dialog",
+				onClick: () => {
+					previewRef.current?.pause();
+					setIsOpen(true);
+				},
+				children: /* @__PURE__ */ jsx("span", {
+					className: "hr-video-play",
+					children: "Play video"
+				})
+			}),
+			previewError && /* @__PURE__ */ jsx("span", {
+				className: "hr-video-error",
+				children: "Video load nahi hui — MP4 file ka path check karein."
+			})
+		]
+	}), isOpen && createPortal(/* @__PURE__ */ jsx("div", {
+		className: "hr-video-backdrop",
+		onClick: (event) => {
+			if (event.target === event.currentTarget) setIsOpen(false);
+		},
+		children: /* @__PURE__ */ jsxs("section", {
+			className: "hr-video-dialog",
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-label": label,
+			children: [/* @__PURE__ */ jsx("button", {
+				ref: closeRef,
+				type: "button",
+				className: "hr-video-close",
+				onClick: () => setIsOpen(false),
+				children: "Close ✕"
+			}), /* @__PURE__ */ jsx("video", {
+				ref: videoRef,
+				src,
+				autoPlay: true,
+				controls: true,
+				loop: true,
+				playsInline: true,
+				preload: "auto",
+				tabIndex: 0
+			})]
+		})
+	}), document.body)] });
 }
 // src/DesignPage.tsx
 var assetPathPrefix = "/assets";
@@ -1988,124 +2110,11 @@ function NewsletterForm() {
 	})] });
 }
 function VideoProject5() {
-	const [isOpen, setIsOpen] = useState(false);
-	const [previewError, setPreviewError] = useState(false);
-	const previewRef = useRef(null);
-	const videoRef = useRef(null);
-	const triggerRef = useRef(null);
-	const closeRef = useRef(null);
-	const playPreview = () => {
-		const preview = previewRef.current;
-		if (!preview) return;
-		preview.muted = true;
-		preview.defaultMuted = true;
-		preview.play().catch(() => {});
-	};
-	useEffect(() => {
-		playPreview();
-		const resume = () => {
-			if (!document.hidden && !isOpen) playPreview();
-		};
-		document.addEventListener("visibilitychange", resume);
-		return () => {
-			document.removeEventListener("visibilitychange", resume);
-		};
-	}, [isOpen]);
-	useEffect(() => {
-		if (!isOpen) return;
-		const previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		closeRef.current?.focus();
-		const handleKeyDown = (event) => {
-			if (event.key === "Escape") setIsOpen(false);
-			if (event.key === "Tab") {
-				const first = closeRef.current;
-				const last = videoRef.current;
-				if (event.shiftKey && document.activeElement === first) {
-					event.preventDefault();
-					last?.focus();
-				} else if (!event.shiftKey && document.activeElement === last) {
-					event.preventDefault();
-					first?.focus();
-				}
-			}
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => {
-			document.body.style.overflow = previousOverflow;
-			window.removeEventListener("keydown", handleKeyDown);
-			triggerRef.current?.focus();
-		};
-	}, [isOpen]);
-	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
-		className: "hr-video-preview absolute h-[172.057px] left-[1060.71px] rounded-[16.94px] top-[844px] w-[301.6px]",
-		onMouseEnter: () => {
-			if (!isOpen) playPreview();
-		},
-		children: [
-			/* @__PURE__ */ jsx("video", {
-				ref: previewRef,
-				src: videoProject5,
-				autoPlay: true,
-				muted: true,
-				loop: true,
-				playsInline: true,
-				preload: "auto",
-				"aria-hidden": "true",
-				tabIndex: -1,
-				onLoadedData: playPreview,
-				onCanPlay: () => {
-					if (!isOpen) playPreview();
-				},
-				onError: () => setPreviewError(true)
-			}),
-			/* @__PURE__ */ jsx("button", {
-				ref: triggerRef,
-				type: "button",
-				className: "hr-video-trigger",
-				"aria-label": "Play video in larger player",
-				"aria-haspopup": "dialog",
-				onClick: () => {
-					previewRef.current?.pause();
-					setIsOpen(true);
-				},
-				children: /* @__PURE__ */ jsx("span", {
-					className: "hr-video-play",
-					children: "Play video"
-				})
-			}),
-			previewError && /* @__PURE__ */ jsx("span", {
-				className: "hr-video-error",
-				children: "Video load nahi hui — MP4 file ka path check karein."
-			})
-		]
-	}), isOpen && createPortal(/* @__PURE__ */ jsx("div", {
-		className: "hr-video-backdrop",
-		onClick: (event) => {
-			if (event.target === event.currentTarget) setIsOpen(false);
-		},
-		children: /* @__PURE__ */ jsxs("section", {
-			className: "hr-video-dialog",
-			role: "dialog",
-			"aria-modal": "true",
-			"aria-label": "30 second HR video",
-			children: [/* @__PURE__ */ jsx("button", {
-				ref: closeRef,
-				type: "button",
-				className: "hr-video-close",
-				onClick: () => setIsOpen(false),
-				children: "Close ✕"
-			}), /* @__PURE__ */ jsx("video", {
-				ref: videoRef,
-				src: videoProject5,
-				autoPlay: true,
-				loop: true,
-				playsInline: true,
-				preload: "auto",
-				tabIndex: 0
-			})]
-		})
-	}), document.body)] });
+	return /* @__PURE__ */ jsx(ProfileVideoPlayer, {
+		src: videoProject5,
+		label: "30 second HR video",
+		className: "absolute h-[172.057px] left-[1060.71px] rounded-[16.94px] top-[844px] w-[301.6px]"
+	});
 }
 function BrandSteps() {
 	const ref = useRef(null);
@@ -7751,25 +7760,10 @@ function App() {
 	});
 }
 // src/job-portal/PublicJobCard.tsx
-var assets$1 = "/assets/job-listings/";
 function PublicJobCard({ job, onOpen }) {
 	return /* @__PURE__ */ jsxs("article", {
 		className: `public-job-card${job.featured ? " is-featured" : ""}`,
 		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "public-job-border",
-				"aria-hidden": "true",
-				children: [
-					"tl",
-					"tr",
-					"bl",
-					"br"
-				].map((c) => /* @__PURE__ */ jsx("img", {
-					className: `card-${c}`,
-					src: `${assets$1}card-${c}.svg`,
-					alt: ""
-				}, c))
-			}),
 			job.featured && /* @__PURE__ */ jsx("img", {
 				className: "public-featured-badge",
 				src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
@@ -7789,12 +7783,14 @@ function PublicJobCard({ job, onOpen }) {
 					/* @__PURE__ */ jsx("h3", { children: job.title }),
 					/* @__PURE__ */ jsx("p", { children: job.company }),
 					/* @__PURE__ */ jsx("strong", { children: job.record?.salaryRange || "Salary not disclosed" }),
-					/* @__PURE__ */ jsxs("span", { children: [job.city, job.remote ? " · Remote" : " · On-site"] }),
-					/* @__PURE__ */ jsxs("span", { children: [
-						job.type,
-						" | ",
-						job.record?.postedAt ? new Date(job.record.postedAt).toLocaleDateString("en-GB") : ""
-					] })
+					/* @__PURE__ */ jsxs("span", {
+						className: "public-job-location",
+						children: [job.city, job.remote ? " · Remote" : " · On-site"]
+					}),
+					job.type && /* @__PURE__ */ jsx("span", {
+						className: "public-job-type",
+						children: job.type
+					})
 				]
 			}),
 			/* @__PURE__ */ jsx("button", {
