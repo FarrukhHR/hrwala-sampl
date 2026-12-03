@@ -1,15 +1,15 @@
-const PublicContentPage = lazy(() => import("./PublicContentPage"));
-const JobDetailPage = lazy(() => import("./JobDetailPage"));
+import PublicContentPage from "./PublicContentPage";
+import JobDetailPage from "./JobDetailPage";
 import { publicPages, cityPages } from "./public-content";
-const AllJobsPage = lazy(() => import("./AllJobsPage"));
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import AllJobsPage from "./AllJobsPage";
+import { useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
 import SelectProfilePage from "./SelectProfilePage";
-const PortalLoginPage = lazy(() => import("./PortalLoginPage"));
-const CandidateDashboard = lazy(() => import("./CandidateDashboard"));
-const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
+import PortalLoginPage from "./PortalLoginPage";
+import CandidateDashboard from "./CandidateDashboard";
+import EmployerDashboard from "./EmployerDashboard";
 import { supabase } from "../supabase";
 import { resolveUserRole } from "./auth-role";
 import { applyRouteSeo } from "./seo";
@@ -192,7 +192,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   }, [path, privatePage]);
   if (privatePage && access !== "allowed") return <main className="public-content-page"><p role="status">Checking your login...</p></main>;
   return (
-    <Suspense fallback={<p role="status" style={{padding:32}}>Loading HRwala...</p>}><div className="hrwala-route" key={path}>
+    <div className="hrwala-route" key={path}>
       {publicPages.some(p=>p.path===path) ? <PublicContentPage path={path}/> : /^\/jobs\/[^/]+$/.test(path) ? <JobDetailPage path={path}/> : cityPages.some(p=>p.path===path) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===path)?.city}/> : allJobsPath(path) ? <AllJobsPage /> : selectProfilePath(path) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
@@ -228,6 +228,6 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-    </div></Suspense>
+    </div>
   );
 }

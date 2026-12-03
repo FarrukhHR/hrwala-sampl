@@ -4,7 +4,7 @@ Source: user-supplied HRwala-SEO-Audit 2026-12-02.pdf (9 pages). Existing approv
 
 | Audit area | Result |
 | --- | --- |
-| Homepage empty source | Existing build prerender retained; current real job links included in source. Heavy private dashboard and Discover code now loaded by route. |
+| Homepage empty source | Existing build prerender retained; current real job links included in source. Pages are imported eagerly to avoid a visible loading screen on landing or navigation, per the owner's follow-up request. |
 | noindex, Figma social title | Already corrected. Public pages index/follow; account/dashboard pages noindex/nofollow. Open Graph and Twitter tags retained; unique metadata added for new pages. |
 | robots | Already allows public crawling and lists the sitemap; private account paths remain disallowed. |
 | sitemap | Existing XML retained and expanded to real content/location/job URLs. Closed/expired jobs are excluded. Runtime Node server generates it from the live jobs feed. |
