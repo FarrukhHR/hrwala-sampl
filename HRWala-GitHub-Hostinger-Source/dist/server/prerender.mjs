@@ -10529,6 +10529,29 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 												children: newsletterStatus
 											})
 										]
+									}),
+									/* @__PURE__ */ jsxs("section", {
+										className: "jp-disclaimer",
+										"aria-labelledby": "jp-disclaimer-title",
+										children: [
+											/* @__PURE__ */ jsx("h3", {
+												id: "jp-disclaimer-title",
+												children: "Disclaimer"
+											}),
+											/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
+											/* @__PURE__ */ jsxs("ol", { children: [
+												/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
+												/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
+												/* @__PURE__ */ jsx("li", { children: "Employers may view my profile and contact me." }),
+												/* @__PURE__ */ jsx("li", { children: "Interviews occur on Zoom; its privacy terms apply." }),
+												/* @__PURE__ */ jsx("li", { children: "Data is used only for professional job placement." }),
+												/* @__PURE__ */ jsx("li", { children: "Information I provide is true and accurate." }),
+												/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
+												/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
+												/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
+												/* @__PURE__ */ jsx("li", { children: "hrwala.net isn’t liable for third-party conduct or misuse." })
+											] })
+										]
 									})
 								]
 							}),

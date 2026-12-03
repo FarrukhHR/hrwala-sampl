@@ -1599,13 +1599,17 @@
   justify-content: center;
   align-items: center;
   gap: 18px 28px;
-  margin: 0 auto 18px;
+  margin: 0 auto;
   padding: 0;
 }
 
 .jp-footer > .public-content-links a {
   margin: 0;
   font-size: 13px;
+}
+
+.jp-footer > .jp-copyright {
+  margin-top: 8px !important;
 }
 
 .jp-socials {
@@ -1625,7 +1629,6 @@
 
   .jp-footer > .public-content-links {
     justify-content: center;
-    margin-bottom: 16px;
   }
 }
 /* Available panel space must not stretch a single vacancy card. */
