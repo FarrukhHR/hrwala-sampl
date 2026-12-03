@@ -681,7 +681,7 @@ export default function EmployerDashboard() {
                 <div className="employer-form-layout">
                   <div className="employer-fields">
                     <label className="dashboard-field">
-                      <span>Company Name</span>
+                      <span>Company Name<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <input
                         type="text"
                         name="companyName"
@@ -695,7 +695,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>Contact #</span>
+                      <span>Contact #<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <input
                         type="tel"
                         name="contact"
@@ -711,7 +711,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>Email address</span>
+                      <span>Email address<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <input
                         type="email"
                         name="email"
@@ -725,7 +725,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>City</span>
+                      <span>City<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <select
                         name="city"
                         aria-label="City"
@@ -746,7 +746,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>NTN - no.</span>
+                      <span>NTN - no.<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <input
                         type="text"
                         name="ntn"
@@ -762,7 +762,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>Sector</span>
+                      <span>Sector<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <select
                         name="sector"
                         aria-label="Sector"
@@ -783,7 +783,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>Address</span>
+                      <span>Address<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <input
                         type="text"
                         name="address"
@@ -797,7 +797,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>Website</span>
+                      <span>Website<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <input
                         type="text"
                         inputMode="url"
@@ -812,7 +812,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field employer-overview-field">
-                      <span>Overview</span>
+                      <span>Overview<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <textarea
                         name="overview"
                         value={draft.overview}
@@ -850,7 +850,7 @@ export default function EmployerDashboard() {
                         ) : (
                           <>
                             <img src={`${assets}employer-logo-upload.svg`} alt="" width="18" height="17" />
-                            <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}</strong>
+                            <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}<span className="employer-required-mark" aria-hidden="true">*</span></strong>
                             <span>Required · Max upload size: 4 MB</span>
                             <small>Square image (1:1), e.g. 500 × 500 px</small>
                           </>
@@ -874,7 +874,7 @@ export default function EmployerDashboard() {
                         ) : (
                           <>
                             <img src={`${assets}employer-banner-upload.svg`} alt="" width="19" height="18" />
-                            <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}</strong>
+                            <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}<span className="employer-required-mark" aria-hidden="true">*</span></strong>
                             <span>Required · Max upload size: 4 MB</span>
                             <small>1017 x 127</small>
                           </>
