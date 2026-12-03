@@ -8,6 +8,7 @@ import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
 import { verifyDashboardSessionRole } from "./auth-role";
+import { syncCandidateProfileToDirectory } from "./live-candidates";
 import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
@@ -790,11 +791,13 @@ export default function CandidateDashboard() {
     const snapshot = normalizePersonalDetails({ ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
+    let resolvedPhotoUrl = photoUrl;
     try {
       if (step === steps.length - 1 && pendingPhotoFile && snapshot.email) {
         setPhotoBusy(true);
         await storeProfilePhoto(snapshot.email, pendingPhotoFile);
-        setPhotoUrl(await profilePhotoUrl(pendingPhotoFile));
+        resolvedPhotoUrl = await profilePhotoUrl(pendingPhotoFile);
+        setPhotoUrl(resolvedPhotoUrl);
         setPendingPhotoFile(null);
       }
       localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot));
@@ -806,6 +809,9 @@ export default function CandidateDashboard() {
     }
     setSavedProfile(snapshot);
     setDraft(snapshot);
+    if (snapshot.profileComplete === "true") {
+      void syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl);
+    }
     if (step < steps.length - 1) {
       const nextStep = step + 1;
       setSaveNotice("");
@@ -844,8 +850,12 @@ export default function CandidateDashboard() {
     if (!draft.email) { setPhotoNotice("Enter your email address before uploading a picture."); return; }
     setPhotoBusy(true);
     try {
-      setPhotoUrl(await profilePhotoUrl(file));
+      const nextUrl = await profilePhotoUrl(file);
+      setPhotoUrl(nextUrl);
       setPendingPhotoFile(file);
+      if (draft.profileComplete === "true") {
+        void syncCandidateProfileToDirectory(draft, nextUrl);
+      }
     } catch { setPhotoNotice("Your picture could not be loaded. Please try again."); }
     finally { setPhotoBusy(false); }
   }

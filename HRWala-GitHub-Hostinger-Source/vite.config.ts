@@ -703,6 +703,14 @@ function hrwalaSeoPrerender(): Plugin {
           canonical: `${siteOrigin}/employer-dashboard`,
           prerenderBody: '<main><h1>Employer Dashboard</h1></main>',
         },
+        {
+          fileName: 'candidates.html',
+          title: 'Find Your Next Hire — Candidate Directory | HRwala.net',
+          description: 'Browse verified candidate profiles on HRwala.net.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/candidates`,
+          prerenderBody: '<main><h1>Find Your Next Hire</h1></main>',
+        },
       ]
 
       for (const page of publicPages) {

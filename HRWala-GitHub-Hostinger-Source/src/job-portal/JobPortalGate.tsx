@@ -2,6 +2,7 @@ import PublicContentPage from "./PublicContentPage";
 import JobDetailPage from "./JobDetailPage";
 import { publicPages, cityPages } from "./public-content";
 import AllJobsPage from "./AllJobsPage";
+import AllCandidatesPage from "./AllCandidatesPage";
 import { useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
@@ -15,6 +16,7 @@ import { resolveUserRole } from "./auth-role";
 import { applyRouteSeo } from "./seo";
 import { flushSync } from "react-dom";
 const allJobsPath = (path:string) => /^\/jobs\/?$/.test(path);
+const candidatesPath = (path: string) => /^\/candidates\/?$/.test(path);
 const portalPath = (path: string) => /^\/job-portal\/?$/.test(path);
 const discoverPath = (path: string) => /^\/discover\/?$/.test(path);
 const isPortalRoute = (path: string) => path === "/" || portalPath(path);
@@ -162,7 +164,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     applyRouteSeo(routePath);
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
-      publicPages.some(p=>p.path===routePath) || cityPages.some(p=>p.path===routePath) || /^\/jobs\/[^/]+$/.test(routePath) || allJobsPath(routePath) || isPortalRoute(routePath) ||
+      publicPages.some(p=>p.path===routePath) || cityPages.some(p=>p.path===routePath) || /^\/jobs\/[^/]+$/.test(routePath) || allJobsPath(routePath) || candidatesPath(routePath) || isPortalRoute(routePath) ||
         selectProfilePath(routePath) ||
         loginPath(routePath) ||
         signupPath(routePath) ||
@@ -172,7 +174,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
   }, [routePath]);
-  const privatePage = employerDashboardPath(path) || dashboardPath(path);
+  const privatePage = employerDashboardPath(path) || dashboardPath(path) || candidatesPath(routePath);
   const [access, setAccess] = useState<"checking" | "allowed" | "denied">("checking");
   useEffect(() => {
     let active = true;
@@ -183,7 +185,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
       if (!active) return;
       if (!error && data.user?.email_confirmed_at) { setAccess("allowed"); return; }
       setAccess("denied");
-      const intent = employerDashboardPath(path) ? "post" : "find";
+      const intent = employerDashboardPath(path) || candidatesPath(routePath) ? "post" : "find";
       history.replaceState({}, "", `/login?intent=${intent}`);
       window.dispatchEvent(new PopStateEvent("popstate"));
     };
@@ -194,7 +196,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   if (privatePage && access !== "allowed") return <main className="public-content-page"><p role="status">Checking your login...</p></main>;
   return (
     <div className="hrwala-route" key={path}>
-      {publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : selectProfilePath(routePath) ? (
+      {publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />

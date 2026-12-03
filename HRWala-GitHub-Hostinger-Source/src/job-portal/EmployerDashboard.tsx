@@ -933,6 +933,11 @@ export default function EmployerDashboard() {
               applications={applications}
               fallbackCompanyName={savedProfile.companyName}
               onPostJob={() => selectSection(1)}
+              onSearchCandidates={() => {
+                history.pushState({}, "", "/candidates");
+                window.dispatchEvent(new PopStateEvent("popstate"));
+                window.scrollTo({ top: 0, behavior: "auto" });
+              }}
               onSelectJob={openJobCandidates}
               onChangeStatus={handleJobStatusChange}
             />

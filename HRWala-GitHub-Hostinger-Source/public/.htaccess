@@ -30,6 +30,7 @@ ErrorDocument 404 /404.html
   # Serve pre-rendered / dedicated HTML shells for valid app routes
   RewriteRule ^discover/?$ discover.html [L]
   RewriteRule ^jobs/?$ jobs.html [L]
+  RewriteRule ^candidates/?$ candidates.html [L]
   RewriteRule ^select-profile/?$ select-profile.html [L]
   RewriteCond %{QUERY_STRING} (^|&)intent=post(&|$) [NC]
   RewriteRule ^login/?$ login-employer.html [L]

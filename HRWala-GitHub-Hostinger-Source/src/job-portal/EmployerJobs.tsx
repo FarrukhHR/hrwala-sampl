@@ -9,6 +9,7 @@ type Props = {
   applications: JobApplication[];
   fallbackCompanyName?: string;
   onPostJob: () => void;
+  onSearchCandidates: () => void;
   onSelectJob: (job: PostedJobRecord) => void;
   onChangeStatus: (jobId: string, nextStatus: "Open" | "Closed") => void;
 };
@@ -20,6 +21,7 @@ export default function EmployerJobs({
   applications,
   fallbackCompanyName,
   onPostJob,
+  onSearchCandidates,
   onSelectJob,
   onChangeStatus,
 }: Props) {
@@ -48,9 +50,14 @@ export default function EmployerJobs({
     <section className="employer-jobs" aria-label="Jobs Posted">
       <header className="ejobs-head">
         <h2>Jobs Posted</h2>
-        <button type="button" className="ejobs-post-btn" onClick={onPostJob}>
-          Post a job
-        </button>
+        <div className="ejobs-head-actions">
+          <button type="button" className="ejobs-search-btn" onClick={onSearchCandidates}>
+            Search Candidates
+          </button>
+          <button type="button" className="ejobs-post-btn" onClick={onPostJob}>
+            Post a job
+          </button>
+        </div>
       </header>
 
       <div className="ejobs-table-wrap">
