@@ -580,3 +580,13 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   .dashboard-shell:has(.dashboard-personal-layout){height:auto;min-height:max(550px,calc(100dvh - 8.194444vw - 24px))}
   .dashboard-personal-layout{flex:1 0 auto;min-height:min-content}
 }
+
+/* Keep the institution category header outside the scrolling options. */
+.dashboard-searchable-menu { display:flex;flex-direction:column;overflow:hidden; }
+.dashboard-searchable-list { min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cbd8e8 transparent; }
+.dashboard-searchable-list > button,.dashboard-institution-groups > button { flex-shrink:0; }
+.dashboard-searchable-menu > .dashboard-searchable-back {
+  position:static;flex-shrink:0;width:100%;min-height:34px;margin:0 0 6px;padding:8px 10px;
+  border:0;border-radius:6px;background:#eef5ff;color:#0144ab;text-align:left;
+  font:600 12px/1.5 DashboardPoppins,sans-serif;cursor:pointer;
+}

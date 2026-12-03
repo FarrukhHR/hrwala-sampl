@@ -198,12 +198,13 @@ function SearchableSelect({
               <button type="button" onClick={() => setGroup("Colleges")}>Colleges <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
             </div>
           ) : (
-            <div className="dashboard-searchable-list">
+            <>
               {grouped && group && (
                 <button type="button" className="dashboard-searchable-back" onClick={() => setGroup(null)}>
                   ‹ {group}
                 </button>
               )}
+              <div className="dashboard-searchable-list">
               {filtered.slice(0, 80).map(option => (
                 <button type="button" key={option} className={value === option ? "is-selected" : ""} onClick={() => choose(option)}>
                   {option}
@@ -215,7 +216,8 @@ function SearchableSelect({
                 </button>
               )}
               {!filtered.length && !canUseCustom && <p>No options found</p>}
-            </div>
+              </div>
+            </>
           )}
         </div>
       )}
