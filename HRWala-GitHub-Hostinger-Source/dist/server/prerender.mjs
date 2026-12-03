@@ -7762,45 +7762,50 @@ function App() {
 }
 // src/job-portal/PublicJobCard.tsx
 function PublicJobCard({ job, onOpen }) {
+	const jobMode = job.type?.replace(/\s*[·,/-]\s*(on[- ]site|remote)\s*$/i, "").replace(/\s+(on[- ]site|remote)\s*$/i, "").trim();
 	return /* @__PURE__ */ jsxs("article", {
 		className: `public-job-card${job.featured ? " is-featured" : ""}`,
-		children: [
-			job.featured && /* @__PURE__ */ jsx("img", {
-				className: "public-featured-badge",
-				src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
-				alt: "Featured job"
-			}),
-			/* @__PURE__ */ jsxs("a", {
-				href: job.record ? jobPath(job.record) : `/jobs?q=${encodeURIComponent(job.title)}`,
-				className: "public-job-main",
-				onClick: (event) => {
-					if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
-						event.preventDefault();
-						onOpen(job);
-					}
-				},
-				"aria-label": `View ${job.title} at ${job.company}`,
-				children: [
-					/* @__PURE__ */ jsx("h3", { children: job.title }),
-					/* @__PURE__ */ jsx("p", { children: job.company }),
-					/* @__PURE__ */ jsx("strong", { children: job.record?.salaryRange || "Salary not disclosed" }),
-					/* @__PURE__ */ jsxs("span", {
+		children: [job.featured && /* @__PURE__ */ jsx("img", {
+			className: "public-featured-badge",
+			src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
+			alt: "Featured job"
+		}), /* @__PURE__ */ jsxs("a", {
+			href: job.record ? jobPath(job.record) : `/jobs?q=${encodeURIComponent(job.title)}`,
+			className: "public-job-main",
+			onClick: (event) => {
+				if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
+					event.preventDefault();
+					onOpen(job);
+				}
+			},
+			"aria-label": `View ${job.title} at ${job.company}`,
+			children: [
+				/* @__PURE__ */ jsx("h3", { children: job.title }),
+				/* @__PURE__ */ jsx("p", { children: job.company }),
+				/* @__PURE__ */ jsx("strong", { children: job.record?.salaryRange || "Salary not disclosed" }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "public-job-meta",
+					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("span", {
 						className: "public-job-location",
-						children: [job.city, job.remote ? " · Remote" : " · On-site"]
-					}),
-					job.type && /* @__PURE__ */ jsx("span", {
+						children: [
+							job.city,
+							/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								children: " · "
+							}),
+							job.remote ? "Remote" : "On-site"
+						]
+					}), jobMode && /* @__PURE__ */ jsx("span", {
 						className: "public-job-type",
-						children: job.type
-					})
-				]
-			}),
-			/* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "public-job-view",
-				onClick: () => onOpen(job),
-				children: "View Job"
-			})
-		]
+						children: jobMode
+					})] }), /* @__PURE__ */ jsx("span", {
+						className: "public-job-view",
+						"aria-hidden": "true",
+						children: "View Job"
+					})]
+				})
+			]
+		})]
 	});
 }
 // src/job-portal/pakistanCities.ts
