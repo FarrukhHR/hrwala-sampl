@@ -134,8 +134,8 @@
   .design-page [data-node-id="171:5"] > p:nth-child(3)::before {
     content: "For candidates: ";
     color: #000;
-    font-family: "Poppins:Bold", sans-serif;
-    font-weight: 700;
+    font-family: "Poppins:ExtraBold", sans-serif;
+    font-weight: 800;
   }
 
   .design-page [data-node-id="171:5"] > p:nth-child(3)::after {
@@ -145,8 +145,8 @@
   .design-page [data-node-id="171:5"] > p:nth-child(5)::before {
     content: "For employers: ";
     color: #000;
-    font-family: "Poppins:Bold", sans-serif;
-    font-weight: 700;
+    font-family: "Poppins:ExtraBold", sans-serif;
+    font-weight: 800;
   }
 
   .design-page [data-node-id="171:5"] > p:nth-child(5)::after {
@@ -493,7 +493,7 @@
   #home.design-page [data-node-id="524:715"] :is([data-node-id="245:286"], [data-node-id="247:342"], [data-node-id="247:348"]) { isolation: isolate; z-index: 1; }
   #home.design-page [data-node-id="524:715"] :is([data-node-id="245:286"], [data-node-id="247:342"], [data-node-id="247:348"])::before {
     position: absolute; left: -30px; top: 50%; transform: translateY(-50%);
-    color: #0144ab; opacity: .1; font: 700 72px/1 'Poppins:Bold', sans-serif;
+    color: #0144ab; opacity: .1; font: 800 72px/1 'Poppins:ExtraBold', sans-serif;
     z-index: -1; pointer-events: none;
   }
   #home.design-page [data-node-id="245:286"]::before { content: '01'; }
@@ -923,7 +923,7 @@
     margin: 0;
     color: #0144ab;
     font-size: 30px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.18;
     text-align: left;
   }

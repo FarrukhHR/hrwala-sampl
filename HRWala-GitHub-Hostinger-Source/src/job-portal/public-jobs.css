@@ -45,7 +45,7 @@
   margin: 0;
   color: #0144ab;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.32;
   letter-spacing: -0.02em;
 }
@@ -151,7 +151,7 @@
 .all-jobs-search h1 {
   color: #0144ab;
   font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -1.1px;
   line-height: 1.2;
   margin: 0 0 14px;
@@ -240,8 +240,7 @@
   border: 1px solid #0144ab;
   border-radius: 8px;
   padding: 12px 22px;
-  font:
-    700 14px/1.4 HRwalaPoppins,
+  font: 800 14px/1.4 HRwalaPoppins,
     DashboardPoppins,
     sans-serif;
   cursor: pointer;
@@ -297,7 +296,7 @@
   margin: 0;
   text-align: left;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
   color: #0144ab;
@@ -309,7 +308,7 @@
   color: #0144ab;
   border: 1px solid #c5daf7;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
 }
 .jobs-filters-body {
@@ -323,7 +322,7 @@
 .jobs-filter-group-title {
   margin: 0 0 11px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #35527a;
@@ -451,7 +450,7 @@
   margin: 0 0 16px;
   color: #0144ab;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .all-jobs-grid {
   display: grid;
@@ -538,7 +537,7 @@
   margin: 0;
   color: #000;
   font-size: 36px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.4;
   letter-spacing: -1.2px;
   overflow-wrap: anywhere;
@@ -560,7 +559,7 @@
   color: #fff;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .job-tags span:nth-child(3) {
   color: #0144ab;
@@ -593,8 +592,7 @@
   border-radius: 9px;
   background: #fff;
   color: #0144ab;
-  font:
-    700 15px/1.4 HRwalaPoppins,
+  font: 800 15px/1.4 HRwalaPoppins,
     sans-serif;
   cursor: pointer;
 }
@@ -622,7 +620,7 @@
   color: black;
   font-size: 20px;
   line-height: 1.45;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.5px;
 }
 .job-role-copy p,
@@ -655,7 +653,7 @@
   margin: 0;
   font-size: 21px;
   line-height: 1.45;
-  font-weight: 700;
+  font-weight: 800;
   color: black;
 }
 .job-details-heading span {
@@ -709,7 +707,7 @@
 .job-apply-dialog h2 {
   margin: 0 25px 8px 0;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .job-apply-dialog > p {
   font-size: 14px;
@@ -1102,7 +1100,7 @@
   border: 2px solid #c9dcf8;
   color: #0144ab;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .candidate-sheet-summary {
   align-items: center;
@@ -1131,7 +1129,7 @@
   background: #0144ab;
   color: #ffffff;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
   border: 3px solid #ffffff;
   box-shadow: 0 6px 18px rgba(1, 68, 171, 0.14);
 }
@@ -1174,7 +1172,7 @@
 .candidate-sheet-skill-pill strong {
   color: #0144ab;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .candidate-sheet-skill-pill span {
   color: #5b6e87;

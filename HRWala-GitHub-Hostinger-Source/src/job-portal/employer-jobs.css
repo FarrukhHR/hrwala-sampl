@@ -5,20 +5,20 @@
 .ejobs-head{
   display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;margin-bottom:18px;flex-wrap:wrap
 }
-.ejobs-head>h2{margin:0;font:700 28px/1.25 DashboardPoppins,sans-serif;letter-spacing:-.4px;color:#000}
+.ejobs-head>h2{margin:0;font: 800 28px/1.25 DashboardPoppins,sans-serif;letter-spacing:-.4px;color:#000}
 .ejobs-head-actions{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap
 }
 .ejobs-search-btn{
   min-width:168px;height:42px;padding:8px 18px;border:0;border-radius:8px;
-  background:#f6ac04;color:#0d2240;font:700 15px/1.3 DashboardPoppins,sans-serif;cursor:pointer;
+  background:#f6ac04;color:#0d2240;font: 800 15px/1.3 DashboardPoppins,sans-serif;cursor:pointer;
   transition:background-color 160ms ease,transform 120ms ease
 }
 .ejobs-search-btn:hover{background:#e59d00}
 .ejobs-search-btn:active{transform:translateY(1px)}
 .ejobs-post-btn{
   min-width:139px;height:42px;padding:8px 18px;border:0;border-radius:8px;
-  background:#0144ab;color:#fff;font:700 15px/1.3 DashboardPoppins,sans-serif;cursor:pointer;
+  background:#0144ab;color:#fff;font: 800 15px/1.3 DashboardPoppins,sans-serif;cursor:pointer;
   transition:background-color 160ms ease,transform 120ms ease
 }
 .ejobs-post-btn:hover{background:#003b99}
@@ -31,7 +31,7 @@
 }
 .ejobs-col-head{
   flex-shrink:0;height:42px;padding:0 18px;border-radius:7px;background:#edf3fb;
-  font:700 13px/1.3 DashboardPoppins,sans-serif;color:#272a30
+  font: 800 13px/1.3 DashboardPoppins,sans-serif;color:#272a30
 }
 .ejobs-col-count{text-align:center}
 .ejobs-col-status{text-align:center}
@@ -48,7 +48,7 @@
   display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer
 }
 .ejobs-title-btn h3{
-  margin:0;font:700 17px/1.35 DashboardPoppins,sans-serif;color:#000;overflow-wrap:anywhere;
+  margin:0;font: 800 17px/1.35 DashboardPoppins,sans-serif;color:#000;overflow-wrap:anywhere;
   transition:color 140ms ease
 }
 .ejobs-title-btn:hover h3{color:#0144ab;text-decoration:underline;text-underline-offset:3px}
@@ -66,7 +66,7 @@
 .ejobs-status-pill{
   min-width:88px;height:30px;padding:0 10px 0 14px;border:0;border-radius:15px;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  font:700 13px/1 DashboardPoppins,sans-serif;cursor:pointer;
+  font: 800 13px/1 DashboardPoppins,sans-serif;cursor:pointer;
   transition:filter 140ms ease
 }
 .ejobs-status-pill:hover{filter:brightness(.97)}
@@ -88,7 +88,7 @@
   font:500 13px/1.3 DashboardPoppins,sans-serif;text-align:left;cursor:pointer
 }
 .ejobs-status-option:hover{background:#f2f6fc}
-.ejobs-status-option.is-selected{background:#edf3fb;font-weight:700;color:#0144ab}
+.ejobs-status-option.is-selected{background:#edf3fb;font-weight: 800;color:#0144ab}
 .ejobs-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .ejobs-dot.is-open{background:#216540}
 .ejobs-dot.is-closed{background:#556372}
@@ -96,7 +96,7 @@
   margin-top:20px;padding:38px 24px;border:1px solid #d9e3ef;border-radius:14px;
   background:#f8fbff;text-align:center
 }
-.ejobs-empty h3{margin:0 0 8px;font:700 19px/1.35 DashboardPoppins,sans-serif;color:#000}
+.ejobs-empty h3{margin:0 0 8px;font: 800 19px/1.35 DashboardPoppins,sans-serif;color:#000}
 .ejobs-empty p{margin:0 0 20px;font:400 14px/1.55 DashboardPoppins,sans-serif;color:#576780}
 @media(max-width:1100px){
   .ejobs-col-head,
@@ -128,7 +128,7 @@
     text-align:left;font-size:13px
   }
   .ejobs-cell::before{
-    content:attr(data-label);font:700 11px/1.2 DashboardPoppins,sans-serif;color:#576780
+    content:attr(data-label);font: 800 11px/1.2 DashboardPoppins,sans-serif;color:#576780
   }
   .ejobs-cell-count{text-align:left}
   .ejobs-empty{margin-top:4px;padding:28px 18px}

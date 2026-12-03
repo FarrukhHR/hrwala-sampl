@@ -2772,7 +2772,7 @@ function Desktop1({ className }) {
 				children: `Whether you're exploring new career opportunities, looking for the right talent, or interested in our HR solutions, we're here to assist you. Connect with our team to discuss your goals, explore our services, and find the right support for your career or business.`
 			}),
 			/* @__PURE__ */ jsxs("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[42.353px] leading-[0] left-[83.76px] not-italic text-[0px] text-black top-[calc(50%-2895.82px)] tracking-[-0.7529px] w-[426.353px]",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[42.353px] leading-[0] left-[83.76px] not-italic text-[0px] text-black top-[calc(50%-2895.82px)] tracking-[-0.7529px] w-[426.353px]",
 				"data-node-id": "69:3",
 				children: [
 					/* @__PURE__ */ jsx("span", {
@@ -2838,7 +2838,7 @@ function Desktop1({ className }) {
 					/* @__PURE__ */ jsxs("p", {
 						className: "mb-0 text-[13.176px]",
 						children: [/* @__PURE__ */ jsx("span", {
-							className: "[word-break:break-word] font-['Poppins:Bold'] leading-[19.765px] not-italic text-black",
+							className: "[word-break:break-word] font-['Poppins:ExtraBold'] leading-[19.765px] not-italic text-black",
 							children: "For candidates:"
 						}), /* @__PURE__ */ jsx("span", {
 							className: "leading-[19.765px]",
@@ -2852,7 +2852,7 @@ function Desktop1({ className }) {
 					/* @__PURE__ */ jsxs("p", {
 						className: "text-[13.176px]",
 						children: [/* @__PURE__ */ jsx("span", {
-							className: "[word-break:break-word] font-['Poppins:Bold'] leading-[19.765px] not-italic text-black",
+							className: "[word-break:break-word] font-['Poppins:ExtraBold'] leading-[19.765px] not-italic text-black",
 							children: "For employers:"
 						}), /* @__PURE__ */ jsx("span", {
 							className: "leading-[19.765px]",
@@ -2866,7 +2866,7 @@ function Desktop1({ className }) {
 				"data-node-id": "167:3",
 				children: [
 					/* @__PURE__ */ jsxs("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[42.353px] leading-[0] left-[86.06px] not-italic text-[0px] text-black top-[calc(50%-2365px)] tracking-[-0.7529px] w-[426.353px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[42.353px] leading-[0] left-[86.06px] not-italic text-[0px] text-black top-[calc(50%-2365px)] tracking-[-0.7529px] w-[426.353px]",
 						"data-node-id": "109:6",
 						children: [
 							/* @__PURE__ */ jsx("span", {
@@ -2892,12 +2892,12 @@ function Desktop1({ className }) {
 								"data-node-id": "109:10"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[59px] leading-[normal] left-[199px] not-italic text-[#0144ab] text-[53.647px] top-[1729px] tracking-[-1.0729px] w-[358px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[59px] leading-[normal] left-[199px] not-italic text-[#0144ab] text-[53.647px] top-[1729px] tracking-[-1.0729px] w-[358px]",
 								"data-node-id": "109:12",
 								children: "Dream Job"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[104.323px] leading-[normal] left-[111.47px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1722.76px] tracking-[-1.28px] w-[156.512px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[104.323px] leading-[normal] left-[111.47px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1722.76px] tracking-[-1.28px] w-[156.512px]",
 								"data-node-id": "109:14",
 								children: "01"
 							}),
@@ -3017,7 +3017,7 @@ function Desktop1({ className }) {
 									className: "absolute bg-[#0144ab] h-[39.529px] left-[105px] rounded-[7.529px] top-[1902px] w-[157.176px]",
 									"data-node-id": "413:596"
 								}), /* @__PURE__ */ jsx("div", {
-									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]",
+									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]",
 									"data-node-id": "413:597",
 									children: /* @__PURE__ */ jsx("p", {
 										className: "leading-[normal]",
@@ -3036,12 +3036,12 @@ function Desktop1({ className }) {
 								"data-node-id": "118:123"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[59px] leading-[normal] left-[940px] not-italic text-[#0144ab] text-[53.647px] top-[1729px] tracking-[-1.0729px] w-[368px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[59px] leading-[normal] left-[940px] not-italic text-[#0144ab] text-[53.647px] top-[1729px] tracking-[-1.0729px] w-[368px]",
 								"data-node-id": "118:124",
 								children: "Hire People"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[104.323px] leading-[normal] left-[832.12px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1722.76px] tracking-[-1.28px] w-[161.247px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[104.323px] leading-[normal] left-[832.12px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1722.76px] tracking-[-1.28px] w-[161.247px]",
 								"data-node-id": "118:125",
 								children: "02"
 							}),
@@ -3161,7 +3161,7 @@ function Desktop1({ className }) {
 									className: "absolute bg-[#0144ab] h-[39.529px] left-[824px] rounded-[7.529px] top-[1902px] w-[138px]",
 									"data-node-id": "413:603"
 								}), /* @__PURE__ */ jsx("div", {
-									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%+173px)] not-italic text-[14.18px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2836px] w-[138px]",
+									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%+173px)] not-italic text-[14.18px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2836px] w-[138px]",
 									"data-node-id": "413:604",
 									children: /* @__PURE__ */ jsx("p", {
 										className: "leading-[normal]",
@@ -3180,7 +3180,7 @@ function Desktop1({ className }) {
 					className: "absolute bg-[#0144ab] h-[39.529px] left-[82.29px] rounded-[7.529px] top-[1605.65px] w-[157.176px]",
 					"data-node-id": "188:19"
 				}), /* @__PURE__ */ jsx("div", {
-					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-559.12px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-2039.76px)] tracking-[-0.2635px] w-[157.176px]",
+					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-559.12px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-2039.76px)] tracking-[-0.2635px] w-[157.176px]",
 					"data-node-id": "188:20",
 					children: /* @__PURE__ */ jsx("p", {
 						className: "leading-[normal]",
@@ -3202,7 +3202,7 @@ function Desktop1({ className }) {
 						children: "01 / People"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[98.82px] not-italic text-[#0144ab] text-[20.706px] top-[1088px] tracking-[-0.4141px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[98.82px] not-italic text-[#0144ab] text-[20.706px] top-[1088px] tracking-[-0.4141px] whitespace-nowrap",
 						"data-node-id": "88:31",
 						children: "HR Consultants"
 					}),
@@ -3212,7 +3212,7 @@ function Desktop1({ className }) {
 						children: "Build stronger teams with expert HR guidance, practical policies and connected HRIS solutions."
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[66.824px] leading-[normal] left-[301.18px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[73.412px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[66.824px] leading-[normal] left-[301.18px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[73.412px]",
 						"data-node-id": "92:17",
 						children: "01"
 					}),
@@ -3264,7 +3264,7 @@ function Desktop1({ className }) {
 						children: "02 / Oppurtunity"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[421.65px] not-italic text-[#0144ab] text-[20.706px] top-[1088px] tracking-[-0.4141px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[421.65px] not-italic text-[#0144ab] text-[20.706px] top-[1088px] tracking-[-0.4141px] whitespace-nowrap",
 						"data-node-id": "101:112",
 						children: "Job Portal"
 					}),
@@ -3274,7 +3274,7 @@ function Desktop1({ className }) {
 						children: "A considered space for candidates and employers to find their next great connection."
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[66.824px] leading-[normal] left-[617.41px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1043.76px] tracking-[-1.28px] w-[80px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[66.824px] leading-[normal] left-[617.41px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1043.76px] tracking-[-1.28px] w-[80px]",
 						"data-node-id": "101:114",
 						children: "02"
 					}),
@@ -3326,7 +3326,7 @@ function Desktop1({ className }) {
 						children: "03 / Technology"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[751.06px] not-italic text-[#0144ab] text-[20.706px] top-[1088.94px] tracking-[-0.4141px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[751.06px] not-italic text-[#0144ab] text-[20.706px] top-[1088.94px] tracking-[-0.4141px] whitespace-nowrap",
 						"data-node-id": "101:128",
 						children: "HRwala Software"
 					}),
@@ -3336,7 +3336,7 @@ function Desktop1({ className }) {
 						children: "Future HR will be shaped by technology. HRwala Software is a cloud-based HRIS that streamlines HR and lets employees manage their own data."
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[66.824px] leading-[normal] left-[944.94px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[80px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[66.824px] leading-[normal] left-[944.94px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[80px]",
 						"data-node-id": "101:130",
 						children: "03"
 					}),
@@ -3388,7 +3388,7 @@ function Desktop1({ className }) {
 						children: "04 / Trends"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[1077.65px] not-italic text-[#0144ab] text-[20.706px] top-[1088.94px] tracking-[-0.4141px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[1077.65px] not-italic text-[#0144ab] text-[20.706px] top-[1088.94px] tracking-[-0.4141px] whitespace-nowrap",
 						"data-node-id": "101:136",
 						children: "30 Second HR"
 					}),
@@ -3399,7 +3399,7 @@ function Desktop1({ className }) {
 						children: "Explore HR guidelines and practical tips through short videos, HR TikTok and HR YouTube content."
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[66.824px] leading-[normal] left-[1266.82px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[90.353px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[66.824px] leading-[normal] left-[1266.82px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[90.353px]",
 						"data-node-id": "101:138",
 						children: "04"
 					}),
@@ -3513,7 +3513,7 @@ function Desktop1({ className }) {
 									className: "absolute bg-[#0144ab] h-[41.033px] left-[94.12px] rounded-[7.529px] top-[556.29px] w-[123.469px]",
 									"data-node-id": "35:93"
 								}), /* @__PURE__ */ jsx("p", {
-									className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[25.251px] leading-[normal] left-[115.76px] not-italic text-[15.059px] text-white top-[564.76px] tracking-[-0.3012px] w-[92.995px]",
+									className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[25.251px] leading-[normal] left-[115.76px] not-italic text-[15.059px] text-white top-[564.76px] tracking-[-0.3012px] w-[92.995px]",
 									"data-node-id": "35:94",
 									children: "Job Portal"
 								})]
@@ -3525,32 +3525,32 @@ function Desktop1({ className }) {
 						"data-node-id": "412:1205",
 						children: [
 							/* @__PURE__ */ jsx("p", {
-								className: "-translate-x-full [word-break:break-word] absolute font-['Poppins:Bold'] h-[40.73px] leading-[normal] left-[883.41px] not-italic text-[#1d59b5] text-[18.06px] text-right top-[236.91px] tracking-[-1.0836px] w-[189px]",
+								className: "-translate-x-full [word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[40.73px] leading-[normal] left-[883.41px] not-italic text-[#1d59b5] text-[18.06px] text-right top-[236.91px] tracking-[-1.0836px] w-[189px]",
 								"data-node-id": "412:1206",
 								children: "Job Portal"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[46px] leading-[normal] left-[1181px] not-italic text-[#9669d9] text-[18.06px] top-[237px] tracking-[-1.0836px] w-[179px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[46px] leading-[normal] left-[1181px] not-italic text-[#9669d9] text-[18.06px] top-[237px] tracking-[-1.0836px] w-[179px]",
 								"data-node-id": "412:1207",
 								children: "Leadership Training"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "-translate-x-full [word-break:break-word] absolute font-['Poppins:Bold'] h-[45.255px] leading-[normal] left-[844.84px] not-italic text-[#9669d9] text-[18.06px] text-right top-[581.95px] tracking-[-1.0836px] w-[171.5px]",
+								className: "-translate-x-full [word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[45.255px] leading-[normal] left-[844.84px] not-italic text-[#9669d9] text-[18.06px] text-right top-[581.95px] tracking-[-1.0836px] w-[171.5px]",
 								"data-node-id": "412:1208",
 								children: "Talent Acquisition"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[45px] leading-[normal] left-[1195px] not-italic text-[#9669d9] text-[18.06px] top-[582px] tracking-[-1.0836px] w-[187px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[45px] leading-[normal] left-[1195px] not-italic text-[#9669d9] text-[18.06px] top-[582px] tracking-[-1.0836px] w-[187px]",
 								"data-node-id": "412:1209",
 								children: "Career Development"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "-translate-x-1/2 [word-break:break-word] absolute font-['Poppins:Bold'] h-[41px] leading-[normal] left-[699px] not-italic text-[#5194d8] text-[18.06px] text-center top-[402px] tracking-[-1.0836px] w-[220px]",
+								className: "-translate-x-1/2 [word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[41px] leading-[normal] left-[699px] not-italic text-[#5194d8] text-[18.06px] text-center top-[402px] tracking-[-1.0836px] w-[220px]",
 								"data-node-id": "412:1210",
 								children: "Future Academy"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[41.189px] leading-[normal] left-[1260.3px] not-italic text-[#5194d8] text-[18.06px] top-[401.83px] tracking-[-1.0836px] w-[134.7px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[41.189px] leading-[normal] left-[1260.3px] not-italic text-[#5194d8] text-[18.06px] top-[401.83px] tracking-[-1.0836px] w-[134.7px]",
 								"data-node-id": "412:1211",
 								children: "HR Compliance"
 							}),
@@ -3569,7 +3569,7 @@ function Desktop1({ className }) {
 				]
 			}),
 			/* @__PURE__ */ jsxs("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[50.824px] leading-[0] left-[71.06px] not-italic text-[0px] text-black top-[calc(50%+2954px)] tracking-[-2.2588px] w-[349.176px]",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[71.06px] not-italic text-[0px] text-black top-[calc(50%+2954px)] tracking-[-2.2588px] w-[349.176px]",
 				"data-node-id": "274:62",
 				children: [
 					/* @__PURE__ */ jsx("span", {
@@ -3613,7 +3613,7 @@ function Desktop1({ className }) {
 				})
 			}),
 			/* @__PURE__ */ jsxs("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[50.824px] leading-[0] left-[63.71px] not-italic text-[0px] text-black top-[calc(50%+3217.53px)] tracking-[-2.2588px] w-[349.176px]",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[63.71px] not-italic text-[0px] text-black top-[calc(50%+3217.53px)] tracking-[-2.2588px] w-[349.176px]",
 				dir: "auto",
 				"data-node-id": "274:203",
 				children: [
@@ -3632,19 +3632,19 @@ function Desktop1({ className }) {
 				]
 			}),
 			/* @__PURE__ */ jsx("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[45.176px] leading-[37.647px] left-[63.71px] not-italic text-[#0144ab] text-[37.647px] top-[calc(50%+3290px)] tracking-[-2.2588px] w-[555.294px]",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[45.176px] leading-[37.647px] left-[63.71px] not-italic text-[#0144ab] text-[37.647px] top-[calc(50%+3290px)] tracking-[-2.2588px] w-[555.294px]",
 				dir: "auto",
 				"data-node-id": "274:206",
 				children: `Let's Connect & Move Forward`
 			}),
 			/* @__PURE__ */ jsx("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[50px] leading-[37.647px] left-[64.35px] not-italic text-[#0144ab] text-[23.529px] top-[calc(50%+3465.35px)] tracking-[-1.4118px] w-[352px]",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50px] leading-[37.647px] left-[64.35px] not-italic text-[#0144ab] text-[23.529px] top-[calc(50%+3465.35px)] tracking-[-1.4118px] w-[352px]",
 				dir: "auto",
 				"data-node-id": "289:47",
 				children: "Frequently Asked Questions"
 			}),
 			/* @__PURE__ */ jsx("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[29px] leading-[19.765px] left-[64.35px] not-italic text-[#f6ac04] text-[15.059px] text-justify top-[7102.41px] tracking-[-0.3012px] w-[240px]",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[29px] leading-[19.765px] left-[64.35px] not-italic text-[#f6ac04] text-[15.059px] text-justify top-[7102.41px] tracking-[-0.3012px] w-[240px]",
 				"data-node-id": "289:46",
 				children: "NEED MORE INFORMATION?"
 			}),
@@ -3663,7 +3663,7 @@ function Desktop1({ className }) {
 						children: "Tell us how we can assist you."
 					}),
 					/* @__PURE__ */ jsx("div", {
-						className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[38.588px] justify-center leading-[0] left-[796.88px] not-italic text-[18.824px] text-white top-[calc(50%+3260.35px)] tracking-[-0.5647px] w-[420.706px]",
+						className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[38.588px] justify-center leading-[0] left-[796.88px] not-italic text-[18.824px] text-white top-[calc(50%+3260.35px)] tracking-[-0.5647px] w-[420.706px]",
 						"data-node-id": "278:9",
 						children: /* @__PURE__ */ jsx("p", {
 							className: "leading-[normal]",
@@ -4028,7 +4028,7 @@ function Desktop1({ className }) {
 				"data-node-id": "299:37"
 			}),
 			/* @__PURE__ */ jsxs("p", {
-				className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[50.824px] leading-[0] left-[908.88px] not-italic text-[0px] text-black top-[calc(50%+3845.29px)] tracking-[-1.2047px] w-[478.118px] whitespace-pre-wrap",
+				className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[908.88px] not-italic text-[0px] text-black top-[calc(50%+3845.29px)] tracking-[-1.2047px] w-[478.118px] whitespace-pre-wrap",
 				dir: "auto",
 				"data-node-id": "299:35",
 				children: [/* @__PURE__ */ jsx("span", {
@@ -4114,7 +4114,7 @@ function Desktop1({ className }) {
 						children: "Certifications"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "absolute font-['Poppins:Bold'] left-[526.76px] text-[#f6ac04] text-[17.882px] top-[7510.06px] tracking-[-0.3576px]",
+						className: "absolute font-['Poppins:ExtraBold'] left-[526.76px] text-[#f6ac04] text-[17.882px] top-[7510.06px] tracking-[-0.3576px]",
 						"data-node-id": "299:21",
 						children: "Explore"
 					})
@@ -4143,7 +4143,7 @@ function Desktop1({ className }) {
 						children: "hello@hrwala.net"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "absolute font-['Poppins:Bold'] left-[710.29px] text-[#f6ac04] text-[17.882px] top-[7514.76px] tracking-[-0.3576px]",
+						className: "absolute font-['Poppins:ExtraBold'] left-[710.29px] text-[#f6ac04] text-[17.882px] top-[7514.76px] tracking-[-0.3576px]",
 						"data-node-id": "299:31",
 						children: "Contact"
 					})
@@ -4213,7 +4213,7 @@ function Desktop1({ className }) {
 								})
 							}),
 							/* @__PURE__ */ jsxs("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[47.677px] leading-[0] left-[94.47px] not-italic text-[0px] text-black top-[calc(50%-298px)] tracking-[-2.2588px] w-[231.529px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[47.677px] leading-[0] left-[94.47px] not-italic text-[0px] text-black top-[calc(50%-298px)] tracking-[-2.2588px] w-[231.529px]",
 								"data-node-id": "228:236",
 								children: [
 									/* @__PURE__ */ jsx("span", {
@@ -4236,7 +4236,7 @@ function Desktop1({ className }) {
 								children: "Future HR will be shaped by Technology"
 							}),
 							/* @__PURE__ */ jsxs("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[72.693px] leading-[0] left-[93.53px] not-italic text-[#0144ab] text-[52.706px] top-[2947.2px] tracking-[-1.0541px] w-[468.706px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[72.693px] leading-[0] left-[93.53px] not-italic text-[#0144ab] text-[52.706px] top-[2947.2px] tracking-[-1.0541px] w-[468.706px]",
 								"data-node-id": "207:36",
 								children: [/* @__PURE__ */ jsx("span", {
 									className: "leading-[normal] text-[#f6ac04]",
@@ -4276,7 +4276,7 @@ function Desktop1({ className }) {
 										children: "01 / Finance"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[108.235px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[108.235px]",
 										"data-node-id": "228:106",
 										children: "Budgeting"
 									}),
@@ -4333,7 +4333,7 @@ function Desktop1({ className }) {
 										children: "02 / People"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[186.353px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[186.353px]",
 										"data-node-id": "228:114",
 										children: "Talent Acquisition"
 									}),
@@ -4390,7 +4390,7 @@ function Desktop1({ className }) {
 										children: "03 / People"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[762.71px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[136.471px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[762.71px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[136.471px]",
 										"data-node-id": "228:122",
 										children: "On-boarding"
 									}),
@@ -4447,7 +4447,7 @@ function Desktop1({ className }) {
 										children: "04 / Operations"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[20.122px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491.92px] tracking-[-0.4141px] w-[231.529px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[20.122px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491.92px] tracking-[-0.4141px] w-[231.529px]",
 										"data-node-id": "228:130",
 										children: `Leaves & Attendance`
 									}),
@@ -4505,7 +4505,7 @@ function Desktop1({ className }) {
 										children: "05 / Finance"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3648.31px] tracking-[-0.4141px] w-[72.471px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3648.31px] tracking-[-0.4141px] w-[72.471px]",
 										"data-node-id": "228:140",
 										children: "Payroll"
 									}),
@@ -4562,7 +4562,7 @@ function Desktop1({ className }) {
 										children: "06 / People"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[19.317px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3648.18px] tracking-[-0.4141px] w-[233.412px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[19.317px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3648.18px] tracking-[-0.4141px] w-[233.412px]",
 										"data-node-id": "228:148",
 										children: "Employee Dashboard"
 									}),
@@ -4619,7 +4619,7 @@ function Desktop1({ className }) {
 										children: "07 / Operations"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[759.88px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[114.824px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[759.88px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[114.824px]",
 										"data-node-id": "228:156",
 										children: "Separation"
 									}),
@@ -4676,7 +4676,7 @@ function Desktop1({ className }) {
 										children: "08 / Finance"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[190.118px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[190.118px]",
 										"data-node-id": "228:164",
 										children: "Employee Benefits"
 									}),
@@ -4734,7 +4734,7 @@ function Desktop1({ className }) {
 										children: "09 / Growth"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.051px] leading-[normal] left-[108.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.12px] tracking-[-0.4141px] w-[247.529px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.051px] leading-[normal] left-[108.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.12px] tracking-[-0.4141px] w-[247.529px]",
 										"data-node-id": "228:206",
 										children: "360° Performance"
 									}),
@@ -4791,7 +4791,7 @@ function Desktop1({ className }) {
 										children: "10 / Operations"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[430.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.49px] tracking-[-0.4141px] w-[159.059px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.885px] leading-[normal] left-[430.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.49px] tracking-[-0.4141px] w-[159.059px]",
 										"data-node-id": "228:214",
 										children: "HR Dashboards"
 									}),
@@ -4848,7 +4848,7 @@ function Desktop1({ className }) {
 										children: "11 / Growth"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[760.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[113.882px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.885px] leading-[normal] left-[760.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[113.882px]",
 										"data-node-id": "228:222",
 										children: "E-Learning"
 									}),
@@ -4905,7 +4905,7 @@ function Desktop1({ className }) {
 										children: "12 / Operations"
 									}),
 									/* @__PURE__ */ jsx("p", {
-										className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[1087.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[203.294px]",
+										className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.885px] leading-[normal] left-[1087.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[203.294px]",
 										"data-node-id": "228:230",
 										children: `Discipline & Policies`
 									}),
@@ -4958,7 +4958,7 @@ function Desktop1({ className }) {
 							className: "absolute bg-[#0144ab] h-[45.176px] left-[89.76px] rounded-[7.529px] top-[3273.59px] w-[193.613px]",
 							"data-node-id": "228:28"
 						}), /* @__PURE__ */ jsx("div", {
-							className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[28px] justify-center leading-[0] left-[calc(50%-532.5px)] not-italic text-[15.059px] text-center text-white top-[calc(50%-369px)] tracking-[-0.3012px] w-[187px]",
+							className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[28px] justify-center leading-[0] left-[calc(50%-532.5px)] not-italic text-[15.059px] text-center text-white top-[calc(50%-369px)] tracking-[-0.3012px] w-[187px]",
 							"data-node-id": "228:29",
 							children: /* @__PURE__ */ jsx("p", {
 								className: "leading-[normal]",
@@ -4971,32 +4971,32 @@ function Desktop1({ className }) {
 						"data-node-id": "239:245",
 						children: [
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[36.587px] leading-[normal] left-[823.49px] not-italic text-[#1d59b5] text-[15.059px] top-[2974.44px] tracking-[-0.9035px] w-[169.777px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[36.587px] leading-[normal] left-[823.49px] not-italic text-[#1d59b5] text-[15.059px] top-[2974.44px] tracking-[-0.9035px] w-[169.777px]",
 								"data-node-id": "207:50",
 								children: `Leaves & Attendance`
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[40.652px] leading-[normal] left-[1260.98px] not-italic text-[#9669d9] text-[15.059px] top-[2974.46px] tracking-[-0.9035px] w-[141.481px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[40.652px] leading-[normal] left-[1260.98px] not-italic text-[#9669d9] text-[15.059px] top-[2974.46px] tracking-[-0.9035px] w-[141.481px]",
 								"data-node-id": "207:51",
 								children: "On-boarding"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[40.652px] leading-[normal] left-[804.56px] not-italic text-[#9669d9] text-[15.059px] top-[3284.38px] tracking-[-0.9035px] w-[154.057px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[40.652px] leading-[normal] left-[804.56px] not-italic text-[#9669d9] text-[15.059px] top-[3284.38px] tracking-[-0.9035px] w-[154.057px]",
 								"data-node-id": "207:52",
 								children: "360° Performance"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[40.652px] leading-[normal] left-[1272.93px] not-italic text-[#9669d9] text-[15.059px] top-[3284.38px] tracking-[-0.9035px] w-[154.057px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[40.652px] leading-[normal] left-[1272.93px] not-italic text-[#9669d9] text-[15.059px] top-[3284.38px] tracking-[-0.9035px] w-[154.057px]",
 								"data-node-id": "239:243",
 								children: "Talent Acquisition"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[36.587px] leading-[normal] left-[728.82px] not-italic text-[#5194d8] text-[15.059px] top-[3122.94px] tracking-[-0.9035px] w-[176.065px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[36.587px] leading-[normal] left-[728.82px] not-italic text-[#5194d8] text-[15.059px] top-[3122.94px] tracking-[-0.9035px] w-[176.065px]",
 								"data-node-id": "207:53",
 								children: "Employee Dashboard"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[36.872px] leading-[normal] left-[1331.73px] not-italic text-[#5194d8] text-[15.059px] top-[3122.94px] tracking-[-0.9035px] w-[68.761px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[36.872px] leading-[normal] left-[1331.73px] not-italic text-[#5194d8] text-[15.059px] top-[3122.94px] tracking-[-0.9035px] w-[68.761px]",
 								"data-node-id": "239:241",
 								children: "Payroll"
 							}),
@@ -5032,28 +5032,28 @@ function Desktop1({ className }) {
 						})
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[102px] not-italic text-[#f6ac04] text-[16.941px] top-[3234.06px] tracking-[-1.0165px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[102px] not-italic text-[#f6ac04] text-[16.941px] top-[3234.06px] tracking-[-1.0165px] whitespace-nowrap",
 						"data-node-id": "239:246",
 						children: "Hire"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[163.18px] not-italic text-[#f6ac04] text-[16.941px] top-[3233.12px] tracking-[-1.0165px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[163.18px] not-italic text-[#f6ac04] text-[16.941px] top-[3233.12px] tracking-[-1.0165px] whitespace-nowrap",
 						dir: "auto",
 						"data-node-id": "239:247",
 						children: "On-board"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[259.18px] not-italic text-[#f6ac04] text-[16.941px] top-[3233.12px] tracking-[-1.0165px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[259.18px] not-italic text-[#f6ac04] text-[16.941px] top-[3233.12px] tracking-[-1.0165px] whitespace-nowrap",
 						"data-node-id": "239:248",
 						children: "Manage"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[358px] not-italic text-[#f6ac04] text-[16.941px] top-[3233.12px] tracking-[-1.0165px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[358px] not-italic text-[#f6ac04] text-[16.941px] top-[3233.12px] tracking-[-1.0165px] whitespace-nowrap",
 						"data-node-id": "239:249",
 						children: "Pay"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] leading-[normal] left-[437.06px] not-italic text-[#f6ac04] text-[16.941px] top-[3235.94px] tracking-[-1.0165px] whitespace-nowrap",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[437.06px] not-italic text-[#f6ac04] text-[16.941px] top-[3235.94px] tracking-[-1.0165px] whitespace-nowrap",
 						"data-node-id": "239:250",
 						children: "Grow"
 					}),
@@ -5137,7 +5137,7 @@ function Desktop1({ className }) {
 						"data-node-id": "260:36"
 					}),
 					/* @__PURE__ */ jsxs("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[50.824px] leading-[0] left-[70px] not-italic text-[0px] text-black top-[calc(50%+1347.06px)] tracking-[-2.499px] w-[349.176px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[70px] not-italic text-[0px] text-black top-[calc(50%+1347.06px)] tracking-[-2.499px] w-[349.176px]",
 						"data-node-id": "260:32",
 						children: [
 							/* @__PURE__ */ jsx("span", {
@@ -5169,7 +5169,7 @@ function Desktop1({ className }) {
 										"data-node-id": "262:37"
 									}),
 									/* @__PURE__ */ jsx("div", {
-										className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[206.41px] not-italic text-[19.765px] text-black text-center top-[5293.18px] tracking-[-1.1859px] whitespace-nowrap",
+										className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[206.41px] not-italic text-[19.765px] text-black text-center top-[5293.18px] tracking-[-1.1859px] whitespace-nowrap",
 										"data-node-id": "262:39",
 										children: /* @__PURE__ */ jsx("p", {
 											className: "leading-[normal]",
@@ -5274,7 +5274,7 @@ function Desktop1({ className }) {
 								})
 							}),
 							/* @__PURE__ */ jsx("div", {
-								className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[140px] not-italic text-[19.765px] text-black top-[5667.18px] tracking-[-0.5929px] whitespace-nowrap",
+								className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[140px] not-italic text-[19.765px] text-black top-[5667.18px] tracking-[-0.5929px] whitespace-nowrap",
 								"data-node-id": "442:14149",
 								children: /* @__PURE__ */ jsx("p", {
 									className: "leading-[normal]",
@@ -5298,7 +5298,7 @@ function Desktop1({ className }) {
 										"data-node-id": "442:14073"
 									}),
 									/* @__PURE__ */ jsx("div", {
-										className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[182px] not-italic text-[19.765px] text-black text-center top-[6026.18px] tracking-[-1.1859px] whitespace-nowrap",
+										className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[182px] not-italic text-[19.765px] text-black text-center top-[6026.18px] tracking-[-1.1859px] whitespace-nowrap",
 										"data-node-id": "442:14168",
 										children: /* @__PURE__ */ jsx("p", {
 											className: "leading-[normal]",
@@ -5369,7 +5369,7 @@ function Desktop1({ className }) {
 										})
 									}),
 									/* @__PURE__ */ jsx("div", {
-										className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[450px] not-italic text-[19.765px] text-black top-[5293.18px] tracking-[-1.1859px] whitespace-nowrap",
+										className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[450px] not-italic text-[19.765px] text-black top-[5293.18px] tracking-[-1.1859px] whitespace-nowrap",
 										"data-node-id": "437:13861",
 										children: /* @__PURE__ */ jsx("p", {
 											className: "leading-[normal]",
@@ -5428,7 +5428,7 @@ function Desktop1({ className }) {
 											"data-node-id": "437:13937"
 										}),
 										/* @__PURE__ */ jsx("div", {
-											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[31.586px] justify-center leading-[0] left-[449px] not-italic text-[19.765px] text-black top-[5665.79px] tracking-[-0.5929px] w-[164.179px]",
+											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[31.586px] justify-center leading-[0] left-[449px] not-italic text-[19.765px] text-black top-[5665.79px] tracking-[-0.5929px] w-[164.179px]",
 											"data-node-id": "437:13938",
 											children: /* @__PURE__ */ jsx("p", {
 												className: "leading-[normal]",
@@ -5494,7 +5494,7 @@ function Desktop1({ className }) {
 											"data-node-id": "437:14014"
 										}),
 										/* @__PURE__ */ jsx("div", {
-											className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[505px] not-italic text-[19.765px] text-black text-center top-[6026.35px] tracking-[-1.1859px] whitespace-nowrap",
+											className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[505px] not-italic text-[19.765px] text-black text-center top-[6026.35px] tracking-[-1.1859px] whitespace-nowrap",
 											"data-node-id": "437:14015",
 											children: /* @__PURE__ */ jsx("p", {
 												className: "leading-[normal]",
@@ -5567,7 +5567,7 @@ function Desktop1({ className }) {
 										})
 									}),
 									/* @__PURE__ */ jsx("div", {
-										className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[31.586px] justify-center leading-[0] left-[757px] not-italic text-[19.765px] text-black top-[5293.79px] tracking-[-1.1859px] w-[211.443px]",
+										className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[31.586px] justify-center leading-[0] left-[757px] not-italic text-[19.765px] text-black top-[5293.79px] tracking-[-1.1859px] w-[211.443px]",
 										"data-node-id": "437:13883",
 										children: /* @__PURE__ */ jsx("p", {
 											className: "leading-[normal]",
@@ -5623,7 +5623,7 @@ function Desktop1({ className }) {
 											"data-node-id": "437:13948"
 										}),
 										/* @__PURE__ */ jsx("div", {
-											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[759px] not-italic text-[19.765px] text-black top-[5664px] tracking-[-0.7906px] whitespace-nowrap",
+											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[759px] not-italic text-[19.765px] text-black top-[5664px] tracking-[-0.7906px] whitespace-nowrap",
 											"data-node-id": "437:13949",
 											children: /* @__PURE__ */ jsx("p", {
 												className: "leading-[normal]",
@@ -5689,7 +5689,7 @@ function Desktop1({ className }) {
 											"data-node-id": "437:14025"
 										}),
 										/* @__PURE__ */ jsx("div", {
-											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[760px] not-italic text-[19.765px] text-black top-[6026px] tracking-[-1.1859px] whitespace-nowrap",
+											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[760px] not-italic text-[19.765px] text-black top-[6026px] tracking-[-1.1859px] whitespace-nowrap",
 											"data-node-id": "437:14026",
 											children: /* @__PURE__ */ jsx("p", {
 												className: "leading-[normal]",
@@ -5762,7 +5762,7 @@ function Desktop1({ className }) {
 										})
 									}),
 									/* @__PURE__ */ jsx("div", {
-										className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[1124px] not-italic text-[19.765px] text-black text-center top-[5292px] tracking-[-1.1859px] whitespace-nowrap",
+										className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] justify-center leading-[0] left-[1124px] not-italic text-[19.765px] text-black text-center top-[5292px] tracking-[-1.1859px] whitespace-nowrap",
 										"data-node-id": "437:13905",
 										children: /* @__PURE__ */ jsx("p", {
 											className: "leading-[normal]",
@@ -5818,7 +5818,7 @@ function Desktop1({ className }) {
 											"data-node-id": "437:13959"
 										}),
 										/* @__PURE__ */ jsx("div", {
-											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[31.586px] justify-center leading-[0] left-[1063.15px] not-italic text-[19.765px] text-black top-[5663.79px] tracking-[-1.1859px] w-[159.204px]",
+											className: "-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[31.586px] justify-center leading-[0] left-[1063.15px] not-italic text-[19.765px] text-black top-[5663.79px] tracking-[-1.1859px] w-[159.204px]",
 											"data-node-id": "437:13960",
 											children: /* @__PURE__ */ jsx("p", {
 												className: "leading-[normal]",
@@ -6873,7 +6873,7 @@ function Desktop1({ className }) {
 				"data-node-id": "524:715",
 				children: [
 					/* @__PURE__ */ jsxs("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[50.824px] leading-[0] left-[82.71px] not-italic text-[0px] text-black top-[calc(50%-1612px)] tracking-[-2.2588px] w-[302.118px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[82.71px] not-italic text-[0px] text-black top-[calc(50%-1612px)] tracking-[-2.2588px] w-[302.118px]",
 						"data-node-id": "242:251",
 						children: [
 							/* @__PURE__ */ jsx("span", {
@@ -6897,7 +6897,7 @@ function Desktop1({ className }) {
 							className: "absolute contents left-[88.35px] top-[2118.65px]",
 							"data-node-id": "247:299",
 							children: /* @__PURE__ */ jsxs("div", {
-								className: "[word-break:break-word] absolute contents font-['Poppins:Bold'] left-[88.35px] not-italic top-[2118.65px]",
+								className: "[word-break:break-word] absolute contents font-['Poppins:ExtraBold'] left-[88.35px] not-italic top-[2118.65px]",
 								"data-node-id": "247:296",
 								children: [/* @__PURE__ */ jsx("div", {
 									className: "-translate-y-1/2 absolute flex flex-col h-[66.824px] justify-center leading-[0] left-[88.35px] opacity-10 text-[#0144ab] text-[62.118px] text-justify top-[2152.06px] tracking-[-1.2424px] w-[73.412px]",
@@ -6925,7 +6925,7 @@ function Desktop1({ className }) {
 							className: "absolute contents left-[565.53px] top-[2118.65px]",
 							"data-node-id": "247:339",
 							children: /* @__PURE__ */ jsxs("div", {
-								className: "[word-break:break-word] absolute contents font-['Poppins:Bold'] left-[565.53px] not-italic top-[2118.65px]",
+								className: "[word-break:break-word] absolute contents font-['Poppins:ExtraBold'] left-[565.53px] not-italic top-[2118.65px]",
 								"data-node-id": "247:340",
 								children: [/* @__PURE__ */ jsx("div", {
 									className: "-translate-y-1/2 absolute flex flex-col h-[66.824px] justify-center leading-[0] left-[565.53px] opacity-10 text-[#0144ab] text-[62.118px] text-justify top-[2152.06px] tracking-[-1.2424px] w-[83.765px]",
@@ -6954,7 +6954,7 @@ function Desktop1({ className }) {
 							className: "absolute contents left-[1057.76px] top-[2118.65px]",
 							"data-node-id": "247:345",
 							children: /* @__PURE__ */ jsxs("div", {
-								className: "[word-break:break-word] absolute contents font-['Poppins:Bold'] left-[1057.76px] not-italic top-[2118.65px]",
+								className: "[word-break:break-word] absolute contents font-['Poppins:ExtraBold'] left-[1057.76px] not-italic top-[2118.65px]",
 								"data-node-id": "247:346",
 								children: [/* @__PURE__ */ jsx("div", {
 									className: "-translate-y-1/2 absolute flex flex-col h-[66.824px] justify-center leading-[0] left-[1057.76px] opacity-10 text-[#0144ab] text-[62.118px] text-justify top-[2152.06px] tracking-[-1.2424px] w-[85.647px]",
@@ -6976,14 +6976,14 @@ function Desktop1({ className }) {
 						})]
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[42.353px] leading-[normal] left-[77.06px] not-italic text-[#f6ac04] text-[25.412px] top-[calc(50%-1325.88px)] tracking-[-1.5247px] w-[313.412px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[42.353px] leading-[normal] left-[77.06px] not-italic text-[#f6ac04] text-[25.412px] top-[calc(50%-1325.88px)] tracking-[-1.5247px] w-[313.412px]",
 						dir: "auto",
 						"data-node-id": "247:356",
 						id: "certifications",
 						children: "Professional Certification"
 					}),
 					/* @__PURE__ */ jsx("p", {
-						className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[42.353px] leading-[normal] left-[81.76px] not-italic text-[#f6ac04] text-[25.412px] top-[calc(50%-996.12px)] tracking-[-1.5247px] w-[313.412px]",
+						className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[42.353px] leading-[normal] left-[81.76px] not-italic text-[#f6ac04] text-[25.412px] top-[calc(50%-996.12px)] tracking-[-1.5247px] w-[313.412px]",
 						dir: "auto",
 						"data-node-id": "256:2",
 						children: "Professional Badges"
@@ -7083,7 +7083,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:38"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[26.797px] leading-[normal] left-[94px] not-italic text-[#0144ab] text-[20.706px] top-[4505px] tracking-[-0.4141px] w-[169.717px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[26.797px] leading-[normal] left-[94px] not-italic text-[#0144ab] text-[20.706px] top-[4505px] tracking-[-0.4141px] w-[169.717px]",
 								"data-node-id": "159:40",
 								children: `Resorts & Hotels`
 							}),
@@ -7135,7 +7135,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:278"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[25.306px] leading-[normal] left-[89.07px] not-italic text-[#0144ab] text-[20.706px] top-[4662.5px] tracking-[-0.4141px] w-[217.262px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[25.306px] leading-[normal] left-[89.07px] not-italic text-[#0144ab] text-[20.706px] top-[4662.5px] tracking-[-0.4141px] w-[217.262px]",
 								"data-node-id": "159:279",
 								children: `Aviation & Travelling`
 							}),
@@ -7187,7 +7187,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:302"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[25.306px] leading-[normal] left-[89.07px] not-italic text-[#0144ab] text-[20.706px] top-[4811.53px] tracking-[-0.4141px] w-[203.85px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[25.306px] leading-[normal] left-[89.07px] not-italic text-[#0144ab] text-[20.706px] top-[4811.53px] tracking-[-0.4141px] w-[203.85px]",
 								"data-node-id": "159:303",
 								children: `Hospitals & Clinics`
 							}),
@@ -7239,7 +7239,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:46"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[21.198px] leading-[normal] left-[420.78px] not-italic text-[#0144ab] text-[20.706px] top-[4503.58px] tracking-[-0.4141px] w-[211.003px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[21.198px] leading-[normal] left-[420.78px] not-italic text-[#0144ab] text-[20.706px] top-[4503.58px] tracking-[-0.4141px] w-[211.003px]",
 								"data-node-id": "159:48",
 								children: `Cafés & Restaurants`
 							}),
@@ -7291,7 +7291,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:284"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[21.198px] leading-[normal] left-[420.78px] not-italic text-[#0144ab] text-[20.706px] top-[4659.2px] tracking-[-0.4141px] w-[268.224px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[21.198px] leading-[normal] left-[420.78px] not-italic text-[#0144ab] text-[20.706px] top-[4659.2px] tracking-[-0.4141px] w-[268.224px]",
 								"data-node-id": "159:285",
 								children: `Event & Wedding Venues`
 							}),
@@ -7343,7 +7343,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:308"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[21.198px] leading-[normal] left-[420.85px] not-italic text-[#0144ab] text-[18.824px] top-[4813.92px] tracking-[-0.3765px] w-[261.966px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[21.198px] leading-[normal] left-[420.85px] not-italic text-[#0144ab] text-[18.824px] top-[4813.92px] tracking-[-0.3765px] w-[261.966px]",
 								"data-node-id": "159:309",
 								children: `Beauty & Aesthetic Clinics`
 							}),
@@ -7395,7 +7395,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:54"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.095px] leading-[normal] left-[752.52px] not-italic text-[#0144ab] text-[20.706px] top-[4505.14px] tracking-[-0.4141px] w-[235.263px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.095px] leading-[normal] left-[752.52px] not-italic text-[#0144ab] text-[20.706px] top-[4505.14px] tracking-[-0.4141px] w-[235.263px]",
 								"data-node-id": "159:56",
 								children: "Serviced Apartments"
 							}),
@@ -7447,7 +7447,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:290"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[21.198px] leading-[22.588px] left-[752.48px] not-italic text-[#0144ab] text-[17.882px] top-[4656.62px] tracking-[-0.3576px] w-[261.966px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[21.198px] leading-[22.588px] left-[752.48px] not-italic text-[#0144ab] text-[17.882px] top-[4656.62px] tracking-[-0.3576px] w-[261.966px]",
 								"data-node-id": "159:291",
 								children: `Spa, Fitness Centers & Gyms`
 							}),
@@ -7499,7 +7499,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:314"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[21.198px] leading-[normal] left-[752.78px] not-italic text-[#0144ab] text-[18.71px] top-[4813.43px] tracking-[-0.3742px] w-[253.025px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[21.198px] leading-[normal] left-[752.78px] not-italic text-[#0144ab] text-[18.71px] top-[4813.43px] tracking-[-0.3742px] w-[253.025px]",
 								"data-node-id": "159:315",
 								children: "Retail Flagship Stores"
 							}),
@@ -7551,7 +7551,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:62"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.931px] leading-[normal] left-[1077.48px] not-italic text-[#0144ab] text-[16.941px] top-[4505.84px] tracking-[-0.3388px] w-[268.057px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.931px] leading-[normal] left-[1077.48px] not-italic text-[#0144ab] text-[16.941px] top-[4505.84px] tracking-[-0.3388px] w-[268.057px]",
 								"data-node-id": "159:64",
 								children: `Private Schools & Academies`
 							}),
@@ -7604,7 +7604,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:296"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[21.198px] leading-[normal] left-[1077.48px] not-italic text-[#0144ab] text-[18.824px] top-[4656.89px] tracking-[-0.3765px] w-[261.966px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[21.198px] leading-[normal] left-[1077.48px] not-italic text-[#0144ab] text-[18.824px] top-[4656.89px] tracking-[-0.3765px] w-[261.966px]",
 								"data-node-id": "159:297",
 								children: `Banks & Financial Services`
 							}),
@@ -7657,7 +7657,7 @@ function Desktop1({ className }) {
 								"data-node-id": "159:320"
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.47px] leading-[normal] left-[1077.58px] not-italic text-[#0144ab] text-[18.71px] top-[4807.61px] tracking-[-0.3742px] w-[237.826px]",
+								className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.47px] leading-[normal] left-[1077.58px] not-italic text-[#0144ab] text-[18.71px] top-[4807.61px] tracking-[-0.3742px] w-[237.826px]",
 								"data-node-id": "159:321",
 								children: "Property Sales Galleries"
 							}),
@@ -7705,7 +7705,7 @@ function Desktop1({ className }) {
 						className: "absolute contents left-[76.88px] top-[3989px]",
 						"data-node-id": "205:14",
 						children: [/* @__PURE__ */ jsxs("p", {
-							className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[42.353px] leading-[0] left-[76.88px] not-italic text-[0px] text-black top-[calc(50%+324px)] tracking-[-2.2588px] w-[426.353px]",
+							className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[42.353px] leading-[0] left-[76.88px] not-italic text-[0px] text-black top-[calc(50%+324px)] tracking-[-2.2588px] w-[426.353px]",
 							"data-node-id": "133:2",
 							children: [
 								/* @__PURE__ */ jsx("span", {

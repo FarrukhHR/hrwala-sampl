@@ -1,13 +1,13 @@
 .candidate-settings{min-width:0;height:100%;padding:0;color:#111;font-family:DashboardPoppins,sans-serif;overflow:hidden}
-.candidate-settings>h2{margin:0;font:700 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
+.candidate-settings>h2{margin:0;font: 800 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
 .candidate-settings-divider{height:1px;margin:12px 0 0;background:#e6edf6}
 .candidate-settings-row{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:20px 28px 18px 0;border-bottom:1px solid #e6edf6}
-.candidate-settings-row h3,.candidate-settings-section h3{margin:0;font:700 20px/1.4 DashboardPoppins,sans-serif;letter-spacing:-.4px}
+.candidate-settings-row h3,.candidate-settings-section h3{margin:0;font: 800 20px/1.4 DashboardPoppins,sans-serif;letter-spacing:-.4px}
 .candidate-settings-row p,.candidate-settings-section p{margin:6px 0 0;color:#757575;font-size:13px;line-height:1.5}
-.candidate-settings-row>button,.candidate-email-control button{min-height:44px;padding:10px 24px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:700 15px DashboardPoppins,sans-serif;cursor:pointer}
+.candidate-settings-row>button,.candidate-email-control button{min-height:44px;padding:10px 24px;border:0;border-radius:8px;background:#0144ab;color:#fff;font: 800 15px DashboardPoppins,sans-serif;cursor:pointer}
 .candidate-notifications{display:flex;flex-direction:column;gap:16px;padding:20px 28px 22px 0;border-bottom:1px solid #e6edf6}
 .candidate-notifications-header{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px}
-.candidate-notifications-header h3{margin:0;font:700 17px/1.4 DashboardPoppins,sans-serif}
+.candidate-notifications-header h3{margin:0;font: 800 17px/1.4 DashboardPoppins,sans-serif}
 .candidate-email-heading{color:#20344e;font:600 14px DashboardPoppins,sans-serif}
 .candidate-notification-row{display:flex;align-items:center;justify-content:space-between;color:#757575;font-size:15px}
 .candidate-toggle{position:relative;display:inline-flex;width:40px;height:22px;flex-shrink:0;cursor:pointer}

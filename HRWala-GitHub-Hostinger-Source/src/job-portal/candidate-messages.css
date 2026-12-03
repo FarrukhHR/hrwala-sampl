@@ -1,5 +1,5 @@
 .candidate-messages{min-width:0;height:100%;padding:0;overflow:hidden;color:#111;font-family:DashboardPoppins,sans-serif}
-.candidate-messages>h2{margin:0;font:700 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
+.candidate-messages>h2{margin:0;font: 800 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
 .candidate-messages-divider{height:1px;margin:16px 0 20px;background:#e6edf6}
 .candidate-messages-state,.candidate-messages-error{font-size:13px;color:#576780}
 .candidate-messages-error{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff0f0;color:#b42318}
@@ -27,7 +27,7 @@
 .candidate-message-bubble time{display:block;margin-top:5px;color:#748298;font-size:9.5px;text-align:right}
 .candidate-message-reply{display:flex;flex-shrink:0;gap:10px;padding:12px;border-top:1px solid #e6edf6;background:#fff}
 .candidate-message-reply textarea{flex:1;min-width:0;height:56px;resize:none;padding:9px 11px;border:1px solid #bfcfe1;border-radius:9px;color:#20344e;font:400 12px/1.5 DashboardPoppins,sans-serif}
-.candidate-message-reply button{align-self:stretch;min-width:82px;padding:8px 15px;border:0;border-radius:9px;background:#0144ab;color:#fff;font:700 13px DashboardPoppins,sans-serif;cursor:pointer}
+.candidate-message-reply button{align-self:stretch;min-width:82px;padding:8px 15px;border:0;border-radius:9px;background:#0144ab;color:#fff;font: 800 13px DashboardPoppins,sans-serif;cursor:pointer}
 .candidate-message-reply button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:1100px){
   .candidate-messages-workspace{grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr)}

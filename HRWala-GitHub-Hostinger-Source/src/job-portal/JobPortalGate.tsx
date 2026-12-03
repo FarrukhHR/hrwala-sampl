@@ -216,8 +216,8 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
             <h1 style={{ margin: "0 0 10px", color: "#0144ab", fontSize: 28, fontWeight: 800 }}>404 — Page Not Found</h1>
             <p style={{ margin: "0 0 22px", color: "#576780", fontSize: 15, lineHeight: 1.6 }}>The page you requested does not exist on HRwala.net.</p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <a href="/" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 42, padding: "0 18px", borderRadius: 10, background: "#0144ab", color: "#fff", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Go to Job Portal</a>
-              <a href="/discover" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 42, padding: "0 18px", borderRadius: 10, border: "1px solid #cbd7e7", background: "#fff", color: "#0144ab", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Explore HRwala</a>
+              <a href="/" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 42, padding: "0 18px", borderRadius: 10, background: "#0144ab", color: "#fff", fontWeight: 800, fontSize: 14, textDecoration: "none" }}>Go to Job Portal</a>
+              <a href="/discover" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 42, padding: "0 18px", borderRadius: 10, border: "1px solid #cbd7e7", background: "#fff", color: "#0144ab", fontWeight: 800, fontSize: 14, textDecoration: "none" }}>Explore HRwala</a>
             </div>
           </div>
         </main>
