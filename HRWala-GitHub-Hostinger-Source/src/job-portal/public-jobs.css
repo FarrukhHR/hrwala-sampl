@@ -151,7 +151,7 @@
 .all-jobs-search h1 {
   color: #0144ab;
   font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -1.1px;
   line-height: 1.2;
   margin: 0 0 14px;
@@ -265,7 +265,7 @@
   margin: 0;
   text-align: left;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
   color: #0144ab;
@@ -419,7 +419,7 @@
   margin: 0 0 16px;
   color: #0144ab;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .all-jobs-grid {
   display: grid;

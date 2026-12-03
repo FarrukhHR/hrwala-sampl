@@ -102,7 +102,7 @@
 .select-profile-heading h1 {
   margin: 0;
   color: #0144ab;
-  font: 800 clamp(28px, 3.05vw, 44px)/1.2 PortalPoppins, sans-serif;
+  font: 700 clamp(28px, 3.05vw, 44px)/1.2 PortalPoppins, sans-serif;
   letter-spacing: -1.1px;
 }
 
@@ -368,7 +368,7 @@
   margin: 0;
   color: #0144ab;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
 }
 
