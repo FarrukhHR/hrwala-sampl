@@ -10269,48 +10269,22 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 								id: "jp-browse-panel",
 								role: "tabpanel",
 								"aria-labelledby": `jp-tab-${tab.replace(" ", "-")}`,
-								children: [
-									/* @__PURE__ */ jsxs("h3", {
-										className: "jp-browse-enter",
-										children: ["Select ", tab]
-									}, `title-${tab}`),
-									/* @__PURE__ */ jsx("div", {
-										className: "jp-browse-options jp-browse-enter",
-										children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
-											href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
-											onClick: (event) => {
-												if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-													event.preventDefault();
-													browseSearch(item);
-												}
-											},
-											children: item
-										}, item))
-									}, tab),
-									/* @__PURE__ */ jsxs("section", {
-										className: "jp-disclaimer",
-										"aria-labelledby": "jp-disclaimer-title",
-										children: [
-											/* @__PURE__ */ jsx("h3", {
-												id: "jp-disclaimer-title",
-												children: "Disclaimer"
-											}),
-											/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
-											/* @__PURE__ */ jsxs("ol", { children: [
-												/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
-												/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
-												/* @__PURE__ */ jsx("li", { children: "Employers may view my profile and contact me." }),
-												/* @__PURE__ */ jsx("li", { children: "Interviews occur on Zoom; its privacy terms apply." }),
-												/* @__PURE__ */ jsx("li", { children: "Data is used only for professional job placement." }),
-												/* @__PURE__ */ jsx("li", { children: "Information I provide is true and accurate." }),
-												/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
-												/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
-												/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
-												/* @__PURE__ */ jsx("li", { children: "hrwala.net isn’t liable for third-party conduct or misuse." })
-											] })
-										]
-									})
-								]
+								children: [/* @__PURE__ */ jsxs("h3", {
+									className: "jp-browse-enter",
+									children: ["Select ", tab]
+								}, `title-${tab}`), /* @__PURE__ */ jsx("div", {
+									className: "jp-browse-options jp-browse-enter",
+									children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
+										href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
+										onClick: (event) => {
+											if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+												event.preventDefault();
+												browseSearch(item);
+											}
+										},
+										children: item
+									}, item))
+								}, tab)]
 							}),
 							/* @__PURE__ */ jsxs("aside", {
 								className: "jp-employers",
@@ -10483,269 +10457,236 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 			] }),
 			/* @__PURE__ */ jsxs("footer", {
 				className: "jp-footer",
-				children: [
-					/* @__PURE__ */ jsxs("div", {
-						className: "jp-footer-grid",
-						children: [
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-footer-brand",
-								children: [
-									/* @__PURE__ */ jsx("a", {
-										href: "/",
-										"aria-label": "HRwala Discover",
-										children: /* @__PURE__ */ jsx("img", {
-											src: asset("imgHrWalaFullWhiteGold2.png"),
-											alt: "HRwala.net",
-											width: "153",
-											height: "44",
-											loading: "lazy"
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "jp-footer-grid",
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-footer-brand",
+							children: [
+								/* @__PURE__ */ jsx("a", {
+									href: "/",
+									"aria-label": "HRwala Discover",
+									children: /* @__PURE__ */ jsx("img", {
+										src: asset("imgHrWalaFullWhiteGold2.png"),
+										alt: "HRwala.net",
+										width: "153",
+										height: "44",
+										loading: "lazy"
+									})
+								}),
+								/* @__PURE__ */ jsx("p", { children: "HRWala.net brings together talent, opportunities, and innovative HR solutions on one platform. We empower professionals to advance their careers and support organizations in building stronger, more capable teams." }),
+								/* @__PURE__ */ jsxs("div", {
+									className: "jp-newsletter",
+									children: [
+										/* @__PURE__ */ jsx("h2", { children: "Subscribe to our Newsletter" }),
+										/* @__PURE__ */ jsxs("form", {
+											onSubmit: newsletter,
+											children: [/* @__PURE__ */ jsx("input", {
+												type: "email",
+												name: "email",
+												"aria-label": "Email for newsletter",
+												placeholder: "Enter your email",
+												autoComplete: "email",
+												value: email,
+												onChange: (e) => setEmail(e.target.value),
+												maxLength: 254,
+												required: true
+											}), /* @__PURE__ */ jsx("button", {
+												disabled: newsletterBusy,
+												children: newsletterBusy ? "Sending…" : "Subscribe"
+											})]
+										}),
+										/* @__PURE__ */ jsx("p", {
+											className: "jp-newsletter-status",
+											role: "status",
+											children: newsletterStatus
 										})
+									]
+								}),
+								/* @__PURE__ */ jsxs("section", {
+									className: "jp-disclaimer",
+									"aria-labelledby": "jp-disclaimer-title",
+									children: [
+										/* @__PURE__ */ jsx("h3", {
+											id: "jp-disclaimer-title",
+											children: "Disclaimer"
+										}),
+										/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
+										/* @__PURE__ */ jsxs("ol", { children: [
+											/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
+											/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
+											/* @__PURE__ */ jsx("li", { children: "Employers may view my profile and contact me." }),
+											/* @__PURE__ */ jsx("li", { children: "Interviews occur on Zoom; its privacy terms apply." }),
+											/* @__PURE__ */ jsx("li", { children: "Data is used only for professional job placement." }),
+											/* @__PURE__ */ jsx("li", { children: "Information I provide is true and accurate." }),
+											/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
+											/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
+											/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
+											/* @__PURE__ */ jsx("li", { children: "hrwala.net isn’t liable for third-party conduct or misuse." })
+										] })
+									]
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-footer-links",
+							children: [/* @__PURE__ */ jsx("h3", { children: "Role" }), [
+								"Accounts Executive",
+								"Admin Executive",
+								"Business Development Executive",
+								"Chef de Partie",
+								"Data Analyst",
+								"Finance Executive",
+								"Graphic Designer",
+								"HR Officer",
+								"Project Engineer",
+								"Recruitment Executive",
+								"Restaurant Manager",
+								"Sales Executive",
+								"Software Engineer",
+								"Web Developer"
+							].map((role) => /* @__PURE__ */ jsx("button", {
+								type: "button",
+								onClick: () => quickSearch(role),
+								children: role
+							}, role))]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-footer-links",
+							children: [/* @__PURE__ */ jsx("h3", { children: "City" }), areaCities.map((c) => /* @__PURE__ */ jsxs("button", {
+								type: "button",
+								onClick: () => {
+									setCity(c);
+									setQuery("");
+									setSearch({
+										query: "",
+										city: c
+									});
+									setBrowse(null);
+									setSearched(true);
+									scrollResults();
+								},
+								children: ["Jobs in ", c]
+							}, c))]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-footer-links",
+							children: [/* @__PURE__ */ jsx("h3", { children: "Sector" }), sectors.slice(0, 14).map((s) => /* @__PURE__ */ jsxs("button", {
+								type: "button",
+								onClick: () => quickSearch(s),
+								children: [s === "Information Technology" ? "IT" : s, " Jobs"]
+							}, s))]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-footer-group",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "jp-footer-links",
+								children: [
+									/* @__PURE__ */ jsx("h3", { children: "Explore" }),
+									/* @__PURE__ */ jsx("a", {
+										href: "/about",
+										children: "About"
 									}),
-									/* @__PURE__ */ jsx("p", { children: "HRWala.net brings together talent, opportunities, and innovative HR solutions on one platform. We empower professionals to advance their careers and support organizations in building stronger, more capable teams." }),
-									/* @__PURE__ */ jsxs("div", {
-										className: "jp-newsletter",
-										children: [
-											/* @__PURE__ */ jsx("h2", { children: "Subscribe to our Newsletter" }),
-											/* @__PURE__ */ jsxs("form", {
-												onSubmit: newsletter,
-												children: [/* @__PURE__ */ jsx("input", {
-													type: "email",
-													name: "email",
-													"aria-label": "Email for newsletter",
-													placeholder: "Enter your email",
-													autoComplete: "email",
-													value: email,
-													onChange: (e) => setEmail(e.target.value),
-													maxLength: 254,
-													required: true
-												}), /* @__PURE__ */ jsx("button", {
-													disabled: newsletterBusy,
-													children: newsletterBusy ? "Sending…" : "Subscribe"
-												})]
-											}),
-											/* @__PURE__ */ jsx("p", {
-												className: "jp-newsletter-status",
-												role: "status",
-												children: newsletterStatus
-											})
-										]
+									/* @__PURE__ */ jsx("a", {
+										href: "/contact",
+										children: "Contact"
 									}),
-									/* @__PURE__ */ jsxs("section", {
-										className: "jp-disclaimer",
-										"aria-labelledby": "jp-disclaimer-title",
-										children: [
-											/* @__PURE__ */ jsx("h3", {
-												id: "jp-disclaimer-title",
-												children: "Disclaimer"
-											}),
-											/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
-											/* @__PURE__ */ jsxs("ol", { children: [
-												/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
-												/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
-												/* @__PURE__ */ jsx("li", { children: "Employers may view my profile and contact me." }),
-												/* @__PURE__ */ jsx("li", { children: "Interviews occur on Zoom; its privacy terms apply." }),
-												/* @__PURE__ */ jsx("li", { children: "Data is used only for professional job placement." }),
-												/* @__PURE__ */ jsx("li", { children: "Information I provide is true and accurate." }),
-												/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
-												/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
-												/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
-												/* @__PURE__ */ jsx("li", { children: "hrwala.net isn’t liable for third-party conduct or misuse." })
-											] })
-										]
+									/* @__PURE__ */ jsx("a", {
+										href: "/blog",
+										children: "Career Guides"
+									}),
+									/* @__PURE__ */ jsx("a", {
+										href: "/privacy-policy",
+										children: "Privacy Policy"
+									}),
+									/* @__PURE__ */ jsx("a", {
+										href: "/terms",
+										children: "Terms of Service"
 									})
 								]
-							}),
-							/* @__PURE__ */ jsxs("div", {
+							}), /* @__PURE__ */ jsxs("div", {
 								className: "jp-footer-links",
-								children: [/* @__PURE__ */ jsx("h3", { children: "Role" }), [
-									"Accounts Executive",
-									"Admin Executive",
-									"Business Development Executive",
-									"Chef de Partie",
-									"Data Analyst",
-									"Finance Executive",
-									"Graphic Designer",
-									"HR Officer",
-									"Project Engineer",
-									"Recruitment Executive",
-									"Restaurant Manager",
-									"Sales Executive",
-									"Software Engineer",
-									"Web Developer"
-								].map((role) => /* @__PURE__ */ jsx("button", {
-									type: "button",
-									onClick: () => quickSearch(role),
-									children: role
-								}, role))]
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-footer-links",
-								children: [/* @__PURE__ */ jsx("h3", { children: "City" }), areaCities.map((c) => /* @__PURE__ */ jsxs("button", {
-									type: "button",
-									onClick: () => {
-										setCity(c);
-										setQuery("");
-										setSearch({
-											query: "",
-											city: c
-										});
-										setBrowse(null);
-										setSearched(true);
-										scrollResults();
-									},
-									children: ["Jobs in ", c]
-								}, c))]
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-footer-links",
-								children: [/* @__PURE__ */ jsx("h3", { children: "Sector" }), sectors.slice(0, 14).map((s) => /* @__PURE__ */ jsxs("button", {
-									type: "button",
-									onClick: () => quickSearch(s),
-									children: [s === "Information Technology" ? "IT" : s, " Jobs"]
-								}, s))]
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-footer-group",
-								children: [/* @__PURE__ */ jsxs("div", {
-									className: "jp-footer-links",
-									children: [
-										/* @__PURE__ */ jsx("h3", { children: "Explore" }),
-										/* @__PURE__ */ jsx("a", {
-											href: "/discover",
-											children: "Discover"
-										}),
-										/* @__PURE__ */ jsx("a", {
-											href: "/",
-											children: "Job Portal"
-										}),
-										/* @__PURE__ */ jsx("a", {
-											href: "/discover#software",
-											children: "HRwala Software"
-										}),
-										/* @__PURE__ */ jsx("a", {
-											href: "/discover#certifications",
-											children: "Certifications"
-										}),
-										/* @__PURE__ */ jsx("a", {
-											href: "#jp-top-jobs",
-											children: "Top Jobs"
-										}),
-										/* @__PURE__ */ jsx("a", {
-											href: "#jp-featured-employees",
-											children: "Featured Employees"
-										})
-									]
-								}), /* @__PURE__ */ jsxs("div", {
-									className: "jp-footer-links",
-									children: [
-										/* @__PURE__ */ jsx("h3", { children: "Contact" }),
-										/* @__PURE__ */ jsx("a", {
-											href: "https://wa.me/923055243737",
-											children: "+92 305 5243737"
-										}),
-										/* @__PURE__ */ jsx("a", {
-											href: "mailto:hello@hrwala.net",
-											children: "hello@hrwala.net"
-										}),
-										/* @__PURE__ */ jsxs("nav", {
-											className: "jp-socials",
-											"aria-label": "Social media",
-											children: [[
-												[
-													"imgVector.svg",
-													"LinkedIn",
-													"https://www.linkedin.com/company/hrwalanet/"
-												],
-												[
-													"imgVector4.svg",
-													"Facebook",
-													"https://www.facebook.com/profile.php?id=61596751557523"
-												],
-												[
-													"imgVector1.svg",
-													"Instagram",
-													"https://www.instagram.com/hrwala.net.official/"
-												],
-												[
-													"imgVector2.svg",
-													"YouTube",
-													"https://www.youtube.com/@hrwaladotnet"
-												]
-											].map(([file, name, url]) => /* @__PURE__ */ jsx("a", {
-												href: url,
-												target: "_blank",
-												rel: "noopener noreferrer",
-												"aria-label": name,
-												children: /* @__PURE__ */ jsx("img", {
-													src: asset(file),
-													alt: "",
-													loading: "lazy"
+								children: [
+									/* @__PURE__ */ jsx("h3", { children: "Contact" }),
+									/* @__PURE__ */ jsx("a", {
+										href: "https://wa.me/923055243737",
+										children: "+92 305 5243737"
+									}),
+									/* @__PURE__ */ jsx("a", {
+										href: "mailto:hello@hrwala.net",
+										children: "hello@hrwala.net"
+									}),
+									/* @__PURE__ */ jsxs("nav", {
+										className: "jp-socials",
+										"aria-label": "Social media",
+										children: [[
+											[
+												"imgVector.svg",
+												"LinkedIn",
+												"https://www.linkedin.com/company/hrwalanet/"
+											],
+											[
+												"imgVector4.svg",
+												"Facebook",
+												"https://www.facebook.com/profile.php?id=61596751557523"
+											],
+											[
+												"imgVector1.svg",
+												"Instagram",
+												"https://www.instagram.com/hrwala.net.official/"
+											],
+											[
+												"imgVector2.svg",
+												"YouTube",
+												"https://www.youtube.com/@hrwaladotnet"
+											]
+										].map(([file, name, url]) => /* @__PURE__ */ jsx("a", {
+											href: url,
+											target: "_blank",
+											rel: "noopener noreferrer",
+											"aria-label": name,
+											children: /* @__PURE__ */ jsx("img", {
+												src: asset(file),
+												alt: "",
+												loading: "lazy"
+											})
+										}, name)), /* @__PURE__ */ jsx("a", {
+											href: "https://www.tiktok.com/@hrwala.net",
+											target: "_blank",
+											rel: "noopener noreferrer",
+											"aria-label": "TikTok",
+											children: /* @__PURE__ */ jsx("svg", {
+												viewBox: "0 0 24 24",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx("path", {
+													fill: "currentColor",
+													d: "M16.5 2c.2 2.4 1.6 3.9 4 4.1v3.2a8.3 8.3 0 0 1-4-1.2v6.8a6 6 0 1 1-5.2-5.9v3.3a2.8 2.8 0 1 0 2 2.7V2h3.2Z"
 												})
-											}, name)), /* @__PURE__ */ jsx("a", {
-												href: "https://www.tiktok.com/@hrwala.net",
-												target: "_blank",
-												rel: "noopener noreferrer",
-												"aria-label": "TikTok",
-												children: /* @__PURE__ */ jsx("svg", {
-													viewBox: "0 0 24 24",
-													"aria-hidden": "true",
-													children: /* @__PURE__ */ jsx("path", {
-														fill: "currentColor",
-														d: "M16.5 2c.2 2.4 1.6 3.9 4 4.1v3.2a8.3 8.3 0 0 1-4-1.2v6.8a6 6 0 1 1-5.2-5.9v3.3a2.8 2.8 0 1 0 2 2.7V2h3.2Z"
-													})
-												})
-											})]
-										})
-									]
-								})]
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-footer-links",
-								children: [/* @__PURE__ */ jsx("h3", { children: "International Jobs" }), [
-									"Saudi Arabia",
-									"Bahrain",
-									"Qatar",
-									"UAE",
-									"Malaysia",
-									"Afghanistan"
-								].map((country) => /* @__PURE__ */ jsxs("a", {
-									href: `/jobs?q=${encodeURIComponent(country)}`,
-									children: ["Jobs in ", country]
-								}, country))]
-							})
-						]
-					}),
-					/* @__PURE__ */ jsxs("nav", {
-						className: "jp-footer-links public-content-links",
-						"aria-label": "About and policies",
-						children: [
-							/* @__PURE__ */ jsx("a", {
-								href: "/about",
-								children: "About"
-							}),
-							/* @__PURE__ */ jsx("a", {
-								href: "/contact",
-								children: "Contact"
-							}),
-							/* @__PURE__ */ jsx("a", {
-								href: "/blog",
-								children: "Career Guides"
-							}),
-							/* @__PURE__ */ jsx("a", {
-								href: "/privacy-policy",
-								children: "Privacy Policy"
-							}),
-							/* @__PURE__ */ jsx("a", {
-								href: "/terms",
-								children: "Terms of Service"
-							})
-						]
-					}),
-					/* @__PURE__ */ jsx("p", {
-						className: "jp-copyright",
-						children: "© 2015 HRwala.net. All rights reserved."
-					})
-				]
+											})
+										})]
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-footer-links",
+							children: [/* @__PURE__ */ jsx("h3", { children: "International Jobs" }), [
+								"Saudi Arabia",
+								"Bahrain",
+								"Qatar",
+								"UAE",
+								"Malaysia",
+								"Afghanistan"
+							].map((country) => /* @__PURE__ */ jsxs("a", {
+								href: `/jobs?q=${encodeURIComponent(country)}`,
+								children: ["Jobs in ", country]
+							}, country))]
+						})
+					]
+				}), /* @__PURE__ */ jsx("p", {
+					className: "jp-copyright",
+					children: "© 2015 HRwala.net. All rights reserved."
+				})]
 			}),
 			modal?.kind === "job" && /* @__PURE__ */ jsx(JobPreviewSheet, {
 				job: modal.job,

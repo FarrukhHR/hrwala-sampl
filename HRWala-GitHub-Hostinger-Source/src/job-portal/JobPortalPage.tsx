@@ -1020,25 +1020,6 @@ useLayoutEffect(() => {
         ))}
       </div>
 
-      <section className="jp-disclaimer" aria-labelledby="jp-disclaimer-title">
-        <h3 id="jp-disclaimer-title">Disclaimer</h3>
-        <p>
-          By signing-in / Loging-in and checking the empty
-          box, to the following:
-        </p>
-        <ol>
-          <li>I voluntarily share my CV, photo, contact details.</li>
-          <li>My 30-second video may be publicly displayed.</li>
-          <li>Employers may view my profile and contact me.</li>
-          <li>Interviews occur on Zoom; its privacy terms apply.</li>
-          <li>Data is used only for professional job placement.</li>
-          <li>Information I provide is true and accurate.</li>
-          <li>hrwala.net does not guarantee jobs, hiring.</li>
-          <li>I may withdraw consent and delete data anytime.</li>
-          <li>Data may be stored on servers outside Pakistan.</li>
-          <li>hrwala.net isn’t liable for third-party conduct or misuse.</li>
-        </ol>
-      </section>
     </div>
 
     <aside className="jp-employers">
@@ -1279,12 +1260,11 @@ const description = videoFile
       {
         <div className="jp-footer-links">
           <h3>Explore</h3>
-          <a href="/discover">Discover</a>
-          <a href="/">Job Portal</a>
-          <a href="/discover#software">HRwala Software</a>
-          <a href="/discover#certifications">Certifications</a>
-          <a href="#jp-top-jobs">Top Jobs</a>
-          <a href="#jp-featured-employees">Featured Employees</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+          <a href="/blog">Career Guides</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
         </div>
       }
       {
@@ -1308,7 +1288,6 @@ const description = videoFile
     </div>
   </div>
 
-  <nav className="jp-footer-links public-content-links" aria-label="About and policies"><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Career Guides</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Service</a></nav>
   <p className="jp-copyright">
     © 2015 HRwala.net. All rights reserved.
   </p>
