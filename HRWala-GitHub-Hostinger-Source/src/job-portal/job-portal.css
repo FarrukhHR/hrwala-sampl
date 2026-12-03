@@ -1648,3 +1648,11 @@
 @media(min-width:1121px) {
   .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+/* Keep Top Jobs cards compact instead of filling oversized grid tracks. */
+@media(min-width:768px) {
+  .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(2,minmax(0,300px));justify-content:start; }
+}
+@media(min-width:1121px) {
+  .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,300px)); }
+}
