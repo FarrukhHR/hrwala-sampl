@@ -1149,7 +1149,7 @@ function JobPreviewSheet({ job, onClose }) {
 			document.removeEventListener("keydown", key);
 			document.body.style.overflow = overflow;
 			if (root) root.inert = !!wasInert;
-			previous?.focus();
+			previous?.focus({ preventScroll: true });
 		};
 	}, [applyOpen, busy]);
 	useEffect(() => () => window.clearTimeout(closeTimer.current), []);
@@ -1559,7 +1559,7 @@ function ProfileVideoPlayer({ src, className = "", label = "Profile video" }) {
 		return () => {
 			document.body.style.overflow = previousOverflow;
 			window.removeEventListener("keydown", handleKeyDown);
-			triggerRef.current?.focus();
+			triggerRef.current?.focus({ preventScroll: true });
 		};
 	}, [isOpen]);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
@@ -8814,7 +8814,7 @@ function VideoPopup({ src, title, previewClassName = "" }) {
 		return () => {
 			document.body.style.overflow = previousOverflow;
 			window.removeEventListener("keydown", handleKeyDown);
-			triggerRef.current?.focus();
+			triggerRef.current?.focus({ preventScroll: true });
 		};
 	}, [open]);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
@@ -9717,7 +9717,7 @@ function Modal({ title, onClose, children }) {
 		document.body.style.overflow = "hidden";
 		return () => {
 			document.body.style.overflow = old;
-			before?.focus();
+			before?.focus({ preventScroll: true });
 		};
 	}, []);
 	return createPortal(/* @__PURE__ */ jsxs("dialog", {
@@ -9950,7 +9950,6 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		search,
 		browse
 	]);
-	const top = filtered.slice(0, 8), featured = filtered.filter((j) => j.featured).slice(0, 8);
 	const browseItems = useMemo(() => tab === "City" ? pakistanCities : tab === "Company" ? [...new Set(jobs.map((job) => job.company))] : tab === "Role" ? roleTitles : tab === "Sector" ? sectors : tab === "Job Type" ? [
 		"Full-time",
 		"Part-time",
@@ -10351,35 +10350,21 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						}),
 						/* @__PURE__ */ jsx("div", {
 							className: "jp-job-panels",
-							children: [{
-								title: "Top",
-								jobs: top
-							}, {
-								title: "Featured",
-								jobs: featured
-							}].map((group) => /* @__PURE__ */ jsxs("section", {
+							children: /* @__PURE__ */ jsxs("section", {
 								className: "jp-job-panel",
-								"aria-label": `${group.title} jobs`,
-								id: group.title === "Featured" ? "jp-featured-jobs" : void 0,
+								"aria-label": "Top jobs",
+								id: "jp-top-jobs",
 								children: [
-									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: group.title }), " Jobs"] }),
+									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Jobs"] }),
 									/* @__PURE__ */ jsx("div", {
 										className: "jp-job-grid",
-										children: group.jobs.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+										children: filtered.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
 											job,
 											onOpen: (j) => setModal({
 												kind: "job",
 												job: j
 											})
 										}, job.id))
-									}),
-									!group.jobs.length && filtered.length > 0 && /* @__PURE__ */ jsxs("p", {
-										className: "jp-panel-empty",
-										children: [
-											"No ",
-											group.title.toLowerCase(),
-											" jobs match these filters."
-										]
 									}),
 									/* @__PURE__ */ jsx("button", {
 										type: "button",
@@ -10388,7 +10373,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										children: "View all →"
 									})
 								]
-							}, group.title))
+							})
 						})
 					]
 				}),
@@ -10604,8 +10589,8 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 											children: "Certifications"
 										}),
 										/* @__PURE__ */ jsx("a", {
-											href: "#jp-featured-jobs",
-											children: "Featured Jobs"
+											href: "#jp-top-jobs",
+											children: "Top Jobs"
 										}),
 										/* @__PURE__ */ jsx("a", {
 											href: "#jp-featured-employees",

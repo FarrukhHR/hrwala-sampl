@@ -541,7 +541,7 @@
 .job-summary-action > strong {
   font-size: 26px;
   line-height: 1.45;
-  color: #0144ab;
+  color: #000;
   letter-spacing: -1px;
 }
 .job-summary-action > p {
