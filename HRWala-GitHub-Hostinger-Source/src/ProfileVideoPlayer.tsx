@@ -63,7 +63,7 @@ export default function ProfileVideoPlayer({ src, className = "", label = "Profi
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     };
   }, [isOpen]);
 

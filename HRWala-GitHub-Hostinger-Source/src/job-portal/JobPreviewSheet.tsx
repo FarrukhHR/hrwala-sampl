@@ -94,7 +94,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       document.removeEventListener("keydown", key);
       document.body.style.overflow = overflow;
       if (root) root.inert = !!wasInert;
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
   }, [applyOpen, busy]);
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);

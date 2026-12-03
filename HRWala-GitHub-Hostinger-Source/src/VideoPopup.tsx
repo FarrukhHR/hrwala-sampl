@@ -64,7 +64,7 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     };
   }, [open]);
 
