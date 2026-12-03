@@ -116,6 +116,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     }
     if (!user) {
       sessionStorage.setItem("hrwala-return-job", job.id);
+      sessionStorage.setItem("hrwala-return-url", `/jobs?job=${encodeURIComponent(job.id)}`);
       window.location.assign("/login?intent=find");
       return;
     }

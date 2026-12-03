@@ -61,10 +61,6 @@ export default function EmployerJobs({
       </header>
 
       <div className="ejobs-table-wrap">
-        <div className="ejobs-super-head" aria-hidden="true">
-          <span>Applicants</span>
-        </div>
-
         <div className="ejobs-col-head" role="row">
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>

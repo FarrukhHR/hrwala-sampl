@@ -14,6 +14,21 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
     [loading, setLoading] = useState(!initialJob),
     [error, setError] = useState(false),
     [apply, setApply] = useState(() => typeof window !== "undefined" && window.location.hash === "#apply");
+  async function beginApply() {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      sessionStorage.setItem("hrwala-return-job", job?.id || jobIdFromPath(path));
+      sessionStorage.setItem(
+        "hrwala-return-url",
+        `${job ? jobPath(job) : path}#apply`,
+      );
+      window.location.assign("/login?intent=find");
+      return;
+    }
+    setApply(true);
+  }
   useEffect(() => {
     let active = true;
     void supabase
@@ -82,7 +97,7 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
               Posted: {new Date(job.postedAt).toLocaleDateString("en-GB")}
               {job.timeline && ` | Apply by: ${job.timeline}`}
             </p>
-            <button className="job-detail-apply" onClick={() => setApply(true)}>
+            <button className="job-detail-apply" onClick={() => void beginApply()}>
               Apply for this job
             </button>
             {[

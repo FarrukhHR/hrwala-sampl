@@ -4,10 +4,15 @@ import { pakistanCities } from './pakistanCities';
 export default function CitySelect({
   value,
   onChange,
+  allowRemote = true,
+  placeholder,
 }: {
   value: string;
   onChange: (value: string) => void;
+  allowRemote?: boolean;
+  placeholder?: string;
 }) {
+  const cityPlaceholder = placeholder || (allowRemote ? "City or Remote" : "City");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const root = useRef<HTMLDivElement>(null);
@@ -27,12 +32,12 @@ export default function CitySelect({
       ...cities.map(city => ({ label: city, value: city })),
     ];
 
-    if ('remote'.includes(value.trim().toLowerCase())) {
+    if (allowRemote && 'remote'.includes(value.trim().toLowerCase())) {
       result.push({ label: 'Remote', value: 'Remote' });
     }
 
     return result;
-  }, [cities, value]);
+  }, [allowRemote, cities, value]);
 
   useEffect(() => {
     function outside(event: PointerEvent) {
@@ -85,8 +90,8 @@ export default function CitySelect({
         className="jp-city-input"
         type="text"
         value={value}
-        placeholder="City or Remote"
-        aria-label="City or Remote"
+        placeholder={cityPlaceholder}
+        aria-label={cityPlaceholder}
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={open}

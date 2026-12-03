@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import PublicJobCard from "./PublicJobCard";
 import JobPreviewSheet from "./JobPreviewSheet";
+import CitySelect from "./CitySelect";
 import { listPublicJobs, JOBS_EVENT } from "./live-jobs";
 import type { Job } from "./jobs";
 import "./job-portal.css";
@@ -180,6 +181,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               Find Your <span>Next Role</span>
             </h1>
             <form
+              className="jp-search"
               onSubmit={(e) => {
                 e.preventDefault();
                 setSearch({ query, city });
@@ -191,15 +193,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <label>
-                <img src="/assets/job-listings/location.svg" alt="" />
-                <input
-                  aria-label="City or Remote"
-                  placeholder="City or Remote"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                />
-              </label>
+              <CitySelect value={city} onChange={setCity} />
               <button type="submit" className="jobs-primary">
                 Search jobs
               </button>

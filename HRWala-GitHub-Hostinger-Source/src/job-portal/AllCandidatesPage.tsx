@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import CandidateDirectoryCard from "./CandidateDirectoryCard";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
+import CitySelect from "./CitySelect";
 import {
   CANDIDATES_EVENT,
   listCandidateDirectory,
@@ -194,26 +195,24 @@ export default function AllCandidatesPage() {
               Find Your <span>Next Hire</span>
             </h1>
             <form
+              className="jp-search"
               onSubmit={(e) => {
                 e.preventDefault();
                 setSearch({ query, city });
               }}
             >
               <input
-                aria-label="Candidate name, role or skill"
-                placeholder="Candidate name, role, skill or sector"
+                aria-label="Role, skill or sector"
+                placeholder="Role, skill or sector"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <label>
-                <img src="/assets/job-listings/location.svg" alt="" />
-                <input
-                  aria-label="City"
-                  placeholder="City"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                />
-              </label>
+              <CitySelect
+                value={city}
+                onChange={setCity}
+                allowRemote={false}
+                placeholder="City"
+              />
               <button type="submit" className="jobs-primary">
                 Search candidates
               </button>

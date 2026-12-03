@@ -1176,6 +1176,7 @@ function JobPreviewSheet({ job, onClose }) {
 		}
 		if (!user) {
 			sessionStorage.setItem("hrwala-return-job", job.id);
+			sessionStorage.setItem("hrwala-return-url", `/jobs?job=${encodeURIComponent(job.id)}`);
 			window.location.assign("/login?intent=find");
 			return;
 		}
@@ -1431,6 +1432,16 @@ function JobPreviewSheet({ job, onClose }) {
 // src/job-portal/JobDetailPage.tsx
 function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 	const [job, setJob] = useState(initialJob), [loading, setLoading] = useState(!initialJob), [error, setError] = useState(false), [apply, setApply] = useState(() => typeof window !== "undefined" && window.location.hash === "#apply");
+	async function beginApply() {
+		const { data: { user } } = await supabase.auth.getUser();
+		if (!user) {
+			sessionStorage.setItem("hrwala-return-job", job?.id || jobIdFromPath(path));
+			sessionStorage.setItem("hrwala-return-url", `${job ? jobPath(job) : path}#apply`);
+			window.location.assign("/login?intent=find");
+			return;
+		}
+		setApply(true);
+	}
 	useEffect(() => {
 		let active = true;
 		supabase.from("hrwala_jobs").select("*").eq("id", jobIdFromPath(path)).eq("status", "Open").maybeSingle().then(({ data, error }) => {
@@ -1496,7 +1507,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 					] }),
 					/* @__PURE__ */ jsx("button", {
 						className: "job-detail-apply",
-						onClick: () => setApply(true),
+						onClick: () => void beginApply(),
 						children: "Apply for this job"
 					}),
 					[
@@ -8542,7 +8553,8 @@ var pakistanCities = [
 	"Zhob"
 ];
 // src/job-portal/CitySelect.tsx
-function CitySelect({ value, onChange }) {
+function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
+	const cityPlaceholder = placeholder || (allowRemote ? "City or Remote" : "City");
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState(-1);
 	const root = useRef(null);
@@ -8557,12 +8569,16 @@ function CitySelect({ value, onChange }) {
 			label: city,
 			value: city
 		}))];
-		if ("remote".includes(value.trim().toLowerCase())) result.push({
+		if (allowRemote && "remote".includes(value.trim().toLowerCase())) result.push({
 			label: "Remote",
 			value: "Remote"
 		});
 		return result;
-	}, [cities, value]);
+	}, [
+		allowRemote,
+		cities,
+		value
+	]);
 	useEffect(() => {
 		function outside(event) {
 			if (event.target instanceof Node && !root.current?.contains(event.target)) {
@@ -8604,8 +8620,8 @@ function CitySelect({ value, onChange }) {
 				className: "jp-city-input",
 				type: "text",
 				value,
-				placeholder: "City or Remote",
-				"aria-label": "City or Remote",
+				placeholder: cityPlaceholder,
+				"aria-label": cityPlaceholder,
 				role: "combobox",
 				"aria-autocomplete": "list",
 				"aria-expanded": open,
@@ -10867,6 +10883,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 				children: [/* @__PURE__ */ jsxs("section", {
 					className: "all-jobs-search",
 					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h1", { children: ["Find Your ", /* @__PURE__ */ jsx("span", { children: "Next Role" })] }), /* @__PURE__ */ jsxs("form", {
+						className: "jp-search",
 						onSubmit: (e) => {
 							e.preventDefault();
 							setSearch({
@@ -10881,15 +10898,10 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 								value: query,
 								onChange: (e) => setQuery(e.target.value)
 							}),
-							/* @__PURE__ */ jsxs("label", { children: [/* @__PURE__ */ jsx("img", {
-								src: "/assets/job-listings/location.svg",
-								alt: ""
-							}), /* @__PURE__ */ jsx("input", {
-								"aria-label": "City or Remote",
-								placeholder: "City or Remote",
+							/* @__PURE__ */ jsx(CitySelect, {
 								value: city,
-								onChange: (e) => setCity(e.target.value)
-							})] }),
+								onChange: setCity
+							}),
 							/* @__PURE__ */ jsx("button", {
 								type: "submit",
 								className: "jobs-primary",
@@ -11625,6 +11637,14 @@ var assets = "/assets/portal-account/";
 function readIntent() {
 	return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("intent") === "post" ? "post" : "find";
 }
+function pendingJobReturnUrl() {
+	try {
+		const jobUrl = sessionStorage.getItem("hrwala-return-url");
+		return jobUrl?.startsWith("/jobs") ? jobUrl : "";
+	} catch {
+		return "";
+	}
+}
 function readStoredDraft(key) {
 	try {
 		const raw = JSON.parse(localStorage.getItem(key) || "{}");
@@ -11678,7 +11698,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			if (existingRole && existingRole !== targetRole) return;
 			if (data.user.email) registerAccountRole(data.user.email, targetRole);
 			localStorage.setItem("hrwala-portal-role", targetRole);
-			const destination = employer ? employerDestination : "/dashboard";
+			const destination = employer ? employerDestination : pendingJobReturnUrl() || "/dashboard";
 			history.replaceState({}, "", destination);
 			window.dispatchEvent(new PopStateEvent("popstate"));
 		});
@@ -11714,7 +11734,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				email: resolvedEmail
 			}));
 			window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-			history.pushState({}, "", "/dashboard");
+			history.pushState({}, "", pendingJobReturnUrl() || "/dashboard");
 		}
 		window.dispatchEvent(new PopStateEvent("popstate"));
 		window.scrollTo({
@@ -11777,7 +11797,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		localStorage.setItem("hrwala-portal-role", targetRole);
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "google",
-			options: { redirectTo: `${window.location.origin}${employer ? employerDestination : "/dashboard"}` }
+			options: { redirectTo: `${window.location.origin}${employer ? employerDestination : pendingJobReturnUrl() || "/dashboard"}` }
 		});
 		if (error) {
 			setMessage(error.message);

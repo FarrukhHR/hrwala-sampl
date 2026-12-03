@@ -23,6 +23,15 @@ function readIntent() {
   return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("intent") === "post" ? "post" : "find";
 }
 
+function pendingJobReturnUrl() {
+  try {
+    const jobUrl = sessionStorage.getItem("hrwala-return-url");
+    return jobUrl?.startsWith("/jobs") ? jobUrl : "";
+  } catch {
+    return "";
+  }
+}
+
 function readStoredDraft(key: string): Record<string, string> {
   try {
     const raw = JSON.parse(localStorage.getItem(key) || "{}");
@@ -81,7 +90,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         registerAccountRole(data.user.email, targetRole);
       }
       localStorage.setItem("hrwala-portal-role", targetRole);
-      const destination = employer ? employerDestination : "/dashboard";
+      const destination = employer ? employerDestination : pendingJobReturnUrl() || "/dashboard";
       history.replaceState({}, "", destination);
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
@@ -121,7 +130,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         JSON.stringify({ ...(sameAccount ? existing : {}), fullName: resolvedName, email: resolvedEmail }),
       );
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      history.pushState({}, "", "/dashboard");
+      history.pushState({}, "", pendingJobReturnUrl() || "/dashboard");
     }
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -195,7 +204,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}${employer ? employerDestination : "/dashboard"}`,
+        redirectTo: `${window.location.origin}${
+          employer ? employerDestination : pendingJobReturnUrl() || "/dashboard"
+        }`,
       },
     });
     if (error) {
