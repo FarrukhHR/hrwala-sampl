@@ -896,3 +896,22 @@
   .jobs-filter-fields select,.jobs-filter-fields input { font-size:13px;padding-left:10px; }
 }
 @media(max-width:380px) { .jobs-filter-fields { grid-template-columns:minmax(0,1fr); } }
+
+/* Preserve the original preview proportions; fit it to desktop viewport height. */
+.job-role-copy ul { list-style:disc outside;padding-left:22px;white-space:normal; }
+.job-role-copy li { padding-left:3px;margin:3px 0; }
+.job-role-copy li::marker { color:#0144ab; }
+@media(min-width:901px) {
+  .job-preview-sheet { max-height:calc(100dvh - 48px);overflow:hidden;padding:8px 38px 24px; }
+  .job-summary { padding:24px 56px 28px; }
+  .job-summary h1 { font-size:40px; }
+  .job-summary p { margin:6px 0 16px; }
+  .job-overview-divider { margin:20px auto; }
+  .job-preview-columns { gap:70px; }
+  .job-role-copy section { margin-bottom:24px; }
+  .job-role-copy h2 { margin-bottom:8px;font-size:22px; }
+  .job-role-copy p,.job-role-copy ul { font-size:16px;line-height:1.5; }
+  .job-details { padding:24px 26px; }
+  .job-details-heading { padding-bottom:12px;margin-bottom:20px; }
+  .job-details dl { gap:28px 20px; }
+}

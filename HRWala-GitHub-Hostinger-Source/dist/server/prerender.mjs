@@ -1083,7 +1083,32 @@ function JobPreviewSheet({ job, onClose }) {
 	const record = job.record;
 	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false), [remainingVacancies, setRemainingVacancies] = useState(() => Math.max(0, Number(record?.vacancies || 1) || 1));
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
+	const content = useRef(null);
 	const sheet = useRef(null), apply = useRef(null), closeTimer = useRef(void 0);
+	useLayoutEffect(() => {
+		let active = true;
+		const fit = () => {
+			if (!active || !content.current || !sheet.current) return;
+			const element = content.current;
+			element.style.zoom = "1";
+			if (window.innerWidth <= 900) return;
+			const style = getComputedStyle(sheet.current);
+			const available = window.innerHeight - 64 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 2;
+			const height = element.getBoundingClientRect().height;
+			element.style.zoom = String(Math.min(1, available / Math.max(1, height)));
+		};
+		fit();
+		document.fonts.ready.then(fit);
+		window.addEventListener("resize", fit);
+		return () => {
+			active = false;
+			window.removeEventListener("resize", fit);
+		};
+	}, [
+		job,
+		message,
+		isEmployer
+	]);
 	function close() {
 		if (busy) return;
 		setClosing(true);
@@ -1202,6 +1227,8 @@ function JobPreviewSheet({ job, onClose }) {
 			"aria-labelledby": "job-preview-title",
 			className: "job-preview-sheet",
 			children: [/* @__PURE__ */ jsxs("div", {
+				ref: content,
+				className: "job-preview-content",
 				"aria-hidden": applyOpen || void 0,
 				inert: applyOpen || void 0,
 				children: [

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Job } from "./jobs";
 import { formatJobDeadline } from "./EmployerJobPost";
@@ -22,9 +22,27 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     [cv, setCv] = useState<File>(),
     [saved, setSaved] = useState(false),
     [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
+  const content = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
     closeTimer = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    let active = true;
+    const fit = () => {
+      if (!active || !content.current || !sheet.current) return;
+      const element = content.current;
+      element.style.zoom = "1";
+      if (window.innerWidth <= 900) return;
+      const style = getComputedStyle(sheet.current);
+      const available = window.innerHeight - 64 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 2;
+      const height = element.getBoundingClientRect().height;
+      element.style.zoom = String(Math.min(1, available / Math.max(1, height)));
+    };
+    fit();
+    void document.fonts.ready.then(fit);
+    window.addEventListener("resize", fit);
+    return () => { active = false; window.removeEventListener("resize", fit); };
+  }, [job, message, isEmployer]);
   function close() {
     if (busy) return;
     setClosing(true);
@@ -170,7 +188,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
         aria-labelledby="job-preview-title"
         className="job-preview-sheet"
       >
-        <div aria-hidden={applyOpen || undefined} inert={applyOpen || undefined}>
+        <div ref={content} className="job-preview-content" aria-hidden={applyOpen || undefined} inert={applyOpen || undefined}>
           <button type="button" className="job-back" onClick={close}>
             <img src={`${assets}back.svg`} alt="" />
             Back to jobs
