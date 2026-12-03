@@ -150,16 +150,6 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
   const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
 
-  function openAccount(event: MouseEvent<HTMLAnchorElement>) {
-    if (!accountRoute) return;
-    event.preventDefault();
-    if (window.location.pathname !== accountRoute) {
-      history.pushState({}, "", accountRoute);
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    }
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }
-
   function openSelectProfile(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     if (window.location.pathname !== "/select-profile") {
@@ -214,9 +204,9 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
       {isAuthenticated && accountRoute ? (
         <a
-          href={accountRoute}
-          onClick={openAccount}
-          aria-label="Open my profile"
+          href="/select-profile"
+          onClick={openSelectProfile}
+          aria-label="Select your profile"
           className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
           data-node-id="474:14188"
           data-name="Maroon blazer portrait on pale blue 1"

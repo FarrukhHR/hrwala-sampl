@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import SiteHeader from "../SiteHeader";
-import { supabase } from "../supabase";
-import { resolveUserRole } from "./auth-role";
 import "./select-profile.css";
 
 const assetBase = "/assets/select-profile/";
@@ -14,44 +12,6 @@ function navigateTo(url: string) {
 
 export default function SelectProfilePage() {
   const [modalMode, setModalMode] = useState<"none" | "freelancer" | "login">("none");
-
-  useEffect(() => {
-    let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      if (data.session?.user) {
-        const role =
-          resolveUserRole(data.session.user) ||
-          (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate");
-        const destination = role === "employer" ? "/employer-dashboard" : "/dashboard";
-        history.replaceState({}, "", destination);
-        window.dispatchEvent(new PopStateEvent("popstate"));
-        return;
-      }
-
-      const storedRole = localStorage.getItem("hrwala-portal-role");
-      if (storedRole === "employer" || storedRole === "candidate") {
-        const draftKey =
-          storedRole === "employer" ? "hrwala-employer-draft" : "hrwala-candidate-draft";
-        try {
-          const draft = JSON.parse(localStorage.getItem(draftKey) || "{}");
-          if (draft?.profileComplete === "true" && draft?.email) {
-            history.replaceState(
-              {},
-              "",
-              storedRole === "employer" ? "/employer-dashboard" : "/dashboard",
-            );
-            window.dispatchEvent(new PopStateEvent("popstate"));
-          }
-        } catch {
-          // Stay on Select Profile when draft storage cannot be read
-        }
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (modalMode === "none") return;
