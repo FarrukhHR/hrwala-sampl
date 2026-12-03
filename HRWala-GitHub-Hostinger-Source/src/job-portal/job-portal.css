@@ -1613,3 +1613,8 @@
 @media(min-width:768px) {
   .jp-page .jp-shared-header { height:106px !important; }
 }
+
+/* Latest nine vacancies grow naturally into three desktop rows. */
+@media(min-width:1121px) {
+  .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

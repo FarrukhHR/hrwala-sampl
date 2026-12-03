@@ -884,6 +884,9 @@ useLayoutEffect(() => {
     return()=>{controller.abort();clearInterval(timer);window.removeEventListener(JOBS_EVENT,update);window.removeEventListener('focus',update);};
   },[]);
   const filtered=useMemo(()=>filterJobs(jobs,search.query,search.city,browse),[jobs,search,browse]);
+  const topJobs = useMemo(() => [...filtered]
+    .sort((a, b) => (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0))
+    .slice(0, 9), [filtered]);
   const browseItems = useMemo(
   () =>
     tab === 'City' ? pakistanCities :
@@ -1064,7 +1067,7 @@ useLayoutEffect(() => {
       <section className="jp-results" id="jp-job-results" ref={results} aria-label="Job opportunities" tabIndex={-1} data-filtered={searched}>
         <div className="jp-result-status" role="status">{loading?'Loading jobs…':loadError|| (searched?`${filtered.length} matching ${filtered.length===1?'job':'jobs'}${search.city?` · ${search.city}`:''}${browse?` · ${browse.value}`:''}`:'')}{searched&&<button type="button" onClick={reset}>Clear filters</button>}</div>
         {filtered.length===0&&!loading&&<div className="jp-empty"><h2>{loadError?'Jobs unavailable':'No matching jobs'}</h2><p>{loadError?'Please try again later.':'Try another title, city or category. New employer postings will appear here.'}</p><button type="button" className="jp-primary" onClick={reset}>Show all jobs</button></div>}
-        <div className="jp-job-panels"><section className="jp-job-panel" aria-label="Top jobs" id="jp-top-jobs"><h2><span>Top</span> Jobs</h2><div className="jp-job-grid">{filtered.map(job=><PublicJobCard key={job.id} job={job} onOpen={j=>setModal({kind:'job',job:j})}/>)}</div><button type="button" className="jp-view-all" onClick={showAll}>View all →</button></section></div>
+        <div className="jp-job-panels"><section className="jp-job-panel" aria-label="Top jobs" id="jp-top-jobs"><h2><span>Top</span> Jobs</h2><div className="jp-job-grid">{topJobs.map(job=><PublicJobCard key={job.id} job={job} onOpen={j=>setModal({kind:'job',job:j})}/>)}</div><button type="button" className="jp-view-all" onClick={showAll}>View all →</button></section></div>
       </section>
 
       <section className="jp-employees" aria-labelledby="featured-employees-title">
