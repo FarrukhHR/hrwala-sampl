@@ -84,8 +84,8 @@ const sectorOptions = [
 ] as const;
 
 function formatNTN(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 13);
-  return [digits.slice(0, 5), digits.slice(5, 12), digits.slice(12)].filter(Boolean).join("-");
+  const digits = value.replace(/\D/g, "");
+  return digits.length > 7 ? `${digits.slice(0, 7)}-${digits.slice(7)}` : digits;
 }
 
 type EmployerDraft = {
@@ -646,8 +646,8 @@ export default function EmployerDashboard() {
       setNotice({ error: true, text: "Please select your city." });
       return;
     }
-    if (!/^\d{5}-\d{7}-\d$/.test(formattedNtn)) {
-      setNotice({ error: true, text: "Please enter a valid 13-digit NTN number." });
+    if (!/^\d{7}(-\d)?$/.test(formattedNtn)) {
+      setNotice({ error: true, text: "Enter a 7-digit NTN, optionally followed by a check digit (1234567-8)." });
       return;
     }
     if (!draft.sector.trim()) {
@@ -894,11 +894,11 @@ export default function EmployerDashboard() {
                         type="text"
                         name="ntn"
                         inputMode="numeric"
-                        maxLength={15}
-                        pattern="[0-9]{5}-[0-9]{7}-[0-9]"
-                        title="Enter a 13-digit NTN (XXXXX-XXXXXXX-X)."
+                        maxLength={9}
+                        pattern="[0-9]{7}(-[0-9])?"
+                        title="Enter a 7-digit NTN, with an optional check digit (1234567-8)."
                         value={draft.ntn}
-                        placeholder="35202-0648408-5"
+                        placeholder="1234567-8"
                         required
                         {...formattedFieldHandlers("ntn", formatNTN)}
                       />

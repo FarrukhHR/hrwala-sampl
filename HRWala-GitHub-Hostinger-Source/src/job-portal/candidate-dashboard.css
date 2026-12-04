@@ -514,9 +514,10 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   padding:0;border:0;background:transparent;color:#20344e;cursor:pointer
 }
 .dashboard-searchable-toggle svg{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .2s ease}
+.dashboard-searchable-select:has(.dashboard-searchable-menu){z-index:40}
 .dashboard-searchable-select:has(.dashboard-searchable-menu) .dashboard-searchable-toggle svg{transform:rotate(180deg)}
 .dashboard-searchable-menu{
-  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;max-height:230px;
+  position:absolute;top:calc(100% + 6px);bottom:auto;left:0;right:0;z-index:40;max-height:230px;
   padding:7px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;
   box-shadow:0 8px 22px rgba(31,66,112,.12);overflow-x:hidden;overflow-y:auto;
   scrollbar-width:thin;scrollbar-color:#cbd8e8 transparent;
