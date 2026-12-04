@@ -402,13 +402,14 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 
 .dashboard-skill-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .dashboard-tools-input{
-  display:flex;align-items:center;flex-wrap:wrap;gap:5px;width:100%;min-width:0;min-height:41px;padding:4px 7px;
-  border:1px solid #bfcfe1;border-radius:8px;background:#fff;overflow:hidden;
+  display:flex;align-items:center;align-content:center;flex-wrap:wrap;gap:5px;width:100%;min-width:0;min-height:41px;padding:4px 7px;
+  border:1px solid #bfcfe1;border-radius:8px;background:#fff;overflow:visible;
   cursor:text
 }
-.dashboard-tool-chip{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;padding:4px 6px;border-radius:999px;background:#e8f1ff;color:#0144ab;font:600 10px/1 DashboardPoppins,sans-serif;white-space:nowrap}
+.dashboard-tool-chip{display:inline-flex;align-items:center;gap:3px;flex:0 1 auto;max-width:100%;padding:4px 6px;border-radius:999px;background:#e8f1ff;color:#0144ab;font:600 10px/1 DashboardPoppins,sans-serif;white-space:nowrap}
+.dashboard-tool-chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dashboard-tool-chip button{display:grid;width:13px;height:13px;place-items:center;padding:0;border:0;background:transparent;color:#0144ab;font: 800 13px/1 DashboardPoppins,sans-serif;cursor:pointer}
-.dashboard-tools-input>input{flex:1 1 110px;width:110px;min-width:90px;height:31px!important;padding:0 2px!important;border:0!important;background:transparent;outline:0!important;box-shadow:none!important;font-size:11px}
+.dashboard-tools-input>input:not([type="hidden"]){flex:1 1 125px;width:auto;min-width:80px;height:31px!important;padding:0 2px!important;border:0!important;background:transparent;outline:0!important;box-shadow:none!important;font-size:11px}
 .dashboard-skill-set .dashboard-academic-entries{gap:40px}
 .dashboard-skill-fields select{
   min-width:0;width:100%;height:41px;padding:0 25px 0 10px;

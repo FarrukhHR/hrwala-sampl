@@ -239,7 +239,7 @@ function ToolsInput({
   const input = useRef<HTMLInputElement>(null);
 
   function commit(text = current) {
-    const additions = text.split(/[,\s]+/).map(tool => tool.trim()).filter(Boolean);
+    const additions = text.split(",").map(tool => tool.trim()).filter(Boolean);
     if (!additions.length) return;
     const next = [...tools];
     additions.forEach(tool => {
@@ -253,7 +253,7 @@ function ToolsInput({
     <span className="dashboard-tools-input" onClick={() => input.current?.focus()}>
       {tools.map(tool => (
         <span className="dashboard-tool-chip" key={tool}>
-          {tool}
+          <span title={tool}>{tool}</span>
           <button type="button" aria-label={`Remove ${tool}`} onClick={event => {
             event.stopPropagation();
             onChange(tools.filter(item => item !== tool).join(", "));
@@ -265,10 +265,10 @@ function ToolsInput({
         name={`${name}.entry`}
         aria-label="Tools"
         value={current}
-        placeholder={tools.length ? "Add tool..." : "Enter tools you use"}
+        placeholder={tools.length ? "Add another..." : "Type a tool and press Enter"}
         onChange={event => {
           const next = event.target.value;
-          if (/[,\s]$/.test(next)) commit(next);
+          if (/,$/.test(next)) commit(next);
           else setCurrent(next);
         }}
         onBlur={() => commit()}

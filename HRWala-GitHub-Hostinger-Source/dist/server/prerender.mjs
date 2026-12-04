@@ -19,7 +19,11 @@ function readPrerenderJobs() {
 function readPrerenderJob() {
 	return read("hrwala-public-job");
 }
-var supabase = createClient("https://tuoefnaaroqhguyuwson.supabase.co", "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_");
+var supabase = createClient("https://tuoefnaaroqhguyuwson.supabase.co", "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_", { auth: {
+	persistSession: true,
+	autoRefreshToken: true,
+	detectSessionInUrl: true
+} });
 // src/job-portal/email-validation.ts
 var PERSONAL_EMAIL_DOMAINS = /* @__PURE__ */ new Set([
 	"gmail.com",
@@ -432,10 +436,17 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 	}, [menuOpen]);
 	const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
 	const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
-	function openSelectProfile(event) {
+	async function openAccount(event) {
+		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
 		event.preventDefault();
-		if (window.location.pathname !== "/select-profile") {
-			history.pushState({}, "", "/select-profile");
+		const { data } = await supabase.auth.getSession();
+		const user = data.session?.user;
+		const storedRole = localStorage.getItem("hrwala-portal-role");
+		const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
+		const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
+		setMenuOpen(false);
+		if (window.location.pathname !== target) {
+			history.pushState({}, "", target);
 			window.dispatchEvent(new PopStateEvent("popstate"));
 		}
 		window.scrollTo({
@@ -481,9 +492,9 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			})
 		}),
 		isAuthenticated && accountRoute ? /* @__PURE__ */ jsxs("a", {
-			href: "/select-profile",
-			onClick: openSelectProfile,
-			"aria-label": "Select your profile",
+			href: accountRoute || "/select-profile",
+			onClick: openAccount,
+			"aria-label": isAuthenticated ? "Open your dashboard" : "Select your profile",
 			className: `absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`,
 			"data-node-id": "474:14188",
 			"data-name": "Maroon blazer portrait on pale blue 1",
@@ -506,9 +517,9 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				onLoad: () => setImageReady(true)
 			}) : null]
 		}) : /* @__PURE__ */ jsx("a", {
-			href: "/select-profile",
-			onClick: openSelectProfile,
-			"aria-label": "Select your profile",
+			href: accountRoute || "/select-profile",
+			onClick: openAccount,
+			"aria-label": isAuthenticated ? "Open your dashboard" : "Select your profile",
 			className: `absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`,
 			"data-node-id": "474:14188",
 			"data-name": "Maroon blazer portrait on pale blue 1",
