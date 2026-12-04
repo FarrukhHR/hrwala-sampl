@@ -1238,18 +1238,18 @@ function JobPreviewSheet({ job, onClose }) {
 			}
 		});
 	}, [job.id]);
-	return createPortal(/* @__PURE__ */ jsxs("div", {
+	return createPortal(/* @__PURE__ */ jsx("div", {
 		className: `job-sheet-backdrop${closing ? " is-closing" : ""}`,
 		onClick: (e) => {
 			if (e.target === e.currentTarget) close();
 		},
-		children: [/* @__PURE__ */ jsx("div", {
+		children: /* @__PURE__ */ jsxs("div", {
 			ref: sheet,
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-labelledby": "job-preview-title",
 			className: "job-preview-sheet",
-			children: /* @__PURE__ */ jsxs("div", {
+			children: [/* @__PURE__ */ jsxs("div", {
 				ref: content,
 				className: "job-preview-content",
 				"aria-hidden": applyOpen || void 0,
@@ -1359,86 +1359,86 @@ function JobPreviewSheet({ job, onClose }) {
 						children: message
 					})
 				]
-			})
-		}), applyOpen && /* @__PURE__ */ jsx("div", {
-			className: "job-apply-backdrop",
-			children: /* @__PURE__ */ jsxs("div", {
-				ref: apply,
-				className: "job-apply-dialog",
-				role: "dialog",
-				"aria-modal": "true",
-				"aria-labelledby": "apply-title",
-				children: [
-					/* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "job-apply-close",
-						onClick: () => setApplyOpen(false),
-						disabled: busy,
-						"aria-label": "Close application options",
-						children: "×"
-					}),
-					/* @__PURE__ */ jsx("h2", {
-						id: "apply-title",
-						children: success ? "Application sent" : "Apply for this job"
-					}),
-					/* @__PURE__ */ jsxs("p", { children: [
-						job.title,
-						" · ",
-						job.company
-					] }),
-					!success && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "job-send-profile",
-						disabled: busy,
-						onClick: () => void send("profile"),
-						children: [
-							/* @__PURE__ */ jsx("strong", { children: "Send profile" }),
-							/* @__PURE__ */ jsx("span", { children: "Recommended" }),
-							/* @__PURE__ */ jsx("small", { children: "Share your complete HRWala profile with this employer." })
-						]
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "job-send-cv",
-						children: [
-							/* @__PURE__ */ jsx("strong", { children: "Send CV" }),
-							/* @__PURE__ */ jsx("p", { children: "Send a PDF CV instead (maximum 4 MB)." }),
-							cvs.length > 0 && /* @__PURE__ */ jsx("select", {
-								"aria-label": "Choose saved CV",
-								value: cvs.indexOf(cv),
-								onChange: (e) => setCv(cvs[Number(e.target.value)]),
-								children: cvs.map((file, i) => /* @__PURE__ */ jsx("option", {
-									value: i,
-									children: file.name
-								}, i))
-							}),
-							/* @__PURE__ */ jsxs("label", { children: ["Choose PDF CV", /* @__PURE__ */ jsx("input", {
-								type: "file",
-								accept: "application/pdf,.pdf",
-								disabled: busy,
-								onChange: (e) => setCv(e.target.files?.[0])
-							})] }),
-							cv && /* @__PURE__ */ jsx("small", { children: cv.name }),
-							/* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "jobs-primary",
-								disabled: busy || !cv,
-								onClick: () => void send("cv"),
-								children: busy ? "Sending..." : "Send CV"
-							})
-						]
-					})] }),
-					/* @__PURE__ */ jsx("p", {
-						role: success ? "status" : "alert",
-						children: message
-					}),
-					success && /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "jobs-primary",
-						onClick: () => setApplyOpen(false),
-						children: "Done"
-					})
-				]
-			})
-		})]
+			}), applyOpen && /* @__PURE__ */ jsx("div", {
+				className: "job-apply-backdrop",
+				children: /* @__PURE__ */ jsxs("div", {
+					ref: apply,
+					className: "job-apply-dialog",
+					role: "dialog",
+					"aria-modal": "true",
+					"aria-labelledby": "apply-title",
+					children: [
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "job-apply-close",
+							onClick: () => setApplyOpen(false),
+							disabled: busy,
+							"aria-label": "Close application options",
+							children: "×"
+						}),
+						/* @__PURE__ */ jsx("h2", {
+							id: "apply-title",
+							children: success ? "Application sent" : "Apply for this job"
+						}),
+						/* @__PURE__ */ jsxs("p", { children: [
+							job.title,
+							" · ",
+							job.company
+						] }),
+						!success && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "job-send-profile",
+							disabled: busy,
+							onClick: () => void send("profile"),
+							children: [
+								/* @__PURE__ */ jsx("strong", { children: "Send profile" }),
+								/* @__PURE__ */ jsx("span", { children: "Recommended" }),
+								/* @__PURE__ */ jsx("small", { children: "Share your complete HRWala profile with this employer." })
+							]
+						}), /* @__PURE__ */ jsxs("div", {
+							className: "job-send-cv",
+							children: [
+								/* @__PURE__ */ jsx("strong", { children: "Send CV" }),
+								/* @__PURE__ */ jsx("p", { children: "Send a PDF CV instead (maximum 4 MB)." }),
+								cvs.length > 0 && /* @__PURE__ */ jsx("select", {
+									"aria-label": "Choose saved CV",
+									value: cvs.indexOf(cv),
+									onChange: (e) => setCv(cvs[Number(e.target.value)]),
+									children: cvs.map((file, i) => /* @__PURE__ */ jsx("option", {
+										value: i,
+										children: file.name
+									}, i))
+								}),
+								/* @__PURE__ */ jsxs("label", { children: ["Choose PDF CV", /* @__PURE__ */ jsx("input", {
+									type: "file",
+									accept: "application/pdf,.pdf",
+									disabled: busy,
+									onChange: (e) => setCv(e.target.files?.[0])
+								})] }),
+								cv && /* @__PURE__ */ jsx("small", { children: cv.name }),
+								/* @__PURE__ */ jsx("button", {
+									type: "button",
+									className: "jobs-primary",
+									disabled: busy || !cv,
+									onClick: () => void send("cv"),
+									children: busy ? "Sending..." : "Send CV"
+								})
+							]
+						})] }),
+						/* @__PURE__ */ jsx("p", {
+							role: success ? "status" : "alert",
+							children: message
+						}),
+						success && /* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "jobs-primary",
+							onClick: () => setApplyOpen(false),
+							children: "Done"
+						})
+					]
+				})
+			})]
+		})
 	}), document.body);
 }
 // src/job-portal/JobDetailPage.tsx
