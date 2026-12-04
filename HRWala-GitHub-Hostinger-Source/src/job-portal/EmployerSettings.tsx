@@ -1,28 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
+import {
+  PREFS_UPDATED_EVENT,
+  readEmployerPrefs,
+  type EmployerPrefs as EmployerSettingsData,
+} from "./dashboard-prefs";
 import "./employer-settings.css";
-
-type EmployerSettingsData = {
-  newApplications: boolean;
-  candidateMessages: boolean;
-  interviewUpdates: boolean;
-  jobListingExpiry: boolean;
-  notificationSound: boolean;
-  companyVisibility: "everyone" | "candidates";
-};
 
 type NotificationKey = "newApplications" | "candidateMessages" | "interviewUpdates" | "jobListingExpiry";
 
 const STORAGE_KEY = "hrwala-employer-settings";
-
-const defaultSettings: EmployerSettingsData = {
-  newApplications: true,
-  candidateMessages: true,
-  interviewUpdates: true,
-  jobListingExpiry: true,
-  notificationSound: true,
-  companyVisibility: "everyone",
-};
 
 const notificationRows: Array<{
   key: NotificationKey;
@@ -51,18 +38,7 @@ const notificationRows: Array<{
   },
 ];
 
-function readEmployerSettings(): EmployerSettingsData {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    const merged = { ...defaultSettings, ...(raw && typeof raw === "object" ? raw : {}) };
-    return {
-      ...merged,
-      companyVisibility: merged.companyVisibility === "candidates" ? "candidates" : "everyone",
-    };
-  } catch {
-    return defaultSettings;
-  }
-}
+const readEmployerSettings = readEmployerPrefs;
 
 export default function EmployerSettings({
   mode,
@@ -83,6 +59,7 @@ export default function EmployerSettings({
     setSettings(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent(PREFS_UPDATED_EVENT));
       setNotice({ error: false, text: message });
     } catch {
       setNotice({ error: true, text: "Settings updated for this session." });
@@ -335,6 +312,22 @@ export default function EmployerSettings({
                 checked={settings.notificationSound}
                 aria-label="Notification sound"
                 onChange={event => savePatch({ notificationSound: event.target.checked })}
+              />
+              <span aria-hidden="true" />
+            </span>
+          </label>
+          <label className="esettings-row">
+            <span className="esettings-row-text">
+              <strong>Press Enter to send</strong>
+              <small>Send messages on Enter (use Shift+Enter for a new line).</small>
+            </span>
+            <span className="esettings-toggle">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settings.enterToSend}
+                aria-label="Press Enter to send"
+                onChange={event => savePatch({ enterToSend: event.target.checked })}
               />
               <span aria-hidden="true" />
             </span>

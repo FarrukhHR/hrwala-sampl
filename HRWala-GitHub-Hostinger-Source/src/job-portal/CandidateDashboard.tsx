@@ -7,6 +7,10 @@ import CandidateCv from "./CandidateCv";
 import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
+import MessageToast, { type IncomingMessageToast } from "./MessageToast";
+import { readCandidatePrefs } from "./dashboard-prefs";
+import { JOBS_EVENT, listPublicJobs, loadRemoteApplications } from "./live-jobs";
+import { loadMessages, subscribeMessages } from "./messages";
 import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { validateRoleEmailSync } from "./email-validation";
@@ -507,11 +511,114 @@ export default function CandidateDashboard() {
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
   const [photoNotice, setPhotoNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [jobsUnread, setJobsUnread] = useState(false);
+  const [messagesUnread, setMessagesUnread] = useState(false);
+  const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
+  const knownMessageIds = useRef<Set<string> | null>(null);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   const stepsRef = useRef<HTMLDivElement>(null);
   const stepIndicatorRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let active = true;
+    async function checkCandidateActivity() {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        const userId = user?.id || "";
+        if (!active || !userId) return;
+
+        const [apps, openJobs, msgs] = await Promise.all([
+          loadRemoteApplications().catch(() => []),
+          listPublicJobs().catch(() => []),
+          loadRemoteApplications()
+            .then(list => loadMessages(list.map(a => a.id)))
+            .catch(() => []),
+        ]);
+        if (!active) return;
+
+        // 1) Jobs tab activity dot (status change or new job alert)
+        const seenKey = "hrwala-candidate-jobs-seen";
+        const latestJobId = openJobs[0]?.id || "";
+        const statusMap: Record<string, string> = {};
+        for (const app of apps) statusMap[app.id] = app.status;
+
+        if (activeSection === 2) {
+          localStorage.setItem(seenKey, JSON.stringify({ statuses: statusMap, latestJobId }));
+          setJobsUnread(false);
+        } else {
+          let prev: { statuses?: Record<string, string>; latestJobId?: string } | null = null;
+          try {
+            const raw = localStorage.getItem(seenKey);
+            if (raw) prev = JSON.parse(raw);
+          } catch {}
+          if (!prev) {
+            localStorage.setItem(seenKey, JSON.stringify({ statuses: statusMap, latestJobId }));
+            setJobsUnread(false);
+          } else {
+            const statusChanged = apps.some(
+              app => prev!.statuses && prev!.statuses[app.id] !== undefined && prev!.statuses[app.id] !== app.status,
+            );
+            const newAlert = Boolean(latestJobId && prev.latestJobId && latestJobId !== prev.latestJobId);
+            setJobsUnread(statusChanged || newAlert);
+          }
+        }
+
+        // 2) Messages tab dot & toast
+        let readMap: Record<string, string> = {};
+        try {
+          readMap = JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}") as Record<string, string>;
+        } catch {}
+
+        const latestByApp = new Map<string, typeof msgs[number]>();
+        for (const m of msgs) latestByApp.set(m.applicationId, m);
+
+        let hasUnread = false;
+        for (const [appId, latest] of latestByApp) {
+          if (latest.senderId !== userId && latest.createdAt > (readMap[appId] || "")) {
+            hasUnread = true;
+            break;
+          }
+        }
+        setMessagesUnread(hasUnread);
+
+        const currentIds = new Set(msgs.map(m => m.id));
+        if (knownMessageIds.current) {
+          const incoming = msgs.filter(
+            m => !knownMessageIds.current!.has(m.id) && m.senderId !== userId,
+          );
+          const newest = incoming[incoming.length - 1];
+          if (newest && activeSection !== 3 && readCandidatePrefs().messages) {
+            const app = apps.find(a => a.id === newest.applicationId);
+            setMessageToast({
+              id: newest.id,
+              senderName: app?.companyName || "Employer",
+            });
+          }
+        }
+        knownMessageIds.current = currentIds;
+      } catch {}
+    }
+
+    void checkCandidateActivity();
+    const unsubMsgs = subscribeMessages(() => void checkCandidateActivity());
+    const onRefresh = () => void checkCandidateActivity();
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void checkCandidateActivity();
+    }, 30000);
+    window.addEventListener(JOBS_EVENT, onRefresh);
+    window.addEventListener("hrwala-messages-read", onRefresh);
+    window.addEventListener("focus", onRefresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      unsubMsgs();
+      window.removeEventListener(JOBS_EVENT, onRefresh);
+      window.removeEventListener("hrwala-messages-read", onRefresh);
+      window.removeEventListener("focus", onRefresh);
+    };
+  }, [activeSection]);
+
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
@@ -984,13 +1091,17 @@ export default function CandidateDashboard() {
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
                 const isLocked = index > 5 || (!isProfileComplete && index > 0);
+                const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread);
                 return (
                 <button key={item} type="button" disabled={isLocked}
                   title={isLocked ? "Complete Create Profile to unlock" : undefined}
                   className={index === activeSection ? "is-active" : ""}
                   aria-current={index === activeSection ? "page" : undefined}
                   onClick={() => selectSection(index)}>
-                  <span>{item}</span>
+                  <span className="dashboard-nav-label">
+                    <span>{item}</span>
+                    {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
+                  </span>
                   {index === activeSection ? <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span> :
                     isLocked ? <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3.5" y="7" width="9" height="7" rx="1.5" /><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" /></svg> : null}
                 </button>
@@ -1002,6 +1113,7 @@ export default function CandidateDashboard() {
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
               const isLocked = index > 5 || (!isProfileComplete && index > 0);
+              const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread);
               return (
                 <button
                   key={item}
@@ -1012,7 +1124,10 @@ export default function CandidateDashboard() {
                   title={isLocked ? "Complete Create Profile to unlock" : undefined}
                   onClick={!isLocked ? () => selectSection(index) : undefined}
                 >
-                  <span>{item}</span>
+                  <span className="dashboard-nav-label">
+                    <span>{item}</span>
+                    {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
+                  </span>
                   {isLocked ? (
                     <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
                       <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
@@ -1527,6 +1642,15 @@ export default function CandidateDashboard() {
         </div>
         </div>
       </main>
+
+      <MessageToast
+        toast={messageToast}
+        onOpen={() => {
+          setMessageToast(null);
+          selectSection(3);
+        }}
+        onDismiss={() => setMessageToast(null)}
+      />
     </div>
   );
 }

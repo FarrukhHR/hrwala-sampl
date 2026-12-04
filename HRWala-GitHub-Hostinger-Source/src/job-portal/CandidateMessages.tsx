@@ -8,6 +8,7 @@ import {
   type PortalMessage,
 } from "./messages";
 import type { JobApplication } from "./applications";
+import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
 import { notificationEnabled, playNotificationSound } from "./notifications";
 import "./candidate-messages.css";
 
@@ -41,8 +42,22 @@ export default function CandidateMessages({
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [enterToSend, setEnterToSend] = useState(() =>
+    mode === "candidate" ? readCandidatePrefs().enterToSend : readEmployerPrefs().enterToSend,
+  );
   const sendingRef = useRef(false);
   const bubbleList = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncPrefs = () => {
+      setEnterToSend(
+        mode === "candidate" ? readCandidatePrefs().enterToSend : readEmployerPrefs().enterToSend,
+      );
+    };
+    syncPrefs();
+    window.addEventListener(PREFS_UPDATED_EVENT, syncPrefs);
+    return () => window.removeEventListener(PREFS_UPDATED_EVENT, syncPrefs);
+  }, [mode]);
   const knownMessageIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
@@ -144,6 +159,7 @@ export default function CandidateMessages({
     const next = { ...readMessages, [selected.application.id]: selected.latest.createdAt };
     localStorage.setItem("hrwala-read-messages", JSON.stringify(next));
     setReadMessages(next);
+    window.dispatchEvent(new CustomEvent("hrwala-messages-read"));
   }, [active, readMessages, selected, userId]);
 
   useEffect(() => {
@@ -151,8 +167,7 @@ export default function CandidateMessages({
     if (list) list.scrollTop = list.scrollHeight;
   }, [selectedApplicationId, selected?.latest?.id]);
 
-  async function submitReply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function sendCurrentReply() {
     if (!selected || sendingRef.current || !reply.trim()) return;
     sendingRef.current = true;
     setSending(true);
@@ -167,6 +182,11 @@ export default function CandidateMessages({
       sendingRef.current = false;
       setSending(false);
     }
+  }
+
+  async function submitReply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendCurrentReply();
   }
 
   const heading = mode === "candidate" ? "Employer Conversations" : "Candidate Conversations";
@@ -243,8 +263,19 @@ export default function CandidateMessages({
                   aria-label="Write a reply"
                   value={reply}
                   maxLength={5000}
-                  placeholder="Write a message..."
+                  placeholder={enterToSend ? "Write a message... (Enter to send)" : "Write a message..."}
                   onChange={event => setReply(event.target.value)}
+                  onKeyDown={event => {
+                    if (
+                      enterToSend &&
+                      event.key === "Enter" &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing
+                    ) {
+                      event.preventDefault();
+                      void sendCurrentReply();
+                    }
+                  }}
                 />
                 <button type="submit" disabled={sending || !reply.trim()}>
                   {sending ? "Sending..." : "Send"}

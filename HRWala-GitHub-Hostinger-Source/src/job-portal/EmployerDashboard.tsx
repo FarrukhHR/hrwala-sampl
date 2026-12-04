@@ -24,7 +24,9 @@ import EmployerJobs from "./EmployerJobs";
 import EmployerProfile from "./EmployerProfile";
 import EmployerSettings from "./EmployerSettings";
 import CandidateMessages from "./CandidateMessages";
-import { notificationEnabled, playNotificationSound } from "./notifications";
+import MessageToast, { type IncomingMessageToast } from "./MessageToast";
+import { readEmployerPrefs } from "./dashboard-prefs";
+import { loadMessages, subscribeMessages } from "./messages";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 
@@ -161,11 +163,14 @@ export default function EmployerDashboard() {
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
+  const [candidatesUnread, setCandidatesUnread] = useState(false);
+  const [messagesUnread, setMessagesUnread] = useState(false);
+  const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
 
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
-  const knownApplicationIds = useRef<Set<string> | null>(null);
+  const knownMessageIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
     const updateSection = () => {
@@ -336,16 +341,6 @@ export default function EmployerDashboard() {
         await migrateLocalJobs(readEmployerJobs());
         const [jobs, apps] = await Promise.all([loadEmployerJobs(), loadRemoteApplications()]);
         if (active) {
-          const currentIds = new Set(apps.map(app => app.id));
-          const previousIds = knownApplicationIds.current;
-          if (
-            previousIds &&
-            apps.some(app => !previousIds.has(app.id)) &&
-            notificationEnabled("employer", "applications")
-          ) {
-            void playNotificationSound("employer", "applications");
-          }
-          knownApplicationIds.current = currentIds;
           setPostedJobs(jobs);
           setApplications(apps);
         }
@@ -372,6 +367,80 @@ export default function EmployerDashboard() {
       window.removeEventListener('focus', refresh);
     };
   }, [savedProfile.email]);
+
+  useEffect(() => {
+    const key = "hrwala-employer-candidates-seen-at";
+    if (activeSection === 3) {
+      localStorage.setItem(key, new Date().toISOString());
+      setCandidatesUnread(false);
+      return;
+    }
+    const seenAt = localStorage.getItem(key) || "";
+    const hasNew = applications.some(app =>
+      seenAt ? app.appliedAt > seenAt : app.status === "Applied",
+    );
+    setCandidatesUnread(hasNew);
+  }, [activeSection, applications]);
+
+  useEffect(() => {
+    let active = true;
+    async function checkMessages() {
+      if (!applications.length) {
+        if (active) setMessagesUnread(false);
+        return;
+      }
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        const userId = user?.id || "";
+        const msgs = await loadMessages(applications.map(a => a.id));
+        if (!active || !userId) return;
+
+        let readMap: Record<string, string> = {};
+        try {
+          readMap = JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}") as Record<string, string>;
+        } catch {}
+
+        const latestByApp = new Map<string, typeof msgs[number]>();
+        for (const m of msgs) latestByApp.set(m.applicationId, m);
+
+        let hasUnread = false;
+        for (const [appId, latest] of latestByApp) {
+          if (latest.senderId !== userId && latest.createdAt > (readMap[appId] || "")) {
+            hasUnread = true;
+            break;
+          }
+        }
+        setMessagesUnread(hasUnread);
+
+        const currentIds = new Set(msgs.map(m => m.id));
+        if (knownMessageIds.current) {
+          const incoming = msgs.filter(
+            m => !knownMessageIds.current!.has(m.id) && m.senderId !== userId,
+          );
+          const newest = incoming[incoming.length - 1];
+          if (newest && activeSection !== 4 && readEmployerPrefs().candidateMessages) {
+            const app = applications.find(a => a.id === newest.applicationId);
+            setMessageToast({
+              id: newest.id,
+              senderName: app?.candidateName || "Candidate",
+              photoUrl: app?.candidatePhotoUrl || selfPhotoUrl || undefined,
+            });
+          }
+        }
+        knownMessageIds.current = currentIds;
+      } catch {}
+    }
+
+    void checkMessages();
+    const unsubscribe = subscribeMessages(() => void checkMessages());
+    const onRead = () => void checkMessages();
+    window.addEventListener("hrwala-messages-read", onRead);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("hrwala-messages-read", onRead);
+    };
+  }, [applications, activeSection, selfPhotoUrl]);
 
   function selectSection(index: number) {
     if (!isProfileComplete && index > 0) return;
@@ -634,6 +703,7 @@ export default function EmployerDashboard() {
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
                 const isLocked = !isProfileComplete && index > 0;
+                const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread);
                 return (
                   <button
                     key={item}
@@ -644,7 +714,10 @@ export default function EmployerDashboard() {
                     aria-current={index === activeSection ? "page" : undefined}
                     onClick={() => selectSection(index)}
                   >
-                    <span>{item}</span>
+                    <span className="dashboard-nav-label">
+                      <span>{item}</span>
+                      {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
+                    </span>
                     {index === activeSection ? (
                       <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span>
                     ) : isLocked ? (
@@ -663,6 +736,7 @@ export default function EmployerDashboard() {
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
               const isLocked = !isProfileComplete && index > 0;
+              const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread);
               return (
                 <button
                   key={item}
@@ -673,7 +747,10 @@ export default function EmployerDashboard() {
                   aria-current={index === activeSection ? "page" : undefined}
                   onClick={() => selectSection(index)}
                 >
-                  <span>{item}</span>
+                  <span className="dashboard-nav-label">
+                    <span>{item}</span>
+                    {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
+                  </span>
                   {isLocked ? (
                     <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
                       <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
@@ -1025,6 +1102,15 @@ export default function EmployerDashboard() {
         busy={bannerBusy}
         onClose={() => setBannerModal(current => ({ ...current, open: false }))}
         onSaveBanner={file => uploadCompanyImage("banner", file)}
+      />
+
+      <MessageToast
+        toast={messageToast}
+        onOpen={() => {
+          setMessageToast(null);
+          selectSection(4);
+        }}
+        onDismiss={() => setMessageToast(null)}
       />
     </div>
   );

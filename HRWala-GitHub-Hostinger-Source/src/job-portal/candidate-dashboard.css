@@ -591,3 +591,145 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   border:0;border-radius:6px;background:#eef5ff;color:#0144ab;text-align:left;
   font:600 12px/1.5 DashboardPoppins,sans-serif;cursor:pointer;
 }
+
+/* Expand dashboard sections naturally with outer page scroll (no inner card scrollbars). */
+.candidate-dashboard main.dashboard-shell,
+.employer-dashboard main.dashboard-shell {
+  height: auto !important;
+  min-height: 636px;
+  align-items: start !important;
+  overflow: visible !important;
+}
+.candidate-dashboard .dashboard-sidebar,
+.employer-dashboard .dashboard-sidebar {
+  position: sticky;
+  top: 18px;
+}
+@media (max-width: 800px) {
+  .candidate-dashboard .dashboard-sidebar,
+  .employer-dashboard .dashboard-sidebar {
+    position: static;
+  }
+}
+.candidate-dashboard .dashboard-content-transition,
+.employer-dashboard .dashboard-content-transition,
+.candidate-dashboard .dashboard-content-panel.is-active,
+.employer-dashboard .dashboard-content-panel.is-active,
+.candidate-dashboard .candidate-settings,
+.employer-dashboard .employer-settings,
+.candidate-dashboard .candidate-jobs,
+.candidate-dashboard .candidate-jobs-content,
+.employer-dashboard .ejobs-list,
+.employer-dashboard .employer-candidates,
+.employer-dashboard .ecand-list,
+.employer-dashboard .ecand-filters {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.employer-dashboard .ejobs-list,
+.employer-dashboard .ecand-list {
+  padding-bottom: 12px !important;
+}
+
+/* Sidebar unread activity dot */
+.dashboard-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dashboard-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f6ac04;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(246, 172, 4, 0.22);
+}
+
+/* Compact incoming message toast notification */
+.portal-message-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 25000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(340px, calc(100vw - 28px));
+  padding: 9px 10px 9px 11px;
+  border: 1px solid #cfe0fa;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(1, 68, 171, 0.16);
+  font-family: DashboardPoppins, HRwalaPoppins, sans-serif;
+  animation: portal-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.portal-message-toast-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #101928;
+  text-align: left;
+  cursor: pointer;
+}
+.portal-message-toast-avatar,
+.portal-message-toast-initials {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.portal-message-toast-avatar {
+  object-fit: cover;
+  border: 1.5px solid #cfe0fa;
+}
+.portal-message-toast-initials {
+  display: grid;
+  place-items: center;
+  background: #e7f1ff;
+  color: #0144ab;
+  font-size: 13px;
+  font-weight: 700;
+}
+.portal-message-toast-text {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #20344e;
+}
+.portal-message-toast-text strong {
+  color: #0144ab;
+  font-weight: 700;
+}
+.portal-message-toast-close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.portal-message-toast-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+@keyframes portal-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

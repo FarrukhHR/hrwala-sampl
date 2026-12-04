@@ -1,34 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
+import {
+  PREFS_UPDATED_EVENT,
+  readCandidatePrefs,
+  type CandidatePrefs as Settings,
+} from "./dashboard-prefs";
 import "./candidate-settings.css";
 
-type Settings = {
-  application: boolean;
-  interviews: boolean;
-  messages: boolean;
-  notificationSound: boolean;
-  frequency: "Daily" | "Weekly" | "Off";
-  visibility: "applications" | "all";
-  showPhone: boolean;
-};
-
-const defaultSettings: Settings = {
-  application: true,
-  interviews: true,
-  messages: true,
-  notificationSound: true,
-  frequency: "Weekly",
-  visibility: "applications",
-  showPhone: false,
-};
-
-function readSettings(): Settings {
-  try {
-    return { ...defaultSettings, ...JSON.parse(localStorage.getItem("hrwala-settings") || "{}") };
-  } catch {
-    return defaultSettings;
-  }
-}
+const readSettings = readCandidatePrefs;
 
 export default function CandidateSettings({ mode }: { mode: "settings" | "privacy" }) {
   const [settings, setSettings] = useState<Settings>(readSettings);
@@ -39,6 +18,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   function save(next: Settings, message = "Settings saved.") {
     setSettings(next);
     localStorage.setItem("hrwala-settings", JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(PREFS_UPDATED_EVENT));
     setNotice(message);
   }
 
@@ -153,7 +133,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
       ))}
     </section>
     <section className="candidate-settings-section">
-      <h3>In-app Sound</h3>
+      <h3>In-app Sound &amp; Messaging</h3>
       <label className="candidate-notification-row">
         <span>Notification sound</span>
         <span className="candidate-toggle">
@@ -162,6 +142,19 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
             checked={settings.notificationSound}
             onChange={event =>
               save({ ...settings, notificationSound: event.target.checked })
+            }
+          />
+          <span />
+        </span>
+      </label>
+      <label className="candidate-notification-row">
+        <span>Press Enter to send message</span>
+        <span className="candidate-toggle">
+          <input
+            type="checkbox"
+            checked={settings.enterToSend}
+            onChange={event =>
+              save({ ...settings, enterToSend: event.target.checked })
             }
           />
           <span />
