@@ -2,7 +2,7 @@
 @font-face{font-family:DashboardPoppins;src:url('/assets/portal-account/poppins-semibold.ttf') format('truetype');font-weight:600;font-display:swap}
 @font-face{font-family:DashboardPoppins;src:url('/assets/portal-account/poppins-bold.ttf') format('truetype');font-weight:700;font-display:swap}
 
-.candidate-dashboard{container-type:inline-size;min-width:0;min-height:100dvh;background:#fff;color:#111;font-family:DashboardPoppins,sans-serif}
+.candidate-dashboard{container-type:inline-size;width:100%;max-width:100%;min-width:0;min-height:100dvh;overflow-x:clip;background:#fff;color:#111;font-family:DashboardPoppins,sans-serif}
 .candidate-dashboard *{box-sizing:border-box}
 html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-shared-header{position:relative;width:1440px;height:118px;margin:0 auto;zoom:calc(100cqw / 1440px)}
