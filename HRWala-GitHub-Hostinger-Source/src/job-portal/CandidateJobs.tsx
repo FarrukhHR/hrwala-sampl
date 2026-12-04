@@ -8,6 +8,7 @@ import {
 import { listPublicJobs, loadRemoteApplications } from "./live-jobs";
 import type { Job } from "./jobs";
 import JobPreviewSheet from "./JobPreviewSheet";
+import { formatJobDeadline } from "./EmployerJobPost";
 import "./candidate-jobs.css";
 const tabs = ["Applied For", "Saved Jobs", "Jobs Alert"];
 export default function CandidateJobs() {
@@ -125,7 +126,7 @@ export default function CandidateJobs() {
                   {job.company} · {job.city}
                 </p>
               </div>
-              <p className="candidate-job-date">{job.record?.timeline || ""}</p>
+              <p className="candidate-job-date">{job.record?.timeline ? formatJobDeadline(job.record.timeline) : ""}</p>
               <button
                 type="button"
                 className="candidate-job-action"

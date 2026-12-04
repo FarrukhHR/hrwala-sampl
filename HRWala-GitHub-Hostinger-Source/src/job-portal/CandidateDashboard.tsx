@@ -1222,7 +1222,7 @@ export default function CandidateDashboard() {
                     <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />
                     <strong>{videoBusy ? "Saving video..." : videoUrl ? "Video uploaded" : "Upload Video"}</strong>
                     <span className="dashboard-video-filename">{videoUrl ? videoName : "Max upload size: 4 MB"}</span>
-                    <small>{videoUrl ? "Change video" : "(Optional)"}</small>
+                    <small>{videoUrl ? "Change video" : ""}</small>
                   </label>
                 </div>
               </div>

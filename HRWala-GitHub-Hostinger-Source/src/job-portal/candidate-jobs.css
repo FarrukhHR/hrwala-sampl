@@ -87,3 +87,15 @@
   .candidate-job-row.is-applied .candidate-job-status{flex:0 0 auto;justify-content:center;align-self:center;padding:5px 10px;border:0;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4}
   .candidate-job-row.is-applied .candidate-job-main small{margin-top:7px;font-size:11px}
 }
+
+/* Stable saved-job columns, with a simple text action. */
+.candidate-job-action{padding:6px 0;border:0;border-radius:0;background:transparent;color:#111;font-weight:700}
+.candidate-job-action:hover,.candidate-job-action:focus-visible{background:transparent;color:#0144ab;text-decoration:underline}
+@media(min-width:801px){
+  .candidate-job-row.is-saved{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .candidate-job-row.is-saved .candidate-job-date{justify-self:center;text-align:center;white-space:nowrap}
+}
+.candidate-dashboard[data-dashboard-section='jobs']{display:flex;flex-direction:column;min-height:100dvh}
+.candidate-dashboard[data-dashboard-section='jobs'] .dashboard-shared-header{flex-shrink:0}
+.candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{flex:1;min-height:calc(100dvh - 8.194444vw - 24px)}
+@media(max-width:800px){.candidate-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{min-height:calc(100dvh - 13.194444vw)}}

@@ -613,7 +613,7 @@ export default function EmployerJobPost({
               type="text"
               name="certification"
               value={draft.certification}
-              placeholder="Certifications (optional)"
+              placeholder="Certifications"
               onChange={event => updateField("certification", event.target.value)}
             />
           </label>
@@ -636,7 +636,7 @@ export default function EmployerJobPost({
               type="text"
               name="technicalSkills"
               value={draft.technicalSkills}
-              placeholder="Tools / technologies (optional)"
+              placeholder="Tools / technologies"
               onChange={event => updateField("technicalSkills", event.target.value)}
             />
           </label>
@@ -697,7 +697,7 @@ export default function EmployerJobPost({
               value={draft.reportingTo}
               onChange={event => updateField("reportingTo", event.target.value)}
             >
-              <option value="">Supervisor's role (optional)</option>
+              <option value="">Supervisor's role</option>
               {reportingOptions.map(option => (
                 <option key={option} value={option}>{option}</option>
               ))}
@@ -741,7 +741,7 @@ export default function EmployerJobPost({
               type="text"
               name="licenseRegistration"
               value={draft.licenseRegistration}
-              placeholder="Licence / registration (optional)"
+              placeholder="Licence / registration"
               onChange={event => updateField("licenseRegistration", event.target.value)}
             />
           </label>

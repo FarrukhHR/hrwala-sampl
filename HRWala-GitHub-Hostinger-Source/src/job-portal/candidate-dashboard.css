@@ -733,3 +733,12 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
     transform: translateY(0);
   }
 }
+
+/* Required markers follow the actual form validation, including custom inputs. */
+.dashboard-field:has([required])>span:first-child::after,
+.dashboard-field:has([required])>legend::after,
+.dashboard-upload:has(input[name="profilePicture"])>strong:not(.dashboard-photo-change)::after,
+.ejp-field:has([required])>span:first-child::after,
+.ejp-field:has([required])>legend::after{
+  content:' *';color:#d92d20;font-weight:700;
+}
