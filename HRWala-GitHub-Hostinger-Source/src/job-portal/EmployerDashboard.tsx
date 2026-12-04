@@ -26,7 +26,13 @@ import EmployerSettings from "./EmployerSettings";
 import CandidateMessages from "./CandidateMessages";
 import MessageToast, { type IncomingMessageToast } from "./MessageToast";
 import { readEmployerPrefs } from "./dashboard-prefs";
-import { loadMessages, subscribeMessages } from "./messages";
+import {
+  isRecentMessage,
+  loadMessages,
+  markMessageNotified,
+  readNotifiedMessageIds,
+  subscribeMessages,
+} from "./messages";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 import { syncEmployerProfile } from "./live-employers";
@@ -84,8 +90,10 @@ const sectorOptions = [
 ] as const;
 
 function formatNTN(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return digits.length > 7 ? `${digits.slice(0, 7)}-${digits.slice(7)}` : digits;
+  const characters = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  return characters.length > 7
+    ? `${characters.slice(0, 7)}-${characters.slice(7)}`
+    : characters;
 }
 
 type EmployerDraft = {
@@ -169,12 +177,20 @@ export default function EmployerDashboard() {
   const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
+  const [remoteAppsReady, setRemoteAppsReady] = useState(false);
 
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   const knownMessageIds = useRef<Set<string> | null>(null);
   const knownApplicationIds = useRef<Set<string> | null>(null);
+  const activeSectionRef = useRef(activeSection);
+  activeSectionRef.current = activeSection;
+  const applicationsRef = useRef(applications);
+  applicationsRef.current = applications;
+  const selfPhotoUrlRef = useRef(selfPhotoUrl);
+  selfPhotoUrlRef.current = selfPhotoUrl;
+  const checkMessagesRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const updateSection = () => {
@@ -365,9 +381,14 @@ export default function EmployerDashboard() {
               targetSection: 3,
             });
           }
-          knownApplicationIds.current = currentIds;
+          if (!knownApplicationIds.current) {
+            knownApplicationIds.current = new Set(currentIds);
+          } else {
+            for (const id of currentIds) knownApplicationIds.current.add(id);
+          }
           setPostedJobs(jobs);
           setApplications(apps);
+          setRemoteAppsReady(true);
         }
       } catch(error) {
         if(active) setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to sync jobs.'});
@@ -408,16 +429,29 @@ export default function EmployerDashboard() {
   }, [activeSection, applications]);
 
   useEffect(() => {
+    if (remoteAppsReady) checkMessagesRef.current();
+  }, [remoteAppsReady, applications, activeSection]);
+
+  useEffect(() => {
+    if (!remoteAppsReady) return;
     let active = true;
+    let busy = false;
+    let rerun = false;
     async function checkMessages() {
-      if (!applications.length) {
+      const currentApps = applicationsRef.current;
+      if (!currentApps.length) {
         if (active) setMessagesUnread(false);
         return;
       }
+      if (busy) {
+        rerun = true;
+        return;
+      }
+      busy = true;
       try {
         const { data: { user } } = await supabase.auth.getUser();
         const userId = user?.id || "";
-        const msgs = await loadMessages(applications.map(a => a.id));
+        const msgs = await loadMessages(currentApps.map(a => a.id));
         if (!active || !userId) return;
 
         let readMap: Record<string, string> = {};
@@ -438,16 +472,25 @@ export default function EmployerDashboard() {
         setMessagesUnread(hasUnread);
 
         const currentIds = new Set(msgs.map(m => m.id));
-        const previousIds = knownMessageIds.current;
-        knownMessageIds.current = currentIds;
-        if (previousIds) {
+        if (!knownMessageIds.current) {
+          knownMessageIds.current = currentIds;
+        } else {
+          const previousIds = new Set(knownMessageIds.current);
+          for (const id of currentIds) knownMessageIds.current.add(id);
+          const notifiedIds = readNotifiedMessageIds(userId);
           const incoming = msgs.filter(
-            m => !previousIds.has(m.id) && m.senderId !== userId,
+            m =>
+              !previousIds.has(m.id) &&
+              m.senderId !== userId &&
+              !notifiedIds.has(m.id) &&
+              m.createdAt > (readMap[m.applicationId] || "") &&
+              isRecentMessage(m.createdAt),
           );
           const newest = incoming[incoming.length - 1];
           const prefs = readEmployerPrefs();
-          if (newest && activeSection !== 4 && prefs.candidateMessages && prefs.conversationNotifications) {
-            const app = applications.find(a => a.id === newest.applicationId);
+          if (newest && activeSectionRef.current !== 4 && prefs.candidateMessages && prefs.conversationNotifications) {
+            markMessageNotified(userId, newest.id);
+            const app = currentApps.find(a => a.id === newest.applicationId);
             let candidatePhoto = app?.avatarUrl || app?.profile?.photoUrl || "";
             if (!candidatePhoto && app?.candidateEmail) {
               const dir = await listCandidateDirectory().catch(() => []);
@@ -458,14 +501,25 @@ export default function EmployerDashboard() {
             setMessageToast({
               id: newest.id,
               senderName: app?.candidateName || "Candidate",
-              photoUrl: candidatePhoto || selfPhotoUrl || undefined,
+              photoUrl: candidatePhoto || selfPhotoUrlRef.current || undefined,
             });
             void playNotificationSound("employer", "messages");
           }
         }
-      } catch {}
+      } catch {
+        // Keep the existing baseline intact when a transient fetch fails.
+      } finally {
+        busy = false;
+        if (rerun && active) {
+          rerun = false;
+          void checkMessages();
+        }
+      }
     }
 
+    checkMessagesRef.current = () => {
+      void checkMessages();
+    };
     void checkMessages();
     const unsubscribe = subscribeMessages(() => void checkMessages());
     const onRead = () => void checkMessages();
@@ -475,7 +529,7 @@ export default function EmployerDashboard() {
       unsubscribe();
       window.removeEventListener("hrwala-messages-read", onRead);
     };
-  }, [applications, activeSection, selfPhotoUrl]);
+  }, [remoteAppsReady]);
 
   function selectSection(index: number) {
     if (!isProfileComplete && index > 0) return;
@@ -610,6 +664,9 @@ export default function EmployerDashboard() {
       const ownerKey = `employer-${kind}:${(draft.email || "default").toLowerCase()}`;
       await storeProfilePhoto(ownerKey, file);
       setPreview(await profilePhotoUrl(file));
+      if (savedProfile.profileComplete === "true") {
+        await syncEmployerProfile(savedProfile, logoUrl);
+      }
     } catch {
       setNotice({ error: true, text: `Your company ${kind} could not be saved. Please try again.` });
     } finally {
@@ -646,8 +703,8 @@ export default function EmployerDashboard() {
       setNotice({ error: true, text: "Please select your city." });
       return;
     }
-    if (!/^\d{7}(-\d)?$/.test(formattedNtn)) {
-      setNotice({ error: true, text: "Enter a 7-digit NTN, optionally followed by a check digit (1234567-8)." });
+    if (!/^[A-Z0-9]{7}(-[A-Z0-9])?$/.test(formattedNtn)) {
+      setNotice({ error: true, text: "Enter a 7-character NTN, optionally followed by a check character." });
       return;
     }
     if (!draft.sector.trim()) {
@@ -893,12 +950,12 @@ export default function EmployerDashboard() {
                       <input
                         type="text"
                         name="ntn"
-                        inputMode="numeric"
+                        inputMode="text"
                         maxLength={9}
-                        pattern="[0-9]{7}(-[0-9])?"
-                        title="Enter a 7-digit NTN, with an optional check digit (1234567-8)."
+                        pattern="[A-Za-z0-9]{7}(-[A-Za-z0-9])?"
+                        title="Enter 7 letters or digits, optionally followed by a check character."
                         value={draft.ntn}
-                        placeholder="1234567-8"
+                        placeholder="XXXXXXX-X"
                         required
                         {...formattedFieldHandlers("ntn", formatNTN)}
                       />

@@ -1,0 +1,5 @@
+.candidate-company{display:flex;flex-direction:column;gap:20px;min-width:0;width:100%;font-family:DashboardPoppins,sans-serif}
+.candidate-company>.candidate-job-action{align-self:flex-start}
+.candidate-company .employer-profile-view{height:auto;overflow:visible}
+.candidate-company .employer-overview-body{max-height:none;overflow:visible}
+@media(max-width:800px){.candidate-company{gap:14px}}

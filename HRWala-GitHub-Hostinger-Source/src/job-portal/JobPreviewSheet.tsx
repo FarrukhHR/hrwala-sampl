@@ -8,9 +8,11 @@ import { readCandidateCvs } from "./candidate-cv-storage";
 import { supabase } from "../supabase";
 import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./public-jobs.css";
+import AppliedCompanyProfile from "./AppliedCompanyProfile";
 const assets = "/assets/job-listings/";
 export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: () => void }) {
   const record = job.record;
+  const [companyOpen, setCompanyOpen] = useState(false);
   const [closing, setClosing] = useState(false),
     [applyOpen, setApplyOpen] = useState(false),
     [busy, setBusy] = useState(false),
@@ -33,7 +35,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       if (!active || !content.current || !sheet.current) return;
       const element = content.current;
       element.style.zoom = "1";
-      if (window.innerWidth <= 900) return;
+      if (window.innerWidth <= 900 || companyOpen) return;
       const style = getComputedStyle(sheet.current);
       const available = window.innerHeight - 64 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 2;
       const height = element.getBoundingClientRect().height;
@@ -43,7 +45,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     void document.fonts.ready.then(fit);
     window.addEventListener("resize", fit);
     return () => { active = false; window.removeEventListener("resize", fit); };
-  }, [job, message, isEmployer]);
+  }, [job, message, isEmployer, companyOpen]);
   function close() {
     if (busy) return;
     setClosing(true);
@@ -61,7 +63,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       if (e.key === "Escape") {
         e.preventDefault();
         if (!busy) {
-          if (applyOpen) setApplyOpen(false);
+          if (companyOpen) setCompanyOpen(false);
+          else if (applyOpen) setApplyOpen(false);
           else close();
         }
       }
@@ -97,7 +100,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       if (root) root.inert = !!wasInert;
       previous?.focus({ preventScroll: true });
     };
-  }, [applyOpen, busy]);
+  }, [applyOpen, busy, companyOpen]);
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   useEffect(() => {
     if (applyOpen) apply.current?.querySelector<HTMLButtonElement>("button")?.focus();
@@ -187,10 +190,12 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
         ref={sheet}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="job-preview-title"
+        aria-labelledby={companyOpen ? undefined : "job-preview-title"}
+        aria-label={companyOpen ? "Company profile" : undefined}
         className="job-preview-sheet"
       >
         <div ref={content} className="job-preview-content" aria-hidden={applyOpen || undefined} inert={applyOpen || undefined}>
+          {companyOpen ? <AppliedCompanyProfile jobId={job.id} onClose={() => setCompanyOpen(false)} backLabel="Back to job" /> : <>
           <button type="button" className="job-back" onClick={close}>
             <img src={`${assets}back.svg`} alt="" />
             Back to jobs
@@ -301,6 +306,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
             </aside>
           </div>
           {message && !applyOpen && <p role="status">{message}</p>}
+          </>}
         </div>
       </div>
         {applyOpen && (
@@ -375,6 +381,11 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                 </>
               )}
               <p role={success ? "status" : "alert"}>{message}</p>
+              {success && (
+                <button type="button" className="jobs-primary" onClick={() => { setApplyOpen(false); setCompanyOpen(true); }}>
+                  View Company Profile
+                </button>
+              )}
               {success && (
                 <button type="button" className="jobs-primary" onClick={() => setApplyOpen(false)}>
                   Done

@@ -1099,10 +1099,192 @@ async function saveCandidateCvs(owner, files) {
 		};
 	});
 }
+// src/job-portal/EmployerProfile.tsx
+var shown = (value) => value?.trim() || "Not provided";
+function websiteHref(raw) {
+	const value = raw?.trim() || "";
+	if (!value) return "";
+	return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+}
+function displayWebsite(raw) {
+	return (raw?.trim() || "").replace(/^https?:\/\//i, "");
+}
+function mapsHref(address, city) {
+	const parts = [address?.trim(), city?.trim()].filter(Boolean);
+	if (!parts.length) return "";
+	const query = [...parts, "Pakistan"].join(", ");
+	return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }) {
+	const name = shown(profile.companyName);
+	const initials = profile.companyName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "HR";
+	const subtitle = [profile.sector?.trim(), profile.city?.trim() ? `${profile.city.trim()}, Pakistan` : ""].filter(Boolean).join("  ·  ") || "Company profile";
+	const siteUrl = websiteHref(profile.website);
+	const googleMapsUrl = mapsHref(profile.address, profile.city);
+	const mapsLabel = profile.address?.trim() || (profile.city?.trim() ? `${profile.city.trim()}, Pakistan` : "");
+	return /* @__PURE__ */ jsxs("section", {
+		className: "employer-profile-view",
+		"aria-label": "Company Profile",
+		"data-node-id": "830:1299",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "employer-cover",
+				children: [bannerUrl ? /* @__PURE__ */ jsx("img", {
+					className: "employer-cover-image",
+					src: bannerUrl,
+					alt: `${name} banner`
+				}) : null, onAdjustBanner ? /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "employer-adjust-banner-btn",
+					onClick: onAdjustBanner,
+					children: bannerUrl ? "Adjust Banner" : "Add Banner"
+				}) : null]
+			}),
+			/* @__PURE__ */ jsxs("header", {
+				className: "employer-identity",
+				children: [
+					/* @__PURE__ */ jsx("div", {
+						className: "employer-logo-circle",
+						children: logoUrl ? /* @__PURE__ */ jsx("img", {
+							src: logoUrl,
+							alt: `${name} logo`
+						}) : /* @__PURE__ */ jsx("span", {
+							className: "employer-logo-initials",
+							"aria-label": "Company logo not provided",
+							children: initials
+						})
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "employer-identity-text",
+						children: [/* @__PURE__ */ jsx("h1", { children: name }), /* @__PURE__ */ jsx("p", { children: subtitle })]
+					}),
+					onEdit && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "employer-edit-btn",
+						onClick: onEdit,
+						children: "Edit Profile"
+					})
+				]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "employer-identity-divider",
+				"aria-hidden": "true"
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "employer-cards-grid",
+				children: [
+					/* @__PURE__ */ jsxs("article", {
+						className: "employer-info-card",
+						children: [/* @__PURE__ */ jsx("h2", { children: "Business details" }), /* @__PURE__ */ jsxs("dl", { children: [
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row",
+								children: [/* @__PURE__ */ jsx("dt", { children: "Sector" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.sector) })]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row",
+								children: [/* @__PURE__ */ jsx("dt", { children: "Website" }), /* @__PURE__ */ jsx("dd", { children: siteUrl ? /* @__PURE__ */ jsx("a", {
+									href: siteUrl,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									children: displayWebsite(profile.website)
+								}) : "Not provided" })]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row",
+								children: [/* @__PURE__ */ jsx("dt", { children: "NTN" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.ntn) })]
+							})
+						] })]
+					}),
+					/* @__PURE__ */ jsxs("article", {
+						className: "employer-info-card",
+						children: [/* @__PURE__ */ jsx("h2", { children: "Contact & Location" }), /* @__PURE__ */ jsxs("dl", { children: [
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row is-compact",
+								children: [/* @__PURE__ */ jsx("dt", { children: "Email" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.email) })]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row is-compact",
+								children: [/* @__PURE__ */ jsx("dt", { children: "Contact" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.contact) })]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row is-compact",
+								children: [/* @__PURE__ */ jsx("dt", { children: "Address" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.address) })]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "employer-info-row is-compact",
+								children: [/* @__PURE__ */ jsx("dt", { children: "Google Maps" }), /* @__PURE__ */ jsx("dd", { children: googleMapsUrl ? /* @__PURE__ */ jsx("a", {
+									href: googleMapsUrl,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									children: mapsLabel
+								}) : "Not provided" })]
+							})
+						] })]
+					}),
+					/* @__PURE__ */ jsxs("article", {
+						className: "employer-info-card",
+						children: [/* @__PURE__ */ jsx("h2", { children: "About Company" }), /* @__PURE__ */ jsxs("div", {
+							className: "employer-overview-body",
+							children: [/* @__PURE__ */ jsx("h3", { children: "Company Overview" }), /* @__PURE__ */ jsx("p", { children: shown(profile.overview) })]
+						})]
+					})
+				]
+			})
+		]
+	});
+}
+// src/job-portal/live-employers.ts
+async function loadAppliedCompanyProfile(jobId) {
+	const { data, error } = await supabase.rpc("hrwala_applied_company_profile", { p_job_id: jobId });
+	if (error || !data) throw new Error("Company profile is unavailable. You can view it after applying for this company's job.");
+	return data;
+}
+// src/job-portal/AppliedCompanyProfile.tsx
+function AppliedCompanyProfile({ jobId, onClose, backLabel = "Back to applied jobs" }) {
+	const [profile, setProfile] = useState(null);
+	const [error, setError] = useState("");
+	const [attempt, setAttempt] = useState(0);
+	useEffect(() => {
+		let active = true;
+		setProfile(null);
+		setError("");
+		loadAppliedCompanyProfile(jobId).then((result) => {
+			if (active) setProfile(result);
+		}).catch((reason) => {
+			if (active) setError(reason instanceof Error ? reason.message : "Unable to load company profile.");
+		});
+		return () => {
+			active = false;
+		};
+	}, [jobId, attempt]);
+	return /* @__PURE__ */ jsxs("section", {
+		className: "candidate-company",
+		"aria-label": "Company profile",
+		children: [/* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "candidate-job-action",
+			onClick: onClose,
+			autoFocus: true,
+			children: backLabel
+		}), error ? /* @__PURE__ */ jsxs("div", {
+			role: "alert",
+			children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "candidate-job-action",
+				onClick: () => setAttempt((value) => value + 1),
+				children: "Try again"
+			})]
+		}) : profile ? /* @__PURE__ */ jsx(EmployerProfile, { ...profile }) : /* @__PURE__ */ jsx("p", {
+			role: "status",
+			children: "Loading company profile..."
+		})]
+	});
+}
 // src/job-portal/JobPreviewSheet.tsx
 var assets$1 = "/assets/job-listings/";
 function JobPreviewSheet({ job, onClose }) {
 	const record = job.record;
+	const [companyOpen, setCompanyOpen] = useState(false);
 	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false), [remainingVacancies, setRemainingVacancies] = useState(() => Math.max(0, Number(record?.vacancies || 1) || 1));
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
 	const content = useRef(null);
@@ -1113,7 +1295,7 @@ function JobPreviewSheet({ job, onClose }) {
 			if (!active || !content.current || !sheet.current) return;
 			const element = content.current;
 			element.style.zoom = "1";
-			if (window.innerWidth <= 900) return;
+			if (window.innerWidth <= 900 || companyOpen) return;
 			const style = getComputedStyle(sheet.current);
 			const available = window.innerHeight - 64 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 2;
 			const height = element.getBoundingClientRect().height;
@@ -1129,7 +1311,8 @@ function JobPreviewSheet({ job, onClose }) {
 	}, [
 		job,
 		message,
-		isEmployer
+		isEmployer,
+		companyOpen
 	]);
 	function close() {
 		if (busy) return;
@@ -1148,7 +1331,8 @@ function JobPreviewSheet({ job, onClose }) {
 			if (e.key === "Escape") {
 				e.preventDefault();
 				if (!busy) {
-					if (applyOpen) setApplyOpen(false);
+					if (companyOpen) setCompanyOpen(false);
+					else if (applyOpen) setApplyOpen(false);
 					else close();
 				}
 			}
@@ -1173,7 +1357,11 @@ function JobPreviewSheet({ job, onClose }) {
 			if (root) root.inert = !!wasInert;
 			previous?.focus({ preventScroll: true });
 		};
-	}, [applyOpen, busy]);
+	}, [
+		applyOpen,
+		busy,
+		companyOpen
+	]);
 	useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 	useEffect(() => {
 		if (applyOpen) apply.current?.querySelector("button")?.focus();
@@ -1247,14 +1435,19 @@ function JobPreviewSheet({ job, onClose }) {
 			ref: sheet,
 			role: "dialog",
 			"aria-modal": "true",
-			"aria-labelledby": "job-preview-title",
+			"aria-labelledby": companyOpen ? void 0 : "job-preview-title",
+			"aria-label": companyOpen ? "Company profile" : void 0,
 			className: "job-preview-sheet",
-			children: /* @__PURE__ */ jsxs("div", {
+			children: /* @__PURE__ */ jsx("div", {
 				ref: content,
 				className: "job-preview-content",
 				"aria-hidden": applyOpen || void 0,
 				inert: applyOpen || void 0,
-				children: [
+				children: companyOpen ? /* @__PURE__ */ jsx(AppliedCompanyProfile, {
+					jobId: job.id,
+					onClose: () => setCompanyOpen(false),
+					backLabel: "Back to job"
+				}) : /* @__PURE__ */ jsxs(Fragment, { children: [
 					/* @__PURE__ */ jsxs("button", {
 						type: "button",
 						className: "job-back",
@@ -1358,7 +1551,7 @@ function JobPreviewSheet({ job, onClose }) {
 						role: "status",
 						children: message
 					})
-				]
+				] })
 			})
 		}), applyOpen && /* @__PURE__ */ jsx("div", {
 			className: "job-apply-backdrop",
@@ -1429,6 +1622,15 @@ function JobPreviewSheet({ job, onClose }) {
 					/* @__PURE__ */ jsx("p", {
 						role: success ? "status" : "alert",
 						children: message
+					}),
+					success && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "jobs-primary",
+						onClick: () => {
+							setApplyOpen(false);
+							setCompanyOpen(true);
+						},
+						children: "View Company Profile"
 					}),
 					success && /* @__PURE__ */ jsx("button", {
 						type: "button",

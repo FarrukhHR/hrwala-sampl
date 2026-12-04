@@ -1,5 +1,18 @@
 import { supabase } from "../supabase";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
+import type { EmployerProfileData } from "./EmployerProfile";
+
+export type AppliedCompanyProfile = {
+  profile: EmployerProfileData;
+  logoUrl: string;
+  bannerUrl: string;
+};
+
+export async function loadAppliedCompanyProfile(jobId: string): Promise<AppliedCompanyProfile> {
+  const { data, error } = await supabase.rpc("hrwala_applied_company_profile", { p_job_id: jobId });
+  if (error || !data) throw new Error("Company profile is unavailable. You can view it after applying for this company's job.");
+  return data as AppliedCompanyProfile;
+}
 
 export type EmployerDirectoryRecord = {
   id: string;
@@ -18,8 +31,10 @@ export async function syncEmployerProfile(
   if (!user || user.email?.toLowerCase() !== payload.email?.toLowerCase()) {
     throw new Error("Please sign in to save your company profile.");
   }
+  const banner = await loadProfilePhoto(`employer-banner:${payload.email.toLowerCase()}`).catch(() => undefined);
+  const bannerUrl = banner ? await profilePhotoUrl(banner) : payload.bannerUrl || "";
   const changes = {
-    payload,
+    payload: { ...payload, bannerUrl },
     logo_data: logoUrl || null,
     updated_at: new Date().toISOString(),
   };

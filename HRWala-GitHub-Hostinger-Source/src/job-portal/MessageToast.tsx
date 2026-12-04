@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export type IncomingMessageToast = {
   id: string;
@@ -17,11 +17,14 @@ export default function MessageToast({
   onOpen: () => void;
   onDismiss: () => void;
 }) {
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+
   useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(onDismiss, 6000);
+    if (!toast?.id) return;
+    const timer = window.setTimeout(() => onDismissRef.current(), 6000);
     return () => window.clearTimeout(timer);
-  }, [toast, onDismiss]);
+  }, [toast?.id]);
 
   if (!toast) return null;
 

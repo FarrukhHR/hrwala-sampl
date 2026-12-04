@@ -11,7 +11,13 @@ import MessageToast, { type IncomingMessageToast } from "./MessageToast";
 import { playNotificationSound } from "./notifications";
 import { readCandidatePrefs } from "./dashboard-prefs";
 import { JOBS_EVENT, listPublicJobs, loadRemoteApplications } from "./live-jobs";
-import { loadMessages, subscribeMessages } from "./messages";
+import {
+  isRecentMessage,
+  loadMessages,
+  markMessageNotified,
+  readNotifiedMessageIds,
+  subscribeMessages,
+} from "./messages";
 import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { resolveEmployerLogo } from "./live-employers";
@@ -838,26 +844,37 @@ export default function CandidateDashboard() {
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
   const knownMessageIds = useRef<Set<string> | null>(null);
+  const activeSectionRef = useRef(activeSection);
+  activeSectionRef.current = activeSection;
+  const checkActivityRef = useRef<() => void>(() => {});
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   const stepsRef = useRef<HTMLDivElement>(null);
   const stepIndicatorRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
+    checkActivityRef.current();
+  }, [activeSection]);
+  useEffect(() => {
     let active = true;
+    let busy = false;
+    let rerun = false;
     async function checkCandidateActivity() {
+      if (busy) {
+        rerun = true;
+        return;
+      }
+      busy = true;
       try {
         const { data: { user } } = await supabase.auth.getUser();
         const userId = user?.id || "";
         if (!active || !userId) return;
 
-        const [apps, openJobs, msgs] = await Promise.all([
-          loadRemoteApplications().catch(() => []),
+        const [apps, openJobs] = await Promise.all([
+          loadRemoteApplications(),
           listPublicJobs().catch(() => []),
-          loadRemoteApplications()
-            .then(list => loadMessages(list.map(a => a.id)))
-            .catch(() => []),
         ]);
+        const msgs = await loadMessages(apps.map(a => a.id));
         if (!active) return;
 
         // 1) Jobs tab activity dot (status change or new job alert)
@@ -866,7 +883,7 @@ export default function CandidateDashboard() {
         const statusMap: Record<string, string> = {};
         for (const app of apps) statusMap[app.id] = app.status;
 
-        if (activeSection === 2) {
+        if (activeSectionRef.current === 2) {
           localStorage.setItem(seenKey, JSON.stringify({ statuses: statusMap, latestJobId }));
           setJobsUnread(false);
         } else {
@@ -906,15 +923,24 @@ export default function CandidateDashboard() {
         setMessagesUnread(hasUnread);
 
         const currentIds = new Set(msgs.map(m => m.id));
-        const previousIds = knownMessageIds.current;
-        knownMessageIds.current = currentIds;
-        if (previousIds) {
+        if (!knownMessageIds.current) {
+          knownMessageIds.current = currentIds;
+        } else {
+          const previousIds = new Set(knownMessageIds.current);
+          for (const id of currentIds) knownMessageIds.current.add(id);
+          const notifiedIds = readNotifiedMessageIds(userId);
           const incoming = msgs.filter(
-            m => !previousIds.has(m.id) && m.senderId !== userId,
+            m =>
+              !previousIds.has(m.id) &&
+              m.senderId !== userId &&
+              !notifiedIds.has(m.id) &&
+              m.createdAt > (readMap[m.applicationId] || "") &&
+              isRecentMessage(m.createdAt),
           );
           const newest = incoming[incoming.length - 1];
           const prefs = readCandidatePrefs();
-          if (newest && activeSection !== 3 && prefs.messages && prefs.conversationNotifications) {
+          if (newest && activeSectionRef.current !== 3 && prefs.messages && prefs.conversationNotifications) {
+            markMessageNotified(userId, newest.id);
             const app = apps.find(a => a.id === newest.applicationId);
             const employerPhoto = await resolveEmployerLogo(
               userId,
@@ -931,9 +957,20 @@ export default function CandidateDashboard() {
             void playNotificationSound("candidate", "messages");
           }
         }
-      } catch {}
+      } catch {
+        // Keep the existing baseline intact when a transient fetch fails.
+      } finally {
+        busy = false;
+        if (rerun && active) {
+          rerun = false;
+          void checkCandidateActivity();
+        }
+      }
     }
 
+    checkActivityRef.current = () => {
+      void checkCandidateActivity();
+    };
     void checkCandidateActivity();
     const unsubMsgs = subscribeMessages(() => void checkCandidateActivity());
     const onRefresh = () => void checkCandidateActivity();
@@ -951,7 +988,7 @@ export default function CandidateDashboard() {
       window.removeEventListener("hrwala-messages-read", onRefresh);
       window.removeEventListener("focus", onRefresh);
     };
-  }, [activeSection]);
+  }, []);
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {

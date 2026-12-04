@@ -102,3 +102,32 @@ export function subscribeMessages(listener: () => void): () => void {
     window.removeEventListener("storage", onStorage);
   };
 }
+
+const NOTIFIED_PREFIX = "hrwala-notified-messages:";
+
+export function readNotifiedMessageIds(userId: string): Set<string> {
+  if (!userId) return new Set();
+  try {
+    const raw = JSON.parse(localStorage.getItem(`${NOTIFIED_PREFIX}${userId}`) || "[]");
+    return Array.isArray(raw) ? new Set(raw.filter((id): id is string => typeof id === "string")) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+export function markMessageNotified(userId: string, messageId: string): void {
+  if (!userId || !messageId) return;
+  try {
+    const existing = readNotifiedMessageIds(userId);
+    existing.add(messageId);
+    const trimmed = [...existing].slice(-200);
+    localStorage.setItem(`${NOTIFIED_PREFIX}${userId}`, JSON.stringify(trimmed));
+  } catch {
+    // Ignore storage quota / privacy mode failures.
+  }
+}
+
+export function isRecentMessage(createdAt: string, maxAgeMs = 5 * 60 * 1000): boolean {
+  const ts = Date.parse(createdAt);
+  return Number.isFinite(ts) && Date.now() - ts <= maxAgeMs;
+}

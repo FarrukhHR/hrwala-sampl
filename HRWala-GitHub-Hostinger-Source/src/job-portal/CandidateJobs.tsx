@@ -8,10 +8,12 @@ import {
 import { listPublicJobs, loadRemoteApplications } from "./live-jobs";
 import type { Job } from "./jobs";
 import JobPreviewSheet from "./JobPreviewSheet";
+import AppliedCompanyProfile from "./AppliedCompanyProfile";
 import { formatJobDeadline } from "./EmployerJobPost";
 import "./candidate-jobs.css";
 const tabs = ["Applied For", "Saved Jobs", "Jobs Alert"];
 export default function CandidateJobs() {
+  const [companyJobId, setCompanyJobId] = useState(() => new URLSearchParams(window.location.search).get("companyJob") || "");
   const [tab, setTab] = useState(0),
     [jobs, setJobs] = useState<Job[]>([]),
     [saved, setSaved] = useState<Job[]>([]),
@@ -63,6 +65,12 @@ export default function CandidateJobs() {
       window.removeEventListener("focus", update);
     };
   }, []);
+  if (companyJobId) return <AppliedCompanyProfile jobId={companyJobId} onClose={() => {
+    setCompanyJobId("");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("companyJob");
+    window.history.replaceState(null, "", url);
+  }} />;
   return (
     <section className="candidate-jobs" aria-label="Jobs">
       <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
@@ -99,6 +107,7 @@ export default function CandidateJobs() {
                       {app.companyName} · {app.jobLocation}
                     </p>
                     <small>Sent {app.submissionKind === "cv" ? "CV" : "Profile"}</small>
+                    <div><button type="button" className="candidate-job-action" onClick={() => setCompanyJobId(app.jobId)}>View Company Profile</button></div>
                   </div>
                   <div className="candidate-job-footer">
                   <p className="candidate-job-date">{app.appliedDate}</p>

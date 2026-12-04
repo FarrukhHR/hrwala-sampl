@@ -16,7 +16,7 @@ type Props = {
   profile: EmployerProfileData;
   logoUrl: string;
   bannerUrl: string;
-  onEdit: () => void;
+  onEdit?: () => void;
   onAdjustBanner?: () => void;
 };
 
@@ -89,9 +89,9 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
           <h1>{name}</h1>
           <p>{subtitle}</p>
         </div>
-        <button type="button" className="employer-edit-btn" onClick={onEdit}>
+        {onEdit && <button type="button" className="employer-edit-btn" onClick={onEdit}>
           Edit Profile
-        </button>
+        </button>}
       </header>
 
       <div className="employer-identity-divider" aria-hidden="true" />
