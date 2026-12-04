@@ -35,13 +35,15 @@ const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Accou
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
 const degreeOptions = [
-  "Post-Doc", "DSc", "DLitt", "PHD", "EdD", "DBA", "EngD", "MD, USA",
-  "M Phil", "MS", "ME", "MSc Hons", "MBA", "EMBA", "MPA", "LLM", "MPH", "MEd",
-  "PharmD", "DPT", "DVM", "MBBS", "LLB", "BArch", "MA", "MSc", "BDS", "BS",
-  "BE", "BSc Engineering", "BBA Hons", "BEd", "BA Hons", "BSc Hons", "BA",
-  "BSc", "BCom", "Associate Degree", "DAE", "Diploma in IT", "Polytechnic Dip",
-  "A Levels", "FA", "FSc", "ICS", "ICom", "IB Diploma", "High School Dip",
-  "O Levels", "IGCSE", "Matric / SSC", "Middle School", "Junior School"
+  "ADA", "ADC", "ADS", "A Levels", "Associate Degree, USA", "BA", "BA Hons",
+  "BArch", "BBA Hons", "BCom", "BDS", "BE", "BEd", "BS", "BSc",
+  "BSc Engineering", "BSc Hons, UK", "DAE, Diploma", "DBA", "Diploma in IT",
+  "DLitt", "DPT", "DSc", "DVM", "EdD", "EMBA", "EngD", "FA", "FSc",
+  "High School Diploma, USA", "HND, UK", "IB Diploma", "ICom", "ICS",
+  "IGCSE", "Junior School", "LLB", "LLM", "M Phil", "MA", "Matric / SSC",
+  "MBA", "MBBS", "MD, USA", "ME", "MEd", "Middle School", "MPA", "MPH",
+  "MS", "MSc", "MSc Hons", "O Levels", "PharmD", "PHD", "Polytechnic Diploma",
+  "Post-Doctorate",
 ];
 const fieldOfStudyOptions = [
   "Accounting", "Aerospace", "Agriculture", "Anthropology", "Arabic",
