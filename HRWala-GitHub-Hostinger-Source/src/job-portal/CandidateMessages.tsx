@@ -1,3 +1,4 @@
+import { readConversationCache, storeConversationCache } from "./conversation-cache";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
 import { loadRemoteApplications } from "./live-jobs";
@@ -36,12 +37,13 @@ export default function CandidateMessages({
   applications: suppliedApplications,
   active = true,
 }: Props) {
-  const [applications, setApplications] = useState<JobApplication[]>(suppliedApplications || []);
-  const [messages, setMessages] = useState<PortalMessage[]>([]);
-  const [userId, setUserId] = useState("");
+  const [cached] = useState(() => readConversationCache(mode));
+  const [applications, setApplications] = useState<JobApplication[]>(suppliedApplications?.length ? suppliedApplications : cached?.applications || []);
+  const [messages, setMessages] = useState<PortalMessage[]>(cached?.messages || []);
+  const [userId, setUserId] = useState(cached?.userId || "");
   const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
   const [reply, setReply] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cached);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [photoMap, setPhotoMap] = useState<Record<string, string>>({});
@@ -64,7 +66,7 @@ export default function CandidateMessages({
   const knownMessageIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
-    if (suppliedApplications) setApplications(suppliedApplications);
+    if (suppliedApplications?.length) setApplications(suppliedApplications);
   }, [suppliedApplications]);
 
   useEffect(() => {
@@ -122,12 +124,12 @@ export default function CandidateMessages({
       try {
         setError("");
         const [{ data, error: userError }, loadedApplications] = await Promise.all([
-          supabase.auth.getUser(),
-          suppliedApplications ? Promise.resolve(suppliedApplications) : loadRemoteApplications(),
+          supabase.auth.getSession(),
+          loadRemoteApplications(),
         ]);
-        if (userError || !data.user) throw new Error("Please sign in again to view messages.");
+        if (userError || !data.session?.user) throw new Error("Please sign in again to view messages.");
         if (!active || request !== version) return;
-        setUserId(data.user.id);
+        setUserId(data.session.user.id);
         setApplications(loadedApplications);
         const loadedMessages = await loadMessages(loadedApplications.map(app => app.id));
         if (active && request === version) {
@@ -154,7 +156,20 @@ export default function CandidateMessages({
       unsubscribe();
       window.removeEventListener("focus", onFocus);
     };
-  }, [suppliedApplications]);
+  }, [mode]);
+
+  useEffect(() => {
+    if (!loading) storeConversationCache(mode, userId, applications, messages);
+  }, [mode, userId, applications, messages, loading]);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session || (userId && session.user.id !== userId)) {
+        setApplications([]); setMessages([]); setPhotoMap({}); setUserId("");
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [userId]);
 
   const conversations = useMemo(
     () =>
@@ -262,7 +277,7 @@ export default function CandidateMessages({
       <div className="candidate-messages-divider" />
 
       {loading ? (
-        <p className="candidate-messages-state">Loading messages...</p>
+        <div className="candidate-conversations-placeholder" aria-busy="true" aria-label="Conversations">{[0, 1, 2].map(row => <div key={row}><span /><span /></div>)}</div>
       ) : conversations.length === 0 ? (
         <div className="candidate-messages-empty">
           <h3>No messages yet</h3>

@@ -141,9 +141,9 @@ export async function migrateLocalJobs(records: PostedJobRecord[]) {
 }
 export async function loadRemoteApplications(): Promise<JobApplication[]> {
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return [];
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) return [];
   const { data, error } = await supabase
     .from("hrwala_job_applications")
     .select("*")
