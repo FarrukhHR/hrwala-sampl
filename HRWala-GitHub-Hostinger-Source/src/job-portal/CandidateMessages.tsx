@@ -10,8 +10,8 @@ import {
 import type { JobApplication } from "./applications";
 import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
-import { notificationEnabled, playNotificationSound } from "./notifications";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
+import { listEmployerProfiles } from "./live-employers";
 import "./candidate-messages.css";
 
 type Props = {
@@ -82,6 +82,14 @@ export default function CandidateMessages({
         }
       } else {
         try {
+          const directory = await listEmployerProfiles();
+          const byCompany = new Map(
+            directory.map(profile => [profile.companyName.trim().toLowerCase(), profile.logoUrl]),
+          );
+          for (const app of applications) {
+            const remoteLogo = byCompany.get(app.companyName.trim().toLowerCase());
+            if (remoteLogo) next[app.id] = remoteLogo;
+          }
           const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
           const employerEmail = typeof employerDraft?.email === "string" ? employerDraft.email.toLowerCase() : "";
           const employerName = typeof employerDraft?.companyName === "string" ? employerDraft.companyName.trim().toLowerCase() : "";
@@ -89,7 +97,10 @@ export default function CandidateMessages({
           const localLogo = logoBlob ? await profilePhotoUrl(logoBlob).catch(() => "") : "";
           if (localLogo) {
             for (const app of applications) {
-              if (!employerName || app.companyName.trim().toLowerCase() === employerName) {
+              if (
+                !next[app.id] &&
+                (!employerName || app.companyName.trim().toLowerCase() === employerName)
+              ) {
                 next[app.id] = localLogo;
               }
             }
@@ -122,15 +133,6 @@ export default function CandidateMessages({
         if (active && request === version) {
           const currentIds = new Set(loadedMessages.map(message => message.id));
           const previousIds = knownMessageIds.current;
-          const incoming = loadedMessages.filter(
-            message =>
-              previousIds &&
-              !previousIds.has(message.id) &&
-              message.senderId !== data.user.id,
-          );
-          if (incoming.length && notificationEnabled(mode, "messages")) {
-            void playNotificationSound(mode, "messages");
-          }
           knownMessageIds.current = currentIds;
           setMessages(loadedMessages);
         }

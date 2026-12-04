@@ -4,6 +4,8 @@ export type IncomingMessageToast = {
   id: string;
   senderName: string;
   photoUrl?: string;
+  action?: string;
+  targetSection?: number;
 };
 
 export default function MessageToast({
@@ -47,7 +49,7 @@ export default function MessageToast({
           </span>
         )}
         <span className="portal-message-toast-text">
-          <strong>{toast.senderName}</strong> messaged you
+          <strong>{toast.senderName}</strong> {toast.action || "messaged you"}
         </span>
       </button>
       <button

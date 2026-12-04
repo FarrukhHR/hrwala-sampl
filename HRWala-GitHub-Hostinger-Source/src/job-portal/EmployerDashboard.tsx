@@ -29,6 +29,8 @@ import { readEmployerPrefs } from "./dashboard-prefs";
 import { loadMessages, subscribeMessages } from "./messages";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
+import { syncEmployerProfile } from "./live-employers";
+import { notificationEnabled, playNotificationSound } from "./notifications";
 
 const assets = "/assets/portal-account/";
 const sidebarItems = [
@@ -171,6 +173,7 @@ export default function EmployerDashboard() {
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   const knownMessageIds = useRef<Set<string> | null>(null);
+  const knownApplicationIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
     const updateSection = () => {
@@ -262,7 +265,12 @@ export default function EmployerDashboard() {
     void loadProfilePhoto(`employer-logo:${ownerEmail}`)
       .then(photo => (photo ? profilePhotoUrl(photo) : ""))
       .then(url => {
-        if (active) setLogoUrl(url);
+        if (active) {
+          setLogoUrl(url);
+          if (url && savedProfile.profileComplete === "true") {
+            void syncEmployerProfile(savedProfile, url).catch(() => {});
+          }
+        }
       })
       .catch(() => {
         if (active) setLogoUrl("");
@@ -278,7 +286,7 @@ export default function EmployerDashboard() {
     return () => {
       active = false;
     };
-  }, [draft.email]);
+  }, [draft.email, savedProfile]);
 
   useEffect(() => {
     let active = true;
@@ -341,6 +349,22 @@ export default function EmployerDashboard() {
         await migrateLocalJobs(readEmployerJobs());
         const [jobs, apps] = await Promise.all([loadEmployerJobs(), loadRemoteApplications()]);
         if (active) {
+          const currentIds = new Set(apps.map(app => app.id));
+          const previousIds = knownApplicationIds.current;
+          const newest = previousIds
+            ? apps.find(app => !previousIds.has(app.id) && app.status === "Applied")
+            : null;
+          if (newest && notificationEnabled("employer", "applications")) {
+            void playNotificationSound("employer", "applications");
+            setMessageToast({
+              id: newest.id,
+              senderName: newest.candidateName,
+              photoUrl: newest.avatarUrl || newest.profile?.photoUrl,
+              action: "applied for your job",
+              targetSection: 3,
+            });
+          }
+          knownApplicationIds.current = currentIds;
           setPostedJobs(jobs);
           setApplications(apps);
         }
@@ -425,6 +449,7 @@ export default function EmployerDashboard() {
               senderName: app?.candidateName || "Candidate",
               photoUrl: app?.avatarUrl || app?.profile?.photoUrl || selfPhotoUrl || undefined,
             });
+            void playNotificationSound("employer", "messages");
           }
         }
         knownMessageIds.current = currentIds;
@@ -650,16 +675,19 @@ export default function EmployerDashboard() {
       overview: trimmedOverview,
       profileComplete: "true",
     };
+    let resolvedLogoUrl = logoUrl;
     try {
       if (pendingLogoFile) {
         setLogoBusy(true);
         const ownerKey = `employer-logo:${(snapshot.email || "default").toLowerCase()}`;
         await storeProfilePhoto(ownerKey, pendingLogoFile);
-        setLogoUrl(await profilePhotoUrl(pendingLogoFile));
+        resolvedLogoUrl = await profilePhotoUrl(pendingLogoFile);
+        setLogoUrl(resolvedLogoUrl);
         setPendingLogoFile(null);
       }
       localStorage.setItem("hrwala-portal-role", "employer");
       localStorage.setItem("hrwala-employer-draft", JSON.stringify(snapshot));
+      await syncEmployerProfile(snapshot, resolvedLogoUrl);
       setSavedProfile(snapshot);
       setDraft(snapshot);
       sessionStorage.removeItem("hrwala-employer-profile-mode");
@@ -1108,7 +1136,7 @@ export default function EmployerDashboard() {
         toast={messageToast}
         onOpen={() => {
           setMessageToast(null);
-          selectSection(4);
+          selectSection(messageToast?.targetSection ?? 4);
         }}
         onDismiss={() => setMessageToast(null)}
       />

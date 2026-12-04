@@ -8,6 +8,7 @@ import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
 import MessageToast, { type IncomingMessageToast } from "./MessageToast";
+import { playNotificationSound } from "./notifications";
 import { readCandidatePrefs } from "./dashboard-prefs";
 import { JOBS_EVENT, listPublicJobs, loadRemoteApplications } from "./live-jobs";
 import { loadMessages, subscribeMessages } from "./messages";
@@ -594,6 +595,7 @@ export default function CandidateDashboard() {
               id: newest.id,
               senderName: app?.companyName || "Employer",
             });
+            void playNotificationSound("candidate", "messages");
           }
         }
         knownMessageIds.current = currentIds;

@@ -48,7 +48,7 @@ export function primeNotificationSound() {
 }
 
 export async function playNotificationSound(role: NotificationRole, kind: NotificationKind) {
-  if (!notificationEnabled(role, kind) || !soundEnabled(role) || document.visibilityState === "hidden") {
+  if (!notificationEnabled(role, kind) || !soundEnabled(role)) {
     return;
   }
   const context = getAudioContext();

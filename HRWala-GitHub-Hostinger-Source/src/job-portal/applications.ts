@@ -95,6 +95,7 @@ export type JobApplication = {
   companyName: string;
   jobLocation: string;
   appliedDate: string;
+  appliedAt?: string;
   status: ApplicationStatus;
   candidateSource: "self" | "sample";
   candidateName: string;

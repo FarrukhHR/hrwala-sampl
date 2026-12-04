@@ -677,6 +677,7 @@ async function listPublicJobs(signal) {
 				...row.payload,
 				id: row.id,
 				status: row.status,
+				appliedAt: row.created_at,
 				postedAt: row.created_at
 			};
 			if (record.timeline && record.timeline < localToday()) continue;
