@@ -2046,3 +2046,6 @@ input, textarea, [contenteditable="true"], [contenteditable=""] {
 html, body { overflow-x:clip; }
 body, #root { min-width:0;max-width:100%; }
 #root { overflow-x:clip; }
+
+.hr-video-actions { display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:10px; }
+.hr-video-actions .hr-video-close { margin:0; }

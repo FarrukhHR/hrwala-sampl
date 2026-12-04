@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 export default function ProfileVideoPlayer({ src, className = "", label = "Profile video" }: { src: string; className?: string; label?: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [previewError, setPreviewError] = useState(false);
   const previewRef = useRef<HTMLVideoElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -127,6 +128,7 @@ export default function ProfileVideoPlayer({ src, className = "", label = "Profi
               aria-modal="true"
               aria-label={label}
             >
+              <div className="hr-video-actions">
               <button
                 ref={closeRef}
                 type="button"
@@ -135,11 +137,16 @@ export default function ProfileVideoPlayer({ src, className = "", label = "Profi
               >
                 Close ✕
               </button>
+                <button type="button" className="hr-video-close" aria-label={muted ? "Turn sound on" : "Turn sound off"} aria-pressed={muted} onClick={() => setMuted(value => !value)}>
+                  {muted ? "Volume off" : "Volume on"}
+                </button>
+              </div>
 
               <video
                 ref={videoRef}
                 src={src}
                 autoPlay
+                muted={muted}
                 controls={false}
                 disablePictureInPicture
                 disableRemotePlayback
