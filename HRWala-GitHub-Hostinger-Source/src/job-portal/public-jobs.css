@@ -746,11 +746,23 @@
   font-size: 18px;
 }
 .job-send-profile span {
-  font-size: 10px;
-  background: rgba(1, 68, 171, 0.1);
-  color: #0144ab;
-  border-radius: 20px;
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: #0144ab;
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.job-send-profile span::before {
+  content: '\2713';
+  font-size: 13px;
+  font-weight: 700;
 }
 .job-send-profile small {
   width: 100%;
