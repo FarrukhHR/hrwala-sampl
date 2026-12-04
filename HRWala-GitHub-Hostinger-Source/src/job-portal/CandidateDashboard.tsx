@@ -418,6 +418,16 @@ function readDraft(): Draft {
 }
 
 
+function hasCurrentProfileCache(draft: Draft): boolean {
+  if (draft.profileComplete !== "true" || !draft.email) return false;
+  try {
+    const project = new URL(import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co").hostname.split(".")[0];
+    const session = JSON.parse(localStorage.getItem(`sb-${project}-auth-token`) || "null");
+    return !!session?.user?.email && session.user.email.toLowerCase() === draft.email.toLowerCase();
+  } catch { return false; }
+}
+
+
 function formatProfileMonth(value: string) {
   if (!/^\d{4}-\d{2}$/.test(value)) return "";
   const [year, month] = value.split("-").map(Number);
@@ -501,7 +511,7 @@ export default function CandidateDashboard() {
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
-  const [profileReady, setProfileReady] = useState(false);
+  const [profileReady, setProfileReady] = useState(() => hasCurrentProfileCache(stored));
   const [profileLoadError, setProfileLoadError] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
@@ -1144,7 +1154,7 @@ export default function CandidateDashboard() {
 
         <div className="dashboard-content-transition" data-section={activeSection}>
         <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
-        {!profileReady ? <section className="dashboard-profile" aria-busy={!profileLoadError}><p role={profileLoadError ? "alert" : "status"}>{profileLoadError || "Opening your profile..."}</p>{profileLoadError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}</section> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
+        {!profileReady ? <section className="dashboard-profile" aria-busy={!profileLoadError}>{profileLoadError ? <p role="alert">{profileLoadError}</p> : <div className="profile-loading-placeholder" aria-label="Profile" />}{profileLoadError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}</section> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
