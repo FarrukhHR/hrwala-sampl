@@ -33,7 +33,7 @@ const steps = [
 const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy"];
 
 type Draft = Record<string, string>;
-type Academic = { degree: string; fieldOfStudy: string; institution: string; completionFrom: string; completionTo: string };
+type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
 const degreeOptions = [
   "Post-Doc", "DSc", "DLitt", "PHD", "EdD", "DBA", "EngD", "MD, USA",
   "M Phil", "MS", "ME", "MSc Hons", "MBA", "EMBA", "MPA", "LLM", "MPH", "MEd",
@@ -96,7 +96,6 @@ const institutionOptions = [
   "Sindh Muslim Government Science College", "Superior College", "The Educators College",
   "University College Peshawar", "Other College / University"
 ];
-const academicYears = Array.from({ length: 81 }, (_, index) => String(new Date().getFullYear() + 10 - index));
 const certificateOptions = [
   "ACCA", "CA", "CFA", "CIMA", "CPA", "CIPFA", "ICMA Pakistan", "PIPFA",
   "AWS Certified Solutions Architect", "AWS Cloud Practitioner", "Microsoft Azure Fundamentals",
@@ -393,7 +392,7 @@ function experiencePeriod(from: string, to: string) {
   const years = Math.floor(months / 12), remainder = months % 12;
   return [years ? years + (years === 1 ? " year" : " years") : "", remainder || !years ? remainder + (remainder === 1 ? " month" : " months") : ""].filter(Boolean).join(", ");
 }
-const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionFrom: "", completionTo: "" });
+const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionYear: "" });
 function trimTrailingEmpty<T extends Record<string, string>>(rows: T[]): T[] {
   const trimmed = [...rows];
   while (trimmed.length > 1 && Object.values(trimmed[trimmed.length - 1]).every(value => !value.trim())) {
@@ -410,12 +409,11 @@ function readAcademics(draft: Draft): Academic[] {
         degree: entry.degree || "",
         fieldOfStudy: entry.fieldOfStudy || "",
         institution: entry.institution || "",
-        completionFrom: entry.completionFrom || entry.completionYear || "",
-        completionTo: entry.completionTo || entry.completionYear || "",
+        completionYear: entry.completionYear || entry.completionTo || entry.completionFrom || "",
       })));
     }
   } catch { /* Fall back to the earlier single-qualification draft. */ }
-  return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionFrom: draft.graduationYear || "", completionTo: draft.graduationYear || "" }];
+  return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionYear: draft.graduationYear || "" }];
 }
 
 function readDraft(): Draft {
@@ -865,9 +863,7 @@ export default function CandidateDashboard() {
             entry.degree.trim() &&
             entry.fieldOfStudy.trim() &&
             entry.institution.trim() &&
-            entry.completionFrom.trim() &&
-            entry.completionTo.trim() &&
-            Number(entry.completionTo) >= Number(entry.completionFrom),
+            /^[0-9]{4}$/.test(entry.completionYear) && Number(entry.completionYear) > 0,
         );
       return valid ? null : "Please complete all qualification fields before continuing.";
     }
@@ -879,9 +875,7 @@ export default function CandidateDashboard() {
             entry.degree.trim() &&
             entry.fieldOfStudy.trim() &&
             entry.institution.trim() &&
-            entry.completionFrom.trim() &&
-            entry.completionTo.trim() &&
-            Number(entry.completionTo) >= Number(entry.completionFrom),
+            /^[0-9]{4}$/.test(entry.completionYear) && Number(entry.completionYear) > 0,
         );
       return valid ? null : "Please complete all certification fields before continuing.";
     }
@@ -1165,8 +1159,8 @@ export default function CandidateDashboard() {
         <div className="dashboard-content-transition" data-section={activeSection}>
         <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
         {!profileReady ? <section className="dashboard-profile" aria-busy={!profileLoadError}>{profileLoadError ? <p role="alert">{profileLoadError}</p> : <div className="profile-loading-placeholder" aria-label="Profile" />}{profileLoadError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}</section> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
-          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
-          certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
+          academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
+          certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
           experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
             formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to)])}
@@ -1285,21 +1279,15 @@ export default function CandidateDashboard() {
                             onChange={value => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, institution: value } : entry))}
                           />
                         </label>
-                        <fieldset className="dashboard-field dashboard-academic-years">
-                          <legend>Completion Year</legend>
-                          <div>
-                            <select name={`academics[${index}].completionFrom`} aria-label="Completion year from" value={academic.completionFrom} required
-                              onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, completionFrom: event.target.value, completionTo: Number(entry.completionTo) < Number(event.target.value) ? event.target.value : entry.completionTo } : entry))}>
-                              <option value="" disabled>From</option>
-                              {academicYears.map(year => <option key={year} value={year}>{year}</option>)}
-                            </select>
-                            <select name={`academics[${index}].completionTo`} aria-label="Completion year to" value={academic.completionTo} required
-                              onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, completionTo: event.target.value } : entry))}>
-                              <option value="" disabled>To</option>
-                              {academicYears.filter(year => !academic.completionFrom || Number(year) >= Number(academic.completionFrom)).map(year => <option key={year} value={year}>{year}</option>)}
-                            </select>
-                          </div>
-                        </fieldset>
+                        <label className="dashboard-field">
+                          <span>Completion Year</span>
+                          <input type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
+                            name={`academics[${index}].completionYear`} aria-label="Completion year"
+                            placeholder="e.g. 2024" value={academic.completionYear} required
+                            title="Enter a four-digit completion year."
+                            onChange={event => setAcademics(current => current.map((entry, row) =>
+                              row === index ? { ...entry, completionYear: event.target.value.replace(/[^0-9]/g, '').slice(0, 4) } : entry))} />
+                        </label>
                       </div>
                     </div>
                   ))}
@@ -1361,23 +1349,15 @@ export default function CandidateDashboard() {
                             onChange={value => setCertifications(current => current.map((entry, row) =>
                               row === index ? { ...entry, institution: value } : entry))} />
                         </label>
-                        <fieldset className="dashboard-field dashboard-academic-years">
-                          <legend>Completion Year</legend>
-                          <div>
-                            <select aria-label="Certification completion year from" name={`certifications[${index}].completionFrom`} value={certificate.completionFrom} required
-                              onChange={event => setCertifications(current => current.map((entry, row) =>
-                                row === index ? { ...entry, completionFrom: event.target.value, completionTo: Number(entry.completionTo) < Number(event.target.value) ? event.target.value : entry.completionTo } : entry))}>
-                              <option value="" disabled>From</option>
-                              {academicYears.map(year => <option key={year}>{year}</option>)}
-                            </select>
-                            <select aria-label="Certification completion year to" name={`certifications[${index}].completionTo`} value={certificate.completionTo} required
-                              onChange={event => setCertifications(current => current.map((entry, row) =>
-                                row === index ? { ...entry, completionTo: event.target.value } : entry))}>
-                              <option value="" disabled>To</option>
-                              {academicYears.filter(year => !certificate.completionFrom || Number(year) >= Number(certificate.completionFrom)).map(year => <option key={year}>{year}</option>)}
-                            </select>
-                          </div>
-                        </fieldset>
+                        <label className="dashboard-field">
+                          <span>Completion Year</span>
+                          <input type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
+                            name={`certifications[${index}].completionYear`} aria-label="Certification completion year"
+                            placeholder="e.g. 2024" value={certificate.completionYear} required
+                            title="Enter a four-digit completion year."
+                            onChange={event => setCertifications(current => current.map((entry, row) =>
+                              row === index ? { ...entry, completionYear: event.target.value.replace(/[^0-9]/g, '').slice(0, 4) } : entry))} />
+                        </label>
                       </div>
                     </div>
                   ))}
