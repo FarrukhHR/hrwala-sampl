@@ -125,6 +125,7 @@ function SearchableSelect({
   label,
   placeholder,
   grouped = false,
+  customLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -133,11 +134,13 @@ function SearchableSelect({
   label: string;
   placeholder: string;
   grouped?: boolean;
+  customLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value);
+  const [searching, setSearching] = useState(false);
   const [group, setGroup] = useState<"Universities" | "Colleges" | null>(null);
-  const [customMode, setCustomMode] = useState<"university" | "college" | "institution" | null>(null);
+  const [customMode, setCustomMode] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -147,6 +150,7 @@ function SearchableSelect({
       if (event.target instanceof Node && !root.current?.contains(event.target)) {
         setOpen(false);
         setGroup(null);
+        setSearching(false);
       }
     }
     document.addEventListener("pointerdown", close);
@@ -160,16 +164,22 @@ function SearchableSelect({
         ? collegeOptions
         : options
     : options;
-  const filtered = source.filter(option => option.toLowerCase().includes(query.trim().toLowerCase()));
-  const canUseCustom = !!query.trim() && !source.some(option => option.toLowerCase() === query.trim().toLowerCase());
-  const effectivePlaceholder =
-    customMode === "university"
-      ? "Type your university name"
-      : customMode === "college"
-        ? "Type your college name"
-        : customMode === "institution"
-          ? "Type university or college name"
-          : placeholder;
+  const trimmedQuery = query.trim();
+  const filtered =
+    searching && trimmedQuery
+      ? source.filter(option => option.toLowerCase().includes(trimmedQuery.toLowerCase()))
+      : source;
+  const canUseCustom =
+    !!trimmedQuery && !source.some(option => option.toLowerCase() === trimmedQuery.toLowerCase());
+  const fallbackCustomKind = customLabel || label.toLowerCase();
+  const activeCustomKind = grouped
+    ? group === "Universities"
+      ? "university"
+      : group === "Colleges"
+        ? "college"
+        : "university / college"
+    : fallbackCustomKind;
+  const effectivePlaceholder = customMode ? `Type your ${customMode}` : placeholder;
 
   function choose(option: string) {
     onChange(option);
@@ -177,12 +187,14 @@ function SearchableSelect({
     setOpen(false);
     setGroup(null);
     setCustomMode(null);
+    setSearching(false);
   }
 
-  function startCustomEntry(kind: "university" | "college" | "institution") {
+  function startCustomEntry(kind: string) {
     setCustomMode(kind);
     setOpen(false);
     setGroup(null);
+    setSearching(false);
     if (query.trim().toLowerCase() === "other college / university") {
       setQuery("");
       onChange("");
@@ -206,11 +218,15 @@ function SearchableSelect({
         placeholder={effectivePlaceholder}
         required
         onFocus={() => {
-          if (!customMode) setOpen(true);
+          if (!customMode) {
+            setOpen(true);
+            setSearching(false);
+          }
         }}
         onChange={event => {
           const next = event.target.value;
           setQuery(next);
+          setSearching(true);
           if (!customMode) setOpen(true);
           onChange(next);
         }}
@@ -219,6 +235,7 @@ function SearchableSelect({
             setOpen(false);
             setGroup(null);
             setCustomMode(null);
+            setSearching(false);
           }
           if (event.key === "Enter" && (customMode || canUseCustom)) {
             event.preventDefault();
@@ -232,6 +249,7 @@ function SearchableSelect({
         aria-label={`Open ${label}`}
         onClick={() => {
           setCustomMode(null);
+          setSearching(false);
           setOpen(current => !current);
           setGroup(null);
         }}
@@ -240,11 +258,11 @@ function SearchableSelect({
       </button>
       {open && (
         <div className="dashboard-searchable-menu" id={`${name}-options`}>
-          {grouped && !group && !query.trim() ? (
+          {grouped && !group && (!searching || !trimmedQuery) ? (
             <div className="dashboard-institution-groups">
               <button type="button" onClick={() => setGroup("Universities")}>Universities <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
               <button type="button" onClick={() => setGroup("Colleges")}>Colleges <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
-              <button type="button" className="dashboard-searchable-custom-entry" onClick={() => startCustomEntry("institution")}>
+              <button type="button" className="dashboard-searchable-custom-entry" onClick={() => startCustomEntry("university / college")}>
                 + Type custom university / college
               </button>
             </div>
@@ -256,38 +274,27 @@ function SearchableSelect({
                 </button>
               )}
               <div className="dashboard-searchable-list">
-                {filtered.slice(0, 80).map(option => (
+                {filtered.map(option => (
                   <button type="button" key={option} className={value === option ? "is-selected" : ""} onClick={() => choose(option)}>
                     {option}
                   </button>
                 ))}
-                {!grouped && canUseCustom && (
-                  <button type="button" className="dashboard-searchable-custom" onClick={() => choose(query.trim())}>
-                    Use “{query.trim()}”
-                  </button>
-                )}
                 {!filtered.length && !canUseCustom && (
-                  <p>{grouped ? `No matching ${group ? group.toLowerCase() : "institutions"} found` : "No options found"}</p>
+                  <p>{`No matching ${grouped ? (group ? group.toLowerCase() : "institutions") : fallbackCustomKind} found`}</p>
                 )}
               </div>
-              {grouped && (
-                canUseCustom ? (
-                  <button type="button" className="dashboard-searchable-custom-footer" onClick={() => choose(query.trim())}>
-                    Use “{query.trim()}”
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="dashboard-searchable-custom-footer"
-                    onClick={() => startCustomEntry(group === "Universities" ? "university" : group === "Colleges" ? "college" : "institution")}
-                  >
-                    {group === "Universities"
-                      ? "+ Type custom university"
-                      : group === "Colleges"
-                        ? "+ Type custom college"
-                        : "+ Type custom university / college"}
-                  </button>
-                )
+              {canUseCustom ? (
+                <button type="button" className="dashboard-searchable-custom-footer" onClick={() => choose(trimmedQuery)}>
+                  Use “{trimmedQuery}”
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="dashboard-searchable-custom-footer"
+                  onClick={() => startCustomEntry(activeCustomKind)}
+                >
+                  {`+ Type custom ${activeCustomKind}`}
+                </button>
               )}
             </>
           )}
@@ -1358,16 +1365,21 @@ export default function CandidateDashboard() {
                             value={academic.degree}
                             options={degreeOptions}
                             placeholder="Select or type degree"
+                            customLabel="degree"
                             onChange={value => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, degree: value } : entry))}
                           />
                         </label>
                         <label className="dashboard-field">
                           <span>Field of Study</span>
-                          <select name={`academics[${index}].fieldOfStudy`} value={academic.fieldOfStudy} required
-                            onChange={event => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, fieldOfStudy: event.target.value } : entry))}>
-                            <option value="" disabled>Select field of study</option>
-                            {fieldOfStudyOptions.map(option => <option key={option} value={option}>{option}</option>)}
-                          </select>
+                          <SearchableSelect
+                            name={`academics[${index}].fieldOfStudy`}
+                            label="Field of Study"
+                            value={academic.fieldOfStudy}
+                            options={fieldOfStudyOptions}
+                            placeholder="Select or type field of study"
+                            customLabel="field of study"
+                            onChange={value => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, fieldOfStudy: value } : entry))}
+                          />
                         </label>
                         <label className="dashboard-field">
                           <span>Institution</span>
@@ -1431,18 +1443,22 @@ export default function CandidateDashboard() {
                         <label className="dashboard-field">
                           <span>Certification</span>
                           <SearchableSelect name={`certifications[${index}].degree`} label="Certification"
-                            value={certificate.degree} options={certificateOptions} placeholder="Select or type certification"
+                            value={certificate.degree} options={certificateOptions} placeholder="Select or type certification" customLabel="certification"
                             onChange={value => setCertifications(current => current.map((entry, row) =>
                               row === index ? { ...entry, degree: value } : entry))} />
                         </label>
                         <label className="dashboard-field">
                           <span>Field</span>
-                          <select name={`certifications[${index}].fieldOfStudy`} value={certificate.fieldOfStudy} required
-                            onChange={event => setCertifications(current => current.map((entry, row) =>
-                              row === index ? { ...entry, fieldOfStudy: event.target.value } : entry))}>
-                            <option value="" disabled>Select certification field</option>
-                            {fieldOfStudyOptions.map(option => <option key={option}>{option}</option>)}
-                          </select>
+                          <SearchableSelect
+                            name={`certifications[${index}].fieldOfStudy`}
+                            label="Certification field"
+                            value={certificate.fieldOfStudy}
+                            options={fieldOfStudyOptions}
+                            placeholder="Select or type field of study"
+                            customLabel="field of study"
+                            onChange={value => setCertifications(current => current.map((entry, row) =>
+                              row === index ? { ...entry, fieldOfStudy: value } : entry))}
+                          />
                         </label>
                         <label className="dashboard-field">
                           <span>Institution</span>

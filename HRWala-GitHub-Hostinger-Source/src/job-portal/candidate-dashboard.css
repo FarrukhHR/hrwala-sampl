@@ -670,11 +670,29 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   .candidate-dashboard main.dashboard-shell {
     min-height: calc(100dvh - 8.194444cqw - 24px);
   }
+  .candidate-dashboard[data-dashboard-section='profile'] main.dashboard-shell {
+    align-items: stretch !important;
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-content-panel.is-active {
+    display: flex;
+    flex-direction: column;
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-profile {
+    flex: 1 0 auto;
+  }
   .candidate-dashboard[data-dashboard-section='profile'] .dashboard-content-transition {
     padding: 18px 24px 20px;
   }
   .candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-form {
+    flex: 1 0 auto;
     padding: 10px 14px 16px;
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-content {
+    flex: 1 0 auto;
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-form-actions {
+    margin-top: auto;
+    padding-top: 18px;
   }
   .candidate-dashboard[data-dashboard-section='profile'] .dashboard-steps {
     margin-bottom: 18px;
