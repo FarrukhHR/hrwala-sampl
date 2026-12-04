@@ -99,6 +99,7 @@ export default function CandidateJobs() {
                     </p>
                     <small>Sent {app.submissionKind === "cv" ? "CV" : "Profile"}</small>
                   </div>
+                  <div className="candidate-job-footer">
                   <p className="candidate-job-date">{app.appliedDate}</p>
                   <span
                     className="candidate-job-status"
@@ -106,6 +107,7 @@ export default function CandidateJobs() {
                   >
                     {meta.label}
                   </span>
+                  </div>
                 </article>
               );
             })}

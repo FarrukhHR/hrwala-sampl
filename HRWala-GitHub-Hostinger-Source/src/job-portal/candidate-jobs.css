@@ -78,3 +78,12 @@
   .candidate-job-row.is-applied .candidate-job-date { white-space:nowrap;justify-self:end; }
   .candidate-job-row.is-applied .candidate-job-status { justify-self:end;white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.4; }
 }
+
+.candidate-job-footer{display:contents}
+@media(max-width:800px){
+  .candidate-job-row.is-applied{padding:14px;gap:12px 0}
+  .candidate-job-row.is-applied .candidate-job-footer{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #e6edf6}
+  .candidate-job-row.is-applied .candidate-job-date{padding:0;border:0;min-width:0;font-size:12px;line-height:1.5}
+  .candidate-job-row.is-applied .candidate-job-status{flex:0 0 auto;justify-content:center;align-self:center;padding:5px 10px;border:0;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4}
+  .candidate-job-row.is-applied .candidate-job-main small{margin-top:7px;font-size:11px}
+}
