@@ -556,22 +556,30 @@ export default function EmployerJobPost({
                 <span>{benefit}</span>
                 <button type="button" aria-label={`Remove ${benefit}`} onMouseDown={event => event.preventDefault()} onClick={() => setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }))}>×</button>
               </span>)}
-              <input id="ejp-benefit-entry" type="text" name="benefitEntry" aria-label="Add a benefit" aria-describedby="ejp-benefit-help" value={benefitInput} placeholder={benefits.length ? 'Add another benefit' : 'Type a benefit and press Space'} onChange={event => {
+              <input id="ejp-benefit-entry" type="text" name="benefitEntry" aria-label="Add a benefit" aria-describedby="ejp-benefit-help" value={benefitInput} placeholder={benefits.length ? 'Add another benefit' : 'Type a benefit and press comma (,)'} onChange={event => {
                 const value = event.target.value;
-                if (/[\s,]$/.test(value) && !(event.nativeEvent as InputEvent).isComposing) addBenefits(value);
-                else setBenefitInput(value);
+                if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(value)) {
+                  addBenefits(value);
+                } else if (!(event.nativeEvent as InputEvent).isComposing && value.includes(',')) {
+                  const parts = value.split(',');
+                  const tail = parts.pop() ?? '';
+                  addBenefits(parts.join(','));
+                  setBenefitInput(tail.trimStart());
+                } else {
+                  setBenefitInput(value);
+                }
               }} onKeyDown={event => {
                 if (event.nativeEvent.isComposing) return;
-                if (event.key === ' ' && event.shiftKey) {
-                  event.preventDefault(); setBenefitInput(current => current + ' '); return;
-                }
-                if (event.key === ' ' || event.key === 'Enter' || event.key === ',') {
+                if (event.key === ',' || event.key === 'Enter') {
                   event.preventDefault(); addBenefits(benefitInput);
+                }
+                if (event.key === 'Backspace' && !benefitInput && benefits.length) {
+                  setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).slice(0, -1).join(', ') }));
                 }
               }} onBlur={() => { if (benefitInput.trim()) addBenefits(benefitInput); }} />
               <input type="hidden" name="benefits" value={draft.benefits} />
             </div>
-            <small id="ejp-benefit-help" className="ejp-benefit-help">Space or Enter to add · Shift + Space within a benefit</small>
+            <small id="ejp-benefit-help" className="ejp-benefit-help">Comma (,) or Enter to add a benefit</small>
           </fieldset>
 
           <fieldset className="ejp-field ejp-salary-field">

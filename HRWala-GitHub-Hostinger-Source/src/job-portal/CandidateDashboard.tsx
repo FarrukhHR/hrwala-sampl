@@ -94,7 +94,7 @@ const institutionOptions = [
   "Khyber Government College", "Kinnaird College (Intermediate)", "Liaquat College of Medicine & Dentistry",
   "Punjab College", "Punjab Group of Colleges", "Riphah International College",
   "Sindh Muslim Government Science College", "Superior College", "The Educators College",
-  "University College Peshawar", "Other College / University"
+  "University College Peshawar"
 ];
 const certificateOptions = [
   "ACCA", "CA", "CFA", "CIMA", "CPA", "CIPFA", "ICMA Pakistan", "PIPFA",
@@ -134,7 +134,9 @@ function SearchableSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value);
   const [group, setGroup] = useState<"Universities" | "Colleges" | null>(null);
+  const [customMode, setCustomMode] = useState<"university" | "college" | "institution" | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setQuery(value), [value]);
   useEffect(() => {
@@ -157,38 +159,65 @@ function SearchableSelect({
     : options;
   const filtered = source.filter(option => option.toLowerCase().includes(query.trim().toLowerCase()));
   const canUseCustom = !!query.trim() && !source.some(option => option.toLowerCase() === query.trim().toLowerCase());
+  const effectivePlaceholder =
+    customMode === "university"
+      ? "Type your university name"
+      : customMode === "college"
+        ? "Type your college name"
+        : customMode === "institution"
+          ? "Type university or college name"
+          : placeholder;
 
   function choose(option: string) {
     onChange(option);
     setQuery(option);
     setOpen(false);
     setGroup(null);
+    setCustomMode(null);
+  }
+
+  function startCustomEntry(kind: "university" | "college" | "institution") {
+    setCustomMode(kind);
+    setOpen(false);
+    setGroup(null);
+    if (query.trim().toLowerCase() === "other college / university") {
+      setQuery("");
+      onChange("");
+    }
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    });
   }
 
   return (
     <div className="dashboard-searchable-select" ref={root}>
       <input
+        ref={inputRef}
         type="text"
         name={name}
         aria-label={label}
         aria-expanded={open}
         aria-controls={`${name}-options`}
         value={query}
-        placeholder={placeholder}
+        placeholder={effectivePlaceholder}
         required
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          if (!customMode) setOpen(true);
+        }}
         onChange={event => {
-          setQuery(event.target.value);
-          setOpen(true);
-          setGroup(null);
-          onChange(event.target.value);
+          const next = event.target.value;
+          setQuery(next);
+          if (!customMode) setOpen(true);
+          onChange(next);
         }}
         onKeyDown={event => {
           if (event.key === "Escape") {
             setOpen(false);
             setGroup(null);
+            setCustomMode(null);
           }
-          if (event.key === "Enter" && canUseCustom) {
+          if (event.key === "Enter" && (customMode || canUseCustom)) {
             event.preventDefault();
             choose(query.trim());
           }
@@ -199,6 +228,7 @@ function SearchableSelect({
         className="dashboard-searchable-toggle"
         aria-label={`Open ${label}`}
         onClick={() => {
+          setCustomMode(null);
           setOpen(current => !current);
           setGroup(null);
         }}
@@ -211,6 +241,9 @@ function SearchableSelect({
             <div className="dashboard-institution-groups">
               <button type="button" onClick={() => setGroup("Universities")}>Universities <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
               <button type="button" onClick={() => setGroup("Colleges")}>Colleges <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
+              <button type="button" className="dashboard-searchable-custom-entry" onClick={() => startCustomEntry("institution")}>
+                + Type custom university / college
+              </button>
             </div>
           ) : (
             <>
@@ -220,18 +253,39 @@ function SearchableSelect({
                 </button>
               )}
               <div className="dashboard-searchable-list">
-              {filtered.slice(0, 80).map(option => (
-                <button type="button" key={option} className={value === option ? "is-selected" : ""} onClick={() => choose(option)}>
-                  {option}
-                </button>
-              ))}
-              {canUseCustom && (
-                <button type="button" className="dashboard-searchable-custom" onClick={() => choose(query.trim())}>
-                  Use “{query.trim()}”
-                </button>
-              )}
-              {!filtered.length && !canUseCustom && <p>No options found</p>}
+                {filtered.slice(0, 80).map(option => (
+                  <button type="button" key={option} className={value === option ? "is-selected" : ""} onClick={() => choose(option)}>
+                    {option}
+                  </button>
+                ))}
+                {!grouped && canUseCustom && (
+                  <button type="button" className="dashboard-searchable-custom" onClick={() => choose(query.trim())}>
+                    Use “{query.trim()}”
+                  </button>
+                )}
+                {!filtered.length && !canUseCustom && (
+                  <p>{grouped ? `No matching ${group ? group.toLowerCase() : "institutions"} found` : "No options found"}</p>
+                )}
               </div>
+              {grouped && (
+                canUseCustom ? (
+                  <button type="button" className="dashboard-searchable-custom-footer" onClick={() => choose(query.trim())}>
+                    Use “{query.trim()}”
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="dashboard-searchable-custom-footer"
+                    onClick={() => startCustomEntry(group === "Universities" ? "university" : group === "Colleges" ? "college" : "institution")}
+                  >
+                    {group === "Universities"
+                      ? "+ Type custom university"
+                      : group === "Colleges"
+                        ? "+ Type custom college"
+                        : "+ Type custom university / college"}
+                  </button>
+                )
+              )}
             </>
           )}
         </div>
@@ -252,9 +306,18 @@ function ToolsInput({
   const [current, setCurrent] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (document.activeElement === input.current) {
+      input.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [value]);
+
   function commit(text = current) {
-    const additions = text.split(/[,\s]+/).map(tool => tool.trim()).filter(Boolean);
-    if (!additions.length) return;
+    const additions = text.split(/[,\n]+/).map(tool => tool.trim()).filter(Boolean);
+    if (!additions.length) {
+      setCurrent("");
+      return;
+    }
     const next = [...tools];
     additions.forEach(tool => {
       if (!next.some(existing => existing.toLowerCase() === tool.toLowerCase())) next.push(tool);
@@ -264,7 +327,25 @@ function ToolsInput({
   }
 
   return (
-    <span className="dashboard-tools-input" onClick={() => input.current?.focus()}>
+    <span className="dashboard-tools-input" onClick={() => input.current?.focus()}
+      onFocus={event => event.target.scrollIntoView({ block: "nearest", inline: "nearest" })}
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".dashboard-tool-chip button"));
+        const target = event.target;
+        if (target === input.current) {
+          if (event.key !== "ArrowLeft" || input.current.selectionStart !== 0 || input.current.selectionEnd !== 0 || !buttons.length) return;
+          event.preventDefault();
+          buttons[buttons.length - 1].focus();
+        } else {
+          const index = buttons.indexOf(target as HTMLButtonElement);
+          if (index < 0) return;
+          event.preventDefault();
+          const next = event.key === "ArrowLeft" ? index - 1 : index + 1;
+          if (next >= buttons.length) input.current?.focus();
+          else buttons[Math.max(0, next)].focus();
+        }
+      }}>
       {tools.map(tool => (
         <span className="dashboard-tool-chip" key={tool}>
           <span title={tool}>{tool}</span>
@@ -279,15 +360,23 @@ function ToolsInput({
         name={`${name}.entry`}
         aria-label="Tools"
         value={current}
-        placeholder={tools.length ? "Add another..." : "Type a tool and press Space"}
+        placeholder={tools.length ? "Add another..." : "Type a tool and press comma (,)"}
         onChange={event => {
           const next = event.target.value;
-          if (!(event.nativeEvent as InputEvent).isComposing && /[,\s]$/.test(next)) commit(next);
-          else setCurrent(next);
+          if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(next)) {
+            commit(next);
+          } else if (!(event.nativeEvent as InputEvent).isComposing && next.includes(",")) {
+            const parts = next.split(",");
+            const tail = parts.pop() ?? "";
+            commit(parts.join(","));
+            setCurrent(tail.trimStart());
+          } else {
+            setCurrent(next);
+          }
         }}
         onBlur={() => commit()}
         onKeyDown={event => {
-          if (!event.nativeEvent.isComposing && (event.key === " " || event.key === "Enter" || event.key === ",")) {
+          if (!event.nativeEvent.isComposing && (event.key === "," || event.key === "Enter")) {
             event.preventDefault();
             commit();
           }
