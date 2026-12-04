@@ -11,7 +11,7 @@ import {
 import type { JobApplication } from "./applications";
 import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
-import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
+import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 import { listEmployerProfiles } from "./live-employers";
 import "./candidate-messages.css";
 
@@ -84,13 +84,25 @@ export default function CandidateMessages({
         }
       } else {
         try {
+          // Restore the small avatar from device storage before waiting for the directory.
+          await Promise.all(applications.map(async app => {
+            const key = `conversation-logo:${userId}:${app.id}`;
+            const cached = await loadProfilePhoto(key).catch(() => undefined);
+            if (cached) next[app.id] = await profilePhotoUrl(cached);
+          }));
+          if (active) setPhotoMap(current => ({ ...current, ...next }));
           const directory = await listEmployerProfiles();
-          const byCompany = new Map(
-            directory.map(profile => [profile.companyName.trim().toLowerCase(), profile.logoUrl]),
-          );
+          const byId = new Map(directory.map(profile => [profile.id, profile.logoUrl]));
+          const byCompany = new Map(directory.filter(profile => profile.logoUrl).map(profile => [profile.companyName.trim().toLowerCase(), profile.logoUrl]));
           for (const app of applications) {
-            const remoteLogo = byCompany.get(app.companyName.trim().toLowerCase());
-            if (remoteLogo) next[app.id] = remoteLogo;
+            const employerId = messages.find(message => message.applicationId === app.id && message.senderId !== userId)?.senderId;
+            const remoteLogo = (employerId ? byId.get(employerId) : "") || byCompany.get(app.companyName.trim().toLowerCase());
+            if (remoteLogo) {
+              next[app.id] = remoteLogo;
+              void fetch(remoteLogo).then(response => response.blob()).then(blob =>
+                storeProfilePhoto(`conversation-logo:${userId}:${app.id}`, new File([blob], "employer-logo", { type: blob.type })),
+              ).catch(() => { /* The current avatar still renders if device caching is unavailable. */ });
+            }
           }
           const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
           const employerEmail = typeof employerDraft?.email === "string" ? employerDraft.email.toLowerCase() : "";
@@ -101,7 +113,7 @@ export default function CandidateMessages({
             for (const app of applications) {
               if (
                 !next[app.id] &&
-                (!employerName || app.companyName.trim().toLowerCase() === employerName)
+                (employerName && app.companyName.trim().toLowerCase() === employerName)
               ) {
                 next[app.id] = localLogo;
               }
@@ -113,7 +125,7 @@ export default function CandidateMessages({
     }
     if (applications.length) void loadAvatars();
     return () => { active = false; };
-  }, [applications, mode]);
+  }, [applications, messages, mode, userId]);
 
   useEffect(() => {
     let active = true;

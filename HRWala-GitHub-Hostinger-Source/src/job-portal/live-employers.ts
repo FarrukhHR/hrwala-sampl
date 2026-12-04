@@ -38,14 +38,14 @@ export async function syncEmployerProfile(
 
 export async function listEmployerProfiles(): Promise<EmployerDirectoryRecord[]> {
   const { data, error } = await supabase
-    .from("hrwala_employer_profiles")
-    .select("id,payload,logo_data");
+    .from("hrwala_employer_logos")
+    .select("id,company_name,logo_data");
   if (error) return [];
   return (data || [])
     .map(row => ({
       id: row.id,
-      companyName: String(row.payload?.companyName || ""),
-      email: String(row.payload?.email || ""),
+      companyName: String(row.company_name || ""),
+      email: "",
       logoUrl: String(row.logo_data || ""),
     }))
     .filter(profile => profile.companyName);
