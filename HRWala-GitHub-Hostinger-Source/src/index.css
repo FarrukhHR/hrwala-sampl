@@ -375,7 +375,8 @@ html {
 
 .service-card-group > p:nth-of-type(2),
 .service-card-group > p:nth-of-type(4),
-.hr-module-card > p:nth-of-type(2) {
+.hr-module-card > p:nth-of-type(2),
+.industry-card-group > p:first-of-type {
   font-family: "Poppins:Bold", sans-serif;
   font-weight: 700;
 }
