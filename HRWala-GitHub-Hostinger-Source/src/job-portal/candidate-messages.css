@@ -12,6 +12,13 @@
 .candidate-message-row:hover,.candidate-message-row.is-open{border-color:#0144ab;background:#f5f9ff}
 .candidate-message-row.is-unread{border-color:#9ec0f2;background:#eef5ff}
 .candidate-message-row>span{min-width:0}
+.candidate-message-row-main{display:flex;align-items:center;gap:11px;min-width:0}
+.candidate-message-row-text{min-width:0;flex:1}
+.candidate-message-avatar,.candidate-message-initials{border-radius:50%;flex-shrink:0}
+.candidate-message-avatar.is-sm,.candidate-message-initials.is-sm{width:38px;height:38px}
+.candidate-message-avatar.is-lg,.candidate-message-initials.is-lg{width:42px;height:42px}
+.candidate-message-avatar{object-fit:cover;border:1.5px solid #cfe0fa;background:#f4f8ff}
+.candidate-message-initials{display:grid;place-items:center;background:#e7f1ff;border:1.5px solid #c9dcf8;color:#0144ab;font-size:13px;font-weight:700}
 .candidate-message-row strong,.candidate-message-row small,.candidate-message-preview{display:block}
 .candidate-message-row strong{overflow:hidden;font-size:15px;text-overflow:ellipsis;white-space:nowrap}
 .candidate-message-row small{margin-top:2px;color:#576780;font-size:11px}
@@ -20,7 +27,7 @@
 .candidate-message-meta{display:flex;align-items:flex-end;flex-direction:column;gap:7px}
 .candidate-message-unread{padding:2px 7px;border-radius:999px;background:#0144ab;color:#fff;font-size:9px;font-weight:700;line-height:1.4}
 .candidate-message-thread{display:flex;min-width:0;min-height:0;flex-direction:column;border:1px solid #d9e3ef;border-radius:14px;overflow:hidden;background:#fff}
-.candidate-message-thread header{flex-shrink:0;padding:14px 18px;border-bottom:1px solid #e6edf6;background:#f8fbff}
+.candidate-message-thread header{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:14px 18px;border-bottom:1px solid #e6edf6;background:#f8fbff}
 .candidate-message-thread h3{margin:0;font-size:16px}
 .candidate-message-thread header p{margin:3px 0 0;color:#576780;font-size:11px}
 .candidate-message-bubbles{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;overflow-y:auto;padding:18px;background:#fbfdff}

@@ -109,3 +109,6 @@
   .candidate-dashboard[data-dashboard-section='settings'] .candidate-notification-row{gap:14px;font-size:13.5px;line-height:1.5;color:#69798f}
   .candidate-dashboard[data-dashboard-section='settings'] .candidate-alert-preferences{padding-bottom:4px}
 }
+
+.candidate-notifications-header h3{font-size:20px;line-height:1.4}
+.candidate-notification-row{min-height:30px;gap:20px;line-height:1.5}

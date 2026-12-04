@@ -423,7 +423,7 @@ export default function EmployerDashboard() {
             setMessageToast({
               id: newest.id,
               senderName: app?.candidateName || "Candidate",
-              photoUrl: app?.candidatePhotoUrl || selfPhotoUrl || undefined,
+              photoUrl: app?.avatarUrl || app?.profile?.photoUrl || selfPhotoUrl || undefined,
             });
           }
         }

@@ -1,0 +1,15 @@
+.messaging-preferences{padding:24px 0;border-bottom:1px solid #e6edf6;font-family:DashboardPoppins,sans-serif}
+.messaging-preferences h3{margin:0 0 16px;color:#111;font-size:20px;font-weight:700;line-height:1.4;letter-spacing:-.4px}
+.messaging-preference-row{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px;padding:10px 0;cursor:pointer}
+.messaging-preference-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.messaging-preference-copy strong{font-size:15px;font-weight:500;line-height:1.5;color:#20344e}
+.messaging-preference-copy small{font-size:12px;line-height:1.5;color:#748298}
+.messaging-preference-switch{position:relative;display:inline-flex;width:40px;height:22px;flex-shrink:0}
+.messaging-preference-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.messaging-preference-switch>span{position:absolute;inset:0;pointer-events:none;border-radius:999px;background:#c9d5e4;transition:background .2s}
+.messaging-preference-switch>span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.messaging-preference-switch input:checked+span{background:#0144ab}
+.messaging-preference-switch input:checked+span::after{transform:translateX(18px)}
+.messaging-preference-switch input:focus-visible+span{outline:2px solid #0b57d0;outline-offset:3px}
+@media(max-width:800px){.messaging-preferences{padding:20px 0}.messaging-preferences h3{font-size:19px}.messaging-preference-row{gap:16px;min-height:68px}.messaging-preference-copy strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.messaging-preference-switch>span,.messaging-preference-switch>span::after{transition:none}}

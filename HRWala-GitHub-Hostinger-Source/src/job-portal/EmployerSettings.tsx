@@ -1,3 +1,4 @@
+import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
 import {
@@ -300,40 +301,10 @@ export default function EmployerSettings({
               </span>
             </label>
           ))}
-          <label className="esettings-row">
-            <span className="esettings-row-text">
-              <strong>Notification sound</strong>
-              <small>Play a soft sound for enabled in-app notifications.</small>
-            </span>
-            <span className="esettings-toggle">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={settings.notificationSound}
-                aria-label="Notification sound"
-                onChange={event => savePatch({ notificationSound: event.target.checked })}
-              />
-              <span aria-hidden="true" />
-            </span>
-          </label>
-          <label className="esettings-row">
-            <span className="esettings-row-text">
-              <strong>Press Enter to send</strong>
-              <small>Send messages on Enter (use Shift+Enter for a new line).</small>
-            </span>
-            <span className="esettings-toggle">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={settings.enterToSend}
-                aria-label="Press Enter to send"
-                onChange={event => savePatch({ enterToSend: event.target.checked })}
-              />
-              <span aria-hidden="true" />
-            </span>
-          </label>
         </div>
       </section>
+
+      <MessagingPreferences notificationSound={settings.notificationSound} enterToSend={settings.enterToSend} onChange={patch => savePatch(patch)} />
 
       {notice ? (
         <p className={`esettings-notice${notice.error ? " is-error" : ""}`} role="status">

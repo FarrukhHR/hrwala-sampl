@@ -29,7 +29,7 @@ const steps = [
   "Skill Set",
   "Profession",
 ] as const;
-const sidebarItems = ["My Profile", "CV", "Jobs", "Interviews & Messages", "Settings", "Account & Privacy"];
+const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy"];
 
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionFrom: string; completionTo: string };

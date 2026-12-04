@@ -1,3 +1,4 @@
+import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
 import {
@@ -132,35 +133,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         </label>
       ))}
     </section>
-    <section className="candidate-settings-section">
-      <h3>In-app Sound &amp; Messaging</h3>
-      <label className="candidate-notification-row">
-        <span>Notification sound</span>
-        <span className="candidate-toggle">
-          <input
-            type="checkbox"
-            checked={settings.notificationSound}
-            onChange={event =>
-              save({ ...settings, notificationSound: event.target.checked })
-            }
-          />
-          <span />
-        </span>
-      </label>
-      <label className="candidate-notification-row">
-        <span>Press Enter to send message</span>
-        <span className="candidate-toggle">
-          <input
-            type="checkbox"
-            checked={settings.enterToSend}
-            onChange={event =>
-              save({ ...settings, enterToSend: event.target.checked })
-            }
-          />
-          <span />
-        </span>
-      </label>
-    </section>
+    <MessagingPreferences notificationSound={settings.notificationSound} enterToSend={settings.enterToSend} onChange={patch => save({ ...settings, ...patch })} />
     <section className="candidate-settings-section candidate-alert-preferences">
       <h3>Job Alert Preferences</h3>
       <p>Email Frequency</p>

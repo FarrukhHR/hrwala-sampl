@@ -8,8 +8,10 @@ import {
   type PortalMessage,
 } from "./messages";
 import type { JobApplication } from "./applications";
+import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
 import { notificationEnabled, playNotificationSound } from "./notifications";
+import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 import "./candidate-messages.css";
 
 type Props = {
@@ -42,6 +44,7 @@ export default function CandidateMessages({
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [photoMap, setPhotoMap] = useState<Record<string, string>>({});
   const [enterToSend, setEnterToSend] = useState(() =>
     mode === "candidate" ? readCandidatePrefs().enterToSend : readEmployerPrefs().enterToSend,
   );
@@ -63,6 +66,41 @@ export default function CandidateMessages({
   useEffect(() => {
     if (suppliedApplications) setApplications(suppliedApplications);
   }, [suppliedApplications]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadAvatars() {
+      const next: Record<string, string> = {};
+      if (mode === "employer") {
+        const dir = await listCandidateDirectory().catch(() => []);
+        const byEmail = new Map(dir.map(c => [c.email.toLowerCase(), c.photoUrl]));
+        for (const app of applications) {
+          const direct = app.avatarUrl || app.profile?.photoUrl || "";
+          const fromDir = app.candidateEmail ? byEmail.get(app.candidateEmail.toLowerCase()) || "" : "";
+          const resolved = direct || fromDir;
+          if (resolved) next[app.id] = resolved;
+        }
+      } else {
+        try {
+          const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
+          const employerEmail = typeof employerDraft?.email === "string" ? employerDraft.email.toLowerCase() : "";
+          const employerName = typeof employerDraft?.companyName === "string" ? employerDraft.companyName.trim().toLowerCase() : "";
+          const logoBlob = await loadProfilePhoto(`employer-logo:${employerEmail || "default"}`).catch(() => undefined);
+          const localLogo = logoBlob ? await profilePhotoUrl(logoBlob).catch(() => "") : "";
+          if (localLogo) {
+            for (const app of applications) {
+              if (!employerName || app.companyName.trim().toLowerCase() === employerName) {
+                next[app.id] = localLogo;
+              }
+            }
+          }
+        } catch {}
+      }
+      if (active) setPhotoMap(next);
+    }
+    if (applications.length) void loadAvatars();
+    return () => { active = false; };
+  }, [applications, mode]);
 
   useEffect(() => {
     let active = true;
@@ -191,6 +229,31 @@ export default function CandidateMessages({
 
   const heading = mode === "candidate" ? "Employer Conversations" : "Candidate Conversations";
 
+  function renderAvatar(application: JobApplication, name: string, size: "sm" | "lg" = "sm") {
+    const src =
+      photoMap[application.id] ||
+      (mode === "employer" ? application.avatarUrl || application.profile?.photoUrl : "");
+    const initials =
+      name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0])
+        .join("")
+        .toUpperCase() || "HR";
+    return src ? (
+      <img
+        className={`candidate-message-avatar is-${size}`}
+        src={src}
+        alt={`${name} profile`}
+      />
+    ) : (
+      <span className={`candidate-message-initials is-${size}`} aria-hidden="true">
+        {initials}
+      </span>
+    );
+  }
+
   return (
     <section className="candidate-messages" aria-label={heading}>
       <h2>{heading}</h2>
@@ -222,10 +285,17 @@ export default function CandidateMessages({
                 key={application.id}
                 onClick={() => setSelectedApplicationId(application.id)}
               >
-                <span>
-                  <strong>{mode === "candidate" ? application.companyName : application.candidateName}</strong>
-                  <small>{application.jobTitle}</small>
-                  <span className="candidate-message-preview">{latest?.body}</span>
+                <span className="candidate-message-row-main">
+                  {renderAvatar(
+                    application,
+                    mode === "candidate" ? application.companyName : application.candidateName,
+                    "sm",
+                  )}
+                  <span className="candidate-message-row-text">
+                    <strong>{mode === "candidate" ? application.companyName : application.candidateName}</strong>
+                    <small>{application.jobTitle}</small>
+                    <span className="candidate-message-preview">{latest?.body}</span>
+                  </span>
                 </span>
                 <span className="candidate-message-meta">
                   <time dateTime={latest?.createdAt}>{latest ? formatMessageTime(latest.createdAt) : ""}</time>
@@ -238,6 +308,13 @@ export default function CandidateMessages({
           {selected ? (
             <div className="candidate-message-thread">
               <header>
+                {renderAvatar(
+                  selected.application,
+                  mode === "candidate"
+                    ? selected.application.companyName
+                    : selected.application.candidateName,
+                  "lg",
+                )}
                 <div>
                   <h3>
                     {mode === "candidate"
