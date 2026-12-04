@@ -157,9 +157,8 @@ export async function syncCandidateProfileToDirectory(
   const built = buildCandidateRecord(recordId, payload, photoUrl, now);
   if (built) saveLocalDirectoryEntry(built);
 
-  if (!user) return;
-  try {
-    await supabase.from("hrwala_candidate_profiles").upsert(
+  if (!user || user.email?.toLowerCase() !== payload.email?.toLowerCase()) throw new Error("Please sign in to save your profile.");
+  const { error } = await supabase.from("hrwala_candidate_profiles").upsert(
       {
         id: user.id,
         payload,
@@ -168,10 +167,8 @@ export async function syncCandidateProfileToDirectory(
       },
       { onConflict: "id" },
     );
-    window.dispatchEvent(new CustomEvent(CANDIDATES_EVENT));
-  } catch {
-    // Keep local fallback when table migration has not been applied yet.
-  }
+  if (error) throw new Error("Your profile could not be saved online. Please try again so it is available on your other devices.");
+  window.dispatchEvent(new CustomEvent(CANDIDATES_EVENT));
 }
 
 export async function listCandidateDirectory(signal?: AbortSignal): Promise<CandidateDirectoryRecord[]> {
@@ -208,4 +205,12 @@ export async function listCandidateDirectory(signal?: AbortSignal): Promise<Cand
     if (!seen.has(key)) remoteRecords.push(local);
   }
   return remoteRecords;
+}
+
+/** Fetch the signed-in user's original editable profile, not directory display rows. */
+export async function loadOwnCandidateProfile(userId: string) {
+  const { data, error } = await supabase.from("hrwala_candidate_profiles")
+    .select("payload, photo_data").eq("id", userId).maybeSingle();
+  if (error) throw new Error("Your saved profile could not be loaded. Please retry before creating a new profile.");
+  return data as { payload: Record<string,string>; photo_data: string | null } | null;
 }

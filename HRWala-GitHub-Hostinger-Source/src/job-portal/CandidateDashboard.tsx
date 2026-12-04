@@ -8,7 +8,7 @@ import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
 import { verifyDashboardSessionRole } from "./auth-role";
-import { syncCandidateProfileToDirectory } from "./live-candidates";
+import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
@@ -268,7 +268,7 @@ function ToolsInput({
         placeholder={tools.length ? "Add another..." : "Type a tool and press Space"}
         onChange={event => {
           const next = event.target.value;
-          if (!event.nativeEvent.isComposing && /[,\s]$/.test(next)) commit(next);
+          if (!(event.nativeEvent as InputEvent).isComposing && /[,\s]$/.test(next)) commit(next);
           else setCurrent(next);
         }}
         onBlur={() => commit()}
@@ -496,6 +496,8 @@ export default function CandidateDashboard() {
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
+  const [profileReady, setProfileReady] = useState(false);
+  const [profileLoadError, setProfileLoadError] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
@@ -542,18 +544,46 @@ export default function CandidateDashboard() {
           window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
           return;
         }
-        const authenticatedDraft = {
-          fullName:
-            stored.fullName ||
-            (user.user_metadata?.full_name as string | undefined) ||
-            (user.user_metadata?.name as string | undefined) ||
-            "",
-          email: user.email || stored.email || "",
-        };
-        localStorage.setItem("hrwala-candidate-draft", JSON.stringify({ ...readDraft(), ...authenticatedDraft }));
-        setDraft(current => ({ ...current, ...authenticatedDraft }));
+        try {
+          const email = user.email || "";
+          const cached = readDraft();
+          const ownCache = cached.email?.toLowerCase() === email.toLowerCase() ? cached : {};
+          const remote = await loadOwnCandidateProfile(user.id);
+          if (!active) return;
+          const source = remote?.payload?.profileComplete === "true" ? remote.payload : ownCache;
+          const restored = normalizePersonalDetails({ ...source,
+            fullName: source.fullName || String(user.user_metadata?.full_name || user.user_metadata?.name || ""), email });
+          if (remote?.photo_data?.startsWith("data:image/")) {
+            const blob = await (await fetch(remote.photo_data)).blob();
+            await storeProfilePhoto(email, new File([blob], "profile-photo", { type: blob.type }));
+          }
+          if (!active) return;
+          localStorage.setItem("hrwala-candidate-draft", JSON.stringify(restored));
+          setDraft(restored);
+          setSavedProfile(restored);
+          setAcademics(readAcademics(restored));
+          setCertifications(readAcademics({ academics: restored.certifications || "" }));
+          setProfessionEntries(readProfessions(restored));
+          setExperiences(readExperiences(restored));
+          setExpertiseEntries(readExpertise(restored));
+          setSkillEntries(readSkills(restored));
+          if (remote?.photo_data) setPhotoUrl(remote.photo_data);
+          const complete = restored.profileComplete === "true";
+          setShowProfile(complete);
+          sessionStorage.removeItem("hrwala-profile-mode");
+          if (complete && !remote?.payload?.profileComplete) {
+            const photo = await loadProfilePhoto(email);
+            await syncCandidateProfileToDirectory(restored, photo ? await profilePhotoUrl(photo) : "");
+          }
+          if (!active) return;
+          setProfileReady(true);
+          window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+        } catch (error) {
+          if (active) setProfileLoadError(error instanceof Error ? error.message : "Unable to load your profile. Please try again.");
+        }
         return;
       }
+      setProfileReady(true);
       if (!stored.fullName || !stored.email) {
         history.replaceState({}, "", "/signup?intent=find");
         window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
@@ -810,7 +840,8 @@ export default function CandidateDashboard() {
     setSavedProfile(snapshot);
     setDraft(snapshot);
     if (snapshot.profileComplete === "true") {
-      void syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl);
+      try { await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl); }
+      catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); return; }
     }
     if (step < steps.length - 1) {
       const nextStep = step + 1;
@@ -854,7 +885,7 @@ export default function CandidateDashboard() {
       setPhotoUrl(nextUrl);
       setPendingPhotoFile(file);
       if (draft.profileComplete === "true") {
-        void syncCandidateProfileToDirectory(draft, nextUrl);
+        void syncCandidateProfileToDirectory(draft, nextUrl).catch(() => setPhotoNotice("Your picture could not be synced online. Please try again."));
       }
     } catch { setPhotoNotice("Your picture could not be loaded. Please try again."); }
     finally { setPhotoBusy(false); }
@@ -996,7 +1027,7 @@ export default function CandidateDashboard() {
 
         <div className="dashboard-content-transition" data-section={activeSection}>
         <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
-        {showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
+        {!profileReady ? <section className="dashboard-profile" aria-busy={!profileLoadError}><p role={profileLoadError ? "alert" : "status"}>{profileLoadError || "Opening your profile..."}</p>{profileLoadError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}</section> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionTo || row.completionFrom])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
@@ -1486,7 +1517,7 @@ export default function CandidateDashboard() {
           <CandidateJobs />
         </div>
         <div className={`dashboard-content-panel${activeSection === 3 ? ' is-active' : ''}`} aria-hidden={activeSection !== 3} inert={activeSection !== 3}>
-          <CandidateMessages />
+          <CandidateMessages active={activeSection === 3} />
         </div>
         <div className={`dashboard-content-panel${activeSection === 4 ? ' is-active' : ''}`} aria-hidden={activeSection !== 4} inert={activeSection !== 4}>
           <CandidateSettings mode="settings" />

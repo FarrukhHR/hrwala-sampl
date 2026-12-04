@@ -1,4 +1,4 @@
--- Publicly readable directory of completed candidate profiles for authenticated employers.
+-- Candidate account profiles: users can restore their own profile on any device.
 create table if not exists public.hrwala_candidate_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   payload jsonb not null check (jsonb_typeof(payload) = 'object'),
@@ -15,11 +15,12 @@ grant select, insert (id, payload, photo_data, updated_at), update (payload, pho
   on public.hrwala_candidate_profiles to authenticated;
 
 drop policy if exists "Authenticated users read candidate directory" on public.hrwala_candidate_profiles;
-create policy "Authenticated users read candidate directory"
+drop policy if exists "Candidates read own profile" on public.hrwala_candidate_profiles;
+create policy "Candidates read own profile"
   on public.hrwala_candidate_profiles
   for select
   to authenticated
-  using (true);
+  using (id = auth.uid());
 
 drop policy if exists "Candidates insert own profile" on public.hrwala_candidate_profiles;
 create policy "Candidates insert own profile"
