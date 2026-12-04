@@ -379,6 +379,18 @@ html {
   font-weight: 700;
 }
 
+.design-page :is(
+  [data-node-id="109:12"],
+  [data-node-id="118:124"],
+  [data-node-id="109:14"],
+  [data-node-id="118:125"],
+  [data-node-id="413:597"],
+  [data-node-id="413:604"]
+) {
+  font-family: "Poppins:Bold", sans-serif;
+  font-weight: 700;
+}
+
 .industry-card-group {
   position: absolute;
   inset: 0;
