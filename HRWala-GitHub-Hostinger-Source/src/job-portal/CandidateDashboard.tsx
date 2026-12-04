@@ -239,7 +239,7 @@ function ToolsInput({
   const input = useRef<HTMLInputElement>(null);
 
   function commit(text = current) {
-    const additions = text.split(",").map(tool => tool.trim()).filter(Boolean);
+    const additions = text.split(/[,\s]+/).map(tool => tool.trim()).filter(Boolean);
     if (!additions.length) return;
     const next = [...tools];
     additions.forEach(tool => {
@@ -265,15 +265,15 @@ function ToolsInput({
         name={`${name}.entry`}
         aria-label="Tools"
         value={current}
-        placeholder={tools.length ? "Add another..." : "Type a tool and press Enter"}
+        placeholder={tools.length ? "Add another..." : "Type a tool and press Space"}
         onChange={event => {
           const next = event.target.value;
-          if (/,$/.test(next)) commit(next);
+          if (!event.nativeEvent.isComposing && /[,\s]$/.test(next)) commit(next);
           else setCurrent(next);
         }}
         onBlur={() => commit()}
         onKeyDown={event => {
-          if (event.key === "Enter") {
+          if (!event.nativeEvent.isComposing && (event.key === " " || event.key === "Enter" || event.key === ",")) {
             event.preventDefault();
             commit();
           }
