@@ -302,6 +302,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           </div>
           {message && !applyOpen && <p role="status">{message}</p>}
         </div>
+      </div>
         {applyOpen && (
           <div className="job-apply-backdrop">
             <div
@@ -382,7 +383,6 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
             </div>
           </div>
         )}
-      </div>
     </div>,
     document.body,
   );
