@@ -145,6 +145,16 @@ function saveLocalDirectoryEntry(record: CandidateDirectoryRecord) {
   }
 }
 
+// ON CONFLICT upsert also requests UPDATE permission for the primary key.
+// Keep ownership immutable and only update the columns granted by our migration.
+async function saveOwnCandidateProfile(id: string, payload: Record<string,string>, photo: string | null) {
+  const changes = { payload, photo_data: photo, updated_at: new Date().toISOString() };
+  const inserted = await supabase.from("hrwala_candidate_profiles").insert({ id, ...changes });
+  if (inserted.error?.code !== "23505") return inserted.error;
+  const updated = await supabase.from("hrwala_candidate_profiles").update(changes).eq("id", id);
+  return updated.error;
+}
+
 export async function syncCandidateProfileToDirectory(
   payload: Record<string, string>,
   photoUrl = "",
@@ -159,15 +169,7 @@ export async function syncCandidateProfileToDirectory(
   if (built) saveLocalDirectoryEntry(built);
 
   if (!user || user.email?.toLowerCase() !== payload.email?.toLowerCase()) throw new Error("Please sign in to save your profile.");
-  const { error } = await supabase.from("hrwala_candidate_profiles").upsert(
-      {
-        id: user.id,
-        payload,
-        photo_data: photoUrl || null,
-        updated_at: now,
-      },
-      { onConflict: "id" },
-    );
+  const error = await saveOwnCandidateProfile(user.id, payload, photoUrl || null);
   if (error) throw new Error("Your profile could not be saved online. Please try again so it is available on your other devices.");
   window.dispatchEvent(new CustomEvent(CANDIDATES_EVENT));
 }
@@ -243,9 +245,7 @@ export async function loadOwnCandidateProfile(userId: string) {
       if (!draft || String(draft.profileComplete) !== "true" || !draft.fullName) continue;
       const payload = { ...draft, profileComplete: "true" } as Record<string,string>;
       const photo = typeof snapshot.photoUrl === "string" && !snapshot.photoUrl.startsWith("blob:") ? snapshot.photoUrl : null;
-      const { error: saveError } = await supabase.from("hrwala_candidate_profiles").upsert({
-        id: userId, payload, photo_data: photo, updated_at: new Date().toISOString(),
-      }, { onConflict: "id" });
+      const saveError = await saveOwnCandidateProfile(userId, payload, photo);
       if (saveError) throw new Error("Your existing profile was found but could not be restored. Please try again.");
       return { payload, photo_data: photo };
     }
