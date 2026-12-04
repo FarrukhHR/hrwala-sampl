@@ -199,7 +199,53 @@ export async function listCandidateDirectory(signal?: AbortSignal): Promise<Cand
       if (!data || data.length < 500) break;
     }
   } catch {
-    return localRecords;
+    // Table may not be migrated yet; continue to fallback sources below.
+  }
+
+  // Fallback: merge candidate profile snapshots from applications visible to the signed-in employer.
+  try {
+    let appQuery = supabase
+      .from("hrwala_job_applications")
+      .select("candidate_id, payload, created_at")
+      .order("created_at", { ascending: false })
+      .range(0, 499);
+    if (signal) appQuery = appQuery.abortSignal(signal);
+    const { data: appRows } = await appQuery;
+    const seenIds = new Set(remoteRecords.map((r) => r.email.toLowerCase() || r.id));
+    for (const row of appRows || []) {
+      const p = (row.payload || {}) as Record<string, unknown>;
+      const profile = (p.profile || {}) as Record<string, unknown>;
+      const draft = (profile.draft || {}) as Record<string, unknown>;
+      const mergedPayload: Record<string, unknown> = {
+        ...draft,
+        fullName: draft.fullName || p.candidateName || "",
+        email: draft.email || p.candidateEmail || "",
+        city: draft.city || p.candidateCity || "",
+        academics: profile.academics || draft.academics || [],
+        certifications: profile.certifications || draft.certifications || [],
+        professionEntries: profile.professions || draft.professionEntries || [],
+        experiences: profile.experiences || draft.experiences || [],
+        expertiseEntries: profile.expertise || draft.expertiseEntries || [],
+        skillEntries: profile.skills || draft.skillEntries || [],
+        profileComplete: "true",
+      };
+      const photo = String(profile.photoUrl || p.avatarUrl || "");
+      const rec = buildCandidateRecord(
+        String(row.candidate_id || mergedPayload.email || ""),
+        mergedPayload,
+        photo,
+        String(row.created_at || ""),
+      );
+      if (rec) {
+        const key = rec.email.toLowerCase() || rec.id;
+        if (!seenIds.has(key)) {
+          seenIds.add(key);
+          remoteRecords.push(rec);
+        }
+      }
+    }
+  } catch {
+    // Ignore if applications cannot be queried.
   }
 
   const seen = new Set(remoteRecords.map((r) => r.email.toLowerCase() || r.id));
