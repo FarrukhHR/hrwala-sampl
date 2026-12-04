@@ -13,3 +13,5 @@
 .messaging-preference-switch input:focus-visible+span{outline:2px solid #0b57d0;outline-offset:3px}
 @media(max-width:800px){.messaging-preferences{padding:20px 0}.messaging-preferences h3{font-size:19px}.messaging-preference-row{gap:16px;min-height:68px}.messaging-preference-copy strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.messaging-preference-switch>span,.messaging-preference-switch>span::after{transition:none}}
+
+@media(min-width:801px){.candidate-settings>.messaging-preferences{padding-right:28px}}
