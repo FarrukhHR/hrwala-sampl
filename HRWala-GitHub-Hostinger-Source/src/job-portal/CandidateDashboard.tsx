@@ -14,6 +14,7 @@ import { JOBS_EVENT, listPublicJobs, loadRemoteApplications } from "./live-jobs"
 import { loadMessages, subscribeMessages } from "./messages";
 import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
+import { resolveEmployerLogo } from "./live-employers";
 import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
@@ -693,21 +694,31 @@ export default function CandidateDashboard() {
         setMessagesUnread(hasUnread);
 
         const currentIds = new Set(msgs.map(m => m.id));
-        if (knownMessageIds.current) {
+        const previousIds = knownMessageIds.current;
+        knownMessageIds.current = currentIds;
+        if (previousIds) {
           const incoming = msgs.filter(
-            m => !knownMessageIds.current!.has(m.id) && m.senderId !== userId,
+            m => !previousIds.has(m.id) && m.senderId !== userId,
           );
           const newest = incoming[incoming.length - 1];
-          if (newest && activeSection !== 3 && readCandidatePrefs().messages) {
+          const prefs = readCandidatePrefs();
+          if (newest && activeSection !== 3 && prefs.messages && prefs.conversationNotifications) {
             const app = apps.find(a => a.id === newest.applicationId);
+            const employerPhoto = await resolveEmployerLogo(
+              userId,
+              newest.applicationId,
+              newest.senderId,
+              app?.companyName || "",
+            );
+            if (!active) return;
             setMessageToast({
               id: newest.id,
               senderName: app?.companyName || "Employer",
+              photoUrl: employerPhoto || undefined,
             });
             void playNotificationSound("candidate", "messages");
           }
         }
-        knownMessageIds.current = currentIds;
       } catch {}
     }
 

@@ -647,6 +647,40 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 }
 
 /* Sidebar unread activity dot */
+/* Only the selected section contributes to the page's natural height. */
+.candidate-dashboard .dashboard-content-panel:not(.is-active) {
+  display: none;
+}
+.candidate-dashboard[data-dashboard-section='profile'] .dashboard-profile {
+  height: auto;
+}
+.candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-form,
+.candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-content,
+.candidate-dashboard[data-dashboard-section='profile'] .dashboard-personal-layout,
+.candidate-dashboard[data-dashboard-section='profile'] .dashboard-academics {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+.candidate-dashboard[data-dashboard-section='profile'] .dashboard-form-actions {
+  margin-top: 18px;
+  padding-top: 0;
+}
+@media (min-width: 1101px) {
+  .candidate-dashboard main.dashboard-shell {
+    min-height: calc(100dvh - 8.194444cqw - 24px);
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-content-transition {
+    padding: 18px 24px 20px;
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-form {
+    padding: 10px 14px 16px;
+  }
+  .candidate-dashboard[data-dashboard-section='profile'] .dashboard-steps {
+    margin-bottom: 18px;
+  }
+}
+
 .dashboard-nav-label {
   display: inline-flex;
   align-items: center;

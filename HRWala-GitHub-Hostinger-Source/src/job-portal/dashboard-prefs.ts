@@ -4,6 +4,7 @@ export type CandidatePrefs = {
   application: boolean;
   interviews: boolean;
   messages: boolean;
+  conversationNotifications: boolean;
   enterToSend: boolean;
   notificationSound: boolean;
   frequency: "Daily" | "Weekly" | "Off";
@@ -14,6 +15,7 @@ export type CandidatePrefs = {
 export type EmployerPrefs = {
   newApplications: boolean;
   candidateMessages: boolean;
+  conversationNotifications: boolean;
   interviewUpdates: boolean;
   jobListingExpiry: boolean;
   enterToSend: boolean;
@@ -25,6 +27,7 @@ export const defaultCandidatePrefs: CandidatePrefs = {
   application: true,
   interviews: true,
   messages: true,
+  conversationNotifications: true,
   enterToSend: true,
   notificationSound: true,
   frequency: "Weekly",
@@ -35,6 +38,7 @@ export const defaultCandidatePrefs: CandidatePrefs = {
 export const defaultEmployerPrefs: EmployerPrefs = {
   newApplications: true,
   candidateMessages: true,
+  conversationNotifications: true,
   interviewUpdates: true,
   jobListingExpiry: true,
   enterToSend: true,

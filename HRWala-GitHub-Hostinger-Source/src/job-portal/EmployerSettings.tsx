@@ -304,7 +304,12 @@ export default function EmployerSettings({
         </div>
       </section>
 
-      <MessagingPreferences notificationSound={settings.notificationSound} enterToSend={settings.enterToSend} onChange={patch => savePatch(patch)} />
+      <MessagingPreferences
+        conversationNotifications={settings.conversationNotifications}
+        notificationSound={settings.notificationSound}
+        enterToSend={settings.enterToSend}
+        onChange={patch => savePatch(patch)}
+      />
 
       {notice ? (
         <p className={`esettings-notice${notice.error ? " is-error" : ""}`} role="status">

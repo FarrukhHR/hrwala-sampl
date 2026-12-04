@@ -133,7 +133,12 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         </label>
       ))}
     </section>
-    <MessagingPreferences notificationSound={settings.notificationSound} enterToSend={settings.enterToSend} onChange={patch => save({ ...settings, ...patch })} />
+    <MessagingPreferences
+      conversationNotifications={settings.conversationNotifications}
+      notificationSound={settings.notificationSound}
+      enterToSend={settings.enterToSend}
+      onChange={patch => save({ ...settings, ...patch })}
+    />
     <section className="candidate-settings-section candidate-alert-preferences">
       <h3>Job Alert Preferences</h3>
       <p>Email Frequency</p>

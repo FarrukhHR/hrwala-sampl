@@ -30,6 +30,7 @@ import { loadMessages, subscribeMessages } from "./messages";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 import { syncEmployerProfile } from "./live-employers";
+import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
 
 const assets = "/assets/portal-account/";
@@ -437,22 +438,31 @@ export default function EmployerDashboard() {
         setMessagesUnread(hasUnread);
 
         const currentIds = new Set(msgs.map(m => m.id));
-        if (knownMessageIds.current) {
+        const previousIds = knownMessageIds.current;
+        knownMessageIds.current = currentIds;
+        if (previousIds) {
           const incoming = msgs.filter(
-            m => !knownMessageIds.current!.has(m.id) && m.senderId !== userId,
+            m => !previousIds.has(m.id) && m.senderId !== userId,
           );
           const newest = incoming[incoming.length - 1];
-          if (newest && activeSection !== 4 && readEmployerPrefs().candidateMessages) {
+          const prefs = readEmployerPrefs();
+          if (newest && activeSection !== 4 && prefs.candidateMessages && prefs.conversationNotifications) {
             const app = applications.find(a => a.id === newest.applicationId);
+            let candidatePhoto = app?.avatarUrl || app?.profile?.photoUrl || "";
+            if (!candidatePhoto && app?.candidateEmail) {
+              const dir = await listCandidateDirectory().catch(() => []);
+              const targetEmail = app.candidateEmail.toLowerCase();
+              candidatePhoto = dir.find(c => c.email.toLowerCase() === targetEmail)?.photoUrl || "";
+            }
+            if (!active) return;
             setMessageToast({
               id: newest.id,
               senderName: app?.candidateName || "Candidate",
-              photoUrl: app?.avatarUrl || app?.profile?.photoUrl || selfPhotoUrl || undefined,
+              photoUrl: candidatePhoto || selfPhotoUrl || undefined,
             });
             void playNotificationSound("employer", "messages");
           }
         }
-        knownMessageIds.current = currentIds;
       } catch {}
     }
 

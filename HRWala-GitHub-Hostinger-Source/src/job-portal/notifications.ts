@@ -17,11 +17,11 @@ function readSetting(role: NotificationRole, key: string, fallback: boolean) {
 export function notificationEnabled(role: NotificationRole, kind: NotificationKind) {
   if (role === "candidate") {
     return kind === "messages"
-      ? readSetting(role, "messages", true)
+      ? readSetting(role, "messages", true) && readSetting(role, "conversationNotifications", true)
       : readSetting(role, "application", true);
   }
   return kind === "messages"
-    ? readSetting(role, "candidateMessages", true)
+    ? readSetting(role, "candidateMessages", true) && readSetting(role, "conversationNotifications", true)
     : readSetting(role, "newApplications", true);
 }
 
