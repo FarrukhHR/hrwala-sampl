@@ -2337,7 +2337,7 @@ useEffect(() => {
                 01 / Finance
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[108.235px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:106"
               >
                 Budgeting
@@ -2384,7 +2384,7 @@ useEffect(() => {
                 02 / People
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[186.353px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:114"
               >
                 Talent Acquisition
@@ -2431,7 +2431,7 @@ useEffect(() => {
                 03 / People
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[762.71px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[136.471px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[762.71px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:122"
               >
                 On-boarding
@@ -2478,7 +2478,7 @@ useEffect(() => {
                 04 / Operations
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[20.122px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491.92px] tracking-[-0.4141px] w-[231.529px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[20.122px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491.92px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:130"
               >{`Leaves & Attendance`}</p>
               <p
@@ -2524,7 +2524,7 @@ useEffect(() => {
                 05 / Finance
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3648.31px] tracking-[-0.4141px] w-[72.471px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3648.31px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:140"
               >
                 Payroll
@@ -2571,7 +2571,7 @@ useEffect(() => {
                 06 / People
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[19.317px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3648.18px] tracking-[-0.4141px] w-[233.412px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[19.317px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3648.18px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:148"
               >
                 Employee Dashboard
@@ -2618,7 +2618,7 @@ useEffect(() => {
                 07 / Operations
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[759.88px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[114.824px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[759.88px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:156"
               >
                 Separation
@@ -2665,7 +2665,7 @@ useEffect(() => {
                 08 / Finance
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.173px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[190.118px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:164"
               >
                 Employee Benefits
@@ -2713,7 +2713,7 @@ useEffect(() => {
                 09 / Growth
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[23.051px] leading-[normal] left-[108.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.12px] tracking-[-0.4141px] w-[247.529px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.051px] leading-[normal] left-[108.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.12px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:206"
               >
                 360° Performance
@@ -2760,7 +2760,7 @@ useEffect(() => {
                 10 / Operations
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.885px] leading-[normal] left-[430.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.49px] tracking-[-0.4141px] w-[159.059px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[430.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.49px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:214"
               >
                 HR Dashboards
@@ -2807,7 +2807,7 @@ useEffect(() => {
                 11 / Growth
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.885px] leading-[normal] left-[760.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[113.882px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[760.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:222"
               >
                 E-Learning
@@ -2854,7 +2854,7 @@ useEffect(() => {
                 12 / Operations
               </p>
               <p
-                className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[22.885px] leading-[normal] left-[1087.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[203.294px]"
+                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[1087.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
                 data-node-id="228:230"
               >{`Discipline & Policies`}</p>
               <p

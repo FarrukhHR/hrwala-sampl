@@ -41,17 +41,24 @@ const degreeOptions = [
   "MPhil", "MEd", "MArch", "MDS", "LLM", "PhD", "Postdoctoral", "Professional Certificate"
 ];
 const fieldOfStudyOptions = [
-  "Accounting", "Agriculture", "Architecture", "Artificial Intelligence", "Banking & Finance",
-  "Biochemistry", "Biology", "Biomedical Engineering", "Business Administration", "Chemistry",
-  "Civil Engineering", "Commerce", "Communication Studies", "Computer Science", "Data Science",
-  "Dentistry", "Economics", "Education", "Electrical Engineering", "Electronics", "English",
-  "Environmental Sciences", "Fashion & Textile", "Fine Arts", "Food Science", "Graphic Design",
-  "Hotel & Hospitality Management", "Human Resource Management", "Information Technology",
-  "International Relations", "Islamic Studies", "Journalism & Mass Communication", "Law",
-  "Marketing", "Mathematics", "Mechanical Engineering", "Media Studies", "Medicine", "Nursing",
-  "Pharmacy", "Philosophy", "Physics", "Political Science", "Psychology", "Public Administration",
-  "Social Sciences", "Sociology", "Software Engineering", "Statistics", "Supply Chain Management",
-  "Urdu", "Veterinary Sciences", "Other"
+  "Accounting", "Aerospace", "Agriculture", "Anthropology", "Arabic",
+  "Architecture", "Artificial Intelligence", "Arts", "Banking", "Biochemistry",
+  "Biology", "Biomedical", "Biotechnology", "Botany", "Business Administration",
+  "Chemical", "Chemistry", "Civil", "Commerce", "Computer Engineering",
+  "Computer Science", "Cyber Security", "Data Science", "Dentistry", "Design",
+  "Economics", "Education", "Electrical", "Electronics", "English",
+  "Environmental Engineering", "Environmental Science", "Finance", "Fine Arts", "Food Science",
+  "Forestry", "Geography", "Geology", "History", "Home Economics",
+  "Hospitality and Tourism", "Human Resources", "Industrial", "Information Technology", "International Relations",
+  "Islamic Studies", "Journalism", "Law", "Library and Information Science", "Linguistics",
+  "Literature", "Management Sciences", "Marketing", "Mass Communication", "Mathematics",
+  "Mechanical", "Mechatronics", "Media Studies", "Medical Laboratory Technology", "Medicine",
+  "Metallurgy", "Microbiology", "Mining", "Nursing", "Nutrition",
+  "Pakistan Studies", "Persian", "Petroleum", "Pharmacy", "Philosophy",
+  "Physical Education", "Physics", "Physiotherapy", "Political Science", "Project Management",
+  "Psychology", "Public Administration", "Public Health", "Science", "Social Work",
+  "Sociology", "Software Engineering", "Statistics", "Supply Chain Management", "Telecommunication",
+  "Textile", "Urdu", "Veterinary Science", "Zoology"
 ];
 const institutionOptions = [
   "Aga Khan University", "Air University", "Allama Iqbal Open University", "Bahauddin Zakariya University",
