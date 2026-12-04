@@ -58,3 +58,29 @@
 .candidate-conversations-placeholder>div{padding:22px;border:1px solid #e4ebf5;border-radius:14px;display:grid;gap:12px}
 .candidate-conversations-placeholder span{display:block;height:14px;width:40%;max-width:260px;border-radius:5px;background:#edf2f8}
 .candidate-conversations-placeholder span+span{height:10px;width:65%;max-width:420px;background:#f4f7fb}
+
+/* Messages owns the remaining viewport; only conversations and bubbles scroll. */
+:is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages']{
+  display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;
+}
+:is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] .dashboard-shared-header{flex-shrink:0}
+:is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] main.dashboard-shell{
+  flex:1;min-height:0;height:auto!important;grid-template-rows:minmax(0,1fr);overflow:hidden!important;
+}
+:is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] .dashboard-content-transition,
+:is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] .dashboard-content-panel.is-active{
+  height:100%!important;min-height:0;overflow:hidden!important;
+}
+.candidate-messages{display:flex;flex-direction:column;min-height:0}
+.candidate-messages>h2,.candidate-messages-divider,.candidate-messages-error{flex-shrink:0}
+.candidate-messages-workspace{flex:1;height:auto;min-height:0}
+@media(max-width:800px){
+  :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] main.dashboard-shell{
+    display:grid;grid-template-rows:auto minmax(0,1fr);margin-bottom:0;
+  }
+  .candidate-messages{height:100%;overflow:hidden}
+  .candidate-messages-workspace{overflow:hidden}
+  .candidate-message-list{flex-shrink:0;max-height:min(150px,20dvh)}
+  .candidate-message-thread{flex:1;min-height:0}
+  .candidate-message-bubbles{min-height:0;max-height:none}
+}
