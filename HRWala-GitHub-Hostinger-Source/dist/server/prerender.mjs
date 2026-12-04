@@ -1546,6 +1546,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 // src/ProfileVideoPlayer.tsx
 function ProfileVideoPlayer({ src, className = "", label = "Profile video" }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const [muted, setMuted] = useState(false);
 	const [previewError, setPreviewError] = useState(false);
 	const previewRef = useRef(null);
 	const videoRef = useRef(null);
@@ -1646,16 +1647,27 @@ function ProfileVideoPlayer({ src, className = "", label = "Profile video" }) {
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-label": label,
-			children: [/* @__PURE__ */ jsx("button", {
-				ref: closeRef,
-				type: "button",
-				className: "hr-video-close",
-				onClick: () => setIsOpen(false),
-				children: "Close ✕"
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "hr-video-actions",
+				children: [/* @__PURE__ */ jsx("button", {
+					ref: closeRef,
+					type: "button",
+					className: "hr-video-close",
+					onClick: () => setIsOpen(false),
+					children: "Close ✕"
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "hr-video-close",
+					"aria-label": muted ? "Turn sound on" : "Turn sound off",
+					"aria-pressed": muted,
+					onClick: () => setMuted((value) => !value),
+					children: muted ? "Volume off" : "Volume on"
+				})]
 			}), /* @__PURE__ */ jsx("video", {
 				ref: videoRef,
 				src,
 				autoPlay: true,
+				muted,
 				controls: false,
 				disablePictureInPicture: true,
 				disableRemotePlayback: true,
