@@ -96,7 +96,7 @@ export default function EmployerJobs({
               const meta = [
                 job.companyName || fallbackCompanyName || "Company",
                 job.industry,
-                job.location,
+                [job.country || "Pakistan", job.location].filter(Boolean).join(" · "),
                 jobTypeLabel(job.jobType),
               ]
                 .filter(Boolean)

@@ -205,7 +205,6 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               <h1 id="job-preview-title">{job.title}</h1>
               <p>
                 {job.company} · {job.city}
-                {job.city !== "Remote" ? ", Pakistan" : ""}
               </p>
               <div className="job-tags">
                 <span>{jobTypeLabel(job.type)}</span>

@@ -68,7 +68,7 @@ export async function submitJobApplication(
     jobTitle: job.jobTitle,
     jobCategory: job.industry,
     companyName: job.companyName,
-    jobLocation: job.location,
+    jobLocation: [job.country, job.location].filter(Boolean).join(" · "),
     appliedDate: new Intl.DateTimeFormat("en-GB", {
       day: "2-digit",
       month: "short",

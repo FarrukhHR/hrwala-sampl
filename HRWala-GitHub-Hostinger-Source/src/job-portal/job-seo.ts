@@ -49,8 +49,8 @@ export function jobSchema(job: PostedJobRecord) {
             "@type": "Place",
             address: {
               "@type": "PostalAddress",
-              addressLocality: job.location,
-              addressCountry: "PK",
+              addressLocality: job.location || undefined,
+              addressCountry: job.country || "Pakistan",
             },
           },
         }),

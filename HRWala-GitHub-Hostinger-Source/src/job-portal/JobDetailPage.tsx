@@ -90,7 +90,7 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
           <article>
             <h1>{job.jobTitle}</h1>
             <p>
-              {job.companyName} | {job.location} | {jobTypeLabel(job.jobType)}
+              {job.companyName} | {[job.country, job.location].filter(Boolean).join(" · ")} | {jobTypeLabel(job.jobType)}
             </p>
             <p>{job.salaryRange || "Salary not disclosed"}</p>
             <p>

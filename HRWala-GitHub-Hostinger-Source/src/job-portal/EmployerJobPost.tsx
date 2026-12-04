@@ -14,6 +14,7 @@ export type JobPostDraft = {
   certification: string;
   skills: string;
   technicalSkills: string;
+  country: string;
   location: string;
   industry: string;
   jobType: string;
@@ -84,6 +85,7 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     certification: str("certification"),
     skills: str("skills"),
     technicalSkills: str("technicalSkills"),
+    country: str("country") || "Pakistan",
     location: str("location"),
     industry: str("industry"),
     jobType: jobTypeLabel(str("jobType")),
@@ -132,6 +134,7 @@ const emptyJobDraft: JobPostDraft = {
   certification: "",
   skills: "",
   technicalSkills: "",
+  country: "Pakistan",
   location: "",
   industry: "",
   jobType: "",
@@ -169,6 +172,16 @@ const jobTypeOptions = [
   "Contract",
   "Internship",
 ] as const;
+const countryOptions = [
+  "Afghanistan", "Algeria", "Argentina", "Australia", "Austria", "Bahrain",
+  "Bangladesh", "Belgium", "Brazil", "Canada", "China", "Denmark", "Egypt",
+  "Finland", "France", "Germany", "Greece", "Hong Kong", "India", "Indonesia",
+  "Iran", "Iraq", "Ireland", "Italy", "Japan", "Jordan", "Kuwait", "Malaysia",
+  "Mexico", "Netherlands", "New Zealand", "Nigeria", "Norway", "Oman",
+  "Pakistan", "Poland", "Portugal", "Qatar", "Romania", "Saudi Arabia",
+  "Singapore", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden",
+  "Switzerland", "Türkiye", "United Arab Emirates", "United Kingdom",
+] as const;
 
 const ageRangeOptions = [
   "Open to all ages",
@@ -180,11 +193,11 @@ const ageRangeOptions = [
   "40+ years",
 ] as const;
 
-function formatLocation(loc: string) {
+function formatLocation(loc: string, country = "Pakistan") {
   const clean = loc.trim();
-  if (!clean) return "Not specified";
-  if (clean.toLowerCase() === "remote" || clean.includes(",")) return clean;
-  return `${clean}, Pakistan`;
+  if (clean.toLowerCase() === "remote") return `${country || "Pakistan"} · Remote`;
+  if (!clean) return country || "Not specified";
+  return `${country || "Pakistan"} · ${clean}`;
 }
 
 function formatVacancies(val: string) {
@@ -226,6 +239,7 @@ function trimDraft(draft: JobPostDraft): JobPostDraft {
     certification: draft.certification.trim(),
     skills: normalizeList(draft.skills),
     technicalSkills: normalizeList(draft.technicalSkills),
+    country: draft.country.trim(),
     location: draft.location.trim(),
     industry: draft.industry.trim(),
     jobType: draft.jobType.trim(),
@@ -256,6 +270,7 @@ export default function EmployerJobPost({
         ...emptyJobDraft,
         ...stored,
         jobType: jobTypeLabel(stored.jobType),
+        country: typeof stored.country === "string" ? stored.country : "Pakistan",
       };
     }
     catch { return emptyJobDraft; }
@@ -293,9 +308,14 @@ export default function EmployerJobPost({
   function updateField<K extends keyof JobPostDraft>(key: K, value: JobPostDraft[K]) {
     setDraft(current => ({ ...current, [key]: value }));
   }
+  const pakistanSelected = draft.country.trim().toLowerCase() === "pakistan";
 
   function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!draft.country.trim()) {
+      event.currentTarget.querySelector<HTMLInputElement>('[name="country"]')?.focus();
+      return;
+    }
     if (salaryError) {
       event.currentTarget.querySelector<HTMLInputElement>('[name="salaryMaximum"]')?.focus();
       return;
@@ -357,7 +377,7 @@ export default function EmployerJobPost({
 
   if (step === "preview") {
     const benefitItems = parseBenefits(draft.benefits);
-    const metaLine = [draft.industry, formatLocation(draft.location), jobTypeLabel(draft.jobType)]
+    const metaLine = [draft.industry, formatLocation(draft.location, draft.country), jobTypeLabel(draft.jobType)]
       .filter(Boolean)
       .join("  ·  ");
 
@@ -475,7 +495,7 @@ export default function EmployerJobPost({
 
   if (step === "success") {
     const summaryLine = lastPosted
-      ? [lastPosted.jobTitle, formatLocation(lastPosted.location), jobTypeLabel(lastPosted.jobType)]
+      ? [lastPosted.jobTitle, formatLocation(lastPosted.location, lastPosted.country), jobTypeLabel(lastPosted.jobType)]
           .filter(Boolean)
           .join(" · ")
       : "";
@@ -650,15 +670,46 @@ export default function EmployerJobPost({
           </label>
 
           <label className="ejp-field">
-            <span>Location</span>
+            <span>Country</span>
+            <input
+              type="text"
+              name="country"
+              list="ejp-country-options"
+              aria-label="Country"
+              value={draft.country}
+              placeholder="Select or type country"
+              required
+              autoComplete="country-name"
+              onChange={event => {
+                const country = event.target.value;
+                setDraft(current => ({
+                  ...current,
+                  country,
+                  location:
+                    country.trim().toLowerCase() === "pakistan" || !country.trim()
+                      ? current.location
+                      : "",
+                }));
+              }}
+            />
+            <datalist id="ejp-country-options">
+              {countryOptions.map(country => <option key={country} value={country} />)}
+            </datalist>
+          </label>
+
+          <label className="ejp-field">
+            <span>City</span>
             <select
               name="location"
-              aria-label="Location"
+              aria-label="City"
               value={draft.location}
-              required
+              required={pakistanSelected}
+              disabled={!!draft.country.trim() && !pakistanSelected}
               onChange={event => updateField("location", event.target.value)}
             >
-              <option value="" disabled>Select location</option>
+              <option value="" disabled>
+                {draft.country.trim() && !pakistanSelected ? "City not required" : "Select city"}
+              </option>
               {locationOptions.map(city => (
                 <option key={city} value={city}>{city}</option>
               ))}

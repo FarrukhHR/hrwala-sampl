@@ -10,7 +10,9 @@ export function jobFromRecord(record: PostedJobRecord, featured = false): Job {
     id: record.id,
     title: record.jobTitle,
     company: record.companyName,
-    city: record.location,
+    city: record.country
+      ? `${record.country}${record.location ? ` · ${record.location}` : ""}`
+      : record.location,
     featured,
     sector: record.industry,
     role: record.jobTitle,

@@ -71,7 +71,7 @@ export default function CandidateProfile({ draft, photoUrl, videoUrl, academics,
     <ProfileTable title="Profession" columns={['Field', 'Sector', 'Experience']} rows={professions} />
     <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
     <ProfileTable title="Expertise" columns={['Responsibilities', 'Details']} rows={expertise} className="candidate-profile-expertise" />
-    <ProfileTable title="Skill Set" columns={['Skill', 'Tools', 'Skill level', 'Years practiced']} rows={skills} />
+    <ProfileTable title="Skill Set" columns={['Skill', 'Skill level', 'Years practiced']} rows={skills.map(row => [row[0], row[2], row[3]])} />
     {videoUrl && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
       <h2>Profile Video</h2>
       <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />

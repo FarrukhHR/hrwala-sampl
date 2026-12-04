@@ -654,7 +654,7 @@ function jobFromRecord(record, featured = false) {
 		id: record.id,
 		title: record.jobTitle,
 		company: record.companyName,
-		city: record.location,
+		city: record.country ? `${record.country}${record.location ? ` · ${record.location}` : ""}` : record.location,
 		featured,
 		sector: record.industry,
 		role: record.jobTitle,
@@ -743,8 +743,8 @@ function jobSchema(job) {
 			"@type": "Place",
 			address: {
 				"@type": "PostalAddress",
-				addressLocality: job.location,
-				addressCountry: "PK"
+				addressLocality: job.location || void 0,
+				addressCountry: job.country || "Pakistan"
 			}
 		} },
 		...type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {},
@@ -1016,7 +1016,7 @@ async function submitJobApplication(job, kind, cv) {
 		jobTitle: job.jobTitle,
 		jobCategory: job.industry,
 		companyName: job.companyName,
-		jobLocation: job.location,
+		jobLocation: [job.country, job.location].filter(Boolean).join(" · "),
 		appliedDate: new Intl.DateTimeFormat("en-GB", {
 			day: "2-digit",
 			month: "short",
@@ -1467,8 +1467,7 @@ function JobPreviewSheet({ job, onClose }) {
 							/* @__PURE__ */ jsxs("p", { children: [
 								job.company,
 								" · ",
-								job.city,
-								job.city !== "Remote" ? ", Pakistan" : ""
+								job.city
 							] }),
 							/* @__PURE__ */ jsxs("div", {
 								className: "job-tags",
@@ -1709,7 +1708,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 					/* @__PURE__ */ jsxs("p", { children: [
 						job.companyName,
 						" | ",
-						job.location,
+						[job.country, job.location].filter(Boolean).join(" · "),
 						" | ",
 						jobTypeLabel(job.jobType)
 					] }),

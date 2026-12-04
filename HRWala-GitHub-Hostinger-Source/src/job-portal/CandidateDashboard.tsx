@@ -514,14 +514,18 @@ function SearchableSelect({
     </div>
   );
 }
-function ToolsInput({
+function CommaInput({
   value,
   onChange,
   name,
+  label,
+  placeholder,
 }: {
   value: string;
   onChange: (value: string) => void;
   name: string;
+  label: string;
+  placeholder: string;
 }) {
   const tools = value ? value.split(",").map(tool => tool.trim()).filter(Boolean) : [];
   const [current, setCurrent] = useState("");
@@ -579,9 +583,10 @@ function ToolsInput({
       <input
         ref={input}
         name={`${name}.entry`}
-        aria-label="Tools"
+        aria-label={label}
+        required={!value.trim()}
         value={current}
-        placeholder={tools.length ? "Add another..." : "Type a tool and press comma (,)"}
+        placeholder={tools.length ? "Add another..." : placeholder}
         onChange={event => {
           const next = event.target.value;
           if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(next)) {
@@ -1254,7 +1259,7 @@ export default function CandidateDashboard() {
       const valid =
         skillEntries.length > 0 &&
         skillEntries.every(
-          entry => entry.skill.trim() && entry.tools.trim() && entry.practiced.trim() && entry.level.trim(),
+          entry => entry.skill.trim() && entry.practiced.trim() && entry.level.trim(),
         );
       return valid ? null : "Please complete all skill set fields (including tools) before continuing.";
     }
@@ -1829,12 +1834,9 @@ export default function CandidateDashboard() {
                             placeholder="Enter your responsibility" onChange={event => update("responsibility", event.target.value)} />
                         </label>
                         <label className="dashboard-field"><span>Details</span>
-                          <span className="dashboard-expertise-textarea">
-                            <textarea name={`expertise[${index}].details`} value={entry.details} required={required} maxLength={150}
-                              aria-describedby={`expertise-count-${index}`} placeholder="Describe your responsibilities (up to 150 characters)"
-                              onChange={event => update("details", event.target.value)} />
-                            <span id={`expertise-count-${index}`} className="dashboard-character-count">{entry.details.length}/150</span>
-                          </span>
+                          <CommaInput name={`expertise[${index}].details`} label="Expertise details"
+                            value={entry.details} placeholder="Type a detail and press comma (,)"
+                            onChange={value => update("details", value)} />
                         </label>
                       </div>
                     </div>;
@@ -1874,11 +1876,8 @@ export default function CandidateDashboard() {
                       </div>}
                       <div className="dashboard-skill-fields">
                         <label className="dashboard-field"><span>Skill</span>
-                          <input name={`skills[${index}].skill`} value={entry.skill} placeholder="Enter your skill" required={required}
-                            onChange={event => update("skill", event.target.value)} />
-                        </label>
-                        <label className="dashboard-field"><span>Tools</span>
-                          <ToolsInput name={`skills[${index}].tools`} value={entry.tools} onChange={value => update("tools", value)} />
+                          <CommaInput name={`skills[${index}].skill`} label="Skills" value={entry.skill}
+                            placeholder="Type a skill and press comma (,)" onChange={value => update("skill", value)} />
                         </label>
                         <label className="dashboard-field"><span>Years Practiced</span>
                           <DurationInput
