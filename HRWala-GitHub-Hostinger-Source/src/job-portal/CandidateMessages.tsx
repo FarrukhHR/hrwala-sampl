@@ -8,11 +8,13 @@ import {
   type PortalMessage,
 } from "./messages";
 import type { JobApplication } from "./applications";
+import { notificationEnabled, playNotificationSound } from "./notifications";
 import "./candidate-messages.css";
 
 type Props = {
   mode?: "candidate" | "employer";
   applications?: JobApplication[];
+  active?: boolean;
 };
 
 function formatMessageTime(value: string) {
@@ -26,7 +28,11 @@ function formatMessageTime(value: string) {
   }).format(date);
 }
 
-export default function CandidateMessages({ mode = "candidate", applications: suppliedApplications }: Props) {
+export default function CandidateMessages({
+  mode = "candidate",
+  applications: suppliedApplications,
+  active = true,
+}: Props) {
   const [applications, setApplications] = useState<JobApplication[]>(suppliedApplications || []);
   const [messages, setMessages] = useState<PortalMessage[]>([]);
   const [userId, setUserId] = useState("");
@@ -37,6 +43,7 @@ export default function CandidateMessages({ mode = "candidate", applications: su
   const [error, setError] = useState("");
   const sendingRef = useRef(false);
   const bubbleList = useRef<HTMLDivElement>(null);
+  const knownMessageIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
     if (suppliedApplications) setApplications(suppliedApplications);
@@ -59,7 +66,21 @@ export default function CandidateMessages({ mode = "candidate", applications: su
         setUserId(data.user.id);
         setApplications(loadedApplications);
         const loadedMessages = await loadMessages(loadedApplications.map(app => app.id));
-        if (active && request === version) setMessages(loadedMessages);
+        if (active && request === version) {
+          const currentIds = new Set(loadedMessages.map(message => message.id));
+          const previousIds = knownMessageIds.current;
+          const incoming = loadedMessages.filter(
+            message =>
+              previousIds &&
+              !previousIds.has(message.id) &&
+              message.senderId !== data.user.id,
+          );
+          if (incoming.length && notificationEnabled(mode, "messages")) {
+            void playNotificationSound(mode, "messages");
+          }
+          knownMessageIds.current = currentIds;
+          setMessages(loadedMessages);
+        }
       } catch (reason) {
         if (active && request === version) {
           setError(reason instanceof Error ? reason.message : "Messages could not be loaded.");
@@ -108,6 +129,22 @@ export default function CandidateMessages({ mode = "candidate", applications: su
   }, [conversations, selectedApplicationId]);
 
   const selected = conversations.find(item => item.application.id === selectedApplicationId) || null;
+  const [readMessages, setReadMessages] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}") as Record<string, string>;
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    if (!active || !selected?.latest || !userId) return;
+    const readAt = readMessages[selected.application.id] || "";
+    if (selected.latest.senderId === userId || selected.latest.createdAt <= readAt) return;
+    const next = { ...readMessages, [selected.application.id]: selected.latest.createdAt };
+    localStorage.setItem("hrwala-read-messages", JSON.stringify(next));
+    setReadMessages(next);
+  }, [active, readMessages, selected, userId]);
 
   useEffect(() => {
     const list = bubbleList.current;
@@ -153,10 +190,15 @@ export default function CandidateMessages({ mode = "candidate", applications: su
       ) : (
         <div className="candidate-messages-workspace">
           <div className="candidate-message-list" aria-label="Conversations">
-            {conversations.map(({ application, latest }) => (
+            {conversations.map(({ application, latest }) => {
+              const unread =
+                !!latest &&
+                latest.senderId !== userId &&
+                latest.createdAt > (readMessages[application.id] || "");
+              return (
               <button
                 type="button"
-                className={`candidate-message-row${selectedApplicationId === application.id ? " is-open" : ""}`}
+                className={`candidate-message-row${selectedApplicationId === application.id ? " is-open" : ""}${unread ? " is-unread" : ""}`}
                 key={application.id}
                 onClick={() => setSelectedApplicationId(application.id)}
               >
@@ -165,9 +207,12 @@ export default function CandidateMessages({ mode = "candidate", applications: su
                   <small>{application.jobTitle}</small>
                   <span className="candidate-message-preview">{latest?.body}</span>
                 </span>
-                <time dateTime={latest?.createdAt}>{latest ? formatMessageTime(latest.createdAt) : ""}</time>
+                <span className="candidate-message-meta">
+                  <time dateTime={latest?.createdAt}>{latest ? formatMessageTime(latest.createdAt) : ""}</time>
+                  {unread ? <span className="candidate-message-unread">New</span> : null}
+                </span>
               </button>
-            ))}
+            );})}
           </div>
 
           {selected ? (

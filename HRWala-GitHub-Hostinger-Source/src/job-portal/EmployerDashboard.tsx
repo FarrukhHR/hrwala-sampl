@@ -24,6 +24,7 @@ import EmployerJobs from "./EmployerJobs";
 import EmployerProfile from "./EmployerProfile";
 import EmployerSettings from "./EmployerSettings";
 import CandidateMessages from "./CandidateMessages";
+import { notificationEnabled, playNotificationSound } from "./notifications";
 import { formatPhone, profileCities } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
 
@@ -164,6 +165,7 @@ export default function EmployerDashboard() {
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
+  const knownApplicationIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
     const updateSection = () => {
@@ -333,7 +335,20 @@ export default function EmployerDashboard() {
       try {
         await migrateLocalJobs(readEmployerJobs());
         const [jobs, apps] = await Promise.all([loadEmployerJobs(), loadRemoteApplications()]);
-        if (active) { setPostedJobs(jobs); setApplications(apps); }
+        if (active) {
+          const currentIds = new Set(apps.map(app => app.id));
+          const previousIds = knownApplicationIds.current;
+          if (
+            previousIds &&
+            apps.some(app => !previousIds.has(app.id)) &&
+            notificationEnabled("employer", "applications")
+          ) {
+            void playNotificationSound("employer", "applications");
+          }
+          knownApplicationIds.current = currentIds;
+          setPostedJobs(jobs);
+          setApplications(apps);
+        }
       } catch(error) {
         if(active) setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to sync jobs.'});
       } finally { busy = false; }
@@ -341,8 +356,21 @@ export default function EmployerDashboard() {
     void sync();
     const interval = window.setInterval(() => { if (!document.hidden) void sync(); }, 30000);
     const refresh = () => { void sync(); };
+    const applicationsChannel = supabase
+      .channel(`hrwala-employer-applications-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "hrwala_job_applications" },
+        () => void sync(),
+      )
+      .subscribe();
     window.addEventListener('focus', refresh);
-    return () => { active = false; clearInterval(interval); window.removeEventListener('focus', refresh); };
+    return () => {
+      active = false;
+      clearInterval(interval);
+      void supabase.removeChannel(applicationsChannel);
+      window.removeEventListener('focus', refresh);
+    };
   }, [savedProfile.email]);
 
   function selectSection(index: number) {
@@ -963,7 +991,11 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 4}
             inert={activeSection !== 4}
           >
-            <CandidateMessages mode="employer" applications={applications} />
+            <CandidateMessages
+              mode="employer"
+              applications={applications}
+              active={activeSection === 4}
+            />
           </div>
 
           <div

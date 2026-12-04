@@ -7,6 +7,7 @@ type EmployerSettingsData = {
   candidateMessages: boolean;
   interviewUpdates: boolean;
   jobListingExpiry: boolean;
+  notificationSound: boolean;
   companyVisibility: "everyone" | "candidates";
 };
 
@@ -16,9 +17,10 @@ const STORAGE_KEY = "hrwala-employer-settings";
 
 const defaultSettings: EmployerSettingsData = {
   newApplications: true,
-  candidateMessages: false,
+  candidateMessages: true,
   interviewUpdates: true,
   jobListingExpiry: true,
+  notificationSound: true,
   companyVisibility: "everyone",
 };
 
@@ -299,7 +301,7 @@ export default function EmployerSettings({
       <section className="esettings-notifications" aria-label="Hiring Notifications">
         <div className="esettings-notifications-head">
           <h3>Hiring Notifications</h3>
-          <span className="esettings-email-col">Email</span>
+          <span className="esettings-email-col">Enabled</span>
         </div>
 
         <div className="esettings-list">
@@ -321,6 +323,22 @@ export default function EmployerSettings({
               </span>
             </label>
           ))}
+          <label className="esettings-row">
+            <span className="esettings-row-text">
+              <strong>Notification sound</strong>
+              <small>Play a soft sound for enabled in-app notifications.</small>
+            </span>
+            <span className="esettings-toggle">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settings.notificationSound}
+                aria-label="Notification sound"
+                onChange={event => savePatch({ notificationSound: event.target.checked })}
+              />
+              <span aria-hidden="true" />
+            </span>
+          </label>
         </div>
       </section>
 

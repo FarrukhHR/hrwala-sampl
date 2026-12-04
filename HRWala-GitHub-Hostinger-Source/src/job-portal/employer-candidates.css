@@ -34,6 +34,8 @@
 }
 .ecand-row:last-child{border-bottom:0}
 .ecand-row:hover{background:#fafcff}
+.ecand-row.is-seen{background:#fafbfd}
+.ecand-row.is-seen .ecand-person-text strong{color:#53647a}
 .ecand-person-btn{
   min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;
   text-align:left;cursor:pointer
@@ -51,6 +53,8 @@
 .ecand-person-text small{
   font:400 13px/1.4 DashboardPoppins,sans-serif;color:#757575;overflow-wrap:anywhere
 }
+.ecand-new-badge{width:fit-content;padding:2px 7px;border-radius:999px;background:#edf2f8;color:#5f7187!important;font-size:9px!important;font-weight:700}
+.ecand-new-badge.is-new{background:#e0f2e8;color:#12843b!important}
 .ecand-applied-cell{min-width:0}
 .ecand-applied-btn{
   padding:0;border:0;background:transparent;text-align:left;

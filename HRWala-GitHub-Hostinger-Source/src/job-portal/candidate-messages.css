@@ -10,12 +10,15 @@
 .candidate-message-list{display:flex;min-width:0;min-height:0;flex-direction:column;gap:10px;overflow-y:auto}
 .candidate-message-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;min-width:0;padding:14px;border:1px solid #d9e3ef;border-radius:11px;background:#fff;color:#111;text-align:left;cursor:pointer}
 .candidate-message-row:hover,.candidate-message-row.is-open{border-color:#0144ab;background:#f5f9ff}
+.candidate-message-row.is-unread{border-color:#9ec0f2;background:#eef5ff}
 .candidate-message-row>span{min-width:0}
 .candidate-message-row strong,.candidate-message-row small,.candidate-message-preview{display:block}
 .candidate-message-row strong{overflow:hidden;font-size:15px;text-overflow:ellipsis;white-space:nowrap}
 .candidate-message-row small{margin-top:2px;color:#576780;font-size:11px}
 .candidate-message-preview{overflow:hidden;margin-top:8px;color:#40526a;font-size:12px;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}
 .candidate-message-row time{color:#748298;font:400 10px/1.4 DashboardPoppins,sans-serif;text-align:right;white-space:nowrap}
+.candidate-message-meta{display:flex;align-items:flex-end;flex-direction:column;gap:7px}
+.candidate-message-unread{padding:2px 7px;border-radius:999px;background:#0144ab;color:#fff;font-size:9px;font-weight:700;line-height:1.4}
 .candidate-message-thread{display:flex;min-width:0;min-height:0;flex-direction:column;border:1px solid #d9e3ef;border-radius:14px;overflow:hidden;background:#fff}
 .candidate-message-thread header{flex-shrink:0;padding:14px 18px;border-bottom:1px solid #e6edf6;background:#f8fbff}
 .candidate-message-thread h3{margin:0;font-size:16px}

@@ -458,7 +458,7 @@ export default function EmployerCandidates({
                 const subtitle = [app.candidateCity, app.candidateHeadline].filter(Boolean).join(" · ");
 
                 return (
-                  <article key={app.id} className="ecand-row">
+                  <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}`}>
                     <button
                       type="button"
                       className="ecand-person-btn"
@@ -481,6 +481,9 @@ export default function EmployerCandidates({
                         <strong>{app.candidateName}</strong>
                         <small>{subtitle || "Candidate profile"}</small>
                         <small className="ecand-submission-kind">{app.submissionKind === "cv" ? "CV" : "Profile"}</small>
+                        <small className={`ecand-new-badge${app.status === "Applied" ? " is-new" : ""}`}>
+                          {app.status === "Applied" ? "New" : "Seen"}
+                        </small>
                       </span>
                     </button>
 

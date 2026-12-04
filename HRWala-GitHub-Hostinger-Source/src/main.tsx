@@ -4,6 +4,9 @@ import App from './App'
 import './index.css'
 import './mobile-top.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
+import { installNotificationSoundPrimer } from './job-portal/notifications';
+
+installNotificationSoundPrimer();
 
 function PrerenderHandoff() {
   React.useLayoutEffect(() => {

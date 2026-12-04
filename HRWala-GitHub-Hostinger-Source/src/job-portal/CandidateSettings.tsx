@@ -6,6 +6,7 @@ type Settings = {
   application: boolean;
   interviews: boolean;
   messages: boolean;
+  notificationSound: boolean;
   frequency: "Daily" | "Weekly" | "Off";
   visibility: "applications" | "all";
   showPhone: boolean;
@@ -14,7 +15,8 @@ type Settings = {
 const defaultSettings: Settings = {
   application: true,
   interviews: true,
-  messages: false,
+  messages: true,
+  notificationSound: true,
   frequency: "Weekly",
   visibility: "applications",
   showPhone: false,
@@ -134,7 +136,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
     <section className="candidate-notifications">
       <div className="candidate-notifications-header">
         <h3>Notifications</h3>
-        <span className="candidate-email-heading">Email</span>
+        <span className="candidate-email-heading">Enabled</span>
       </div>
       {[
         ["application", "Application Updates"],
@@ -149,6 +151,22 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
           </span>
         </label>
       ))}
+    </section>
+    <section className="candidate-settings-section">
+      <h3>In-app Sound</h3>
+      <label className="candidate-notification-row">
+        <span>Notification sound</span>
+        <span className="candidate-toggle">
+          <input
+            type="checkbox"
+            checked={settings.notificationSound}
+            onChange={event =>
+              save({ ...settings, notificationSound: event.target.checked })
+            }
+          />
+          <span />
+        </span>
+      </label>
     </section>
     <section className="candidate-settings-section candidate-alert-preferences">
       <h3>Job Alert Preferences</h3>
