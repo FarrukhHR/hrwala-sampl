@@ -6,4 +6,10 @@ const key =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
 
-export const supabase = createClient(url, key);
+export const supabase = createClient(url, key, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});

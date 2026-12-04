@@ -150,10 +150,17 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
   const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
 
-  function openSelectProfile(event: MouseEvent<HTMLAnchorElement>) {
+  async function openAccount(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    if (window.location.pathname !== "/select-profile") {
-      history.pushState({}, "", "/select-profile");
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    const storedRole = localStorage.getItem("hrwala-portal-role");
+    const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
+    const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
+    setMenuOpen(false);
+    if (window.location.pathname !== target) {
+      history.pushState({}, "", target);
       window.dispatchEvent(new PopStateEvent("popstate"));
     }
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -204,9 +211,9 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
       {isAuthenticated && accountRoute ? (
         <a
-          href="/select-profile"
-          onClick={openSelectProfile}
-          aria-label="Select your profile"
+          href={accountRoute || "/select-profile"}
+          onClick={openAccount}
+          aria-label={isAuthenticated ? "Open your dashboard" : "Select your profile"}
           className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
           data-node-id="474:14188"
           data-name="Maroon blazer portrait on pale blue 1"
@@ -228,9 +235,9 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         </a>
       ) : (
         <a
-          href="/select-profile"
-          onClick={openSelectProfile}
-          aria-label="Select your profile"
+          href={accountRoute || "/select-profile"}
+          onClick={openAccount}
+          aria-label={isAuthenticated ? "Open your dashboard" : "Select your profile"}
           className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
           data-node-id="474:14188"
           data-name="Maroon blazer portrait on pale blue 1"
