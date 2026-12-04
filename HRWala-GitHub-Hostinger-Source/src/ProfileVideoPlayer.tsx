@@ -140,7 +140,10 @@ export default function ProfileVideoPlayer({ src, className = "", label = "Profi
                 ref={videoRef}
                 src={src}
                 autoPlay
-                controls
+                controls={false}
+                disablePictureInPicture
+                disableRemotePlayback
+                onContextMenu={event => event.preventDefault()}
                 loop
                 playsInline
                 preload="auto"
