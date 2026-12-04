@@ -207,10 +207,36 @@ export async function listCandidateDirectory(signal?: AbortSignal): Promise<Cand
   return remoteRecords;
 }
 
-/** Fetch the signed-in user's original editable profile, not directory display rows. */
+/** Restore an account profile, including legacy profiles saved with job applications. */
 export async function loadOwnCandidateProfile(userId: string) {
   const { data, error } = await supabase.from("hrwala_candidate_profiles")
     .select("payload, photo_data").eq("id", userId).maybeSingle();
   if (error) throw new Error("Your saved profile could not be loaded. Please retry before creating a new profile.");
-  return data as { payload: Record<string,string>; photo_data: string | null } | null;
+  const existing = data as { payload: Record<string,string>; photo_data: string | null } | null;
+  if (String(existing?.payload?.profileComplete) === "true") {
+    return { ...existing!, payload: { ...existing!.payload, profileComplete: "true" } };
+  }
+
+  // Before profile sync existed, profile applications already stored the original draft.
+  // Restrict recovery to this authenticated account; never search another user's email.
+  for (let offset = 0; ; offset += 50) {
+    const { data: applications, error: applicationError } = await supabase.from("hrwala_job_applications")
+      .select("payload").eq("candidate_id", userId).eq("kind", "profile")
+      .order("created_at", { ascending: false }).range(offset, offset + 49);
+    if (applicationError) throw new Error("Unable to check your existing profile. Please try again.");
+    for (const application of applications || []) {
+      const snapshot = application.payload?.profile;
+      const draft = snapshot?.draft;
+      if (!draft || String(draft.profileComplete) !== "true" || !draft.fullName) continue;
+      const payload = { ...draft, profileComplete: "true" } as Record<string,string>;
+      const photo = typeof snapshot.photoUrl === "string" && !snapshot.photoUrl.startsWith("blob:") ? snapshot.photoUrl : null;
+      const { error: saveError } = await supabase.from("hrwala_candidate_profiles").upsert({
+        id: userId, payload, photo_data: photo, updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+      if (saveError) throw new Error("Your existing profile was found but could not be restored. Please try again.");
+      return { payload, photo_data: photo };
+    }
+    if (!applications || applications.length < 50) break;
+  }
+  return existing;
 }
