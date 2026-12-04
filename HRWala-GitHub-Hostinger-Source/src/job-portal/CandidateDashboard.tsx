@@ -35,10 +35,13 @@ const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Accou
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionFrom: string; completionTo: string };
 const degreeOptions = [
-  "Matric / SSC", "O Levels", "Intermediate / HSSC", "A Levels", "DAE", "Diploma",
-  "Associate Degree", "BA", "BSc", "BBA", "BCom", "BS", "BEd", "BArch", "BDS",
-  "BE", "BEng", "LLB", "MBBS", "Pharm-D", "MA", "MSc", "MBA", "MCom", "MS",
-  "MPhil", "MEd", "MArch", "MDS", "LLM", "PhD", "Postdoctoral", "Professional Certificate"
+  "Post-Doc", "DSc", "DLitt", "PHD", "EdD", "DBA", "EngD", "MD, USA",
+  "M Phil", "MS", "ME", "MSc Hons", "MBA", "EMBA", "MPA", "LLM", "MPH", "MEd",
+  "PharmD", "DPT", "DVM", "MBBS", "LLB", "BArch", "MA", "MSc", "BDS", "BS",
+  "BE", "BSc Engineering", "BBA Hons", "BEd", "BA Hons", "BSc Hons", "BA",
+  "BSc", "BCom", "Associate Degree", "DAE", "Diploma in IT", "Polytechnic Dip",
+  "A Levels", "FA", "FSc", "ICS", "ICom", "IB Diploma", "High School Dip",
+  "O Levels", "IGCSE", "Matric / SSC", "Middle School", "Junior School"
 ];
 const fieldOfStudyOptions = [
   "Accounting", "Aerospace", "Agriculture", "Anthropology", "Arabic",
