@@ -67,3 +67,14 @@
   .candidate-job-row.is-saved>.candidate-job-date:last-of-type{grid-column:1/-1;grid-row:3;padding-top:0;border-top:0;text-align:left}
 }
 @media(prefers-reduced-motion:reduce){.candidate-jobs-tabs button,.candidate-jobs-content{animation:none;transition:none}}
+
+/* Applied cards have three items; no empty avatar column. */
+.candidate-job-row.is-applied .candidate-job-main { min-width:0; }
+.candidate-job-row.is-applied .candidate-job-main h2,
+.candidate-job-row.is-applied .candidate-job-main p { overflow-wrap:anywhere; }
+.candidate-job-row.is-applied .candidate-job-main small { display:inline-block;margin-top:8px;color:#0144ab;font-size:12px;line-height:1.5; }
+@media(min-width:801px) {
+  .candidate-job-row.is-applied { grid-template-columns:minmax(0,1fr) auto auto;gap:24px;min-height:112px;padding:20px 24px; }
+  .candidate-job-row.is-applied .candidate-job-date { white-space:nowrap;justify-self:end; }
+  .candidate-job-row.is-applied .candidate-job-status { justify-self:end;white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.4; }
+}
