@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 import { ageFromBirthDate, displayBirthDate, formatCNIC, formatPhone } from "./personal-details";
 
 export type ProfileRow = string[];
@@ -215,6 +216,18 @@ export async function loadOwnCandidateProfile(userId: string) {
   const existing = data as { payload: Record<string,string>; photo_data: string | null } | null;
   if (String(existing?.payload?.profileComplete) === "true") {
     return { ...existing!, payload: { ...existing!.payload, profileComplete: "true" } };
+  }
+
+  // Preserve a newer completed profile on the original device before considering older applications.
+  const { data: { session } } = await supabase.auth.getSession();
+  let cached: Record<string,string> = {};
+  try { cached = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}"); } catch { /* No local profile. */ }
+  if (session?.user.id === userId && cached?.profileComplete === "true" &&
+      cached.email?.toLowerCase() === session.user.email?.toLowerCase()) {
+    const photo = await loadProfilePhoto(cached.email);
+    const photoData = photo ? await profilePhotoUrl(photo) : "";
+    await syncCandidateProfileToDirectory(cached, photoData);
+    return { payload: cached, photo_data: photoData || null };
   }
 
   // Before profile sync existed, profile applications already stored the original draft.
