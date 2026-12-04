@@ -1,19 +1,21 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://hrwala.net/</loc></url>
-  <url><loc>https://hrwala.net/discover</loc></url>
-  <url><loc>https://hrwala.net/jobs</loc></url>
-  <url><loc>https://hrwala.net/about</loc></url>
-  <url><loc>https://hrwala.net/contact</loc></url>
-  <url><loc>https://hrwala.net/privacy-policy</loc></url>
-  <url><loc>https://hrwala.net/terms</loc></url>
-  <url><loc>https://hrwala.net/blog</loc></url>
-  <url><loc>https://hrwala.net/blog/write-a-cv-pakistan</loc></url>
-  <url><loc>https://hrwala.net/blog/prepare-for-job-interview</loc></url>
-  <url><loc>https://hrwala.net/jobs-in-lahore</loc></url>
-  <url><loc>https://hrwala.net/jobs-in-karachi</loc></url>
-  <url><loc>https://hrwala.net/jobs-in-islamabad</loc></url>
-  <url><loc>https://hrwala.net/jobs-in-rawalpindi</loc></url>
-  <url><loc>https://hrwala.net/jobs-in-faisalabad</loc></url>
-  <url><loc>https://hrwala.net/jobs-in-remote</loc></url>
-  <url><loc>https://hrwala.net/jobs/graphic-designer-management-consultant-lahore--cf5499ce-1c47-48d8-8098-f1034a0ef70a</loc></url>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://hrwala.net/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://hrwala.net/discover</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://hrwala.net/jobs</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
