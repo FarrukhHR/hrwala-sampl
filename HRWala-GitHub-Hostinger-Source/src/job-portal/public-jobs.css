@@ -695,6 +695,7 @@
   place-items: center;
   padding: 20px;
   z-index: 5;
+  animation: job-apply-shade-in 180ms ease-out both;
 }
 .job-apply-dialog {
   position: relative;
@@ -705,6 +706,8 @@
   border-radius: 20px;
   padding: 28px;
   box-shadow: 0 20px 70px #0003;
+  transform-origin: center;
+  animation: job-apply-zoom-in 260ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
 }
 .job-apply-dialog h2 {
   margin: 0 25px 8px 0;
@@ -731,7 +734,7 @@
   gap: 8px;
   width: 100%;
   text-align: left;
-  background: #e7f1ff;
+  background: rgba(231, 241, 255, 0.62);
   border: 2px solid #0144ab;
   color: #0144ab;
   border-radius: 12px;
@@ -744,14 +747,22 @@
 }
 .job-send-profile span {
   font-size: 10px;
-  background: #0144ab;
-  color: white;
+  background: rgba(1, 68, 171, 0.1);
+  color: #0144ab;
   border-radius: 20px;
   padding: 4px 8px;
 }
 .job-send-profile small {
   width: 100%;
   font-size: 13px;
+}
+@keyframes job-apply-shade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes job-apply-zoom-in {
+  from { opacity: 0; transform: scale(0.88) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 .job-send-cv {
   border: 1px solid #dbe5f2;
@@ -1023,6 +1034,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .job-apply-backdrop,
+  .job-apply-dialog,
   .job-sheet-backdrop,
   .job-preview-sheet,
   .public-job-card {
