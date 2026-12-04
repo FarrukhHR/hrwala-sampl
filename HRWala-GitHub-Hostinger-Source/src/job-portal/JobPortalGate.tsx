@@ -26,6 +26,14 @@ const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
 const employerDashboardPath = (path: string) => /^\/employer-dashboard\/?$/.test(path);
 const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
+function hasRememberedVerifiedSession() {
+  try {
+    const project = new URL(import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co").hostname.split(".")[0];
+    const session = JSON.parse(localStorage.getItem(`sb-${project}-auth-token`) || "null");
+    return !!(session?.access_token && session.user?.id && session.user.email_confirmed_at &&
+      Number(session.expires_at) > Date.now() / 1000);
+  } catch { return false; }
+}
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -175,15 +183,14 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     return () => document.documentElement.classList.remove("hrwala-portal-active");
   }, [routePath]);
   const privatePage = employerDashboardPath(path) || dashboardPath(path) || candidatesPath(routePath);
-  const [access, setAccess] = useState<"checking" | "allowed" | "denied">("checking");
+  const [access, setAccess] = useState<"checking" | "allowed" | "denied">(() => hasRememberedVerifiedSession() ? "allowed" : "checking");
   useEffect(() => {
     let active = true;
     if (!privatePage) return;
-    setAccess("checking");
     const check = async () => {
-      const { data, error } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getSession();
       if (!active) return;
-      if (!error && data.user?.email_confirmed_at) { setAccess("allowed"); return; }
+      if (!error && data.session?.user.email_confirmed_at) { setAccess("allowed"); return; }
       setAccess("denied");
       const intent = employerDashboardPath(path) || candidatesPath(routePath) ? "post" : "find";
       history.replaceState({}, "", `/login?intent=${intent}`);
@@ -193,7 +200,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange(() => { window.setTimeout(() => { if (active) void check(); }, 0); });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [path, privatePage]);
-  if (privatePage && access !== "allowed") return <main className="public-content-page"><p role="status">Checking your login...</p></main>;
+  if (privatePage && access !== "allowed" && !hasRememberedVerifiedSession()) return null;
   return (
     <div className="hrwala-route" key={path}>
       {publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
