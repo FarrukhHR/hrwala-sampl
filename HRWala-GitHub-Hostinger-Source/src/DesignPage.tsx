@@ -1373,7 +1373,7 @@ useEffect(() => {
               data-node-id="413:596"
             />
             <div
-              className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]"
+              className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[14px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]"
               data-node-id="413:597"
             >
               <p className="leading-[normal]">Find Your Dream Job</p>
@@ -1475,7 +1475,7 @@ useEffect(() => {
               data-node-id="413:603"
             />
             <div
-              className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%+173px)] not-italic text-[14.18px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2836px] w-[138px]"
+              className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%+173px)] not-italic text-[14px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2836px] w-[138px]"
               data-node-id="413:604"
             >
               <p className="leading-[normal]">Start Hiring</p>
@@ -1489,7 +1489,7 @@ useEffect(() => {
           data-node-id="188:19"
         />
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-559.12px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-2039.76px)] tracking-[-0.2635px] w-[157.176px]"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-559.12px)] not-italic text-[14px] text-center text-white top-[calc(50%-2039.76px)] tracking-[-0.2635px] w-[157.176px]"
           data-node-id="188:20"
         >
           <p className="leading-[normal]">Explore Job Portal</p>
@@ -1755,7 +1755,7 @@ useEffect(() => {
               data-node-id="35:93"
             />
             <p
-              className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[25.251px] leading-[normal] left-[115.76px] not-italic text-[15.059px] text-white top-[564.76px] tracking-[-0.3012px] w-[92.995px]"
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[25.251px] leading-[normal] left-[115.76px] not-italic text-[14px] text-white top-[564.76px] tracking-[-0.3012px] w-[92.995px]"
               data-node-id="35:94"
             >
               Job Portal
@@ -2268,7 +2268,7 @@ useEffect(() => {
           data-node-id="299:40"
         />
         <div
-          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[1250.79px] not-italic text-[12.235px] text-center text-white top-[7578.35px] tracking-[-0.7341px] whitespace-nowrap"
+          className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[1250.79px] not-italic text-[14px] text-center text-white top-[7578.35px] tracking-[-0.7341px] whitespace-nowrap"
           data-node-id="299:41"
         >
           <p className="leading-[normal]">Subscribe</p>
@@ -2892,7 +2892,7 @@ useEffect(() => {
             data-node-id="228:28"
           />
           <div
-            className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[28px] justify-center leading-[0] left-[calc(50%-532.5px)] not-italic text-[15.059px] text-center text-white top-[calc(50%-369px)] tracking-[-0.3012px] w-[187px]"
+            className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[28px] justify-center leading-[0] left-[calc(50%-532.5px)] not-italic text-[14px] text-center text-white top-[calc(50%-369px)] tracking-[-0.3012px] w-[187px]"
             data-node-id="228:29"
           >
             <p className="leading-[normal]">Explore the Platform</p>

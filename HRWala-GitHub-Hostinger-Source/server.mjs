@@ -79,6 +79,11 @@ const mime = {
   ".pdf": "application/pdf",
 };
 export const server = http.createServer(async (req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000");
   const send = (status, body, type = "text/html; charset=utf-8") => {
     res.writeHead(status, {
       "Content-Type": type,
@@ -88,7 +93,17 @@ export const server = http.createServer(async (req, res) => {
     res.end(req.method === "HEAD" ? undefined : body);
   };
   try {
+    if ((req.url || "").length > 8192) { send(414, "URI too long", "text/plain"); return; }
     const url = new URL(req.url, "https://hrwala.net");
+    let decodedPath;
+    try { decodedPath = decodeURIComponent(url.pathname); }
+    catch { send(400, "Bad request", "text/plain"); return; }
+    if (decodedPath.includes("\\") || decodedPath.includes("\0") || decodedPath.split("/").some(segment => segment === ".." || (segment.startsWith(".") && segment !== ".well-known"))) {
+      send(400, "Bad request", "text/plain"); return;
+    }
+    if (/^\/server(?:\/|$)/i.test(decodedPath) || /\.map$/i.test(decodedPath)) {
+      send(404, "Not found", "text/plain"); return;
+    }
     if (!["GET", "HEAD"].includes(req.method)) {
       send(405, "Method not allowed", "text/plain");
       return;
@@ -189,4 +204,7 @@ export const server = http.createServer(async (req, res) => {
     );
   }
 });
+server.headersTimeout = 15000;
+server.requestTimeout = 30000;
+server.keepAliveTimeout = 5000;
 if (process.env.NODE_ENV !== "test") server.listen(Number(process.env.PORT || 3000), "0.0.0.0");

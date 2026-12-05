@@ -3529,7 +3529,7 @@ function Desktop1({ className }) {
 									className: "absolute bg-[#0144ab] h-[39.529px] left-[105px] rounded-[7.529px] top-[1902px] w-[157.176px]",
 									"data-node-id": "413:596"
 								}), /* @__PURE__ */ jsx("div", {
-									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]",
+									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[14px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]",
 									"data-node-id": "413:597",
 									children: /* @__PURE__ */ jsx("p", {
 										className: "leading-[normal]",
@@ -3673,7 +3673,7 @@ function Desktop1({ className }) {
 									className: "absolute bg-[#0144ab] h-[39.529px] left-[824px] rounded-[7.529px] top-[1902px] w-[138px]",
 									"data-node-id": "413:603"
 								}), /* @__PURE__ */ jsx("div", {
-									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%+173px)] not-italic text-[14.18px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2836px] w-[138px]",
+									className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%+173px)] not-italic text-[14px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2836px] w-[138px]",
 									"data-node-id": "413:604",
 									children: /* @__PURE__ */ jsx("p", {
 										className: "leading-[normal]",
@@ -3692,7 +3692,7 @@ function Desktop1({ className }) {
 					className: "absolute bg-[#0144ab] h-[39.529px] left-[82.29px] rounded-[7.529px] top-[1605.65px] w-[157.176px]",
 					"data-node-id": "188:19"
 				}), /* @__PURE__ */ jsx("div", {
-					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-559.12px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-2039.76px)] tracking-[-0.2635px] w-[157.176px]",
+					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-559.12px)] not-italic text-[14px] text-center text-white top-[calc(50%-2039.76px)] tracking-[-0.2635px] w-[157.176px]",
 					"data-node-id": "188:20",
 					children: /* @__PURE__ */ jsx("p", {
 						className: "leading-[normal]",
@@ -4025,7 +4025,7 @@ function Desktop1({ className }) {
 									className: "absolute bg-[#0144ab] h-[41.033px] left-[94.12px] rounded-[7.529px] top-[556.29px] w-[123.469px]",
 									"data-node-id": "35:93"
 								}), /* @__PURE__ */ jsx("p", {
-									className: "[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[25.251px] leading-[normal] left-[115.76px] not-italic text-[15.059px] text-white top-[564.76px] tracking-[-0.3012px] w-[92.995px]",
+									className: "[word-break:break-word] absolute font-['Poppins:Bold'] h-[25.251px] leading-[normal] left-[115.76px] not-italic text-[14px] text-white top-[564.76px] tracking-[-0.3012px] w-[92.995px]",
 									"data-node-id": "35:94",
 									children: "Job Portal"
 								})]
@@ -4696,7 +4696,7 @@ function Desktop1({ className }) {
 					className: "absolute bg-[#f6ac04] h-[36.706px] left-[1187.47px] rounded-[16.941px] top-[7559.94px] w-[127.059px]",
 					"data-node-id": "299:40"
 				}), /* @__PURE__ */ jsx("div", {
-					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:SemiBold'] justify-center leading-[0] left-[1250.79px] not-italic text-[12.235px] text-center text-white top-[7578.35px] tracking-[-0.7341px] whitespace-nowrap",
+					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] justify-center leading-[0] left-[1250.79px] not-italic text-[14px] text-center text-white top-[7578.35px] tracking-[-0.7341px] whitespace-nowrap",
 					"data-node-id": "299:41",
 					children: /* @__PURE__ */ jsx("p", {
 						className: "leading-[normal]",
@@ -5470,7 +5470,7 @@ function Desktop1({ className }) {
 							className: "absolute bg-[#0144ab] h-[45.176px] left-[89.76px] rounded-[7.529px] top-[3273.59px] w-[193.613px]",
 							"data-node-id": "228:28"
 						}), /* @__PURE__ */ jsx("div", {
-							className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:ExtraBold'] h-[28px] justify-center leading-[0] left-[calc(50%-532.5px)] not-italic text-[15.059px] text-center text-white top-[calc(50%-369px)] tracking-[-0.3012px] w-[187px]",
+							className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[28px] justify-center leading-[0] left-[calc(50%-532.5px)] not-italic text-[14px] text-center text-white top-[calc(50%-369px)] tracking-[-0.3012px] w-[187px]",
 							"data-node-id": "228:29",
 							children: /* @__PURE__ */ jsx("p", {
 								className: "leading-[normal]",

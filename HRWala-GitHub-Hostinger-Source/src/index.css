@@ -215,7 +215,7 @@ html {
   border-radius: 7.529px;
   background: #0144ab;
   color: #fff;
-  font: 800 15.059px 'Poppins:Bold', sans-serif;
+  font: 700 14px 'Poppins:Bold', sans-serif;
   cursor: pointer;
   pointer-events: auto;
   transition: background-color 180ms ease;
@@ -2083,3 +2083,100 @@ body, #root { min-width:0;max-width:100%; }
 
 .hr-video-actions { display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:10px; }
 .hr-video-actions .hr-video-close { margin:0; }
+
+/* Unified site-wide button typography: Bold (700) & consistent 14px font size */
+:is(
+  .jp-page .jp-primary,
+  .jp-modal .jp-primary,
+  .jp-search > .jp-primary,
+  .jp-page .jp-app-button,
+  .jp-tabs button,
+  .jp-newsletter form button,
+  .jobs-primary,
+  .all-jobs-search .jp-search > .jobs-primary,
+  .jobs-filter-actions .jobs-primary,
+  .jobs-filter-actions > button:last-child,
+  .jobs-save,
+  .job-save,
+  .jobs-load-more,
+  .public-content-page .job-detail-apply,
+  .candidate-sheet-actions .jobs-primary,
+  .candidate-sheet-actions .job-save,
+  .candidate-sheet-action-link,
+  .portal-login-submit,
+  .portal-login-google,
+  .portal-verification form button,
+  .select-profile-dialog-primary,
+  .portal-role-dialog button,
+  .dashboard-form-actions button,
+  .dashboard-academic-add button,
+  .candidate-profile-edit,
+  .candidate-jobs-tabs button,
+  .candidate-message-reply button,
+  .candidate-settings-row > button,
+  .candidate-email-control button,
+  .candidate-account-actions button,
+  .employer-dashboard .employer-submit-btn,
+  .employer-edit-btn,
+  .employer-adjust-banner-btn,
+  .ejp-primary-btn,
+  .ejp-outline-btn,
+  .ejobs-search-btn,
+  .ejobs-post-btn,
+  .ecand-ats-btn,
+  .ecand-reset-empty-btn,
+  .ecand-message-btn,
+  .ecand-message-actions button,
+  .ecand-download-toolbar button,
+  .esettings-password-btn,
+  .esettings-email-btn,
+  .esettings-email-save,
+  .esettings-signout,
+  .esettings-delete,
+  .ebm-primary-btn,
+  .ebm-outline-btn,
+  .ebm-cancel-btn,
+  .ebm-copy-btn,
+  .ebm-reset-btn,
+  .hr-video-close
+) {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  font-synthesis-weight: none;
+}
+
+.jobs-filter-actions > button:last-child {
+  padding: 0 12px !important;
+}
+
+:is(
+  .dashboard-sidebar button.is-active,
+  .dashboard-steps button,
+  .dashboard-mobile-step-list button.is-current,
+  .candidate-cv-builder-option > button,
+  .candidate-jobs-clear,
+  .ecand-show-all-btn,
+  .dashboard-tool-chip button,
+  .ejp-benefit-tag > button
+) {
+  font-weight: 700 !important;
+  font-synthesis-weight: none;
+}
+
+@media (min-width: 768px) {
+  :is(
+    .hero-carousel-cta,
+    .contact-form-submit,
+    .newsletter-form button,
+    .design-page [data-node-id="413:597"],
+    .design-page [data-node-id="413:604"],
+    .design-page [data-node-id="188:20"],
+    .design-page [data-node-id="228:29"],
+    .design-page [data-node-id="299:41"]
+  ) {
+    font-family: "Poppins:Bold", sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    font-synthesis-weight: none;
+  }
+}
