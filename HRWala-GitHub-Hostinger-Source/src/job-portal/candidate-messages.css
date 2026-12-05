@@ -39,6 +39,17 @@
 .candidate-message-reply textarea{flex:1;min-width:0;height:56px;resize:none;padding:9px 11px;border:1px solid #bfcfe1;border-radius:9px;color:#20344e;font:400 12px/1.5 DashboardPoppins,sans-serif}
 .candidate-message-reply button{align-self:stretch;min-width:82px;padding:8px 15px;border:0;border-radius:9px;background:#0144ab;color:#fff;font: 800 13px DashboardPoppins,sans-serif;cursor:pointer}
 .candidate-message-reply button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-message-preview.is-policy-blocked{color:#dc2626;font-style:italic;font-weight:600}
+.candidate-message-bubble.is-policy-blocked{border-color:#fecaca;background:#fff8f8}
+.candidate-message-bubble.is-mine.is-policy-blocked{border-color:#fca5a5;background:#fff5f5}
+.candidate-message-blurred{margin:0;color:#334155;font:500 13px/1.55 DashboardPoppins,sans-serif;filter:blur(5.5px);user-select:none;-webkit-user-select:none;pointer-events:none;opacity:.72;letter-spacing:.04em}
+.candidate-message-policy-alert{margin-top:8px;padding-top:8px;border-top:1px solid #fee2e2;display:flex;flex-direction:column;gap:3px;color:#dc2626;font:500 11.5px/1.45 DashboardPoppins,sans-serif}
+.candidate-message-policy-alert strong{color:#dc2626;font-size:12px;font-weight:700}
+.candidate-message-policy-links{color:#991b1b;font-size:11px}
+.candidate-message-policy-links a{color:#b91c1c;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.candidate-message-policy-links a:hover{color:#7f1d1d}
+.candidate-message-policy-bar{flex-shrink:0;padding:7px 14px;border-top:1px solid #edf2f8;background:#f8fafd;color:#576780;font:500 11px/1.4 DashboardPoppins,sans-serif;text-align:center}
+.candidate-message-policy-bar a{color:#0144ab;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:1100px){
   .candidate-messages-workspace{grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr)}
 }

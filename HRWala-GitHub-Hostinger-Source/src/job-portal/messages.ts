@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { sanitizeMessageForStorage } from "./message-policy";
 
 export type PortalMessage = {
   id: string;
@@ -29,10 +30,20 @@ function normalizeMessages(
 }
 
 export async function loadMessages(applicationIds: string[]): Promise<PortalMessage[]> {
-  const ids = [...new Set(applicationIds.filter(Boolean))];
-  if (!ids.length) return [];
+  const directIds = [...new Set(applicationIds.filter(id => id.startsWith("direct:")).map(id => id.slice(7)))];
+  const directMessages: PortalMessage[] = [];
+  for (let batch = 0; batch < directIds.length; batch += 100) {
+    for (let offset = 0; ; offset += 500) {
+      const { data, error } = await supabase.from("hrwala_direct_messages").select("id,thread_id,sender_id,body,created_at").in("thread_id", directIds.slice(batch, batch + 100)).order("created_at").order("id").range(offset, offset + 499);
+      if (error) throw new Error("Direct messages could not be loaded.");
+      directMessages.push(...(data || []).map(row => ({ id: row.id, applicationId: `direct:${row.thread_id}`, senderId: row.sender_id, body: row.body, createdAt: row.created_at })));
+      if (!data || data.length < 500) break;
+    }
+  }
+  const ids = [...new Set(applicationIds.filter(id => id && !id.startsWith("direct:")))];
+  if (!ids.length) return directMessages;
 
-  const result: PortalMessage[] = [];
+  const result: PortalMessage[] = [...directMessages];
   for (let batch = 0; batch < ids.length; batch += 100) {
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await supabase.from('hrwala_messages')
@@ -59,15 +70,18 @@ export async function sendMessage(applicationId: string, body: string, messageId
   } = await supabase.auth.getUser();
   if (userError || !user) throw new Error("Please sign in again to send a message.");
 
+  const { textToStore } = sanitizeMessageForStorage(message);
+
+  const direct = applicationId.startsWith("direct:");
   const { data, error } = await supabase
-    .from("hrwala_messages")
+    .from(direct ? "hrwala_direct_messages" : "hrwala_messages")
     .insert({
       id: messageId,
-      application_id: applicationId,
+      ...(direct ? { thread_id: applicationId.slice(7) } : { application_id: applicationId }),
       sender_id: user.id,
-      body: message,
+      body: textToStore,
     })
-    .select("id,application_id,sender_id,body,created_at")
+    .select(direct ? "id,thread_id,sender_id,body,created_at" : "id,application_id,sender_id,body,created_at")
     .single();
 
   if (error || !data) {
@@ -75,7 +89,8 @@ export async function sendMessage(applicationId: string, body: string, messageId
   }
 
   window.dispatchEvent(new CustomEvent(MESSAGES_UPDATED_EVENT));
-  return normalizeMessages([data])[0];
+  const row = data as unknown as { id: string; application_id: string; thread_id: string; sender_id: string; body: string; created_at: string };
+  return normalizeMessages([{ ...row, application_id: direct ? `direct:${row.thread_id}` : row.application_id }])[0];
 }
 
 export function subscribeMessages(listener: () => void): () => void {
@@ -86,6 +101,7 @@ export function subscribeMessages(listener: () => void): () => void {
       { event: "INSERT", schema: "public", table: "hrwala_messages" },
       listener,
     )
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "hrwala_direct_messages" }, listener)
     .subscribe();
   const onUpdate = () => listener();
   const onStorage = (event: StorageEvent) => {

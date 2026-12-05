@@ -9,6 +9,7 @@ import {
   type JobApplication,
 } from "./applications";
 import { sendMessage } from "./messages";
+import { evaluateMessagePolicy } from "./message-policy";
 import { ageFromBirthDate, profileCities } from "./personal-details";
 import "./employer-candidates.css";
 import SearchableSelect from "./SearchableSelect";
@@ -414,10 +415,17 @@ export default function EmployerCandidates({
     setMessageBusy(true);
     setMessageStatus("");
     try {
+      const policy = evaluateMessagePolicy(messageText);
       await sendMessage(activeApplication.id, messageText);
       setMessageText("");
-      setMessageStatus("Message sent successfully.");
-      setMessageOpen(false);
+      if (policy.blocked) {
+        setMessageStatus(
+          "This message is against our policies and has been blurred for both parties. View our Privacy Policy & Terms & Conditions.",
+        );
+      } else {
+        setMessageStatus("Message sent successfully.");
+        setMessageOpen(false);
+      }
     } catch (error) {
       setMessageStatus(error instanceof Error ? error.message : "Your message could not be sent.");
     } finally {
@@ -791,6 +799,17 @@ export default function EmployerCandidates({
                         onChange={event => setMessageText(event.target.value)}
                       />
                     </label>
+                    <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "#576780" }}>
+                      Sharing or requesting WhatsApp/phone numbers or emails is blurred automatically under our{" "}
+                      <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: "#0144ab", fontWeight: 700 }}>
+                        Privacy Policy
+                      </a>{" "}
+                      &amp;{" "}
+                      <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: "#0144ab", fontWeight: 700 }}>
+                        Terms &amp; Conditions
+                      </a>
+                      .
+                    </p>
                     <div className="ecand-message-actions">
                       {messageStatus ? <p role="status">{messageStatus}</p> : null}
                       <button type="button" onClick={() => setMessageOpen(false)}>Cancel</button>

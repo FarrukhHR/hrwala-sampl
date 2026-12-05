@@ -8,10 +8,65 @@ export type AppliedCompanyProfile = {
   bannerUrl: string;
 };
 
-export async function loadAppliedCompanyProfile(jobId: string): Promise<AppliedCompanyProfile> {
+export type AppliedCompanyFallback = {
+  companyName?: string;
+  city?: string;
+  sector?: string;
+};
+
+export async function loadAppliedCompanyProfile(
+  jobId: string,
+  fallback?: AppliedCompanyFallback,
+): Promise<AppliedCompanyProfile> {
   const { data, error } = await supabase.rpc("hrwala_applied_company_profile", { p_job_id: jobId });
-  if (error || !data) throw new Error("Company profile is unavailable. You can view it after applying for this company's job.");
-  return data as AppliedCompanyProfile;
+  const rpcData = !error && data ? (data as AppliedCompanyProfile) : null;
+
+  if (rpcData?.profile?.companyName) {
+    let logoUrl = rpcData.logoUrl || "";
+    if (!logoUrl) {
+      const directory = await listEmployerProfiles().catch(() => []);
+      const targetName = rpcData.profile.companyName.trim().toLowerCase();
+      logoUrl =
+        directory.find(
+          (entry) => entry.logoUrl && entry.companyName.trim().toLowerCase() === targetName,
+        )?.logoUrl || "";
+    }
+    return {
+      profile: rpcData.profile,
+      logoUrl,
+      bannerUrl: rpcData.bannerUrl || "",
+    };
+  }
+
+  const fallbackName = (fallback?.companyName || "").trim();
+  if (fallbackName) {
+    const directory = await listEmployerProfiles().catch(() => []);
+    const targetName = fallbackName.toLowerCase();
+    const logoUrl =
+      directory.find(
+        (entry) => entry.logoUrl && entry.companyName.trim().toLowerCase() === targetName,
+      )?.logoUrl || "";
+
+    return {
+      profile: {
+        companyName: fallbackName,
+        contact: "",
+        email: "",
+        city: (fallback?.city || "").trim(),
+        ntn: "",
+        sector: (fallback?.sector || "").trim(),
+        address: "",
+        website: "",
+        overview: "",
+      },
+      logoUrl,
+      bannerUrl: "",
+    };
+  }
+
+  throw new Error(
+    "Company profile is unavailable. You can view it after applying for this company's job.",
+  );
 }
 
 export type EmployerDirectoryRecord = {

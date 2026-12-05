@@ -68,6 +68,7 @@ export default function EmployerJobs({
           <span className="ejobs-col-count">Viewed</span>
           <span className="ejobs-col-count">New</span>
           <span className="ejobs-col-status">Status</span>
+          <span className="ejobs-col-action">Candidate Search</span>
         </div>
 
         <div className="ejobs-list" ref={listRef}>
@@ -103,6 +104,8 @@ export default function EmployerJobs({
                 .filter(Boolean)
                 .join(" · ");
 
+              const searchHref = employeeSearchHref(job);
+
               return (
                 <article key={job.id} className="ejobs-row">
                   <div className="ejobs-title-cell">
@@ -114,9 +117,6 @@ export default function EmployerJobs({
                       <h3>{job.jobTitle}</h3>
                       <p className="ejobs-meta">{meta}</p>
                     </button>
-                    <a className="ejobs-search-employees" href={employeeSearchHref(job)} target="_blank" rel="noopener noreferrer" aria-label={`Search employees for ${job.jobTitle}`}>
-                      Search Employees
-                    </a>
                   </div>
 
                   <div className="ejobs-cell ejobs-cell-deadline" data-label="Deadline">
@@ -187,6 +187,44 @@ export default function EmployerJobs({
                         </div>
                       ) : null}
                     </div>
+                  </div>
+
+                  <div className="ejobs-action-cell">
+                    <a
+                      className="ejobs-search-employees"
+                      href={searchHref}
+                      aria-label={`Search candidate for ${job.jobTitle}`}
+                      onClick={(event) => {
+                        if (
+                          event.defaultPrevented ||
+                          event.button !== 0 ||
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey
+                        ) {
+                          return;
+                        }
+                        event.preventDefault();
+                        history.pushState({}, "", searchHref);
+                        window.dispatchEvent(new PopStateEvent("popstate"));
+                        window.scrollTo({ top: 0, behavior: "auto" });
+                      }}
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                      </svg>
+                      <span>Search Candidate</span>
+                    </a>
                   </div>
                 </article>
               );

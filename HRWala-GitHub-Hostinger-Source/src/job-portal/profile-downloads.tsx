@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import CandidateProfile, { type CandidateProfileProps } from "./CandidateProfile";
@@ -19,7 +20,11 @@ export function saveDownload(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export async function profilePdf(props: CandidateProfileProps): Promise<Blob> {
+export function profilePdf(props: CandidateProfileProps): Promise<Blob> {
+  return profileDocumentPdf(<CandidateProfile {...props} onEdit={undefined} exportMode />);
+}
+
+export async function profileDocumentPdf(content: ReactNode, selector = ".candidate-profile-card"): Promise<Blob> {
   const [{ default: capture }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
   const stage = document.createElement("div");
   stage.className = "candidate-pdf-stage";
@@ -29,9 +34,9 @@ export async function profilePdf(props: CandidateProfileProps): Promise<Blob> {
   document.body.append(stage);
   const root = createRoot(stage);
   try {
-    flushSync(() => root.render(<CandidateProfile {...props} onEdit={undefined} exportMode />));
+    flushSync(() => root.render(content));
     stage.querySelectorAll<HTMLElement>("*").forEach(element => { element.style.boxSizing = "border-box"; });
-    const profile = stage.querySelector<HTMLElement>(".candidate-profile-card")!;
+    const profile = stage.querySelector<HTMLElement>(selector)!;
     // Export a document, without the on-screen card's decorative frame.
     Object.assign(profile.style, { border: "0", borderRadius: "0", boxShadow: "none", padding: "24px 28px" });
     await document.fonts.ready;
@@ -43,10 +48,10 @@ export async function profilePdf(props: CandidateProfileProps): Promise<Blob> {
       logging: false,
       onclone: (_document, element) => {
         const start = element.getBoundingClientRect().top;
-        protectedRows = Array.from(element.querySelectorAll("tr, .candidate-profile-personal dl>div, .candidate-profile-identity, h2"))
+        protectedRows = Array.from(element.querySelectorAll("tr, .candidate-profile-personal dl>div, .candidate-profile-identity, .employee-profile-identity, .employee-profile-overview, .employee-profile-entry, h2"))
           .map(row => {
             const rect = row.getBoundingClientRect();
-            const firstRow = row.tagName === "H2" ? row.parentElement?.querySelector("tbody tr")?.getBoundingClientRect() : undefined;
+            const firstRow = row.tagName === "H2" ? row.parentElement?.querySelector("tbody tr, .employee-profile-entry, .employee-profile-tags")?.getBoundingClientRect() : undefined;
             return { top: rect.top - start, bottom: Math.max(rect.bottom, firstRow?.bottom || 0) - start };
           });
       },

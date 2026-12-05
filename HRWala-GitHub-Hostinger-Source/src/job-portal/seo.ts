@@ -73,6 +73,7 @@ const FAQ_SCHEMA = {
 export function resolveRouteSeo(pathname: string): RouteSeoConfig {
   const clean = pathname.replace(/\/+$/, "") || "/";
 
+  if (clean === "/candidates") return { title: "Employee Portal | HRwala.net", description: "Explore employee profiles, qualifications and skills on HRwala.net.", robots: "index, follow", canonical: `${SITE_ORIGIN}/candidates` };
   const publicPage = publicPages.find(p=>p.path===clean);
   if (publicPage) return { title:`${publicPage.title} | HRwala.net`, description:publicPage.description, robots:"index, follow", canonical:`${SITE_ORIGIN}${clean}` };
   const city = cityPages.find(p=>p.path===clean);

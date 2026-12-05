@@ -1,5 +1,143 @@
-.candidate-company{display:flex;flex-direction:column;gap:20px;min-width:0;width:100%;font-family:DashboardPoppins,sans-serif}
-.candidate-company>.candidate-job-action{align-self:flex-start}
-.candidate-company .employer-profile-view{height:auto;overflow:visible}
-.candidate-company .employer-overview-body{max-height:none;overflow:visible}
-@media(max-width:800px){.candidate-company{gap:14px}}
+.candidate-company {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  font-family: DashboardPoppins, sans-serif;
+}
+
+.candidate-company-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.candidate-company-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d5e2f5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0144ab;
+  font: 700 14px/1.2 DashboardPoppins, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.candidate-company-back:hover {
+  background: #eff5ff;
+  border-color: #a9c4f2;
+}
+
+.candidate-company-back:focus-visible {
+  outline: 2px solid #0144ab;
+  outline-offset: 2px;
+}
+
+.candidate-company .employer-profile-view {
+  height: auto;
+  overflow: visible;
+}
+
+.candidate-company .employer-overview-body {
+  max-height: none;
+  overflow: visible;
+}
+
+.candidate-company-error {
+  padding: 20px;
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  background: #fef2f2;
+  color: #991b1b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.candidate-company-error p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.candidate-company-retry {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #0144ab;
+  color: #fff;
+  font: 700 14px/1.2 DashboardPoppins, sans-serif;
+  cursor: pointer;
+}
+
+.candidate-company-loading {
+  border: 1px solid #e2eaf6;
+  border-radius: 16px;
+  background: #fff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.candidate-company-loading p {
+  margin: 0;
+  font-size: 13px;
+  color: #576780;
+}
+
+.candidate-company-skel-cover {
+  display: block;
+  height: 110px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #eff5ff 0%, #f8fbff 50%, #eff5ff 100%);
+}
+
+.candidate-company-skel-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.candidate-company-skel-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #e6eefc;
+  flex-shrink: 0;
+}
+
+.candidate-company-skel-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.candidate-company-skel-lines span {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: #edf2f9;
+  width: 48%;
+}
+
+.candidate-company-skel-lines span:last-child {
+  width: 30%;
+  height: 11px;
+}
+
+@media (max-width: 800px) {
+  .candidate-company {
+    gap: 12px;
+  }
+}

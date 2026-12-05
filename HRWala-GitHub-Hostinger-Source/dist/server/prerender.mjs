@@ -1518,13 +1518,57 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 	});
 }
 // src/job-portal/live-employers.ts
-async function loadAppliedCompanyProfile(jobId) {
+async function loadAppliedCompanyProfile(jobId, fallback) {
 	const { data, error } = await supabase.rpc("hrwala_applied_company_profile", { p_job_id: jobId });
-	if (error || !data) throw new Error("Company profile is unavailable. You can view it after applying for this company's job.");
-	return data;
+	const rpcData = !error && data ? data : null;
+	if (rpcData?.profile?.companyName) {
+		let logoUrl = rpcData.logoUrl || "";
+		if (!logoUrl) {
+			const directory = await listEmployerProfiles().catch(() => []);
+			const targetName = rpcData.profile.companyName.trim().toLowerCase();
+			logoUrl = directory.find((entry) => entry.logoUrl && entry.companyName.trim().toLowerCase() === targetName)?.logoUrl || "";
+		}
+		return {
+			profile: rpcData.profile,
+			logoUrl,
+			bannerUrl: rpcData.bannerUrl || ""
+		};
+	}
+	const fallbackName = (fallback?.companyName || "").trim();
+	if (fallbackName) {
+		const directory = await listEmployerProfiles().catch(() => []);
+		const targetName = fallbackName.toLowerCase();
+		const logoUrl = directory.find((entry) => entry.logoUrl && entry.companyName.trim().toLowerCase() === targetName)?.logoUrl || "";
+		return {
+			profile: {
+				companyName: fallbackName,
+				contact: "",
+				email: "",
+				city: (fallback?.city || "").trim(),
+				ntn: "",
+				sector: (fallback?.sector || "").trim(),
+				address: "",
+				website: "",
+				overview: ""
+			},
+			logoUrl,
+			bannerUrl: ""
+		};
+	}
+	throw new Error("Company profile is unavailable. You can view it after applying for this company's job.");
+}
+async function listEmployerProfiles() {
+	const { data, error } = await supabase.from("hrwala_employer_logos").select("id,company_name,logo_data");
+	if (error) return [];
+	return (data || []).map((row) => ({
+		id: row.id,
+		companyName: String(row.company_name || ""),
+		email: "",
+		logoUrl: String(row.logo_data || "")
+	})).filter((profile) => profile.companyName);
 }
 // src/job-portal/AppliedCompanyProfile.tsx
-function AppliedCompanyProfile({ jobId, onClose, backLabel = "Back to applied jobs" }) {
+function AppliedCompanyProfile({ jobId, fallback, onClose, backLabel = "Back to applied jobs" }) {
 	const [profile, setProfile] = useState(null);
 	const [error, setError] = useState("");
 	const [attempt, setAttempt] = useState(0);
@@ -1532,7 +1576,7 @@ function AppliedCompanyProfile({ jobId, onClose, backLabel = "Back to applied jo
 		let active = true;
 		setProfile(null);
 		setError("");
-		loadAppliedCompanyProfile(jobId).then((result) => {
+		loadAppliedCompanyProfile(jobId, fallback).then((result) => {
 			if (active) setProfile(result);
 		}).catch((reason) => {
 			if (active) setError(reason instanceof Error ? reason.message : "Unable to load company profile.");
@@ -1540,27 +1584,52 @@ function AppliedCompanyProfile({ jobId, onClose, backLabel = "Back to applied jo
 		return () => {
 			active = false;
 		};
-	}, [jobId, attempt]);
+	}, [
+		jobId,
+		fallback?.companyName,
+		fallback?.city,
+		fallback?.sector,
+		attempt
+	]);
 	return /* @__PURE__ */ jsxs("section", {
 		className: "candidate-company",
 		"aria-label": "Company profile",
-		children: [/* @__PURE__ */ jsx("button", {
-			type: "button",
-			className: "candidate-job-action",
-			onClick: onClose,
-			autoFocus: true,
-			children: backLabel
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "candidate-company-topbar",
+			children: /* @__PURE__ */ jsxs("button", {
+				type: "button",
+				className: "candidate-company-back",
+				onClick: onClose,
+				autoFocus: true,
+				children: [/* @__PURE__ */ jsx("span", {
+					"aria-hidden": "true",
+					children: "←"
+				}), /* @__PURE__ */ jsx("span", { children: backLabel })]
+			})
 		}), error ? /* @__PURE__ */ jsxs("div", {
+			className: "candidate-company-error",
 			role: "alert",
 			children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
 				type: "button",
-				className: "candidate-job-action",
+				className: "candidate-company-retry",
 				onClick: () => setAttempt((value) => value + 1),
 				children: "Try again"
 			})]
-		}) : profile ? /* @__PURE__ */ jsx(EmployerProfile, { ...profile }) : /* @__PURE__ */ jsx("p", {
+		}) : profile ? /* @__PURE__ */ jsx(EmployerProfile, { ...profile }) : /* @__PURE__ */ jsxs("div", {
+			className: "candidate-company-loading",
 			role: "status",
-			children: "Loading company profile..."
+			"aria-busy": "true",
+			children: [
+				/* @__PURE__ */ jsx("span", { className: "candidate-company-skel-cover" }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "candidate-company-skel-body",
+					children: [/* @__PURE__ */ jsx("span", { className: "candidate-company-skel-avatar" }), /* @__PURE__ */ jsxs("div", {
+						className: "candidate-company-skel-lines",
+						children: [/* @__PURE__ */ jsx("span", {}), /* @__PURE__ */ jsx("span", {})]
+					})]
+				}),
+				/* @__PURE__ */ jsx("p", { children: "Loading company profile..." })
+			]
 		})]
 	});
 }
@@ -12791,6 +12860,10 @@ var publicPages = [
 				text: "You can edit profile information and privacy preferences in your dashboard. Use Account & Privacy to manage your account, or email hello@hrwala.net about access, correction or deletion. Records may need to be retained to resolve disputes or meet applicable obligations. Do not share your password or email verification code."
 			},
 			{
+				heading: "Messaging Safety & Restricted Contact Sharing",
+				text: "To protect candidates and employers from off-platform spam, harassment, identity theft, and fake recruitment fees, HRwala automatically checks job-application messages for restricted personal details. Sharing or requesting phone numbers, WhatsApp numbers, personal email addresses, external social or chat links, CNIC numbers, OTP or verification codes, and fee or wallet transfers is automatically masked and blurred for both parties with a policy violation notice. Keep recruitment communication inside your HRwala Messages tab."
+			},
+			{
 				heading: "Browser storage and questions",
 				text: "The site uses browser storage for login sessions, remembered preferences and drafts. Clearing browser storage can remove locally saved drafts and uploads. Contact hello@hrwala.net with privacy questions. This policy should be reviewed whenever data collection or third-party integrations change."
 			}
@@ -12798,12 +12871,16 @@ var publicPages = [
 	},
 	{
 		path: "/terms",
-		title: "Terms of Service",
-		description: "Terms for using HRwala job search, hiring and messaging features.",
+		title: "Terms & Conditions",
+		description: "Terms and policies for using HRwala job search, hiring and messaging features.",
 		sections: [
 			{
 				heading: "Using HRwala",
 				text: "Use an email address you control and provide accurate information. Keep your account credentials private. Use the platform for lawful job search, recruitment and professional communication."
+			},
+			{
+				heading: "Messaging & Anti-Off-Platform Contact Policy",
+				text: "Employers and employees must communicate through HRwala Messages during application screening. Sharing or requesting WhatsApp numbers, personal phone numbers, personal email addresses, external chat or social media handles, CNIC numbers, account passwords, OTP verification codes, or job/registration fees inside conversations is strictly against HRwala policies. Messages that violate this rule are automatically blurred on both sides and flagged with a policy violation warning. Repeated attempts to bypass platform policies may result in messaging restrictions or account suspension."
 			},
 			{
 				heading: "Jobs, applications and communication",

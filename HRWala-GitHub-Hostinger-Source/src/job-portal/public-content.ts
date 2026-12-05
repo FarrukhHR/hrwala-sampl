@@ -54,6 +54,10 @@ export const publicPages: PublicPage[] = [
         text: "You can edit profile information and privacy preferences in your dashboard. Use Account & Privacy to manage your account, or email hello@hrwala.net about access, correction or deletion. Records may need to be retained to resolve disputes or meet applicable obligations. Do not share your password or email verification code.",
       },
       {
+        heading: "Messaging Safety & Restricted Contact Sharing",
+        text: "To protect candidates and employers from off-platform spam, harassment, identity theft, and fake recruitment fees, HRwala automatically checks job-application messages for restricted personal details. Sharing or requesting phone numbers, WhatsApp numbers, personal email addresses, external social or chat links, CNIC numbers, OTP or verification codes, and fee or wallet transfers is automatically masked and blurred for both parties with a policy violation notice. Keep recruitment communication inside your HRwala Messages tab.",
+      },
+      {
         heading: "Browser storage and questions",
         text: "The site uses browser storage for login sessions, remembered preferences and drafts. Clearing browser storage can remove locally saved drafts and uploads. Contact hello@hrwala.net with privacy questions. This policy should be reviewed whenever data collection or third-party integrations change.",
       },
@@ -61,12 +65,16 @@ export const publicPages: PublicPage[] = [
   },
   {
     path: "/terms",
-    title: "Terms of Service",
-    description: "Terms for using HRwala job search, hiring and messaging features.",
+    title: "Terms & Conditions",
+    description: "Terms and policies for using HRwala job search, hiring and messaging features.",
     sections: [
       {
         heading: "Using HRwala",
         text: "Use an email address you control and provide accurate information. Keep your account credentials private. Use the platform for lawful job search, recruitment and professional communication.",
+      },
+      {
+        heading: "Messaging & Anti-Off-Platform Contact Policy",
+        text: "Employers and employees must communicate through HRwala Messages during application screening. Sharing or requesting WhatsApp numbers, personal phone numbers, personal email addresses, external chat or social media handles, CNIC numbers, account passwords, OTP verification codes, or job/registration fees inside conversations is strictly against HRwala policies. Messages that violate this rule are automatically blurred on both sides and flagged with a policy violation warning. Repeated attempts to bypass platform policies may result in messaging restrictions or account suspension.",
       },
       {
         heading: "Jobs, applications and communication",

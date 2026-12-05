@@ -1,3 +1,4 @@
+import { loadDirectConversations } from "./direct-messages";
 import { readConversationCache, storeConversationCache } from "./conversation-cache";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -13,6 +14,7 @@ import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 import { listEmployerProfiles } from "./live-employers";
+import { evaluateMessagePolicy } from "./message-policy";
 import "./candidate-messages.css";
 
 type Props = {
@@ -41,7 +43,7 @@ export default function CandidateMessages({
   const [applications, setApplications] = useState<JobApplication[]>(suppliedApplications?.length ? suppliedApplications : cached?.applications || []);
   const [messages, setMessages] = useState<PortalMessage[]>(cached?.messages || []);
   const [userId, setUserId] = useState(cached?.userId || "");
-  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
+  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("conversation"));
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(!cached);
   const [sending, setSending] = useState(false);
@@ -66,7 +68,7 @@ export default function CandidateMessages({
   const knownMessageIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
-    if (suppliedApplications?.length) setApplications(suppliedApplications);
+    if (suppliedApplications) setApplications(current => [...suppliedApplications, ...current.filter(application => application.id.startsWith("direct:"))]);
   }, [suppliedApplications]);
 
   useEffect(() => {
@@ -135,13 +137,15 @@ export default function CandidateMessages({
       const request = ++version;
       try {
         setError("");
-        const [{ data, error: userError }, loadedApplications] = await Promise.all([
+        const [{ data, error: userError }, jobApplications, directConversations] = await Promise.all([
           supabase.auth.getSession(),
           loadRemoteApplications(),
+          loadDirectConversations(),
         ]);
         if (userError || !data.session?.user) throw new Error("Please sign in again to view messages.");
         if (!active || request !== version) return;
         setUserId(data.session.user.id);
+        const loadedApplications = [...jobApplications, ...directConversations];
         setApplications(loadedApplications);
         const loadedMessages = await loadMessages(loadedApplications.map(app => app.id));
         if (active && request === version) {
@@ -204,11 +208,12 @@ export default function CandidateMessages({
   );
 
   useEffect(() => {
+    if (loading) return;
     if (selectedApplicationId && conversations.some(item => item.application.id === selectedApplicationId)) {
       return;
     }
     setSelectedApplicationId(conversations[0]?.application.id || null);
-  }, [conversations, selectedApplicationId]);
+  }, [conversations, selectedApplicationId, loading]);
 
   const selected = conversations.find(item => item.application.id === selectedApplicationId) || null;
   const [readMessages, setReadMessages] = useState<Record<string, string>>(() => {
@@ -307,6 +312,7 @@ export default function CandidateMessages({
                 !!latest &&
                 latest.senderId !== userId &&
                 latest.createdAt > (readMessages[application.id] || "");
+              const latestPolicy = latest ? evaluateMessagePolicy(latest.body) : null;
               return (
               <button
                 type="button"
@@ -323,7 +329,13 @@ export default function CandidateMessages({
                   <span className="candidate-message-row-text">
                     <strong>{mode === "candidate" ? application.companyName : application.candidateName}</strong>
                     <small>{application.jobTitle}</small>
-                    <span className="candidate-message-preview">{latest?.body}</span>
+                    {latestPolicy?.blocked ? (
+                      <span className="candidate-message-preview is-policy-blocked">
+                        Message hidden &mdash; against our policies
+                      </span>
+                    ) : (
+                      <span className="candidate-message-preview">{latest?.body}</span>
+                    )}
                   </span>
                 </span>
                 <span className="candidate-message-meta">
@@ -356,9 +368,35 @@ export default function CandidateMessages({
               <div ref={bubbleList} className="candidate-message-bubbles" aria-live="polite">
                 {selected.messages.map(message => {
                   const mine = message.senderId === userId;
+                  const policy = evaluateMessagePolicy(message.body);
                   return (
-                    <div className={`candidate-message-bubble${mine ? " is-mine" : ""}`} key={message.id}>
-                      <p>{message.body}</p>
+                    <div
+                      className={`candidate-message-bubble${mine ? " is-mine" : ""}${policy.blocked ? " is-policy-blocked" : ""}`}
+                      key={message.id}
+                    >
+                      {policy.blocked ? (
+                        <>
+                          <p className="candidate-message-blurred" aria-hidden="true">
+                            {policy.blurredMask}
+                          </p>
+                          <div className="candidate-message-policy-alert" role="status">
+                            <strong>This message is against our policies.</strong>
+                            <span>{policy.reason}</span>
+                            <span className="candidate-message-policy-links">
+                              View{" "}
+                              <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                                Privacy Policy
+                              </a>{" "}
+                              &middot;{" "}
+                              <a href="/terms" target="_blank" rel="noopener noreferrer">
+                                Terms &amp; Conditions
+                              </a>
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <p>{message.body}</p>
+                      )}
                       <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                     </div>
                   );
@@ -387,6 +425,16 @@ export default function CandidateMessages({
                   {sending ? "Sending..." : "Send"}
                 </button>
               </form>
+              <div className="candidate-message-policy-bar">
+                Keep communication on HRwala. Sharing phone/WhatsApp numbers or emails is blurred automatically &mdash;{" "}
+                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>{" "}
+                &middot;{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer">
+                  Terms &amp; Conditions
+                </a>
+              </div>
             </div>
           ) : null}
         </div>
