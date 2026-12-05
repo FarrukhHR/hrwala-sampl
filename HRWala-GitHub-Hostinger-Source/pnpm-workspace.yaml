@@ -1,0 +1,4 @@
+# core-js ships ready-to-use files; its postinstall only prints a funding banner.
+# Record this decision explicitly so strict CI installs do not await approval.
+allowBuilds:
+  core-js: false
