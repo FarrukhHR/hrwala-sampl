@@ -53,7 +53,7 @@ export default function CandidateDirectoryCard({
         </div>
 
         <strong className="public-job-salary">
-          {summaryParts.length ? summaryParts.join(" · ") : "Profile ready"}
+          {summaryParts.length ? summaryParts.join(" · ") : candidate.profileComplete === false ? "Profile in progress" : "Profile ready"}
         </strong>
 
         {(primarySkill || secondaryTag || candidate.city) && (

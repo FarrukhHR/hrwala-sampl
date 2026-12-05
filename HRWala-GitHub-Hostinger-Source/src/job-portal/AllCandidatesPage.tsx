@@ -1,3 +1,4 @@
+import AtsFilters from "./AtsFilters";
 import { useEffect, useMemo, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import CandidateDirectoryCard from "./CandidateDirectoryCard";
@@ -11,44 +12,19 @@ import {
 import "./job-portal.css";
 import "./public-jobs.css";
 
-type CandidateFilters = {
-  profession: string;
-  city: string;
-  sector: string;
-  experience: string;
-  skill: string;
-  tools: string;
-  education: string;
-  certification: string;
-  level: string;
-  gender: string;
-  keywords: string;
-};
-
-const empty: CandidateFilters = {
-  profession: "",
-  city: "",
-  sector: "",
-  experience: "",
-  skill: "",
-  tools: "",
-  education: "",
-  certification: "",
-  level: "",
-  gender: "",
-  keywords: "",
-};
+import { emptyEmployeeFilters as empty, readEmployeeFilters, matchesEmployee, type EmployeeFilters as CandidateFilters } from "./employee-search";
 
 export default function AllCandidatesPage() {
+  const params = new URLSearchParams(window.location.search);
   const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<CandidateDirectoryRecord | null>(null);
-  const [query, setQuery] = useState("");
-  const [city, setCity] = useState("");
-  const [search, setSearch] = useState({ query: "", city: "" });
-  const [filters, setFilters] = useState<CandidateFilters>(empty);
-  const [applied, setApplied] = useState<CandidateFilters>(empty);
+  const [query, setQuery] = useState(params.get("q") || "");
+  const [city, setCity] = useState(params.get("city") || "");
+  const [search, setSearch] = useState({ query, city });
+  const [filters, setFilters] = useState<CandidateFilters>(() => readEmployeeFilters(params));
+  const [applied, setApplied] = useState<CandidateFilters>(() => readEmployeeFilters(params));
   const [visible, setVisible] = useState(24);
 
   async function refresh(signal?: AbortSignal) {
@@ -75,7 +51,7 @@ export default function AllCandidatesPage() {
     window.addEventListener("focus", update);
     const interval = setInterval(() => {
       if (!document.hidden) update();
-    }, 30000);
+    }, 15000);
     return () => {
       controller.abort();
       clearInterval(interval);
@@ -85,61 +61,15 @@ export default function AllCandidatesPage() {
     };
   }, []);
 
-  const filtered = useMemo(
-    () =>
-      candidates.filter((c) => {
-        const text = [
-          c.fullName,
-          c.headline,
-          c.city,
-          c.sector,
-          c.professions.flat().join(" "),
-          c.experiences.flat().join(" "),
-          c.expertise.flat().join(" "),
-          c.skills.flat().join(" "),
-          c.academics.flat().join(" "),
-          c.certifications.flat().join(" "),
-        ]
-          .join(" ")
-          .toLowerCase();
-
-        const has = (source: string | undefined, value: string) =>
-          !value || (source || "").toLowerCase().includes(value.toLowerCase());
-
-        return (
-          search.query
-            .toLowerCase()
-            .split(/\s+/)
-            .filter(Boolean)
-            .every((t) => text.includes(t)) &&
-          has(c.city, search.city) &&
-          has(c.professions.map((r) => r[0]).join(" ") + " " + c.headline, applied.profession) &&
-          has(c.city, applied.city) &&
-          has(c.sector, applied.sector) &&
-          has(c.experienceYears, applied.experience) &&
-          has(c.skills.map((r) => r[0]).join(" "), applied.skill) &&
-          has(c.skills.map((r) => r[1]).join(" "), applied.tools) &&
-          has(c.academics.map((r) => r[0]).join(" "), applied.education) &&
-          has(c.certifications.map((r) => r[0]).join(" "), applied.certification) &&
-          has(c.skills.map((r) => r[2]).join(" "), applied.level) &&
-          has(c.gender, applied.gender) &&
-          applied.keywords
-            .toLowerCase()
-            .split(/\s+/)
-            .filter(Boolean)
-            .every((t) => text.includes(t))
-        );
-      }),
-    [candidates, search, applied],
-  );
+  const filtered = useMemo(() => candidates.filter(candidate => matchesEmployee(candidate, applied, search.query, search.city)), [candidates, search, applied]);
 
   useEffect(() => setVisible(24), [search, applied]);
 
   const coreFields: [keyof CandidateFilters, string, (c: CandidateDirectoryRecord) => string[]][] = [
-    ["profession", "Profession", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
+    ["role", "Role", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
     ["city", "City", (c) => [c.city]],
     ["sector", "Sector", (c) => [c.sector]],
-    ["experience", "Experience", (c) => [c.experienceYears]],
+    ["experience", "Experience Range", (c) => [c.experienceYears]],
   ];
 
   const qualificationFields: [
@@ -147,12 +77,12 @@ export default function AllCandidatesPage() {
     string,
     (c: CandidateDirectoryRecord) => string[],
   ][] = [
-    ["skill", "General Skills", (c) => c.skills.map((r) => r[0] || "")],
-    ["tools", "Tools & Tech", (c) => c.skills.map((r) => r[1] || "")],
-    ["education", "Education", (c) => c.academics.map((r) => r[0] || "")],
+    ["technical", "Technical Skills", (c) => c.skills.flatMap((r) => [r[0] || "", r[1] || ""])],
+    ["skills", "General Skills", (c) => c.skills.map((r) => r[0] || "")],
+    ["education", "Minimum Education", (c) => c.academics.map((r) => r[0] || "")],
     ["certification", "Certification", (c) => c.certifications.map((r) => r[0] || "")],
-    ["level", "Skill Level", (c) => c.skills.map((r) => r[2] || "")],
-    ["gender", "Gender", (c) => [c.gender]],
+    ["license", "License & Registration", (c) => [c.license || ""]],
+    ["age", "Age Range", (c) => [c.age ? `${c.age} years` : ""]],
   ];
 
   const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
@@ -171,11 +101,9 @@ export default function AllCandidatesPage() {
       >
         <option value="">Any {label.toLowerCase()}</option>
         {[
-          ...new Set(
-            candidates
+          ...new Set([filters[key], ...candidates
               .flatMap((c) => get(c).flatMap((v) => v.split(",").map((s) => s.trim())))
-              .filter(Boolean),
-          ),
+              .filter(Boolean)].filter(Boolean)),
         ]
           .sort()
           .map((value) => (
@@ -186,7 +114,7 @@ export default function AllCandidatesPage() {
   );
 
   return (
-    <div className="all-jobs-page">
+    <div className="all-jobs-page employee-directory">
       <PublicPageHeader />
       <main className="all-jobs-main">
         <section className="all-jobs-search">
@@ -214,7 +142,7 @@ export default function AllCandidatesPage() {
                 placeholder="City"
               />
               <button type="submit" className="jobs-primary">
-                Search candidates
+                Search Employees
               </button>
             </form>
           </div>
@@ -226,69 +154,19 @@ export default function AllCandidatesPage() {
         </section>
 
         <div className="all-jobs-body">
-          <aside className="jobs-filters">
-            <div className="jobs-filters-head">
-              <h2>
-                ATS <span>Filters</span>
-              </h2>
-              {activeFilterCount > 0 && (
-                <span className="jobs-filters-count">{activeFilterCount} active</span>
-              )}
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setApplied({ ...filters });
-              }}
-            >
-              <div className="jobs-filters-body">
-                <div className="jobs-filter-group">
-                  <p className="jobs-filter-group-title">Core Criteria</p>
-                  <div className="jobs-filter-fields">{coreFields.map(renderFilterSelect)}</div>
-                </div>
-                <div className="jobs-filter-group">
-                  <p className="jobs-filter-group-title">Skills &amp; Qualifications</p>
-                  <div className="jobs-filter-fields">
-                    {qualificationFields.map(renderFilterSelect)}
-                  </div>
-                </div>
-                <div className="jobs-filter-group">
-                  <label className="jobs-keywords">
-                    Profile Keywords
-                    <input
-                      className={filters.keywords.trim() ? "is-active" : undefined}
-                      value={filters.keywords}
-                      placeholder="e.g. Figma, React, Sales..."
-                      onChange={(e) => setFilters((f) => ({ ...f, keywords: e.target.value }))}
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className="jobs-filter-actions">
-                <button type="submit" className="jobs-primary">
-                  ATS Search
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilters(empty);
-                    setApplied(empty);
-                    setCity("");
-                    setQuery("");
-                    setSearch({ query: "", city: "" });
-                  }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            </form>
-          </aside>
+          <AtsFilters coreFields={coreFields.map(renderFilterSelect)} qualificationFields={qualificationFields.map(renderFilterSelect)}
+            keywords={filters.keywords} activeCount={activeFilterCount}
+            onKeywordsChange={value => setFilters(current => ({ ...current, keywords: value }))}
+            onApply={() => setApplied({ ...filters })}
+            onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
 
           <section className="all-jobs-results" aria-label="All candidates">
             <h2>
-              All <span>Candidates</span>
+              All <span>Employees</span>
             </h2>
-            {loading && <p role="status">Loading candidates...</p>}
+            <p className="employee-results-count" role="status">{filtered.length} matching {filtered.length === 1 ? "employee" : "employees"}</p>
+            {params.get("related") && Object.values(applied).some(Boolean) && <p className="employee-search-context">Showing employees matching the selected job and applicant specifications. Use ATS Filters to refine your search.</p>}
+            {loading && <p role="status">Loading employees...</p>}
             {error && (
               <div role="alert">
                 <p>{error}</p>
@@ -310,7 +188,7 @@ export default function AllCandidatesPage() {
               <p className="jobs-empty">
                 {candidates.length
                   ? "No candidates match your search. Try clearing the filters."
-                  : "No candidate profiles available yet. Completed employee profiles will appear here automatically."}
+                  : "No employee profiles available yet. Verified employee accounts appear here automatically."}
               </p>
             )}
             {visible < filtered.length && (

@@ -27,26 +27,36 @@ export type CandidateDirectoryRecord = {
   expertise: ProfileRow[];
   skills: ProfileRow[];
   updatedAt: string;
+  profileComplete?: boolean;
+  license?: string;
 };
 
 const LOCAL_DIRECTORY_KEY = "hrwala-candidate-directory";
 export const CANDIDATES_EVENT = "hrwala-candidates-updated";
 
-function parseRows(value: unknown): ProfileRow[] {
-  if (Array.isArray(value)) {
-    return value.filter((row): row is ProfileRow => Array.isArray(row));
+function parseRows(value: unknown, kind = ""): ProfileRow[] {
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    try { parsed = JSON.parse(value); } catch { return []; }
   }
-  if (typeof value === "string" && value.trim()) {
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed)
-        ? parsed.filter((row): row is ProfileRow => Array.isArray(row))
-        : [];
-    } catch {
-      return [];
+  if (!Array.isArray(parsed)) return [];
+  return parsed.map(entry => {
+    if (Array.isArray(entry)) return entry.map(cell => String(cell ?? ""));
+    if (!entry || typeof entry !== "object") return [];
+    const row = entry as Record<string, string>;
+    if (kind === "academic") return [row.degree, row.fieldOfStudy, row.institution, row.completionYear || row.completionTo || row.completionFrom].map(cell => String(cell || ""));
+    if (kind === "profession") return [row.profession, row.sector, row.experience].map(cell => String(cell || ""));
+    if (kind === "experience") {
+      const start = /^(\d{4})-(\d{2})$/.exec(row.from || "");
+      const end = /^(\d{4})-(\d{2})$/.exec(row.to || "");
+      const months = start && end ? Math.max(0, (Number(end[1]) - Number(start[1])) * 12 + Number(end[2]) - Number(start[2])) : 0;
+      const duration = row.period || (start && end ? `${Math.floor(months / 12)} years ${months % 12} months` : "");
+      return [row.designation, row.organization, row.city, row.from, row.to, duration].map(cell => String(cell || ""));
     }
-  }
-  return [];
+    if (kind === "expertise") return [row.responsibility, row.details].map(cell => String(cell || ""));
+    if (kind === "skill") return [row.skill, row.tools, row.level, row.practiced].map(cell => String(cell || ""));
+    return [];
+  });
 }
 
 function cleanRows(rows: ProfileRow[]): ProfileRow[] {
@@ -58,17 +68,18 @@ export function buildCandidateRecord(
   payload: Record<string, unknown>,
   photoUrl = "",
   updatedAt = new Date().toISOString(),
+  allowIncomplete = false,
 ): CandidateDirectoryRecord | null {
-  if (String(payload.profileComplete || "") !== "true") return null;
+  if (!allowIncomplete && String(payload.profileComplete || "") !== "true") return null;
   const fullName = String(payload.fullName || "").trim();
   if (!fullName) return null;
 
-  const academics = cleanRows(parseRows(payload.academics));
-  const certifications = cleanRows(parseRows(payload.certifications));
-  const professions = cleanRows(parseRows(payload.professionEntries));
-  const experiences = cleanRows(parseRows(payload.experiences));
-  const expertise = cleanRows(parseRows(payload.expertiseEntries));
-  const skills = cleanRows(parseRows(payload.skillEntries));
+  const academics = cleanRows(parseRows(payload.academics, "academic"));
+  const certifications = cleanRows(parseRows(payload.certifications, "academic"));
+  const professions = cleanRows(parseRows(payload.professionEntries, "profession"));
+  const experiences = cleanRows(parseRows(payload.experiences, "experience"));
+  const expertise = cleanRows(parseRows(payload.expertiseEntries, "expertise"));
+  const skills = cleanRows(parseRows(payload.skillEntries, "skill"));
 
   const dob = String(payload.dob || "").trim();
   const headline =
@@ -91,7 +102,8 @@ export function buildCandidateRecord(
     city: String(payload.city || "").trim(),
     gender: String(payload.gender || "").trim(),
     dob: displayBirthDate(dob),
-    age: ageFromBirthDate(dob),
+    age: dob ? ageFromBirthDate(dob) : String(payload.age || ""),
+    license: String(payload.license || payload.licenseRegistration || ""),
     cnic: formatCNIC(String(payload.cnic || "").trim()),
     photoUrl: photoUrl || String(payload.photoUrl || "").trim(),
     videoUrl: String(payload.videoUrl || "").trim() || undefined,
@@ -106,6 +118,7 @@ export function buildCandidateRecord(
     expertise,
     skills,
     updatedAt,
+    profileComplete: String(payload.profileComplete || "") === "true",
   };
 }
 
@@ -175,85 +188,21 @@ export async function syncCandidateProfileToDirectory(
 }
 
 export async function listCandidateDirectory(signal?: AbortSignal): Promise<CandidateDirectoryRecord[]> {
-  const localRecords = readLocalDirectory();
-  const remoteRecords: CandidateDirectoryRecord[] = [];
-  try {
-    for (let offset = 0; ; offset += 500) {
-      let query = supabase
-        .from("hrwala_candidate_profiles")
-        .select("id, payload, photo_data, updated_at")
-        .order("updated_at", { ascending: false })
-        .range(offset, offset + 499);
-      if (signal) query = query.abortSignal(signal);
-      const { data, error } = await query;
-      if (error) throw error;
-      for (const row of data || []) {
-        const record = buildCandidateRecord(
-          String(row.id),
-          (row.payload || {}) as Record<string, unknown>,
-          typeof row.photo_data === "string" ? row.photo_data : "",
-          String(row.updated_at || ""),
-        );
-        if (record) remoteRecords.push(record);
-      }
-      if (!data || data.length < 500) break;
+  const records: CandidateDirectoryRecord[] = [];
+  for (let offset = 0; ; offset += 500) {
+    let query = supabase.from("hrwala_employee_directory")
+      .select("id,payload,photo_data,updated_at")
+      .order("updated_at", { ascending: false }).order("id").range(offset, offset + 499);
+    if (signal) query = query.abortSignal(signal);
+    const { data, error } = await query;
+    if (error) throw new Error("Employee profiles could not be loaded. Please try again.");
+    for (const row of data || []) {
+      const record = buildCandidateRecord(String(row.id), row.payload || {}, row.photo_data || "", row.updated_at || "", true);
+      if (record) records.push(record);
     }
-  } catch {
-    // Table may not be migrated yet; continue to fallback sources below.
+    if (!data || data.length < 500) break;
   }
-
-  // Fallback: merge candidate profile snapshots from applications visible to the signed-in employer.
-  try {
-    let appQuery = supabase
-      .from("hrwala_job_applications")
-      .select("candidate_id, payload, created_at")
-      .order("created_at", { ascending: false })
-      .range(0, 499);
-    if (signal) appQuery = appQuery.abortSignal(signal);
-    const { data: appRows } = await appQuery;
-    const seenIds = new Set(remoteRecords.map((r) => r.email.toLowerCase() || r.id));
-    for (const row of appRows || []) {
-      const p = (row.payload || {}) as Record<string, unknown>;
-      const profile = (p.profile || {}) as Record<string, unknown>;
-      const draft = (profile.draft || {}) as Record<string, unknown>;
-      const mergedPayload: Record<string, unknown> = {
-        ...draft,
-        fullName: draft.fullName || p.candidateName || "",
-        email: draft.email || p.candidateEmail || "",
-        city: draft.city || p.candidateCity || "",
-        academics: profile.academics || draft.academics || [],
-        certifications: profile.certifications || draft.certifications || [],
-        professionEntries: profile.professions || draft.professionEntries || [],
-        experiences: profile.experiences || draft.experiences || [],
-        expertiseEntries: profile.expertise || draft.expertiseEntries || [],
-        skillEntries: profile.skills || draft.skillEntries || [],
-        profileComplete: "true",
-      };
-      const photo = String(profile.photoUrl || p.avatarUrl || "");
-      const rec = buildCandidateRecord(
-        String(row.candidate_id || mergedPayload.email || ""),
-        mergedPayload,
-        photo,
-        String(row.created_at || ""),
-      );
-      if (rec) {
-        const key = rec.email.toLowerCase() || rec.id;
-        if (!seenIds.has(key)) {
-          seenIds.add(key);
-          remoteRecords.push(rec);
-        }
-      }
-    }
-  } catch {
-    // Ignore if applications cannot be queried.
-  }
-
-  const seen = new Set(remoteRecords.map((r) => r.email.toLowerCase() || r.id));
-  for (const local of localRecords) {
-    const key = local.email.toLowerCase() || local.id;
-    if (!seen.has(key)) remoteRecords.push(local);
-  }
-  return remoteRecords;
+  return records;
 }
 
 /** Restore an account profile, including legacy profiles saved with job applications. */

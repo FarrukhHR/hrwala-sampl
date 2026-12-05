@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import type { CandidateDirectoryRecord } from "./live-candidates";
 import "./public-jobs.css";
@@ -14,12 +15,14 @@ export default function CandidatePreviewSheet({
 }) {
   const [closing, setClosing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
   const sheet = useRef<HTMLElement>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const close = () => {
     if (closing) return;
     setClosing(true);
-    window.setTimeout(onClose, 220);
+    timers.current.push(setTimeout(onClose, 220));
   };
 
   useEffect(() => {
@@ -29,11 +32,18 @@ export default function CandidatePreviewSheet({
     sheet.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        const items = Array.from(sheet.current?.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],[tabindex='0']") || []).filter(item => item.getClientRects().length);
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet.current)) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
+      timers.current.forEach(clearTimeout);
       previous?.focus?.();
     };
   }, []);
@@ -49,15 +59,16 @@ export default function CandidatePreviewSheet({
 
   function copyContact() {
     const text = [candidate.fullName, candidate.email, candidate.contact].filter(Boolean).join(" | ");
+    setCopyError("");
     if (text && navigator.clipboard?.writeText) {
       void navigator.clipboard.writeText(text).then(() => {
         setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
-      });
-    }
+        timers.current.push(setTimeout(() => setCopied(false), 2000));
+      }).catch(() => setCopyError("Copy was blocked by the browser. You can select and copy the profile details."));
+    } else setCopyError("Clipboard is unavailable in this browser. You can select and copy the profile details.");
   }
 
-  return (
+  return createPortal(
     <div
       className={`job-sheet-backdrop${closing ? " is-closing" : ""}`}
       role="presentation"
@@ -106,7 +117,7 @@ export default function CandidatePreviewSheet({
 
           <div className="job-summary-action">
             <strong>{candidate.contact || candidate.email || "Verified Profile"}</strong>
-            <span>{candidate.email || "Candidate contact available"}</span>
+            <span>{candidate.email || "Contact details are available to signed-in employers."}</span>
             <div>
               {candidate.email && (
                 <a className="jobs-primary" href={`mailto:${candidate.email}`}>
@@ -117,6 +128,7 @@ export default function CandidatePreviewSheet({
                 {copied ? "Copied" : "Copy Details"}
               </button>
             </div>
+            {copyError && <p role="status">{copyError}</p>}
           </div>
         </header>
 
@@ -274,6 +286,6 @@ export default function CandidatePreviewSheet({
           </aside>
         </div>
       </section>
-    </div>
+    </div>, document.body
   );
 }

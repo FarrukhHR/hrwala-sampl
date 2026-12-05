@@ -1216,3 +1216,6 @@
     font-size: 19px;
   }
 }
+.employee-results-count{color:#576780;font:500 13px/1.5 DashboardPoppins,sans-serif;margin:0 0 12px}
+.employee-search-context{padding:10px 14px;border:1px solid #d9e6fa;border-radius:8px;background:#f1f6ff;color:#40526a;font-size:13px;line-height:1.5;margin:0 0 16px}
+@media(min-width:961px){.employee-directory .all-jobs-search .jp-search{grid-template-columns:minmax(0,1.7fr) minmax(0,1.1fr) 180px;width:740px}}

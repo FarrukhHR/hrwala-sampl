@@ -1,3 +1,4 @@
+import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
 import { useEffect, useMemo, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
@@ -206,65 +207,11 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           />
         </section>
         <div className="all-jobs-body">
-          <aside className="jobs-filters">
-            <div className="jobs-filters-head">
-              <h2>
-                ATS <span>Filters</span>
-              </h2>
-              {activeFilterCount > 0 && (
-                <span className="jobs-filters-count">{activeFilterCount} active</span>
-              )}
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setApplied({ ...filters });
-              }}
-            >
-              <div className="jobs-filters-body">
-                <div className="jobs-filter-group">
-                  <p className="jobs-filter-group-title">Core Criteria</p>
-                  <div className="jobs-filter-fields">
-                    {coreFields.map(renderFilterSelect)}
-                  </div>
-                </div>
-                <div className="jobs-filter-group">
-                  <p className="jobs-filter-group-title">Skills &amp; Qualifications</p>
-                  <div className="jobs-filter-fields">
-                    {qualificationFields.map(renderFilterSelect)}
-                  </div>
-                </div>
-                <div className="jobs-filter-group">
-                  <label className="jobs-keywords">
-                    Role Keywords
-                    <input
-                      className={filters.keywords.trim() ? "is-active" : undefined}
-                      value={filters.keywords}
-                      placeholder="e.g. Figma, React, Sales..."
-                      onChange={(e) => setFilters((f) => ({ ...f, keywords: e.target.value }))}
-                    />
-                  </label>
-                </div>
-              </div>
-              <div className="jobs-filter-actions">
-                <button type="submit" className="jobs-primary">
-                  ATS Search
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilters(empty);
-                    setApplied(empty);
-                    setCity("");
-                    setQuery("");
-                    setSearch({ query: "", city: "" });
-                  }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            </form>
-          </aside>
+          <AtsFilters coreFields={coreFields.map(renderFilterSelect)} qualificationFields={qualificationFields.map(renderFilterSelect)}
+            keywords={filters.keywords} activeCount={activeFilterCount}
+            onKeywordsChange={value => setFilters(current => ({ ...current, keywords: value }))}
+            onApply={() => setApplied({ ...filters })}
+            onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
           <section className="all-jobs-results" aria-label="All jobs">
             <h2>
               All <span>Jobs</span>

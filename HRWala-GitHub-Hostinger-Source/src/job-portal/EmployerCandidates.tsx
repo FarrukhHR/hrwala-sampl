@@ -1,4 +1,6 @@
 import { openApplicationCv } from './live-jobs';
+import { employeeSearchHref } from "./employee-search";
+import type { PostedJobRecord } from "./EmployerJobPost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CandidateProfile from "./CandidateProfile";
@@ -19,6 +21,7 @@ export type JobFilterSelection = {
 };
 
 type Props = {
+  jobs?: PostedJobRecord[];
   applications: JobApplication[];
   selfPhotoUrl: string;
   selectedJob: JobFilterSelection | null;
@@ -261,6 +264,7 @@ function StatusDropdown({
 }
 
 export default function EmployerCandidates({
+  jobs = [],
   applications,
   selfPhotoUrl,
   selectedJob,
@@ -545,6 +549,9 @@ export default function EmployerCandidates({
                         candidateName={app.candidateName}
                         onSelect={nextStatus => onChangeStatus(app.id, nextStatus)}
                       />
+                      <a className="ecand-search-employees" href={employeeSearchHref(app, jobs.find(job => job.id === app.jobId))} target="_blank" rel="noopener noreferrer">
+                        Search Employees
+                      </a>
                     </div>
                   </article>
                 );
