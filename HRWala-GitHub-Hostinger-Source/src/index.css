@@ -2138,7 +2138,10 @@ body, #root { min-width:0;max-width:100%; }
   .ebm-cancel-btn,
   .ebm-copy-btn,
   .ebm-reset-btn,
-  .hr-video-close
+  .hr-video-close,
+  .support-primary-btn,
+  .support-outline-btn,
+  .support-chip
 ) {
   font-weight: 700 !important;
   font-size: 14px !important;

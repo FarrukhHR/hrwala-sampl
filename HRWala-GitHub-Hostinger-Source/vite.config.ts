@@ -711,6 +711,14 @@ function hrwalaSeoPrerender(): Plugin {
           canonical: `${siteOrigin}/candidates`,
           prerenderBody: '<main><h1>Find Your Next Hire</h1></main>',
         },
+        {
+          fileName: 'support-admin.html',
+          title: 'Support Desk | HRwala.net',
+          description: 'HRwala support queries and feedback administration.',
+          robots: 'noindex, nofollow',
+          canonical: `${siteOrigin}/support-admin`,
+          prerenderBody: '<main><h1>HRwala Support Desk</h1></main>',
+        },
       ]
 
       for (const page of publicPages) {

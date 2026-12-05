@@ -52,6 +52,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^signup/?$ signup.html [L]
   RewriteRule ^dashboard/?$ dashboard.html [L]
   RewriteRule ^employer-dashboard/?$ employer-dashboard.html [L]
+  RewriteRule ^support-admin/?$ support-admin.html [L]
 
   # Public content and location pages generated during the build.
   RewriteRule ^(about|contact|privacy-policy|terms|blog|jobs-in-(lahore|karachi|islamabad|rawalpindi|faisalabad|remote))/?$ $1.html [L]

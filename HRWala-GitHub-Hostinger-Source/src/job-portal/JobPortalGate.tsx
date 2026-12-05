@@ -11,6 +11,7 @@ import SelectProfilePage from "./SelectProfilePage";
 import PortalLoginPage from "./PortalLoginPage";
 import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
+import SupportAdminPage from "./SupportAdminPage";
 import { supabase } from "../supabase";
 import { resolveUserRole } from "./auth-role";
 import { applyRouteSeo } from "./seo";
@@ -25,6 +26,7 @@ const loginPath = (path: string) => /^\/login\/?$/.test(path);
 const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
 const employerDashboardPath = (path: string) => /^\/employer-dashboard\/?$/.test(path);
+const supportAdminPath = (path: string) => /^\/support-admin\/?$/.test(path);
 const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 function hasRememberedVerifiedSession() {
   try {
@@ -178,6 +180,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         signupPath(routePath) ||
         dashboardPath(routePath) ||
         employerDashboardPath(routePath) ||
+        supportAdminPath(routePath) ||
         legacyLoginPath(routePath),
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
@@ -192,6 +195,16 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
       if (!active) return;
       if (!error && data.session?.user.email_confirmed_at) { setAccess("allowed"); return; }
       setAccess("denied");
+      if (dashboardPath(path) || employerDashboardPath(path)) {
+        try {
+          sessionStorage.setItem(
+            "hrwala-post-login-redirect",
+            `${window.location.pathname}${window.location.search}${window.location.hash}`,
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
       const intent = employerDashboardPath(path) || candidatesPath(routePath) ? "post" : "find";
       history.replaceState({}, "", `/login?intent=${intent}`);
       window.dispatchEvent(new PopStateEvent("popstate"));
@@ -209,6 +222,8 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         <PortalLoginPage />
       ) : signupPath(path) ? (
         <PortalLoginPage initialMode="signup" />
+      ) : supportAdminPath(routePath) ? (
+        <SupportAdminPage />
       ) : employerDashboardPath(path) ? (
         <EmployerDashboard />
       ) : dashboardPath(path) ? (

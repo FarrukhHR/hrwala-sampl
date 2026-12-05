@@ -181,6 +181,8 @@ export const server = http.createServer(async (req, res) => {
         "/select-profile",
         "/dashboard",
         "/employer-dashboard",
+        "/candidates",
+        "/support-admin",
         ...pages,
       ].includes(route)
     )

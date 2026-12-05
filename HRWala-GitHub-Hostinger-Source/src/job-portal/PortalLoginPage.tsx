@@ -32,6 +32,21 @@ function pendingJobReturnUrl() {
   }
 }
 
+function readPostLoginRedirect(role: PortalRole, consume: boolean): string {
+  try {
+    const target = sessionStorage.getItem("hrwala-post-login-redirect") || "";
+    const valid =
+      role === "employer"
+        ? target.startsWith("/employer-dashboard")
+        : target.startsWith("/dashboard");
+    if (!valid) return "";
+    if (consume) sessionStorage.removeItem("hrwala-post-login-redirect");
+    return target;
+  } catch {
+    return "";
+  }
+}
+
 function readStoredDraft(key: string): Record<string, string> {
   try {
     const raw = JSON.parse(localStorage.getItem(key) || "{}");
@@ -90,7 +105,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         registerAccountRole(data.user.email, targetRole);
       }
       localStorage.setItem("hrwala-portal-role", targetRole);
-      const destination = employer ? employerDestination : pendingJobReturnUrl() || "/dashboard";
+      const destination =
+        readPostLoginRedirect(targetRole, true) ||
+        (employer ? employerDestination : pendingJobReturnUrl() || "/dashboard");
       history.replaceState({}, "", destination);
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
@@ -117,7 +134,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         JSON.stringify({ ...(sameAccount ? existing : {}), companyName, email: resolvedEmail }),
       );
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      history.pushState({}, "", employerDestination);
+      history.pushState({}, "", readPostLoginRedirect("employer", true) || employerDestination);
     } else {
       localStorage.setItem("hrwala-portal-role", "candidate");
       const existing = readStoredDraft("hrwala-candidate-draft");
@@ -130,7 +147,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         JSON.stringify({ ...(sameAccount ? existing : {}), fullName: resolvedName, email: resolvedEmail }),
       );
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      history.pushState({}, "", pendingJobReturnUrl() || "/dashboard");
+      history.pushState({}, "", readPostLoginRedirect("candidate", true) || pendingJobReturnUrl() || "/dashboard");
     }
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -205,7 +222,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}${
-          employer ? employerDestination : pendingJobReturnUrl() || "/dashboard"
+          readPostLoginRedirect(targetRole, false) ||
+          (employer ? employerDestination : pendingJobReturnUrl() || "/dashboard")
         }`,
       },
     });

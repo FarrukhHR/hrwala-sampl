@@ -8,9 +8,17 @@ import CandidateCv from "./CandidateCv";
 import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
+import DashboardHelpTab from "./DashboardHelpTab";
+import DashboardFeedbackTab from "./DashboardFeedbackTab";
 import MessageToast, { type IncomingMessageToast } from "./MessageToast";
 import { playNotificationSound } from "./notifications";
 import { readCandidatePrefs } from "./dashboard-prefs";
+import {
+  hasUnreadSupportReply,
+  isSupportTicketUnread,
+  loadUserSupportTickets,
+  subscribeSupportUpdates,
+} from "./support";
 import { JOBS_EVENT, listPublicJobs, loadRemoteApplications } from "./live-jobs";
 import {
   isRecentMessage,
@@ -38,7 +46,19 @@ const steps = [
   "Skill Set",
   "Profession",
 ] as const;
-const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy"];
+const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy", "Help", "Feedback & Suggestions"];
+
+function candidateTabFromSearch(search: string): number {
+  const tab = new URLSearchParams(search).get("tab");
+  if (tab === "feedback") return 7;
+  if (tab === "help") return 6;
+  if (tab === "privacy") return 5;
+  if (tab === "settings") return 4;
+  if (tab === "messages") return 3;
+  if (tab === "jobs") return 2;
+  if (tab === "cv") return 1;
+  return 0;
+}
 
 type Draft = Record<string, string>;
 type Academic = { degree: string; fieldOfStudy: string; institution: string; completionYear: string };
@@ -626,26 +646,30 @@ export default function CandidateDashboard() {
   const stored = readDraft();
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
   const isProfileComplete = savedProfile.profileComplete === "true";
+  const [helpTicketId, setHelpTicketId] = useState(() => new URLSearchParams(window.location.search).get("ticket") || "");
   const [activeSection, setActiveSection] = useState(() => {
-    if (stored.profileComplete !== "true") return 0;
-    const tab = new URLSearchParams(window.location.search).get('tab');
-    return tab === 'privacy' ? 5 : tab === 'settings' ? 4 : tab === 'messages' ? 3 : tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0;
+    const target = candidateTabFromSearch(window.location.search);
+    if (target === 6 || target === 7) return target;
+    return stored.profileComplete === "true" ? target : 0;
   });
   useEffect(() => {
     const updateSection = () => {
-      if (readDraft().profileComplete !== "true") {
+      const params = new URLSearchParams(window.location.search);
+      setHelpTicketId(params.get("ticket") || "");
+      const target = candidateTabFromSearch(window.location.search);
+      if (readDraft().profileComplete !== "true" && target !== 6 && target !== 7) {
         setActiveSection(0);
-        if (new URLSearchParams(window.location.search).has("tab")) {
+        if (params.has("tab")) {
           const url = new URL(window.location.href);
           url.searchParams.delete("tab");
           history.replaceState({}, "", url.pathname + url.search + url.hash);
         }
         return;
       }
-      const tab = new URLSearchParams(window.location.search).get('tab');
-      setActiveSection(tab === 'privacy' ? 5 : tab === 'settings' ? 4 : tab === 'messages' ? 3 : tab === 'jobs' ? 2 : tab === 'cv' ? 1 : 0);
+      setActiveSection(target);
     };
-    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab")) {
+    const initTarget = candidateTabFromSearch(window.location.search);
+    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget !== 6 && initTarget !== 7) {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
@@ -654,9 +678,12 @@ export default function CandidateDashboard() {
     return () => window.removeEventListener('popstate', updateSection);
   }, [isProfileComplete]);
   function selectSection(index: number) {
-    if (index > 5 || (!isProfileComplete && index > 0) || index === activeSection) return;
+    if (index > 7 || (!isProfileComplete && index > 0 && index < 6) || index === activeSection) return;
     const url = new URL(window.location.href);
-    if (index === 5) url.searchParams.set('tab', 'privacy');
+    if (index !== 6) url.searchParams.delete('ticket');
+    if (index === 7) url.searchParams.set('tab', 'feedback');
+    else if (index === 6) url.searchParams.set('tab', 'help');
+    else if (index === 5) url.searchParams.set('tab', 'privacy');
     else if (index === 4) url.searchParams.set('tab', 'settings');
     else if (index === 3) url.searchParams.set('tab', 'messages');
     else if (index === 2) url.searchParams.set('tab', 'jobs');
@@ -681,8 +708,10 @@ export default function CandidateDashboard() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [jobsUnread, setJobsUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
+  const [helpUnread, setHelpUnread] = useState(false);
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
   const knownMessageIds = useRef<Set<string> | null>(null);
+  const knownSupportTimestamps = useRef<Record<string, string> | null>(null);
   const activeSectionRef = useRef(activeSection);
   activeSectionRef.current = activeSection;
   const checkActivityRef = useRef<() => void>(() => {});
@@ -826,6 +855,50 @@ export default function CandidateDashboard() {
       window.removeEventListener(JOBS_EVENT, onRefresh);
       window.removeEventListener("hrwala-messages-read", onRefresh);
       window.removeEventListener("focus", onRefresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function checkSupportActivity() {
+      try {
+        const tickets = await loadUserSupportTickets();
+        if (!active) return;
+        setHelpUnread(hasUnreadSupportReply(tickets));
+        const nextTimestamps: Record<string, string> = {};
+        for (const ticket of tickets) {
+          if (ticket.lastSender === "admin") nextTimestamps[ticket.id] = ticket.lastMessageAt;
+        }
+        if (!knownSupportTimestamps.current) {
+          knownSupportTimestamps.current = nextTimestamps;
+        } else {
+          const prev = knownSupportTimestamps.current;
+          knownSupportTimestamps.current = nextTimestamps;
+          const freshReply = tickets.find(
+            (t) =>
+              t.lastSender === "admin" &&
+              isSupportTicketUnread(t) &&
+              prev[t.id] !== t.lastMessageAt,
+          );
+          if (freshReply && activeSectionRef.current !== 6) {
+            setMessageToast({
+              id: `support-${freshReply.id}-${freshReply.lastMessageAt}`,
+              senderName: "HRwala Support",
+              action: "replied to your query",
+              targetSection: 6,
+            });
+            void playNotificationSound("candidate", "messages");
+          }
+        }
+      } catch {
+        // Ignore transient support polling errors
+      }
+    }
+    void checkSupportActivity();
+    const unsubSupport = subscribeSupportUpdates(() => void checkSupportActivity());
+    return () => {
+      active = false;
+      unsubSupport();
     };
   }, []);
 
@@ -1290,7 +1363,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : 'profile'}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'help' : activeSection === 7 ? 'feedback' : 'profile'}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
@@ -1305,8 +1378,8 @@ export default function CandidateDashboard() {
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
-                const isLocked = index > 5 || (!isProfileComplete && index > 0);
-                const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread);
+                const isLocked = !isProfileComplete && index > 0 && index < 6;
+                const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 6 && helpUnread);
                 return (
                 <button key={item} type="button" disabled={isLocked}
                   title={isLocked ? "Complete Create Profile to unlock" : undefined}
@@ -1327,8 +1400,8 @@ export default function CandidateDashboard() {
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
-              const isLocked = index > 5 || (!isProfileComplete && index > 0);
-              const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread);
+              const isLocked = !isProfileComplete && index > 0 && index < 6;
+              const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 6 && helpUnread);
               return (
                 <button
                   key={item}
@@ -1855,6 +1928,24 @@ export default function CandidateDashboard() {
         <div className={`dashboard-content-panel${activeSection === 5 ? ' is-active' : ''}`} aria-hidden={activeSection !== 5} inert={activeSection !== 5}>
           <CandidateSettings mode="privacy" />
         </div>
+        <div className={`dashboard-content-panel${activeSection === 6 ? ' is-active' : ''}`} aria-hidden={activeSection !== 6} inert={activeSection !== 6}>
+          <DashboardHelpTab
+            role="candidate"
+            userName={savedProfile.fullName || draft.fullName}
+            userEmail={savedProfile.email || draft.email}
+            active={activeSection === 6}
+            initialTicketId={helpTicketId}
+            onUnreadChange={setHelpUnread}
+          />
+        </div>
+        <div className={`dashboard-content-panel${activeSection === 7 ? ' is-active' : ''}`} aria-hidden={activeSection !== 7} inert={activeSection !== 7}>
+          <DashboardFeedbackTab
+            role="candidate"
+            userName={savedProfile.fullName || draft.fullName}
+            userEmail={savedProfile.email || draft.email}
+            active={activeSection === 7}
+          />
+        </div>
         </div>
       </main>
 
@@ -1862,7 +1953,7 @@ export default function CandidateDashboard() {
         toast={messageToast}
         onOpen={() => {
           setMessageToast(null);
-          selectSection(3);
+          selectSection(messageToast?.targetSection ?? 3);
         }}
         onDismiss={() => setMessageToast(null)}
       />

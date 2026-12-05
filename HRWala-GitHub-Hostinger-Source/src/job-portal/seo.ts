@@ -159,6 +159,15 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
     };
   }
 
+  if (clean === "/support-admin") {
+    return {
+      title: "Support Desk | HRwala.net",
+      description: "HRwala support queries and feedback desk.",
+      robots: "noindex, nofollow",
+      canonical: `${SITE_ORIGIN}/support-admin`,
+    };
+  }
+
   return {
     title: "Page Not Found | HRwala.net",
     description: "The requested page could not be found on HRwala.net.",

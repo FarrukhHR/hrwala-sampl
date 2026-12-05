@@ -12190,6 +12190,16 @@ function pendingJobReturnUrl() {
 		return "";
 	}
 }
+function readPostLoginRedirect(role, consume) {
+	try {
+		const target = sessionStorage.getItem("hrwala-post-login-redirect") || "";
+		if (!(role === "employer" ? target.startsWith("/employer-dashboard") : target.startsWith("/dashboard"))) return "";
+		if (consume) sessionStorage.removeItem("hrwala-post-login-redirect");
+		return target;
+	} catch {
+		return "";
+	}
+}
 function readStoredDraft(key) {
 	try {
 		const raw = JSON.parse(localStorage.getItem(key) || "{}");
@@ -12243,7 +12253,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			if (existingRole && existingRole !== targetRole) return;
 			if (data.user.email) registerAccountRole(data.user.email, targetRole);
 			localStorage.setItem("hrwala-portal-role", targetRole);
-			const destination = employer ? employerDestination : pendingJobReturnUrl() || "/dashboard";
+			const destination = readPostLoginRedirect(targetRole, true) || (employer ? employerDestination : pendingJobReturnUrl() || "/dashboard");
 			history.replaceState({}, "", destination);
 			window.dispatchEvent(new PopStateEvent("popstate"));
 		});
@@ -12267,7 +12277,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				email: resolvedEmail
 			}));
 			window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-			history.pushState({}, "", employerDestination);
+			history.pushState({}, "", readPostLoginRedirect("employer", true) || employerDestination);
 		} else {
 			localStorage.setItem("hrwala-portal-role", "candidate");
 			const existing = readStoredDraft("hrwala-candidate-draft");
@@ -12279,7 +12289,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				email: resolvedEmail
 			}));
 			window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-			history.pushState({}, "", pendingJobReturnUrl() || "/dashboard");
+			history.pushState({}, "", readPostLoginRedirect("candidate", true) || pendingJobReturnUrl() || "/dashboard");
 		}
 		window.dispatchEvent(new PopStateEvent("popstate"));
 		window.scrollTo({
@@ -12342,7 +12352,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		localStorage.setItem("hrwala-portal-role", targetRole);
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "google",
-			options: { redirectTo: `${window.location.origin}${employer ? employerDestination : pendingJobReturnUrl() || "/dashboard"}` }
+			options: { redirectTo: `${window.location.origin}${readPostLoginRedirect(targetRole, false) || (employer ? employerDestination : pendingJobReturnUrl() || "/dashboard")}` }
 		});
 		if (error) {
 			setMessage(error.message);

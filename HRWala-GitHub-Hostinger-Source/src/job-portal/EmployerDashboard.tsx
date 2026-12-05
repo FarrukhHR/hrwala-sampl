@@ -24,8 +24,16 @@ import EmployerJobs from "./EmployerJobs";
 import EmployerProfile from "./EmployerProfile";
 import EmployerSettings from "./EmployerSettings";
 import CandidateMessages from "./CandidateMessages";
+import DashboardHelpTab from "./DashboardHelpTab";
+import DashboardFeedbackTab from "./DashboardFeedbackTab";
 import MessageToast, { type IncomingMessageToast } from "./MessageToast";
 import { readEmployerPrefs } from "./dashboard-prefs";
+import {
+  hasUnreadSupportReply,
+  isSupportTicketUnread,
+  loadUserSupportTickets,
+  subscribeSupportUpdates,
+} from "./support";
 import {
   isRecentMessage,
   loadMessages,
@@ -49,6 +57,8 @@ const sidebarItems = [
   "Messages",
   "Settings",
   "Account & Privacy",
+  "Help",
+  "Feedback & Suggestions",
 ] as const;
 
 const sectionKeys = [
@@ -59,6 +69,8 @@ const sectionKeys = [
   "messages",
   "settings",
   "privacy",
+  "help",
+  "feedback",
 ] as const;
 
 const sectorOptions = [
@@ -139,6 +151,8 @@ function readEmployerDraft(): EmployerDraft {
 
 function sectionFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
+  if (tab === "feedback") return 8;
+  if (tab === "help") return 7;
   if (tab === "privacy") return 6;
   if (tab === "settings") return 5;
   if (tab === "messages") return 4;
@@ -153,9 +167,14 @@ export default function EmployerDashboard() {
   const [savedProfile, setSavedProfile] = useState<EmployerDraft>(initialDraft);
   const [draft, setDraft] = useState<EmployerDraft>(initialDraft);
   const isProfileComplete = savedProfile.profileComplete === "true";
-  const [activeSection, setActiveSection] = useState(() =>
-    initialDraft.profileComplete === "true" ? sectionFromSearch(window.location.search) : 0,
+  const [helpTicketId, setHelpTicketId] = useState(
+    () => new URLSearchParams(window.location.search).get("ticket") || "",
   );
+  const [activeSection, setActiveSection] = useState(() => {
+    const target = sectionFromSearch(window.location.search);
+    if (target === 7 || target === 8) return target;
+    return initialDraft.profileComplete === "true" ? target : 0;
+  });
   const [showProfile, setShowProfile] = useState(
     () =>
       initialDraft.profileComplete === "true" &&
@@ -177,6 +196,7 @@ export default function EmployerDashboard() {
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
   const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
+  const [helpUnread, setHelpUnread] = useState(false);
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
   const [remoteAppsReady, setRemoteAppsReady] = useState(false);
 
@@ -185,6 +205,7 @@ export default function EmployerDashboard() {
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   const knownMessageIds = useRef<Set<string> | null>(null);
   const knownApplicationIds = useRef<Set<string> | null>(null);
+  const knownSupportTimestamps = useRef<Record<string, string> | null>(null);
   const activeSectionRef = useRef(activeSection);
   activeSectionRef.current = activeSection;
   const applicationsRef = useRef(applications);
@@ -195,19 +216,23 @@ export default function EmployerDashboard() {
 
   useEffect(() => {
     const updateSection = () => {
+      const params = new URLSearchParams(window.location.search);
+      setHelpTicketId(params.get("ticket") || "");
+      const target = sectionFromSearch(window.location.search);
       const complete = readEmployerDraft().profileComplete === "true";
-      if (!complete) {
+      if (!complete && target !== 7 && target !== 8) {
         setActiveSection(0);
-        if (new URLSearchParams(window.location.search).has("tab")) {
+        if (params.has("tab")) {
           const url = new URL(window.location.href);
           url.searchParams.delete("tab");
           history.replaceState({}, "", url.pathname + url.search + url.hash);
         }
         return;
       }
-      setActiveSection(sectionFromSearch(window.location.search));
+      setActiveSection(target);
     };
-    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab")) {
+    const initTarget = sectionFromSearch(window.location.search);
+    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget !== 7 && initTarget !== 8) {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
@@ -532,8 +557,52 @@ export default function EmployerDashboard() {
     };
   }, [remoteAppsReady]);
 
+  useEffect(() => {
+    let active = true;
+    async function checkSupportActivity() {
+      try {
+        const tickets = await loadUserSupportTickets();
+        if (!active) return;
+        setHelpUnread(hasUnreadSupportReply(tickets));
+        const nextTimestamps: Record<string, string> = {};
+        for (const ticket of tickets) {
+          if (ticket.lastSender === "admin") nextTimestamps[ticket.id] = ticket.lastMessageAt;
+        }
+        if (!knownSupportTimestamps.current) {
+          knownSupportTimestamps.current = nextTimestamps;
+        } else {
+          const prev = knownSupportTimestamps.current;
+          knownSupportTimestamps.current = nextTimestamps;
+          const freshReply = tickets.find(
+            (t) =>
+              t.lastSender === "admin" &&
+              isSupportTicketUnread(t) &&
+              prev[t.id] !== t.lastMessageAt,
+          );
+          if (freshReply && activeSectionRef.current !== 7) {
+            setMessageToast({
+              id: `support-${freshReply.id}-${freshReply.lastMessageAt}`,
+              senderName: "HRwala Support",
+              action: "replied to your query",
+              targetSection: 7,
+            });
+            void playNotificationSound("employer", "messages");
+          }
+        }
+      } catch {
+        // Ignore transient support polling errors
+      }
+    }
+    void checkSupportActivity();
+    const unsubSupport = subscribeSupportUpdates(() => void checkSupportActivity());
+    return () => {
+      active = false;
+      unsubSupport();
+    };
+  }, []);
+
   function selectSection(index: number) {
-    if (!isProfileComplete && index > 0) return;
+    if (!isProfileComplete && index > 0 && index < 7) return;
     if (index === 0 && savedProfile.profileComplete === "true") {
       sessionStorage.removeItem("hrwala-employer-profile-mode");
       setShowProfile(true);
@@ -547,6 +616,7 @@ export default function EmployerDashboard() {
     }
     const url = new URL(window.location.href);
     const key = sectionKeys[index];
+    if (key !== "help") url.searchParams.delete("ticket");
     if (key === "company-profile") url.searchParams.delete("tab");
     else url.searchParams.set("tab", key);
     history.pushState({}, "", url.pathname + url.search + url.hash);
@@ -798,8 +868,8 @@ export default function EmployerDashboard() {
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
-                const isLocked = !isProfileComplete && index > 0;
-                const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread);
+                const isLocked = !isProfileComplete && index > 0 && index < 7;
+                const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 7 && helpUnread);
                 return (
                   <button
                     key={item}
@@ -831,8 +901,8 @@ export default function EmployerDashboard() {
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
-              const isLocked = !isProfileComplete && index > 0;
-              const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread);
+              const isLocked = !isProfileComplete && index > 0 && index < 7;
+              const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 7 && helpUnread);
               return (
                 <button
                   key={item}
@@ -1175,6 +1245,34 @@ export default function EmployerDashboard() {
             inert={activeSection !== 6}
           >
             <EmployerSettings mode="privacy" employerEmail={savedProfile.email} />
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 7 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 7}
+            inert={activeSection !== 7}
+          >
+            <DashboardHelpTab
+              role="employer"
+              userName={savedProfile.companyName || draft.companyName}
+              userEmail={savedProfile.email || draft.email}
+              active={activeSection === 7}
+              initialTicketId={helpTicketId}
+              onUnreadChange={setHelpUnread}
+            />
+          </div>
+
+          <div
+            className={`dashboard-content-panel${activeSection === 8 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 8}
+            inert={activeSection !== 8}
+          >
+            <DashboardFeedbackTab
+              role="employer"
+              userName={savedProfile.companyName || draft.companyName}
+              userEmail={savedProfile.email || draft.email}
+              active={activeSection === 8}
+            />
           </div>
         </div>
       </main>
