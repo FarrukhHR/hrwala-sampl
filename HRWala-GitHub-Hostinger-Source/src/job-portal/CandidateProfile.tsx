@@ -67,7 +67,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </div>
       {!exportMode && <div className="candidate-profile-actions">
         <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
-          {downloading ? "Preparing PDF..." : "Download PDF"}
+          {downloading ? "Preparing..." : "Download"}
         </button>
       {!readOnly && onEdit ? (
         <button className="candidate-profile-edit" type="button" onClick={onEdit}>

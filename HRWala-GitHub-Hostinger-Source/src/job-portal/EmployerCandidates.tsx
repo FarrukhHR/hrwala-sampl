@@ -470,7 +470,7 @@ export default function EmployerCandidates({
           <div className="ecand-col-head" role="row">
             <span>Candidate</span>
             <span>Applied for</span>
-            <span className="ecand-col-status">Application status</span>
+            <span className="ecand-col-status">Status</span>
           </div>
 
           <div className="ecand-list" ref={listRef}>
@@ -518,10 +518,12 @@ export default function EmployerCandidates({
                       <span className="ecand-person-text">
                         <strong>{app.candidateName}</strong>
                         <small>{subtitle || "Candidate profile"}</small>
+                        <span className="ecand-person-meta">
                         <small className="ecand-submission-kind">{app.submissionKind === "cv" ? "CV" : "Profile"}</small>
                         <small className={`ecand-new-badge${app.status === "Applied" ? " is-new" : ""}`}>
                           {app.status === "Applied" ? "New" : "Seen"}
                         </small>
+                        </span>
                       </span>
                     </button>
                     </div>

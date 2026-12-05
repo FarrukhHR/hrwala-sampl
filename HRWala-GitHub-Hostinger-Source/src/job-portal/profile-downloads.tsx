@@ -24,12 +24,16 @@ export async function profilePdf(props: CandidateProfileProps): Promise<Blob> {
   const stage = document.createElement("div");
   stage.className = "candidate-pdf-stage";
   stage.setAttribute("aria-hidden", "true");
-  stage.style.cssText = "position:fixed;left:-100000px;top:0;width:1120px;background:white;font-family:DashboardPoppins,sans-serif;pointer-events:none;z-index:-1";
+  const exportWidth = 960;
+  stage.style.cssText = `position:fixed;left:-100000px;top:0;width:${exportWidth}px;background:white;font-family:DashboardPoppins,sans-serif;pointer-events:none;z-index:-1`;
   document.body.append(stage);
   const root = createRoot(stage);
   try {
     flushSync(() => root.render(<CandidateProfile {...props} onEdit={undefined} exportMode />));
     stage.querySelectorAll<HTMLElement>("*").forEach(element => { element.style.boxSizing = "border-box"; });
+    const profile = stage.querySelector<HTMLElement>(".candidate-profile-card")!;
+    // Export a document, without the on-screen card's decorative frame.
+    Object.assign(profile.style, { border: "0", borderRadius: "0", boxShadow: "none", padding: "24px 28px" });
     await document.fonts.ready;
     await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => image.decode().catch(() => {})));
     let protectedRows: { top: number; bottom: number }[] = [];
@@ -48,12 +52,12 @@ export async function profilePdf(props: CandidateProfileProps): Promise<Blob> {
       },
     });
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
-    const margin = 10, pageHeight = 277;
-    const nominalPagePixels = pageHeight / 190 * canvas.width;
+    const margin = 0, pageHeight = 297;
+    const nominalPagePixels = pageHeight / 210 * canvas.width;
     // A tiny border/padding overflow should not create an otherwise empty page.
     const width = canvas.height > nominalPagePixels && canvas.height <= nominalPagePixels * 1.05
-      ? pageHeight * canvas.width / canvas.height : 190;
-    const ratio = canvas.width / 1120;
+      ? pageHeight * canvas.width / canvas.height : 210;
+    const ratio = canvas.width / exportWidth;
     const pagePixels = pageHeight / width * canvas.width;
     let offset = 0;
     while (offset < canvas.height) {
