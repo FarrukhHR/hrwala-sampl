@@ -313,7 +313,7 @@ export default function EmployerJobPost({
   function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.country.trim()) {
-      event.currentTarget.querySelector<HTMLInputElement>('[name="country"]')?.focus();
+      event.currentTarget.querySelector<HTMLSelectElement>('[name="country"]')?.focus();
       return;
     }
     if (salaryError) {
@@ -671,13 +671,10 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Country</span>
-            <input
-              type="text"
+            <select
               name="country"
-              list="ejp-country-options"
               aria-label="Country"
               value={draft.country}
-              placeholder="Select or type country"
               required
               autoComplete="country-name"
               onChange={event => {
@@ -691,10 +688,13 @@ export default function EmployerJobPost({
                       : "",
                 }));
               }}
-            />
-            <datalist id="ejp-country-options">
-              {countryOptions.map(country => <option key={country} value={country} />)}
-            </datalist>
+            >
+              <option value="" disabled>Select country</option>
+              {draft.country && !countryOptions.some(country => country === draft.country) && (
+                <option value={draft.country}>{draft.country}</option>
+              )}
+              {countryOptions.map(country => <option key={country} value={country}>{country}</option>)}
+            </select>
           </label>
 
           <label className="ejp-field">
@@ -794,6 +794,7 @@ export default function EmployerJobPost({
             </select>
           </label>
 
+          <div className="ejp-license-deadline">
           <label className="ejp-field">
             <span>License &amp; Registration</span>
             <input
@@ -816,6 +817,7 @@ export default function EmployerJobPost({
               onChange={event => updateField("timeline", event.target.value)}
             />
           </label>
+          </div>
 
           <label className="ejp-field ejp-span-full">
             <span>Role Description</span>
