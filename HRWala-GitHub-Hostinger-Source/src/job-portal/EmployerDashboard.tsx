@@ -1140,7 +1140,6 @@ export default function EmployerDashboard() {
             inert={activeSection !== 3}
           >
             <EmployerCandidates
-              jobs={postedJobs}
               applications={applications}
               selfPhotoUrl={selfPhotoUrl}
               selectedJob={selectedJobFilter}

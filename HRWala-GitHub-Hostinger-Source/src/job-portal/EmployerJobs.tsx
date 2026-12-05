@@ -3,6 +3,7 @@ import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
 import "./employer-jobs.css";
 import { jobTypeLabel } from "./job-format";
+import { employeeSearchHref } from "./employee-search";
 
 type Props = {
   jobs: PostedJobRecord[];
@@ -113,6 +114,9 @@ export default function EmployerJobs({
                       <h3>{job.jobTitle}</h3>
                       <p className="ejobs-meta">{meta}</p>
                     </button>
+                    <a className="ejobs-search-employees" href={employeeSearchHref(job)} target="_blank" rel="noopener noreferrer" aria-label={`Search employees for ${job.jobTitle}`}>
+                      Search Employees
+                    </a>
                   </div>
 
                   <div className="ejobs-cell ejobs-cell-deadline" data-label="Deadline">

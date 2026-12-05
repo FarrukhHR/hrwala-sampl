@@ -1,4 +1,3 @@
-import type { JobApplication } from "./applications";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import type { CandidateDirectoryRecord } from "./live-candidates";
 
@@ -7,18 +6,18 @@ export const emptyEmployeeFilters: EmployeeFilters = { role: "", city: "", secto
 export function readEmployeeFilters(params: URLSearchParams): EmployeeFilters {
   return Object.fromEntries(Object.keys(emptyEmployeeFilters).map(key => [key, params.get(key) || ""])) as EmployeeFilters;
 }
-export function employeeSearchHref(app: JobApplication, job?: PostedJobRecord) {
+export function employeeSearchHref(job: PostedJobRecord) {
   const values: Partial<EmployeeFilters> = {
-    role: job?.jobTitle || app.jobTitle,
-    city: job?.location === "Remote" ? "" : job?.location || app.candidateCity,
-    sector: job?.industry || app.profile.sector,
-    experience: job?.experienceYears || (app.profile.experienceYears ? `${app.profile.experienceYears} years` : ""),
-    skills: job?.skills || app.profile.skills[0]?.[0],
-    technical: job?.technicalSkills || app.profile.skills[0]?.[1],
-    education: job?.education || app.profile.educationLevel,
-    certification: job?.certification || "",
-    license: job?.licenseRegistration || "",
-    age: job?.ageRange || "",
+    role: job.jobTitle,
+    city: job.location === "Remote" ? "" : job.location,
+    sector: job.industry,
+    experience: job.experienceYears,
+    skills: job.skills,
+    technical: job.technicalSkills,
+    education: job.education,
+    certification: job.certification,
+    license: job.licenseRegistration,
+    age: job.ageRange,
   };
   const params = new URLSearchParams();
   Object.entries(values).forEach(([key, value]) => { if (value?.trim()) params.set(key, value.trim()); });
