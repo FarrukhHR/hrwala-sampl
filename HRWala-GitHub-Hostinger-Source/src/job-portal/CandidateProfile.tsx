@@ -1,9 +1,10 @@
+import { useState } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
 
 type Row = string[];
-type Props = {
+export type CandidateProfileProps = {
   draft: Record<string, string>;
   photoUrl: string;
   videoUrl?: string;
@@ -15,6 +16,7 @@ type Props = {
   skills: Row[];
   onEdit?: () => void;
   readOnly?: boolean;
+  exportMode?: boolean;
 };
 const assets = '/assets/portal-account/';
 const shown = (value?: string) => value?.trim() || 'Not provided';
@@ -35,7 +37,20 @@ function ProfileTable({ title, columns, rows, className = '' }: {
   </section>;
 }
 
-export default function CandidateProfile({ draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false }: Props) {
+export default function CandidateProfile(props: CandidateProfileProps) {
+  const { draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false, exportMode = false } = props;
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  async function download() {
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      const { downloadProfile } = await import("./profile-downloads");
+      await downloadProfile(props);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : "Profile download failed. Please try again.");
+    } finally { setDownloading(false); }
+  }
   const name = shown(draft.fullName);
   const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'HR';
   const headline = [experiences[0]?.[0] || professions[0]?.[0], draft.city].filter(Boolean).join(' - ');
@@ -50,12 +65,18 @@ export default function CandidateProfile({ draft, photoUrl, videoUrl, academics,
         <p className="candidate-profile-email">{shown(draft.email)}</p>
       </div>
       </div>
+      {!exportMode && <div className="candidate-profile-actions">
+        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
+          {downloading ? "Preparing PDF..." : "Download PDF"}
+        </button>
       {!readOnly && onEdit ? (
         <button className="candidate-profile-edit" type="button" onClick={onEdit}>
           <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
         </button>
       ) : null}
+      </div>}
     </header>
+    {downloadError && <p role="alert">{downloadError}</p>}
     <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       <dl>
@@ -72,7 +93,7 @@ export default function CandidateProfile({ draft, photoUrl, videoUrl, academics,
     <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
     <ProfileTable title="Expertise" columns={['Responsibilities', 'Details']} rows={expertise} className="candidate-profile-expertise" />
     <ProfileTable title="Skill Set" columns={['Skill', 'Skill level', 'Years practiced']} rows={skills.map(row => [row[0], row[2], row[3]])} />
-    {videoUrl && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
+    {videoUrl && !exportMode && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
       <h2>Profile Video</h2>
       <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
     </section>}

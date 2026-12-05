@@ -10,6 +10,10 @@
 .candidate-profile-name .candidate-profile-email{font-size:15px;color:#000}
 .candidate-profile-edit{grid-column:2;justify-self:end;display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-width:154px;min-height:46px;padding:10px 16px;border:0;border-radius:8px;background:#0144ab;color:#fff;font: 800 14px DashboardPoppins,sans-serif;cursor:pointer}
 .candidate-profile-edit img{display:block;width:18px;height:18px;flex-shrink:0}
+.candidate-profile-actions{grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.candidate-profile-actions .candidate-profile-edit{min-width:130px}
+.candidate-profile-actions button:disabled{opacity:.65;cursor:wait}
+@media(max-width:800px){.candidate-profile-actions{grid-column:1/-1;justify-content:flex-start}}
 .candidate-profile-edit:hover{background:#003b99}
 .candidate-profile-section{padding:20px 22px;background: url('/assets/portal-account/profile-divider.svg') no-repeat top center;background-size:100% 1px}
 .candidate-profile-section h2{margin:0 0 12px;font: 800 22px/1.4 DashboardPoppins,sans-serif;color:#12171f}

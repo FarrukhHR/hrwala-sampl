@@ -269,6 +269,9 @@ export default function EmployerCandidates({
   onChangeStatus,
 }: Props) {
   const [filters, setFilters] = useState<AtsFilters>(emptyFilters);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [downloadBusy, setDownloadBusy] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState("");
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   const [messageOpen, setMessageOpen] = useState(false);
   const [messageText, setMessageText] = useState("");
@@ -371,6 +374,20 @@ export default function EmployerCandidates({
     return app.avatarUrl || app.profile.photoUrl || "";
   }
 
+  async function downloadSelected() {
+    const selected = applications.filter(app => selectedIds.includes(app.id));
+    if (!selected.length || downloadBusy) return;
+    setDownloadBusy(true);
+    setDownloadStatus(`Preparing 0 of ${selected.length}...`);
+    try {
+      const { downloadApplications } = await import("./profile-downloads");
+      const failures = await downloadApplications(selected, resolvePhoto, count => setDownloadStatus(`Preparing ${count} of ${selected.length}...`));
+      setDownloadStatus(failures ? `Downloaded ${selected.length - failures} files. ${failures} failed; see DOWNLOAD_ERRORS.txt in the ZIP.` : `Downloaded ${selected.length} files.`);
+    } catch (error) { setDownloadStatus(error instanceof Error ? error.message : "Download failed. Please try again."); }
+    finally { setDownloadBusy(false); }
+  }
+
+
   function openCandidateProfile(app: JobApplication) {
     if (app.status === "Applied") {
       onChangeStatus(app.id, "Viewed");
@@ -432,6 +449,20 @@ export default function EmployerCandidates({
             </div>
           </header>
 
+          <div className="ecand-download-toolbar">
+            <label><input type="checkbox" disabled={downloadBusy || !filteredApplications.length}
+              checked={filteredApplications.length > 0 && filteredApplications.every(app => selectedIds.includes(app.id))}
+              onChange={event => setSelectedIds(current => event.target.checked
+                ? Array.from(new Set([...current, ...filteredApplications.map(app => app.id)]))
+                : current.filter(id => !filteredApplications.some(app => app.id === id)))} /> Select all shown</label>
+            <span>{applications.filter(app => selectedIds.includes(app.id)).length} selected</span>
+            <button type="button" disabled={downloadBusy || !selectedIds.some(id => applications.some(app => app.id === id))} onClick={() => void downloadSelected()}>
+              {downloadBusy ? "Preparing downloads..." : "Download Selected (ZIP)"}
+            </button>
+            <button type="button" disabled={downloadBusy || !selectedIds.length} onClick={() => setSelectedIds([])}>Clear selection</button>
+          </div>
+          {downloadStatus && <p className="ecand-download-status" role="status">{downloadStatus}</p>}
+
           <div className="ecand-col-head" role="row">
             <span>Candidate</span>
             <span>Applied for</span>
@@ -459,6 +490,9 @@ export default function EmployerCandidates({
 
                 return (
                   <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}`}>
+                    <div className="ecand-select-person">
+                    <input type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
+                      checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />
                     <button
                       type="button"
                       className="ecand-person-btn"
@@ -486,6 +520,7 @@ export default function EmployerCandidates({
                         </small>
                       </span>
                     </button>
+                    </div>
 
                     <div className="ecand-applied-cell" data-label="Applied for">
                       <button
@@ -742,6 +777,7 @@ export default function EmployerCandidates({
                     <span>Close</span>
                   </button>
                 </header>
+                {downloadStatus && <p role="status" className="ecand-download-status">{downloadStatus}</p>}
 
                 {messageOpen ? (
                   <form

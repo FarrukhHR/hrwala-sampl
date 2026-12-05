@@ -1,0 +1,108 @@
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
+import CandidateProfile, { type CandidateProfileProps } from "./CandidateProfile";
+import type { JobApplication } from "./applications";
+import { supabase } from "../supabase";
+
+export function safeDownloadName(value: string) {
+  return value.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/g, "").trim().slice(0, 100) || "Candidate";
+}
+
+export function saveDownload(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export async function profilePdf(props: CandidateProfileProps): Promise<Blob> {
+  const [{ default: capture }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
+  const stage = document.createElement("div");
+  stage.className = "candidate-pdf-stage";
+  stage.setAttribute("aria-hidden", "true");
+  stage.style.cssText = "position:fixed;left:-100000px;top:0;width:1120px;background:white;font-family:DashboardPoppins,sans-serif;pointer-events:none;z-index:-1";
+  document.body.append(stage);
+  const root = createRoot(stage);
+  try {
+    flushSync(() => root.render(<CandidateProfile {...props} onEdit={undefined} exportMode />));
+    stage.querySelectorAll<HTMLElement>("*").forEach(element => { element.style.boxSizing = "border-box"; });
+    await document.fonts.ready;
+    await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => image.decode().catch(() => {})));
+    let protectedRows: { top: number; bottom: number }[] = [];
+    const canvas = await capture(stage, {
+      scale: Math.min(2, 16000 / Math.max(1, stage.scrollHeight)),
+      useCORS: true, backgroundColor: "#ffffff", windowWidth: 1600, windowHeight: 1000,
+      logging: false,
+      onclone: (_document, element) => {
+        const start = element.getBoundingClientRect().top;
+        protectedRows = Array.from(element.querySelectorAll("tr, .candidate-profile-personal dl>div, .candidate-profile-identity, h2"))
+          .map(row => {
+            const rect = row.getBoundingClientRect();
+            const firstRow = row.tagName === "H2" ? row.parentElement?.querySelector("tbody tr")?.getBoundingClientRect() : undefined;
+            return { top: rect.top - start, bottom: Math.max(rect.bottom, firstRow?.bottom || 0) - start };
+          });
+      },
+    });
+    const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+    const margin = 10, pageHeight = 277;
+    const nominalPagePixels = pageHeight / 190 * canvas.width;
+    // A tiny border/padding overflow should not create an otherwise empty page.
+    const width = canvas.height > nominalPagePixels && canvas.height <= nominalPagePixels * 1.05
+      ? pageHeight * canvas.width / canvas.height : 190;
+    const ratio = canvas.width / 1120;
+    const pagePixels = pageHeight / width * canvas.width;
+    let offset = 0;
+    while (offset < canvas.height) {
+      let end = Math.min(canvas.height, offset + pagePixels);
+      // Keep table rows and headings together unless one row exceeds a whole page.
+      const crossing = protectedRows.filter(row => row.top * ratio < end && row.bottom * ratio > end && row.top * ratio > offset + 40);
+      if (crossing.length) end = Math.min(...crossing.map(row => row.top * ratio));
+      end = Math.max(offset + 1, Math.floor(end));
+      const page = document.createElement("canvas");
+      page.width = canvas.width;
+      page.height = end - offset;
+      page.getContext("2d")!.drawImage(canvas, 0, offset, canvas.width, page.height, 0, 0, page.width, page.height);
+      if (offset) pdf.addPage();
+      pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", (210 - width) / 2, margin, width, page.height / page.width * width);
+      offset = end;
+    }
+    return pdf.output("blob");
+  } finally { root.unmount(); stage.remove(); }
+}
+
+export async function downloadProfile(props: CandidateProfileProps) {
+  saveDownload(await profilePdf(props), `${safeDownloadName(props.draft.fullName || "Candidate")}-Profile.pdf`);
+}
+
+export async function applicationFile(app: JobApplication, photoUrl = ""): Promise<Blob> {
+  if (app.submissionKind === "cv") {
+    if (!app.cvPath) throw new Error("Submitted CV is unavailable.");
+    const { data, error } = await supabase.storage.from("hrwala-application-cvs").download(app.cvPath);
+    if (error || !data) throw new Error("Submitted CV could not be downloaded.");
+    return data;
+  }
+  return profilePdf({ ...app.profile, photoUrl: photoUrl || app.profile.photoUrl || app.avatarUrl || "", readOnly: true });
+}
+
+export async function downloadApplications(apps: JobApplication[], photo: (app: JobApplication) => string, progress: (done: number) => void) {
+  const { zipSync, strToU8 } = await import("fflate");
+  const files: Record<string, Uint8Array> = {};
+  const failures: string[] = [];
+  for (const [index, app] of apps.entries()) {
+    try {
+      const blob = await applicationFile(app, photo(app));
+      const name = `${index + 1}-${safeDownloadName(app.candidateName)}-${safeDownloadName(app.jobTitle)}-${app.submissionKind === "cv" ? "CV" : "Profile"}.pdf`;
+      files[name] = new Uint8Array(await blob.arrayBuffer());
+    } catch (error) { failures.push(`${app.candidateName} (${app.jobTitle}): ${error instanceof Error ? error.message : "Download failed"}`); }
+    progress(index + 1);
+  }
+  if (!Object.keys(files).length) throw new Error("No files could be downloaded. Please try again.");
+  if (failures.length) files["DOWNLOAD_ERRORS.txt"] = strToU8(failures.join("\n"));
+  const archive = zipSync(files, { level: 0 });
+  saveDownload(new Blob([new Uint8Array(archive)], { type: "application/zip" }), "Selected-Candidates.zip");
+  return failures.length;
+}

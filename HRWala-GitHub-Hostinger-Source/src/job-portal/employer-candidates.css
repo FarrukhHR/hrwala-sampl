@@ -221,3 +221,14 @@
 @media(max-width:480px){
   .ecand-filter-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+.ecand-download-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px;font:500 12px DashboardPoppins,sans-serif}
+.ecand-download-toolbar label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.ecand-download-toolbar button{padding:8px 12px;border:1px solid #0144ab;border-radius:7px;background:#fff;color:#0144ab;font:600 12px DashboardPoppins,sans-serif;cursor:pointer}
+.ecand-download-toolbar button:disabled{opacity:.5;cursor:default}
+.ecand-download-toolbar button:first-of-type{background:#0144ab;color:white}
+.ecand-download-status{margin:0 0 12px;color:#40526a;font-size:12px}
+.ecand-select-person{display:flex;align-items:center;gap:10px;min-width:0}
+.ecand-select-person>input,.ecand-download-toolbar input{width:17px;height:17px;flex-shrink:0;accent-color:#0144ab;cursor:pointer}
+.ecand-select-person .ecand-person-btn{flex:1}
+@media(max-width:800px){.ecand-select-person{grid-column:1/-1}}
