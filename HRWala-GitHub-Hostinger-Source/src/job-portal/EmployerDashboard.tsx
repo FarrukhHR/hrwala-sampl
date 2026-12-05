@@ -38,6 +38,7 @@ import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-
 import { syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
+import SearchableSelect from "./SearchableSelect";
 
 const assets = "/assets/portal-account/";
 const sidebarItems = [
@@ -926,23 +927,18 @@ export default function EmployerDashboard() {
 
                     <label className="dashboard-field">
                       <span>City<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <select
+                      <SearchableSelect
                         name="city"
-                        aria-label="City"
+                        label="City"
                         value={draft.city}
+                        options={profileCities}
+                        placeholder="Select or type city"
                         required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, city: event.target.value }))
+                        customLabel="city"
+                        onChange={value =>
+                          setDraft(current => ({ ...current, city: value }))
                         }
-                      >
-                        <option value="" disabled>Select city</option>
-                        {draft.city && !profileCities.includes(draft.city) && (
-                          <option value={draft.city}>{draft.city}</option>
-                        )}
-                        {profileCities.map(city => (
-                          <option key={city} value={city}>{city}</option>
-                        ))}
-                      </select>
+                      />
                     </label>
 
                     <label className="dashboard-field">
@@ -963,23 +959,18 @@ export default function EmployerDashboard() {
 
                     <label className="dashboard-field">
                       <span>Sector<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <select
+                      <SearchableSelect
                         name="sector"
-                        aria-label="Sector"
+                        label="Sector"
                         value={draft.sector}
+                        options={sectorOptions}
+                        placeholder="Select or type sector"
                         required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, sector: event.target.value }))
+                        customLabel="sector"
+                        onChange={value =>
+                          setDraft(current => ({ ...current, sector: value }))
                         }
-                      >
-                        <option value="" disabled>Select sector</option>
-                        {draft.sector && !(sectorOptions as readonly string[]).includes(draft.sector) && (
-                          <option value={draft.sector}>{draft.sector}</option>
-                        )}
-                        {sectorOptions.map(sector => (
-                          <option key={sector} value={sector}>{sector}</option>
-                        ))}
-                      </select>
+                      />
                     </label>
 
                     <label className="dashboard-field">

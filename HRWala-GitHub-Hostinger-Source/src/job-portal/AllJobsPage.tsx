@@ -5,6 +5,7 @@ import PublicPageHeader from "./PublicPageHeader";
 import PublicJobCard from "./PublicJobCard";
 import JobPreviewSheet from "./JobPreviewSheet";
 import CitySelect from "./CitySelect";
+import SearchableSelect from "./SearchableSelect";
 import { listPublicJobs, JOBS_EVENT } from "./live-jobs";
 import type { Job } from "./jobs";
 import "./job-portal.css";
@@ -145,33 +146,42 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     ["age", "Age Range", (j) => j.record?.ageRange || ""],
   ];
   const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
-  const renderFilterSelect = ([key, label, get]: [keyof Filters, string, (j: Job) => string]) => (
-    <label key={key}>
-      {label}
-      <select
-        className={filters[key] ? "is-active" : undefined}
-        value={filters[key]}
-        onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-      >
-        <option value="">{({ experience: "Any experience", education: "Any education", license: "Any license", technical: "Any tools", skills: "Any skills" } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`}</option>
-        {[
-          ...new Set(
-            jobs
-              .flatMap((j) =>
-                (get(j) || "")
-                  .split(",")
-                  .map((s) => s.trim()),
-              )
-              .filter(Boolean),
-          ),
-        ]
-          .sort()
-          .map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-      </select>
-    </label>
-  );
+  const renderFilterSelect = ([key, label, get]: [keyof Filters, string, (j: Job) => string]) => {
+    const emptyLabel =
+      ({
+        experience: "Any experience",
+        education: "Any education",
+        license: "Any license",
+        technical: "Any tools",
+        skills: "Any skills",
+      } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`;
+    const opts = [
+      ...new Set(
+        jobs
+          .flatMap((j) =>
+            (get(j) || "")
+              .split(",")
+              .map((s) => s.trim()),
+          )
+          .filter(Boolean),
+      ),
+    ].sort();
+    return (
+      <label key={key}>
+        {label}
+        <SearchableSelect
+          label={label}
+          value={filters[key]}
+          options={opts}
+          placeholder={emptyLabel}
+          allowEmptyOption={emptyLabel}
+          customLabel={label.toLowerCase()}
+          inputClassName={filters[key] ? "is-active" : undefined}
+          onChange={(val) => setFilters((f) => ({ ...f, [key]: val }))}
+        />
+      </label>
+    );
+  };
   return (
     <div className="all-jobs-page">
       <PublicPageHeader />

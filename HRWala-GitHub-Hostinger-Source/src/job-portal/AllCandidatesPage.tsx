@@ -1,12 +1,15 @@
 import AtsFilters from "./AtsFilters";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import CandidateDirectoryCard from "./CandidateDirectoryCard";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import CitySelect from "./CitySelect";
+import SearchableSelect from "./SearchableSelect";
 import {
   CANDIDATES_EVENT,
   listCandidateDirectory,
+  readCachedEmployeeDirectory,
+  cacheEmployeeDirectory,
   type CandidateDirectoryRecord,
 } from "./live-candidates";
 import "./job-portal.css";
@@ -16,7 +19,8 @@ import { emptyEmployeeFilters as empty, readEmployeeFilters, matchesEmployee, ty
 
 export default function AllCandidatesPage() {
   const params = new URLSearchParams(window.location.search);
-  const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>([]);
+  const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(readCachedEmployeeDirectory);
+  const request = useRef<AbortController | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<CandidateDirectoryRecord | null>(null);
@@ -27,22 +31,32 @@ export default function AllCandidatesPage() {
   const [applied, setApplied] = useState<CandidateFilters>(() => readEmployeeFilters(params));
   const [visible, setVisible] = useState(24);
 
-  async function refresh(signal?: AbortSignal) {
+  async function refresh() {
+    if (request.current && !request.current.signal.aborted) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const signal = controller.signal;
     setError("");
+    setLoading(true);
     try {
-      setCandidates(await listCandidateDirectory(signal));
+      const records = await listCandidateDirectory(signal, rows => { if (!signal.aborted) setCandidates(rows); });
+      if (!signal.aborted) {
+        setCandidates(records);
+        setSelected(current => current ? records.find(record => record.id === current.id) || null : null);
+        cacheEmployeeDirectory(records);
+      }
     } catch (e) {
       if (!signal?.aborted) {
         setError(e instanceof Error ? e.message : "Unable to load candidates.");
       }
     } finally {
       if (!signal?.aborted) setLoading(false);
+      if (request.current === controller) request.current = null;
     }
   }
 
   useEffect(() => {
-    const controller = new AbortController();
-    void refresh(controller.signal);
+    void refresh();
     const update = () => {
       void refresh();
     };
@@ -53,7 +67,7 @@ export default function AllCandidatesPage() {
       if (!document.hidden) update();
     }, 15000);
     return () => {
-      controller.abort();
+      request.current?.abort();
       clearInterval(interval);
       window.removeEventListener(CANDIDATES_EVENT, update);
       window.removeEventListener("hrwala-profile-updated", update);
@@ -91,27 +105,34 @@ export default function AllCandidatesPage() {
     keyof CandidateFilters,
     string,
     (c: CandidateDirectoryRecord) => string[],
-  ]) => (
-    <label key={key}>
-      {label}
-      <select
-        className={filters[key] ? "is-active" : undefined}
-        value={filters[key]}
-        onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-      >
-        <option value="">Any {label.toLowerCase()}</option>
-        {[
-          ...new Set([filters[key], ...candidates
-              .flatMap((c) => get(c).flatMap((v) => v.split(",").map((s) => s.trim())))
-              .filter(Boolean)].filter(Boolean)),
-        ]
-          .sort()
-          .map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-      </select>
-    </label>
-  );
+  ]) => {
+    const emptyLabel = `Any ${label.toLowerCase()}`;
+    const opts = [
+      ...new Set(
+        [
+          filters[key],
+          ...candidates
+            .flatMap((c) => get(c).flatMap((v) => v.split(",").map((s) => s.trim())))
+            .filter(Boolean),
+        ].filter(Boolean),
+      ),
+    ].sort();
+    return (
+      <label key={key}>
+        {label}
+        <SearchableSelect
+          label={label}
+          value={filters[key]}
+          options={opts}
+          placeholder={emptyLabel}
+          allowEmptyOption={emptyLabel}
+          customLabel={label.toLowerCase()}
+          inputClassName={filters[key] ? "is-active" : undefined}
+          onChange={(val) => setFilters((f) => ({ ...f, [key]: val }))}
+        />
+      </label>
+    );
+  };
 
   return (
     <div className="all-jobs-page employee-directory">
@@ -160,13 +181,10 @@ export default function AllCandidatesPage() {
             onApply={() => setApplied({ ...filters })}
             onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
 
-          <section className="all-jobs-results" aria-label="All candidates">
+          <section className="all-jobs-results" aria-label="All employees" aria-busy={loading && !candidates.length}>
             <h2>
               All <span>Employees</span>
             </h2>
-            <p className="employee-results-count" role="status">{filtered.length} matching {filtered.length === 1 ? "employee" : "employees"}</p>
-            {params.get("related") && Object.values(applied).some(Boolean) && <p className="employee-search-context">Showing employees matching the selected job and applicant specifications. Use ATS Filters to refine your search.</p>}
-            {loading && <p role="status">Loading employees...</p>}
             {error && (
               <div role="alert">
                 <p>{error}</p>
@@ -176,6 +194,9 @@ export default function AllCandidatesPage() {
               </div>
             )}
             <div className="all-jobs-grid">
+              {loading && !candidates.length && !error && Array.from({ length: 6 }, (_, index) => (
+                <div className="employee-card-placeholder" key={`placeholder-${index}`} aria-hidden="true"><span /><div /><div /></div>
+              ))}
               {filtered.slice(0, visible).map((candidate) => (
                 <CandidateDirectoryCard
                   key={candidate.id}

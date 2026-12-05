@@ -33,6 +33,24 @@ export type CandidateDirectoryRecord = {
 
 const LOCAL_DIRECTORY_KEY = "hrwala-candidate-directory";
 export const CANDIDATES_EVENT = "hrwala-candidates-updated";
+const DIRECTORY_CACHE_KEY = "hrwala-employee-cards-v1";
+
+export function readCachedEmployeeDirectory(): CandidateDirectoryRecord[] {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(DIRECTORY_CACHE_KEY) || "null");
+    if (!cached || Date.now() - cached.savedAt > 10 * 60 * 1000 || !Array.isArray(cached.records)) return [];
+    return cached.records.filter((row: CandidateDirectoryRecord) => row && typeof row.id === "string" && typeof row.fullName === "string"
+      && [row.academics, row.certifications, row.professions, row.experiences, row.expertise, row.skills].every(Array.isArray));
+  } catch { return []; }
+}
+
+export function cacheEmployeeDirectory(records: CandidateDirectoryRecord[]) {
+  try {
+    // Cache public cards only; account-specific contact/identity details are refreshed online.
+    const cards = records.map(row => ({ ...row, email: "", contact: "", dob: "", cnic: "" }));
+    sessionStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), records: cards }));
+  } catch { /* Browsing continues normally if the tab's cache is full. */ }
+}
 
 function parseRows(value: unknown, kind = ""): ProfileRow[] {
   let parsed: unknown = value;
@@ -187,7 +205,7 @@ export async function syncCandidateProfileToDirectory(
   window.dispatchEvent(new CustomEvent(CANDIDATES_EVENT));
 }
 
-export async function listCandidateDirectory(signal?: AbortSignal): Promise<CandidateDirectoryRecord[]> {
+export async function listCandidateDirectory(signal?: AbortSignal, onPage?: (records: CandidateDirectoryRecord[]) => void): Promise<CandidateDirectoryRecord[]> {
   const records: CandidateDirectoryRecord[] = [];
   for (let offset = 0; ; offset += 500) {
     let query = supabase.from("hrwala_employee_directory")
@@ -200,6 +218,7 @@ export async function listCandidateDirectory(signal?: AbortSignal): Promise<Cand
       const record = buildCandidateRecord(String(row.id), row.payload || {}, row.photo_data || "", row.updated_at || "", true);
       if (record) records.push(record);
     }
+    if (!signal?.aborted) onPage?.([...records]);
     if (!data || data.length < 500) break;
   }
   return records;

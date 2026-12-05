@@ -766,6 +766,290 @@ function jobSchema(job) {
 		}
 	};
 }
+// src/job-portal/SearchableSelect.tsx
+function normalizeOptions(options) {
+	return options.map((opt) => typeof opt === "string" ? {
+		label: opt,
+		value: opt
+	} : opt);
+}
+function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped }) {
+	const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
+	const labelForValue = (val) => {
+		if (!val) return "";
+		const match = normalizedBase.find((opt) => opt.value === val);
+		return match ? match.label : val;
+	};
+	const [open, setOpen] = useState(false);
+	const [query, setQuery] = useState(() => labelForValue(value));
+	const [searching, setSearching] = useState(false);
+	const [activeIndex, setActiveIndex] = useState(-1);
+	const [activeGroup, setActiveGroup] = useState(null);
+	const [customMode, setCustomMode] = useState(null);
+	const root = useRef(null);
+	const inputRef = useRef(null);
+	const menuId = useId();
+	useEffect(() => {
+		setQuery(labelForValue(value));
+	}, [value, normalizedBase]);
+	useEffect(() => {
+		if (customValidity !== void 0) inputRef.current?.setCustomValidity(customValidity || "");
+	}, [customValidity]);
+	useEffect(() => {
+		function closeOutside(event) {
+			if (event.target instanceof Node && !root.current?.contains(event.target)) {
+				setOpen(false);
+				setActiveGroup(null);
+				setSearching(false);
+				setActiveIndex(-1);
+			}
+		}
+		document.addEventListener("pointerdown", closeOutside);
+		return () => document.removeEventListener("pointerdown", closeOutside);
+	}, []);
+	const currentGroup = grouped?.groups.find((g) => g.label === activeGroup) || null;
+	const source = useMemo(() => {
+		if (currentGroup) return normalizeOptions(currentGroup.options);
+		return normalizedBase;
+	}, [currentGroup, normalizedBase]);
+	const trimmedQuery = query.trim();
+	const filtered = useMemo(() => {
+		if (!searching || !trimmedQuery) return source;
+		const q = trimmedQuery.toLowerCase();
+		return source.filter((opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q));
+	}, [
+		searching,
+		trimmedQuery,
+		source
+	]);
+	const showEmptyOption = Boolean(allowEmptyOption) && (!searching || !trimmedQuery || allowEmptyOption.toLowerCase().includes(trimmedQuery.toLowerCase()));
+	const exactMatch = source.find((opt) => opt.label.toLowerCase() === trimmedQuery.toLowerCase() || opt.value.toLowerCase() === trimmedQuery.toLowerCase());
+	const canUseCustom = allowCustom && Boolean(trimmedQuery) && !exactMatch;
+	const fallbackCustomKind = customLabel || label.toLowerCase();
+	const activeCustomKind = currentGroup ? currentGroup.customKind : grouped ? grouped.rootCustomKind : fallbackCustomKind;
+	const effectivePlaceholder = customMode ? `Type ${customMode}` : placeholder;
+	function choose(option) {
+		onChange(option.value);
+		setQuery(option.label);
+		setOpen(false);
+		setActiveGroup(null);
+		setCustomMode(null);
+		setSearching(false);
+		setActiveIndex(-1);
+	}
+	function clearSelection() {
+		onChange("");
+		setQuery("");
+		setOpen(false);
+		setActiveGroup(null);
+		setCustomMode(null);
+		setSearching(false);
+		setActiveIndex(-1);
+	}
+	function startCustomEntry(kind) {
+		setCustomMode(kind);
+		setOpen(false);
+		setActiveGroup(null);
+		setSearching(false);
+		setActiveIndex(-1);
+		if (query.trim().toLowerCase() === "other college / university") {
+			setQuery("");
+			onChange("");
+		}
+		requestAnimationFrame(() => {
+			inputRef.current?.focus();
+			inputRef.current?.select();
+		});
+	}
+	useEffect(() => {
+		if (open && activeIndex >= 0) root.current?.querySelector(`[data-ss-idx="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" });
+	}, [open, activeIndex]);
+	const selectableItems = [];
+	if (showEmptyOption) selectableItems.push({ kind: "empty" });
+	for (const opt of filtered) selectableItems.push({
+		kind: "opt",
+		opt
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: `searchable-select dashboard-searchable-select${className ? ` ${className}` : ""}`,
+		ref: root,
+		children: [
+			/* @__PURE__ */ jsx("input", {
+				ref: inputRef,
+				type: "text",
+				name,
+				"aria-label": label,
+				"aria-expanded": open,
+				"aria-controls": menuId,
+				"aria-invalid": ariaInvalid || void 0,
+				className: inputClassName || void 0,
+				autoComplete,
+				value: query,
+				placeholder: effectivePlaceholder,
+				required,
+				disabled,
+				onFocus: () => {
+					if (disabled || customMode) return;
+					setOpen(true);
+					setSearching(false);
+					setActiveIndex(-1);
+				},
+				onChange: (event) => {
+					const next = event.target.value;
+					setQuery(next);
+					setSearching(true);
+					setActiveIndex(-1);
+					if (!customMode && !disabled) setOpen(true);
+					if (!next.trim()) {
+						onChange("");
+						return;
+					}
+					const matched = normalizedBase.find((opt) => opt.label.toLowerCase() === next.trim().toLowerCase() || opt.value.toLowerCase() === next.trim().toLowerCase());
+					if (matched) onChange(matched.value);
+					else if (allowCustom) onChange(next);
+				},
+				onBlur: () => {
+					if (!allowCustom) {
+						const matched = normalizedBase.find((opt) => opt.label.toLowerCase() === query.trim().toLowerCase() || opt.value.toLowerCase() === query.trim().toLowerCase());
+						if (matched) {
+							if (value !== matched.value) onChange(matched.value);
+							setQuery(matched.label);
+						} else setQuery(labelForValue(value));
+					}
+				},
+				onKeyDown: (event) => {
+					if (event.key === "Escape") {
+						setOpen(false);
+						setActiveGroup(null);
+						setCustomMode(null);
+						setSearching(false);
+						setActiveIndex(-1);
+					} else if (event.key === "ArrowDown") {
+						event.preventDefault();
+						if (!open) setOpen(true);
+						setActiveIndex((cur) => Math.min(cur + 1, selectableItems.length - 1));
+					} else if (event.key === "ArrowUp") {
+						event.preventDefault();
+						if (!open) setOpen(true);
+						setActiveIndex((cur) => cur < 0 ? selectableItems.length - 1 : Math.max(cur - 1, 0));
+					} else if (event.key === "Enter") {
+						if (open && activeIndex >= 0 && selectableItems[activeIndex]) {
+							event.preventDefault();
+							const target = selectableItems[activeIndex];
+							if (target.kind === "empty") clearSelection();
+							else choose(target.opt);
+						} else if (exactMatch) {
+							event.preventDefault();
+							choose(exactMatch);
+						} else if (allowCustom && (customMode || canUseCustom)) {
+							event.preventDefault();
+							choose({
+								label: trimmedQuery,
+								value: trimmedQuery
+							});
+						}
+					}
+				}
+			}),
+			/* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "searchable-select-toggle",
+				"aria-label": `Open ${label}`,
+				disabled,
+				onMouseDown: (e) => e.preventDefault(),
+				onClick: () => {
+					if (disabled) return;
+					setCustomMode(null);
+					setSearching(false);
+					setActiveGroup(null);
+					setActiveIndex(-1);
+					setOpen((current) => !current);
+				},
+				children: /* @__PURE__ */ jsx("svg", {
+					"aria-hidden": "true",
+					viewBox: "0 0 12 8",
+					children: /* @__PURE__ */ jsx("path", { d: "m2 2 4 4 4-4" })
+				})
+			}),
+			open && !disabled && /* @__PURE__ */ jsx("div", {
+				className: "searchable-select-menu",
+				id: menuId,
+				children: grouped && !activeGroup && (!searching || !trimmedQuery) ? /* @__PURE__ */ jsxs("div", {
+					className: "searchable-select-groups",
+					children: [grouped.groups.map((grp) => /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						onClick: () => {
+							setActiveGroup(grp.label);
+							setActiveIndex(-1);
+						},
+						children: [
+							grp.label,
+							" ",
+							/* @__PURE__ */ jsx("svg", {
+								viewBox: "0 0 8 12",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ jsx("path", { d: "m2 2 4 4-4 4" })
+							})
+						]
+					}, grp.label)), allowCustom && /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "searchable-select-custom-entry",
+						onClick: () => startCustomEntry(grouped.rootCustomKind),
+						children: `+ Type custom ${grouped.rootCustomKind}`
+					})]
+				}) : /* @__PURE__ */ jsxs(Fragment, { children: [
+					grouped && activeGroup && /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						className: "searchable-select-back",
+						onClick: () => {
+							setActiveGroup(null);
+							setActiveIndex(-1);
+						},
+						children: ["‹ ", activeGroup]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "searchable-select-list",
+						children: [selectableItems.map((item, idx) => {
+							if (item.kind === "empty") return /* @__PURE__ */ jsx("button", {
+								type: "button",
+								"data-ss-idx": idx,
+								className: `${!value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
+								onClick: clearSelection,
+								children: allowEmptyOption
+							}, "__empty__");
+							const { opt } = item;
+							return /* @__PURE__ */ jsx("button", {
+								type: "button",
+								"data-ss-idx": idx,
+								className: `${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
+								onClick: () => choose(opt),
+								children: opt.label
+							}, opt.value);
+						}), !filtered.length && !canUseCustom && /* @__PURE__ */ jsx("p", { children: `No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found` })]
+					}),
+					allowCustom && (canUseCustom ? /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						className: "searchable-select-custom-footer",
+						onClick: () => choose({
+							label: trimmedQuery,
+							value: trimmedQuery
+						}),
+						children: [
+							"Use “",
+							trimmedQuery,
+							"”"
+						]
+					}) : /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "searchable-select-custom-footer",
+						onClick: () => startCustomEntry(activeCustomKind),
+						children: `+ Type custom ${activeCustomKind}`
+					}))
+				] })
+			})
+		]
+	});
+}
 // src/job-portal/EmployerJobPost.tsx
 function formatJobDeadline(isoDate) {
 	const clean = isoDate.trim();
@@ -8912,22 +9196,37 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 					id,
 					"aria-label": "Pakistan cities",
 					className: "jp-city-listbox jp-city-scroll",
-					children: [options.map((option, index) => /* @__PURE__ */ jsxs("div", {
-						id: `${id}-${index}`,
-						role: "option",
-						"aria-selected": value === option.value,
-						"data-option-index": index,
-						className: `${active === index ? "active " : ""}${option.value === "Remote" ? "jp-remote" : ""}`,
-						onMouseDown: (event) => event.preventDefault(),
-						onClick: () => select(option.value),
-						children: [option.label, value && value === option.value && /* @__PURE__ */ jsx("span", {
-							"aria-hidden": "true",
-							children: "✓"
-						})]
-					}, option.label)), !cities.length && /* @__PURE__ */ jsx("p", {
-						className: "jp-city-empty",
-						children: "No matching cities"
-					})]
+					children: [
+						options.map((option, index) => /* @__PURE__ */ jsxs("div", {
+							id: `${id}-${index}`,
+							role: "option",
+							"aria-selected": value === option.value,
+							"data-option-index": index,
+							className: `${active === index ? "active " : ""}${option.value === "Remote" ? "jp-remote" : ""}`,
+							onMouseDown: (event) => event.preventDefault(),
+							onClick: () => select(option.value),
+							children: [option.label, value && value === option.value && /* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								children: "✓"
+							})]
+						}, option.label)),
+						!cities.length && value.trim() && /* @__PURE__ */ jsxs("div", {
+							role: "option",
+							"aria-selected": false,
+							className: "jp-city-custom",
+							onMouseDown: (event) => event.preventDefault(),
+							onClick: () => select(value.trim()),
+							children: [
+								"Use “",
+								value.trim(),
+								"”"
+							]
+						}),
+						!cities.length && !value.trim() && /* @__PURE__ */ jsx("p", {
+							className: "jp-city-empty",
+							children: "No matching cities"
+						})
+					]
 				})
 			})
 		]
@@ -10944,6 +11243,73 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		]
 	});
 }
+// src/job-portal/AtsFilters.tsx
+function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, onKeywordsChange, onApply, onClear }) {
+	return /* @__PURE__ */ jsxs("aside", {
+		className: "jobs-filters",
+		"aria-label": "ATS Filters",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "jobs-filters-head",
+			children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), activeCount > 0 && /* @__PURE__ */ jsxs("span", {
+				className: "jobs-filters-count",
+				children: [activeCount, " active"]
+			})]
+		}), /* @__PURE__ */ jsxs("form", {
+			onSubmit: (event) => {
+				event.preventDefault();
+				onApply();
+			},
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "jobs-filters-body",
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "jobs-filter-group",
+						children: [/* @__PURE__ */ jsx("p", {
+							className: "jobs-filter-group-title",
+							children: "Core Criteria"
+						}), /* @__PURE__ */ jsx("div", {
+							className: "jobs-filter-fields",
+							children: coreFields
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						className: "jobs-filter-group",
+						children: [/* @__PURE__ */ jsx("p", {
+							className: "jobs-filter-group-title",
+							children: "Skills & Qualifications"
+						}), /* @__PURE__ */ jsx("div", {
+							className: "jobs-filter-fields",
+							children: qualificationFields
+						})]
+					}),
+					/* @__PURE__ */ jsx("div", {
+						className: "jobs-filter-group",
+						children: /* @__PURE__ */ jsxs("label", {
+							className: "jobs-keywords",
+							children: ["Role Keywords", /* @__PURE__ */ jsx("input", {
+								className: keywords.trim() ? "is-active" : void 0,
+								value: keywords,
+								placeholder: "e.g. Figma, React, Sales...",
+								onChange: (event) => onKeywordsChange(event.target.value)
+							})]
+						})
+					})
+				]
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "jobs-filter-actions",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "submit",
+					className: "jobs-primary",
+					children: "ATS Search"
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onClear,
+					children: "Clear filters"
+				})]
+			})]
+		})]
+	});
+}
 // src/job-portal/AllJobsPage.tsx
 var empty = {
 	role: "",
@@ -11084,24 +11450,29 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		]
 	];
 	const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
-	const renderFilterSelect = ([key, label, get]) => /* @__PURE__ */ jsxs("label", { children: [label, /* @__PURE__ */ jsxs("select", {
-		className: filters[key] ? "is-active" : void 0,
-		value: filters[key],
-		onChange: (e) => setFilters((f) => ({
-			...f,
-			[key]: e.target.value
-		})),
-		children: [/* @__PURE__ */ jsx("option", {
-			value: "",
-			children: {
-				experience: "Any experience",
-				education: "Any education",
-				license: "Any license",
-				technical: "Any tools",
-				skills: "Any skills"
-			}[key] || `Any ${label.toLowerCase()}`
-		}), [...new Set(jobs.flatMap((j) => (get(j) || "").split(",").map((s) => s.trim())).filter(Boolean))].sort().map((value) => /* @__PURE__ */ jsx("option", { children: value }, value))]
-	})] }, key);
+	const renderFilterSelect = ([key, label, get]) => {
+		const emptyLabel = {
+			experience: "Any experience",
+			education: "Any education",
+			license: "Any license",
+			technical: "Any tools",
+			skills: "Any skills"
+		}[key] || `Any ${label.toLowerCase()}`;
+		const opts = [...new Set(jobs.flatMap((j) => (get(j) || "").split(",").map((s) => s.trim())).filter(Boolean))].sort();
+		return /* @__PURE__ */ jsxs("label", { children: [label, /* @__PURE__ */ jsx(SearchableSelect, {
+			label,
+			value: filters[key],
+			options: opts,
+			placeholder: emptyLabel,
+			allowEmptyOption: emptyLabel,
+			customLabel: label.toLowerCase(),
+			inputClassName: filters[key] ? "is-active" : void 0,
+			onChange: (val) => setFilters((f) => ({
+				...f,
+				[key]: val
+			}))
+		})] }, key);
+	};
 	return /* @__PURE__ */ jsxs("div", {
 		className: "all-jobs-page",
 		children: [
@@ -11143,80 +11514,26 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 					})]
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "all-jobs-body",
-					children: [/* @__PURE__ */ jsxs("aside", {
-						className: "jobs-filters",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "jobs-filters-head",
-							children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), activeFilterCount > 0 && /* @__PURE__ */ jsxs("span", {
-								className: "jobs-filters-count",
-								children: [activeFilterCount, " active"]
-							})]
-						}), /* @__PURE__ */ jsxs("form", {
-							onSubmit: (e) => {
-								e.preventDefault();
-								setApplied({ ...filters });
-							},
-							children: [/* @__PURE__ */ jsxs("div", {
-								className: "jobs-filters-body",
-								children: [
-									/* @__PURE__ */ jsxs("div", {
-										className: "jobs-filter-group",
-										children: [/* @__PURE__ */ jsx("p", {
-											className: "jobs-filter-group-title",
-											children: "Core Criteria"
-										}), /* @__PURE__ */ jsx("div", {
-											className: "jobs-filter-fields",
-											children: coreFields.map(renderFilterSelect)
-										})]
-									}),
-									/* @__PURE__ */ jsxs("div", {
-										className: "jobs-filter-group",
-										children: [/* @__PURE__ */ jsx("p", {
-											className: "jobs-filter-group-title",
-											children: "Skills & Qualifications"
-										}), /* @__PURE__ */ jsx("div", {
-											className: "jobs-filter-fields",
-											children: qualificationFields.map(renderFilterSelect)
-										})]
-									}),
-									/* @__PURE__ */ jsx("div", {
-										className: "jobs-filter-group",
-										children: /* @__PURE__ */ jsxs("label", {
-											className: "jobs-keywords",
-											children: ["Role Keywords", /* @__PURE__ */ jsx("input", {
-												className: filters.keywords.trim() ? "is-active" : void 0,
-												value: filters.keywords,
-												placeholder: "e.g. Figma, React, Sales...",
-												onChange: (e) => setFilters((f) => ({
-													...f,
-													keywords: e.target.value
-												}))
-											})]
-										})
-									})
-								]
-							}), /* @__PURE__ */ jsxs("div", {
-								className: "jobs-filter-actions",
-								children: [/* @__PURE__ */ jsx("button", {
-									type: "submit",
-									className: "jobs-primary",
-									children: "ATS Search"
-								}), /* @__PURE__ */ jsx("button", {
-									type: "button",
-									onClick: () => {
-										setFilters(empty);
-										setApplied(empty);
-										setCity("");
-										setQuery("");
-										setSearch({
-											query: "",
-											city: ""
-										});
-									},
-									children: "Clear filters"
-								})]
-							})]
-						})]
+					children: [/* @__PURE__ */ jsx(AtsFilters, {
+						coreFields: coreFields.map(renderFilterSelect),
+						qualificationFields: qualificationFields.map(renderFilterSelect),
+						keywords: filters.keywords,
+						activeCount: activeFilterCount,
+						onKeywordsChange: (value) => setFilters((current) => ({
+							...current,
+							keywords: value
+						})),
+						onApply: () => setApplied({ ...filters }),
+						onClear: () => {
+							setFilters(empty);
+							setApplied(empty);
+							setCity("");
+							setQuery("");
+							setSearch({
+								query: "",
+								city: ""
+							});
+						}
 					}), /* @__PURE__ */ jsxs("section", {
 						className: "all-jobs-results",
 						"aria-label": "All jobs",

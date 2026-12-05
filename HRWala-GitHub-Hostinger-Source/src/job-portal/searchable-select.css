@@ -1,0 +1,240 @@
+.searchable-select {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.searchable-select > input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 32px !important;
+  text-overflow: ellipsis;
+}
+.searchable-select > input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background-color: #f4f7fb;
+}
+.searchable-select-toggle {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  display: grid;
+  width: 28px;
+  height: 100%;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #20344e;
+  cursor: pointer;
+}
+.searchable-select-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.searchable-select-toggle svg {
+  width: 10px;
+  height: 7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: transform 0.2s ease;
+}
+.searchable-select:has(.searchable-select-menu) .searchable-select-toggle svg {
+  transform: rotate(180deg);
+}
+.searchable-select:has(.searchable-select-menu),
+label:has(.searchable-select-menu),
+.ejp-field:has(.searchable-select-menu),
+.dashboard-field:has(.searchable-select-menu),
+.ecand-filter-field:has(.searchable-select-menu) {
+  position: relative;
+  z-index: 60;
+}
+.jobs-filters {
+  overflow: visible !important;
+}
+.searchable-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 230px;
+  padding: 7px;
+  border: 1px solid #bfcfe1;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: top;
+  animation: searchable-select-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.searchable-select-list {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd8e8 transparent;
+}
+.searchable-select-list::-webkit-scrollbar {
+  width: 5px;
+}
+.searchable-select-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.searchable-select-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #cbd8e8;
+}
+.searchable-select-list button,
+.searchable-select-groups button {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 33px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #38516f;
+  text-align: left;
+  font: 400 12.5px/1.35 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+}
+.searchable-select-list button:hover,
+.searchable-select-list button.is-active-opt,
+.searchable-select-groups button:hover {
+  background: #eef5ff;
+  color: #0144ab;
+}
+.searchable-select-list button.is-selected {
+  background: #e6f0ff;
+  color: #0144ab;
+  font-weight: 600;
+}
+.searchable-select-list p {
+  margin: 9px 10px;
+  color: #748298;
+  font-size: 11.5px;
+}
+.searchable-select-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.searchable-select-groups button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #0144ab;
+}
+.searchable-select-groups button svg {
+  width: 7px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.searchable-select-back {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 34px;
+  margin: 0 0 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #eef5ff;
+  color: #0144ab;
+  text-align: left;
+  font: 600 12px/1.45 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+}
+.searchable-select-custom-footer,
+.searchable-select-custom-entry {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 35px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid #e1e8f1;
+  border-radius: 0 0 6px 6px;
+  background: #f7faff;
+  color: #0144ab;
+  text-align: left;
+  font: 600 12px/1.4 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+}
+.searchable-select-custom-footer {
+  margin: 6px 0 0;
+}
+.searchable-select-groups > .searchable-select-custom-entry {
+  margin-top: 2px;
+  justify-content: flex-start;
+}
+.searchable-select-custom-footer:hover,
+.searchable-select-custom-entry:hover {
+  background: #e6f0ff;
+  color: #0144ab;
+}
+
+/* Match ATS Filters & Employer Filter styling when wrapped inside SearchableSelect */
+.jobs-filter-fields .searchable-select > input.is-active {
+  border-color: #0144ab;
+  background-color: #ffffff;
+  color: #20344e;
+}
+.ecand-filter-field .searchable-select > input {
+  height: 34px;
+  padding: 0 30px 0 10px !important;
+  font-size: 11.5px;
+}
+.ecand-filter-field .searchable-select-toggle {
+  width: 26px;
+}
+.ejp-field .searchable-select > input {
+  height: 46px;
+  padding: 0 34px 0 12px !important;
+  border: 1px solid #bfcfe1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #20344e;
+  font: 400 14px/1.4 DashboardPoppins, sans-serif;
+}
+@media (max-width: 800px) {
+  .searchable-select-menu {
+    max-height: 210px;
+  }
+  .ejp-field .searchable-select > input {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+@keyframes searchable-select-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .searchable-select-menu,
+  .searchable-select-toggle svg {
+    animation: none;
+    transition: none;
+  }
+}

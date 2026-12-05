@@ -183,7 +183,18 @@ export default function CitySelect({
               </div>
             ))}
 
-            {!cities.length && (
+            {!cities.length && value.trim() && (
+              <div
+                role="option"
+                aria-selected={false}
+                className="jp-city-custom"
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => select(value.trim())}
+              >
+                Use “{value.trim()}”
+              </div>
+            )}
+            {!cities.length && !value.trim() && (
               <p className="jp-city-empty">No matching cities</p>
             )}
           </div>

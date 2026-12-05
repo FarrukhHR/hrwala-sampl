@@ -107,9 +107,9 @@ export default function CandidateJobs() {
                       {app.companyName} · {app.jobLocation}
                     </p>
                     <small>Sent {app.submissionKind === "cv" ? "CV" : "Profile"}</small>
-                    <div><button type="button" className="candidate-job-action" onClick={() => setCompanyJobId(app.jobId)}>View Company Profile</button></div>
                   </div>
                   <div className="candidate-job-footer">
+                  <div className="candidate-job-application-meta">
                   <p className="candidate-job-date">{app.appliedDate}</p>
                   <span
                     className="candidate-job-status"
@@ -117,6 +117,8 @@ export default function CandidateJobs() {
                   >
                     {meta.label}
                   </span>
+                  </div>
+                  <button type="button" className="candidate-job-action candidate-company-action" onClick={() => setCompanyJobId(app.jobId)}>View Company Profile</button>
                   </div>
                 </article>
               );

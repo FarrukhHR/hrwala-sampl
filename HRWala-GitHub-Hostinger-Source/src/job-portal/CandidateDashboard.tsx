@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
+import SearchableSelect, { type SearchableGroupConfig } from "./SearchableSelect";
 import "./candidate-dashboard.css";
 import CandidateProfile from "./CandidateProfile";
 import CandidateCv from "./CandidateCv";
@@ -327,193 +328,14 @@ const certificateOptions = [
 const collegeStart = institutionOptions.indexOf("Adamjee Government Science College");
 const universityOptions = institutionOptions.slice(0, collegeStart);
 const collegeOptions = institutionOptions.slice(collegeStart);
+const institutionGroups: SearchableGroupConfig = {
+  groups: [
+    { label: "Universities", customKind: "university", options: universityOptions },
+    { label: "Colleges", customKind: "college", options: collegeOptions },
+  ],
+  rootCustomKind: "university / college",
+};
 
-function SearchableSelect({
-  value,
-  onChange,
-  options,
-  name,
-  label,
-  placeholder,
-  grouped = false,
-  customLabel,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  options: string[];
-  name: string;
-  label: string;
-  placeholder: string;
-  grouped?: boolean;
-  customLabel?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState(value);
-  const [searching, setSearching] = useState(false);
-  const [group, setGroup] = useState<"Universities" | "Colleges" | null>(null);
-  const [customMode, setCustomMode] = useState<string | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setQuery(value), [value]);
-  useEffect(() => {
-    function close(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) {
-        setOpen(false);
-        setGroup(null);
-        setSearching(false);
-      }
-    }
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, []);
-
-  const source = grouped
-    ? group === "Universities"
-      ? universityOptions
-      : group === "Colleges"
-        ? collegeOptions
-        : options
-    : options;
-  const trimmedQuery = query.trim();
-  const filtered =
-    searching && trimmedQuery
-      ? source.filter(option => option.toLowerCase().includes(trimmedQuery.toLowerCase()))
-      : source;
-  const canUseCustom =
-    !!trimmedQuery && !source.some(option => option.toLowerCase() === trimmedQuery.toLowerCase());
-  const fallbackCustomKind = customLabel || label.toLowerCase();
-  const activeCustomKind = grouped
-    ? group === "Universities"
-      ? "university"
-      : group === "Colleges"
-        ? "college"
-        : "university / college"
-    : fallbackCustomKind;
-  const effectivePlaceholder = customMode ? `Type your ${customMode}` : placeholder;
-
-  function choose(option: string) {
-    onChange(option);
-    setQuery(option);
-    setOpen(false);
-    setGroup(null);
-    setCustomMode(null);
-    setSearching(false);
-  }
-
-  function startCustomEntry(kind: string) {
-    setCustomMode(kind);
-    setOpen(false);
-    setGroup(null);
-    setSearching(false);
-    if (query.trim().toLowerCase() === "other college / university") {
-      setQuery("");
-      onChange("");
-    }
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    });
-  }
-
-  return (
-    <div className="dashboard-searchable-select" ref={root}>
-      <input
-        ref={inputRef}
-        type="text"
-        name={name}
-        aria-label={label}
-        aria-expanded={open}
-        aria-controls={`${name}-options`}
-        value={query}
-        placeholder={effectivePlaceholder}
-        required
-        onFocus={() => {
-          if (!customMode) {
-            setOpen(true);
-            setSearching(false);
-          }
-        }}
-        onChange={event => {
-          const next = event.target.value;
-          setQuery(next);
-          setSearching(true);
-          if (!customMode) setOpen(true);
-          onChange(next);
-        }}
-        onKeyDown={event => {
-          if (event.key === "Escape") {
-            setOpen(false);
-            setGroup(null);
-            setCustomMode(null);
-            setSearching(false);
-          }
-          if (event.key === "Enter" && (customMode || canUseCustom)) {
-            event.preventDefault();
-            choose(query.trim());
-          }
-        }}
-      />
-      <button
-        type="button"
-        className="dashboard-searchable-toggle"
-        aria-label={`Open ${label}`}
-        onClick={() => {
-          setCustomMode(null);
-          setSearching(false);
-          setOpen(current => !current);
-          setGroup(null);
-        }}
-      >
-        <svg aria-hidden="true" viewBox="0 0 12 8"><path d="m2 2 4 4 4-4" /></svg>
-      </button>
-      {open && (
-        <div className="dashboard-searchable-menu" id={`${name}-options`}>
-          {grouped && !group && (!searching || !trimmedQuery) ? (
-            <div className="dashboard-institution-groups">
-              <button type="button" onClick={() => setGroup("Universities")}>Universities <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
-              <button type="button" onClick={() => setGroup("Colleges")}>Colleges <svg viewBox="0 0 8 12" aria-hidden="true"><path d="m2 2 4 4-4 4" /></svg></button>
-              <button type="button" className="dashboard-searchable-custom-entry" onClick={() => startCustomEntry("university / college")}>
-                + Type custom university / college
-              </button>
-            </div>
-          ) : (
-            <>
-              {grouped && group && (
-                <button type="button" className="dashboard-searchable-back" onClick={() => setGroup(null)}>
-                  ‹ {group}
-                </button>
-              )}
-              <div className="dashboard-searchable-list">
-                {filtered.map(option => (
-                  <button type="button" key={option} className={value === option ? "is-selected" : ""} onClick={() => choose(option)}>
-                    {option}
-                  </button>
-                ))}
-                {!filtered.length && !canUseCustom && (
-                  <p>{`No matching ${grouped ? (group ? group.toLowerCase() : "institutions") : fallbackCustomKind} found`}</p>
-                )}
-              </div>
-              {canUseCustom ? (
-                <button type="button" className="dashboard-searchable-custom-footer" onClick={() => choose(trimmedQuery)}>
-                  Use “{trimmedQuery}”
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="dashboard-searchable-custom-footer"
-                  onClick={() => startCustomEntry(activeCustomKind)}
-                >
-                  {`+ Type custom ${activeCustomKind}`}
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
 function CommaInput({
   value,
   onChange,
@@ -762,27 +584,39 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
   label: string; name: string; value: string; minimum?: string; onChange: (value: string) => void;
 }) {
   const [year = "", month = ""] = value.split("-");
-  const yearSelect = useRef<HTMLSelectElement>(null);
   const complete = /^\d{4}-\d{2}$/.test(value);
-  const invalid = complete && minimum && /^\d{4}-\d{2}$/.test(minimum) && value < minimum;
-  useEffect(() => {
-    yearSelect.current?.setCustomValidity(invalid ? "End date must be on or after the start date." : "");
-  }, [invalid]);
+  const invalid = Boolean(complete && minimum && /^\d{4}-\d{2}$/.test(minimum) && value < minimum);
   const lastYear = Math.max(new Date().getFullYear() + 1, Number(year) || 0);
+  const monthOptions = experienceMonths.map((monthName, index) => ({
+    label: monthName,
+    value: String(index + 1).padStart(2, "0"),
+  }));
+  const yearOptions = Array.from({ length: lastYear - 1899 }, (_, index) => String(lastYear - index));
   return <fieldset className="dashboard-field dashboard-month-field">
     <legend>{label}</legend>
     <div className="dashboard-month-selects">
-      <select name={name + ".month"} aria-label={label + " month"} value={month} required
-        onChange={event => onChange(year + "-" + event.target.value)}>
-        <option value="" disabled>Month</option>
-        {experienceMonths.map((monthName, index) => <option key={monthName} value={String(index + 1).padStart(2, "0")}>{monthName}</option>)}
-      </select>
-      <select name={name + ".year"} aria-label={label + " year"} value={year} required ref={yearSelect}
-        aria-invalid={invalid ? true : undefined}
-        onChange={event => onChange(event.target.value + "-" + month)}>
-        <option value="" disabled>Year</option>
-        {Array.from({ length: lastYear - 1899 }, (_, index) => lastYear - index).map(option => <option key={option} value={option}>{option}</option>)}
-      </select>
+      <SearchableSelect
+        name={name + ".month"}
+        label={label + " month"}
+        value={month}
+        options={monthOptions}
+        placeholder="Month"
+        required
+        allowCustom={false}
+        onChange={val => onChange(year + "-" + val)}
+      />
+      <SearchableSelect
+        name={name + ".year"}
+        label={label + " year"}
+        value={year}
+        options={yearOptions}
+        placeholder="Year"
+        required
+        customLabel="year"
+        customValidity={invalid ? "End date must be on or after the start date." : ""}
+        ariaInvalid={invalid}
+        onChange={val => onChange(val + "-" + month)}
+      />
     </div>
     {invalid && <span className="dashboard-date-error" role="alert">End date must be after or equal to start date.</span>}
   </fieldset>;
@@ -1399,19 +1233,28 @@ export default function CandidateDashboard() {
 
   function input(name: string, label: string, type = "text", placeholder = "") {
     if (name === "city") return <label className="dashboard-field"><span>{label}</span>
-      <select name="city" aria-label="City" value={draft.city || ""} required onChange={event => setDraft(current => ({ ...current, city: event.target.value }))}>
-        <option value="" disabled>Select your city</option>
-        {draft.city && !profileCities.includes(draft.city) && <option value={draft.city}>{draft.city}</option>}
-        {profileCities.map(city => <option key={city} value={city}>{city}</option>)}
-      </select>
+      <SearchableSelect
+        name="city"
+        label="City"
+        value={draft.city || ""}
+        options={profileCities}
+        placeholder="Select or type your city"
+        required
+        customLabel="city"
+        onChange={value => setDraft(current => ({ ...current, city: value }))}
+      />
     </label>;
     if (name === "gender") return <label className="dashboard-field"><span>{label}</span>
-      <select name="gender" aria-label="Gender" value={draft.gender || ""} required onChange={event => setDraft(current => ({ ...current, gender: event.target.value }))}>
-        <option value="" disabled>Select your gender</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-        <option value="Prefer not to say">Prefer not to say</option>
-      </select>
+      <SearchableSelect
+        name="gender"
+        label="Gender"
+        value={draft.gender || ""}
+        options={["Male", "Female", "Prefer not to say"]}
+        placeholder="Select or type gender"
+        required
+        customLabel="gender"
+        onChange={value => setDraft(current => ({ ...current, gender: value }))}
+      />
     </label>;
     const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
     return <label className="dashboard-field"><span>{label}</span>
@@ -1636,7 +1479,7 @@ export default function CandidateDashboard() {
                             value={academic.institution}
                             options={institutionOptions}
                             placeholder="Select or type institution"
-                            grouped
+                            grouped={institutionGroups}
                             onChange={value => setAcademics(current => current.map((entry, row) => row === index ? { ...entry, institution: value } : entry))}
                           />
                         </label>
@@ -1710,7 +1553,7 @@ export default function CandidateDashboard() {
                         <label className="dashboard-field">
                           <span>Institution</span>
                           <SearchableSelect name={`certifications[${index}].institution`} label="Certification institution"
-                            value={certificate.institution} options={institutionOptions} placeholder="Select or type institution" grouped
+                            value={certificate.institution} options={institutionOptions} placeholder="Select or type institution" grouped={institutionGroups}
                             onChange={value => setCertifications(current => current.map((entry, row) =>
                               row === index ? { ...entry, institution: value } : entry))} />
                         </label>
@@ -1888,10 +1731,16 @@ export default function CandidateDashboard() {
                           />
                         </label>
                         <label className="dashboard-field"><span>Skills Level</span>
-                          <select name={`skills[${index}].level`} value={entry.level} required={required} onChange={event => update("level", event.target.value)}>
-                            <option value="" disabled>Select skill level</option>
-                            {skillLevels.map(level => <option key={level} value={level}>{level}</option>)}
-                          </select>
+                          <SearchableSelect
+                            name={`skills[${index}].level`}
+                            label="Skills Level"
+                            value={entry.level}
+                            options={skillLevels}
+                            placeholder="Select or type skill level"
+                            required={required}
+                            customLabel="skill level"
+                            onChange={value => update("level", value)}
+                          />
                         </label>
                       </div>
                     </div>;
@@ -1934,15 +1783,20 @@ export default function CandidateDashboard() {
                       </div>}
                       <div className="dashboard-profession-fields">
                         {([
-                          ["profession", "Profession", "Select profession", professionOptions],
-                          ["sector", "Sector", "Select sector", sectorOptions],
+                          ["profession", "Profession", "Select or type profession", professionOptions],
+                          ["sector", "Sector", "Select or type sector", sectorOptions],
                         ] as const).map(([name, label, placeholder, options]) => (
                           <label className="dashboard-field" key={name}><span>{label}</span>
-                            <select name={`professions[${index}].${name}`} value={entry[name]} required={required} onChange={event => update(name, event.target.value)}>
-                              <option value="" disabled>{placeholder}</option>
-                              {entry[name] && !options.includes(entry[name]) && <option value={entry[name]}>{entry[name]}</option>}
-                              {options.map(option => <option key={option} value={option}>{option}</option>)}
-                            </select>
+                            <SearchableSelect
+                              name={`professions[${index}].${name}`}
+                              label={label}
+                              value={entry[name]}
+                              options={options}
+                              placeholder={placeholder}
+                              required={required}
+                              customLabel={label.toLowerCase()}
+                              onChange={value => update(name, value)}
+                            />
                           </label>
                         ))}
                         <label className="dashboard-field"><span>Experience Years</span>

@@ -13,6 +13,7 @@ import {
 import { sendMessage } from "./messages";
 import { ageFromBirthDate, profileCities } from "./personal-details";
 import "./employer-candidates.css";
+import SearchableSelect from "./SearchableSelect";
 
 export type JobFilterSelection = {
   jobId?: string;
@@ -574,142 +575,132 @@ export default function EmployerCandidates({
             <div className="ecand-filter-grid">
               <label className="ecand-filter-field">
                 <span>Role</span>
-                <select
-                  aria-label="Role"
+                <SearchableSelect
+                  label="Role"
                   value={filters.role}
-                  onChange={event => updateFilter("role", event.target.value)}
-                >
-                  <option value="">Any Role</option>
-                  {roleOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={roleOptions}
+                  placeholder="Any Role"
+                  allowEmptyOption="Any Role"
+                  customLabel="role"
+                  onChange={value => updateFilter("role", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>Experience Range</span>
-                <select
-                  aria-label="Experience Range"
+                <SearchableSelect
+                  label="Experience Range"
                   value={filters.experienceRange}
-                  onChange={event => updateFilter("experienceRange", event.target.value)}
-                >
-                  <option value="">Any Experience</option>
-                  {experienceRangeOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={experienceRangeOptions}
+                  placeholder="Any Experience"
+                  allowEmptyOption="Any Experience"
+                  customLabel="experience"
+                  onChange={value => updateFilter("experienceRange", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>Sector</span>
-                <select
-                  aria-label="Sector"
+                <SearchableSelect
+                  label="Sector"
                   value={filters.sector}
-                  onChange={event => updateFilter("sector", event.target.value)}
-                >
-                  <option value="">Any Sector</option>
-                  {sectorFilterOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={sectorFilterOptions}
+                  placeholder="Any Sector"
+                  allowEmptyOption="Any Sector"
+                  customLabel="sector"
+                  onChange={value => updateFilter("sector", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>City</span>
-                <select
-                  aria-label="City"
+                <SearchableSelect
+                  label="City"
                   value={filters.city}
-                  onChange={event => updateFilter("city", event.target.value)}
-                >
-                  <option value="">Any City</option>
-                  {cityFilterOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={cityFilterOptions}
+                  placeholder="Any City"
+                  allowEmptyOption="Any City"
+                  customLabel="city"
+                  onChange={value => updateFilter("city", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>Technical Skills</span>
-                <select
-                  aria-label="Technical Skills"
+                <SearchableSelect
+                  label="Technical Skills"
                   value={filters.technicalSkill}
-                  onChange={event => updateFilter("technicalSkill", event.target.value)}
-                >
-                  <option value="">Any Technical Skill</option>
-                  {techSkillOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={techSkillOptions}
+                  placeholder="Any Technical Skill"
+                  allowEmptyOption="Any Technical Skill"
+                  customLabel="technical skill"
+                  onChange={value => updateFilter("technicalSkill", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>General Skills</span>
-                <select
-                  aria-label="General Skills"
+                <SearchableSelect
+                  label="General Skills"
                   value={filters.generalSkill}
-                  onChange={event => updateFilter("generalSkill", event.target.value)}
-                >
-                  <option value="">Any Skill</option>
-                  {generalSkillOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={generalSkillOptions}
+                  placeholder="Any Skill"
+                  allowEmptyOption="Any Skill"
+                  customLabel="skill"
+                  onChange={value => updateFilter("generalSkill", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>Minimum Education</span>
-                <select
-                  aria-label="Minimum Education"
+                <SearchableSelect
+                  label="Minimum Education"
                   value={filters.minEducation}
-                  onChange={event => updateFilter("minEducation", event.target.value)}
-                >
-                  <option value="">Any Education</option>
-                  {Object.keys(educationRank).map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={Object.keys(educationRank)}
+                  placeholder="Any Education"
+                  allowEmptyOption="Any Education"
+                  customLabel="education"
+                  onChange={value => updateFilter("minEducation", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>Certification</span>
-                <select
-                  aria-label="Certification"
+                <SearchableSelect
+                  label="Certification"
                   value={filters.certification}
-                  onChange={event => updateFilter("certification", event.target.value)}
-                >
-                  <option value="">Any Certification</option>
-                  {certificationOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={certificationOptions}
+                  placeholder="Any Certification"
+                  allowEmptyOption="Any Certification"
+                  customLabel="certification"
+                  onChange={value => updateFilter("certification", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>License &amp; Registration</span>
-                <select
-                  aria-label="License & Registration"
+                <SearchableSelect
+                  label="License & Registration"
                   value={filters.license}
-                  onChange={event => updateFilter("license", event.target.value)}
-                >
-                  <option value="">Any License</option>
-                  {licenseOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={licenseOptions}
+                  placeholder="Any License"
+                  allowEmptyOption="Any License"
+                  customLabel="license"
+                  onChange={value => updateFilter("license", value)}
+                />
               </label>
 
               <label className="ecand-filter-field">
                 <span>Age range</span>
-                <select
-                  aria-label="Age range"
+                <SearchableSelect
+                  label="Age range"
                   value={filters.ageRange}
-                  onChange={event => updateFilter("ageRange", event.target.value)}
-                >
-                  <option value="">Any Age</option>
-                  {ageRangeOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
+                  options={ageRangeOptions}
+                  placeholder="Any Age"
+                  allowEmptyOption="Any Age"
+                  customLabel="age range"
+                  onChange={value => updateFilter("ageRange", value)}
+                />
               </label>
 
               <label className="ecand-filter-field ecand-keywords">

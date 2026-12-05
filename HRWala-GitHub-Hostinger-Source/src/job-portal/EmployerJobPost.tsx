@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
+import SearchableSelect from "./SearchableSelect";
 import { JobSessionExpiredError } from "./live-jobs";
 import { localToday, profileCities } from "./personal-details";
 import { jobTypeLabel } from "./job-format";
@@ -437,10 +438,12 @@ export default function EmployerJobPost({
               <dt>Technical Skills</dt>
               <dd>{draft.technicalSkills.trim() || "Not specified"}</dd>
             </div>
-            <div className="ejp-detail-item">
-              <dt>License &amp; Registration</dt>
-              <dd>{draft.licenseRegistration.trim() || "No registration required"}</dd>
-            </div>
+            {draft.licenseRegistration.trim() ? (
+              <div className="ejp-detail-item">
+                <dt>License &amp; Registration</dt>
+                <dd>{draft.licenseRegistration.trim()}</dd>
+              </div>
+            ) : null}
             <div className="ejp-detail-item">
               <dt>Age range</dt>
               <dd>{draft.ageRange || "Open to all ages"}</dd>
@@ -545,28 +548,30 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Experience Required</span>
-            <select
+            <SearchableSelect
               name="experienceYears"
+              label="Experience Required"
               value={draft.experienceYears}
+              options={experienceOptions}
+              placeholder="Select or type required experience"
               required
-              onChange={event => updateField("experienceYears", event.target.value)}
-            >
-              <option value="" disabled>Select required experience</option>
-              {experienceOptions.map(option => <option key={option} value={option}>{option}</option>)}
-            </select>
+              customLabel="experience"
+              onChange={value => updateField("experienceYears", value)}
+            />
           </label>
 
           <label className="ejp-field">
             <span>Education</span>
-            <select
+            <SearchableSelect
               name="education"
+              label="Education"
               value={draft.education}
+              options={educationOptions}
+              placeholder="Select or type minimum qualification"
               required
-              onChange={event => updateField("education", event.target.value)}
-            >
-              <option value="" disabled>Select minimum qualification</option>
-              {educationOptions.map(option => <option key={option} value={option}>{option}</option>)}
-            </select>
+              customLabel="qualification"
+              onChange={value => updateField("education", value)}
+            />
           </label>
 
           <fieldset className="ejp-field ejp-span-2 ejp-benefits-field">
@@ -621,18 +626,16 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Job Level</span>
-            <select
+            <SearchableSelect
               name="jobLevel"
-              aria-label="Job Level"
+              label="Job Level"
               value={draft.jobLevel}
+              options={jobLevelOptions}
+              placeholder="Select or type job level"
               required
-              onChange={event => updateField("jobLevel", event.target.value)}
-            >
-              <option value="" disabled>Select job level</option>
-              {jobLevelOptions.map(option => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
+              customLabel="job level"
+              onChange={value => updateField("jobLevel", value)}
+            />
           </label>
 
           <label className="ejp-field">
@@ -671,14 +674,16 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Country</span>
-            <select
+            <SearchableSelect
               name="country"
-              aria-label="Country"
+              label="Country"
               value={draft.country}
+              options={countryOptions}
+              placeholder="Select or type country"
               required
               autoComplete="country-name"
-              onChange={event => {
-                const country = event.target.value;
+              customLabel="country"
+              onChange={country => {
                 setDraft(current => ({
                   ...current,
                   country,
@@ -688,79 +693,64 @@ export default function EmployerJobPost({
                       : "",
                 }));
               }}
-            >
-              <option value="" disabled>Select country</option>
-              {draft.country && !countryOptions.some(country => country === draft.country) && (
-                <option value={draft.country}>{draft.country}</option>
-              )}
-              {countryOptions.map(country => <option key={country} value={country}>{country}</option>)}
-            </select>
+            />
           </label>
 
           <label className="ejp-field">
             <span>City</span>
-            <select
+            <SearchableSelect
               name="location"
-              aria-label="City"
+              label="City"
               value={draft.location}
+              options={locationOptions}
+              placeholder={draft.country.trim() && !pakistanSelected ? "City not required" : "Select or type city"}
               required={pakistanSelected}
               disabled={!!draft.country.trim() && !pakistanSelected}
-              onChange={event => updateField("location", event.target.value)}
-            >
-              <option value="" disabled>
-                {draft.country.trim() && !pakistanSelected ? "City not required" : "Select city"}
-              </option>
-              {locationOptions.map(city => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
+              customLabel="city"
+              onChange={value => updateField("location", value)}
+            />
           </label>
 
           <label className="ejp-field">
             <span>Industry</span>
-            <select
+            <SearchableSelect
               name="industry"
-              aria-label="Industry"
+              label="Industry"
               value={draft.industry}
+              options={industryOptions}
+              placeholder="Select or type industry"
               required
-              onChange={event => updateField("industry", event.target.value)}
-            >
-              <option value="" disabled>Select industry</option>
-              {industryOptions.map(option => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
+              customLabel="industry"
+              onChange={value => updateField("industry", value)}
+            />
           </label>
 
           <label className="ejp-field">
             <span>Job Type</span>
-            <select
+            <SearchableSelect
               name="jobType"
-              aria-label="Job Type"
+              label="Job Type"
               value={draft.jobType}
+              options={jobTypeOptions}
+              placeholder="Select or type job type"
               required
-              onChange={event => updateField("jobType", event.target.value)}
-            >
-              <option value="" disabled>Select job type</option>
-              {jobTypeOptions.map(option => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
+              customLabel="job type"
+              onChange={value => updateField("jobType", value)}
+            />
           </label>
 
           <label className="ejp-field">
             <span>Reporting to</span>
-            <select
+            <SearchableSelect
               name="reportingTo"
-              aria-label="Reporting to"
+              label="Reporting to"
               value={draft.reportingTo}
-              onChange={event => updateField("reportingTo", event.target.value)}
-            >
-              <option value="">Supervisor's role</option>
-              {reportingOptions.map(option => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
+              options={reportingOptions}
+              placeholder="Supervisor's role"
+              allowEmptyOption="Not specified"
+              customLabel="supervisor's role"
+              onChange={value => updateField("reportingTo", value)}
+            />
           </label>
 
           <label className="ejp-field">
@@ -781,28 +771,14 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Age range</span>
-            <select
+            <SearchableSelect
               name="ageRange"
-              aria-label="Age range"
+              label="Age range"
               value={draft.ageRange}
-              onChange={event => updateField("ageRange", event.target.value)}
-            >
-              <option value="" disabled>Select age range</option>
-              {ageRangeOptions.map(option => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
-          </label>
-
-          <div className="ejp-license-deadline">
-          <label className="ejp-field">
-            <span>License &amp; Registration</span>
-            <input
-              type="text"
-              name="licenseRegistration"
-              value={draft.licenseRegistration}
-              placeholder="Licence / registration"
-              onChange={event => updateField("licenseRegistration", event.target.value)}
+              options={ageRangeOptions}
+              placeholder="Select or type age range"
+              customLabel="age range"
+              onChange={value => updateField("ageRange", value)}
             />
           </label>
 
@@ -817,7 +793,6 @@ export default function EmployerJobPost({
               onChange={event => updateField("timeline", event.target.value)}
             />
           </label>
-          </div>
 
           <label className="ejp-field ejp-span-full">
             <span>Role Description</span>
