@@ -39,8 +39,10 @@ try {
   const redirected = await send("/signup", "GET", { "x-forwarded-proto": "http" });
   assert.equal(redirected.status, 301);
   assert.equal(redirected.headers.location, "https://hrwala.net/signup");
-  const worker = readdirSync(new URL("../dist/assets", import.meta.url)).find(name => /^pdf\.worker.*\.mjs$/.test(name));
+  const worker = readdirSync(new URL("../dist/assets", import.meta.url)).find(name => /^pdf\.worker.*\.js$/.test(name) && readFileSync(new URL(`../dist/assets/${name}`, import.meta.url)).length > 100000);
   assert.ok(worker);
   assert.equal((await send(`/assets/${worker}`, "HEAD")).headers["content-type"], "text/javascript; charset=utf-8");
+  const workerModule = await import(new URL(`../dist/assets/${worker}`, import.meta.url));
+  assert.equal(typeof workerModule.WorkerMessageHandler, "function");
   console.log("Server security checks passed: headers/CSP parity, CAPTCHA/PDF compatibility, blocked private files/traversal, methods, HTTPS redirect and HEAD handling.");
 } finally { await new Promise(resolve => server.close(resolve)); }

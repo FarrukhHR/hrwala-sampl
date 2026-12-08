@@ -767,6 +767,8 @@
 
 
 
+.portal-signup-form .portal-cv-notice { color: #596579; text-align: left; }
+
 /* Give signup text the full mobile field width instead of squeezing it beside CV upload. */
 
 @media(min-width:601px) and (max-width:900px){

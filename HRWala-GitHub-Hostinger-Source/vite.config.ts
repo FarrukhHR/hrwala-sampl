@@ -19,6 +19,15 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      rollupOptions: {
+        output: {
+          // Some static hosts serve .mjs as text/plain. Module workers require
+          // a JavaScript MIME type, so ship the PDF worker with a .js suffix.
+          assetFileNames: asset => asset.names.some(name => name.includes('pdf.worker'))
+            ? 'assets/[name]-[hash].js'
+            : 'assets/[name]-[hash][extname]',
+        },
+      },
     },
     plugins: [
 react(),

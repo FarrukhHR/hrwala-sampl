@@ -12846,7 +12846,8 @@ function AuthCaptcha({ onToken }) {
 			if (!active || !container.current) return;
 			const id = api.render(container.current, {
 				sitekey,
-				size: "compact",
+				size: "normal",
+				theme: "light",
 				callback: (token) => {
 					if (active) {
 						setFailed(false);
@@ -13590,7 +13591,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			cvAutofill.current = extracted;
 			setCvNotice(Object.keys(extracted).some((key) => key !== "email") ? "CV details are ready to autofill your profile. Please review them in My Profile; missing details will stay blank." : "No profile details could be identified in this CV. You can still create your profile and enter them manually.");
 		} catch (error) {
-			if (version === cvReadVersion.current) setCvNotice(error instanceof Error ? error.message : "CV autofill is unavailable for this file. You can still enter your details manually.");
+			if (version === cvReadVersion.current) {
+				const detail = error instanceof Error ? error.message : "";
+				setCvNotice(/fake worker|dynamically imported module|module script/i.test(detail) ? "Your CV is selected, but autofill could not load. Please refresh and select it again, or continue and enter your details manually." : detail || "CV autofill is unavailable for this file. You can still enter your details manually.");
+			}
 		} finally {
 			if (version === cvReadVersion.current) setCvReading(false);
 		}
@@ -13862,7 +13866,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 								] })]
 							}),
 							(cvReading || cvNotice) && /* @__PURE__ */ jsx("p", {
-								className: "portal-login-message",
+								className: "portal-login-message portal-cv-notice",
 								role: "status",
 								"aria-live": "polite",
 								children: cvReading ? "Reading your CV for profile autofill..." : cvNotice

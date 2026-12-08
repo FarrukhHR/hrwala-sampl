@@ -293,7 +293,12 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         ? "CV details are ready to autofill your profile. Please review them in My Profile; missing details will stay blank."
         : "No profile details could be identified in this CV. You can still create your profile and enter them manually.");
     } catch (error) {
-      if (version === cvReadVersion.current) setCvNotice(error instanceof Error ? error.message : "CV autofill is unavailable for this file. You can still enter your details manually.");
+      if (version === cvReadVersion.current) {
+        const detail = error instanceof Error ? error.message : "";
+        setCvNotice(/fake worker|dynamically imported module|module script/i.test(detail)
+          ? "Your CV is selected, but autofill could not load. Please refresh and select it again, or continue and enter your details manually."
+          : detail || "CV autofill is unavailable for this file. You can still enter your details manually.");
+      }
     } finally {
       if (version === cvReadVersion.current) setCvReading(false);
     }
@@ -572,7 +577,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
               </label>
 
-              {(cvReading || cvNotice) && <p className="portal-login-message" role="status" aria-live="polite">{cvReading ? "Reading your CV for profile autofill..." : cvNotice}</p>}
+              {(cvReading || cvNotice) && <p className="portal-login-message portal-cv-notice" role="status" aria-live="polite">{cvReading ? "Reading your CV for profile autofill..." : cvNotice}</p>}
               <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
               <button className="portal-login-submit" type="submit" disabled={busy || cvReading || (captchaEnabled && !captchaToken)}>
                 {busy ? "Creating Profile..." : cvReading ? "Reading CV..." : "Create Profile"}

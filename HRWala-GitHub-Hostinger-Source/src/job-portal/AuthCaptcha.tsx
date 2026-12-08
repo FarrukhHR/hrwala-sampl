@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import "./auth-captcha.css";
 
 const provider = import.meta.env.VITE_CAPTCHA_PROVIDER || "turnstile";
 // Public Turnstile site key; include it in every build, including prerendering.
@@ -49,7 +50,8 @@ export default function AuthCaptcha({ onToken }: { onToken: (token: string) => v
       if (!active || !container.current) return;
       const id = api.render(container.current, {
         sitekey,
-        size: "compact",
+        size: "normal",
+        theme: "light",
         callback: (token: string) => { if (active) { setFailed(false); onToken(token); } },
         "expired-callback": () => { if (active) onToken(""); },
         "error-callback": () => { if (active) { onToken(""); setFailed(true); } },
