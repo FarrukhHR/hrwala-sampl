@@ -1540,7 +1540,7 @@ export default function CandidateDashboard() {
                       const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
                       fields?.[0]?.focus();
                     });
-                  }}>Add Another</button>
+                  }}>Add Degree</button>
                 </div>
               </div>
             ) : step === 3 ? (
@@ -1716,7 +1716,7 @@ export default function CandidateDashboard() {
                       <div className="dashboard-skill-fields">
                         <label className="dashboard-field"><span>Skill</span>
                           <CommaInput name={`skills[${index}].skill`} label="Skills" value={entry.skill}
-                            placeholder="Type a skill and press comma (,)" onChange={value => update("skill", value)} />
+                            placeholder="Separate skills with commas (,)" onChange={value => update("skill", value)} />
                         </label>
                         <label className="dashboard-field"><span>Years Practiced</span>
                           <DurationInput
@@ -1739,8 +1739,8 @@ export default function CandidateDashboard() {
                           />
                         </label>
                         <label className="dashboard-field"><span>Company</span>
-                          <input name={`skills[${index}].company`} value={entry.company}
-                            placeholder="Enter company name" onChange={event => update("company", event.target.value)} />
+                          <CommaInput name={`skills[${index}].company`} label="Companies" value={entry.company}
+                            placeholder="Separate companies with commas (,)" onChange={value => update("company", value)} />
                         </label>
                       </div>
                     </div>;
@@ -1756,7 +1756,7 @@ export default function CandidateDashboard() {
                       return next;
                     });
                     requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
-                  }}>Add Another</button>
+                  }}>Add Skill</button>
                 </div>
               </div>
             ) : null}
