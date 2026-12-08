@@ -449,7 +449,7 @@ export default function EmployerDashboard() {
     }
     const seenAt = localStorage.getItem(key) || "";
     const hasNew = applications.some(app =>
-      seenAt ? app.appliedAt > seenAt : app.status === "Applied",
+      seenAt ? Boolean(app.appliedAt && app.appliedAt > seenAt) : app.status === "Applied",
     );
     setCandidatesUnread(hasNew);
   }, [activeSection, applications]);

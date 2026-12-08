@@ -1,5 +1,5 @@
 import type { PostedJobRecord } from "./EmployerJobPost";
-import { jobTypeLabel } from "./job-format";
+import { jobTypeLabel } from "./job-format.ts";
 export function jobPath(
   job: Pick<PostedJobRecord, "id" | "jobTitle" | "companyName" | "location">,
 ) {

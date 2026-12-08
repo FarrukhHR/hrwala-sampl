@@ -1,13 +1,12 @@
-import { publicPages, cityPages } from "./src/job-portal/public-content";
-import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo";
-import ts from "typescript";
+import { publicPages, cityPages } from "./src/job-portal/public-content.ts";
+import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
 import { build as buildSsr, createServer, defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
 
-import siteConfiguration from './.figma/make/site.json'
+import siteConfiguration from './.figma/make/site.json' with { type: 'json' }
 
 
 // Vite config — https://vitejs.dev/config/
@@ -33,7 +32,7 @@ react(),
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     server: {
@@ -402,9 +401,9 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
  * path, such as `libraries/<name>/`.
  */
 function figmaLinkedPackageSourcemaps(): Plugin {
-  const packageJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'))
+  const packageJson = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'))
   const linkedPackages = Object.keys({ ...packageJson.dependencies, ...packageJson.devDependencies }).flatMap((name) => {
-    const installedDir = path.resolve(__dirname, 'node_modules', name)
+    const installedDir = path.resolve(import.meta.dirname, 'node_modules', name)
     try {
       const realDir = fs.realpathSync(installedDir)
       return realDir.split(path.sep).includes('node_modules') ? [] : [{ installedDir, realDir }]
@@ -605,7 +604,7 @@ function hrwalaSeoPrerender(): Plugin {
     name: 'hrwala-seo-prerender',
     apply: 'build' as const,
     async closeBundle() {
-      const distDir = path.resolve(__dirname, 'dist')
+      const distDir = path.resolve(import.meta.dirname, 'dist')
       const indexFile = path.join(distDir, 'index.html')
       if (!fs.existsSync(indexFile)) return
 
@@ -749,8 +748,10 @@ function hrwalaSeoPrerender(): Plugin {
       const urls=routes.filter(route=>route.robots.startsWith("index")).map(route=>`  <url><loc>${esc(route.canonical)}</loc></url>`).join("\n");
       fs.writeFileSync(path.join(distDir,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
       fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path)]));
-      fs.writeFileSync(path.join(distDir,"job-seo.mjs"),ts.transpileModule(fs.readFileSync(path.resolve(__dirname,"src/job-portal/job-seo.ts"),"utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
-      const ssrServer = await createServer({root:__dirname,configFile:false,cacheDir:path.join(__dirname,"node_modules/.vite-prerender"),plugins:[react()],optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true},appType:"custom"});
+      // Bundle its imports too: transpiling this file alone left a missing
+      // ./job-format import and prevented the production Node server starting.
+      await buildSsr({root:import.meta.dirname,configFile:false,logLevel:"warn",build:{ssr:path.resolve(import.meta.dirname,"src/job-portal/job-seo.ts"),copyPublicDir:false,outDir:distDir,emptyOutDir:false,rollupOptions:{output:{entryFileNames:"job-seo.mjs"}}}});
+      const ssrServer = await createServer({root:import.meta.dirname,configFile:false,cacheDir:path.join(import.meta.dirname,"node_modules/.vite-prerender"),plugins:[react()],optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true},appType:"custom"});
       const publicJobs = liveJobs.map(record=>({id:record.id,title:record.jobTitle,company:record.companyName,city:record.location,featured:false,sector:record.industry,role:record.jobTitle,type:record.jobType,experience:record.experienceYears,remote:record.location === "Remote",description:record.roleSpecs,record}));
       let renderPublicRoute: (path:string,jobs:unknown[],job:unknown,intent?:"find"|"post")=>string|null;
       try {
@@ -789,7 +790,7 @@ function hrwalaSeoPrerender(): Plugin {
         }
       }
 
-      await buildSsr({root:__dirname,configFile:false,plugins:[react()],logLevel:"warn",build:{ssr:path.resolve(__dirname,"src/prerender.tsx"),copyPublicDir:false,outDir:path.join(distDir,"server"),emptyOutDir:true,rollupOptions:{output:{entryFileNames:"prerender.mjs"}}}});
+      await buildSsr({root:import.meta.dirname,configFile:false,plugins:[react()],logLevel:"warn",build:{ssr:path.resolve(import.meta.dirname,"src/prerender.tsx"),copyPublicDir:false,outDir:path.join(distDir,"server"),emptyOutDir:true,rollupOptions:{output:{entryFileNames:"prerender.mjs"}}}});
       const notFoundHtml = `<!doctype html>
 <html lang="en">
   <head>

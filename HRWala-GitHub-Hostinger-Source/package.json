@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "check:cv": "node scripts/check-cv-autofill.mjs",
+    "check:security": "node scripts/check-server-security.mjs && node scripts/check-support-security.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
     "start": "node server.mjs"

@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import nodemailer from "npm:nodemailer@6";
+import nodemailer from "npm:nodemailer@10.6.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -229,12 +229,31 @@ Deno.serve(async (req) => {
       error: authError,
     } = await callerClient.auth.getUser();
 
-    if (authError || !user) {
+    if (authError || !user || !user.email_confirmed_at || !user.email) {
       return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
     }
 
-    const payload = (await req.json()) as NotifyPayload;
+    if (Number(req.headers.get("content-length") || 0) > 8192) return jsonResponse({ ok: false, error: "Request too large." }, 413);
+    const body = await req.text();
+    if (body.length > 8192) return jsonResponse({ ok: false, error: "Request too large." }, 413);
+    let payload: NotifyPayload;
+    try { payload = JSON.parse(body); }
+    catch { return jsonResponse({ ok: false, error: "Invalid request." }, 400); }
+    if (!payload || typeof payload !== "object" || !["admin_reply", "user_query", "user_reply", "feedback"].includes(payload.event)) return jsonResponse({ ok: false, error: "Invalid notification event." }, 400);
     const serviceClient = createClient(supabaseUrl, serviceKey);
+    async function deliverOnce(deliveryKey: string, options: Parameters<typeof sendEmailMessage>[0]) {
+      const { data: claimed, error } = await serviceClient.rpc("hrwala_claim_support_notification", { delivery_key: deliveryKey });
+      if (error) throw new Error("Notification protection is unavailable.");
+      if (!claimed) return { sent: false, skipped: true, reason: "Notification already processed." };
+      try {
+        const delivery = await sendEmailMessage(options);
+        if (!delivery.sent) await serviceClient.rpc("hrwala_release_support_notification", { delivery_key: deliveryKey });
+        return delivery;
+      } catch (error) {
+        await serviceClient.rpc("hrwala_release_support_notification", { delivery_key: deliveryKey });
+        throw error;
+      }
+    }
     const siteOrigin = (Deno.env.get("SITE_ORIGIN") || "https://hrwala.net").replace(/\/$/, "");
     const supportInbox = Deno.env.get("SUPPORT_NOTIFY_EMAIL") || "hello@hrwala.net";
 
@@ -243,13 +262,9 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: false, error: "ticketId is required." }, 400);
       }
 
-      const { data: adminRow } = await serviceClient
-        .from("hrwala_support_admins")
-        .select("email")
-        .ilike("email", user.email || "")
-        .maybeSingle();
+      const { data: isAdmin, error: adminError } = await callerClient.rpc("is_hrwala_support_admin");
 
-      if (!adminRow) {
+      if (adminError || isAdmin !== true) {
         return jsonResponse({ ok: false, error: "Forbidden: admin privileges required." }, 403);
       }
 
@@ -277,7 +292,7 @@ Deno.serve(async (req) => {
           : null) ||
         [...(messages || [])].reverse().find((m) => m.sender_type === "admin");
 
-      if (!adminMessage) {
+      if (!adminMessage || adminMessage.sender_id !== user.id) {
         return jsonResponse({ ok: false, error: "Admin reply message not found." }, 404);
       }
 
@@ -317,8 +332,10 @@ Deno.serve(async (req) => {
         `Open conversation & reply: ${deepLink}`,
       ].join("\n");
 
-      const delivery = await sendEmailMessage({
-        to: ticket.user_email,
+      const { data: recipient, error: recipientError } = await serviceClient.auth.admin.getUserById(ticket.user_id);
+      if (recipientError || !recipient.user?.email_confirmed_at || !recipient.user.email) return jsonResponse({ ok: false, error: "Verified recipient is unavailable." }, 400);
+      const delivery = await deliverOnce(`message:${adminMessage.id}`, {
+        to: recipient.user.email,
         subject: `HRwala Support replied: ${ticket.subject}`,
         html,
         text,
@@ -354,6 +371,9 @@ Deno.serve(async (req) => {
           ? (messages || []).find((m) => m.id === payload.messageId)
           : null) || [...(messages || [])].reverse().find((m) => m.sender_type === "user");
 
+      if (!latestUserMessage || latestUserMessage.sender_type !== "user" || latestUserMessage.sender_id !== user.id) {
+        return jsonResponse({ ok: false, error: "Your support message was not found." }, 404);
+      }
       const roleLabel = ticket.portal_role === "employer" ? "Employer" : "Employee";
       const adminLink = `${siteOrigin}/support-admin?ticket=${encodeURIComponent(ticket.id)}`;
       const heading =
@@ -392,12 +412,12 @@ Deno.serve(async (req) => {
         `Open in Support Desk: ${adminLink}`,
       ].join("\n");
 
-      const delivery = await sendEmailMessage({
+      const delivery = await deliverOnce(`message:${latestUserMessage.id}`, {
         to: supportInbox,
         subject: `[HRwala Help] ${roleLabel}: ${ticket.subject}`,
         html,
         text,
-        replyTo: ticket.user_email,
+        replyTo: user.email,
       });
 
       return jsonResponse({ ok: delivery.sent, ...delivery });
@@ -449,12 +469,12 @@ Deno.serve(async (req) => {
         fb.message,
       ].join("\n");
 
-      const delivery = await sendEmailMessage({
+      const delivery = await deliverOnce(`feedback:${fb.id}`, {
         to: supportInbox,
         subject: `[HRwala Feedback] ${fb.service_topic} (${roleLabel})`,
         html,
         text,
-        replyTo: fb.user_email,
+        replyTo: user.email,
       });
 
       return jsonResponse({ ok: delivery.sent, ...delivery });
@@ -463,7 +483,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: false, error: "Unsupported notification event." }, 400);
   } catch (error) {
     return jsonResponse(
-      { ok: false, error: error instanceof Error ? error.message : "Notification failed." },
+      { ok: false, error: "Notification could not be delivered. Please try again later." },
       500,
     );
   }

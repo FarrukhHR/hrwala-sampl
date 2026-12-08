@@ -1,6 +1,8 @@
 import MessagingPreferences from "./MessagingPreferences";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
+import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
+import { loadCandidatePrivacy, saveCandidatePrivacy, type CandidatePrivacy } from "./candidate-privacy";
 import {
   PREFS_UPDATED_EVENT,
   readCandidatePrefs,
@@ -15,6 +17,32 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   const [notice, setNotice] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [privacyBusy, setPrivacyBusy] = useState(true);
+  const [privacyLoaded, setPrivacyLoaded] = useState(false);
+  const [privacyAttempt, setPrivacyAttempt] = useState(0);
+  useEffect(() => {
+    if (mode !== "privacy") return;
+    let active = true;
+    setPrivacyBusy(true);
+    setPrivacyLoaded(false);
+    void loadCandidatePrivacy().then(privacy => {
+      if (active) { setSettings(current => ({ ...current, ...privacy })); setPrivacyLoaded(true); }
+    }).catch(error => { if (active) setNotice(error.message); })
+      .finally(() => { if (active) setPrivacyBusy(false); });
+    return () => { active = false; };
+  }, [mode, privacyAttempt]);
+  async function changePrivacy(patch: Partial<CandidatePrivacy>) {
+    if (privacyBusy || !privacyLoaded) return;
+    const next = { ...settings, ...patch };
+    setPrivacyBusy(true);
+    setNotice("");
+    try { await saveCandidatePrivacy(next); save(next, "Privacy settings saved."); }
+    catch (error) { setNotice(error instanceof Error ? error.message : "Privacy settings could not be saved."); }
+    finally { setPrivacyBusy(false); }
+  }
 
   function save(next: Settings, message = "Settings saved.") {
     setSettings(next);
@@ -24,12 +52,20 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   async function changePassword() {
+    if (passwordBusy || (captchaEnabled && !captchaToken)) return;
     setNotice("");
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}").email || "",
-      { redirectTo: `${window.location.origin}/login?intent=find` },
-    );
-    setNotice(error ? error.message : "Password reset link sent to your email.");
+    setPasswordBusy(true);
+    try {
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError || !data.user?.email) { setNotice("Please sign in again to change your password."); return; }
+      const { error } = await supabase.auth.resetPasswordForEmail(data.user.email,
+        { redirectTo: `${window.location.origin}/login?intent=find`, captchaToken });
+      setNotice(error ? error.message : "Password reset link sent to your email.");
+    } catch {
+      setNotice("Unable to send the reset email. Check your connection and try again.");
+    } finally {
+      setPasswordBusy(false); setCaptchaToken(""); setCaptchaAttempt(n => n + 1);
+    }
   }
 
   async function changeEmail(event: FormEvent) {
@@ -78,7 +114,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
             ["all", "All Employers"],
           ].map(([value, label]) => (
             <label key={value}>
-              <input type="radio" checked={settings.visibility === value} onChange={() => save({ ...settings, visibility: value as Settings["visibility"] })} />
+              <input type="radio" disabled={privacyBusy || !privacyLoaded} checked={settings.visibility === value} onChange={() => void changePrivacy({ visibility: value as Settings["visibility"] })} />
               <span>{label}</span>
             </label>
           ))}
@@ -91,7 +127,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
           <p>Let employers you apply to see your phone number.</p>
         </div>
         <label className="candidate-toggle" aria-label="Show my phone number">
-          <input type="checkbox" checked={settings.showPhone} onChange={event => save({ ...settings, showPhone: event.target.checked })} />
+          <input type="checkbox" disabled={privacyBusy || !privacyLoaded} checked={settings.showPhone} onChange={event => void changePrivacy({ showPhone: event.target.checked })} />
           <span />
         </label>
       </section>
@@ -104,6 +140,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         {confirmDelete && <p className="candidate-delete-warning">For security, account deletion is completed by HRwala support.</p>}
       </section>
       {notice && <p className="candidate-settings-notice" role="status">{notice}</p>}
+      {!privacyBusy && !privacyLoaded && <button type="button" onClick={() => setPrivacyAttempt(n => n + 1)}>Retry privacy settings</button>}
     </section>;
   }
 
@@ -112,8 +149,9 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
     <div className="candidate-settings-divider" />
     <section className="candidate-settings-row">
       <div><h3>Change Account Password</h3><p>Enter the new password you'd like to use for your HRwala account.</p></div>
-      <button type="button" onClick={changePassword}>Change Password</button>
+      <button type="button" disabled={passwordBusy || (captchaEnabled && !captchaToken)} onClick={() => void changePassword()}>{passwordBusy ? "Sending..." : "Change Password"}</button>
     </section>
+    <AuthCaptcha key={captchaAttempt} onToken={setCaptchaToken} />
     <section className="candidate-notifications">
       <div className="candidate-notifications-header">
         <h3>Notifications</h3>

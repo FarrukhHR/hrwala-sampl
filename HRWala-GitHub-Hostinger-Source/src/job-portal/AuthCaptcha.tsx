@@ -10,6 +10,8 @@ type CaptchaApi = {
 };
 let loading: Promise<CaptchaApi> | undefined;
 function loadCaptcha(): Promise<CaptchaApi> {
+  const existing = (window as unknown as Record<string, CaptchaApi>)[provider];
+  if (existing) return Promise.resolve(existing);
   if (loading) return loading;
   loading = new Promise((resolve, reject) => {
     if (provider !== "turnstile" && provider !== "hcaptcha") {
@@ -21,13 +23,15 @@ function loadCaptcha(): Promise<CaptchaApi> {
       ? "https://js.hcaptcha.com/1/api.js?render=explicit"
       : "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
+    const timeout = window.setTimeout(() => { script.remove(); reject(new Error("CAPTCHA unavailable")); }, 15000);
     script.onload = () => {
+      window.clearTimeout(timeout);
       const api = (window as unknown as Record<string, CaptchaApi>)[provider];
-      if (api) resolve(api); else reject(new Error("CAPTCHA unavailable"));
+      if (api) resolve(api); else { script.remove(); reject(new Error("CAPTCHA unavailable")); }
     };
-    script.onerror = () => { loading = undefined; script.remove(); reject(new Error("CAPTCHA unavailable")); };
+    script.onerror = () => { window.clearTimeout(timeout); script.remove(); reject(new Error("CAPTCHA unavailable")); };
     document.head.appendChild(script);
-  });
+  }).catch(error => { loading = undefined; throw error; }) as Promise<CaptchaApi>;
   return loading;
 }
 

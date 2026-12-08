@@ -597,6 +597,701 @@ function PublicPageHeader() {
 	});
 }
 // src/job-portal/personal-details.ts
+var profileCities = [
+	"Abbaspur (A.K)",
+	"Abbottabad",
+	"Abdul Hakeem",
+	"Adda Johal 97 / RB",
+	"Adda One R",
+	"Adda Sheikh Wahan",
+	"Adda Siraj",
+	"Ahmad Nagar",
+	"Ahmad Pur Sial",
+	"Ahmadal",
+	"Ahmed Pur East",
+	"Ajnia Wala",
+	"Akhtar Abad",
+	"Akora Khatak",
+	"Akwal",
+	"Ali Pur Bangla",
+	"Alipur",
+	"Alipur Chatha",
+	"Amangarh",
+	"Amin Abad",
+	"Aminpur Bangla",
+	"Anwarabad",
+	"Arif Wala",
+	"Arja",
+	"Attock",
+	"Ayubia",
+	"Baddomalhi",
+	"Badin",
+	"Baffa",
+	"Bahawalnagar",
+	"Bahawalpur",
+	"Bahtar More",
+	"Baig Pur",
+	"Balakot",
+	"Balambat",
+	"Ban Bajwa",
+	"Bandhi",
+	"Banguldero",
+	"Bannu",
+	"Bansra Gali",
+	"Bara Kahu",
+	"Bara Market",
+	"Barian",
+	"Barikot",
+	"Barrth",
+	"Basharat",
+	"Basirpur",
+	"Basti Malook",
+	"Batkhela",
+	"Battagram",
+	"Begum Kot",
+	"Bela",
+	"Bhagtanwala",
+	"Bhai Pheru",
+	"Bhakkar",
+	"Bhal Syedan",
+	"Bhalwal",
+	"Bhan Saeedabad",
+	"Bhara Kahu",
+	"Bhera",
+	"Bhikki",
+	"Bhimber",
+	"Bhopalwala",
+	"Bhowana",
+	"Bhurbun (P.C. Hotel)",
+	"Bilalabad",
+	"Bonga Hayat",
+	"Booni",
+	"Bozdar Wada",
+	"Bucheki",
+	"Buner",
+	"Burewala",
+	"Cadet College Sunny Bank",
+	"Chak Ali Shah",
+	"Chak Beli Khan",
+	"Chak Hamid",
+	"Chak Jani",
+	"Chak Jhumra",
+	"Chak Parana",
+	"Chak Shadi",
+	"Chakdara",
+	"Chaklala",
+	"Chakri",
+	"Chakwal",
+	"Chaman",
+	"Chamankot",
+	"Changa Manga",
+	"Char Bagh",
+	"Charsadda",
+	"Chashma",
+	"Chawinda",
+	"Chenab Nagar",
+	"Chichawatni",
+	"Chilas",
+	"Chiniot",
+	"Chinji",
+	"Chishtian",
+	"Chitral",
+	"Chitta More",
+	"Choa Khalsa",
+	"Choa Saidan Shah",
+	"Chobara",
+	"Chor",
+	"Chota Sahiwal",
+	"Chowk Azam",
+	"Chowk Munda",
+	"Chowk Pandori",
+	"Chuhar Jamali",
+	"Chunawala",
+	"Chunian",
+	"Dadu",
+	"Daghoni Balgar",
+	"Dakwala",
+	"Dalbandin",
+	"Dambodas",
+	"Danda Shah Bilawal",
+	"Danyor",
+	"Daood Zai",
+	"Dargai",
+	"Darro",
+	"Darya Gali",
+	"Darya Khan",
+	"Darya Khan Mari",
+	"Daska",
+	"Daud Khel",
+	"Daul Tala",
+	"Daulat Pur",
+	"Daur",
+	"Deharki",
+	"Depalpur",
+	"Dera Allah Yar",
+	"Dera Ghazi Khan",
+	"Dera Ismail Khan",
+	"Dera Murad Jamali",
+	"Dera Nawab",
+	"Dewal",
+	"Dewalay",
+	"Dhabjee",
+	"Dharabi",
+	"Dharyala Jalap",
+	"Dheri Araian",
+	"Dhirkot",
+	"Dhudial",
+	"Dhulian",
+	"Dhurnal",
+	"Digri",
+	"Dijkot",
+	"Dina",
+	"Dina Nath",
+	"Dinga",
+	"DISTT. Complex",
+	"Doaba",
+	"Doberan Kallan",
+	"Dokri",
+	"Donga Bonga",
+	"Drosh",
+	"Dulle Wala",
+	"Duniapur",
+	"Ellah Abad",
+	"F.F.C. Plant",
+	"Faisalabad",
+	"Faqirwali",
+	"Faroka",
+	"Farooqabad",
+	"Fateh Jang",
+	"Fateh Pur",
+	"Fateh Pur Kamal",
+	"Fazilpur",
+	"Feroz Watwan",
+	"Ferozwala",
+	"Fkpcl Power Plant",
+	"Forte Abbas",
+	"Gagan",
+	"Gaggo Mandi",
+	"Gali Jagir",
+	"Gamba Skardu",
+	"Gambat",
+	"Gamber",
+	"Garh Maharaja",
+	"Garha More",
+	"Garhi Mori",
+	"Gatwala 199 / RB",
+	"Ghakkar Mandi",
+	"Ghari Habibullah",
+	"Gharial Camp",
+	"Gharibwal Cement",
+	"Gharo",
+	"Ghazi",
+	"Ghaziabad",
+	"Ghika Gali",
+	"Ghora Gali",
+	"Ghotki",
+	"Ghour Ghusti",
+	"Ghous Pur",
+	"Ghuman Wala",
+	"Gilgit",
+	"Gojra",
+	"Golarchi",
+	"Golpur",
+	"Goth Machi",
+	"Gujar Khan",
+	"Gujranwala",
+	"Gujrat",
+	"Gulyana",
+	"Gurmani Adda",
+	"Gwadar",
+	"Habibabad",
+	"Hafizabad",
+	"Hajeera",
+	"Hakim Abad",
+	"Hala",
+	"Halani",
+	"Hangu",
+	"Haranpur",
+	"Harappa",
+	"Hari Ghel",
+	"Haripur",
+	"Harnal",
+	"Haroonabad",
+	"Haseeb Waqas Mills",
+	"Hasil Pur",
+	"Hassan Abdal",
+	"Hatia Bala",
+	"Hattar",
+	"Haveli Bahadur Shah",
+	"Haveli Lakha",
+	"Havelian",
+	"Hazara University",
+	"Hazro",
+	"Head Baloki Road",
+	"Head Marala",
+	"Hub",
+	"Hub Chowki",
+	"Hujra Shah Mukeem",
+	"Hunza",
+	"Hunza–Nagar",
+	"Husri",
+	"Hussainabad",
+	"Hyderabad",
+	"Iikhlas",
+	"Iqbal Abad",
+	"Iqbal Nagar",
+	"Islam Garh",
+	"Islam Headworks",
+	"Islamabad",
+	"Jabbi Shah Dilawar",
+	"Jacobabad",
+	"Jafarabad",
+	"Jaffar Mandi",
+	"Jahanian",
+	"Jalal Pur Jattan",
+	"Jalal Pur Pirwala",
+	"Jalalpur Bhattian",
+	"Jalalpur Sharif",
+	"Jamal Pur",
+	"Jampur",
+	"Jamshoro",
+	"Jandia Sher Khan",
+	"Jaranwala",
+	"Jasial",
+	"Jatoi",
+	"Jehangira",
+	"Jhabran Mandi",
+	"Jhang",
+	"Jhelum",
+	"Jhol",
+	"Jhuddo",
+	"Johi",
+	"Jouharabad",
+	"Jutana",
+	"Kabirwala",
+	"Kacha Khoo",
+	"Kachura",
+	"Kadhan",
+	"Kahauta",
+	"Kahuta",
+	"Kalaske Cheema",
+	"Kalaswala",
+	"Kalat",
+	"Kali Mitti",
+	"Kallar Kahar",
+	"Kallar Syedan",
+	"Kalor Kot",
+	"Kamalia",
+	"Kamoke",
+	"Kamra",
+	"Kamrial",
+	"Kand Kot",
+	"Kandiaro",
+	"Kangan Pur",
+	"Kangra",
+	"Kanju",
+	"Kanoha",
+	"Kanyal",
+	"Kapco Power Plant",
+	"Karachi",
+	"Karak",
+	"Karam Pur",
+	"Kariala Jalib",
+	"Karor Lalesan",
+	"Karor Pakka",
+	"Kashmir Point",
+	"Kashmore",
+	"Kassowal",
+	"Kasur",
+	"Kathore",
+	"Keris",
+	"Khairpur",
+	"Khairpur Mirs",
+	"Khairpur Nathan Shah",
+	"Khairpur Tamewali",
+	"Khan Bela",
+	"Khan Ghar",
+	"Khanewal",
+	"Khanka Dogran",
+	"Khanpur",
+	"Khanpur Mahar",
+	"Khaplu",
+	"Kharian",
+	"Kharmang",
+	"Khas Behaal",
+	"Khaur",
+	"Khiderwala",
+	"Khoaza Khaila",
+	"Khoski",
+	"Khudian Khas",
+	"Khui Ratta (A.K)",
+	"Khunda",
+	"Khurianwala",
+	"Khushab",
+	"Khwazakhela",
+	"Khwera",
+	"Kingra Mor",
+	"Kml Via Ccw",
+	"Kohat",
+	"Kot Abdul Malik",
+	"Kot Addu",
+	"Kot Banglow",
+	"Kot Chutta",
+	"Kot Fateh Khan",
+	"Kot Ghulam Muhd",
+	"Kot Mithan",
+	"Kot Momin",
+	"Kot Pindi Das",
+	"Kot Qazi",
+	"Kot Radha Kishan",
+	"Kot Samaba",
+	"Kotla Arab Ali Khan",
+	"Kotli Behram",
+	"Kotli Loharan",
+	"Kotri",
+	"Kuchlak",
+	"Kulachi",
+	"Kuldana",
+	"Kulluwal",
+	"Kumb",
+	"Kundian",
+	"Kunjah",
+	"Kunri",
+	"Lahore",
+	"Lakki Marwat",
+	"Lala Musa",
+	"Lalamusa",
+	"Lalian",
+	"Lallian",
+	"Lalpir (Thermal Power)",
+	"Larkana",
+	"Lawa",
+	"Lawrencepur",
+	"Layyah",
+	"Liaqat National Bagh Aka Company Bagh",
+	"Liaqatabad(A.K)",
+	"Liaquatpur",
+	"Lilla",
+	"Lodhran",
+	"Lora Lai",
+	"Lower Bazar",
+	"Lower Dir",
+	"Lower Topa",
+	"Machikey",
+	"Madyan",
+	"Mailsi",
+	"Maira Sharif",
+	"Majju Chak",
+	"Makli",
+	"Malakand",
+	"Malakwal",
+	"Mamdot",
+	"Mamu Kanjan",
+	"Mana Wla",
+	"Manawala",
+	"Mandi Bahauddin",
+	"Mandi Buchiana",
+	"Mandi Safdar Abad",
+	"Mandi Usman Wala",
+	"Mandian",
+	"Mandra",
+	"Manga Mandi",
+	"Mankera",
+	"Mankyla Station",
+	"Mansehra",
+	"Manthal",
+	"Mardan",
+	"Mari",
+	"Masar Camp",
+	"Mastung",
+	"Matiari",
+	"Matli",
+	"Matta",
+	"Mehdiabad",
+	"Meher",
+	"Mehmood Kot",
+	"Mehrabpur",
+	"Mian Channu",
+	"Mian Wali Qureshain",
+	"Miani",
+	"Mianwali",
+	"Mianwali Bangla",
+	"Minchinabad",
+	"Mingora",
+	"Mir Pur Methelo",
+	"Mirak Sial",
+	"Mirpur",
+	"Mirpur Bathoro",
+	"Mirpur Khas",
+	"Mirpur Mathelo",
+	"Mirpur Sakro",
+	"Mitha Tiwana",
+	"Mithi",
+	"Mitthi",
+	"More Aimanabad",
+	"More Khunda",
+	"Moro",
+	"Motra",
+	"Muhammad Panah Mor",
+	"Multan",
+	"Multan Khurd",
+	"Munda",
+	"Murali",
+	"Murali Wala",
+	"Murat",
+	"Muridke",
+	"Murree",
+	"Muzaffarabad",
+	"Muzaffargarh",
+	"Nakka Kahut",
+	"Nankana Sahib",
+	"Narang Mandi",
+	"Narowal",
+	"Nasarpur",
+	"Nasirabad",
+	"Nathia Gali",
+	"Naushahro Feroze",
+	"Nawabshah",
+	"Nawan Shehr",
+	"Naway Kali",
+	"New Industrial Area",
+	"New Murree",
+	"Nizamabad",
+	"Nokhar",
+	"Noman Pora",
+	"Nonar",
+	"Noor Colony",
+	"Noor Kot",
+	"Nooriabad",
+	"Noorpur",
+	"Noorpur Thal",
+	"Nowshera",
+	"Nowshera Kalan",
+	"Nowshera Virkan",
+	"NRTC (Telecom Staff College)",
+	"Nudearo",
+	"Nushki",
+	"Okara",
+	"Old Hala",
+	"Olding",
+	"P.O.F. (Factory & Colony)",
+	"Pabbi",
+	"Pabi",
+	"Pachnand",
+	"Paharpur",
+	"Pak Pattan",
+	"Pakka Laran",
+	"Palandri",
+	"Pano Aqil",
+	"Paroa",
+	"Pasni",
+	"Pasroor",
+	"Pasroor Road And Villages",
+	"Pasrur",
+	"Patriata",
+	"Pattoki",
+	"Peer Mahal",
+	"Peshawar",
+	"Pezu",
+	"Phagwari",
+	"Phalia",
+	"Phool Nagar",
+	"Pinanwal",
+	"Pind Dadan Khan",
+	"Pindi Bhatian",
+	"Pindi Gheb",
+	"Pindi Gujran",
+	"Pindi Point",
+	"Pindi Said Pur",
+	"Piplan",
+	"Pir Baba",
+	"Pir Jo Goth",
+	"Pira Fatehal",
+	"Piryaloi",
+	"Pishin",
+	"Pitaro",
+	"Pma Kakul",
+	"Pungirayin",
+	"Punwan",
+	"Qabal",
+	"Qaboola Sharif",
+	"Qadirpur Rawan",
+	"Qaidabad",
+	"Qaim Bharwana",
+	"Qaim Pur",
+	"Qalat",
+	"Qamar Abad",
+	"Qamar Mashani",
+	"Qambar",
+	"Qamber Ali Khan",
+	"Qasba Gujrat",
+	"Qazi Ahmed",
+	"Qila Ahmed Abad",
+	"Qila Didar Singh",
+	"Qila Kalar Wala",
+	"Qila Saib Singh",
+	"Quetta",
+	"Rabat",
+	"Rachna Town",
+	"Radhan",
+	"Rahim Yar Khan",
+	"Raiwind",
+	"Raja Jang",
+	"Rajan Pur",
+	"Rajana",
+	"Rajar",
+	"Ramak",
+	"Ranipur",
+	"Rao Khan Wala",
+	"Rashaki",
+	"Rato Dero",
+	"Rawalakot",
+	"Rawalpindi",
+	"Rawat",
+	"Renala Khurd",
+	"Risalpur",
+	"Rohri",
+	"Roundu",
+	"Rubwa",
+	"Sabaz Peer",
+	"Sadiqabad",
+	"Sadpara",
+	"Safdarabad",
+	"Saghar Pur",
+	"Sahiwal",
+	"Saidu Sharif",
+	"Sajawal",
+	"Sakrand",
+	"Samar Bagh",
+	"Samaro",
+	"Samote",
+	"Samundri",
+	"Sanghar",
+	"Sangla Hill",
+	"Sangwala",
+	"Sanjwal",
+	"Sarai Alamgir",
+	"Saraye Norang",
+	"Sardar Garh",
+	"Sardaryab",
+	"Sargodha",
+	"Sari Alamgir",
+	"Saroba",
+	"Satiana",
+	"Satrah",
+	"Sauwal",
+	"Sawabi",
+	"Seher Bagla",
+	"Sehwan Sharif",
+	"Sermik",
+	"Shabqadar",
+	"Shadiwal",
+	"Shah Bagh",
+	"Shah Pur Chakar",
+	"Shahdad Kot",
+	"Shahdadpur",
+	"Shahdara",
+	"Shahkot",
+	"Shahpur Jahania",
+	"Shahpur Saddar",
+	"Shakar Garh",
+	"Shamkot",
+	"Shams Abad",
+	"Shangla",
+	"Sharaqpur",
+	"Sheedo",
+	"Sheikhoo Sugar Mills",
+	"Sheikhupura",
+	"Shergarh",
+	"Sheringal",
+	"Shewa Adda",
+	"Shigar",
+	"Shikarpur",
+	"Shimla Hill",
+	"Shorkot",
+	"Shujaabad",
+	"Sialkot",
+	"Sibi",
+	"Sihala",
+	"Sikandarabad",
+	"Sillanwali",
+	"Sinjhoro",
+	"Sir Suba Shah",
+	"Siraye Muhajir",
+	"Skardu",
+	"Smaal Ind ESTATE. Daska",
+	"Sohawa",
+	"Sohawa Only Main G.T. Road",
+	"Sohbatpur",
+	"Sui",
+	"Sukkur",
+	"Sumbrial",
+	"Sunder Adda",
+	"Swabi",
+	"Swat",
+	"Syed Wala",
+	"Taja Bara",
+	"Takht Bhai",
+	"Talagung",
+	"Talash",
+	"Talhar",
+	"Tall",
+	"Talvandi",
+	"Tamman",
+	"Tandlianwala",
+	"Tando Adam",
+	"Tando Allahyar",
+	"Tando Bago",
+	"Tando Ghulam Al",
+	"Tando Jam",
+	"Tando Jan Muhammad",
+	"Tando Mohd Khan",
+	"Tangi",
+	"Tank",
+	"Tarbela",
+	"Tarnol",
+	"Taunsa Sharif",
+	"Taxila",
+	"Tehi",
+	"Test Symb",
+	"Thari Mirwah",
+	"Thatta",
+	"Theeng More",
+	"Thoa Mehram Khan",
+	"Thul",
+	"Thul Hamza",
+	"Tiba Sultan Pur",
+	"Timergara",
+	"Tobah",
+	"Tobatek-Singh",
+	"Topi",
+	"Tranda Mohammad Panah",
+	"Tranda Siway Khan",
+	"Tret",
+	"Tulamba",
+	"Turbat",
+	"Ubauro",
+	"Uch Sharif",
+	"Uggoke",
+	"Umerkot",
+	"Upper Dir",
+	"Usta Muhammad",
+	"Uthal",
+	"Vehari",
+	"Village Sial",
+	"Wada Machhi",
+	"Wah Cantt",
+	"Wahndo",
+	"Wan Rahda Ram",
+	"Warbattan",
+	"Waryam Wala",
+	"Wazirabad",
+	"Winder",
+	"Yazman",
+	"Zafarwal",
+	"Zahir Pir",
+	"Zhob"
+];
 function formatPhone(value) {
 	let digits = value.replace(/\D/g, "");
 	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
@@ -12106,22 +12801,35 @@ var sitekey = "0x4AAAAAAGhc_XkgBgKa9z0A";
 var captchaEnabled = Boolean(sitekey);
 var loading;
 function loadCaptcha() {
+	const existing = window[provider];
+	if (existing) return Promise.resolve(existing);
 	if (loading) return loading;
 	loading = new Promise((resolve, reject) => {
 		const script = document.createElement("script");
 		script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 		script.async = true;
+		const timeout = window.setTimeout(() => {
+			script.remove();
+			reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
+		}, 15e3);
 		script.onload = () => {
+			window.clearTimeout(timeout);
 			const api = window[provider];
 			if (api) resolve(api);
-			else reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
+			else {
+				script.remove();
+				reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
+			}
 		};
 		script.onerror = () => {
-			loading = void 0;
+			window.clearTimeout(timeout);
 			script.remove();
 			reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
 		};
 		document.head.appendChild(script);
+	}).catch((error) => {
+		loading = void 0;
+		throw error;
 	});
 	return loading;
 }
@@ -12334,6 +13042,314 @@ function EmailVerification({ email, onVerified, onBack }) {
 		]
 	});
 }
+// src/job-portal/cv-profile-parser.ts
+var layouts = {
+	academics: [
+		"degree",
+		"fieldOfStudy",
+		"institution",
+		"completionYear"
+	],
+	certifications: [
+		"degree",
+		"fieldOfStudy",
+		"institution",
+		"completionYear"
+	],
+	experiences: [
+		"designation",
+		"organization",
+		"city",
+		"from",
+		"to"
+	],
+	expertiseEntries: ["responsibility", "details"],
+	skillEntries: [
+		"skill",
+		"tools",
+		"practiced",
+		"level"
+	],
+	professionEntries: [
+		"profession",
+		"sector",
+		"experience"
+	]
+};
+var headings = [
+	[/^(?:personal (?:details|information)|contact(?: details| information)?)$/i, "personal"],
+	[/^(?:education|academic(?:s| qualifications| background)?|qualifications|educational background)$/i, "academics"],
+	[/^(?:certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training)$/i, "certifications"],
+	[/^(?:(?:professional|work|employment|career) (?:experience|history)|experience)$/i, "experiences"],
+	[/^(?:expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i, "expertiseEntries"],
+	[/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
+	[/^(?:profession|professional details|industry)$/i, "professionEntries"],
+	[/^(?:summary|profile|objective|professional summary|career objective|about me)$/i, "summary"],
+	[/^(?:references?|projects?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteering)$/i, "ignore"]
+];
+var aliases = {
+	personal: {
+		name: "fullName",
+		"full name": "fullName",
+		email: "email",
+		"email address": "email",
+		phone: "contact",
+		"phone number": "contact",
+		mobile: "contact",
+		contact: "contact",
+		"contact #": "contact",
+		"contact number": "contact",
+		city: "city",
+		location: "city",
+		gender: "gender",
+		dob: "dob",
+		"date of birth": "dob",
+		cnic: "cnic"
+	},
+	academics: {
+		degree: "degree",
+		qualification: "degree",
+		"field of study": "fieldOfStudy",
+		major: "fieldOfStudy",
+		institution: "institution",
+		university: "institution",
+		school: "institution",
+		"completion year": "completionYear",
+		"graduation year": "completionYear"
+	},
+	certifications: {
+		certification: "degree",
+		certificate: "degree",
+		course: "degree",
+		title: "degree",
+		"field of study": "fieldOfStudy",
+		specialization: "fieldOfStudy",
+		issuer: "institution",
+		institution: "institution",
+		"issuing organization": "institution",
+		year: "completionYear",
+		"completion year": "completionYear"
+	},
+	experiences: {
+		designation: "designation",
+		"job title": "designation",
+		position: "designation",
+		role: "designation",
+		organization: "organization",
+		organisation: "organization",
+		company: "organization",
+		employer: "organization",
+		city: "city",
+		location: "city",
+		from: "from",
+		start: "from",
+		"start date": "from",
+		to: "to",
+		end: "to",
+		"end date": "to"
+	},
+	expertiseEntries: {
+		responsibility: "responsibility",
+		responsibilities: "responsibility",
+		expertise: "responsibility",
+		details: "details",
+		description: "details"
+	},
+	skillEntries: {
+		skill: "skill",
+		tools: "tools",
+		"tools and technologies": "tools",
+		level: "level",
+		proficiency: "level",
+		practiced: "practiced",
+		"years practiced": "practiced",
+		duration: "practiced"
+	},
+	professionEntries: {
+		profession: "profession",
+		sector: "sector",
+		industry: "sector",
+		experience: "experience",
+		"experience years": "experience",
+		"years of experience": "experience"
+	}
+};
+function clean(line) {
+	return line.replace(/^[\s•●▪◦*-]+/, "").replace(/\s+/g, " ").trim();
+}
+function month(value) {
+	const iso = /^(\d{4})[-/](\d{1,2})$/.exec(value.trim());
+	if (iso && +iso[2] >= 1 && +iso[2] <= 12) return `${iso[1]}-${iso[2].padStart(2, "0")}`;
+	const named = /^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{4})$/i.exec(value.trim());
+	if (!named) return "";
+	const index = [
+		"jan",
+		"feb",
+		"mar",
+		"apr",
+		"may",
+		"jun",
+		"jul",
+		"aug",
+		"sep",
+		"oct",
+		"nov",
+		"dec"
+	].indexOf(named[1].slice(0, 3).toLowerCase());
+	return `${named[2]}-${String(index + 1).padStart(2, "0")}`;
+}
+function birthDate(value) {
+	let result = value.trim();
+	const numeric = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(result);
+	if (numeric) result = `${numeric[3]}-${numeric[2].padStart(2, "0")}-${numeric[1].padStart(2, "0")}`;
+	const named = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(result);
+	if (named) {
+		const ym = month(`${named[2]} ${named[3]}`);
+		if (ym) result = `${ym}-${named[1].padStart(2, "0")}`;
+	}
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(result)) return "";
+	const date = /* @__PURE__ */ new Date(`${result}T12:00:00Z`);
+	return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === result && result >= "1900-01-01" && date <= /* @__PURE__ */ new Date() ? result : "";
+}
+function valueFor(key, value) {
+	if (key === "from" || key === "to") return month(value);
+	if (key === "dob") return birthDate(value);
+	if (key === "gender") return /^(male|female|prefer not to say)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
+	if (key === "completionYear") return /\b(?:19|20)\d{2}\b/.exec(value)?.[0] || "";
+	if (key === "level") return /^(beginner|intermediate|advanced|expert)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
+	return value;
+}
+function parseCvText(text, cities = []) {
+	const result = {};
+	const rows = {};
+	let section = "personal";
+	let row = {};
+	function flush() {
+		if (layouts[section] && Object.values(row).some(Boolean)) (rows[section] ||= []).push(row);
+		row = {};
+	}
+	function assign(key, value) {
+		value = valueFor(key, clean(value));
+		if (!value) return;
+		if (!layouts[section]) {
+			if (!result[key]) result[key] = value;
+			return;
+		}
+		if (row[key]) flush();
+		row[key] = value;
+	}
+	const lines = text.replace(/\r/g, "").split("\n").map(clean).filter(Boolean);
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		const colon = /^([^:]{2,45}):\s*(.*)$/.exec(line);
+		const heading = headings.find(([pattern]) => pattern.test(colon?.[1] || line));
+		if (heading && (!colon || !colon[2] || [
+			"skillEntries",
+			"expertiseEntries",
+			"professionEntries"
+		].includes(heading[1]))) {
+			flush();
+			section = heading[1];
+			if (!colon?.[2]) continue;
+		}
+		const content = heading && colon?.[2] ? colon[2] : line;
+		if (section === "ignore" || section === "summary") continue;
+		const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
+		const key = label && aliases[section]?.[label[1].toLowerCase()];
+		if (key && label) {
+			assign(key, label[2]);
+			continue;
+		}
+		if (section === "personal") {
+			const email = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.exec(content)?.[0];
+			if (email) result.email ||= email;
+			const phone = /(?:\+92[\s-]?3\d{2}|03\d{2})[\s-]?\d{3}[\s-]?\d{4}\b/.exec(content)?.[0];
+			if (phone) result.contact ||= phone;
+			const cnic = /\b\d{5}-\d{7}-\d\b/.exec(content)?.[0];
+			if (cnic) result.cnic ||= cnic;
+			const locationParts = content.split(/[,|•]/).map((part) => part.trim().toLowerCase());
+			const city = cities.find((city) => locationParts.includes(city.toLowerCase()));
+			if (city) result.city ||= city;
+			if (i === 0 && /^[\p{L}][\p{L}.'-]*(?: [\p{L}][\p{L}.'-]*){1,4}$/u.test(content) && !/curriculum vitae|resume|cv|engineer|manager|developer|designer|accountant|officer/i.test(content)) result.fullName ||= content;
+			continue;
+		}
+		if (section === "skillEntries") for (const skill of content.split(/[,;|•]/).map(clean).filter(Boolean)) {
+			const level = /\s*\((Beginner|Intermediate|Advanced|Expert)\)$/i.exec(skill);
+			if (row.skill) flush();
+			row.skill = level ? skill.slice(0, level.index).trim() : skill;
+			if (level) row.level = valueFor("level", level[1]);
+		}
+		else if (section === "expertiseEntries") {
+			flush();
+			const parts = content.split(/:\s+/, 2);
+			row = {
+				responsibility: parts[0],
+				details: parts[1] || ""
+			};
+			flush();
+		} else if (section === "professionEntries") assign("profession", content);
+		else if (section === "academics" || section === "certifications") {
+			const parts = content.split(/\s*[|;\t]\s*|\s+[–—]\s+/).map(clean).filter(Boolean);
+			const degree = /\b(?:bachelor|master|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|bcom|mcom|mbbs|bds|intermediate|matric|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i.test(content);
+			const institution = /\b(?:university|college|institute|school|academy|board)\b/i;
+			if (degree || section === "certifications" && !institution.test(parts[0]) && !/^\d/.test(parts[0])) {
+				if (row.degree) flush();
+				row.degree = parts[0].replace(/\s*\(?\b(?:19|20)\d{2}(?:\s*[-–]\s*(?:19|20)\d{2})?\)?\s*$/, "").trim();
+				const field = /\bin\s+(.+)$/i.exec(row.degree) || /^(?:BS|BSc|MS|MSc|BBA|MBA|PhD)\s+(.+)$/i.exec(row.degree);
+				if (field) row.fieldOfStudy = field[1];
+			}
+			const school = parts.find((part) => institution.test(part) && (!degree || part !== parts[0]));
+			if (school) row.institution = school.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
+			const years = content.match(/\b(?:19|20)\d{2}\b/g);
+			if (years && !/\b(?:present|current|ongoing|pursuing|expected)\b/i.test(content)) row.completionYear = years[years.length - 1];
+		} else if (section === "experiences") {
+			const date = /((?:[A-Za-z]{3,9}\s+\d{4})|(?:\d{4}[-/]\d{2}))\s*(?:-|–|—|to)\s*((?:[A-Za-z]{3,9}\s+\d{4})|(?:\d{4}[-/]\d{2})|present|current)/i.exec(content);
+			if (date) {
+				row.from = month(date[1]);
+				row.to = month(date[2]);
+				const prefix = content.slice(0, date.index).replace(/[|,\s–—-]+$/, "");
+				if (prefix && !row.designation) row.designation = prefix;
+				continue;
+			}
+			const at = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(content);
+			const parts = content.split(/\s*\|\s*|\s+[–—]\s+/);
+			const title = /\b(?:engineer|developer|manager|officer|executive|assistant|intern|analyst|accountant|designer|director|consultant|specialist|supervisor|teacher|lead|coordinator|recruiter|administrator|technician|nurse|chef|associate)\b/i.test(content);
+			if (at || title && content.length < 140 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content)) {
+				if (row.designation) flush();
+				row.designation = at?.[1] || parts[0];
+				if (at?.[2] || parts[1]) row.organization = at?.[2] || parts[1];
+				if (parts[2]) row.city = parts[2];
+			} else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) row.organization = content;
+			else if (/^(?:managed|developed|led|responsible|created|worked|assisted|supported|implemented|designed|built|coordinated|delivered|maintained)\b/i.test(content)) (rows.expertiseEntries ||= []).push({
+				responsibility: content,
+				details: ""
+			});
+		}
+	}
+	flush();
+	for (const [sectionKey, entries] of Object.entries(rows)) {
+		const fields = layouts[sectionKey];
+		if (!fields) continue;
+		const normalized = entries.map((entry) => Object.fromEntries(fields.map((key) => [key, entry[key] || ""])));
+		const unique = normalized.filter((entry, i) => normalized.findIndex((other) => JSON.stringify(entry) === JSON.stringify(other)) === i);
+		if (unique.length) result[sectionKey] = JSON.stringify(unique);
+	}
+	return result;
+}
+/** Fill only blank fields; never replace an edited row or another account's data. */
+function mergeCvDraft(existing, extracted) {
+	const merged = { ...existing };
+	for (const [key, value] of Object.entries(extracted)) {
+		if (!value.trim() || key === "profileComplete" || key === "email") continue;
+		let blank = !merged[key]?.trim();
+		if (layouts[key] && !blank) try {
+			const rows = JSON.parse(merged[key]);
+			blank = Array.isArray(rows) && rows.every((row) => row && typeof row === "object" && Object.values(row).every((v) => !v));
+		} catch {}
+		if (blank) merged[key] = value;
+	}
+	return merged;
+}
 // src/job-portal/PortalLoginPage.tsx
 var assets = "/assets/portal-account/";
 function readIntent() {
@@ -12375,6 +13391,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const [loginEmail, setLoginEmail] = useState(() => readRememberedLogin(targetRole).email);
 	const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
 	const [cvFile, setCvFile] = useState(null);
+	const [cvReading, setCvReading] = useState(false);
+	const [cvNotice, setCvNotice] = useState("");
+	const cvReadVersion = useRef(0);
+	const cvAutofill = useRef({});
 	const [cvError, setCvError] = useState(false);
 	const [message, setMessage] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -12473,43 +13493,49 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		}
 		setBusy(true);
 		setMessage("");
-		const emailCheck = await validateRoleEmail(email, targetRole);
-		if (!emailCheck.ok) {
-			setBusy(false);
-			setMessage(emailCheck.message);
-			return;
-		}
-		saveRememberedLogin(targetRole, email, rememberMe);
-		const { data, error } = await supabase.auth.signInWithPassword({
-			email,
-			password,
-			options: { captchaToken }
-		});
-		setCaptchaToken("");
-		setCaptchaAttempt((n) => n + 1);
-		if (error) {
-			setBusy(false);
-			if (error.code === "email_not_confirmed") {
-				awaitVerification(email);
+		try {
+			const emailCheck = await validateRoleEmail(email, targetRole);
+			if (!emailCheck.ok) {
+				setBusy(false);
+				setMessage(emailCheck.message);
 				return;
 			}
-			setMessage(error.message);
-			return;
-		}
-		const existingRole = resolveUserRole(data.user);
-		if (existingRole && existingRole !== targetRole) {
-			await supabase.auth.signOut();
-			localStorage.removeItem("hrwala-portal-role");
-			window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+			saveRememberedLogin(targetRole, email, rememberMe);
+			const { data, error } = await supabase.auth.signInWithPassword({
+				email,
+				password,
+				options: { captchaToken }
+			});
+			if (error) {
+				setBusy(false);
+				if (error.code === "email_not_confirmed") {
+					awaitVerification(email);
+					return;
+				}
+				setMessage(error.message);
+				return;
+			}
+			const existingRole = resolveUserRole(data.user);
+			if (existingRole && existingRole !== targetRole) {
+				await supabase.auth.signOut();
+				localStorage.removeItem("hrwala-portal-role");
+				window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+				setBusy(false);
+				setMessage(getOppositeRoleError(existingRole, targetRole));
+				return;
+			}
+			if (!existingRole && data.user) await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
+			const resolvedEmail = data.user?.email || email;
+			registerAccountRole(resolvedEmail, targetRole);
 			setBusy(false);
-			setMessage(getOppositeRoleError(existingRole, targetRole));
-			return;
+			syncDraftOnAuth(resolvedEmail, data.user?.user_metadata?.full_name || data.user?.user_metadata?.name || "", data.user?.user_metadata?.company_name || "");
+		} catch {
+			setMessage("Unable to sign in. Check your connection and try again.");
+		} finally {
+			setBusy(false);
+			setCaptchaToken("");
+			setCaptchaAttempt((n) => n + 1);
 		}
-		if (!existingRole && data.user) await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
-		const resolvedEmail = data.user?.email || email;
-		registerAccountRole(resolvedEmail, targetRole);
-		setBusy(false);
-		syncDraftOnAuth(resolvedEmail, data.user?.user_metadata?.full_name || data.user?.user_metadata?.name || "", data.user?.user_metadata?.company_name || "");
 	}
 	async function loginWithGoogle() {
 		if (busy) return;
@@ -12528,6 +13554,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	function showAuthMode(nextMode) {
 		setMessage("");
 		setCvFile(null);
+		cvReadVersion.current += 1;
+		cvAutofill.current = {};
+		setCvReading(false);
+		setCvNotice("");
 		setCvError(false);
 		const route = nextMode === "signup" ? "/signup" : "/login";
 		history.pushState({}, "", `${route}${window.location.search}`);
@@ -12537,10 +13567,14 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			behavior: "auto"
 		});
 	}
-	function handleCvChange(file) {
+	async function handleCvChange(file) {
+		if (!file) return;
+		const version = ++cvReadVersion.current;
+		cvAutofill.current = {};
+		setCvNotice("");
+		setCvReading(false);
 		setCvError(false);
 		setMessage("");
-		if (!file) return;
 		if (!/\.(pdf|doc|docx)$/i.test(file.name) || file.size === 0 || file.size > 4194304) {
 			setCvFile(null);
 			setCvError(true);
@@ -12548,10 +13582,22 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			return;
 		}
 		setCvFile(file);
+		setCvReading(true);
+		try {
+			const { readCvText } = await import("./assets/cv-text-l9CHq0Rt.js");
+			const extracted = parseCvText(await readCvText(file), profileCities);
+			if (version !== cvReadVersion.current) return;
+			cvAutofill.current = extracted;
+			setCvNotice(Object.keys(extracted).some((key) => key !== "email") ? "CV details are ready to autofill your profile. Please review them in My Profile; missing details will stay blank." : "No profile details could be identified in this CV. You can still create your profile and enter them manually.");
+		} catch (error) {
+			if (version === cvReadVersion.current) setCvNotice(error instanceof Error ? error.message : "CV autofill is unavailable for this file. You can still enter your details manually.");
+		} finally {
+			if (version === cvReadVersion.current) setCvReading(false);
+		}
 	}
 	async function createProfile(event) {
 		event.preventDefault();
-		if (busy || signupInFlight.current) return;
+		if (busy || signupInFlight.current || cvReading) return;
 		const fields = new FormData(event.currentTarget);
 		const email = String(fields.get("email") || "").trim().toLowerCase();
 		const companyName = String(fields.get("company") || "").trim();
@@ -12618,9 +13664,22 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				setMessage(error.code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message) ? "We could not reach the signup service cleanly right now. Please try again shortly, or log in if you already registered." : error.status === 429 ? "Too many requests. Please wait a moment before trying again." : error.message);
 				return;
 			}
-			if (!employer && cvFile) try {
-				await saveCandidateCvs(email, [cvFile]);
-			} catch {}
+			if (!employer && cvFile) {
+				try {
+					await saveCandidateCvs(email, [cvFile]);
+				} catch {}
+				const existing = readStoredDraft("hrwala-candidate-draft");
+				const ownDraft = existing.email?.toLowerCase() === email ? existing : {};
+				localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
+					...mergeCvDraft({
+						...ownDraft,
+						fullName,
+						email
+					}, cvAutofill.current),
+					fullName,
+					email
+				}));
+			}
 			if (!data.session || !data.user?.email_confirmed_at) {
 				awaitVerification(email);
 				return;
@@ -12705,6 +13764,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									children: [/* @__PURE__ */ jsx("input", {
 										type: "file",
 										name: "cv",
+										disabled: busy,
 										accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 										onChange: (event) => {
 											const selected = event.target.files?.[0];
@@ -12801,12 +13861,18 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									})
 								] })]
 							}),
+							(cvReading || cvNotice) && /* @__PURE__ */ jsx("p", {
+								className: "portal-login-message",
+								role: "status",
+								"aria-live": "polite",
+								children: cvReading ? "Reading your CV for profile autofill..." : cvNotice
+							}),
 							/* @__PURE__ */ jsx(AuthCaptcha, { onToken: setCaptchaToken }, `${initialMode}:${captchaAttempt}`),
 							/* @__PURE__ */ jsx("button", {
 								className: "portal-login-submit",
 								type: "submit",
-								disabled: busy || captchaEnabled && !captchaToken,
-								children: busy ? "Creating Profile..." : "Create Profile"
+								disabled: busy || cvReading || captchaEnabled && !captchaToken,
+								children: busy ? "Creating Profile..." : cvReading ? "Reading CV..." : "Create Profile"
 							}),
 							message && /* @__PURE__ */ jsx("p", {
 								className: "portal-login-message",

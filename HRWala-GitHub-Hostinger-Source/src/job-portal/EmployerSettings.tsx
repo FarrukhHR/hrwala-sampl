@@ -1,6 +1,7 @@
 import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
+import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import {
   PREFS_UPDATED_EVENT,
   readEmployerPrefs,
@@ -54,6 +55,8 @@ export default function EmployerSettings({
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
 
   function savePatch(patch: Partial<EmployerSettingsData>, message = "Settings saved.") {
     const next = { ...readEmployerSettings(), ...patch };
@@ -68,6 +71,7 @@ export default function EmployerSettings({
   }
 
   async function changePassword() {
+    if (busy || (captchaEnabled && !captchaToken)) return;
     setNotice(null);
     let fallbackEmail = "";
     try {
@@ -83,8 +87,11 @@ export default function EmployerSettings({
     }
     setBusy(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError || !data.user?.email) { setNotice({ error: true, text: "Please sign in again to change your password." }); return; }
+      const { error } = await supabase.auth.resetPasswordForEmail(data.user.email, {
         redirectTo: `${window.location.origin}/login?intent=post`,
+        captchaToken,
       });
       setNotice(
         error
@@ -94,6 +101,8 @@ export default function EmployerSettings({
     } catch {
       setNotice({ error: true, text: "Could not send password reset email. Please try again." });
     } finally {
+      setCaptchaToken("");
+      setCaptchaAttempt(n => n + 1);
       setBusy(false);
     }
   }
@@ -269,13 +278,14 @@ export default function EmployerSettings({
         <button
           type="button"
           className="esettings-password-btn"
-          disabled={busy}
+          disabled={busy || (captchaEnabled && !captchaToken)}
           onClick={() => void changePassword()}
         >
           {busy ? "Sending..." : "Change Password"}
         </button>
       </div>
 
+      <AuthCaptcha key={captchaAttempt} onToken={setCaptchaToken} />
       <section className="esettings-notifications" aria-label="Hiring Notifications">
         <div className="esettings-notifications-head">
           <h3>Hiring Notifications</h3>

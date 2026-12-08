@@ -1,0 +1,60 @@
+HRwala security verification - 8 Dec 2026
+
+LOCAL RESULTS
+- TypeScript: zero errors (production build now runs typecheck first).
+- Production build: passed. dist contains current source changes.
+- Production Node server: starts; HTTP security/CSP/path/method tests pass.
+- CV autofill/parser and generated PDF extraction: passed.
+- PostgreSQL: 12 migrations, combined update and rerun tested in isolated PGlite;
+  43 access/identity/privacy assertions passed with anonymous, candidate, employer,
+  unrelated account, unverified account, admin and service-only roles.
+- Support notification handler: mocked tests passed; no real emails sent.
+- npm dependency audit: zero reported vulnerabilities.
+- Server-only Nodemailer pinned to 10.6.4: npm advisory query returned zero.
+- Client/public high-confidence secret patterns: zero findings. Publishable
+  Supabase and Turnstile site keys are intentionally public.
+
+FIXES PREPARED
+- Undefined application timestamp and missing production job-seo dependency.
+- CAPTCHA on support admin login and candidate/employer reset-email requests.
+- CAPTCHA script retry/timeout and auth callback-lock handling.
+- CSP in Apache and Node allows required Turnstile/PDF/Supabase resources,
+  restricts executable scripts, framing, forms and objects; blocks private paths.
+- DOCX extraction expansion limits.
+- Verified account and immutable database role requirements for protected writes.
+- Support admin lookup uses verified database account identity, not wildcard email.
+- Support/feedback identity spoofing restrictions and service-only email deduplication.
+- Profile visibility and phone consent stored/enforced by RLS. Safe defaults:
+  only employers with an application can see a profile; phone is hidden.
+  All Employers permits verified employers, not anonymous visitors.
+  Phone privacy also filters new application profile snapshots. Previously
+  shared CV files/previously copied application data cannot be recalled.
+
+LIVE CHECKS (READ ONLY)
+- Passed: anonymous access blocked for private candidate/employer profiles,
+  job applications/messages, directory contacts/company-logo tables.
+- Passed: public directory does not return CNIC, DOB, email or phone to guests.
+- Passed: public jobs, private application-CV bucket, HTTPS/security headers,
+  and blocked .env, .git/config and server renderer paths.
+- Outstanding: six support/feedback/direct-message endpoints return HTTP 404,
+  PGRST205 (not in the accessible API schema cache). This needs database deployment
+  verification; it is not counted as a passing security check.
+- New candidate privacy table/policies, updated Edge handler and strengthened
+  site headers remain LOCAL until deployed.
+- Live authenticated cross-account behavior and Supabase dashboard controls
+  (password policy, leaked-password protection, rate limits, CAPTCHA secret,
+  redirect allowlist and Security Advisor) have NOT been independently checked.
+
+REQUIRED LIVE STEPS
+1. In the correct Supabase project's SQL Editor, run supabase/security-update.sql.
+   It includes directory/advisor fixes, the missing direct-message/support tables,
+   and the new security/privacy controls. Existing base job/profile tables are required.
+2. Deploy supabase/functions/support-notify/index.ts with its existing server
+   secrets. Do not expose the service-role or email-provider keys in frontend env.
+3. Deploy the updated dist directory and server.mjs (for Node hosting).
+   Static Apache hosting must include dist/.htaccess.
+4. Rerun node scripts/check-security-live.mjs and verify candidate/employer/admin
+   flows using authorized test accounts, including successful and denied access.
+5. Verify Supabase Auth bot/password/rate-limit settings in the dashboard.
+
+This report distinguishes tested local controls from live deployment status.

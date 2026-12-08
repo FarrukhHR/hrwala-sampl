@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+const source = readFileSync(new URL("../src/job-portal/cv-profile-parser.ts", import.meta.url), "utf8");
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { parseCvText, mergeCvDraft } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+const cv = `Ayesha Khan
+Email: cv-email@example.com
+Phone: +92 300 1234567
+City: Lahore
+Gender: Female
+Date of Birth: 15/04/1995
+CNIC: 35202-1234567-8
+Education
+BS in Computer Science | University of Lahore | 2017
+MBA | Punjab University | 2020
+Certifications
+Certification: AWS Cloud Practitioner
+Issuer: Amazon Web Services
+Completion year: 2023
+Certification: Scrum Master
+Issuer: Scrum Alliance
+Work Experience
+Software Engineer at Acme Ltd
+City: Lahore
+Jan 2021 - Dec 2023
+Developed customer applications
+Senior Developer | Example Ltd | Karachi
+From: Jan 2024
+To: Present
+Expertise
+Project planning: Coordinated delivery schedules
+Skills
+JavaScript (Advanced), SQL, Communication
+Skill: React
+Level: Expert
+Years practiced: 4 Years
+Profession
+Profession: Information Technology
+Sector: Services
+Experience years: 5 Years
+References
+Dr Reference Person
+City: Islamabad`;
+const parsed = parseCvText(cv);
+assert.equal(parsed.contact, "+92 300 1234567");
+assert.equal(parsed.dob, "1995-04-15");
+assert.equal(parsed.city, "Lahore");
+assert.equal(parsed.gender, "Female");
+assert.equal(parsed.cnic, "35202-1234567-8");
+const education = JSON.parse(parsed.academics);
+assert.equal(education.length, 2);
+assert.equal(education[0].fieldOfStudy, "Computer Science");
+assert.equal(education[0].institution, "University of Lahore");
+assert.equal(education[1].completionYear, "2020");
+const certs = JSON.parse(parsed.certifications);
+assert.equal(certs.length, 2);
+assert.equal(certs[0].institution, "Amazon Web Services");
+assert.equal(certs[1].completionYear, "");
+const jobs = JSON.parse(parsed.experiences);
+assert.equal(jobs.length, 2);
+assert.equal(jobs[0].organization, "Acme Ltd");
+assert.equal(jobs[0].from, "2021-01");
+assert.equal(jobs[0].to, "2023-12");
+assert.equal(jobs[1].city, "Karachi");
+assert.equal(jobs[1].to, ""); // Never fabricate a date for a current job.
+assert.equal(JSON.parse(parsed.expertiseEntries).length, 2);
+const skills = JSON.parse(parsed.skillEntries);
+assert.equal(skills[0].level, "Advanced");
+assert.equal(skills[1].level, "");
+assert.equal(skills[3].skill, "React");
+assert.equal(skills[3].level, "Expert");
+assert.equal(skills[3].practiced, "4 Years");
+assert.equal(JSON.parse(parsed.professionEntries)[0].experience, "5 Years");
+const merged = mergeCvDraft({ email: "signup@example.com", fullName: "Chosen Name", city: "Multan", academics: '[{"degree":"","institution":""}]' }, parsed);
+assert.equal(merged.email, "signup@example.com");
+assert.equal(merged.fullName, "Chosen Name");
+assert.equal(merged.city, "Multan");
+assert.equal(merged.academics, parsed.academics);
+assert.deepEqual(mergeCvDraft(merged, parsed), merged); // Reload/retry is idempotent.
+assert.equal(mergeCvDraft({ academics: '[{"degree":"Edited degree"}]' }, parsed).academics, '[{"degree":"Edited degree"}]');
+assert.deepEqual(parseCvText(""), {});
+const sparse = parseCvText("Skills\nReact, SQL");
+for (const key of ["gender", "dob", "cnic", "city", "academics", "experiences", "professionEntries"]) assert.equal(sparse[key], undefined);
+for (const row of JSON.parse(sparse.skillEntries)) for (const key of ["practiced", "level", "tools"]) assert.equal(row[key], "");
+assert.equal(parseCvText("Date of Birth: 31/02/1995").dob, undefined);
+assert.equal(parseCvText("Date of Birth: 15 April 1995").dob, "1995-04-15");
+assert.equal(parseCvText("Education\nBS in Computing | Example University | 2023 - Present").academics.includes('"completionYear":""'), true);
+assert.equal(parseCvText("Work Experience\nDeveloper at Acme\n2020 - 2023").experiences.includes('"from":""'), true);
+assert.equal(parseCvText("Lahore, Pakistan\nWork Experience\nDeveloper at Acme\nCity: Karachi", ["Lahore", "Karachi"]).city, "Lahore");
+console.log("CV autofill checks passed: all seven tabs, multiple rows, missing fields, invalid dates, current jobs, email isolation and preserved edits.");
+
+// Exercise the real PDF reader with a generated CV, including its worker.
+const canvas = await import("@napi-rs/canvas");
+for (const name of ["DOMMatrix", "ImageData", "Path2D"]) globalThis[name] ||= canvas[name];
+// PDF.js 6 targets browsers with Uint8Array.toHex; Node 24 needs this shim.
+Uint8Array.prototype.toHex ||= function () { return Buffer.from(this).toString("hex"); };
+const readerSource = readFileSync(new URL("../src/job-portal/cv-text.ts", import.meta.url), "utf8");
+let readerJs = ts.transpileModule(readerSource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+readerJs = readerJs.replace('import("pdfjs-dist")', `import(${JSON.stringify(import.meta.resolve("pdfjs-dist"))})`)
+  .replace('import("fflate")', `import(${JSON.stringify(import.meta.resolve("fflate"))})`)
+  .replace('import("pdfjs-dist/build/pdf.worker.min.mjs?url")', `Promise.resolve({ default: ${JSON.stringify(import.meta.resolve("pdfjs-dist/build/pdf.worker.min.mjs"))} })`);
+const { readCvText } = await import(`data:text/javascript;base64,${Buffer.from(readerJs).toString("base64")}`);
+const { jsPDF } = await import("jspdf");
+const pdf = new jsPDF();
+pdf.setFontSize(10);
+const pdfLines = cv.split("\n");
+for (let i = 0; i < pdfLines.length; i++) pdf.text(pdfLines[i], 15, 15 + i * 5);
+const file = new File([pdf.output("arraybuffer")], "sample-cv.pdf", { type: "application/pdf" });
+const pdfDraft = parseCvText(await readCvText(file));
+assert.equal(pdfDraft.city, parsed.city);
+for (const section of ["academics", "certifications", "experiences", "expertiseEntries", "skillEntries", "professionEntries"]) assert.deepEqual(JSON.parse(pdfDraft[section]), JSON.parse(parsed[section]));
+const blank = new jsPDF();
+await assert.rejects(readCvText(new File([blank.output("arraybuffer")], "scanned.pdf")), /no readable text/);
+await assert.rejects(readCvText(new File(["old Word document"], "legacy.doc")), /older DOC/);
+console.log("PDF extraction checks passed: real PDF-to-profile mapping, empty/scanned PDF fallback, legacy DOC fallback.");

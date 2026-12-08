@@ -253,7 +253,7 @@ export async function createSupportTicket(params: {
     throw new Error("Please sign in again to submit your query.");
   }
 
-  const resolvedEmail = (params.userEmail || user.email || "").trim().toLowerCase();
+  const resolvedEmail = (user.email || "").trim().toLowerCase();
   const resolvedName = (
     params.userName ||
     (user.user_metadata?.full_name as string | undefined) ||
@@ -418,7 +418,7 @@ export async function submitFeedback(params: {
     throw new Error("Please sign in again to send feedback.");
   }
 
-  const resolvedEmail = (params.userEmail || user.email || "").trim().toLowerCase();
+  const resolvedEmail = (user.email || "").trim().toLowerCase();
   const resolvedName = (
     params.userName ||
     (user.user_metadata?.full_name as string | undefined) ||

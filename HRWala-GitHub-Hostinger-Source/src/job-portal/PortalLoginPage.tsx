@@ -14,6 +14,8 @@ import {
   type PortalRole,
 } from "./auth-role";
 import { saveCandidateCvs } from "./candidate-cv-storage";
+import { parseCvText, mergeCvDraft, type CvDraft } from "./cv-profile-parser";
+import { profileCities } from "./personal-details";
 import { validateRoleEmail } from "./email-validation";
 import "./portal-login.css";
 
@@ -69,6 +71,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [loginEmail, setLoginEmail] = useState(() => readRememberedLogin(targetRole).email);
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvReading, setCvReading] = useState(false);
+  const [cvNotice, setCvNotice] = useState("");
+  const cvReadVersion = useRef(0);
+  const cvAutofill = useRef<CvDraft>({});
   const [cvError, setCvError] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -176,50 +182,56 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     }
     setBusy(true);
     setMessage("");
-    const emailCheck = await validateRoleEmail(email, targetRole);
-    if (!emailCheck.ok) {
+    try {
+      const emailCheck = await validateRoleEmail(email, targetRole);
+      if (!emailCheck.ok) {
+        setBusy(false);
+        setMessage(emailCheck.message);
+        return;
+      }
+
+      saveRememberedLogin(targetRole, email, rememberMe);
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+
+      if (error) {
+        setBusy(false);
+        if (error.code === "email_not_confirmed") { awaitVerification(email); return; }
+        setMessage(error.message);
+        return;
+      }
+
+      const existingRole = resolveUserRole(data.user);
+      if (existingRole && existingRole !== targetRole) {
+        await supabase.auth.signOut();
+        localStorage.removeItem("hrwala-portal-role");
+        window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+        setBusy(false);
+        setMessage(getOppositeRoleError(existingRole, targetRole));
+        return;
+      }
+
+      if (!existingRole && data.user) {
+        await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
+      }
+
+      const resolvedEmail = data.user?.email || email;
+      registerAccountRole(resolvedEmail, targetRole);
       setBusy(false);
-      setMessage(emailCheck.message);
-      return;
-    }
 
-    saveRememberedLogin(targetRole, email, rememberMe);
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
-    setCaptchaToken("");
-    setCaptchaAttempt(n => n + 1);
-
-    if (error) {
+      const fullName =
+        (data.user?.user_metadata?.full_name as string | undefined) ||
+        (data.user?.user_metadata?.name as string | undefined) ||
+        "";
+      const companyName = (data.user?.user_metadata?.company_name as string | undefined) || "";
+      syncDraftOnAuth(resolvedEmail, fullName, companyName);
+    } catch {
+      setMessage("Unable to sign in. Check your connection and try again.");
+    } finally {
       setBusy(false);
-      if (error.code === "email_not_confirmed") { awaitVerification(email); return; }
-      setMessage(error.message);
-      return;
+      setCaptchaToken("");
+      setCaptchaAttempt(n => n + 1);
     }
-
-    const existingRole = resolveUserRole(data.user);
-    if (existingRole && existingRole !== targetRole) {
-      await supabase.auth.signOut();
-      localStorage.removeItem("hrwala-portal-role");
-      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      setBusy(false);
-      setMessage(getOppositeRoleError(existingRole, targetRole));
-      return;
-    }
-
-    if (!existingRole && data.user) {
-      await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
-    }
-
-    const resolvedEmail = data.user?.email || email;
-    registerAccountRole(resolvedEmail, targetRole);
-    setBusy(false);
-
-    const fullName =
-      (data.user?.user_metadata?.full_name as string | undefined) ||
-      (data.user?.user_metadata?.name as string | undefined) ||
-      "";
-    const companyName = (data.user?.user_metadata?.company_name as string | undefined) || "";
-    syncDraftOnAuth(resolvedEmail, fullName, companyName);
   }
 
   async function loginWithGoogle() {
@@ -245,6 +257,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   function showAuthMode(nextMode: AuthMode) {
     setMessage("");
     setCvFile(null);
+    cvReadVersion.current += 1;
+    cvAutofill.current = {};
+    setCvReading(false);
+    setCvNotice("");
     setCvError(false);
     const route = nextMode === "signup" ? "/signup" : "/login";
     history.pushState({}, "", `${route}${window.location.search}`);
@@ -252,10 +268,14 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
-  function handleCvChange(file?: File) {
+  async function handleCvChange(file?: File) {
+    if (!file) return;
+    const version = ++cvReadVersion.current;
+    cvAutofill.current = {};
+    setCvNotice("");
+    setCvReading(false);
     setCvError(false);
     setMessage("");
-    if (!file) return;
     if (!/\.(pdf|doc|docx)$/i.test(file.name) || file.size === 0 || file.size > 4 * 1024 * 1024) {
       setCvFile(null);
       setCvError(true);
@@ -263,11 +283,25 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
     setCvFile(file);
+    setCvReading(true);
+    try {
+      const { readCvText } = await import("./cv-text");
+      const extracted = parseCvText(await readCvText(file), profileCities);
+      if (version !== cvReadVersion.current) return;
+      cvAutofill.current = extracted;
+      setCvNotice(Object.keys(extracted).some(key => key !== "email")
+        ? "CV details are ready to autofill your profile. Please review them in My Profile; missing details will stay blank."
+        : "No profile details could be identified in this CV. You can still create your profile and enter them manually.");
+    } catch (error) {
+      if (version === cvReadVersion.current) setCvNotice(error instanceof Error ? error.message : "CV autofill is unavailable for this file. You can still enter your details manually.");
+    } finally {
+      if (version === cvReadVersion.current) setCvReading(false);
+    }
   }
 
   async function createProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || signupInFlight.current) return;
+    if (busy || signupInFlight.current || cvReading) return;
 
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email") || "").trim().toLowerCase();
@@ -352,6 +386,13 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
       if (!employer && cvFile) {
         try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
+        const existing = readStoredDraft("hrwala-candidate-draft");
+        const ownDraft = existing.email?.toLowerCase() === email ? existing : {};
+        // Persist before email verification, which may reload the page.
+        localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
+          ...mergeCvDraft({ ...ownDraft, fullName, email }, cvAutofill.current),
+          fullName, email,
+        }));
       }
       if (!data.session || !data.user?.email_confirmed_at) {
         awaitVerification(email);
@@ -454,11 +495,12 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     <input
                       type="file"
                       name="cv"
+                      disabled={busy}
                       accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       onChange={event => {
                         const selected = event.target.files?.[0];
                         event.target.value = "";
-                        handleCvChange(selected);
+                        void handleCvChange(selected);
                       }}
                     />
                     {cvFile ? (
@@ -530,9 +572,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
               </label>
 
+              {(cvReading || cvNotice) && <p className="portal-login-message" role="status" aria-live="polite">{cvReading ? "Reading your CV for profile autofill..." : cvNotice}</p>}
               <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
-              <button className="portal-login-submit" type="submit" disabled={busy || (captchaEnabled && !captchaToken)}>
-                {busy ? "Creating Profile..." : "Create Profile"}
+              <button className="portal-login-submit" type="submit" disabled={busy || cvReading || (captchaEnabled && !captchaToken)}>
+                {busy ? "Creating Profile..." : cvReading ? "Reading CV..." : "Create Profile"}
               </button>
               {message && <p className="portal-login-message" role="status">{message}</p>}
               <p className="portal-login-switch">

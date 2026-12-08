@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
+import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import {
   checkIsSupportAdmin,
   loadAllFeedback,
@@ -47,6 +48,8 @@ export default function SupportAdminPage() {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
 
   const [tab, setTab] = useState<AdminTab>("tickets");
   const [ticketFilter, setTicketFilter] = useState<TicketFilter>("all");
@@ -67,23 +70,32 @@ export default function SupportAdminPage() {
   );
 
   const verifyAdmin = useCallback(async () => {
+    try {
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
       setAuthState("signed-out");
       setAdminEmail("");
+      setTickets([]); setFeedbackList([]); setMessages([]);
       return;
     }
     setAdminEmail(user.email || "");
     const allowed = await checkIsSupportAdmin();
     setAuthState(allowed ? "admin" : "denied");
+    if (!allowed) { setTickets([]); setFeedbackList([]); setMessages([]); }
+    } catch {
+      setAuthState("denied");
+      setTickets([]); setFeedbackList([]); setMessages([]);
+      setLoginError("Unable to verify support access. Please try again.");
+    }
   }, []);
 
   useEffect(() => {
     void verifyAdmin();
     const { data } = supabase.auth.onAuthStateChange(() => {
-      void verifyAdmin();
+      // Supabase auth callbacks hold a lock: defer further auth requests.
+      window.setTimeout(() => void verifyAdmin(), 0);
     });
     return () => data.subscription.unsubscribe();
   }, [verifyAdmin]);
@@ -173,13 +185,14 @@ export default function SupportAdminPage() {
 
   async function handleAdminSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (loginBusy) return;
+    if (loginBusy || (captchaEnabled && !captchaToken)) return;
     setLoginError("");
     setLoginBusy(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: loginEmail.trim(),
         password: loginPassword,
+        options: { captchaToken },
       });
       if (error) {
         setLoginError(error.message);
@@ -187,7 +200,11 @@ export default function SupportAdminPage() {
         setLoginPassword("");
         await verifyAdmin();
       }
+    } catch {
+      setLoginError("Unable to sign in. Check your connection and try again.");
     } finally {
+      setCaptchaToken("");
+      setCaptchaAttempt(n => n + 1);
       setLoginBusy(false);
     }
   }
@@ -281,7 +298,8 @@ export default function SupportAdminPage() {
                   required
                 />
               </label>
-              <button type="submit" className="support-primary-btn" disabled={loginBusy}>
+              <AuthCaptcha key={captchaAttempt} onToken={setCaptchaToken} />
+              <button type="submit" className="support-primary-btn" disabled={loginBusy || (captchaEnabled && !captchaToken)}>
                 {loginBusy ? "Signing In..." : "Sign In to Support Desk"}
               </button>
             </form>
