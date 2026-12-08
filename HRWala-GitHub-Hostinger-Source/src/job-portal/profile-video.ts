@@ -5,7 +5,7 @@ const key = (email: string) => `profile-video:${email.trim().toLowerCase()}`;
 export const loadProfileVideo = (email: string) => loadProfilePhoto(key(email));
 export async function storeProfileVideo(email: string, file: File) {
   if (!file.type.startsWith('video/')) throw new Error('Please choose a video file.');
-  if (file.size > 4 * 1024 * 1024) throw new Error('Your video must be 4 MB or smaller.');
+  if (file.size > 40 * 1024 * 1024) throw new Error('Your video must be 40 MB or smaller.');
   if (!file.size) throw new Error('This video is empty. Please choose another file.');
   await storeProfilePhoto(key(email), file);
 }

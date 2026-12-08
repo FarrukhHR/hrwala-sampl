@@ -1497,7 +1497,7 @@ export default function CandidateDashboard() {
                     <input type="file" name="profileVideo" accept="video/*" disabled={videoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfileVideo(file); }} />
                     <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />
                     <strong>{videoBusy ? "Saving video..." : videoUrl ? "Video uploaded" : "Upload Video"}</strong>
-                    <span className="dashboard-video-filename">{videoUrl ? videoName : "Max upload size: 4 MB"}</span>
+                    <span className="dashboard-video-filename">{videoUrl ? videoName : "Max upload size: 40 MB"}</span>
                     <small>{videoUrl ? "Change video" : ""}</small>
                   </label>
                 </div>
