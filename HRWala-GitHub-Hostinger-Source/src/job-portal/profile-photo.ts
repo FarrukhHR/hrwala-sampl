@@ -16,6 +16,15 @@ export async function storeProfilePhoto(owner: string, photo: File): Promise<voi
     transaction.onabort = transaction.onerror = () => { db.close(); reject(transaction.error); };
   });
 }
+export async function removeProfilePhotos(owners: string[]): Promise<void> {
+  const db = await openPhotos();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('photos', 'readwrite');
+    for (const owner of owners) transaction.objectStore('photos').delete(owner.toLowerCase());
+    transaction.oncomplete = () => { db.close(); resolve(); };
+    transaction.onabort = transaction.onerror = () => { db.close(); reject(transaction.error); };
+  });
+}
 export async function loadProfilePhoto(owner: string): Promise<Blob | undefined> {
   const db = await openPhotos();
   return new Promise((resolve, reject) => {

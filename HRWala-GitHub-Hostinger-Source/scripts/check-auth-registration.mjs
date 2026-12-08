@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
+const policySource = readFileSync(new URL("../src/job-portal/password-policy.ts", import.meta.url), "utf8");
+const policy = await import(`data:text/javascript;base64,${Buffer.from(ts.transpileModule(policySource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText).toString("base64")}`);
+for (const password of ["Ab1!xy", "Test9$Long", "Zz000@word", "Aa1€bc"]) assert.equal(policy.validNewPassword(password), true);
+for (const password of ["abcdef1!", "ABCDEF1!", "Abcdefgh!", "Abcdefg1", "Aa1!"]) assert.equal(policy.validNewPassword(password), false);
 let source = readFileSync(new URL("../src/job-portal/PortalLoginPage.tsx", import.meta.url), "utf8");
 const ast = ts.createSourceFile("auth.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const component = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === "PortalLoginPage");
@@ -38,10 +42,11 @@ vm.runInNewContext(code, {
     : name === "./auth-role" ? authRoles
     : name === "./AuthCaptcha" ? { captchaEnabled: false }
     : name === "./email-validation" ? { validateRoleEmail: async () => ({ ok: true }) }
+    : name === "./password-policy" ? policy
     : name === "./cv-profile-parser" ? { mergeCvDraft: (draft, extracted) => ({ ...extracted, ...draft }) }
     : name === "./candidate-cv-storage" ? { saveCandidateCvs: async () => {} } : {},
 });
-const event = { preventDefault() {}, currentTarget: { email: "returning@example.com", name: "Fresh Name", password: "mock-password-only", confirmPassword: "mock-password-only" } };
+const event = { preventDefault() {}, currentTarget: { email: "returning@example.com", name: "Fresh Name", password: "Mock-Pass123!", confirmPassword: "Mock-Pass123!" } };
 const staleDraft = JSON.stringify({ email: "returning@example.com", fullName: "Deleted account", city: "Old City", profileComplete: "true" });
 records.set("hrwala-candidate-draft", staleDraft);
 records.set("hrwala-account-roles", JSON.stringify({ "returning@example.com": "employer" }));

@@ -16,6 +16,7 @@ import { saveCandidateCvs } from "./candidate-cv-storage";
 import { parseCvText, mergeCvDraft, type CvDraft } from "./cv-profile-parser";
 import { profileCities } from "./personal-details";
 import { validateRoleEmail } from "./email-validation";
+import { validNewPassword, PASSWORD_REQUIREMENTS, passwordErrorMessage } from "./password-policy";
 import "./portal-login.css";
 
 const assets = "/assets/portal-account/";
@@ -71,7 +72,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvReading, setCvReading] = useState(false);
-  const [cvNotice, setCvNotice] = useState("");
   const cvReadVersion = useRef(0);
   const cvAutofill = useRef<CvDraft>({});
   const [cvError, setCvError] = useState(false);
@@ -190,7 +190,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       if (error) {
         setBusy(false);
         if (error.code === "email_not_confirmed") { awaitVerification(email); return; }
-        setMessage(error.message);
+        setMessage(passwordErrorMessage(error));
         return;
       }
 
@@ -253,7 +253,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     cvReadVersion.current += 1;
     cvAutofill.current = {};
     setCvReading(false);
-    setCvNotice("");
     setCvError(false);
     const route = nextMode === "signup" ? "/signup" : "/login";
     history.pushState({}, "", `${route}${window.location.search}`);
@@ -265,7 +264,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     if (!file) return;
     const version = ++cvReadVersion.current;
     cvAutofill.current = {};
-    setCvNotice("");
     setCvReading(false);
     setCvError(false);
     setMessage("");
@@ -282,16 +280,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       const extracted = parseCvText(await readCvText(file), profileCities);
       if (version !== cvReadVersion.current) return;
       cvAutofill.current = extracted;
-      setCvNotice(Object.keys(extracted).some(key => key !== "email")
-        ? "CV details are ready to autofill your profile. Please review them in My Profile; missing details will stay blank."
-        : "No profile details could be identified in this CV. You can still create your profile and enter them manually.");
-    } catch (error) {
-      if (version === cvReadVersion.current) {
-        const detail = error instanceof Error ? error.message : "";
-        setCvNotice(/fake worker|dynamically imported module|module script/i.test(detail)
-          ? "Your CV is selected, but autofill could not load. Please refresh and select it again, or continue and enter your details manually."
-          : detail || "CV autofill is unavailable for this file. You can still enter your details manually.");
-      }
+    } catch {
+      if (version === cvReadVersion.current) cvAutofill.current = {};
     } finally {
       if (version === cvReadVersion.current) setCvReading(false);
     }
@@ -313,8 +303,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
 
-    if (password.length < 6) {
-      setMessage("Password must be at least 6 characters long.");
+    if (!validNewPassword(password)) {
+      setMessage(PASSWORD_REQUIREMENTS);
       return;
     }
 
@@ -369,7 +359,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
             ? "We could not reach the signup service cleanly right now. Please try again shortly, or log in if you already registered."
             : error.status === 429
               ? "Too many requests. Please wait a moment before trying again."
-              : error.message,
+              : passwordErrorMessage(error),
         );
         return;
       }
@@ -565,7 +555,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
               </label>
 
-              {(cvReading || cvNotice) && <p className="portal-login-message portal-cv-notice" role="status" aria-live="polite">{cvReading ? "Reading your CV for profile autofill..." : cvNotice}</p>}
               <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
               <button className="portal-login-submit" type="submit" disabled={busy || cvReading || (captchaEnabled && !captchaToken)}>
                 {busy ? "Creating Profile..." : cvReading ? "Reading CV..." : "Create Profile"}

@@ -649,7 +649,7 @@ export default function CandidateDashboard() {
   const [helpTicketId, setHelpTicketId] = useState(() => new URLSearchParams(window.location.search).get("ticket") || "");
   const [activeSection, setActiveSection] = useState(() => {
     const target = candidateTabFromSearch(window.location.search);
-    if (target === 6 || target === 7) return target;
+    if (target >= 4) return target;
     return stored.profileComplete === "true" ? target : 0;
   });
   useEffect(() => {
@@ -657,7 +657,7 @@ export default function CandidateDashboard() {
       const params = new URLSearchParams(window.location.search);
       setHelpTicketId(params.get("ticket") || "");
       const target = candidateTabFromSearch(window.location.search);
-      if (readDraft().profileComplete !== "true" && target !== 6 && target !== 7) {
+      if (readDraft().profileComplete !== "true" && target > 0 && target < 4) {
         setActiveSection(0);
         if (params.has("tab")) {
           const url = new URL(window.location.href);
@@ -669,7 +669,7 @@ export default function CandidateDashboard() {
       setActiveSection(target);
     };
     const initTarget = candidateTabFromSearch(window.location.search);
-    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget !== 6 && initTarget !== 7) {
+    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget > 0 && initTarget < 4) {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
@@ -678,7 +678,7 @@ export default function CandidateDashboard() {
     return () => window.removeEventListener('popstate', updateSection);
   }, [isProfileComplete]);
   function selectSection(index: number) {
-    if (index > 7 || (!isProfileComplete && index > 0 && index < 6) || index === activeSection) return;
+    if (index > 7 || (!isProfileComplete && index > 0 && index < 4) || index === activeSection) return;
     const url = new URL(window.location.href);
     if (index !== 6) url.searchParams.delete('ticket');
     if (index === 7) url.searchParams.set('tab', 'feedback');
@@ -1378,7 +1378,7 @@ export default function CandidateDashboard() {
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
-                const isLocked = !isProfileComplete && index > 0 && index < 6;
+                const isLocked = !isProfileComplete && index > 0 && index < 4;
                 const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 6 && helpUnread);
                 return (
                 <button key={item} type="button" disabled={isLocked}
@@ -1400,7 +1400,7 @@ export default function CandidateDashboard() {
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
-              const isLocked = !isProfileComplete && index > 0 && index < 6;
+              const isLocked = !isProfileComplete && index > 0 && index < 4;
               const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 6 && helpUnread);
               return (
                 <button

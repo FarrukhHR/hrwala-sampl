@@ -1,6 +1,7 @@
 import MessagingPreferences from "./MessagingPreferences";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
+import { signOutCurrentAccount } from "./auth-session";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import { loadCandidatePrivacy, saveCandidatePrivacy, type CandidatePrivacy } from "./candidate-privacy";
 import {
@@ -76,13 +77,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   async function signOut() {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      setNotice(error.message);
-      return;
-    }
-    localStorage.removeItem("hrwala-portal-role");
-    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+    await signOutCurrentAccount();
     history.pushState({}, "", "/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   }

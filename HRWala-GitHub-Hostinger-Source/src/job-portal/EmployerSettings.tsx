@@ -1,6 +1,7 @@
 import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
+import { signOutCurrentAccount } from "./auth-session";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import {
   PREFS_UPDATED_EVENT,
@@ -134,17 +135,7 @@ export default function EmployerSettings({
 
   async function signOut() {
     setNotice(null);
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        setNotice({ error: true, text: error.message });
-        return;
-      }
-    } catch {
-      // Clear local session state cleanly even if network call fails
-    }
-    localStorage.removeItem("hrwala-portal-role");
-    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+    await signOutCurrentAccount();
     history.pushState({}, "", "/");
     window.dispatchEvent(new PopStateEvent("popstate"));
   }

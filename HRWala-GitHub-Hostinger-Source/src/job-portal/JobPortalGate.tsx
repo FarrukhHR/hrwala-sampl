@@ -13,6 +13,7 @@ import CandidateDashboard from "./CandidateDashboard";
 import EmployerDashboard from "./EmployerDashboard";
 import SupportAdminPage from "./SupportAdminPage";
 import { supabase } from "../supabase";
+import { getVerifiedAuthUser } from "./auth-session";
 import { resolveUserRole } from "./auth-role";
 import { applyRouteSeo } from "./seo";
 import { flushSync } from "react-dom";
@@ -85,10 +86,10 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         e.preventDefault();
         e.stopPropagation();
         const intent = actionLabel === "Find a Job" ? "find" : "post";
-        void supabase.auth.getSession().then(({ data }) => {
+        void getVerifiedAuthUser().then(user => {
           if (!isPortalRoute(window.location.pathname)) return;
-          const activeRole = data.session?.user
-            ? resolveUserRole(data.session.user) ||
+          const activeRole = user
+            ? resolveUserRole(user) ||
               (localStorage.getItem("hrwala-portal-role") === "employer" ? "employer" : "candidate")
             : null;
 
@@ -191,9 +192,9 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     let active = true;
     if (!privatePage) return;
     const check = async () => {
-      const { data, error } = await supabase.auth.getSession();
+      const user = await getVerifiedAuthUser();
       if (!active) return;
-      if (!error && data.session?.user.email_confirmed_at) { setAccess("allowed"); return; }
+      if (user?.email_confirmed_at) { setAccess("allowed"); return; }
       setAccess("denied");
       if (dashboardPath(path) || employerDashboardPath(path)) {
         try {

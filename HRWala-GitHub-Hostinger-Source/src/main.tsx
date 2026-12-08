@@ -4,6 +4,7 @@ import App from './App'
 import './index.css'
 import './mobile-top.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
+import AuthSessionMonitor from './job-portal/AuthSessionMonitor';
 import { installNotificationSoundPrimer } from './job-portal/notifications';
 
 installNotificationSoundPrimer();
@@ -55,6 +56,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <PrerenderHandoff />
     <ContentProtection />
+    <AuthSessionMonitor />
     <JobPortalGate>
       <App />
     </JobPortalGate>

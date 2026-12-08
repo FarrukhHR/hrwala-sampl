@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
 import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
 import { supabase } from "./supabase";
+import { getVerifiedAuthUser } from "./job-portal/auth-session";
 
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -22,12 +23,11 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       const isCurrent = () => active && version === refreshVersion;
       try {
         if (active) setPathname(window.location.pathname);
-        const { data } = await supabase.auth.getSession();
-        const session = data.session;
+        const user = await getVerifiedAuthUser();
         if (!isCurrent()) return;
 
         const storedRole = localStorage.getItem("hrwala-portal-role");
-        if (!session?.user) {
+        if (!user) {
           setIsAuthenticated(false);
           setAccountRoute("");
           setImageReady(false);
@@ -36,7 +36,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         }
 
         const role =
-          resolveUserRole(session?.user) ||
+          resolveUserRole(user) ||
           (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard")
             ? "employer"
             : "candidate");
@@ -101,7 +101,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
     };
 
     const { data: authSubscription } = supabase.auth.onAuthStateChange(() => {
-      triggerRefresh();
+      window.setTimeout(triggerRefresh, 0);
     });
 
     triggerRefresh();
@@ -153,8 +153,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   async function openAccount(event: MouseEvent<HTMLAnchorElement>) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    const { data } = await supabase.auth.getSession();
-    const user = data.session?.user;
+    const user = await getVerifiedAuthUser();
     const storedRole = localStorage.getItem("hrwala-portal-role");
     const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
     const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";

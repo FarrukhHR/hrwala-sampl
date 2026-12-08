@@ -1,0 +1,6 @@
+.account-deleted-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.42)}
+.account-deleted-dialog{width:min(100%,440px);padding:28px;border:1px solid #dbe5f2;border-radius:20px;background:#fff;box-shadow:0 18px 60px #0f172a24;color:#111;font-family:DashboardPoppins,sans-serif}
+.account-deleted-dialog h2{margin:0 0 12px;font-size:23px;line-height:1.35;font-weight:700}
+.account-deleted-dialog p{margin:0 0 22px;color:#64748b;font-size:14px;line-height:1.65}
+.account-deleted-dialog button{width:100%;min-height:44px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:600 15px DashboardPoppins,sans-serif;cursor:pointer}
+.account-deleted-dialog button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}

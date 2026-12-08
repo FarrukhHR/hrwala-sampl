@@ -19,7 +19,10 @@ function readPrerenderJobs() {
 function readPrerenderJob() {
 	return read("hrwala-public-job");
 }
-var supabase = createClient("https://tuoefnaaroqhguyuwson.supabase.co", "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_", { auth: {
+// src/supabase.tsx
+var url$1 = "https://tuoefnaaroqhguyuwson.supabase.co";
+var authStorageKey = `sb-${new URL(url$1).hostname.split(".")[0]}-auth-token`;
+var supabase = createClient(url$1, "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_", { auth: {
 	persistSession: true,
 	autoRefreshToken: true,
 	detectSessionInUrl: true
@@ -293,6 +296,21 @@ function openPhotos() {
 		request.onerror = () => reject(request.error);
 	});
 }
+async function removeProfilePhotos(owners) {
+	const db = await openPhotos();
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction("photos", "readwrite");
+		for (const owner of owners) transaction.objectStore("photos").delete(owner.toLowerCase());
+		transaction.oncomplete = () => {
+			db.close();
+			resolve();
+		};
+		transaction.onabort = transaction.onerror = () => {
+			db.close();
+			reject(transaction.error);
+		};
+	});
+}
 async function loadProfilePhoto(owner) {
 	const db = await openPhotos();
 	return new Promise((resolve, reject) => {
@@ -315,6 +333,148 @@ function profilePhotoUrl(photo) {
 		reader.readAsDataURL(photo);
 	});
 }
+// src/job-portal/candidate-cv-storage.ts
+var databaseName = "hrwala-candidate-cvs";
+async function openCvDatabase() {
+	return new Promise((resolve, reject) => {
+		const request = indexedDB.open(databaseName, 2);
+		request.onupgradeneeded = () => {
+			if (!request.result.objectStoreNames.contains("cvs")) request.result.createObjectStore("cvs");
+		};
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error);
+	});
+}
+async function readCandidateCvs(owner) {
+	const db = await openCvDatabase();
+	return new Promise((resolve, reject) => {
+		const request = db.transaction("cvs", "readonly").objectStore("cvs").get(owner.trim().toLowerCase());
+		request.onsuccess = () => {
+			const value = request.result;
+			resolve(Array.isArray(value) ? value.filter((file) => file instanceof File) : value instanceof File ? [value] : []);
+		};
+		request.onerror = () => reject(request.error);
+		if (request.transaction) request.transaction.oncomplete = () => db.close();
+	});
+}
+async function saveCandidateCvs(owner, files) {
+	const db = await openCvDatabase();
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction("cvs", "readwrite");
+		transaction.objectStore("cvs").put(files, owner.trim().toLowerCase());
+		transaction.oncomplete = () => {
+			db.close();
+			resolve();
+		};
+		transaction.onabort = transaction.onerror = () => {
+			db.close();
+			reject(transaction.error);
+		};
+	});
+}
+// src/job-portal/auth-session.ts
+var ACCOUNT_DELETED_EVENT = "hrwala-account-deleted";
+function cachedSession() {
+	try {
+		return JSON.parse(localStorage.getItem(authStorageKey) || "null");
+	} catch {
+		return null;
+	}
+}
+function clearAccountCache(email = "", userId = "") {
+	for (const key of [
+		authStorageKey,
+		`${authStorageKey}-user`,
+		`${authStorageKey}-code-verifier`,
+		"hrwala-portal-role",
+		"hrwala-candidate-draft",
+		"hrwala-employer-draft",
+		"hrwala-settings",
+		"hrwala-employer-settings",
+		"hrwala-candidate-directory",
+		"hrwala-employee-cards-v1"
+	]) localStorage.removeItem(key);
+	for (const key of [
+		"hrwala-profile-mode",
+		"hrwala-onboarding-step",
+		"hrwala-post-login-redirect",
+		"hrwala-pending-verification:candidate",
+		"hrwala-pending-verification:employer"
+	]) sessionStorage.removeItem(key);
+	try {
+		const roles = JSON.parse(localStorage.getItem("hrwala-account-roles") || "{}");
+		delete roles[email.toLowerCase()];
+		localStorage.setItem("hrwala-account-roles", JSON.stringify(roles));
+		const remembered = JSON.parse(localStorage.getItem("hrwala-remember-login") || "{}");
+		for (const role of ["candidate", "employer"]) if (remembered[role]?.email?.toLowerCase() === email.toLowerCase()) delete remembered[role];
+		localStorage.setItem("hrwala-remember-login", JSON.stringify(remembered));
+		for (const storage of [localStorage, sessionStorage]) for (let i = storage.length - 1; i >= 0; i--) {
+			const key = storage.key(i) || "";
+			if (key.startsWith("hrwala-") && (userId && key.includes(userId) || email && key.toLowerCase().includes(email.toLowerCase()))) storage.removeItem(key);
+		}
+	} catch {}
+}
+/** Always complete local logout, even when the deleted session cannot be revoked. */
+async function signOutCurrentAccount() {
+	let timeout;
+	try {
+		await Promise.race([supabase.auth.signOut({ scope: "local" }).catch(() => {}), new Promise((resolve) => {
+			timeout = setTimeout(resolve, 3e3);
+		})]);
+	} finally {
+		if (timeout) clearTimeout(timeout);
+		for (const key of [
+			authStorageKey,
+			`${authStorageKey}-user`,
+			`${authStorageKey}-code-verifier`,
+			"hrwala-portal-role"
+		]) localStorage.removeItem(key);
+		window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+	}
+}
+var pending;
+/** A stored JWT is only a hint. Check that its Auth user still exists. */
+function getVerifiedAuthUser() {
+	if (pending) return pending;
+	pending = (async () => {
+		const cached = cachedSession();
+		const { data, error } = await supabase.auth.getUser(cached?.access_token && Number(cached.expires_at) > Date.now() / 1e3 ? cached.access_token : void 0);
+		if (data.user && !error) return data.user;
+		const code = error?.code || "";
+		const deleted = code === "user_not_found" || /user (?:from .* )?(?:does not exist|not found)|user.*has been deleted/i.test(error?.message || "");
+		const invalid = deleted || [
+			"session_not_found",
+			"refresh_token_not_found",
+			"refresh_token_already_used",
+			"bad_jwt"
+		].includes(code);
+		const current = cachedSession();
+		const sameSession = !current || current.access_token === cached?.access_token;
+		if (invalid && cached?.user?.id && sameSession) {
+			await signOutCurrentAccount();
+			if (deleted) {
+				clearAccountCache(cached.user.email, cached.user.id);
+				const email = cached.user.email?.trim().toLowerCase();
+				if (email) Promise.allSettled([saveCandidateCvs(email, []), removeProfilePhotos([
+					email,
+					`profile-video:${email}`,
+					`employer-logo:${email}`,
+					`employer-banner:${email}`
+				])]);
+				window.dispatchEvent(new CustomEvent(ACCOUNT_DELETED_EVENT));
+			}
+			window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+			if (/^\/(?:dashboard|employer-dashboard|candidates)(?:\/|$)/.test(window.location.pathname)) {
+				history.replaceState({}, "", "/");
+				window.dispatchEvent(new PopStateEvent("popstate"));
+			}
+		}
+		return null;
+	})().catch(() => null).finally(() => {
+		pending = void 0;
+	});
+	return pending;
+}
 // src/SiteHeader.tsx
 function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -333,18 +493,17 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			const isCurrent = () => active && version === refreshVersion;
 			try {
 				if (active) setPathname(window.location.pathname);
-				const { data } = await supabase.auth.getSession();
-				const session = data.session;
+				const user = await getVerifiedAuthUser();
 				if (!isCurrent()) return;
 				const storedRole = localStorage.getItem("hrwala-portal-role");
-				if (!session?.user) {
+				if (!user) {
 					setIsAuthenticated(false);
 					setAccountRoute("");
 					setImageReady(false);
 					setProfileImage("");
 					return;
 				}
-				const role = resolveUserRole(session?.user) || (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard") ? "employer" : "candidate");
+				const role = resolveUserRole(user) || (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard") ? "employer" : "candidate");
 				setIsAuthenticated(true);
 				setAccountRoute(role === "employer" ? "/employer-dashboard" : "/dashboard");
 				if (role === "employer") {
@@ -399,7 +558,7 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			refreshHeaderSession();
 		};
 		const { data: authSubscription } = supabase.auth.onAuthStateChange(() => {
-			triggerRefresh();
+			window.setTimeout(triggerRefresh, 0);
 		});
 		triggerRefresh();
 		window.addEventListener("storage", triggerRefresh);
@@ -439,8 +598,7 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 	async function openAccount(event) {
 		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
 		event.preventDefault();
-		const { data } = await supabase.auth.getSession();
-		const user = data.session?.user;
+		const user = await getVerifiedAuthUser();
 		const storedRole = localStorage.getItem("hrwala-portal-role");
 		const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
 		const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
@@ -2038,45 +2196,6 @@ async function submitJobApplication(job, kind, cv) {
 		cvPath
 	}, ...readApplications().filter((a) => a.id !== id)]);
 	window.dispatchEvent(new CustomEvent("hrwala-jobs-updated"));
-}
-// src/job-portal/candidate-cv-storage.ts
-var databaseName = "hrwala-candidate-cvs";
-async function openCvDatabase() {
-	return new Promise((resolve, reject) => {
-		const request = indexedDB.open(databaseName, 2);
-		request.onupgradeneeded = () => {
-			if (!request.result.objectStoreNames.contains("cvs")) request.result.createObjectStore("cvs");
-		};
-		request.onsuccess = () => resolve(request.result);
-		request.onerror = () => reject(request.error);
-	});
-}
-async function readCandidateCvs(owner) {
-	const db = await openCvDatabase();
-	return new Promise((resolve, reject) => {
-		const request = db.transaction("cvs", "readonly").objectStore("cvs").get(owner.trim().toLowerCase());
-		request.onsuccess = () => {
-			const value = request.result;
-			resolve(Array.isArray(value) ? value.filter((file) => file instanceof File) : value instanceof File ? [value] : []);
-		};
-		request.onerror = () => reject(request.error);
-		if (request.transaction) request.transaction.oncomplete = () => db.close();
-	});
-}
-async function saveCandidateCvs(owner, files) {
-	const db = await openCvDatabase();
-	return new Promise((resolve, reject) => {
-		const transaction = db.transaction("cvs", "readwrite");
-		transaction.objectStore("cvs").put(files, owner.trim().toLowerCase());
-		transaction.oncomplete = () => {
-			db.close();
-			resolve();
-		};
-		transaction.onabort = transaction.onerror = () => {
-			db.close();
-			reject(transaction.error);
-		};
-	});
 }
 // src/job-portal/EmployerProfile.tsx
 var shown = (value) => value?.trim() || "Not provided";
@@ -13351,6 +13470,16 @@ function mergeCvDraft(existing, extracted) {
 	}
 	return merged;
 }
+// src/job-portal/password-policy.ts
+var PASSWORD_REQUIREMENTS = "Use at least 6 characters with an uppercase letter, a lowercase letter, a number and a symbol.";
+function validNewPassword(password) {
+	return password.length >= 6 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9\s]/.test(password);
+}
+function passwordErrorMessage(error) {
+	if (error.code !== "weak_password") return error.message;
+	if (error.reasons?.includes("pwned") || /leaked|breach|pwned/i.test(error.message)) return "This password was rejected by the account service's leaked-password check. Please choose a different combination.";
+	return error.message || "Use at least 6 characters with an uppercase letter, a lowercase letter, a number and a symbol.";
+}
 // src/job-portal/PortalLoginPage.tsx
 var assets = "/assets/portal-account/";
 function readIntent() {
@@ -13393,7 +13522,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
 	const [cvFile, setCvFile] = useState(null);
 	const [cvReading, setCvReading] = useState(false);
-	const [cvNotice, setCvNotice] = useState("");
 	const cvReadVersion = useRef(0);
 	const cvAutofill = useRef({});
 	const [cvError, setCvError] = useState(false);
@@ -13508,7 +13636,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 					awaitVerification(email);
 					return;
 				}
-				setMessage(error.message);
+				setMessage(passwordErrorMessage(error));
 				return;
 			}
 			const existingRole = resolveUserRole(data.user);
@@ -13553,7 +13681,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		cvReadVersion.current += 1;
 		cvAutofill.current = {};
 		setCvReading(false);
-		setCvNotice("");
 		setCvError(false);
 		const route = nextMode === "signup" ? "/signup" : "/login";
 		history.pushState({}, "", `${route}${window.location.search}`);
@@ -13567,7 +13694,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		if (!file) return;
 		const version = ++cvReadVersion.current;
 		cvAutofill.current = {};
-		setCvNotice("");
 		setCvReading(false);
 		setCvError(false);
 		setMessage("");
@@ -13584,12 +13710,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			const extracted = parseCvText(await readCvText(file), profileCities);
 			if (version !== cvReadVersion.current) return;
 			cvAutofill.current = extracted;
-			setCvNotice(Object.keys(extracted).some((key) => key !== "email") ? "CV details are ready to autofill your profile. Please review them in My Profile; missing details will stay blank." : "No profile details could be identified in this CV. You can still create your profile and enter them manually.");
-		} catch (error) {
-			if (version === cvReadVersion.current) {
-				const detail = error instanceof Error ? error.message : "";
-				setCvNotice(/fake worker|dynamically imported module|module script/i.test(detail) ? "Your CV is selected, but autofill could not load. Please refresh and select it again, or continue and enter your details manually." : detail || "CV autofill is unavailable for this file. You can still enter your details manually.");
-			}
+		} catch {
+			if (version === cvReadVersion.current) cvAutofill.current = {};
 		} finally {
 			if (version === cvReadVersion.current) setCvReading(false);
 		}
@@ -13607,8 +13729,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			setMessage(employer ? "Please enter your company name." : "Please enter your full name.");
 			return;
 		}
-		if (password.length < 6) {
-			setMessage("Password must be at least 6 characters long.");
+		if (!validNewPassword(password)) {
+			setMessage(PASSWORD_REQUIREMENTS);
 			return;
 		}
 		if (password !== confirmation) {
@@ -13651,7 +13773,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				return;
 			}
 			if (error) {
-				setMessage(error.code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message) ? "We could not reach the signup service cleanly right now. Please try again shortly, or log in if you already registered." : error.status === 429 ? "Too many requests. Please wait a moment before trying again." : error.message);
+				setMessage(error.code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message) ? "We could not reach the signup service cleanly right now. Please try again shortly, or log in if you already registered." : error.status === 429 ? "Too many requests. Please wait a moment before trying again." : passwordErrorMessage(error));
 				return;
 			}
 			if (!employer) {
@@ -13850,12 +13972,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 										children: "Privacy Policy"
 									})
 								] })]
-							}),
-							(cvReading || cvNotice) && /* @__PURE__ */ jsx("p", {
-								className: "portal-login-message portal-cv-notice",
-								role: "status",
-								"aria-live": "polite",
-								children: cvReading ? "Reading your CV for profile autofill..." : cvNotice
 							}),
 							/* @__PURE__ */ jsx(AuthCaptcha, { onToken: setCaptchaToken }, `${initialMode}:${captchaAttempt}`),
 							/* @__PURE__ */ jsx("button", {

@@ -172,7 +172,7 @@ export default function EmployerDashboard() {
   );
   const [activeSection, setActiveSection] = useState(() => {
     const target = sectionFromSearch(window.location.search);
-    if (target === 7 || target === 8) return target;
+    if (target >= 5) return target;
     return initialDraft.profileComplete === "true" ? target : 0;
   });
   const [showProfile, setShowProfile] = useState(
@@ -220,7 +220,7 @@ export default function EmployerDashboard() {
       setHelpTicketId(params.get("ticket") || "");
       const target = sectionFromSearch(window.location.search);
       const complete = readEmployerDraft().profileComplete === "true";
-      if (!complete && target !== 7 && target !== 8) {
+      if (!complete && target > 0 && target < 5) {
         setActiveSection(0);
         if (params.has("tab")) {
           const url = new URL(window.location.href);
@@ -232,7 +232,7 @@ export default function EmployerDashboard() {
       setActiveSection(target);
     };
     const initTarget = sectionFromSearch(window.location.search);
-    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget !== 7 && initTarget !== 8) {
+    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget > 0 && initTarget < 5) {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
@@ -602,7 +602,7 @@ export default function EmployerDashboard() {
   }, []);
 
   function selectSection(index: number) {
-    if (!isProfileComplete && index > 0 && index < 7) return;
+    if (!isProfileComplete && index > 0 && index < 5) return;
     if (index === 0 && savedProfile.profileComplete === "true") {
       sessionStorage.removeItem("hrwala-employer-profile-mode");
       setShowProfile(true);
@@ -868,7 +868,7 @@ export default function EmployerDashboard() {
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
-                const isLocked = !isProfileComplete && index > 0 && index < 7;
+                const isLocked = !isProfileComplete && index > 0 && index < 5;
                 const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 7 && helpUnread);
                 return (
                   <button
@@ -901,7 +901,7 @@ export default function EmployerDashboard() {
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
-              const isLocked = !isProfileComplete && index > 0 && index < 7;
+              const isLocked = !isProfileComplete && index > 0 && index < 5;
               const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 7 && helpUnread);
               return (
                 <button
