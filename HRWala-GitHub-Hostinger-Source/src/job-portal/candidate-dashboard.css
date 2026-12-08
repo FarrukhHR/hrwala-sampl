@@ -874,14 +874,15 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 /* Keep each qualification and skill entry on one row on larger screens. */
 @media(min-width:801px){
   .dashboard-steps{grid-template-columns:1.1fr .9fr .9fr 1fr .8fr}
-  .dashboard-qualifications .dashboard-academic-entry .dashboard-academic-fields{
+  .dashboard-qualifications .dashboard-academic-entry .dashboard-academic-fields,
+  .dashboard-certifications .dashboard-academic-entry .dashboard-academic-fields{
     grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
   }
   .dashboard-skill-set .dashboard-academic-entry .dashboard-skill-fields{
     grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
   }
-  .dashboard-qualifications .dashboard-field,.dashboard-skill-set .dashboard-field{min-width:0;font-size:12px}
-  .dashboard-qualifications .dashboard-field input,.dashboard-skill-set .dashboard-field input{min-width:0;width:100%;padding-left:10px;padding-right:10px;font-size:12px}
+  .dashboard-qualifications .dashboard-field,.dashboard-certifications .dashboard-field,.dashboard-skill-set .dashboard-field{min-width:0;font-size:12px}
+  .dashboard-qualifications .dashboard-field input,.dashboard-certifications .dashboard-field input,.dashboard-skill-set .dashboard-field input{min-width:0;width:100%;padding-left:10px;padding-right:10px;font-size:12px}
 }
 
 .dashboard-details-hint{display:block;margin-top:2px;color:#748298;font-size:10px;font-weight:400;line-height:1.4}

@@ -1563,7 +1563,7 @@ export default function CandidateDashboard() {
                 </div>
               </div>
             ) : step === 3 ? (
-              <div className="dashboard-academics" data-node-id="695:358">
+              <div className="dashboard-academics dashboard-certifications" data-node-id="695:358">
                 <div className="dashboard-academic-entries">
                   {certifications.map((certificate, index) => (
                     <div className={`dashboard-academic-entry${isCompactEntry(index, certifications.length) ? " is-compact" : ""}`} key={index}>
@@ -1633,7 +1633,7 @@ export default function CandidateDashboard() {
                       const fields = form?.querySelectorAll<HTMLInputElement>(".dashboard-academic-entry:last-child input");
                       fields?.[0]?.focus();
                     });
-                  }}>Add Another</button>
+                  }}>Add Certification</button>
                 </div>
               </div>
             ) : step === 1 ? (
