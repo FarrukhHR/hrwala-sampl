@@ -545,12 +545,12 @@ function responsibilityBullets(value: string): string {
   return value.split("\n").map(line => `\u2022 ${line.replace(/^[\u2022\s]+/, "")}`).join("\n");
 }
 
-function ResponsibilitiesInput({ value, onChange, name }: {
-  value: string; onChange: (value: string) => void; name: string;
+function ResponsibilitiesInput({ value, onChange, name, readOnly = false }: {
+  value: string; onChange: (value: string) => void; name: string; readOnly?: boolean;
 }) {
   return <label className="dashboard-field dashboard-responsibilities">
     <span>Key Responsibilities <span className="dashboard-responsibilities-guidance">(Add Key Responsibilities to help companies find you)</span></span>
-    <textarea name={name} value={value} maxLength={150}
+    <textarea name={name} value={value} maxLength={150} readOnly={readOnly} tabIndex={readOnly ? -1 : undefined}
       placeholder={"Example:\n\u2022 Managed daily team schedules, solved customer problems, and tracked sales."}
       onChange={event => {
         const input = event.currentTarget;
@@ -1490,7 +1490,7 @@ export default function CandidateDashboard() {
                           <button type="button" onClick={() => isCompactEntry(index, academics.length)
                             ? setExpandedEntries(current => ({ ...current, [step]: index }))
                             : finishEditingEntry()}>
-                            {isCompactEntry(index, academics.length) ? "Edit" : "Done"}
+                            {isCompactEntry(index, academics.length) ? "Edit" : "Save"}
                           </button>
                           <button type="button" onClick={() => setAcademics(current => current.filter((_, row) => row !== index))}
                             aria-label={`Remove qualification ${index + 1}`}>Remove</button>
@@ -1573,7 +1573,7 @@ export default function CandidateDashboard() {
                           <button type="button" onClick={() => isCompactEntry(index, certifications.length)
                             ? setExpandedEntries(current => ({ ...current, [step]: index }))
                             : finishEditingEntry()}>
-                            {isCompactEntry(index, certifications.length) ? "Edit" : "Done"}
+                            {isCompactEntry(index, certifications.length) ? "Edit" : "Save"}
                           </button>
                           <button type="button" onClick={() => setCertifications(current => current.filter((_, row) => row !== index))}
                             aria-label={`Remove certification ${index + 1}`}>Remove</button>
@@ -1649,7 +1649,7 @@ export default function CandidateDashboard() {
                           <button type="button" onClick={() => isCompactEntry(index, experiences.length)
                             ? setExpandedEntries(current => ({ ...current, [step]: index }))
                             : finishEditingEntry()}>
-                            {isCompactEntry(index, experiences.length) ? "Edit" : "Done"}
+                            {isCompactEntry(index, experiences.length) ? "Edit" : "Save"}
                           </button>
                           <button type="button" onClick={() => { setExperiences(current => current.filter((_, row) => row !== index)); setExpertiseEntries(current => current.filter((_, row) => row !== index)); }}
                             aria-label={`Remove experience ${index + 1}`}>Remove</button>
@@ -1687,7 +1687,7 @@ export default function CandidateDashboard() {
                           </label>
                         </div>
                       </div>
-                      <ResponsibilitiesInput name={`experiences[${index}].responsibilities`}
+                      <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
                         value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
                         onChange={value => setExpertiseEntries(current => {
                           const next = [...current];
@@ -1726,7 +1726,7 @@ export default function CandidateDashboard() {
                           <button type="button" onClick={() => isCompactEntry(index, skillEntries.length)
                             ? setExpandedEntries(current => ({ ...current, [step]: index }))
                             : finishEditingEntry()}>
-                            {isCompactEntry(index, skillEntries.length) ? "Edit" : "Done"}
+                            {isCompactEntry(index, skillEntries.length) ? "Edit" : "Save"}
                           </button>
                           <button type="button" aria-label={`Remove skill ${index + 1}`}
                             onClick={() => setSkillEntries(current => current.filter((_, row) => row !== index))}>Remove</button>

@@ -342,7 +342,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   .dashboard-experience-period{grid-column:1/-1}
 }
 
-.dashboard-month-field{margin:0;padding:0;border:0;min-inline-size:0;display:block}
+.dashboard-month-field{margin:0;padding:0;border:0;min-inline-size:0;display:flex;flex-direction:column}
 .dashboard-month-field legend{float:none;width:auto;margin:0 0 6px;padding:0;font:inherit}
 .dashboard-month-selects{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
 .dashboard-month-selects select{
