@@ -1,4 +1,4 @@
-import { loadProfilePhoto, storeProfilePhoto } from './profile-photo';
+import { loadProfilePhoto, storeProfilePhoto, removeProfilePhotos } from './profile-photo';
 
 // Keep large media blobs out of the profile's localStorage JSON.
 const key = (email: string) => `profile-video:${email.trim().toLowerCase()}`;
@@ -9,3 +9,5 @@ export async function storeProfileVideo(email: string, file: File) {
   if (!file.size) throw new Error('This video is empty. Please choose another file.');
   await storeProfilePhoto(key(email), file);
 }
+
+export const removeProfileVideo = (email: string) => removeProfilePhotos([key(email)]);

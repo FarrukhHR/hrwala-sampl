@@ -887,10 +887,19 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 
 .dashboard-details-hint{display:block;margin-top:2px;color:#748298;font-size:10px;font-weight:400;line-height:1.4}
 
-.dashboard-responsibilities{position:relative;margin-top:16px;min-width:0}
+.dashboard-responsibilities{position:relative;margin-top:24px;min-width:0}
 .dashboard-responsibilities textarea{box-sizing:border-box;width:100%;min-height:120px;padding:12px 14px 28px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;color:#20344e;font:400 13px/1.6 DashboardPoppins,sans-serif;resize:vertical}
 .dashboard-responsibilities textarea:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
 .dashboard-responsibilities-count{position:absolute;right:12px;bottom:8px;color:#748298;font-size:10px;font-weight:400}
 
 .dashboard-responsibilities-guidance{color:#748298;font-size:11px;font-weight:400}
 .dashboard-responsibilities textarea::placeholder{color:#748298;opacity:1}
+
+/* Only Personal Details displays required-field asterisks in profile setup. */
+.dashboard-step-form.is-academics .dashboard-field>span:first-child::after,
+.dashboard-step-form.is-academics .dashboard-field>legend::after{content:none}
+
+.dashboard-upload .dashboard-video-remove{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid #bfcfe1;border-radius:50%;background:#fff;color:#576780;cursor:pointer;z-index:1}
+.dashboard-upload .dashboard-video-remove:hover{border-color:#d92d20;color:#d92d20}
+.dashboard-upload .dashboard-video-remove:disabled{opacity:.5;cursor:wait}
+.dashboard-upload .dashboard-video-remove:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}

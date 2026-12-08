@@ -34,7 +34,7 @@ import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
-import { loadProfileVideo, storeProfileVideo } from "./profile-video";
+import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
 
 const assets = "/assets/portal-account/";
 const steps = [
@@ -360,7 +360,7 @@ function CommaInput({
   name,
   label,
   placeholder,
-  required = true,
+  required = false,
 }: {
   required?: boolean;
   value: string;
@@ -468,7 +468,7 @@ function DurationInput({
   name: string;
   label: string;
 }) {
-  return <input name={name} aria-label={label} value={value.replace(/\s+/g, "").replace(/(\d)([A-Za-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2")} placeholder="e.g. 1 Year 2 Months" required
+  return <input name={name} aria-label={label} value={value.replace(/\s+/g, "").replace(/(\d)([A-Za-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2")} placeholder="e.g. 1 Year 2 Months"
     onChange={event => {
       const input = event.currentTarget;
       const raw = input.value.replace(/\s+/g, "");
@@ -637,7 +637,7 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 }) {
   return <label className="dashboard-field dashboard-month-field">
     <span>{label}</span>
-    <input type="month" name={name} aria-label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} required onChange={event => onChange(event.target.value)} />
+    <input type="month" name={name} aria-label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} onChange={event => onChange(event.target.value)} />
   </label>;
 }
 
@@ -1103,52 +1103,8 @@ export default function CandidateDashboard() {
       if (!photoUrl) return "Please upload your profile picture before continuing.";
       return null;
     }
-    if (stepIndex === 2) {
-      const valid =
-        academics.length > 0 &&
-        academics.every(
-          entry =>
-            entry.degree.trim() &&
-            entry.fieldOfStudy.trim() &&
-            entry.institution.trim() &&
-            /^[0-9]{4}$/.test(entry.completionYear) && Number(entry.completionYear) > 0,
-        );
-      return valid ? null : "Please complete all qualification fields before continuing.";
-    }
-    if (stepIndex === 3) {
-      const valid =
-        certifications.length > 0 &&
-        certifications.every(
-          entry =>
-            entry.degree.trim() &&
-            entry.fieldOfStudy.trim() &&
-            entry.institution.trim() &&
-            /^[0-9]{4}$/.test(entry.completionYear) && Number(entry.completionYear) > 0,
-        );
-      return valid ? null : "Please complete all certification fields before continuing.";
-    }
-    if (stepIndex === 1) {
-      const valid =
-        experiences.length > 0 &&
-        experiences.every(
-          entry =>
-            entry.designation.trim() &&
-            entry.organization.trim() &&
-            entry.city.trim() &&
-            /^\d{4}-\d{2}$/.test(entry.from) &&
-            /^\d{4}-\d{2}$/.test(entry.to) &&
-            entry.to >= entry.from,
-        );
-      if (!valid) return "Please complete all experience fields with valid dates before continuing.";
-      return null;
-    }
-    if (stepIndex === 4) {
-      const valid =
-        skillEntries.length > 0 &&
-        skillEntries.every(
-          entry => entry.skill.trim() && entry.practiced.trim() && entry.level.trim(),
-        );
-      return valid ? null : "Please complete all skill set fields (including tools) before continuing.";
+    if (stepIndex === 1 && experiences.some(entry => entry.from && entry.to && entry.to < entry.from)) {
+      return "Experience end date must be on or after the start date.";
     }
     return null;
   }
@@ -1252,6 +1208,23 @@ export default function CandidateDashboard() {
       }
     } catch { setPhotoNotice("Your picture could not be loaded. Please try again."); }
     finally { setPhotoBusy(false); }
+  }
+
+  async function deleteProfileVideo() {
+    if (videoBusy) return;
+    setVideoNotice("");
+    setVideoBusy(true);
+    try {
+      await removeProfileVideo(draft.email);
+      if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
+      videoObjectUrl.current = "";
+      setVideoUrl("");
+      setVideoName("");
+    } catch (error) {
+      setVideoNotice(error instanceof Error ? error.message : "Your video could not be removed. Please try again.");
+    } finally {
+      setVideoBusy(false);
+    }
   }
 
   async function uploadProfileVideo(file?: File) {
@@ -1470,6 +1443,14 @@ export default function CandidateDashboard() {
                     </>}
                   </label>
                   <label className={`dashboard-upload${videoUrl ? " is-uploaded" : ""}`}>
+                    {videoUrl && <button type="button" className="dashboard-video-remove" aria-label="Remove uploaded video"
+                      title="Remove video" disabled={videoBusy} onClick={event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        void deleteProfileVideo();
+                      }}>
+                      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                    </button>}
                     <input type="file" name="profileVideo" accept="video/*" disabled={videoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfileVideo(file); }} />
                     <span className="dashboard-video-success" hidden={!videoUrl}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                     {!videoUrl && <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />}
@@ -1537,7 +1518,7 @@ export default function CandidateDashboard() {
                           <span>Completion Year</span>
                           <input type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
                             name={`academics[${index}].completionYear`} aria-label="Completion year"
-                            placeholder="e.g. 2024" value={academic.completionYear} required
+                            placeholder="e.g. 2024" value={academic.completionYear}
                             title="Enter a four-digit completion year."
                             onChange={event => setAcademics(current => current.map((entry, row) =>
                               row === index ? { ...entry, completionYear: event.target.value.replace(/[^0-9]/g, '').slice(0, 4) } : entry))} />
@@ -1611,7 +1592,7 @@ export default function CandidateDashboard() {
                           <span>Completion Year</span>
                           <input type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
                             name={`certifications[${index}].completionYear`} aria-label="Certification completion year"
-                            placeholder="e.g. 2024" value={certificate.completionYear} required
+                            placeholder="e.g. 2024" value={certificate.completionYear}
                             title="Enter a four-digit completion year."
                             onChange={event => setCertifications(current => current.map((entry, row) =>
                               row === index ? { ...entry, completionYear: event.target.value.replace(/[^0-9]/g, '').slice(0, 4) } : entry))} />
@@ -1674,7 +1655,7 @@ export default function CandidateDashboard() {
                               />
                             ) : (
                               <input name={`experiences[${index}].${name}`} value={experience[name]} placeholder={placeholder}
-                                required onChange={event => update(name, event.target.value)} />
+                                onChange={event => update(name, event.target.value)} />
                             )}
                           </label>
                         ))}
@@ -1717,7 +1698,7 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics dashboard-skill-set" data-node-id="695:265">
                 <div className="dashboard-academic-entries">
                   {skillEntries.map((entry, index) => {
-                    const required = true;
+                    const required = false;
                     const update = (name: keyof SkillEntry, value: string) => setSkillEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
                     return <div className={`dashboard-academic-entry${isCompactEntry(index, skillEntries.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < skillEntries.length - 1) && <div className="dashboard-academic-entry-title">
