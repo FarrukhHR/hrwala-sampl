@@ -741,3 +741,130 @@
     align-items: stretch;
   }
 }
+
+/* Dashboard Help/Feedback follow the existing Account & Privacy panel. */
+:is(.candidate-dashboard, .employer-dashboard) .dashboard-content-transition:has(> .dashboard-content-panel.is-active > .dashboard-support) {
+  border-color: transparent;
+}
+
+.dashboard-support {
+  min-width: 0;
+  gap: 0;
+  color: #111;
+  font-family: DashboardPoppins, sans-serif;
+}
+
+.dashboard-support > .support-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dashboard-support > .support-card + .support-card {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #e6edf6;
+}
+
+.dashboard-support .support-header {
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom-color: #e6edf6;
+}
+
+.dashboard-support .support-header h2 {
+  margin: 0;
+  color: #111;
+  font: 800 26px/1.35 DashboardPoppins, sans-serif;
+  letter-spacing: -.52px;
+}
+
+.dashboard-support :is(.support-header p, .support-contact-sub) {
+  margin: 6px 0 0;
+  color: #757575;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard-support .support-new-form {
+  gap: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboard-support .support-field > span {
+  color: #20344e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-support .support-field :is(input, textarea) {
+  padding: 12px;
+  border-color: #bfcfe1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #20344e;
+}
+
+.dashboard-support .support-field input { min-height: 44px; }
+.dashboard-support .support-field textarea { min-height: 118px; }
+
+.dashboard-support :is(.support-primary-btn, .support-outline-btn) {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.dashboard-support .support-contact-card h3 {
+  margin: 0;
+  color: #111;
+  font: 800 20px/1.4 DashboardPoppins, sans-serif;
+  letter-spacing: -.4px;
+}
+
+.dashboard-support .support-contact-grid { margin-top: 18px; gap: 18px; }
+.dashboard-support .support-contact-item {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.dashboard-support .support-contact-item > div { min-width: 0; }
+.dashboard-support .support-contact-item strong {
+  color: #111;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.dashboard-support .support-contact-item span { font-size: 13px; }
+.dashboard-support .support-contact-icon { border-radius: 8px; }
+.dashboard-support .feedback-entry {
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid #e6edf6;
+  border-radius: 0;
+  background: transparent;
+}
+.dashboard-support .support-thread-pane { border-radius: 8px; background: #fff; }
+
+@media (max-width: 800px) {
+  .dashboard-support .support-header h2 { font-size: 24px; letter-spacing: -.4px; }
+  .dashboard-support .support-header { align-items: flex-start; }
+  .dashboard-support .support-contact-grid { gap: 16px; }
+}
+
+@media (max-width: 600px) {
+  .dashboard-support .support-header h2 { font-size: 22px; }
+  .dashboard-support :is(.support-primary-btn, .support-outline-btn) { font-size: 14px; }
+  .dashboard-support > .support-card + .support-card { margin-top: 20px; padding-top: 20px; }
+}

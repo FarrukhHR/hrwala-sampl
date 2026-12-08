@@ -233,7 +233,7 @@ export default function DashboardHelpTab({
   const isComposerOpen = showNewForm || (!loadingTickets && tickets.length === 0);
 
   return (
-    <div className="support-wrap">
+    <div className="support-wrap dashboard-support">
       <section className="support-card" aria-label="HRwala Help & Support">
         <div className="support-header">
           <div>

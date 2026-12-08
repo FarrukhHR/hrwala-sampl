@@ -88,7 +88,7 @@ export default function DashboardFeedbackTab({
   }
 
   return (
-    <div className="support-wrap">
+    <div className="support-wrap dashboard-support">
       <section className="support-card" aria-label="Feedback and Suggestions">
         <div className="support-header">
           <div>

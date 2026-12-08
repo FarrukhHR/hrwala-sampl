@@ -168,7 +168,7 @@ function friendlySupportError(error: { code?: string; message?: string } | null,
   const msg = (error?.message || "").toLowerCase();
   if (code === "PGRST205" || code === "42P01" || msg.includes("could not find the table")) {
     return new Error(
-      "Support service database setup is pending. Please run the Help & Feedback SQL migration or contact hello@hrwala.net.",
+      "Help & Feedback is temporarily unavailable. Please contact hello@hrwala.net or use the contact options below.",
     );
   }
   return new Error(error?.message || fallback);
