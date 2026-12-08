@@ -851,7 +851,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .is-academics .dashboard-experience-section>.dashboard-academics{flex:0 0 auto;overflow:visible}
 .dashboard-experience-section .dashboard-expertise{margin-top:0;padding-top:0;border-top:0}
 @media(min-width:801px){
-  .dashboard-steps{grid-template-columns:1.1fr .85fr 1fr 1.5fr .8fr}
+  .dashboard-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(min-width:521px){
   .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
@@ -873,7 +873,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 
 /* Keep each qualification and skill entry on one row on larger screens. */
 @media(min-width:801px){
-  .dashboard-steps{grid-template-columns:1.1fr .9fr .9fr 1fr .8fr}
+  .dashboard-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
   .dashboard-qualifications .dashboard-academic-entry .dashboard-academic-fields,
   .dashboard-certifications .dashboard-academic-entry .dashboard-academic-fields{
     grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
