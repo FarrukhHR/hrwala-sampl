@@ -537,8 +537,31 @@ function readExpertise(draft: Draft): Expertise[] {
   return [{ responsibility: draft.expertise || "", details: "" }];
 }
 function readEditableExpertise(draft: Draft): Expertise[] {
-  const entries = readExpertise(draft);
-  return entries.length < 2 ? [...entries, emptyExpertise()] : entries;
+  return readExpertise(draft);
+}
+
+function responsibilityBullets(value: string): string {
+  if (!value) return "";
+  return value.split("\n").map(line => `\u2022 ${line.replace(/^[\u2022\s]+/, "")}`).join("\n");
+}
+
+function ResponsibilitiesInput({ value, onChange, name }: {
+  value: string; onChange: (value: string) => void; name: string;
+}) {
+  return <label className="dashboard-field dashboard-responsibilities">
+    <span>Key Responsibilities <span className="dashboard-responsibilities-guidance">(Add Key Responsibilities to help companies find you)</span></span>
+    <textarea name={name} value={value} maxLength={150}
+      placeholder={"Example:\n\u2022 Managed daily team schedules, solved customer problems, and tracked sales."}
+      onChange={event => {
+        const input = event.currentTarget;
+        const caret = input.selectionStart;
+        const next = responsibilityBullets(input.value);
+        const nextCaret = responsibilityBullets(input.value.slice(0, caret)).length;
+        onChange(next.slice(0, 150));
+        requestAnimationFrame(() => input.setSelectionRange(Math.min(nextCaret, 150), Math.min(nextCaret, 150)));
+      }} />
+    <small className="dashboard-responsibilities-count">{value.length}/150</small>
+  </label>;
 }
 
 type Experience = { designation: string; organization: string; city: string; from: string; to: string };
@@ -1117,9 +1140,7 @@ export default function CandidateDashboard() {
             entry.to >= entry.from,
         );
       if (!valid) return "Please complete all experience fields with valid dates before continuing.";
-      const expertiseValid = expertiseEntries.length > 0 &&
-        Boolean(expertiseEntries[0]?.responsibility.trim() && expertiseEntries[0]?.details.trim());
-      return expertiseValid ? null : "Please complete all expertise fields before continuing.";
+      return null;
     }
     if (stepIndex === 4) {
       const valid =
@@ -1630,7 +1651,7 @@ export default function CandidateDashboard() {
                             : finishEditingEntry()}>
                             {isCompactEntry(index, experiences.length) ? "Edit" : "Done"}
                           </button>
-                          <button type="button" onClick={() => setExperiences(current => current.filter((_, row) => row !== index))}
+                          <button type="button" onClick={() => { setExperiences(current => current.filter((_, row) => row !== index)); setExpertiseEntries(current => current.filter((_, row) => row !== index)); }}
                             aria-label={`Remove experience ${index + 1}`}>Remove</button>
                         </span>
                       </div>}
@@ -1666,50 +1687,31 @@ export default function CandidateDashboard() {
                           </label>
                         </div>
                       </div>
+                      <ResponsibilitiesInput name={`experiences[${index}].responsibilities`}
+                        value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
+                        onChange={value => setExpertiseEntries(current => {
+                          const next = [...current];
+                          while (next.length <= index) next.push(emptyExpertise());
+                          next[index] = { responsibility: value, details: "" };
+                          return next;
+                        })} />
                     </div>;
                   })}
                 </div>
               </div>
 
-              <div className="dashboard-academics dashboard-expertise" data-node-id="695:178">
-                <div className="dashboard-academic-entries">
-                  {expertiseEntries.map((entry, index) => {
-                    const required = index === 0;
-                    const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className="dashboard-academic-entry" key={index}>
-                      {index > 1 && <div className="dashboard-academic-entry-title">
-                        <h4>Responsibility {index + 1}</h4>
-                        <button type="button" aria-label={`Remove responsibility ${index + 1}`}
-                          onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
-                      </div>}
-                      <div className="dashboard-expertise-fields">
-                        <label className="dashboard-field"><span>Responsibility</span>
-                          <input name={`expertise[${index}].responsibility`} value={entry.responsibility} required={required}
-                            placeholder="Enter your responsibility" onChange={event => update("responsibility", event.target.value)} />
-                        </label>
-                        <label className="dashboard-field"><span>Details</span>
-                          <CommaInput name={`expertise[${index}].details`} label="Expertise details" required={required}
-                            value={entry.details} placeholder="Type a detail and press comma (,)"
-                            onChange={value => update("details", value)} />
-                          <small className="dashboard-details-hint">Use commas to separate details.</small>
-                        </label>
-                      </div>
-                    </div>;
-                  })}
-                </div>
                 <div className="dashboard-academic-add">
                   <button type="button" onClick={event => {
                     const form = event.currentTarget.form;
                     if (!form?.reportValidity()) return;
-                    setExpertiseEntries(current => {
-                      const next = [...current, emptyExpertise()];
-                      setExpandedEntries(entries => ({ ...entries, [5]: next.length - 1 }));
+                    setExperiences(current => {
+                      const next = [...current, emptyExperience()];
+                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
                       return next;
                     });
-                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
-                  }}>Add Another</button>
+                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-experience .dashboard-academic-entry:last-child input")?.focus());
+                  }}>Add Experience</button>
                 </div>
-              </div>
               </div>
             ) : step === 4 ? (
               <div className="dashboard-academics dashboard-skill-set" data-node-id="695:265">
