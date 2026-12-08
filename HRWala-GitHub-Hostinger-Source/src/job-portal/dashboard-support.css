@@ -847,7 +847,44 @@
   letter-spacing: 0;
 }
 .dashboard-support .support-contact-item span { font-size: 13px; }
-.dashboard-support .support-contact-icon { border-radius: 8px; }
+.dashboard-support .support-contact-item > .support-contact-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 13px;
+  background: #0144ab;
+  box-shadow: 0 4px 10px rgba(1, 68, 171, .14);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.dashboard-support .support-contact-item.is-whatsapp > .support-contact-icon {
+  background: #25d366;
+  box-shadow: 0 4px 10px rgba(37, 211, 102, .18);
+}
+.dashboard-support .support-contact-item.is-email > .support-contact-icon {
+  background: #e6a011;
+  box-shadow: 0 4px 10px rgba(230, 160, 17, .16);
+}
+.dashboard-support .support-contact-icon img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.dashboard-support .support-contact-item:hover > .support-contact-icon {
+  transform: translateY(-2px);
+}
+.dashboard-support .support-contact-item:focus-visible {
+  outline: 2px solid #0144ab;
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-support .support-contact-item > .support-contact-icon { transition: none; transform: none; }
+}
 .dashboard-support .feedback-entry {
   padding: 16px 0;
   border: 0;
