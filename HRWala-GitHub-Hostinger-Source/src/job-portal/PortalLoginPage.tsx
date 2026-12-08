@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import EmailVerification from "./EmailVerification";
+import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
 import {
@@ -71,6 +72,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [cvError, setCvError] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
   const signupInFlight = useRef(false);
   const pendingKey = `hrwala-pending-verification:${targetRole}`;
   const [verificationEmail, setVerificationEmail] = useState(() => {
@@ -167,6 +170,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
 
+    if (captchaEnabled && !captchaToken) {
+      setMessage("Please complete the security verification.");
+      return;
+    }
     setBusy(true);
     setMessage("");
     const emailCheck = await validateRoleEmail(email, targetRole);
@@ -178,7 +185,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
     saveRememberedLogin(targetRole, email, rememberMe);
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+    setCaptchaToken("");
+    setCaptchaAttempt(n => n + 1);
 
     if (error) {
       setBusy(false);
@@ -282,12 +291,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
 
-    if (!employer && !cvFile) {
-      setCvError(true);
-      setMessage("Please upload your CV before creating your profile.");
+    if (captchaEnabled && !captchaToken) {
+      setMessage("Please complete the security verification.");
       return;
     }
-
     signupInFlight.current = true;
     setBusy(true);
     setMessage("");
@@ -312,12 +319,16 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         email,
         password,
         options: {
+          captchaToken,
           data: employer
             ? { portal_role: "employer", company_name: companyName, full_name: companyName }
             : { portal_role: "candidate", full_name: fullName },
           emailRedirectTo: `${window.location.origin}/login?intent=${intent}`,
         },
       });
+
+      setCaptchaToken("");
+      setCaptchaAttempt(n => n + 1);
 
       const alreadyRegistered =
         (error && /already.*(registered|exists|in use)/i.test(error.message)) ||
@@ -460,8 +471,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     ) : (
                       <>
                         <img src={`${assets}upload-cv.svg`} alt="" width="24" height="25" />
-                        <strong>Upload CV *</strong>
-                        <span>Required · Max 4 MB</span>
+                        <strong>Upload CV</strong>
+                        <span>Max 4 MB</span>
                       </>
                     )}
                   </label>
@@ -519,7 +530,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
               </label>
 
-              <button className="portal-login-submit" type="submit" disabled={busy}>
+              <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
+              <button className="portal-login-submit" type="submit" disabled={busy || (captchaEnabled && !captchaToken)}>
                 {busy ? "Creating Profile..." : "Create Profile"}
               </button>
               {message && <p className="portal-login-message" role="status">{message}</p>}
@@ -589,7 +601,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   Forgot password?
                 </button>
               </div>
-              <button className="portal-login-submit" type="submit" disabled={busy}>
+              <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
+              <button className="portal-login-submit" type="submit" disabled={busy || (captchaEnabled && !captchaToken)}>
                 {busy ? "Logging in..." : "Log In"}
               </button>
               <button

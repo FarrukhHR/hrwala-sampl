@@ -12100,11 +12100,89 @@ function SelectProfilePage() {
 		]
 	});
 }
+// src/job-portal/AuthCaptcha.tsx
+var provider = "turnstile";
+var sitekey = "0x4AAAAAAGhc_XkgBgKa9z0A";
+var captchaEnabled = Boolean(sitekey);
+var loading;
+function loadCaptcha() {
+	if (loading) return loading;
+	loading = new Promise((resolve, reject) => {
+		const script = document.createElement("script");
+		script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+		script.async = true;
+		script.onload = () => {
+			const api = window[provider];
+			if (api) resolve(api);
+			else reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
+		};
+		script.onerror = () => {
+			loading = void 0;
+			script.remove();
+			reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
+		};
+		document.head.appendChild(script);
+	});
+	return loading;
+}
+function AuthCaptcha({ onToken }) {
+	const container = useRef(null);
+	const [failed, setFailed] = useState(false);
+	const [attempt, setAttempt] = useState(0);
+	useEffect(() => {
+		let active = true;
+		let cleanup;
+		onToken("");
+		setFailed(false);
+		loadCaptcha().then((api) => {
+			if (!active || !container.current) return;
+			const id = api.render(container.current, {
+				sitekey,
+				size: "compact",
+				callback: (token) => {
+					if (active) {
+						setFailed(false);
+						onToken(token);
+					}
+				},
+				"expired-callback": () => {
+					if (active) onToken("");
+				},
+				"error-callback": () => {
+					if (active) {
+						onToken("");
+						setFailed(true);
+					}
+				}
+			});
+			cleanup = () => api.remove(id);
+		}).catch(() => {
+			if (active) setFailed(true);
+		});
+		return () => {
+			active = false;
+			cleanup?.();
+		};
+	}, [onToken, attempt]);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "portal-auth-captcha",
+		children: [/* @__PURE__ */ jsx("div", { ref: container }), failed && /* @__PURE__ */ jsxs("p", {
+			role: "status",
+			children: ["Verification could not load. ", /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: () => setAttempt((n) => n + 1),
+				children: "Try again"
+			})]
+		})]
+	});
+}
 // src/job-portal/EmailVerification.tsx
 function EmailVerification({ email, onVerified, onBack }) {
 	const [token, setToken] = useState("");
 	const [message, setMessage] = useState("");
 	const [busy, setBusy] = useState(false);
+	const [captchaToken, setCaptchaToken] = useState("");
+	const [captchaAttempt, setCaptchaAttempt] = useState(0);
 	const [cooldown, setCooldown] = useState(60);
 	const inFlight = useRef(false), finished = useRef(false);
 	const complete = useRef(onVerified);
@@ -12161,6 +12239,10 @@ function EmailVerification({ email, onVerified, onBack }) {
 	}
 	async function resend() {
 		if (inFlight.current || cooldown) return;
+		if (captchaEnabled && !captchaToken) {
+			setMessage("Please complete the security verification before requesting another email.");
+			return;
+		}
 		inFlight.current = true;
 		setBusy(true);
 		setMessage("");
@@ -12168,7 +12250,10 @@ function EmailVerification({ email, onVerified, onBack }) {
 			const { error } = await supabase.auth.resend({
 				type: "signup",
 				email,
-				options: { emailRedirectTo: window.location.href }
+				options: {
+					emailRedirectTo: window.location.href,
+					captchaToken
+				}
 			});
 			if (error) {
 				setMessage(error.status === 429 ? "Please wait before requesting another email." : "Verification email could not be sent. Please try again shortly.");
@@ -12179,6 +12264,8 @@ function EmailVerification({ email, onVerified, onBack }) {
 		} catch {
 			setMessage("Check your connection and try again.");
 		} finally {
+			setCaptchaToken("");
+			setCaptchaAttempt((n) => n + 1);
 			inFlight.current = false;
 			setBusy(false);
 		}
@@ -12229,6 +12316,7 @@ function EmailVerification({ email, onVerified, onBack }) {
 				"aria-live": "polite",
 				children: message
 			}),
+			/* @__PURE__ */ jsx(AuthCaptcha, { onToken: setCaptchaToken }, captchaAttempt),
 			/* @__PURE__ */ jsx("button", {
 				className: "portal-verification-link",
 				type: "button",
@@ -12290,6 +12378,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const [cvError, setCvError] = useState(false);
 	const [message, setMessage] = useState("");
 	const [busy, setBusy] = useState(false);
+	const [captchaToken, setCaptchaToken] = useState("");
+	const [captchaAttempt, setCaptchaAttempt] = useState(0);
 	const signupInFlight = useRef(false);
 	const pendingKey = `hrwala-pending-verification:${targetRole}`;
 	const [verificationEmail, setVerificationEmail] = useState(() => {
@@ -12377,6 +12467,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			setMessage(getOppositeRoleError(localRole, targetRole));
 			return;
 		}
+		if (captchaEnabled && !captchaToken) {
+			setMessage("Please complete the security verification.");
+			return;
+		}
 		setBusy(true);
 		setMessage("");
 		const emailCheck = await validateRoleEmail(email, targetRole);
@@ -12388,8 +12482,11 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		saveRememberedLogin(targetRole, email, rememberMe);
 		const { data, error } = await supabase.auth.signInWithPassword({
 			email,
-			password
+			password,
+			options: { captchaToken }
 		});
+		setCaptchaToken("");
+		setCaptchaAttempt((n) => n + 1);
 		if (error) {
 			setBusy(false);
 			if (error.code === "email_not_confirmed") {
@@ -12473,9 +12570,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			setMessage("Passwords do not match.");
 			return;
 		}
-		if (!employer && !cvFile) {
-			setCvError(true);
-			setMessage("Please upload your CV before creating your profile.");
+		if (captchaEnabled && !captchaToken) {
+			setMessage("Please complete the security verification.");
 			return;
 		}
 		signupInFlight.current = true;
@@ -12500,6 +12596,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				email,
 				password,
 				options: {
+					captchaToken,
 					data: employer ? {
 						portal_role: "employer",
 						company_name: companyName,
@@ -12511,6 +12608,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 					emailRedirectTo: `${window.location.origin}/login?intent=${intent}`
 				}
 			});
+			setCaptchaToken("");
+			setCaptchaAttempt((n) => n + 1);
 			if (error && /already.*(registered|exists|in use)/i.test(error.message) || data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
 				setMessage("Account already exists with this email. Please log in.");
 				return;
@@ -12632,8 +12731,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 											width: "24",
 											height: "25"
 										}),
-										/* @__PURE__ */ jsx("strong", { children: "Upload CV *" }),
-										/* @__PURE__ */ jsx("span", { children: "Required · Max 4 MB" })
+										/* @__PURE__ */ jsx("strong", { children: "Upload CV" }),
+										/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
 									] })]
 								})]
 							}),
@@ -12702,10 +12801,11 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									})
 								] })]
 							}),
+							/* @__PURE__ */ jsx(AuthCaptcha, { onToken: setCaptchaToken }, `${initialMode}:${captchaAttempt}`),
 							/* @__PURE__ */ jsx("button", {
 								className: "portal-login-submit",
 								type: "submit",
-								disabled: busy,
+								disabled: busy || captchaEnabled && !captchaToken,
 								children: busy ? "Creating Profile..." : "Create Profile"
 							}),
 							message && /* @__PURE__ */ jsx("p", {
@@ -12780,10 +12880,11 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									children: "Forgot password?"
 								})]
 							}),
+							/* @__PURE__ */ jsx(AuthCaptcha, { onToken: setCaptchaToken }, `${initialMode}:${captchaAttempt}`),
 							/* @__PURE__ */ jsx("button", {
 								className: "portal-login-submit",
 								type: "submit",
-								disabled: busy,
+								disabled: busy || captchaEnabled && !captchaToken,
 								children: busy ? "Logging in..." : "Log In"
 							}),
 							/* @__PURE__ */ jsxs("button", {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../supabase";
+import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 
 export default function EmailVerification({
   email,
@@ -14,6 +15,8 @@ export default function EmailVerification({
   const [token, setToken] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
   const [cooldown, setCooldown] = useState(60);
   const inFlight = useRef(false),
     finished = useRef(false);
@@ -76,6 +79,10 @@ export default function EmailVerification({
   }
   async function resend() {
     if (inFlight.current || cooldown) return;
+    if (captchaEnabled && !captchaToken) {
+      setMessage("Please complete the security verification before requesting another email.");
+      return;
+    }
     inFlight.current = true;
     setBusy(true);
     setMessage("");
@@ -83,7 +90,7 @@ export default function EmailVerification({
       const { error } = await supabase.auth.resend({
         type: "signup",
         email,
-        options: { emailRedirectTo: window.location.href },
+        options: { emailRedirectTo: window.location.href, captchaToken },
       });
       if (error) {
         setMessage(
@@ -98,6 +105,8 @@ export default function EmailVerification({
     } catch {
       setMessage("Check your connection and try again.");
     } finally {
+      setCaptchaToken("");
+      setCaptchaAttempt(n => n + 1);
       inFlight.current = false;
       setBusy(false);
     }
@@ -136,6 +145,7 @@ export default function EmailVerification({
           {message}
         </p>
       )}
+      <AuthCaptcha key={captchaAttempt} onToken={setCaptchaToken} />
       <button
         className="portal-verification-link"
         type="button"
