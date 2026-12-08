@@ -879,7 +879,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
     grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
   }
   .dashboard-skill-set .dashboard-academic-entry .dashboard-skill-fields{
-    grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
   }
   .dashboard-qualifications .dashboard-field,.dashboard-certifications .dashboard-field,.dashboard-skill-set .dashboard-field{min-width:0;font-size:12px}
   .dashboard-qualifications .dashboard-field input,.dashboard-certifications .dashboard-field input,.dashboard-skill-set .dashboard-field input{min-width:0;width:100%;padding-left:10px;padding-right:10px;font-size:12px}

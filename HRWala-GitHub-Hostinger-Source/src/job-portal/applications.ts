@@ -246,7 +246,7 @@ export function buildSelfCandidateSnapshot(): {
 
   const skillRaw = safeParseArray(draft.skillEntries);
   const skills = skillRaw.length
-    ? skillRaw.map(row => [row.skill || "", row.tools || "", row.level || "", row.practiced || ""])
+    ? skillRaw.map(row => [row.skill || "", row.tools || "", row.level || "", row.practiced || "", row.company || ""])
     : draft.skills
       ? [[draft.skills, "", "", ""]]
       : [];

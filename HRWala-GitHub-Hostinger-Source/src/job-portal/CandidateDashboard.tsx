@@ -512,15 +512,15 @@ function readProfessions(draft: Draft): ProfessionEntry[] {
   } catch { /* Keep the earlier profession draft below. */ }
   return [{ ...emptyProfession(), profession: draft.profession || "" }];
 }
-type SkillEntry = { skill: string; tools: string; practiced: string; level: string };
+type SkillEntry = { skill: string; tools: string; practiced: string; level: string; company: string };
 const skillLevels = ["Beginner", "Intermediate", "Advanced", "Expert"] as const;
-const emptySkill = (): SkillEntry => ({ skill: "", tools: "", practiced: "", level: "" });
+const emptySkill = (): SkillEntry => ({ skill: "", tools: "", practiced: "", level: "", company: "" });
 function readSkills(draft: Draft): SkillEntry[] {
   try {
     const saved: unknown = JSON.parse(draft.skillEntries || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
       ["skill", "tools", "practiced", "level"].every(key => typeof entry[key] === "string"))) {
-      return trimTrailingEmpty(saved as SkillEntry[]);
+      return trimTrailingEmpty((saved as SkillEntry[]).map(entry => ({ ...entry, company: typeof entry.company === "string" ? entry.company : "" })));
     }
   } catch { /* Keep the earlier free-text skills draft below. */ }
   return [{ ...emptySkill(), skill: draft.skills || "" }];
@@ -1414,7 +1414,7 @@ export default function CandidateDashboard() {
           experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
             formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to)])}
           expertise={readExpertise(savedProfile).map(row => [row.responsibility, row.details])}
-          skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced])}
+          skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced, row.company])}
         /> : <section className="dashboard-profile">
           <h2>{sessionStorage.getItem("hrwala-profile-mode") === "edit" ? "Edit Profile" : "Create Profile"}</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
@@ -1756,6 +1756,10 @@ export default function CandidateDashboard() {
                             customLabel="skill level"
                             onChange={value => update("level", value)}
                           />
+                        </label>
+                        <label className="dashboard-field"><span>Company</span>
+                          <input name={`skills[${index}].company`} value={entry.company}
+                            placeholder="Enter company name" onChange={event => update("company", event.target.value)} />
                         </label>
                       </div>
                     </div>;
