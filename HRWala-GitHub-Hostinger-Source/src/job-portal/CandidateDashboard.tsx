@@ -1609,7 +1609,7 @@ export default function CandidateDashboard() {
                 </div>
               </div>
             ) : step === 1 ? (
-              <>
+              <div className="dashboard-experience-section">
               <div className="dashboard-academics dashboard-experience" data-node-id="695:90">
                 <div className="dashboard-academic-entries">
                   {experiences.map((experience, index) => {
@@ -1662,18 +1662,6 @@ export default function CandidateDashboard() {
                     </div>;
                   })}
                 </div>
-                <div className="dashboard-academic-add">
-                  <button type="button" onClick={event => {
-                    const form = event.currentTarget.form;
-                    if (!form?.reportValidity()) return;
-                    setExperiences(current => {
-                      const next = [...current, emptyExperience()];
-                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
-                      return next;
-                    });
-                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-experience .dashboard-academic-entry:last-child input")?.focus());
-                  }}>Add Another</button>
-                </div>
               </div>
 
               <div className="dashboard-academics dashboard-expertise" data-node-id="695:178">
@@ -1703,6 +1691,7 @@ export default function CandidateDashboard() {
                           <CommaInput name={`expertise[${index}].details`} label="Expertise details"
                             value={entry.details} placeholder="Type a detail and press comma (,)"
                             onChange={value => update("details", value)} />
+                          <small className="dashboard-details-hint">Use commas to separate details.</small>
                         </label>
                       </div>
                     </div>;
@@ -1721,7 +1710,7 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
-              </>
+              </div>
             ) : step === 4 ? (
               <div className="dashboard-academics dashboard-skill-set" data-node-id="695:265">
                 <div className="dashboard-academic-entries">
