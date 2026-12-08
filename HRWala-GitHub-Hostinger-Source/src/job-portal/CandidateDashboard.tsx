@@ -360,7 +360,9 @@ function CommaInput({
   name,
   label,
   placeholder,
+  required = true,
 }: {
+  required?: boolean;
   value: string;
   onChange: (value: string) => void;
   name: string;
@@ -424,7 +426,7 @@ function CommaInput({
         ref={input}
         name={`${name}.entry`}
         aria-label={label}
-        required={!value.trim()}
+        required={required && !value.trim()}
         value={current}
         placeholder={tools.length ? "Add another..." : placeholder}
         onChange={event => {
@@ -451,7 +453,7 @@ function CommaInput({
           }
         }}
       />
-      <input type="hidden" name={name} value={value} required />
+      <input type="hidden" name={name} value={value} required={required} />
     </span>
   );
 }
@@ -534,6 +536,11 @@ function readExpertise(draft: Draft): Expertise[] {
   } catch { /* Retain the earlier expertise draft if present. */ }
   return [{ responsibility: draft.expertise || "", details: "" }];
 }
+function readEditableExpertise(draft: Draft): Expertise[] {
+  const entries = readExpertise(draft);
+  return entries.length < 2 ? [...entries, emptyExpertise()] : entries;
+}
+
 type Experience = { designation: string; organization: string; city: string; from: string; to: string };
 const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "" });
 function readExperiences(draft: Draft): Experience[] {
@@ -922,7 +929,7 @@ export default function CandidateDashboard() {
           setCertifications(readAcademics({ academics: restored.certifications || "" }));
           setProfessionEntries(readProfessions(restored));
           setExperiences(readExperiences(restored));
-          setExpertiseEntries(readExpertise(restored));
+          setExpertiseEntries(readEditableExpertise(restored));
           setSkillEntries(readSkills(restored));
           if (remote?.photo_data) setPhotoUrl(remote.photo_data);
           const complete = restored.profileComplete === "true";
@@ -983,7 +990,7 @@ export default function CandidateDashboard() {
   const [professionEntries, setProfessionEntries] = useState<ProfessionEntry[]>(() => readProfessions(stored));
   const [saveNotice, setSaveNotice] = useState("");
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
-  const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readExpertise(stored));
+  const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readEditableExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
   const [expandedEntries, setExpandedEntries] = useState<Record<number, number>>({});
   const [step, setStep] = useState(() => {
@@ -1111,7 +1118,7 @@ export default function CandidateDashboard() {
         );
       if (!valid) return "Please complete all experience fields with valid dates before continuing.";
       const expertiseValid = expertiseEntries.length > 0 &&
-        expertiseEntries.every(entry => entry.responsibility.trim() && entry.details.trim());
+        Boolean(expertiseEntries[0]?.responsibility.trim() && expertiseEntries[0]?.details.trim());
       return expertiseValid ? null : "Please complete all expertise fields before continuing.";
     }
     if (stepIndex === 4) {
@@ -1667,20 +1674,13 @@ export default function CandidateDashboard() {
               <div className="dashboard-academics dashboard-expertise" data-node-id="695:178">
                 <div className="dashboard-academic-entries">
                   {expertiseEntries.map((entry, index) => {
-                    const required = true;
+                    const required = index === 0;
                     const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className={`dashboard-academic-entry${(index !== (expandedEntries[5] ?? expertiseEntries.length - 1)) ? " is-compact" : ""}`} key={index}>
-                      {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
+                    return <div className="dashboard-academic-entry" key={index}>
+                      {index > 1 && <div className="dashboard-academic-entry-title">
                         <h4>Responsibility {index + 1}</h4>
-                        <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => (index !== (expandedEntries[5] ?? expertiseEntries.length - 1))
-                            ? setExpandedEntries(current => ({ ...current, [5]: index }))
-                            : setExpandedEntries(current => ({ ...current, [5]: -1 }))}>
-                            {(index !== (expandedEntries[5] ?? expertiseEntries.length - 1)) ? "Edit" : "Done"}
-                          </button>
-                          <button type="button" aria-label={`Remove responsibility ${index + 1}`}
-                            onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
-                        </span>
+                        <button type="button" aria-label={`Remove responsibility ${index + 1}`}
+                          onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
                       </div>}
                       <div className="dashboard-expertise-fields">
                         <label className="dashboard-field"><span>Responsibility</span>
@@ -1688,7 +1688,7 @@ export default function CandidateDashboard() {
                             placeholder="Enter your responsibility" onChange={event => update("responsibility", event.target.value)} />
                         </label>
                         <label className="dashboard-field"><span>Details</span>
-                          <CommaInput name={`expertise[${index}].details`} label="Expertise details"
+                          <CommaInput name={`expertise[${index}].details`} label="Expertise details" required={required}
                             value={entry.details} placeholder="Type a detail and press comma (,)"
                             onChange={value => update("details", value)} />
                           <small className="dashboard-details-hint">Use commas to separate details.</small>
