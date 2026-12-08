@@ -42,9 +42,7 @@ const steps = [
   "Academics",
   "Certification",
   "Professional Experience",
-  "Expertise",
   "Skill Set",
-  "Profession",
 ] as const;
 const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy", "Help", "Feedback & Suggestions"];
 
@@ -932,6 +930,10 @@ export default function CandidateDashboard() {
           const complete = restored.profileComplete === "true";
           setShowProfile(complete);
           sessionStorage.removeItem("hrwala-profile-mode");
+          if (!ownCache.email && !complete) {
+            sessionStorage.removeItem("hrwala-onboarding-step");
+            setStep(0);
+          }
           if (complete && !remote?.payload?.profileComplete) {
             const photo = await loadProfilePhoto(email);
             await syncCandidateProfileToDirectory(restored, photo ? await profilePhotoUrl(photo) : "");
@@ -999,15 +1001,21 @@ export default function CandidateDashboard() {
       1: academics.length,
       2: certifications.length,
       3: experiences.length,
-      4: expertiseEntries.length,
-      5: skillEntries.length,
-      6: professionEntries.length,
+      4: skillEntries.length,
+      5: expertiseEntries.length,
     };
-    const length = lengths[step];
-    const active = expandedEntries[step];
-    if (length && active !== undefined && active >= length) {
-      setExpandedEntries(current => ({ ...current, [step]: length - 1 }));
-    }
+    const sections = step === 3 ? [3, 5] : [step];
+    setExpandedEntries(current => {
+      let next = current;
+      for (const section of sections) {
+        const length = lengths[section];
+        const active = current[section];
+        if (length && active !== undefined && active >= length) {
+          next = { ...next, [section]: length - 1 };
+        }
+      }
+      return next;
+    });
   }, [step, academics.length, certifications.length, experiences.length, expertiseEntries.length, skillEntries.length, professionEntries.length, expandedEntries]);
 
   useEffect(() => {
@@ -1022,24 +1030,40 @@ export default function CandidateDashboard() {
   useLayoutEffect(() => {
     const tabs = stepsRef.current;
     const indicator = stepIndicatorRef.current;
-    if (!tabs || !indicator || window.innerWidth <= 800) return;
-    const selected = tabs.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
-    if (!selected) return;
+    if (!tabs || !indicator) return;
+    let active = true;
     const updateIndicator = () => {
+      if (!active) return;
+      if (window.innerWidth <= 800) {
+        delete tabs.dataset.indicatorReady;
+        indicator.style.visibility = "hidden";
+        return;
+      }
+      const selected = tabs.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
+      if (!selected || !selected.offsetWidth) return;
+      const firstPosition = tabs.dataset.indicatorReady !== "true";
+      if (firstPosition) indicator.style.transition = "none";
       indicator.style.width = `${selected.offsetWidth}px`;
       indicator.style.height = `${selected.offsetHeight}px`;
       indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
       indicator.style.visibility = "visible";
+      tabs.dataset.indicatorReady = "true";
+      if (firstPosition) {
+        indicator.getBoundingClientRect();
+        indicator.style.transition = "";
+      }
     };
     updateIndicator();
+    void document.fonts?.ready.then(() => updateIndicator());
     const observer = new ResizeObserver(updateIndicator);
     observer.observe(tabs);
     window.addEventListener("resize", updateIndicator);
     return () => {
+      active = false;
       observer.disconnect();
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [step, showProfile, activeSection]);
+  }, [step, showProfile, activeSection, profileReady]);
 
   useLayoutEffect(() => {
     const nav = sidebarNavRef.current;
@@ -1125,15 +1149,12 @@ export default function CandidateDashboard() {
             /^\d{4}-\d{2}$/.test(entry.to) &&
             entry.to >= entry.from,
         );
-      return valid ? null : "Please complete all experience fields with valid dates before continuing.";
+      if (!valid) return "Please complete all experience fields with valid dates before continuing.";
+      const expertiseValid = expertiseEntries.length > 0 &&
+        expertiseEntries.every(entry => entry.responsibility.trim() && entry.details.trim());
+      return expertiseValid ? null : "Please complete all expertise fields before continuing.";
     }
     if (stepIndex === 4) {
-      const valid =
-        expertiseEntries.length > 0 &&
-        expertiseEntries.every(entry => entry.responsibility.trim() && entry.details.trim());
-      return valid ? null : "Please complete all expertise fields before continuing.";
-    }
-    if (stepIndex === 5) {
       const valid =
         skillEntries.length > 0 &&
         skillEntries.every(
@@ -1141,10 +1162,7 @@ export default function CandidateDashboard() {
         );
       return valid ? null : "Please complete all skill set fields (including tools) before continuing.";
     }
-    const valid =
-      professionEntries.length > 0 &&
-      professionEntries.every(entry => entry.profession.trim() && entry.sector.trim() && entry.experience.trim());
-    return valid ? null : "Please complete all profession fields before creating your profile.";
+    return null;
   }
 
   let firstIncompleteStep = 0;
@@ -1412,7 +1430,7 @@ export default function CandidateDashboard() {
         /> : <section className="dashboard-profile">
           <h2>{sessionStorage.getItem("hrwala-profile-mode") === "edit" ? "Edit Profile" : "Create Profile"}</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
-          <form className={`dashboard-step-form${(step >= 1 && step <= 6) ? " is-academics" : ""}`} onSubmit={updateStep}>
+          <form className={`dashboard-step-form${(step >= 1 && step < steps.length) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps" ref={stepsRef}>
             <span className="dashboard-steps-indicator" ref={stepIndicatorRef} aria-hidden="true" />
             {steps.map((name, index) => {
@@ -1632,6 +1650,7 @@ export default function CandidateDashboard() {
                 </div>
               </div>
             ) : step === 3 ? (
+              <>
               <div className="dashboard-academics dashboard-experience" data-node-id="695:90">
                 <div className="dashboard-academic-entries">
                   {experiences.map((experience, index) => {
@@ -1693,31 +1712,31 @@ export default function CandidateDashboard() {
                       setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
                       return next;
                     });
-                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
+                    requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-experience .dashboard-academic-entry:last-child input")?.focus());
                   }}>Add Another</button>
                 </div>
               </div>
-            ) : step === 4 ? (
+
               <div className="dashboard-academics dashboard-expertise" data-node-id="695:178">
                 <div className="dashboard-academic-entries">
                   {expertiseEntries.map((entry, index) => {
                     const required = true;
                     const update = (name: keyof Expertise, value: string) => setExpertiseEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    return <div className={`dashboard-academic-entry${isCompactEntry(index, expertiseEntries.length) ? " is-compact" : ""}`} key={index}>
+                    return <div className={`dashboard-academic-entry${(index !== (expandedEntries[5] ?? expertiseEntries.length - 1)) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < expertiseEntries.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Responsibility {index + 1}</h4>
                         <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => isCompactEntry(index, expertiseEntries.length)
-                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
-                            : finishEditingEntry()}>
-                            {isCompactEntry(index, expertiseEntries.length) ? "Edit" : "Done"}
+                          <button type="button" onClick={() => (index !== (expandedEntries[5] ?? expertiseEntries.length - 1))
+                            ? setExpandedEntries(current => ({ ...current, [5]: index }))
+                            : setExpandedEntries(current => ({ ...current, [5]: -1 }))}>
+                            {(index !== (expandedEntries[5] ?? expertiseEntries.length - 1)) ? "Edit" : "Done"}
                           </button>
                           <button type="button" aria-label={`Remove responsibility ${index + 1}`}
                             onClick={() => setExpertiseEntries(current => current.filter((_, row) => row !== index))}>Remove</button>
                         </span>
                       </div>}
                       <div className="dashboard-expertise-fields">
-                        <label className="dashboard-field"><span>Responsibilities</span>
+                        <label className="dashboard-field"><span>Responsibility</span>
                           <input name={`expertise[${index}].responsibility`} value={entry.responsibility} required={required}
                             placeholder="Enter your responsibility" onChange={event => update("responsibility", event.target.value)} />
                         </label>
@@ -1736,14 +1755,15 @@ export default function CandidateDashboard() {
                     if (!form?.reportValidity()) return;
                     setExpertiseEntries(current => {
                       const next = [...current, emptyExpertise()];
-                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
+                      setExpandedEntries(entries => ({ ...entries, [5]: next.length - 1 }));
                       return next;
                     });
                     requestAnimationFrame(() => form.querySelector<HTMLInputElement>(".dashboard-academic-entry:last-child input")?.focus());
                   }}>Add Another</button>
                 </div>
               </div>
-            ) : step === 5 ? (
+              </>
+            ) : step === 4 ? (
               <div className="dashboard-academics dashboard-skill-set" data-node-id="695:265">
                 <div className="dashboard-academic-entries">
                   {skillEntries.map((entry, index) => {
@@ -1804,79 +1824,13 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
-            ) : (
-              <div className="dashboard-academics dashboard-profession" data-node-id="695:13">
-                <div className="dashboard-academic-entries">
-                  {professionEntries.map((entry, index) => {
-                    const required = true;
-                    const update = (name: keyof ProfessionEntry, value: string) => {
-                      setSaveNotice("");
-                      setProfessionEntries(current => current.map((item, row) => row === index ? { ...item, [name]: value } : item));
-                    };
-                    return <div className={`dashboard-academic-entry${isCompactEntry(index, professionEntries.length) ? " is-compact" : ""}`} key={index}>
-                      {(index > 0 || index < professionEntries.length - 1) && <div className="dashboard-academic-entry-title">
-                        <h4>Profession {index + 1}</h4>
-                        <span className="dashboard-entry-actions">
-                          <button type="button" onClick={() => isCompactEntry(index, professionEntries.length)
-                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
-                            : finishEditingEntry()}>
-                            {isCompactEntry(index, professionEntries.length) ? "Edit" : "Done"}
-                          </button>
-                          <button type="button" aria-label={`Remove profession ${index + 1}`}
-                            onClick={() => { setSaveNotice(""); setProfessionEntries(current => current.filter((_, row) => row !== index)); }}>Remove</button>
-                        </span>
-                      </div>}
-                      <div className="dashboard-profession-fields">
-                        {([
-                          ["profession", "Profession", "Select or type profession", professionOptions],
-                          ["sector", "Sector", "Select or type sector", sectorOptions],
-                        ] as const).map(([name, label, placeholder, options]) => (
-                          <label className="dashboard-field" key={name}><span>{label}</span>
-                            <SearchableSelect
-                              name={`professions[${index}].${name}`}
-                              label={label}
-                              value={entry[name]}
-                              options={options}
-                              placeholder={placeholder}
-                              required={required}
-                              customLabel={label.toLowerCase()}
-                              onChange={value => update(name, value)}
-                            />
-                          </label>
-                        ))}
-                        <label className="dashboard-field"><span>Experience Years</span>
-                          <DurationInput
-                            name={`professions[${index}].experience`}
-                            label="Experience years"
-                            value={entry.experience}
-                            onChange={value => update("experience", value)}
-                          />
-                        </label>
-                      </div>
-                    </div>;
-                  })}
-                </div>
-                <div className="dashboard-academic-add">
-                  <button type="button" onClick={event => {
-                    const form = event.currentTarget.form;
-                    if (!form?.reportValidity()) return;
-                    setSaveNotice("");
-                    setProfessionEntries(current => {
-                      const next = [...current, emptyProfession()];
-                      setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));
-                      return next;
-                    });
-                    requestAnimationFrame(() => form.querySelector<HTMLSelectElement>(".dashboard-academic-entry:last-child select")?.focus());
-                  }}>Add Another</button>
-                </div>
-              </div>
-            )}
+            ) : null}
             </div>
 
             {videoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{videoNotice}</p>}
             {photoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{photoNotice}</p>}
-            <div className={`dashboard-form-actions${(step >= 1 && step <= 6) ? " has-back" : ""}`}>
-              {(step >= 1 && step <= 6) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
+            <div className={`dashboard-form-actions${(step >= 1 && step < steps.length) ? " has-back" : ""}`}>
+              {(step >= 1 && step < steps.length) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
               <button type="submit" disabled={photoBusy || videoBusy}>
                 {step === steps.length - 1 ? "Create" : "Save & Next"}

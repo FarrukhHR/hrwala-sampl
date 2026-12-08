@@ -478,10 +478,14 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   }
   .dashboard-steps button.is-complete:not(.is-active){background:#fff}
   .dashboard-steps button.is-active{
-    border-color:transparent;background:transparent;color:#fff;box-shadow:none;animation:none;
+    border-color:#0144ab;background:#0144ab;color:#fff;box-shadow:none;animation:none;
+  }
+  .dashboard-steps[data-indicator-ready="true"] button.is-active{
+    border-color:transparent;background:transparent;color:#fff;
   }
   .dashboard-steps button:hover:not(:disabled):not(.is-active){background:#fff}
-  .dashboard-steps button.is-active:hover{background:transparent}
+  .dashboard-steps button.is-active:hover{background:#0144ab}
+  .dashboard-steps[data-indicator-ready="true"] button.is-active:hover{background:transparent}
   .dashboard-steps button:active:not(:disabled){transform:none}
   .dashboard-steps button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
 }
@@ -826,3 +830,13 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-upload.is-uploaded span,.dashboard-upload.is-uploaded small{color:#168447}
 .dashboard-upload .dashboard-video-success{display:grid;place-items:center;width:30px;height:30px;margin-bottom:9px;border-radius:50%;background:#16a34a;color:#fff}
 .dashboard-upload .dashboard-video-success[hidden]{display:none}
+
+/* Keep profile setup labels inside their tabs at every available width. */
+.dashboard-steps button,
+.dashboard-steps button.is-active,
+.dashboard-steps-indicator{box-shadow:none}
+.dashboard-steps button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.dashboard-experience + .dashboard-expertise{margin-top:24px;padding-top:20px;border-top:1px solid #e5ebf3}
+@media(min-width:801px){
+  .dashboard-steps{grid-template-columns:1.1fr .85fr 1fr 1.5fr .8fr}
+}
