@@ -113,15 +113,16 @@ create policy "Candidates manage own privacy" on public.hrwala_candidate_privacy
 
 create or replace function hrwala_private.can_view_candidate(target_id uuid, phone boolean default false)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select case when target_id = (select auth.uid()) then true
+  -- Positional arguments avoid collisions with auth.users.phone (a text column).
+  select case when $1 = (select auth.uid()) then true
     when not hrwala_private.has_account_role('employer') then false
     else exists(select 1 from auth.users u
       left join public.hrwala_candidate_privacy p on p.id = u.id
-      where u.id = target_id and u.email_confirmed_at is not null and u.deleted_at is null
-        and (not phone or coalesce(p.show_phone,false))
+      where u.id = $1 and u.email_confirmed_at is not null and u.deleted_at is null
+        and (not $2 or coalesce(p.show_phone,false))
         and (coalesce(p.visibility,'applications') = 'all' or exists(
           select 1 from public.hrwala_job_applications a join public.hrwala_jobs j on j.id = a.job_id
-          where a.candidate_id = target_id and j.employer_id = (select auth.uid())))) end;
+          where a.candidate_id = $1 and j.employer_id = (select auth.uid())))) end;
 $$;
 revoke all on function hrwala_private.can_view_candidate(uuid,boolean) from public,anon,authenticated;
 grant usage on schema hrwala_private to anon;
@@ -136,8 +137,8 @@ create policy "Employee contact access" on public.hrwala_employee_contacts for s
   using (id = (select auth.uid()));
 create or replace function hrwala_private.candidate_directory_contact(target_id uuid, phone boolean)
 returns text language sql stable security definer set search_path = '' as $$
-  select case when hrwala_private.can_view_candidate(target_id,phone) then
-    coalesce((select case when phone then c.contact else c.email end from public.hrwala_employee_contacts c where c.id = target_id),'')
+  select case when hrwala_private.can_view_candidate($1,$2) then
+    coalesce((select case when $2 then c.contact else c.email end from public.hrwala_employee_contacts c where c.id = $1),'')
     else '' end;
 $$;
 revoke all on function hrwala_private.candidate_directory_contact(uuid,boolean) from public,anon,authenticated;
