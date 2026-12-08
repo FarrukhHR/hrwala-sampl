@@ -27,7 +27,11 @@ for (const name of migrations) {
 }
 // The latest hardening is safe to rerun.
 await db.exec(readFileSync(new URL("../supabase/migrations/20261208_security_access_controls.sql", import.meta.url), "utf8"));
+// Match projects where the optional vacancy-decrement migration was never run.
+assert.ok((await db.query("select proconfig from pg_proc where oid = 'public.hrwala_decrement_job_vacancies()'::regprocedure")).rows[0].proconfig.includes('search_path=""'));
+await db.exec("drop trigger hrwala_job_application_decrement_vacancies on public.hrwala_job_applications; drop function public.hrwala_decrement_job_vacancies();");
 await db.exec(readFileSync(new URL("../supabase/security-update.sql", import.meta.url), "utf8"));
+assert.equal((await db.query("select to_regprocedure('public.hrwala_decrement_job_vacancies()') as optional_function")).rows[0].optional_function, null);
 const ids = { candidate: "11111111-1111-4111-8111-111111111111", other: "22222222-2222-4222-8222-222222222222", employer: "33333333-3333-4333-8333-333333333333", otherEmployer: "44444444-4444-4444-8444-444444444444", unverified: "55555555-5555-4555-8555-555555555555", admin: "66666666-6666-4666-8666-666666666666", wildcard: "77777777-7777-4777-8777-777777777777" };
 for (const [kind, id] of Object.entries(ids)) {
   const role = kind.includes("Employer") || kind === "employer" || kind === "unverified" ? "employer" : "candidate";

@@ -164,7 +164,14 @@ drop trigger if exists hrwala_protect_application_phone on public.hrwala_job_app
 create trigger hrwala_protect_application_phone before insert on public.hrwala_job_applications
   for each row execute function hrwala_private.protect_application_phone();
 
-alter function public.hrwala_decrement_job_vacancies() set search_path = '';
+-- This optional business trigger was not installed in every project.
+-- Harden it when present without requiring it for the security update.
+do $$
+begin
+  if to_regprocedure('public.hrwala_decrement_job_vacancies()') is not null then
+    execute 'alter function public.hrwala_decrement_job_vacancies() set search_path = ''''';
+  end if;
+end; $$;
 
 notify pgrst, 'reload schema';
 commit;
