@@ -39,9 +39,9 @@ import { loadProfileVideo, storeProfileVideo } from "./profile-video";
 const assets = "/assets/portal-account/";
 const steps = [
   "Personal Details",
+  "Experience",
   "Academics",
   "Certification",
-  "Professional Experience",
   "Skill Set",
 ] as const;
 const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy", "Help", "Feedback & Suggestions"];
@@ -996,13 +996,13 @@ export default function CandidateDashboard() {
     setExpandedEntries(current => ({ ...current, [step]: -1 }));
   useEffect(() => {
     const lengths: Record<number, number> = {
-      1: academics.length,
-      2: certifications.length,
-      3: experiences.length,
+      1: experiences.length,
+      2: academics.length,
+      3: certifications.length,
       4: skillEntries.length,
       5: expertiseEntries.length,
     };
-    const sections = step === 3 ? [3, 5] : [step];
+    const sections = step === 1 ? [1, 5] : [step];
     setExpandedEntries(current => {
       let next = current;
       for (const section of sections) {
@@ -1073,7 +1073,7 @@ export default function CandidateDashboard() {
       if (!photoUrl) return "Please upload your profile picture before continuing.";
       return null;
     }
-    if (stepIndex === 1) {
+    if (stepIndex === 2) {
       const valid =
         academics.length > 0 &&
         academics.every(
@@ -1085,7 +1085,7 @@ export default function CandidateDashboard() {
         );
       return valid ? null : "Please complete all qualification fields before continuing.";
     }
-    if (stepIndex === 2) {
+    if (stepIndex === 3) {
       const valid =
         certifications.length > 0 &&
         certifications.every(
@@ -1097,7 +1097,7 @@ export default function CandidateDashboard() {
         );
       return valid ? null : "Please complete all certification fields before continuing.";
     }
-    if (stepIndex === 3) {
+    if (stepIndex === 1) {
       const valid =
         experiences.length > 0 &&
         experiences.every(
@@ -1451,8 +1451,8 @@ export default function CandidateDashboard() {
                   </label>
                 </div>
               </div>
-            ) : step === 1 ? (
-              <div className="dashboard-academics" data-node-id="694:848">
+            ) : step === 2 ? (
+              <div className="dashboard-academics dashboard-qualifications" data-node-id="694:848">
                 <div className="dashboard-academic-entries">
                   {academics.map((academic, index) => (
                     <div className={`dashboard-academic-entry${isCompactEntry(index, academics.length) ? " is-compact" : ""}`} key={index}>
@@ -1534,7 +1534,7 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
-            ) : step === 2 ? (
+            ) : step === 3 ? (
               <div className="dashboard-academics" data-node-id="695:358">
                 <div className="dashboard-academic-entries">
                   {certifications.map((certificate, index) => (
@@ -1608,7 +1608,7 @@ export default function CandidateDashboard() {
                   }}>Add Another</button>
                 </div>
               </div>
-            ) : step === 3 ? (
+            ) : step === 1 ? (
               <>
               <div className="dashboard-academics dashboard-experience" data-node-id="695:90">
                 <div className="dashboard-academic-entries">
