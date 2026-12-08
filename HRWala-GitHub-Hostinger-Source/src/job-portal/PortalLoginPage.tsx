@@ -6,7 +6,6 @@ import { supabase } from "../supabase";
 import {
   consumePendingAuthError,
   getOppositeRoleError,
-  getRegisteredAccountRole,
   readRememberedLogin,
   registerAccountRole,
   resolveUserRole,
@@ -169,12 +168,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email") || "").trim();
     const password = String(fields.get("password") || "");
-    const localRole = getRegisteredAccountRole(email);
-
-    if (localRole && localRole !== targetRole) {
-      setMessage(getOppositeRoleError(localRole, targetRole));
-      return;
-    }
 
     if (captchaEnabled && !captchaToken) {
       setMessage("Please complete the security verification.");
@@ -344,16 +337,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         return;
       }
 
-      const existingLocalRole = getRegisteredAccountRole(email);
-      if (existingLocalRole && existingLocalRole !== targetRole) {
-        setMessage(getOppositeRoleError(existingLocalRole, targetRole));
-        return;
-      }
-      if (existingLocalRole === targetRole) {
-        setMessage("Account already exists with this email. Please log in.");
-        return;
-      }
-
+      // Browser role history can outlive an account deleted in Supabase.
+      // Only the auth service can decide whether an email is registered.
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -389,15 +374,18 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         return;
       }
 
-      if (!employer && cvFile) {
-        try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
-        const existing = readStoredDraft("hrwala-candidate-draft");
-        const ownDraft = existing.email?.toLowerCase() === email ? existing : {};
-        // Persist before email verification, which may reload the page.
+      // A successful new signup starts a fresh draft, even when the same email
+      // was previously used by a deleted account on this device.
+      if (!employer) {
+        if (cvFile) {
+          try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
+        }
         localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
-          ...mergeCvDraft({ ...ownDraft, fullName, email }, cvAutofill.current),
+          ...mergeCvDraft({ fullName, email }, cvAutofill.current),
           fullName, email,
         }));
+      } else {
+        localStorage.setItem("hrwala-employer-draft", JSON.stringify({ companyName, email }));
       }
       if (!data.session || !data.user?.email_confirmed_at) {
         awaitVerification(email);

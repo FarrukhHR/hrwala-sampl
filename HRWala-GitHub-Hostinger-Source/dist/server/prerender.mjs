@@ -13483,11 +13483,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		const fields = new FormData(event.currentTarget);
 		const email = String(fields.get("email") || "").trim();
 		const password = String(fields.get("password") || "");
-		const localRole = getRegisteredAccountRole(email);
-		if (localRole && localRole !== targetRole) {
-			setMessage(getOppositeRoleError(localRole, targetRole));
-			return;
-		}
 		if (captchaEnabled && !captchaToken) {
 			setMessage("Please complete the security verification.");
 			return;
@@ -13633,15 +13628,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				setMessage(emailCheck.message);
 				return;
 			}
-			const existingLocalRole = getRegisteredAccountRole(email);
-			if (existingLocalRole && existingLocalRole !== targetRole) {
-				setMessage(getOppositeRoleError(existingLocalRole, targetRole));
-				return;
-			}
-			if (existingLocalRole === targetRole) {
-				setMessage("Account already exists with this email. Please log in.");
-				return;
-			}
 			const { data, error } = await supabase.auth.signUp({
 				email,
 				password,
@@ -13668,22 +13654,22 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				setMessage(error.code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message) ? "We could not reach the signup service cleanly right now. Please try again shortly, or log in if you already registered." : error.status === 429 ? "Too many requests. Please wait a moment before trying again." : error.message);
 				return;
 			}
-			if (!employer && cvFile) {
-				try {
+			if (!employer) {
+				if (cvFile) try {
 					await saveCandidateCvs(email, [cvFile]);
 				} catch {}
-				const existing = readStoredDraft("hrwala-candidate-draft");
-				const ownDraft = existing.email?.toLowerCase() === email ? existing : {};
 				localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
 					...mergeCvDraft({
-						...ownDraft,
 						fullName,
 						email
 					}, cvAutofill.current),
 					fullName,
 					email
 				}));
-			}
+			} else localStorage.setItem("hrwala-employer-draft", JSON.stringify({
+				companyName,
+				email
+			}));
 			if (!data.session || !data.user?.email_confirmed_at) {
 				awaitVerification(email);
 				return;
