@@ -831,12 +831,40 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-upload .dashboard-video-success{display:grid;place-items:center;width:30px;height:30px;margin-bottom:9px;border-radius:50%;background:#16a34a;color:#fff}
 .dashboard-upload .dashboard-video-success[hidden]{display:none}
 
-/* Keep profile setup labels inside their tabs at every available width. */
-.dashboard-steps button,
-.dashboard-steps button.is-active,
-.dashboard-steps-indicator{box-shadow:none}
-.dashboard-steps button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+/* Profile tabs follow the Jobs tabs, without the moving indicator. */
+.dashboard-steps{gap:14px;padding:0;border:0;border-radius:0;background:transparent}
+.dashboard-steps button{
+  position:relative;min-width:0;min-height:43px;padding:8px 12px;
+  border:2px solid #0144ab;border-radius:10px;background:#fff;color:#0144ab;
+  font:700 14px/1.35 DashboardPoppins,sans-serif;white-space:normal;overflow-wrap:anywhere;
+  box-shadow:none;transform:none;animation:none;transition:background-color 200ms ease,color 200ms ease;
+}
+.dashboard-steps button.is-complete:not(.is-active){background:#fff}
+.dashboard-steps button.is-active,.dashboard-steps button.is-active:hover{
+  background:#0144ab;color:#fff;border-color:#0144ab;box-shadow:none;transform:none;animation:none;transition:none;
+}
+.dashboard-steps button:disabled{border-color:#b8c7d9;color:#98a7b8}
+@media(hover:hover){
+  .dashboard-steps button:hover:not(:disabled):not(.is-active){background:#0144ab;color:#fff;box-shadow:none;transform:none}
+}
 .dashboard-experience + .dashboard-expertise{margin-top:24px;padding-top:20px;border-top:1px solid #e5ebf3}
 @media(min-width:801px){
   .dashboard-steps{grid-template-columns:1.1fr .85fr 1fr 1.5fr .8fr}
+}
+@media(min-width:521px){
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(1),
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(2){grid-column:span 2}
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(3){grid-column:span 1}
+  .dashboard-experience .dashboard-academic-entry .dashboard-experience-dates{grid-column:span 3;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .dashboard-experience .dashboard-experience-period{grid-column:auto}
+}
+
+@media(max-width:520px){
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(1),
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(2){grid-column:1/-1}
+  .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(3),
+  .dashboard-experience .dashboard-experience-period{grid-column:auto}
+  .dashboard-experience .dashboard-academic-entry .dashboard-experience-dates{display:contents}
 }

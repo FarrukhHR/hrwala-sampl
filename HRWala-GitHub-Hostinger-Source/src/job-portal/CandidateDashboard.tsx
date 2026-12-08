@@ -687,8 +687,6 @@ export default function CandidateDashboard() {
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
-  const stepsRef = useRef<HTMLDivElement>(null);
-  const stepIndicatorRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     checkActivityRef.current();
   }, [activeSection]);
@@ -1026,44 +1024,6 @@ export default function CandidateDashboard() {
     }).catch(() => { /* Profile text remains available if local photo storage is unavailable. */ });
     return () => { active = false; };
   }, [draft.email]);
-
-  useLayoutEffect(() => {
-    const tabs = stepsRef.current;
-    const indicator = stepIndicatorRef.current;
-    if (!tabs || !indicator) return;
-    let active = true;
-    const updateIndicator = () => {
-      if (!active) return;
-      if (window.innerWidth <= 800) {
-        delete tabs.dataset.indicatorReady;
-        indicator.style.visibility = "hidden";
-        return;
-      }
-      const selected = tabs.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
-      if (!selected || !selected.offsetWidth) return;
-      const firstPosition = tabs.dataset.indicatorReady !== "true";
-      if (firstPosition) indicator.style.transition = "none";
-      indicator.style.width = `${selected.offsetWidth}px`;
-      indicator.style.height = `${selected.offsetHeight}px`;
-      indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
-      indicator.style.visibility = "visible";
-      tabs.dataset.indicatorReady = "true";
-      if (firstPosition) {
-        indicator.getBoundingClientRect();
-        indicator.style.transition = "";
-      }
-    };
-    updateIndicator();
-    void document.fonts?.ready.then(() => updateIndicator());
-    const observer = new ResizeObserver(updateIndicator);
-    observer.observe(tabs);
-    window.addEventListener("resize", updateIndicator);
-    return () => {
-      active = false;
-      observer.disconnect();
-      window.removeEventListener("resize", updateIndicator);
-    };
-  }, [step, showProfile, activeSection, profileReady]);
 
   useLayoutEffect(() => {
     const nav = sidebarNavRef.current;
@@ -1431,8 +1391,7 @@ export default function CandidateDashboard() {
           <h2>{sessionStorage.getItem("hrwala-profile-mode") === "edit" ? "Edit Profile" : "Create Profile"}</h2>
           <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
           <form className={`dashboard-step-form${(step >= 1 && step < steps.length) ? " is-academics" : ""}`} onSubmit={updateStep}>
-          <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps" ref={stepsRef}>
-            <span className="dashboard-steps-indicator" ref={stepIndicatorRef} aria-hidden="true" />
+          <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               const stepLocked = !isProfileComplete && index > firstIncompleteStep;
               const stepCompleted = index < firstIncompleteStep && index !== step;

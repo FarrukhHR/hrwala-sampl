@@ -89,9 +89,8 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     </section>
     <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
     <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
-    <ProfileTable title="Profession" columns={['Field', 'Sector', 'Experience']} rows={professions} />
     <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
-    <ProfileTable title="Expertise" columns={['Responsibilities', 'Details']} rows={expertise} className="candidate-profile-expertise" />
+    <ProfileTable title="Expertise" columns={['Responsibility', 'Details']} rows={expertise} className="candidate-profile-expertise" />
     <ProfileTable title="Skill Set" columns={['Skill', 'Skill level', 'Years practiced']} rows={skills.map(row => [row[0], row[2], row[3]])} />
     {videoUrl && !exportMode && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
       <h2>Profile Video</h2>
