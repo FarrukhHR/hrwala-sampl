@@ -820,3 +820,9 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .ejp-field:has([required])>legend::after{
   content:' *';color:#d92d20;font-weight:700;
 }
+
+.dashboard-mobile-step-heading{display:block;margin:0 0 14px;color:#0144ab;font-size:18px;font-weight:700}
+.dashboard-upload.is-uploaded{border:1px solid #16a34a;background:#f0fdf4;color:#168447}
+.dashboard-upload.is-uploaded span,.dashboard-upload.is-uploaded small{color:#168447}
+.dashboard-upload .dashboard-video-success{display:grid;place-items:center;width:30px;height:30px;margin-bottom:9px;border-radius:50%;background:#16a34a;color:#fff}
+.dashboard-upload .dashboard-video-success[hidden]{display:none}

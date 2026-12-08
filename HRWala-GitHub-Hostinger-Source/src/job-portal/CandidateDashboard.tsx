@@ -468,32 +468,37 @@ function DurationInput({
   name: string;
   label: string;
 }) {
-  return (
-    <input
-      name={name}
-      aria-label={label}
-      value={value}
-      placeholder="Enter years and months"
-      required
-      onChange={event => onChange(event.target.value)}
-      onKeyDown={event => {
-        if (event.key !== " ") return;
-        const yearMatch = value.trim().match(/^(\d+)$/);
-        if (yearMatch) {
-          event.preventDefault();
-          onChange(`${yearMatch[1]} ${Number(yearMatch[1]) === 1 ? "Year" : "Years"} `);
-          return;
+  return <input name={name} aria-label={label} value={value.replace(/\s+/g, "").replace(/(\d)([A-Za-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2")} placeholder="e.g. 1 Year 2 Months" required
+    onChange={event => {
+      const input = event.currentTarget;
+      const raw = input.value.replace(/\s+/g, "");
+      const match = /^(\d*)(?:Years?(\d*)(?:Months?)?)?$/i.exec(raw);
+      if (!match) return;
+      const year = match[1], months = match[2] || "";
+      if (months && Number(months) > 11) return;
+      const before = input.value.slice(0, input.selectionStart || 0).replace(/\s+/g, "");
+      const inMonths = /years?/i.test(before);
+      const next = `${year ? year + (Number(year) === 1 ? " Year" : " Years") : ""}${months ? " " + months + (Number(months) === 1 ? " Month" : " Months") : ""}`;
+      const caret = inMonths ? year.length + (Number(year) === 1 ? 4 : 5) + (months ? 2 + months.length : 1) : before.replace(/\D/g, "").length;
+      onChange(next);
+      requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
+    }}
+    onKeyDown={event => {
+      const input = event.currentTarget;
+      if (event.key === "Backspace" && input.selectionStart === input.selectionEnd) {
+        const cursor = input.selectionStart || 0;
+        for (const unit of input.value.matchAll(/(\d+)\s*(Years?|Months?)/gi)) {
+          const digitsEnd = unit.index! + unit[1].length;
+          if (cursor > digitsEnd && cursor <= unit.index! + unit[0].length) input.setSelectionRange(digitsEnd, digitsEnd);
         }
-        const monthMatch = value.match(/^(\d+)\s+Years?\s+(\d+)$/i);
-        if (monthMatch) {
-          event.preventDefault();
-          const months = Number(monthMatch[2]);
-          onChange(`${monthMatch[1]} ${Number(monthMatch[1]) === 1 ? "Year" : "Years"} ${Math.min(months, 11)} ${months === 1 ? "Month" : "Months"}`);
-        }
-      }}
-    />
-  );
+      }
+      const yearEnd = /^\d+\s*Years?/i.exec(input.value)?.[0].length;
+      if (yearEnd && (event.key === " " || (event.key === "ArrowRight" && input.selectionStart === value.match(/^\d+/)?.[0].length))) {
+        event.preventDefault(); input.setSelectionRange(yearEnd, yearEnd);
+      }
+    }} />;
 }
+
 type ProfessionEntry = { profession: string; sector: string; experience: string };
 const professionOptions = ["Finance", "Accounting", "Human Resources", "Administration", "Information Technology", "Engineering", "Sales", "Marketing", "Business Development", "Customer Service", "Operations", "Hospitality", "Healthcare", "Education", "Legal", "Design", "Supply Chain", "Project Management", "Consulting", "Other"];
 const sectorOptions = ["Business Development", "Information Technology", "Manufacturing", "Recruitment", "Services", "Education", "Banking", "Real Estate", "Healthcare", "Insurance", "N.G.O.", "Retail", "Accounting", "Travel", "Call Center", "Construction", "BPO", "Consultants", "Electronics", "Hospitality", "Other"];
@@ -599,47 +604,13 @@ function formatProfileMonth(value: string) {
   if (month < 1 || month > 12) return "";
   return new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
-const experienceMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function ExperienceDate({ label, name, value, minimum, onChange }: {
   label: string; name: string; value: string; minimum?: string; onChange: (value: string) => void;
 }) {
-  const [year = "", month = ""] = value.split("-");
-  const complete = /^\d{4}-\d{2}$/.test(value);
-  const invalid = Boolean(complete && minimum && /^\d{4}-\d{2}$/.test(minimum) && value < minimum);
-  const lastYear = Math.max(new Date().getFullYear() + 1, Number(year) || 0);
-  const monthOptions = experienceMonths.map((monthName, index) => ({
-    label: monthName,
-    value: String(index + 1).padStart(2, "0"),
-  }));
-  const yearOptions = Array.from({ length: lastYear - 1899 }, (_, index) => String(lastYear - index));
-  return <fieldset className="dashboard-field dashboard-month-field">
-    <legend>{label}</legend>
-    <div className="dashboard-month-selects">
-      <SearchableSelect
-        name={name + ".month"}
-        label={label + " month"}
-        value={month}
-        options={monthOptions}
-        placeholder="Month"
-        required
-        allowCustom={false}
-        onChange={val => onChange(year + "-" + val)}
-      />
-      <SearchableSelect
-        name={name + ".year"}
-        label={label + " year"}
-        value={year}
-        options={yearOptions}
-        placeholder="Year"
-        required
-        customLabel="year"
-        customValidity={invalid ? "End date must be on or after the start date." : ""}
-        ariaInvalid={invalid}
-        onChange={val => onChange(val + "-" + month)}
-      />
-    </div>
-    {invalid && <span className="dashboard-date-error" role="alert">End date must be after or equal to start date.</span>}
-  </fieldset>;
+  return <label className="dashboard-field dashboard-month-field">
+    <span>{label}</span>
+    <input type="month" name={name} aria-label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} required onChange={event => onChange(event.target.value)} />
+  </label>;
 }
 
 export default function CandidateDashboard() {
@@ -1493,12 +1464,13 @@ export default function CandidateDashboard() {
                       <span>Required · Max upload size: 4 MB</span>
                     </>}
                   </label>
-                  <label className="dashboard-upload">
+                  <label className={`dashboard-upload${videoUrl ? " is-uploaded" : ""}`}>
                     <input type="file" name="profileVideo" accept="video/*" disabled={videoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfileVideo(file); }} />
-                    <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />
+                    <span className="dashboard-video-success" hidden={!videoUrl}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+                    {!videoUrl && <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />}
                     <strong>{videoBusy ? "Saving video..." : videoUrl ? "Video uploaded" : "Upload Video"}</strong>
                     <span className="dashboard-video-filename">{videoUrl ? videoName : "Max upload size: 40 MB"}</span>
-                    <small>{videoUrl ? "Change video" : ""}</small>
+                    <small>{videoUrl ? "Click to change" : ""}</small>
                   </label>
                 </div>
               </div>

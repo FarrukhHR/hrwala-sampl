@@ -54,10 +54,6 @@ assert.equal(education.length, 2);
 assert.equal(education[0].fieldOfStudy, "Computer Science");
 assert.equal(education[0].institution, "University of Lahore");
 assert.equal(education[1].completionYear, "2020");
-const certs = JSON.parse(parsed.certifications);
-assert.equal(certs.length, 2);
-assert.equal(certs[0].institution, "Amazon Web Services");
-assert.equal(certs[1].completionYear, "");
 const jobs = JSON.parse(parsed.experiences);
 assert.equal(jobs.length, 2);
 assert.equal(jobs[0].organization, "Acme Ltd");
@@ -65,14 +61,7 @@ assert.equal(jobs[0].from, "2021-01");
 assert.equal(jobs[0].to, "2023-12");
 assert.equal(jobs[1].city, "Karachi");
 assert.equal(jobs[1].to, ""); // Never fabricate a date for a current job.
-assert.equal(JSON.parse(parsed.expertiseEntries).length, 2);
-const skills = JSON.parse(parsed.skillEntries);
-assert.equal(skills[0].level, "Advanced");
-assert.equal(skills[1].level, "");
-assert.equal(skills[3].skill, "React");
-assert.equal(skills[3].level, "Expert");
-assert.equal(skills[3].practiced, "4 Years");
-assert.equal(JSON.parse(parsed.professionEntries)[0].experience, "5 Years");
+for (const key of ["certifications", "expertiseEntries", "skillEntries", "professionEntries"]) assert.equal(parsed[key], undefined);
 const merged = mergeCvDraft({ email: "signup@example.com", fullName: "Chosen Name", city: "Multan", academics: '[{"degree":"","institution":""}]' }, parsed);
 assert.equal(merged.email, "signup@example.com");
 assert.equal(merged.fullName, "Chosen Name");
@@ -83,13 +72,36 @@ assert.equal(mergeCvDraft({ academics: '[{"degree":"Edited degree"}]' }, parsed)
 assert.deepEqual(parseCvText(""), {});
 const sparse = parseCvText("Skills\nReact, SQL");
 for (const key of ["gender", "dob", "cnic", "city", "academics", "experiences", "professionEntries"]) assert.equal(sparse[key], undefined);
-for (const row of JSON.parse(sparse.skillEntries)) for (const key of ["practiced", "level", "tools"]) assert.equal(row[key], "");
+assert.deepEqual(sparse, {});
 assert.equal(parseCvText("Date of Birth: 31/02/1995").dob, undefined);
 assert.equal(parseCvText("Date of Birth: 15 April 1995").dob, "1995-04-15");
 assert.equal(parseCvText("Education\nBS in Computing | Example University | 2023 - Present").academics.includes('"completionYear":""'), true);
 assert.equal(parseCvText("Work Experience\nDeveloper at Acme\n2020 - 2023").experiences.includes('"from":""'), true);
 assert.equal(parseCvText("Lahore, Pakistan\nWork Experience\nDeveloper at Acme\nCity: Karachi", ["Lahore", "Karachi"]).city, "Lahore");
-console.log("CV autofill checks passed: all seven tabs, multiple rows, missing fields, invalid dates, current jobs, email isolation and preserved edits.");
+assert.equal(JSON.parse(parseCvText("Education\nBachelor of Science in Computer Science | Example University | 2020").academics)[0].fieldOfStudy, "Computer Science");
+assert.equal(JSON.parse(parseCvText("Experience\nSoftware Developer\nLahore\nAcme Inc\nJan 2020 - Dec 2022", ["Lahore"]).experiences)[0].organization, "Acme Inc");
+const varied = parseCvText(`RESUME
+Hassan Ali
+Personal Information:
+Date of Birth: 2 February 1994
+Education and Qualifications
+FSc Pre Engineering | Government College | 2012
+B.Sc. Computer Science
+National University
+2012 - 2016
+Relevant Experience
+Data Analyst at Example Inc
+09/2020 - Sept. 2022
+Senior Analyst | Next Company | Lahore
+Oct-2022 to Present`);
+assert.equal(varied.fullName, "Hassan Ali");
+assert.equal(JSON.parse(varied.academics).length, 2);
+assert.equal(JSON.parse(varied.academics)[1].institution, "National University");
+assert.equal(JSON.parse(varied.experiences)[0].from, "2020-09");
+assert.equal(JSON.parse(varied.experiences)[0].to, "2022-09");
+assert.equal(JSON.parse(varied.experiences)[1].from, "2022-10");
+assert.equal(mergeCvDraft({}, { skillEntries: '[{"skill":"SQL"}]' }).skillEntries, undefined);
+console.log("CV autofill checks passed: only the three requested tabs, multiple rows, missing fields, invalid dates, current jobs, email isolation and preserved edits.");
 
 // Exercise the real PDF reader with a generated CV, including its worker.
 const canvas = await import("@napi-rs/canvas");
@@ -110,7 +122,7 @@ for (let i = 0; i < pdfLines.length; i++) pdf.text(pdfLines[i], 15, 15 + i * 5);
 const file = new File([pdf.output("arraybuffer")], "sample-cv.pdf", { type: "application/pdf" });
 const pdfDraft = parseCvText(await readCvText(file));
 assert.equal(pdfDraft.city, parsed.city);
-for (const section of ["academics", "certifications", "experiences", "expertiseEntries", "skillEntries", "professionEntries"]) assert.deepEqual(JSON.parse(pdfDraft[section]), JSON.parse(parsed[section]));
+for (const section of ["academics", "experiences"]) assert.deepEqual(JSON.parse(pdfDraft[section]), JSON.parse(parsed[section]));
 const blank = new jsPDF();
 await assert.rejects(readCvText(new File([blank.output("arraybuffer")], "scanned.pdf")), /no readable text/);
 await assert.rejects(readCvText(new File(["old Word document"], "legacy.doc")), /older DOC/);

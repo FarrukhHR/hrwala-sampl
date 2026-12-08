@@ -488,7 +488,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     />
                     {cvFile ? (
                       <>
-                        <span className="portal-cv-upload-check" aria-hidden="true">✓</span>
+                        <span className="portal-cv-upload-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                         <strong>Uploaded</strong>
                         <span className="portal-cv-filename" title={cvFile.name}>{cvFile.name}</span>
                         <small>Click to change</small>

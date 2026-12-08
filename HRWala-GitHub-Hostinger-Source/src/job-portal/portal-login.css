@@ -828,3 +828,5 @@
 .portal-verification form button { min-height: 50px; border-radius: 12px; background: #0144ab; color: white; font-weight: 700; font-size: 14px; }
 .portal-verification-link { display: block; margin: 16px auto 0; color: #0144ab; cursor: pointer; }
 .portal-verification button:disabled { opacity: .55; cursor: not-allowed; }
+
+.portal-login-page .portal-cv-upload .portal-cv-upload-check{color:#fff}

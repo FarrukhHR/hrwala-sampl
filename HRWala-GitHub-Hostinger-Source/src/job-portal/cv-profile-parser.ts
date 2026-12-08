@@ -11,9 +11,9 @@ const layouts: Record<string, string[]> = {
 };
 const headings: Array<[RegExp, string]> = [
   [/^(?:personal (?:details|information)|contact(?: details| information)?)$/i, "personal"],
-  [/^(?:education|academic(?:s| qualifications| background)?|qualifications|educational background)$/i, "academics"],
+  [/^(?:education|academic(?:s| qualifications| background)?|qualifications|educational background|education and qualifications|academic details)$/i, "academics"],
   [/^(?:certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training)$/i, "certifications"],
-  [/^(?:(?:professional|work|employment|career) (?:experience|history)|experience)$/i, "experiences"],
+  [/^(?:(?:professional|work|employment|career|relevant) (?:experience|history)|experience)$/i, "experiences"],
   [/^(?:expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i, "expertiseEntries"],
   [/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
   [/^(?:profession|professional details|industry)$/i, "professionEntries"],
@@ -21,7 +21,7 @@ const headings: Array<[RegExp, string]> = [
   [/^(?:references?|projects?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteering)$/i, "ignore"],
 ];
 const aliases: Record<string, Record<string, string>> = {
-  personal: { name: "fullName", "full name": "fullName", email: "email", "email address": "email", phone: "contact", "phone number": "contact", mobile: "contact", contact: "contact", "contact #": "contact", "contact number": "contact", city: "city", location: "city", gender: "gender", dob: "dob", "date of birth": "dob", cnic: "cnic" },
+  personal: { name: "fullName", "full name": "fullName", email: "email", "email address": "email", phone: "contact", "phone number": "contact", mobile: "contact", "mobile no": "contact", "mobile number": "contact", telephone: "contact", "tel": "contact", contact: "contact", "contact #": "contact", "contact number": "contact", city: "city", location: "city", "current city": "city", gender: "gender", dob: "dob", "date of birth": "dob", cnic: "cnic" },
   academics: { degree: "degree", qualification: "degree", "field of study": "fieldOfStudy", major: "fieldOfStudy", institution: "institution", university: "institution", school: "institution", "completion year": "completionYear", "graduation year": "completionYear" },
   certifications: { certification: "degree", certificate: "degree", course: "degree", title: "degree", "field of study": "fieldOfStudy", specialization: "fieldOfStudy", issuer: "institution", institution: "institution", "issuing organization": "institution", year: "completionYear", "completion year": "completionYear" },
   experiences: { designation: "designation", "job title": "designation", position: "designation", role: "designation", organization: "organization", organisation: "organization", company: "organization", employer: "organization", city: "city", location: "city", from: "from", start: "from", "start date": "from", to: "to", end: "to", "end date": "to" },
@@ -29,11 +29,14 @@ const aliases: Record<string, Record<string, string>> = {
   skillEntries: { skill: "skill", tools: "tools", "tools and technologies": "tools", level: "level", proficiency: "level", practiced: "practiced", "years practiced": "practiced", duration: "practiced" },
   professionEntries: { profession: "profession", sector: "sector", industry: "sector", experience: "experience", "experience years": "experience", "years of experience": "experience" },
 };
-function clean(line: string) { return line.replace(/^[\s•●▪◦*-]+/, "").replace(/\s+/g, " ").trim(); }
+function clean(line: string) { return line.replace(/^[\s\u2022\u25cf\u25aa\u25e6*-]+/, "").replace(/\s+/g, " ").trim(); }
 function month(value: string): string {
-  const iso = /^(\d{4})[-/](\d{1,2})$/.exec(value.trim());
+  value = value.trim().replace(/\./g, "").replace(/([A-Za-z])\s*[,/-]\s*(?=\d{4}$)/, "$1 ");
+  const reverse = /^(\d{1,2})[/-](\d{4})$/.exec(value);
+  if (reverse && +reverse[1] >= 1 && +reverse[1] <= 12) return `${reverse[2]}-${reverse[1].padStart(2, "0")}`;
+  const iso = /^(\d{4})[-/](\d{1,2})$/.exec(value);
   if (iso && +iso[2] >= 1 && +iso[2] <= 12) return `${iso[1]}-${iso[2].padStart(2, "0")}`;
-  const named = /^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{4})$/i.exec(value.trim());
+  const named = /^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{4})$/i.exec(value.trim());
   if (!named) return "";
   const index = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(named[1].slice(0, 3).toLowerCase());
   return `${named[2]}-${String(index + 1).padStart(2, "0")}`;
@@ -76,19 +79,19 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
     if (row[key]) flush();
     row[key] = value;
   }
-  const lines = text.replace(/\r/g, "").split("\n").map(clean).filter(Boolean);
+  const lines = text.replace(/\r/g, "").replace(/\t/g, " | ").split("\n").map(clean).filter(Boolean);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const colon = /^([^:]{2,45}):\s*(.*)$/.exec(line);
-    const heading = headings.find(([pattern]) => pattern.test(colon?.[1] || line));
+    const heading = headings.find(([pattern]) => pattern.test((colon?.[1] || line).replace(/\s*[:|]$/, "").trim()));
     if (heading && (!colon || !colon[2] || ["skillEntries", "expertiseEntries", "professionEntries"].includes(heading[1]))) {
       flush(); section = heading[1];
       if (!colon?.[2]) continue;
     }
     const content = heading && colon?.[2] ? colon[2] : line;
-    if (section === "ignore" || section === "summary") continue;
+    if (!["personal", "academics", "experiences"].includes(section)) continue;
     const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
-    const key = label && aliases[section]?.[label[1].toLowerCase()];
+    const key = label && aliases[section]?.[label[1].toLowerCase().replace(/\.$/, "").trim()];
     if (key && label) { assign(key, label[2]); continue; }
     // Personal fields can also appear as unlabelled contact lines.
     if (section === "personal") {
@@ -98,11 +101,11 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
       if (phone) result.contact ||= phone;
       const cnic = /\b\d{5}-\d{7}-\d\b/.exec(content)?.[0];
       if (cnic) result.cnic ||= cnic;
-      const locationParts = content.split(/[,|•]/).map(part => part.trim().toLowerCase());
-      const city = cities.find(city => locationParts.includes(city.toLowerCase()));
+      const locationParts = content.replace(/^(?:address|based in|location)\s*:?\s*/i, "").split(/[,|•]/).map(part => part.trim().toLowerCase());
+      const city = cities.find(city => locationParts.includes(city.toLowerCase()) || content.toLowerCase().endsWith(", " + city.toLowerCase() + ", pakistan"));
       if (city) result.city ||= city;
       // Only a simple standalone name near the top; never infer gender/DOB.
-      if (i === 0 && /^[\p{L}][\p{L}.'-]*(?: [\p{L}][\p{L}.'-]*){1,4}$/u.test(content) && !/curriculum vitae|resume|cv|engineer|manager|developer|designer|accountant|officer/i.test(content)) result.fullName ||= content;
+      if (i < 3 && /^[\p{L}][\p{L}.'-]*(?: [\p{L}][\p{L}.'-]*){1,4}$/u.test(content) && !/curriculum vitae|resume|cv|engineer|manager|developer|designer|accountant|officer/i.test(content)) result.fullName ||= content;
       continue;
     }
     if (section === "skillEntries") {
@@ -120,29 +123,43 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
       // A profession heading is explicit evidence, but no industry/duration is inferred.
       assign("profession", content);
     } else if (section === "academics" || section === "certifications") {
-      const parts = content.split(/\s*[|;\t]\s*|\s+[–—]\s+/).map(clean).filter(Boolean);
-      const degree = /\b(?:bachelor|master|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|bcom|mcom|mbbs|bds|intermediate|matric|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i.test(content);
+      const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
+      const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
       const institution = /\b(?:university|college|institute|school|academy|board)\b/i;
-      if (degree || (section === "certifications" && !institution.test(parts[0]) && !/^\d/.test(parts[0]))) {
+      const degreePart = parts.find(part => degreePattern.test(part));
+      if (degreePart) {
         if (row.degree) flush();
-        row.degree = parts[0].replace(/\s*\(?\b(?:19|20)\d{2}(?:\s*[-–]\s*(?:19|20)\d{2})?\)?\s*$/, "").trim();
-        const field = /\bin\s+(.+)$/i.exec(row.degree) || /^(?:BS|BSc|MS|MSc|BBA|MBA|PhD)\s+(.+)$/i.exec(row.degree);
-        if (field) row.fieldOfStudy = field[1];
+        row.degree = degreePart.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
+        const field = /\bin\s+(.+)$/i.exec(row.degree) || /^(?:B\.?S\.?C?|M\.?S\.?C?|BBA|MBA|PhD)\s*\(?(.+?)\)?$/i.exec(row.degree);
+        if (field) row.fieldOfStudy = field[1].replace(/\)$/, "");
       }
-      const school = parts.find(part => institution.test(part) && (!degree || part !== parts[0]));
-      if (school) row.institution = school.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
+      const school = parts.find(part => institution.test(part) && (!degreePart || part !== degreePart));
+      if (school) {
+        if (row.institution && row.degree && !degreePart) flush();
+        row.institution = school.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
+      }
+      if (row.degree && !row.fieldOfStudy && !school && !degreePart && !/\d{4}|^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content) && content.length < 80) row.fieldOfStudy = content;
       const years = content.match(/\b(?:19|20)\d{2}\b/g);
       if (years && !/\b(?:present|current|ongoing|pursuing|expected)\b/i.test(content)) row.completionYear = years[years.length - 1];
     } else if (section === "experiences") {
-      const date = /((?:[A-Za-z]{3,9}\s+\d{4})|(?:\d{4}[-/]\d{2}))\s*(?:-|–|—|to)\s*((?:[A-Za-z]{3,9}\s+\d{4})|(?:\d{4}[-/]\d{2})|present|current)/i.exec(content);
+      const date = /((?:[A-Za-z]{3,9}\.?[\s,/-]+\d{4})|(?:\d{4}[-/]\d{1,2})|(?:\d{1,2}[/-]\d{4}))\s*(?:[-\u2013\u2014]|to)\s*((?:[A-Za-z]{3,9}\.?[\s,/-]+\d{4})|(?:\d{4}[-/]\d{1,2})|(?:\d{1,2}[/-]\d{4})|present|current|till date|ongoing)/i.exec(content);
       if (date) {
+        if (row.from) flush();
         row.from = month(date[1]); row.to = month(date[2]);
-        const prefix = content.slice(0, date.index).replace(/[|,\s–—-]+$/, "");
-        if (prefix && !row.designation) row.designation = prefix;
+        const prefix = content.slice(0, date.index).replace(/[|,\s\u2013\u2014-]+$/, "");
+        if (prefix) {
+          const header = prefix.split(/\s*(?:\||\bat\b|@)\s*/i);
+          if (!row.designation) row.designation = header[0];
+          else if (!row.organization && header[0] !== row.designation) row.organization = header[0];
+          if (header[1]) row.organization = header[1];
+          if (header[2]) row.city = header[2];
+        }
         continue;
       }
+      const knownCity = cities.find(city => city.toLowerCase() === content.replace(/,?\s*Pakistan$/i, "").toLowerCase());
+      if (knownCity) { row.city = knownCity; continue; }
       const at = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(content);
-      const parts = content.split(/\s*\|\s*|\s+[–—]\s+/);
+      const parts = content.split(/\s*\|\s*|\s+[\u2013\u2014]\s+/);
       const title = /\b(?:engineer|developer|manager|officer|executive|assistant|intern|analyst|accountant|designer|director|consultant|specialist|supervisor|teacher|lead|coordinator|recruiter|administrator|technician|nurse|chef|associate)\b/i.test(content);
       if (at || (title && content.length < 140 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content))) {
         if (row.designation) flush();
@@ -151,15 +168,14 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
         if (parts[2]) row.city = parts[2];
       } else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) {
         row.organization = content;
-      } else if (/^(?:managed|developed|led|responsible|created|worked|assisted|supported|implemented|designed|built|coordinated|delivered|maintained)\b/i.test(content)) {
-        (rows.expertiseEntries ||= []).push({ responsibility: content, details: "" });
+
       }
     }
   }
   flush();
   for (const [sectionKey, entries] of Object.entries(rows)) {
     const fields = layouts[sectionKey];
-    if (!fields) continue;
+    if (!fields || !["academics", "experiences"].includes(sectionKey)) continue;
     const normalized = entries.map(entry => Object.fromEntries(fields.map(key => [key, entry[key] || ""])));
     const unique = normalized.filter((entry, i) => normalized.findIndex(other => JSON.stringify(entry) === JSON.stringify(other)) === i);
     if (unique.length) result[sectionKey] = JSON.stringify(unique);
@@ -171,7 +187,7 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
 export function mergeCvDraft(existing: CvDraft, extracted: CvDraft): CvDraft {
   const merged = { ...existing };
   for (const [key, value] of Object.entries(extracted)) {
-    if (!value.trim() || key === "profileComplete" || key === "email") continue;
+    if (!value.trim() || !["fullName", "contact", "city", "gender", "dob", "cnic", "academics", "experiences"].includes(key)) continue;
     let blank = !merged[key]?.trim();
     if (layouts[key] && !blank) {
       try { const rows = JSON.parse(merged[key]); blank = Array.isArray(rows) && rows.every(row => row && typeof row === "object" && Object.values(row).every(v => !v)); } catch { /* Preserve an existing value. */ }
