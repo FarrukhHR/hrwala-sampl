@@ -564,13 +564,13 @@ function ResponsibilitiesInput({ value, onChange, name, readOnly = false }: {
   </label>;
 }
 
-type Experience = { designation: string; organization: string; city: string; from: string; to: string };
-const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "" });
+type Experience = { designation: string; organization: string; city: string; from: string; to: string; expertise: string };
+const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "", expertise: "" });
 function readExperiences(draft: Draft): Experience[] {
   try {
     const saved: unknown = JSON.parse(draft.experiences || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
-      ["designation", "organization", "city", "from", "to"].every(key => typeof entry[key] === "string"))) return trimTrailingEmpty(saved as Experience[]);
+      ["designation", "organization", "city", "from", "to"].every(key => typeof entry[key] === "string"))) return trimTrailingEmpty((saved as Experience[]).map(entry => ({ ...entry, expertise: typeof entry.expertise === "string" ? entry.expertise : "" })));
   } catch { /* Retain values from the earlier experience draft below. */ }
   return [{ ...emptyExperience(), designation: draft.role || "", organization: draft.company || "" }];
 }
@@ -1390,7 +1390,6 @@ export default function CandidateDashboard() {
           skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced, row.company])}
         /> : <section className="dashboard-profile">
           <h2>{sessionStorage.getItem("hrwala-profile-mode") === "edit" ? "Edit Profile" : "Create Profile"}</h2>
-          <h3 className="dashboard-mobile-step-heading">{steps[step]}</h3>
           <form className={`dashboard-step-form${(step >= 1 && step < steps.length) ? " is-academics" : ""}`} onSubmit={updateStep}>
           <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
@@ -1668,6 +1667,11 @@ export default function CandidateDashboard() {
                           </label>
                         </div>
                       </div>
+                      <label className="dashboard-field dashboard-experience-expertise"><span>Expertise</span>
+                        <input name={`experiences[${index}].expertise`} value={experience.expertise}
+                          placeholder="Enter your expertise" readOnly={isCompactEntry(index, experiences.length)}
+                          onChange={event => update("expertise", event.target.value)} />
+                      </label>
                       <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
                         value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
                         onChange={value => setExpertiseEntries(current => {

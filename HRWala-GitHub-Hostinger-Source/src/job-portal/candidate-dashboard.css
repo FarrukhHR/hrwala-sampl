@@ -903,3 +903,6 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-upload .dashboard-video-remove:hover{border-color:#d92d20;color:#d92d20}
 .dashboard-upload .dashboard-video-remove:disabled{opacity:.5;cursor:wait}
 .dashboard-upload .dashboard-video-remove:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
+
+.dashboard-experience-expertise{width:100%;margin-top:24px}
+.dashboard-experience-expertise input{width:100%;box-sizing:border-box}
