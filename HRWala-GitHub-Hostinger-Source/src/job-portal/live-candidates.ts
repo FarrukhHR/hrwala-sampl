@@ -65,8 +65,12 @@ function parseRows(value: unknown, kind = ""): ProfileRow[] {
     if (kind === "academic") return [row.degree, row.fieldOfStudy, row.institution, row.completionYear || row.completionTo || row.completionFrom].map(cell => String(cell || ""));
     if (kind === "profession") return [row.profession, row.sector, row.experience].map(cell => String(cell || ""));
     if (kind === "experience") {
+      const now = new Date();
       const start = /^(\d{4})-(\d{2})$/.exec(row.from || "");
-      const end = /^(\d{4})-(\d{2})$/.exec(row.to || "");
+      const end =
+        row.to === "Present"
+          ? [String(now.getFullYear()), String(now.getFullYear()), String(now.getMonth() + 1)]
+          : /^(\d{4})-(\d{2})$/.exec(row.to || "");
       const months = start && end ? Math.max(0, (Number(end[1]) - Number(start[1])) * 12 + Number(end[2]) - Number(start[2])) : 0;
       const duration = row.period || (start && end ? `${Math.floor(months / 12)} years ${months % 12} months` : "");
       return [row.designation, row.organization, row.city, row.from, row.to, duration].map(cell => String(cell || ""));

@@ -581,9 +581,14 @@ function readExperiences(draft: Draft): Experience[] {
   return [{ ...emptyExperience(), designation: draft.role || "", organization: draft.company || "" }];
 }
 function experiencePeriod(from: string, to: string) {
-  if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(to) || to < from) return "";
+  const now = new Date();
+  const resolvedTo =
+    to === "Present"
+      ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+      : to;
+  if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(resolvedTo) || resolvedTo < from) return "";
   const [startYear, startMonth] = from.split("-").map(Number);
-  const [endYear, endMonth] = to.split("-").map(Number);
+  const [endYear, endMonth] = resolvedTo.split("-").map(Number);
   const months = (endYear - startYear) * 12 + endMonth - startMonth;
   const years = Math.floor(months / 12), remainder = months % 12;
   return [years ? years + (years === 1 ? " year" : " years") : "", remainder || !years ? remainder + (remainder === 1 ? " month" : " months") : ""].filter(Boolean).join(", ");
@@ -633,6 +638,7 @@ function hasCurrentProfileCache(draft: Draft): boolean {
 
 
 function formatProfileMonth(value: string) {
+  if (value === "Present") return "Present";
   if (!/^\d{4}-\d{2}$/.test(value)) return "";
   const [year, month] = value.split("-").map(Number);
   if (month < 1 || month > 12) return "";
@@ -1109,7 +1115,7 @@ export default function CandidateDashboard() {
       if (!photoUrl) return "Please upload your profile picture before continuing.";
       return null;
     }
-    if (stepIndex === 1 && experiences.some(entry => entry.from && entry.to && entry.to < entry.from)) {
+    if (stepIndex === 1 && experiences.some(entry => entry.from && entry.to && entry.to !== "Present" && entry.to < entry.from)) {
       return "Experience end date must be on or after the start date.";
     }
     return null;
@@ -1632,6 +1638,7 @@ export default function CandidateDashboard() {
                 <div className="dashboard-academic-entries">
                   {experiences.map((experience, index) => {
                     const update = (name: keyof Experience, value: string) => setExperiences(current => current.map((entry, row) => row === index ? { ...entry, [name]: value } : entry));
+                    const isCurrentJob = index === 0 && experience.to === "Present";
                     return <div className={`dashboard-academic-entry${isCompactEntry(index, experiences.length) ? " is-compact" : ""}`} key={index}>
                       {(index > 0 || index < experiences.length - 1) && <div className="dashboard-academic-entry-title">
                         <h4>Experience {index + 1}</h4>
@@ -1670,11 +1677,31 @@ export default function CandidateDashboard() {
                         ))}
                         <div className="dashboard-experience-dates">
                           <ExperienceDate label="From" name={`experiences[${index}].from`} value={experience.from} onChange={value => update("from", value)} />
-                          <ExperienceDate label="To" name={`experiences[${index}].to`} value={experience.to} minimum={experience.from} onChange={value => update("to", value)} />
-                          <label className="dashboard-field dashboard-experience-period"><span>Period</span>
-                            <input name={`experiences[${index}].period`} value={experiencePeriod(experience.from, experience.to)}
-                              placeholder="Auto-calculated" readOnly />
-                          </label>
+                          {isCurrentJob ? (
+                            <label className="dashboard-field dashboard-month-field">
+                              <span>To</span>
+                              <input name={`experiences[${index}].to`} value="Present" readOnly />
+                            </label>
+                          ) : (
+                            <ExperienceDate label="To" name={`experiences[${index}].to`} value={experience.to} minimum={experience.from} onChange={value => update("to", value)} />
+                          )}
+                          <div className="dashboard-experience-period-wrap">
+                            <label className="dashboard-field dashboard-experience-period"><span>Period</span>
+                              <input name={`experiences[${index}].period`} value={experiencePeriod(experience.from, experience.to)}
+                                placeholder="Auto-calculated" readOnly />
+                            </label>
+                            {index === 0 && (
+                              <label className="dashboard-current-job">
+                                <input
+                                  type="checkbox"
+                                  name="experiences[0].currentJob"
+                                  checked={isCurrentJob}
+                                  onChange={event => update("to", event.target.checked ? "Present" : "")}
+                                />
+                                <span>Current job</span>
+                              </label>
+                            )}
+                          </div>
                         </div>
                       </div>
                       <label className="dashboard-field dashboard-experience-expertise">
