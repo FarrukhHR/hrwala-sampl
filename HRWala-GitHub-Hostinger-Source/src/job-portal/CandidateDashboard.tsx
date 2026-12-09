@@ -363,6 +363,7 @@ function CommaInput({
   placeholder,
   required = false,
   readOnly = false,
+  maxLength,
 }: {
   readOnly?: boolean;
   required?: boolean;
@@ -371,10 +372,16 @@ function CommaInput({
   name: string;
   label: string;
   placeholder: string;
+  maxLength?: number;
 }) {
   const tools = value ? value.split(",").map(tool => tool.trim()).filter(Boolean) : [];
   const [current, setCurrent] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const committedText = tools.join(", ");
+  const remainingForCurrent = maxLength !== undefined
+    ? Math.max(0, maxLength - (committedText ? committedText.length + 2 : 0))
+    : undefined;
+  const totalLength = committedText.length + (committedText && current ? 2 : 0) + current.length;
 
   useEffect(() => {
     if (document.activeElement === input.current) {
@@ -382,23 +389,35 @@ function CommaInput({
     }
   }, [value]);
 
-  function commit(text = current) {
-    if (readOnly) return;
+  function commit(text = current): string {
+    if (readOnly) return committedText;
     const additions = text.split(/[,\n]+/).map(tool => tool.trim()).filter(Boolean);
     if (!additions.length) {
       setCurrent("");
-      return;
+      return committedText;
     }
     const next = [...tools];
     additions.forEach(tool => {
+      if (maxLength !== undefined) {
+        const baseLength = next.length ? next.join(", ").length + 2 : 0;
+        const budget = maxLength - baseLength;
+        if (budget <= 0) return;
+        const clipped = tool.slice(0, budget).trim();
+        if (!clipped || next.some(existing => existing.toLowerCase() === clipped.toLowerCase())) return;
+        next.push(clipped);
+        return;
+      }
       if (!next.some(existing => existing.toLowerCase() === tool.toLowerCase())) next.push(tool);
     });
-    onChange(next.join(", "));
+    const nextValue = next.join(", ");
+    onChange(nextValue);
     setCurrent("");
+    return nextValue;
   }
 
   return (
-    <span className="dashboard-tools-input" onClick={() => input.current?.focus()}
+    <>
+      <span className="dashboard-tools-input" onClick={() => input.current?.focus()}
       onFocus={event => event.target.scrollIntoView({ block: "nearest", inline: "nearest" })}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
@@ -434,18 +453,23 @@ function CommaInput({
         tabIndex={readOnly ? -1 : undefined}
         required={required && !value.trim()}
         value={current}
-        placeholder={tools.length ? "Add another..." : placeholder}
+        placeholder={remainingForCurrent === 0 ? "" : tools.length ? "Add another..." : placeholder}
         onChange={event => {
           const next = event.target.value;
           if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(next)) {
             commit(next);
           } else if (!(event.nativeEvent as InputEvent).isComposing && next.includes(",")) {
             const parts = next.split(",");
-            const tail = parts.pop() ?? "";
-            commit(parts.join(","));
-            setCurrent(tail.trimStart());
+            const tail = (parts.pop() ?? "").trimStart();
+            const committedAfter = commit(parts.join(","));
+            if (maxLength !== undefined) {
+              const tailLimit = Math.max(0, maxLength - (committedAfter ? committedAfter.length + 2 : 0));
+              setCurrent(tail.slice(0, tailLimit));
+            } else {
+              setCurrent(tail);
+            }
           } else {
-            setCurrent(next);
+            setCurrent(remainingForCurrent !== undefined ? next.slice(0, remainingForCurrent) : next);
           }
         }}
         onBlur={() => commit()}
@@ -460,7 +484,11 @@ function CommaInput({
         }}
       />
       <input type="hidden" name={name} value={value} required={required} />
-    </span>
+      </span>
+      {maxLength !== undefined && !readOnly && (
+        <small className="dashboard-comma-count">{totalLength}/{maxLength}</small>
+      )}
+    </>
   );
 }
 function DurationInput({
@@ -1707,7 +1735,7 @@ export default function CandidateDashboard() {
                       <label className="dashboard-field dashboard-experience-expertise">
                         <span>Expertise <span className="dashboard-responsibilities-guidance">(Keywords - separated by commas) &mdash; Add keywords to help companies find you</span></span>
                         <CommaInput name={`experiences[${index}].expertise`} label="Expertise keywords" value={experience.expertise}
-                          placeholder="e.g. Administration, Training" readOnly={isCompactEntry(index, experiences.length)}
+                          placeholder="e.g. Administration, Training" maxLength={400} readOnly={isCompactEntry(index, experiences.length)}
                           onChange={value => update("expertise", value)} />
                       </label>
                       <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
