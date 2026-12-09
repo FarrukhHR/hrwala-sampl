@@ -1150,8 +1150,19 @@ export default function CandidateDashboard() {
       if (!photoUrl) return "Please upload your profile picture before continuing.";
       return null;
     }
-    if (stepIndex === 1 && experiences.some(entry => entry.from && entry.to && entry.to !== "Present" && entry.to < entry.from)) {
-      return "Experience end date must be on or after the start date.";
+    if (stepIndex === 1) {
+      if (experiences.some(entry => entry.from && entry.to && entry.to !== "Present" && entry.to < entry.from)) {
+        return "Experience end date must be on or after the start date.";
+      }
+      for (let idx = 0; idx < experiences.length; idx++) {
+        const entry = expertiseEntries[idx];
+        const rawResp = entry ? [entry.responsibility, entry.details].filter(Boolean).join("\n") : "";
+        const respLen = richTextToPlainText(rawResp).length;
+        if (respLen > 2000) {
+          const excess = respLen - 2000;
+          return `Responsibilities exceed 2000 characters. Please remove ${excess} ${excess === 1 ? "character" : "characters"}.`;
+        }
+      }
     }
     return null;
   }
@@ -1762,6 +1773,11 @@ export default function CandidateDashboard() {
                   <button type="button" onClick={event => {
                     const form = event.currentTarget.form;
                     if (!form?.reportValidity()) return;
+                    const stepErr = validateStepData(1);
+                    if (stepErr) {
+                      setSaveNotice(stepErr);
+                      return;
+                    }
                     setExperiences(current => {
                       const next = [...current, emptyExperience()];
                       setExpandedEntries(entries => ({ ...entries, [step]: next.length - 1 }));

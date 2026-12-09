@@ -293,26 +293,6 @@ function placeCaretAtStart(el: HTMLElement) {
   sel.addRange(range);
 }
 
-function truncateDomText(root: HTMLElement, maxChars: number) {
-  let remaining = maxChars;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const toRemove: Node[] = [];
-  let current = walker.nextNode();
-  while (current) {
-    const raw = (current.nodeValue || "").replace(/\u200B/g, "");
-    if (remaining <= 0) {
-      toRemove.push(current);
-    } else if (raw.length > remaining) {
-      current.nodeValue = raw.slice(0, remaining);
-      remaining = 0;
-    } else {
-      remaining -= raw.length;
-    }
-    current = walker.nextNode();
-  }
-  toRemove.forEach((n) => n.parentNode?.removeChild(n));
-}
-
 export default function ResponsibilitiesEditor({
   value,
   onChange,
@@ -332,10 +312,23 @@ export default function ResponsibilitiesEditor({
   const [isBold, setIsBold] = useState(false);
   const [fontSize, setFontSize] = useState<string>("14px");
   const [listKind, setListKind] = useState<ListKind>("none");
+  const [hadExceeded, setHadExceeded] = useState(false);
 
   const plainText = richTextToPlainText(value);
   const charCount = plainText.length;
   const isEmpty = plainText.trim().length === 0;
+  const excessChars = Math.max(0, charCount - MAX_CHARS);
+  const isOverLimit = excessChars > 0;
+  const isGreenComplete =
+    !isOverLimit && (charCount === MAX_CHARS || (hadExceeded && charCount > 0 && charCount <= MAX_CHARS));
+
+  useEffect(() => {
+    if (charCount > MAX_CHARS) {
+      setHadExceeded(true);
+    } else if (charCount === 0) {
+      setHadExceeded(false);
+    }
+  }, [charCount]);
 
   useEffect(() => {
     const el = editorRef.current;
@@ -636,14 +629,7 @@ export default function ResponsibilitiesEditor({
     const pasted = event.clipboardData.getData("text/plain");
     if (!pasted) return;
 
-    const sel = window.getSelection();
-    const selectedLen = sel ? sel.toString().replace(/\u200B/g, "").length : 0;
-    const currentLen = richTextToPlainText(el.innerHTML).length;
-    const remaining = Math.max(0, MAX_CHARS - (currentLen - selectedLen));
-    if (remaining <= 0) return;
-
-    const clipped = pasted.slice(0, remaining);
-    document.execCommand("insertText", false, clipped);
+    document.execCommand("insertText", false, pasted);
     emitChange();
   };
 
@@ -656,7 +642,15 @@ export default function ResponsibilitiesEditor({
         </span>
       </span>
 
-      <div className="resp-editor-shell">
+      <div
+        className={`resp-editor-shell${
+          !readOnly && isOverLimit
+            ? " is-over-limit"
+            : !readOnly && isGreenComplete
+              ? " is-limit-ok"
+              : ""
+        }`}
+      >
         {!readOnly && (
           <div className="resp-editor-toolbar" role="toolbar" aria-label="Responsibilities formatting">
             <div className="resp-toolbar-group">
@@ -744,41 +738,30 @@ export default function ResponsibilitiesEditor({
             onBeforeInput={(event) => {
               if (readOnly) {
                 event.preventDefault();
-                return;
-              }
-              const native = event.nativeEvent as InputEvent;
-              if (
-                native.inputType &&
-                native.inputType.startsWith("insert") &&
-                native.inputType !== "insertOrderedList" &&
-                native.inputType !== "insertUnorderedList"
-              ) {
-                const el = editorRef.current;
-                const sel = window.getSelection();
-                const selectedLen = sel ? sel.toString().replace(/\u200B/g, "").length : 0;
-                const currLen = el ? richTextToPlainText(el.innerHTML).length : 0;
-                if (currLen - selectedLen >= MAX_CHARS) {
-                  event.preventDefault();
-                }
               }
             }}
             onInput={() => {
-              const el = editorRef.current;
-              if (!el) return;
-              const currentPlain = richTextToPlainText(el.innerHTML);
-              if (currentPlain.length > MAX_CHARS) {
-                truncateDomText(el, MAX_CHARS);
-              }
               emitChange();
             }}
           />
           {!readOnly && (
-            <small className="resp-editor-count">
-              {Math.min(charCount, MAX_CHARS)}/{MAX_CHARS}
+            <small
+              className={`resp-editor-count${
+                isOverLimit ? " is-over" : isGreenComplete ? " is-complete" : ""
+              }`}
+            >
+              {charCount}/{MAX_CHARS}
             </small>
           )}
         </div>
       </div>
+
+      {!readOnly && isOverLimit && (
+        <small className="resp-editor-error" role="alert">
+          Maximum {MAX_CHARS} characters exceeded &mdash; remove {excessChars}{" "}
+          {excessChars === 1 ? "character" : "characters"}
+        </small>
+      )}
 
       <input type="hidden" name={name} value={value} />
     </div>

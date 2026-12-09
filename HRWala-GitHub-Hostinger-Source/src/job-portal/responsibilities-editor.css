@@ -25,6 +25,15 @@
   border-color: #0144ab;
 }
 
+.resp-editor-shell.is-over-limit,
+.resp-editor-shell.is-over-limit:focus-within {
+  border-color: #dc2626;
+}
+
+.resp-editor-shell.is-limit-ok {
+  border-color: #16a34a;
+}
+
 .resp-editor-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -158,11 +167,34 @@
   right: 12px;
   bottom: 7px;
   color: #748298;
-  font: 400 10px/1 DashboardPoppins, sans-serif;
+  font: 500 10.5px/1.2 DashboardPoppins, sans-serif;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 1px 3px;
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.resp-editor-count.is-over {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+  font-weight: 700;
+}
+
+.resp-editor-count.is-complete {
+  color: #15803d;
+  background: #dcfce7;
+  border-color: #86efac;
+  font-weight: 700;
+}
+
+.resp-editor-error {
+  display: block;
+  margin-top: 5px;
+  color: #dc2626;
+  font: 600 11.5px/1.35 DashboardPoppins, sans-serif;
 }
 
 /* Shared list & inline formatting rules inside editor AND read-only profile views */
