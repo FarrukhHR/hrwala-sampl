@@ -1677,7 +1677,7 @@ export default function CandidateDashboard() {
                         <CommaInput name={`experiences[${index}].expertise`} label="Expertise keywords" value={experience.expertise}
                           placeholder="e.g. Administration, Training" readOnly={isCompactEntry(index, experiences.length)}
                           onChange={value => update("expertise", value)} />
-                        <small className="dashboard-details-hint">These keywords help employers find you when they search.</small>
+                        <small className="dashboard-details-hint">This will help companies shortlisting you</small>
                       </label>
                       <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
                         value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
