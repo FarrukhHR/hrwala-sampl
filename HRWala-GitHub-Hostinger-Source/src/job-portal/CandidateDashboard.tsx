@@ -1678,11 +1678,10 @@ export default function CandidateDashboard() {
                         </div>
                       </div>
                       <label className="dashboard-field dashboard-experience-expertise">
-                        <span>Expertise <span className="dashboard-responsibilities-guidance">(Keywords - separated by commas)</span></span>
+                        <span>Expertise <span className="dashboard-responsibilities-guidance">(Keywords - separated by commas) &mdash; Add keywords to help companies find you</span></span>
                         <CommaInput name={`experiences[${index}].expertise`} label="Expertise keywords" value={experience.expertise}
                           placeholder="e.g. Administration, Training" readOnly={isCompactEntry(index, experiences.length)}
                           onChange={value => update("expertise", value)} />
-                        <small className="dashboard-details-hint">This will help companies shortlisting you</small>
                       </label>
                       <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
                         value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
