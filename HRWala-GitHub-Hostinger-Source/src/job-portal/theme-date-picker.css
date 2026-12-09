@@ -1,19 +1,482 @@
-.hr-date-picker{position:relative;display:block;min-width:0;width:100%;font-family:DashboardPoppins,sans-serif}
-.hr-date-picker input.hr-date-value{width:100%;box-sizing:border-box;padding-right:42px!important;color-scheme:light}
-.hr-date-value::-webkit-calendar-picker-indicator{display:none}
-.hr-date-picker button.hr-date-open{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:6px;background:transparent;color:#0144ab;cursor:pointer}
-.hr-date-picker .hr-date-panel{position:fixed;z-index:1000;display:block;box-sizing:border-box;width:300px;max-width:calc(100vw - 40px);padding:14px;border:1px solid #c8d9ee;border-radius:12px;background:#fff;color:#20344e;box-shadow:0 8px 28px #0144ab1a;font:400 12px/1.4 DashboardPoppins,sans-serif;text-align:center}
-.hr-date-picker .hr-date-header{display:grid;grid-template-columns:28px minmax(0,1fr) 78px 28px;gap:5px;align-items:center;margin-bottom:12px}
-.hr-date-picker .hr-date-header select{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:3px;border:1px solid #c8d9ee;border-radius:6px;background:#f5f8fd;color:#0144ab;font:600 11px DashboardPoppins,sans-serif}
-.hr-date-picker .hr-date-panel button{min-width:0;min-height:32px;padding:4px;border:0;border-radius:6px;background:#fff;color:#0144ab;font:600 12px DashboardPoppins,sans-serif;cursor:pointer;box-shadow:none;transform:none}
-.hr-date-picker .hr-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.hr-date-picker .hr-date-weekday{display:block;padding:5px 0;color:#748298;font-size:10px;font-weight:600}
-.hr-date-picker .hr-date-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.hr-date-picker .hr-date-panel button:hover:not(:disabled){background:#edf5ff}
-.hr-date-picker .hr-date-panel button[aria-pressed=true]{background:#0144ab;color:white}
-.hr-date-picker .hr-date-panel button[aria-current=date]{outline:1px solid #f6ac04;outline-offset:-1px}
-.hr-date-picker .hr-date-panel button:disabled{color:#b8c7d9;cursor:not-allowed}
-.hr-date-picker .hr-date-footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e5ebf3}
-.hr-date-picker button:focus-visible,.hr-date-picker select:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
-.dashboard-academic-entry.is-compact .hr-date-panel .hr-date-weekday{display:block}
-@media(max-width:520px){.hr-date-picker .hr-date-panel{position:fixed;top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%);width:320px;z-index:1000}}
+.hr-date-picker {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-family: DashboardPoppins, HRwalaPoppins, sans-serif;
+}
+
+.hr-date-picker input.hr-date-value {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 44px !important;
+  cursor: pointer;
+  background-color: #ffffff;
+  color: #13243d;
+  text-overflow: ellipsis;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.hr-date-picker:has(.hr-date-clear-inline) input.hr-date-value {
+  padding-right: 70px !important;
+}
+
+.hr-date-picker input.hr-date-value::placeholder {
+  color: #748298;
+}
+
+.hr-date-picker.is-open input.hr-date-value {
+  border-color: #0144ab;
+  box-shadow: 0 0 0 3px rgba(1, 68, 171, 0.14);
+}
+
+.hr-date-picker button.hr-date-clear-inline {
+  position: absolute;
+  right: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5fb;
+  color: #576780;
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.hr-date-picker button.hr-date-clear-inline:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.hr-date-picker button.hr-date-open {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #eff5ff;
+  color: #0144ab;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.hr-date-picker button.hr-date-open:hover,
+.hr-date-picker.is-open button.hr-date-open {
+  background: #0144ab;
+  color: #ffffff;
+}
+
+/* Mobile backdrop hidden on desktop */
+.hr-date-backdrop {
+  display: none;
+}
+
+/* Portal Calendar Panel */
+.hr-date-portal-panel {
+  position: fixed;
+  z-index: 26000;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 16px 15px 14px;
+  border: 1px solid #d5e2f5;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #13243d;
+  box-shadow: 0 18px 44px rgba(1, 68, 171, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+  font: 500 12.5px/1.35 DashboardPoppins, HRwalaPoppins, sans-serif;
+  overflow: hidden;
+  animation: hr-date-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.hr-date-portal-panel.is-flipped {
+  transform: translateY(-100%);
+}
+
+.hr-date-portal-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0144ab 0%, #2563eb 65%, #f6ac04 100%);
+}
+
+@keyframes hr-date-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hr-date-portal-panel.is-flipped {
+  animation: hr-date-in-up 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes hr-date-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% + 4px)) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-100%) scale(1);
+  }
+}
+
+.hr-date-header {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.hr-date-nav-btn {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #dbe7fa;
+  border-radius: 9px;
+  background: #f8fbff;
+  color: #0144ab;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.hr-date-nav-btn:hover:not(:disabled) {
+  background: #eff5ff;
+  border-color: #a9c4f2;
+}
+
+.hr-date-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hr-date-header-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hr-date-pill-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid #d5e2f5;
+  border-radius: 9px;
+  background: #f4f8ff;
+  color: #0144ab;
+  font: 700 13px/1.2 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.hr-date-pill-btn:hover {
+  background: #e6f0ff;
+  border-color: #a9c4f2;
+}
+
+.hr-date-caret {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.hr-date-range-title {
+  font: 700 13.5px/1.2 DashboardPoppins, HRwalaPoppins, sans-serif;
+  color: #0144ab;
+}
+
+/* Days Grid */
+.hr-date-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.hr-date-weekday {
+  display: block;
+  padding: 4px 0 6px;
+  text-align: center;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.hr-date-blank {
+  display: block;
+  height: 36px;
+}
+
+.hr-date-days button {
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #13243d;
+  font: 600 12.5px/1 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.hr-date-days button:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: #eff5ff;
+  color: #0144ab;
+}
+
+.hr-date-days button[aria-current="date"]:not([aria-pressed="true"]) {
+  outline: 1.5px solid #f6ac04;
+  outline-offset: -1.5px;
+  color: #b45309;
+  font-weight: 700;
+}
+
+.hr-date-days button[aria-pressed="true"] {
+  background: #0144ab;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(1, 68, 171, 0.25);
+}
+
+.hr-date-days button:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+/* Months & Years 3-Column Grid */
+.hr-date-years-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hr-date-year-jump input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid #cbd9ef;
+  border-radius: 9px;
+  background: #f8fbff;
+  color: #13243d;
+  font: 500 12.5px/1.2 DashboardPoppins, HRwalaPoppins, sans-serif;
+}
+
+.hr-date-year-jump input:focus {
+  outline: 2px solid rgba(1, 68, 171, 0.16);
+  border-color: #0144ab;
+  background: #ffffff;
+}
+
+.hr-date-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.hr-date-grid-3 button {
+  appearance: none;
+  height: 40px;
+  padding: 0 6px;
+  border: 1px solid #e6edf8;
+  border-radius: 10px;
+  background: #f9fbff;
+  color: #13243d;
+  font: 600 13px/1 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.hr-date-grid-3 button:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: #eff5ff;
+  border-color: #b7cef5;
+  color: #0144ab;
+}
+
+.hr-date-grid-3 button[aria-current="date"]:not([aria-pressed="true"]) {
+  border-color: #f6ac04;
+  color: #b45309;
+  font-weight: 700;
+}
+
+.hr-date-grid-3 button[aria-pressed="true"] {
+  background: #0144ab;
+  border-color: #0144ab;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(1, 68, 171, 0.22);
+}
+
+.hr-date-grid-3 button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Future Deadline Presets */
+.hr-date-presets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed #e2eaf6;
+}
+
+.hr-date-presets-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.hr-date-preset-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hr-date-preset-pills button {
+  appearance: none;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid #d5e2f5;
+  border-radius: 999px;
+  background: #f4f8ff;
+  color: #0144ab;
+  font: 700 11.5px/1 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.hr-date-preset-pills button:hover,
+.hr-date-preset-pills button.is-selected {
+  background: #0144ab;
+  border-color: #0144ab;
+  color: #ffffff;
+}
+
+/* Footer */
+.hr-date-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #edf2f9;
+}
+
+.hr-date-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hr-date-footer button {
+  appearance: none;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font: 700 12px/1 DashboardPoppins, HRwalaPoppins, sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.hr-date-footer-primary {
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.hr-date-footer-primary:hover:not(:disabled) {
+  background: #fef3c7;
+}
+
+.hr-date-footer-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hr-date-footer-ghost {
+  border: 0;
+  background: transparent;
+  color: #475569;
+}
+
+.hr-date-footer-ghost:hover {
+  background: #f1f5fb;
+  color: #0144ab;
+}
+
+.hr-date-portal-panel button:focus-visible,
+.hr-date-picker button:focus-visible {
+  outline: 2px solid #f6ac04;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .hr-date-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25999;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(2px);
+  }
+
+  .hr-date-portal-panel,
+  .hr-date-portal-panel.is-flipped {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(344px, calc(100vw - 24px));
+    padding: 18px 16px 16px;
+    animation: none;
+  }
+
+  .hr-date-days button {
+    height: 40px;
+    font-size: 13.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-date-portal-panel,
+  .hr-date-portal-panel.is-flipped {
+    animation: none;
+  }
+}
