@@ -555,18 +555,18 @@ function ResponsibilitiesInput({ value, onChange, name, readOnly = false }: {
   value: string; onChange: (value: string) => void; name: string; readOnly?: boolean;
 }) {
   return <label className="dashboard-field dashboard-responsibilities">
-    <span>Key Responsibilities <span className="dashboard-responsibilities-guidance">(Add Key Responsibilities to help companies find you)</span></span>
-    <textarea name={name} value={value} maxLength={150} readOnly={readOnly} tabIndex={readOnly ? -1 : undefined}
+    <span>Responsibilities <span className="dashboard-responsibilities-guidance">(Add Responsibilities to help companies find you)</span></span>
+    <textarea name={name} value={value} maxLength={2000} readOnly={readOnly} tabIndex={readOnly ? -1 : undefined}
       placeholder={"Example:\n\u2022 Managed daily team schedules, solved customer problems, and tracked sales."}
       onChange={event => {
         const input = event.currentTarget;
         const caret = input.selectionStart;
         const next = responsibilityBullets(input.value);
         const nextCaret = responsibilityBullets(input.value.slice(0, caret)).length;
-        onChange(next.slice(0, 150));
-        requestAnimationFrame(() => input.setSelectionRange(Math.min(nextCaret, 150), Math.min(nextCaret, 150)));
+        onChange(next.slice(0, 2000));
+        requestAnimationFrame(() => input.setSelectionRange(Math.min(nextCaret, 2000), Math.min(nextCaret, 2000)));
       }} />
-    <small className="dashboard-responsibilities-count">{value.length}/150</small>
+    <small className="dashboard-responsibilities-count">{value.length}/2000</small>
   </label>;
 }
 
