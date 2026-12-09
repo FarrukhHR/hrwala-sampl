@@ -1,6 +1,8 @@
 import type { PostedJobRecord } from "./EmployerJobPost";
 import type { CandidateDirectoryRecord } from "./live-candidates";
 
+const plainCell = (v?: string) => (v || "").replace(/<[^>]+>/g, " ");
+
 export type EmployeeFilters = Record<
   | "role"
   | "city"
@@ -221,7 +223,7 @@ export function scoreEmployeeForJobSpec(
 
   const skillsRaw = [
     ...c.skills.flatMap((row) => [row[0] || "", row[1] || ""]),
-    ...c.expertise.flatMap((row) => [row[0] || "", row[1] || ""]),
+    ...c.expertise.flatMap((row) => [plainCell(row[0]), plainCell(row[1])]),
     c.headline,
   ].join(" ");
   const skillsNorm = text(skillsRaw);
@@ -432,7 +434,7 @@ export function matchesEmployee(
     roles,
     c.city,
     c.sector,
-    ...c.expertise.flat(),
+    ...c.expertise.flat().map(plainCell),
     ...c.skills.flat(),
     ...c.academics.flat(),
     ...c.certifications.flat(),
@@ -465,7 +467,7 @@ export function matchesEmployee(
         : has(c.experienceYears, filter.experience))) &&
     commaMatch(c.skills.map((row) => row[0]).join(" "), filter.skills) &&
     commaMatch(
-      [...c.skills.flatMap((row) => [row[0], row[1]]), ...c.expertise.map((row) => row[1])].join(
+      [...c.skills.flatMap((row) => [row[0], row[1]]), ...c.expertise.map((row) => plainCell(row[1]))].join(
         " ",
       ),
       filter.technical,

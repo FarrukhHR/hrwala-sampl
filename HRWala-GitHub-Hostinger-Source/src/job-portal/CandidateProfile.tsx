@@ -2,6 +2,7 @@ import { useState } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
+import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
 
 type Row = string[];
 export type CandidateProfileProps = {
@@ -21,17 +22,17 @@ export type CandidateProfileProps = {
 const assets = '/assets/portal-account/';
 const shown = (value?: string) => value?.trim() || 'Not provided';
 
-function ProfileTable({ title, columns, rows, className = '' }: {
-  title: string; columns: string[]; rows: Row[]; className?: string;
+function ProfileTable({ title, columns, rows, className = '', richFirstColumn = false }: {
+  title: string; columns: string[]; rows: Row[]; className?: string; richFirstColumn?: boolean;
 }) {
-  const populated = rows.filter(row => row.some(value => value?.trim()));
+  const populated = rows.filter(row => row.some(value => richTextToPlainText(value || '').trim()));
   return <section className={`candidate-profile-section ${className}`} aria-label={title}>
     <h2>{title}</h2>
     {populated.length ? <table>
       <caption className="profile-sr-only">{title}</caption>
       <thead><tr>{columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
       <tbody>{populated.map((row, index) => <tr key={index}>
-        {columns.map((column, cell) => <td key={column} data-label={column}>{shown(row[cell])}</td>)}
+        {columns.map((column, cell) => <td key={column} data-label={column}>{richFirstColumn && cell === 0 ? <RichResponsibilities html={row[cell]} /> : shown(row[cell])}</td>)}
       </tr>)}</tbody>
     </table> : <p className="candidate-profile-empty">Not provided</p>}
   </section>;
@@ -90,7 +91,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
     <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
     <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
-    <ProfileTable title="Expertise" columns={['Responsibility', 'Details']} rows={expertise} className="candidate-profile-expertise" />
+    <ProfileTable title="Responsibilities" columns={expertise.some(row => row[1]?.trim()) ? ['Responsibilities', 'Details'] : ['Responsibilities']} rows={expertise} className="candidate-profile-expertise" richFirstColumn />
     <ProfileTable title="Skill Set" columns={['Skill', 'Skill level', 'Years practiced', 'Company']} rows={skills.map(row => [row[0], row[2], row[3], row[4] || ''])} />
     {videoUrl && !exportMode && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
       <h2>Profile Video</h2>

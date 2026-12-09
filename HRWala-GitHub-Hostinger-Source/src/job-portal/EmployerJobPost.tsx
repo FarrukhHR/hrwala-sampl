@@ -577,10 +577,33 @@ export default function EmployerJobPost({
 
           <fieldset className="ejp-field ejp-span-2 ejp-benefits-field">
             <legend>Benefits</legend>
-            <div className="ejp-benefits-input">
+            <div className="ejp-benefits-input" onClick={() => document.getElementById('ejp-benefit-entry')?.focus()}>
               {benefits.map(benefit => <span className="ejp-benefit-tag" key={benefit}>
                 <span>{benefit}</span>
-                <button type="button" aria-label={`Remove ${benefit}`} onMouseDown={event => event.preventDefault()} onClick={() => setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }))}>×</button>
+                <span
+                  role="button"
+                  className="ejp-benefit-tag-remove"
+                  tabIndex={0}
+                  aria-label={`Remove ${benefit}`}
+                  onMouseDown={event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                  }}
+                  onClick={event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }));
+                    document.getElementById('ejp-benefit-entry')?.focus();
+                  }}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Backspace' || event.key === 'Delete') {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }));
+                      document.getElementById('ejp-benefit-entry')?.focus();
+                    }
+                  }}
+                >×</span>
               </span>)}
               <input id="ejp-benefit-entry" type="text" name="benefitEntry" aria-label="Add a benefit" aria-describedby="ejp-benefit-help" value={benefitInput} placeholder={benefits.length ? 'Add another benefit' : 'Type a benefit and press comma (,)'} onChange={event => {
                 const value = event.target.value;
@@ -598,8 +621,14 @@ export default function EmployerJobPost({
                 if (event.nativeEvent.isComposing) return;
                 if (event.key === ',' || event.key === 'Enter') {
                   event.preventDefault(); addBenefits(benefitInput);
+                  return;
                 }
-                if (event.key === 'Backspace' && !benefitInput && benefits.length) {
+                if (
+                  event.key === 'Backspace' &&
+                  benefits.length > 0 &&
+                  (!benefitInput || (event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0))
+                ) {
+                  event.preventDefault();
                   setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).slice(0, -1).join(', ') }));
                 }
               }} onBlur={() => { if (benefitInput.trim()) addBenefits(benefitInput); }} />

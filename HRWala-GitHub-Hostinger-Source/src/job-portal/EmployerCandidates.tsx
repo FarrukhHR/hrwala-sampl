@@ -148,7 +148,7 @@ function matchesAtsFilters(
       app.jobTitle,
       app.jobCategory,
       app.profile.skills.flat().join(" "),
-      app.profile.expertise.flat().join(" "),
+      app.profile.expertise.flat().map(cell => (cell || "").replace(/<[^>]+>/g, " ")).join(" "),
       app.profile.experiences.flat().join(" "),
       app.profile.certifications.flat().join(" "),
     ]

@@ -81,8 +81,12 @@ function parseRows(value: unknown, kind = ""): ProfileRow[] {
   });
 }
 
+function stripMarkup(cell: string): string {
+  return (cell || "").replace(/\u200B/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 function cleanRows(rows: ProfileRow[]): ProfileRow[] {
-  return rows.filter((row) => row.some((cell) => (cell || "").trim().length > 0));
+  return rows.filter((row) => row.some((cell) => stripMarkup(cell || "").length > 0));
 }
 
 export function buildCandidateRecord(

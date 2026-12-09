@@ -28,14 +28,15 @@
 .ejp-field-error{color:#b42318;font-size:12px;line-height:1.5}
 .ejp-benefits-field{margin:0;padding:0;border:0}
 .ejp-benefits-field>legend{margin-bottom:6px;padding:0}
-.ejp-benefits-input{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;min-height:42px;padding:5px 8px;border:1px solid #bfcfe1;border-radius:8px;background:#fff}
+.ejp-benefits-input{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;min-height:42px;padding:5px 8px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;cursor:text}
 .ejp-benefits-input:focus-within{border-color:#0144ab;outline:2px solid #0b57d0;outline-offset:1px;box-shadow:0 0 0 4px rgba(11,87,208,.12)}
 .ejp-benefits-input>input:not([type='hidden']){flex:1 1 180px;min-width:100px;width:100%;height:30px;padding:0 5px;border:0;background:transparent;box-shadow:none}
 .employer-job-post .ejp-benefits-input>input:focus-visible{outline:none!important;box-shadow:none!important}
 .ejp-benefit-tag{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 8px 5px 11px;border-radius:999px;background:#e8f1ff;color:#0144ab;font:600 12px/1.2 DashboardPoppins,sans-serif}
-.ejp-benefit-tag>span{min-width:0;overflow-wrap:anywhere}
-.ejp-benefit-tag>button{display:grid;place-items:center;flex-shrink:0;width:18px;height:18px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:#0144ab;font: 800 15px/1 DashboardPoppins,sans-serif;cursor:pointer}
-.ejp-benefit-tag>button:hover{background:rgba(1,68,171,.12)}
+.ejp-benefit-tag>span:first-child{min-width:0;overflow-wrap:anywhere}
+.ejp-benefit-tag>button,.ejp-benefit-tag-remove{display:grid;place-items:center;flex-shrink:0;width:18px;height:18px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:#0144ab;font:700 15px/1 DashboardPoppins,sans-serif;cursor:pointer;user-select:none}
+.ejp-benefit-tag>button:hover,.ejp-benefit-tag-remove:hover{background:rgba(1,68,171,.12)}
+.ejp-benefit-tag-remove:focus-visible{outline:2px solid #f6ac04;outline-offset:1px}
 .ejp-benefit-help{font:400 11px/1.5 DashboardPoppins,sans-serif;color:#576780}
 .ejp-field input,.ejp-field select{
   min-width:0;width:100%;height:42px;padding:0 14px;border:1px solid #bfcfe1;border-radius:8px;

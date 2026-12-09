@@ -1,5 +1,6 @@
 import type { CandidateDirectoryRecord } from "./live-candidates";
 import { employeeSkills, highestQualification, qualificationRank } from "./employee-presentation";
+import { RichResponsibilities, richTextToPlainText } from "./ResponsibilitiesEditor";
 import "./employee-directory.css";
 
 const show = (value?: string) => value?.trim() || "Not provided";
@@ -38,6 +39,6 @@ export default function EmployeeProfileDocument({ candidate }: { candidate: Cand
     </div>) : <p className="employee-profile-empty">Not provided</p>}</section>
     {candidate.certifications.length > 0 && <section className="employee-profile-section"><h2>Certifications</h2>{candidate.certifications.map((row, index) => <div className="employee-profile-entry" key={index}><div><h3>{show(row[0])}</h3><p>{[row[1], row[2]].filter(Boolean).join(" · ")}</p></div><span>{row[3]}</span></div>)}</section>}
     {candidate.professions.length > 0 && <section className="employee-profile-section"><h2>Professional background</h2>{candidate.professions.map((row, index) => <div className="employee-profile-entry" key={index}><div><h3>{show(row[0])}</h3><p>{row[1]}</p></div><span>{row[2]}</span></div>)}</section>}
-    {candidate.expertise.length > 0 && <section className="employee-profile-section"><h2>Expertise</h2>{candidate.expertise.map((row, index) => <div className="employee-profile-entry employee-profile-expertise" key={index}><h3>{show(row[0])}</h3><p>{show(row[1])}</p></div>)}</section>}
+    {candidate.expertise.some(row => richTextToPlainText(row[0] || "").trim() || (row[1] || "").trim()) && <section className="employee-profile-section"><h2>Responsibilities</h2>{candidate.expertise.filter(row => richTextToPlainText(row[0] || "").trim() || (row[1] || "").trim()).map((row, index) => <div className="employee-profile-entry employee-profile-expertise" key={index}>{richTextToPlainText(row[0] || "").trim() && <RichResponsibilities html={row[0]} />}{row[1]?.trim() && <p>{row[1].trim()}</p>}</div>)}</section>}
   </article>;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import ThemeDatePicker from "./ThemeDatePicker";
+import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import { supabase } from "../supabase";
 import SearchableSelect, { type SearchableGroupConfig } from "./SearchableSelect";
 import "./candidate-dashboard.css";
@@ -39,7 +40,7 @@ import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profi
 
 const assets = "/assets/portal-account/";
 const steps = [
-  "Personal Details",
+  "Personal Info",
   "Experience",
   "Academics",
   "Certification",
@@ -421,14 +422,14 @@ function CommaInput({
       onFocus={event => event.target.scrollIntoView({ block: "nearest", inline: "nearest" })}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".dashboard-tool-chip button"));
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(".dashboard-tool-chip-remove"));
         const target = event.target;
         if (target === input.current) {
           if (event.key !== "ArrowLeft" || input.current.selectionStart !== 0 || input.current.selectionEnd !== 0 || !buttons.length) return;
           event.preventDefault();
           buttons[buttons.length - 1].focus();
         } else {
-          const index = buttons.indexOf(target as HTMLButtonElement);
+          const index = buttons.indexOf(target as HTMLElement);
           if (index < 0) return;
           event.preventDefault();
           const next = event.key === "ArrowLeft" ? index - 1 : index + 1;
@@ -439,10 +440,33 @@ function CommaInput({
       {tools.map(tool => (
         <span className="dashboard-tool-chip" key={tool}>
           <span title={tool}>{tool}</span>
-          <button type="button" aria-label={`Remove ${tool}`} disabled={readOnly} onClick={event => {
-            event.stopPropagation();
-            onChange(tools.filter(item => item !== tool).join(", "));
-          }}>×</button>
+          <span
+            role="button"
+            className="dashboard-tool-chip-remove"
+            aria-label={`Remove ${tool}`}
+            aria-disabled={readOnly || undefined}
+            tabIndex={readOnly ? -1 : 0}
+            onMouseDown={event => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onClick={event => {
+              event.preventDefault();
+              event.stopPropagation();
+              if (readOnly) return;
+              onChange(tools.filter(item => item !== tool).join(", "));
+              input.current?.focus();
+            }}
+            onKeyDown={event => {
+              if (readOnly) return;
+              if (event.key === "Enter" || event.key === " " || event.key === "Backspace" || event.key === "Delete") {
+                event.preventDefault();
+                event.stopPropagation();
+                onChange(tools.filter(item => item !== tool).join(", "));
+                input.current?.focus();
+              }
+            }}
+          >×</span>
         </span>
       ))}
       <input
@@ -477,8 +501,15 @@ function CommaInput({
           if (!event.nativeEvent.isComposing && (event.key === "," || event.key === "Enter")) {
             event.preventDefault();
             commit();
+            return;
           }
-          if (!readOnly && event.key === "Backspace" && !current && tools.length) {
+          if (
+            !readOnly &&
+            event.key === "Backspace" &&
+            tools.length > 0 &&
+            (!current || (event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0))
+          ) {
+            event.preventDefault();
             onChange(tools.slice(0, -1).join(", "));
           }
         }}
@@ -574,30 +605,6 @@ function readEditableExpertise(draft: Draft): Expertise[] {
   return readExpertise(draft);
 }
 
-function responsibilityBullets(value: string): string {
-  if (!value) return "";
-  return value.split("\n").map(line => `\u2022 ${line.replace(/^[\u2022\s]+/, "")}`).join("\n");
-}
-
-function ResponsibilitiesInput({ value, onChange, name, readOnly = false }: {
-  value: string; onChange: (value: string) => void; name: string; readOnly?: boolean;
-}) {
-  return <label className="dashboard-field dashboard-responsibilities">
-    <span>Responsibilities <span className="dashboard-responsibilities-guidance">(Add Responsibilities to help companies find you)</span></span>
-    <textarea name={name} value={value} maxLength={2000} readOnly={readOnly} tabIndex={readOnly ? -1 : undefined}
-      placeholder={"Example:\n\u2022 Managed daily team schedules, solved customer problems, and tracked sales."}
-      onChange={event => {
-        const input = event.currentTarget;
-        const caret = input.selectionStart;
-        const next = responsibilityBullets(input.value);
-        const nextCaret = responsibilityBullets(input.value.slice(0, caret)).length;
-        onChange(next.slice(0, 2000));
-        requestAnimationFrame(() => input.setSelectionRange(Math.min(nextCaret, 2000), Math.min(nextCaret, 2000)));
-      }} />
-    <small className="dashboard-responsibilities-count">{value.length}/2000</small>
-  </label>;
-}
-
 type Experience = { designation: string; organization: string; city: string; from: string; to: string; expertise: string };
 const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "", expertise: "" });
 function readExperiences(draft: Draft): Experience[] {
@@ -624,7 +631,7 @@ function experiencePeriod(from: string, to: string) {
 const emptyAcademic = (): Academic => ({ degree: "", fieldOfStudy: "", institution: "", completionYear: "" });
 function trimTrailingEmpty<T extends Record<string, string>>(rows: T[]): T[] {
   const trimmed = [...rows];
-  while (trimmed.length > 1 && Object.values(trimmed[trimmed.length - 1]).every(value => !value.trim())) {
+  while (trimmed.length > 1 && Object.values(trimmed[trimmed.length - 1]).every(value => !richTextToPlainText(value).trim())) {
     trimmed.pop();
   }
   return trimmed.length ? trimmed : rows.slice(0, 1);
@@ -1738,8 +1745,8 @@ export default function CandidateDashboard() {
                           placeholder="e.g. Administration, Training" maxLength={400} readOnly={isCompactEntry(index, experiences.length)}
                           onChange={value => update("expertise", value)} />
                       </label>
-                      <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
-                        value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
+                      <ResponsibilitiesEditor name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
+                        value={expertiseEntries[index] ? [expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n") : ""}
                         onChange={value => setExpertiseEntries(current => {
                           const next = [...current];
                           while (next.length <= index) next.push(emptyExpertise());
