@@ -324,12 +324,12 @@ export default function EmployerCandidates({
   }, [applications]);
 
   const cityFilterOptions = useMemo(() => {
-    const set = new Set<string>(["Lahore", "Karachi", "Islamabad", ...profileCities]);
-    applications.forEach(app => {
-      if (app.candidateCity.trim()) set.add(app.candidateCity.trim());
-    });
+    const set = new Set<string>(profileCities);
+    if (filters.city && !set.has(filters.city)) {
+      return [filters.city, ...profileCities];
+    }
     return Array.from(set);
-  }, [applications]);
+  }, [filters.city]);
 
   const techSkillOptions = useMemo(() => {
     const set = new Set<string>(["Payroll", "React", "Figma", "HRIS", "SAP", "Excel"]);

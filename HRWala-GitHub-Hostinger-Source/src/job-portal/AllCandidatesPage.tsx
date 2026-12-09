@@ -5,6 +5,7 @@ import CandidateDirectoryCard from "./CandidateDirectoryCard";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import CitySelect from "./CitySelect";
 import SearchableSelect from "./SearchableSelect";
+import { pakistanCities } from "./pakistan-cities";
 import {
   CANDIDATES_EVENT,
   listCandidateDirectory,
@@ -163,16 +164,22 @@ export default function AllCandidatesPage() {
     (c: CandidateDirectoryRecord) => string[],
   ]) => {
     const emptyLabel = `Any ${label.toLowerCase()}`;
-    const opts = [
-      ...new Set(
-        [
-          filters[key],
-          ...candidates
-            .flatMap((c) => get(c).flatMap((v) => v.split(",").map((s) => s.trim())))
-            .filter(Boolean),
-        ].filter(Boolean),
-      ),
-    ].sort();
+    const opts =
+      key === "city"
+        ? [
+            ...(filters.city && !pakistanCities.includes(filters.city) ? [filters.city] : []),
+            ...pakistanCities,
+          ]
+        : [
+            ...new Set(
+              [
+                filters[key],
+                ...candidates
+                  .flatMap((c) => get(c).flatMap((v) => v.split(",").map((s) => s.trim())))
+                  .filter(Boolean),
+              ].filter(Boolean),
+            ),
+          ].sort();
     return (
       <label key={key}>
         {label}

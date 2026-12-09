@@ -283,6 +283,46 @@ function closestListInside(node: Node | null, boundary: HTMLElement): HTMLUListE
   return null;
 }
 
+function placeCaretAtEnd(node: Node) {
+  const sel = window.getSelection();
+  if (!sel) return;
+  const range = document.createRange();
+  if (node.nodeType === Node.TEXT_NODE) {
+    const len = (node.nodeValue || "").length;
+    range.setStart(node, len);
+    range.collapse(true);
+  } else {
+    range.selectNodeContents(node);
+    range.collapse(false);
+  }
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function clampDomToMaxCharsKeepCaret(root: HTMLElement, maxChars: number) {
+  let remaining = maxChars;
+  let lastKeptNode: Node = root;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const toRemove: Node[] = [];
+  let current = walker.nextNode();
+  while (current) {
+    const raw = (current.nodeValue || "").replace(/\u200B/g, "");
+    if (remaining <= 0) {
+      toRemove.push(current);
+    } else if (raw.length > remaining) {
+      current.nodeValue = raw.slice(0, remaining);
+      lastKeptNode = current;
+      remaining = 0;
+    } else {
+      remaining -= raw.length;
+      lastKeptNode = current;
+    }
+    current = walker.nextNode();
+  }
+  toRemove.forEach((n) => n.parentNode?.removeChild(n));
+  placeCaretAtEnd(lastKeptNode);
+}
+
 function placeCaretAtStart(el: HTMLElement) {
   const sel = window.getSelection();
   if (!sel) return;
@@ -312,28 +352,20 @@ export default function ResponsibilitiesEditor({
   const [isBold, setIsBold] = useState(false);
   const [fontSize, setFontSize] = useState<string>("14px");
   const [listKind, setListKind] = useState<ListKind>("none");
-  const [hadExceeded, setHadExceeded] = useState(false);
 
   const plainText = richTextToPlainText(value);
-  const charCount = plainText.length;
+  const charCount = Math.min(plainText.length, MAX_CHARS);
   const isEmpty = plainText.trim().length === 0;
-  const excessChars = Math.max(0, charCount - MAX_CHARS);
-  const isOverLimit = excessChars > 0;
-  const isGreenComplete =
-    !isOverLimit && (charCount === MAX_CHARS || (hadExceeded && charCount > 0 && charCount <= MAX_CHARS));
-
-  useEffect(() => {
-    if (charCount > MAX_CHARS) {
-      setHadExceeded(true);
-    } else if (charCount === 0) {
-      setHadExceeded(false);
-    }
-  }, [charCount]);
+  const isGreenComplete = charCount >= MAX_CHARS;
 
   useEffect(() => {
     const el = editorRef.current;
     if (!el) return;
     if (lastEmittedRef.current === value) return;
+    if (document.activeElement === el && value !== "") {
+      lastEmittedRef.current = value;
+      return;
+    }
     const normalized = normalizeResponsibilitiesHtml(value);
     if (el.innerHTML !== normalized) {
       el.innerHTML = normalized;
@@ -629,7 +661,17 @@ export default function ResponsibilitiesEditor({
     const pasted = event.clipboardData.getData("text/plain");
     if (!pasted) return;
 
-    document.execCommand("insertText", false, pasted);
+    const sel = window.getSelection();
+    const selectedLen =
+      sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)
+        ? sel.toString().replace(/\u200B/g, "").length
+        : 0;
+    const currentLen = richTextToPlainText(el.innerHTML).length;
+    const remaining = Math.max(0, MAX_CHARS - (currentLen - selectedLen));
+    if (remaining <= 0) return;
+
+    const clipped = pasted.slice(0, remaining);
+    document.execCommand("insertText", false, clipped);
     emitChange();
   };
 
@@ -642,15 +684,7 @@ export default function ResponsibilitiesEditor({
         </span>
       </span>
 
-      <div
-        className={`resp-editor-shell${
-          !readOnly && isOverLimit
-            ? " is-over-limit"
-            : !readOnly && isGreenComplete
-              ? " is-limit-ok"
-              : ""
-        }`}
-      >
+      <div className={`resp-editor-shell${!readOnly && isGreenComplete ? " is-limit-ok" : ""}`}>
         {!readOnly && (
           <div className="resp-editor-toolbar" role="toolbar" aria-label="Responsibilities formatting">
             <div className="resp-toolbar-group">
@@ -738,30 +772,64 @@ export default function ResponsibilitiesEditor({
             onBeforeInput={(event) => {
               if (readOnly) {
                 event.preventDefault();
+                return;
+              }
+              const native = event.nativeEvent as InputEvent;
+              if (native.isComposing) return;
+              const inputType = native.inputType || "";
+              if (
+                inputType.startsWith("insert") &&
+                inputType !== "insertOrderedList" &&
+                inputType !== "insertUnorderedList"
+              ) {
+                const el = editorRef.current;
+                if (!el) return;
+                const sel = window.getSelection();
+                const selectedLen =
+                  sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)
+                    ? sel.toString().replace(/\u200B/g, "").length
+                    : 0;
+                const currLen = richTextToPlainText(el.innerHTML).length;
+                const remaining = MAX_CHARS - (currLen - selectedLen);
+                if (remaining <= 0) {
+                  event.preventDefault();
+                  return;
+                }
+                const insertedText =
+                  native.data ??
+                  (inputType === "insertParagraph" || inputType === "insertLineBreak" ? "\n" : "");
+                if (insertedText.length > remaining) {
+                  event.preventDefault();
+                  document.execCommand("insertText", false, insertedText.slice(0, remaining));
+                  emitChange();
+                }
               }
             }}
-            onInput={() => {
+            onCompositionEnd={() => {
+              const el = editorRef.current;
+              if (!el) return;
+              if (richTextToPlainText(el.innerHTML).length > MAX_CHARS) {
+                clampDomToMaxCharsKeepCaret(el, MAX_CHARS);
+              }
+              emitChange();
+            }}
+            onInput={(event) => {
+              const native = event.nativeEvent as InputEvent;
+              if (native.isComposing) return;
+              const el = editorRef.current;
+              if (el && richTextToPlainText(el.innerHTML).length > MAX_CHARS) {
+                clampDomToMaxCharsKeepCaret(el, MAX_CHARS);
+              }
               emitChange();
             }}
           />
           {!readOnly && (
-            <small
-              className={`resp-editor-count${
-                isOverLimit ? " is-over" : isGreenComplete ? " is-complete" : ""
-              }`}
-            >
+            <small className={`resp-editor-count${isGreenComplete ? " is-complete" : ""}`}>
               {charCount}/{MAX_CHARS}
             </small>
           )}
         </div>
       </div>
-
-      {!readOnly && isOverLimit && (
-        <small className="resp-editor-error" role="alert">
-          Maximum {MAX_CHARS} characters exceeded &mdash; remove {excessChars}{" "}
-          {excessChars === 1 ? "character" : "characters"}
-        </small>
-      )}
 
       <input type="hidden" name={name} value={value} />
     </div>

@@ -250,7 +250,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Compact mode inside collapsed Experience entry */
+/* Compact mode inside collapsed Experience entry: show up to 4 lines of Responsibilities */
 .dashboard-academic-entry.is-compact .resp-editor-field {
   margin-top: 8px;
 }
@@ -262,11 +262,26 @@
 }
 
 .dashboard-academic-entry.is-compact .resp-editor-surface {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   min-height: 34px;
-  max-height: 34px;
-  padding: 7px 10px;
-  font-size: 11px;
+  max-height: calc(4 * 1.55em + 16px);
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.55;
   overflow: hidden;
+}
+
+.dashboard-academic-entry.is-compact .resp-editor-surface ul,
+.dashboard-academic-entry.is-compact .resp-editor-surface ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.dashboard-academic-entry.is-compact .resp-editor-surface li {
+  margin: 0;
 }
 
 @media (max-width: 600px) {

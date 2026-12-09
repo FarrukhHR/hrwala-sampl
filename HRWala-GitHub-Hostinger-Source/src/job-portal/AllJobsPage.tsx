@@ -6,6 +6,7 @@ import PublicJobCard from "./PublicJobCard";
 import JobPreviewSheet from "./JobPreviewSheet";
 import CitySelect from "./CitySelect";
 import SearchableSelect from "./SearchableSelect";
+import { pakistanCities } from "./pakistan-cities";
 import { listPublicJobs, JOBS_EVENT } from "./live-jobs";
 import type { Job } from "./jobs";
 import "./job-portal.css";
@@ -155,17 +156,26 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         technical: "Any tools",
         skills: "Any skills",
       } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`;
-    const opts = [
-      ...new Set(
-        jobs
-          .flatMap((j) =>
-            (get(j) || "")
-              .split(",")
-              .map((s) => s.trim()),
-          )
-          .filter(Boolean),
-      ),
-    ].sort();
+    const opts =
+      key === "city"
+        ? [
+            ...(filters.city && ![...pakistanCities, "Remote"].includes(filters.city)
+              ? [filters.city]
+              : []),
+            ...pakistanCities,
+            "Remote",
+          ]
+        : [
+            ...new Set(
+              jobs
+                .flatMap((j) =>
+                  (get(j) || "")
+                    .split(",")
+                    .map((s) => s.trim()),
+                )
+                .filter(Boolean),
+            ),
+          ].sort();
     return (
       <label key={key}>
         {label}
