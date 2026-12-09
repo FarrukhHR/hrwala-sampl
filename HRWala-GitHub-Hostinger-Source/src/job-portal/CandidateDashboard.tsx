@@ -672,12 +672,12 @@ function formatProfileMonth(value: string) {
   if (month < 1 || month > 12) return "";
   return new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
-function ExperienceDate({ label, name, value, minimum, onChange }: {
-  label: string; name: string; value: string; minimum?: string; onChange: (value: string) => void;
+function ExperienceDate({ label, name, value, minimum, readOnly = false, onChange }: {
+  label: string; name: string; value: string; minimum?: string; readOnly?: boolean; onChange: (value: string) => void;
 }) {
   return <label className="dashboard-field dashboard-month-field">
     <span>{label}</span>
-    <ThemeDatePicker monthOnly name={name} label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} onChange={onChange} />
+    <ThemeDatePicker monthOnly name={name} label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} readOnly={readOnly} onChange={onChange} />
   </label>;
 }
 
@@ -1704,14 +1704,14 @@ export default function CandidateDashboard() {
                           </label>
                         ))}
                         <div className="dashboard-experience-dates">
-                          <ExperienceDate label="From" name={`experiences[${index}].from`} value={experience.from} onChange={value => update("from", value)} />
+                          <ExperienceDate label="From" name={`experiences[${index}].from`} value={experience.from} readOnly={isCompactEntry(index, experiences.length)} onChange={value => update("from", value)} />
                           {isCurrentJob ? (
                             <label className="dashboard-field dashboard-month-field">
                               <span>To</span>
                               <input name={`experiences[${index}].to`} value="Present" readOnly />
                             </label>
                           ) : (
-                            <ExperienceDate label="To" name={`experiences[${index}].to`} value={experience.to} minimum={experience.from} onChange={value => update("to", value)} />
+                            <ExperienceDate label="To" name={`experiences[${index}].to`} value={experience.to} minimum={experience.from} readOnly={isCompactEntry(index, experiences.length)} onChange={value => update("to", value)} />
                           )}
                           <div className="dashboard-experience-period-wrap">
                             <label className="dashboard-field dashboard-experience-period"><span>Period</span>

@@ -11,6 +11,7 @@ type Props = {
   max?: string;
   required?: boolean;
   monthOnly?: boolean;
+  readOnly?: boolean;
 };
 
 type PickerMode = "days" | "months" | "years";
@@ -88,6 +89,7 @@ export default function ThemeDatePicker({
   max,
   required = false,
   monthOnly = false,
+  readOnly = false,
 }: Props) {
   const now = new Date();
   const todayStr = todayLocalIso();
@@ -177,6 +179,7 @@ export default function ThemeDatePicker({
   }, []);
 
   const openPicker = useCallback(() => {
+    if (readOnly) return;
     const nextView = initialDefaultView();
     setView(nextView);
     setMode(monthOnly ? "months" : "days");
@@ -184,7 +187,7 @@ export default function ThemeDatePicker({
     setYearJump("");
     updateCoords();
     setOpen(true);
-  }, [initialDefaultView, monthOnly, updateCoords]);
+  }, [readOnly, initialDefaultView, monthOnly, updateCoords]);
 
   useEffect(() => {
     if (!open) return;
@@ -550,15 +553,18 @@ export default function ThemeDatePicker({
         className="hr-date-value"
         type="text"
         readOnly
+        tabIndex={readOnly ? -1 : undefined}
         value={displayValue}
         placeholder={monthOnly ? "Select month & year" : "Select date"}
         aria-label={label}
         required={required}
         onClick={() => {
+          if (readOnly) return;
           if (open) closePicker(false);
           else openPicker();
         }}
         onKeyDown={(event) => {
+          if (readOnly) return;
           if (event.key === " " || event.key === "Enter" || event.key === "ArrowDown") {
             event.preventDefault();
             openPicker();
@@ -568,19 +574,6 @@ export default function ThemeDatePicker({
           }
         }}
       />
-      {!required && value && (
-        <button
-          type="button"
-          className="hr-date-clear-inline"
-          aria-label={`Clear ${label}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onChange("");
-          }}
-        >
-          &times;
-        </button>
-      )}
       <button
         ref={trigger}
         type="button"
@@ -588,18 +581,21 @@ export default function ThemeDatePicker({
         aria-label={`Open ${label} calendar`}
         aria-expanded={open}
         aria-haspopup="dialog"
+        disabled={readOnly}
+        tabIndex={readOnly ? -1 : undefined}
         onClick={() => {
+          if (readOnly) return;
           if (open) closePicker(false);
           else openPicker();
         }}
       >
         <svg
           viewBox="0 0 24 24"
-          width="17"
-          height="17"
+          width="16"
+          height="16"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="1.75"
           aria-hidden="true"
         >
           <rect x="3" y="5" width="18" height="16" rx="3" />
