@@ -1,3 +1,4 @@
+import ThemeDatePicker from "./ThemeDatePicker";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
 import SearchableSelect from "./SearchableSelect";
@@ -784,14 +785,8 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Application Deadline</span>
-            <input
-              type="date"
-              name="timeline"
-              min={localToday()}
-              value={draft.timeline}
-              required
-              onChange={event => updateField("timeline", event.target.value)}
-            />
+            <ThemeDatePicker name="timeline" label="Application Deadline" min={localToday()}
+              value={draft.timeline} required onChange={value => updateField("timeline", value)} />
           </label>
 
           <label className="ejp-field ejp-span-full">

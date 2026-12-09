@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
+import ThemeDatePicker from "./ThemeDatePicker";
 import { supabase } from "../supabase";
 import SearchableSelect, { type SearchableGroupConfig } from "./SearchableSelect";
 import "./candidate-dashboard.css";
@@ -642,7 +643,7 @@ function ExperienceDate({ label, name, value, minimum, onChange }: {
 }) {
   return <label className="dashboard-field dashboard-month-field">
     <span>{label}</span>
-    <input type="month" name={name} aria-label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} onChange={event => onChange(event.target.value)} />
+    <ThemeDatePicker monthOnly name={name} label={label} value={value} min={minimum || "1900-01"} max={`${new Date().getFullYear() + 1}-12`} onChange={onChange} />
   </label>;
 }
 
@@ -1285,6 +1286,10 @@ export default function CandidateDashboard() {
       />
     </label>;
     const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
+    if (dob) return <label className="dashboard-field"><span>{label}</span>
+      <ThemeDatePicker name={name} label={label} value={draft.dob || ""} min="1900-01-01" max={localToday()} required
+        onChange={value => setDraft(current => ({ ...current, dob: value }))} />
+    </label>;
     return <label className="dashboard-field"><span>{label}</span>
       <input name={name} type={dob ? "date" : type}
         value={age ? ageFromBirthDate(draft.dob || "") : draft[name] || ""}

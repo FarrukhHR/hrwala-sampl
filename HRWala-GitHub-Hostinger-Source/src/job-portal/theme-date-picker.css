@@ -1,0 +1,19 @@
+.hr-date-picker{position:relative;display:block;min-width:0;width:100%;font-family:DashboardPoppins,sans-serif}
+.hr-date-picker input.hr-date-value{width:100%;box-sizing:border-box;padding-right:42px!important;color-scheme:light}
+.hr-date-value::-webkit-calendar-picker-indicator{display:none}
+.hr-date-picker button.hr-date-open{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:6px;background:transparent;color:#0144ab;cursor:pointer}
+.hr-date-picker .hr-date-panel{position:fixed;z-index:1000;display:block;box-sizing:border-box;width:300px;max-width:calc(100vw - 40px);padding:14px;border:1px solid #c8d9ee;border-radius:12px;background:#fff;color:#20344e;box-shadow:0 8px 28px #0144ab1a;font:400 12px/1.4 DashboardPoppins,sans-serif;text-align:center}
+.hr-date-picker .hr-date-header{display:grid;grid-template-columns:28px minmax(0,1fr) 78px 28px;gap:5px;align-items:center;margin-bottom:12px}
+.hr-date-picker .hr-date-header select{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:3px;border:1px solid #c8d9ee;border-radius:6px;background:#f5f8fd;color:#0144ab;font:600 11px DashboardPoppins,sans-serif}
+.hr-date-picker .hr-date-panel button{min-width:0;min-height:32px;padding:4px;border:0;border-radius:6px;background:#fff;color:#0144ab;font:600 12px DashboardPoppins,sans-serif;cursor:pointer;box-shadow:none;transform:none}
+.hr-date-picker .hr-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.hr-date-picker .hr-date-weekday{display:block;padding:5px 0;color:#748298;font-size:10px;font-weight:600}
+.hr-date-picker .hr-date-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hr-date-picker .hr-date-panel button:hover:not(:disabled){background:#edf5ff}
+.hr-date-picker .hr-date-panel button[aria-pressed=true]{background:#0144ab;color:white}
+.hr-date-picker .hr-date-panel button[aria-current=date]{outline:1px solid #f6ac04;outline-offset:-1px}
+.hr-date-picker .hr-date-panel button:disabled{color:#b8c7d9;cursor:not-allowed}
+.hr-date-picker .hr-date-footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e5ebf3}
+.hr-date-picker button:focus-visible,.hr-date-picker select:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
+.dashboard-academic-entry.is-compact .hr-date-panel .hr-date-weekday{display:block}
+@media(max-width:520px){.hr-date-picker .hr-date-panel{position:fixed;top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%);width:320px;z-index:1000}}
