@@ -361,7 +361,9 @@ function CommaInput({
   label,
   placeholder,
   required = false,
+  readOnly = false,
 }: {
+  readOnly?: boolean;
   required?: boolean;
   value: string;
   onChange: (value: string) => void;
@@ -380,6 +382,7 @@ function CommaInput({
   }, [value]);
 
   function commit(text = current) {
+    if (readOnly) return;
     const additions = text.split(/[,\n]+/).map(tool => tool.trim()).filter(Boolean);
     if (!additions.length) {
       setCurrent("");
@@ -416,7 +419,7 @@ function CommaInput({
       {tools.map(tool => (
         <span className="dashboard-tool-chip" key={tool}>
           <span title={tool}>{tool}</span>
-          <button type="button" aria-label={`Remove ${tool}`} onClick={event => {
+          <button type="button" aria-label={`Remove ${tool}`} disabled={readOnly} onClick={event => {
             event.stopPropagation();
             onChange(tools.filter(item => item !== tool).join(", "));
           }}>×</button>
@@ -426,6 +429,8 @@ function CommaInput({
         ref={input}
         name={`${name}.entry`}
         aria-label={label}
+        readOnly={readOnly}
+        tabIndex={readOnly ? -1 : undefined}
         required={required && !value.trim()}
         value={current}
         placeholder={tools.length ? "Add another..." : placeholder}
@@ -448,7 +453,7 @@ function CommaInput({
             event.preventDefault();
             commit();
           }
-          if (event.key === "Backspace" && !current && tools.length) {
+          if (!readOnly && event.key === "Backspace" && !current && tools.length) {
             onChange(tools.slice(0, -1).join(", "));
           }
         }}
@@ -1667,10 +1672,11 @@ export default function CandidateDashboard() {
                           </label>
                         </div>
                       </div>
-                      <label className="dashboard-field dashboard-experience-expertise"><span>Expertise</span>
-                        <input name={`experiences[${index}].expertise`} value={experience.expertise}
-                          placeholder="Enter your expertise" readOnly={isCompactEntry(index, experiences.length)}
-                          onChange={event => update("expertise", event.target.value)} />
+                      <label className="dashboard-field dashboard-experience-expertise">
+                        <span>Expertise <span className="dashboard-responsibilities-guidance">(Keywords - separated by commas)</span></span>
+                        <CommaInput name={`experiences[${index}].expertise`} label="Expertise keywords" value={experience.expertise}
+                          placeholder="Type a keyword and press comma (,)" readOnly={isCompactEntry(index, experiences.length)}
+                          onChange={value => update("expertise", value)} />
                       </label>
                       <ResponsibilitiesInput name={`experiences[${index}].responsibilities`} readOnly={isCompactEntry(index, experiences.length)}
                         value={expertiseEntries[index] ? responsibilityBullets([expertiseEntries[index].responsibility, expertiseEntries[index].details].filter(Boolean).join("\n")) : ""}
