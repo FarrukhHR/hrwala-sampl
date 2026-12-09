@@ -2184,3 +2184,21 @@ body, #root { min-width:0;max-width:100%; }
     font-synthesis-weight: none;
   }
 }
+
+/* Single clean focus border on dashboard fields (removes the doubled outline + border ring) */
+:root :is(.candidate-dashboard, .employer-dashboard) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):is(:focus, :focus-visible) {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: #0144ab !important;
+  box-shadow: 0 0 0 1px #0144ab !important;
+}
+:root :is(.candidate-dashboard, .employer-dashboard) :is(.dashboard-tools-input, .ejp-benefits-input):focus-within {
+  outline: none !important;
+  border-color: #0144ab !important;
+  box-shadow: 0 0 0 1px #0144ab !important;
+}
+:root :is(.candidate-dashboard, .employer-dashboard) :is(.dashboard-tools-input, .ejp-benefits-input) > input:not([type="hidden"]):is(:focus, :focus-visible) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}

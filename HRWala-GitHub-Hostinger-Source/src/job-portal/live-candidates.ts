@@ -200,9 +200,12 @@ export async function syncCandidateProfileToDirectory(
 ): Promise<void> {
   if (payload.profileComplete !== "true") return;
   const now = new Date().toISOString();
+  // getSession reads the locally stored (auto-refreshed) session without an extra network round trip;
+  // row-level security still verifies the token on the server when saving.
   const {
-    data: { user },
-  } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+    data: { session },
+  } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+  const user = session?.user ?? null;
   const recordId = user?.id || payload.email || "local-candidate";
   const built = buildCandidateRecord(recordId, payload, photoUrl, now);
   if (built) saveLocalDirectoryEntry(built);

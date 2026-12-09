@@ -11,6 +11,7 @@ type Props = {
   max?: string;
   required?: boolean;
   monthOnly?: boolean;
+  yearOnly?: boolean;
   readOnly?: boolean;
 };
 
@@ -89,6 +90,7 @@ export default function ThemeDatePicker({
   max,
   required = false,
   monthOnly = false,
+  yearOnly = false,
   readOnly = false,
 }: Props) {
   const now = new Date();
@@ -120,7 +122,7 @@ export default function ThemeDatePicker({
   }, [value, monthOnly, max, todayStr, startYear, clampYear, now.getMonth, now.getFullYear]);
 
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<PickerMode>(monthOnly ? "months" : "days");
+  const [mode, setMode] = useState<PickerMode>(yearOnly ? "years" : monthOnly ? "months" : "days");
   const [view, setView] = useState(initialDefaultView);
   const [yearPageStart, setYearPageStart] = useState(() =>
     Math.floor((initialDefaultView().year - 1900) / 12) * 12 + 1900,
@@ -182,12 +184,12 @@ export default function ThemeDatePicker({
     if (readOnly) return;
     const nextView = initialDefaultView();
     setView(nextView);
-    setMode(monthOnly ? "months" : "days");
+    setMode(yearOnly ? "years" : monthOnly ? "months" : "days");
     setYearPageStart(Math.floor((nextView.year - 1900) / 12) * 12 + 1900);
     setYearJump("");
     updateCoords();
     setOpen(true);
-  }, [readOnly, initialDefaultView, monthOnly, updateCoords]);
+  }, [readOnly, initialDefaultView, monthOnly, yearOnly, updateCoords]);
 
   useEffect(() => {
     if (!open) return;
@@ -248,7 +250,7 @@ export default function ThemeDatePicker({
   const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
   const displayValue = useMemo(() => formatDisplayValue(value, monthOnly), [value, monthOnly]);
 
-  const showFuturePresets = !monthOnly && Boolean(min && min >= todayStr);
+  const showFuturePresets = !monthOnly && !yearOnly && Boolean(min && min >= todayStr);
   const presetOptions = useMemo(() => {
     if (!showFuturePresets) return [];
     const base = min && min > todayStr ? min : todayStr;
@@ -401,8 +403,12 @@ export default function ThemeDatePicker({
                           const typed = Number(yearJump);
                           if (isYearAllowed(typed)) {
                             event.preventDefault();
+                            if (yearOnly) {
+                              choose(String(typed));
+                              return;
+                            }
                             setView((prev) => ({ ...prev, year: typed }));
-                            setMode(monthOnly ? "months" : "months");
+                            setMode("months");
                             setYearJump("");
                           }
                         }
@@ -413,7 +419,7 @@ export default function ThemeDatePicker({
                     {yearGrid.map((year) => {
                       const inBounds = year >= startYear && year <= endYear;
                       const isCurrent = year === now.getFullYear();
-                      const isSelected = year === view.year;
+                      const isSelected = yearOnly ? String(year) === value : year === view.year;
                       return (
                         <button
                           key={year}
@@ -422,6 +428,10 @@ export default function ThemeDatePicker({
                           aria-pressed={isSelected}
                           aria-current={isCurrent ? "date" : undefined}
                           onClick={() => {
+                            if (yearOnly) {
+                              choose(String(year));
+                              return;
+                            }
                             setView((prev) => ({ ...prev, year }));
                             setMode("months");
                           }}
@@ -516,10 +526,10 @@ export default function ThemeDatePicker({
                 <button
                   type="button"
                   className="hr-date-footer-primary"
-                  disabled={!allowed(monthOnly ? todayMonth : todayStr)}
-                  onClick={() => choose(monthOnly ? todayMonth : todayStr)}
+                  disabled={yearOnly ? !isYearAllowed(now.getFullYear()) : !allowed(monthOnly ? todayMonth : todayStr)}
+                  onClick={() => choose(yearOnly ? String(now.getFullYear()) : monthOnly ? todayMonth : todayStr)}
                 >
-                  {monthOnly ? "This Month" : "Today"}
+                  {yearOnly ? "This Year" : monthOnly ? "This Month" : "Today"}
                 </button>
                 <div className="hr-date-footer-right">
                   {!required && value && (
@@ -555,7 +565,7 @@ export default function ThemeDatePicker({
         readOnly
         tabIndex={readOnly ? -1 : undefined}
         value={displayValue}
-        placeholder={monthOnly ? "Select month & year" : "Select date"}
+        placeholder={yearOnly ? "Select year" : monthOnly ? "Select month & year" : "Select date"}
         aria-label={label}
         required={required}
         onClick={() => {

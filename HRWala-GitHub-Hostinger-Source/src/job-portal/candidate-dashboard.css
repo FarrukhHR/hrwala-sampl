@@ -1051,3 +1051,10 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
     white-space:nowrap;
   }
 }
+
+/* Save & Next "Saving..." state */
+.dashboard-form-actions button.is-saving{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:progress;opacity:.9}
+.dashboard-form-actions button.is-saving:disabled{opacity:.9}
+.dashboard-btn-spinner{width:15px;height:15px;flex-shrink:0;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:dashboard-btn-spin .7s linear infinite}
+@keyframes dashboard-btn-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dashboard-btn-spinner{animation-duration:1.6s}}

@@ -1059,6 +1059,7 @@ export default function CandidateDashboard() {
   }));
   const [professionEntries, setProfessionEntries] = useState<ProfessionEntry[]>(() => readProfessions(stored));
   const [saveNotice, setSaveNotice] = useState("");
+  const [saving, setSaving] = useState(false);
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readEditableExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
@@ -1071,6 +1072,15 @@ export default function CandidateDashboard() {
     index !== (expandedEntries[step] ?? length - 1);
   const finishEditingEntry = () =>
     setExpandedEntries(current => ({ ...current, [step]: -1 }));
+  const editEntry = (index: number) => {
+    setExpandedEntries(current => ({ ...current, [step]: index }));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const entry = document.querySelector(".dashboard-step-content .dashboard-academic-entries")?.children[index] as HTMLElement | undefined;
+      if (!entry) return;
+      entry.scrollIntoView({ block: "start", behavior: "smooth" });
+      entry.querySelector<HTMLElement>("input:not([type=hidden]):not([readonly])")?.focus({ preventScroll: true });
+    }));
+  };
   useEffect(() => {
     const lengths: Record<number, number> = {
       1: experiences.length,
@@ -1174,6 +1184,7 @@ export default function CandidateDashboard() {
 
   async function updateStep(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     const stepError = validateStepData(step);
     if (stepError) {
       if (step === 0 && !photoUrl) setPhotoNotice(stepError);
@@ -1199,8 +1210,10 @@ export default function CandidateDashboard() {
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
     let resolvedPhotoUrl = photoUrl;
+    const isFinalStep = step === steps.length - 1;
+    if (isFinalStep) setSaving(true);
     try {
-      if (step === steps.length - 1 && pendingPhotoFile && snapshot.email) {
+      if (isFinalStep && pendingPhotoFile && snapshot.email) {
         setPhotoBusy(true);
         await storeProfilePhoto(snapshot.email, pendingPhotoFile);
         resolvedPhotoUrl = await profilePhotoUrl(pendingPhotoFile);
@@ -1210,6 +1223,7 @@ export default function CandidateDashboard() {
       localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot));
     } catch {
       setSaveNotice("Your changes could not be saved. Please free up browser storage and try again.");
+      setSaving(false);
       return;
     } finally {
       setPhotoBusy(false);
@@ -1217,9 +1231,16 @@ export default function CandidateDashboard() {
     setSavedProfile(snapshot);
     setDraft(snapshot);
     if (snapshot.profileComplete === "true") {
-      try { await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl); }
-      catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); return; }
+      if (isFinalStep) {
+        try { await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl); }
+        catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); setSaving(false); return; }
+      } else {
+        // Intermediate steps move on instantly; the online copy syncs in the background.
+        void syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl).catch(error =>
+          setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."));
+      }
     }
+    setSaving(false);
     if (step < steps.length - 1) {
       const nextStep = step + 1;
       setSaveNotice("");
@@ -1530,7 +1551,7 @@ export default function CandidateDashboard() {
                         <h4>Qualification {index + 1}</h4>
                         <span className="dashboard-entry-actions">
                           <button type="button" onClick={() => isCompactEntry(index, academics.length)
-                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            ? editEntry(index)
                             : finishEditingEntry()}>
                             {isCompactEntry(index, academics.length) ? "Edit" : "Save"}
                           </button>
@@ -1577,12 +1598,10 @@ export default function CandidateDashboard() {
                         </label>
                         <label className="dashboard-field">
                           <span>Completion Year</span>
-                          <input type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
-                            name={`academics[${index}].completionYear`} aria-label="Completion year"
-                            placeholder="e.g. 2024" value={academic.completionYear}
-                            title="Enter a four-digit completion year."
-                            onChange={event => setAcademics(current => current.map((entry, row) =>
-                              row === index ? { ...entry, completionYear: event.target.value.replace(/[^0-9]/g, '').slice(0, 4) } : entry))} />
+                          <ThemeDatePicker yearOnly name={`academics[${index}].completionYear`} label="Completion year"
+                            value={academic.completionYear} min="1950" max={String(new Date().getFullYear() + 10)}
+                            onChange={value => setAcademics(current => current.map((entry, row) =>
+                              row === index ? { ...entry, completionYear: value } : entry))} />
                         </label>
                       </div>
                     </div>
@@ -1613,7 +1632,7 @@ export default function CandidateDashboard() {
                         <h4>Qualification {index + 1}</h4>
                         <span className="dashboard-entry-actions">
                           <button type="button" onClick={() => isCompactEntry(index, certifications.length)
-                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            ? editEntry(index)
                             : finishEditingEntry()}>
                             {isCompactEntry(index, certifications.length) ? "Edit" : "Save"}
                           </button>
@@ -1651,12 +1670,10 @@ export default function CandidateDashboard() {
                         </label>
                         <label className="dashboard-field">
                           <span>Completion Year</span>
-                          <input type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
-                            name={`certifications[${index}].completionYear`} aria-label="Certification completion year"
-                            placeholder="e.g. 2024" value={certificate.completionYear}
-                            title="Enter a four-digit completion year."
-                            onChange={event => setCertifications(current => current.map((entry, row) =>
-                              row === index ? { ...entry, completionYear: event.target.value.replace(/[^0-9]/g, '').slice(0, 4) } : entry))} />
+                          <ThemeDatePicker yearOnly name={`certifications[${index}].completionYear`} label="Certification completion year"
+                            value={certificate.completionYear} min="1950" max={String(new Date().getFullYear() + 10)}
+                            onChange={value => setCertifications(current => current.map((entry, row) =>
+                              row === index ? { ...entry, completionYear: value } : entry))} />
                         </label>
                       </div>
                     </div>
@@ -1690,7 +1707,7 @@ export default function CandidateDashboard() {
                         <h4>Experience {index + 1}</h4>
                         <span className="dashboard-entry-actions">
                           <button type="button" onClick={() => isCompactEntry(index, experiences.length)
-                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            ? editEntry(index)
                             : finishEditingEntry()}>
                             {isCompactEntry(index, experiences.length) ? "Edit" : "Save"}
                           </button>
@@ -1798,7 +1815,7 @@ export default function CandidateDashboard() {
                         <h4>Skill {index + 1}</h4>
                         <span className="dashboard-entry-actions">
                           <button type="button" onClick={() => isCompactEntry(index, skillEntries.length)
-                            ? setExpandedEntries(current => ({ ...current, [step]: index }))
+                            ? editEntry(index)
                             : finishEditingEntry()}>
                             {isCompactEntry(index, skillEntries.length) ? "Edit" : "Save"}
                           </button>
@@ -1860,8 +1877,8 @@ export default function CandidateDashboard() {
             <div className={`dashboard-form-actions${(step >= 1 && step < steps.length) ? " has-back" : ""}`}>
               {(step >= 1 && step < steps.length) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
-              <button type="submit" disabled={photoBusy || videoBusy}>
-                {step === steps.length - 1 ? "Create" : "Save & Next"}
+              <button type="submit" className={saving ? "is-saving" : undefined} disabled={photoBusy || videoBusy || saving} aria-busy={saving}>
+                {saving ? <><span className="dashboard-btn-spinner" aria-hidden="true" />Saving...</> : step === steps.length - 1 ? "Create" : "Save & Next"}
               </button>
             </div>
           </form>
