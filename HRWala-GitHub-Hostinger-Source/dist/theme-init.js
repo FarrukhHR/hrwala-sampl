@@ -1,7 +1,6 @@
 (function () {
-  let theme = 'light';
-  try { if (localStorage.getItem('hrwala-theme') === 'dark') theme = 'dark'; } catch {}
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#101b2d" : "#0144ab");
+  document.documentElement.removeAttribute('data-theme');
+  document.documentElement.style.colorScheme = 'light';
+  try { localStorage.removeItem('hrwala-theme'); } catch {}
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0144ab');
 })();

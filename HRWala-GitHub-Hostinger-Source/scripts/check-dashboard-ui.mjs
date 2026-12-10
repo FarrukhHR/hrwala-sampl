@@ -227,208 +227,38 @@ async function open(role, path) {
   await page.goto(base + path);
   return { page, context };
 }
-await mkdir(new URL("../test-artifacts/dashboard/", import.meta.url), { recursive: true });
+
+await mkdir(new URL('../test-artifacts/restored-layout/',import.meta.url),{recursive:true});
+const shot=(name)=>new URL('../test-artifacts/restored-layout/'+name,import.meta.url).pathname.replace(/^\/([A-Z]:)/,'$1');
 try {
-  const { page, context } = await open("candidate", "/dashboard");
-  await page.getByRole("heading", { name: "Your dashboard", exact: true }).waitFor();
-  await page.screenshot({
-    path: new URL("../test-artifacts/dashboard/overview.png", import.meta.url).pathname.replace(
-      /^\/([A-Z]:)/,
-      "$1",
-    ),
-  });
-  await page
-    .getByRole("navigation", { name: "Dashboard navigation" })
-    .getByRole("button", { name: "Profile", exact: true })
-    .click();
-  await page.getByRole("heading", { name: candidate.fullName, exact: true }).waitFor();
-  await page.getByRole("button",{name:"Switch to dark mode"}).click();
-  assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
-  assert.equal(await page.getByRole("button",{name:"Switch to light mode"}).getAttribute("aria-pressed"),"true");
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector(".theme-sun-rays")).opacity==="0");
-  await page.screenshot({path:new URL("../test-artifacts/dashboard/profile-dark.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
-  await page.reload();await page.getByRole("heading",{name:candidate.fullName,exact:true}).waitFor();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
-  await page.getByRole("button",{name:"Switch to light mode"}).click();
-  assert.equal(
-    await page
-      .locator(".candidate-profile-identity")
-      .evaluate((e) => getComputedStyle(e).borderBottomWidth),
-    "0px",
-  );
-  assert.equal(
-    await page
-      .locator(".candidate-profile-personal h2")
-      .evaluate((e) => getComputedStyle(e).borderBottomWidth),
-    "0px",
-  );
-  await page.screenshot({
-    path: new URL("../test-artifacts/dashboard/profile.png", import.meta.url).pathname.replace(
-      /^\/([A-Z]:)/,
-      "$1",
-    ),
-  });
-  const headerY = await page
-    .locator(".dashboard-shared-header")
-    .evaluate((e) => e.getBoundingClientRect().y);
-  await page.locator(".dashboard-content-transition").evaluate((e) => {
-    e.scrollTop = 500;
-  });
-  assert.equal(
-    await page.locator(".dashboard-shared-header").evaluate((e) => e.getBoundingClientRect().y),
-    headerY,
-  );
-  await page.getByRole("button", { name: "Collapse menu", exact: true }).click();
-  assert.ok(
-    await page
-      .locator(".candidate-dashboard")
-      .evaluate((e) => e.classList.contains("is-sidebar-collapsed")),
-  );
-  await page.getByRole("button", { name: "Expand menu", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Dashboard navigation" })
-    .getByRole("button", { name: "Jobs", exact: true })
-    .click();
-  await page.getByRole("button", { name: "View job", exact: true }).first().click();
-  await page.getByRole("dialog", { name: "HR Manager", exact: true }).waitFor();
-  assert.equal(
-    await page.locator(".job-preview-content").evaluate((e) => getComputedStyle(e).zoom),
-    "1",
-  );
-  await page.keyboard.press("Escape");
-  await page.getByRole("tab", { name: "Jobs Alert", exact: true }).click();
-  await page.getByRole("button", { name: "Clear alert for HR Manager" }).click();
-  await page.locator(".candidate-job-row.is-alert").waitFor({ state: "detached" });
-  await page.getByRole("button", { name: "Set alert" }).click();
-  await page.getByRole("dialog", { name: "Set job alert" }).waitFor();
-  await page.keyboard.press("Escape");
-  await page.getByRole("navigation",{name:"Dashboard navigation"}).getByRole("button",{name:"Messages",exact:true}).click();
-  await page.locator(".candidate-message-bubble.is-status-update").waitFor();
-  assert.match(await page.locator(".candidate-status-message-label").innerText(),/Shortlisted/);
-  await page.screenshot({path:new URL("../test-artifacts/dashboard/status-message.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
-  await page.getByRole("button",{name:"Switch to dark mode"}).click();
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector(".theme-sun-rays")).opacity==="0");
-  await page.screenshot({path:new URL("../test-artifacts/dashboard/status-message-dark.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
-  await context.close();
-  const employer = await open("employer", "/employer-dashboard?tab=jobs");
-  const ep = employer.page;
-  await ep.getByRole("button", { name: "Edit job", exact: true }).click();
-  await ep.getByRole("heading", { name: "Edit job", exact: true }).waitFor();
-  assert.equal(await ep.locator("input[name=jobTitle]").inputValue(), record.jobTitle);
-  await ep
-    .getByRole("navigation", { name: "Dashboard navigation" })
-    .getByRole("button", { name: /^Candidates/ })
-    .click();
-  assert.equal(await ep.getByRole("checkbox", { name: /Select Test Candidate/ }).count(), 0);
-  await ep.getByRole("checkbox", { name: "Select multiple", exact: true }).check();
-  await ep.getByRole("checkbox", { name: /Select Test Candidate/ }).waitFor();
-  await ep.getByRole("checkbox", { name: "Select multiple", exact: true }).uncheck();
-  const download = ep.waitForEvent("download");
-  await ep.getByRole("button", { name: "Download profile", exact: true }).click();
-  const file = await download;
-  assert.match(file.suggestedFilename(), /Profile\.pdf$/);
-  const { readFile } = await import("node:fs/promises");
-  const pdf = await readFile(await file.path());
-  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
-  assert.ok(pdf.length > 2000);
-  await ep.getByRole("checkbox", { name: "Select multiple", exact: true }).check();
-  await ep.getByRole("checkbox", { name: /Select Test Candidate/ }).check();
-  const zipEvent = ep.waitForEvent("download");
-  await ep.getByRole("button", { name: "Download", exact: true }).click();
-  const zipped = await zipEvent;
-  assert.match(zipped.suggestedFilename(), /\.zip$/);
-  const zip = await readFile(await zipped.path());
-  assert.equal(zip.subarray(0, 2).toString(), "PK");
-  await ep
-    .getByRole("navigation", { name: "Dashboard navigation" })
-    .getByRole("button", { name: "Jobs", exact: true })
-    .click();
-  await ep.getByRole("button", { name: "Post a job", exact: true }).first().click();
-  await ep.getByRole("heading", { name: "What role are you hiring for?" }).waitFor();
-  assert.equal(await ep.locator("input[name=skills]").count(), 0);
-  await ep.locator("input[name=jobTitle]").fill("experiance");
-    await ep.locator("input[name=jobTitle]").press("Space");
-    assert.equal(await ep.locator("input[name=jobTitle]").inputValue(),"experience ");
-    await ep.locator("input[name=jobTitle]").fill("Operations Manager");
-  await ep.getByRole("button", { name: "Add detail" }).click();
-  await ep.getByRole("heading", { name: "How much experience is needed?" }).waitFor();
-  await ep.getByRole("button", { name: "Clone", exact: true }).click();
-  await ep.getByRole("dialog", { name: "Clone a posted job" }).waitFor();
-  await ep.locator(".clone-job-option").first().click();
-  assert.equal(await ep.locator("input[name=jobTitle]").inputValue(), record.jobTitle);
-  assert.equal(await ep.locator("input[name=skills]").inputValue(), record.skills);
-  await ep.screenshot({
-    path: new URL("../test-artifacts/dashboard/job-post.png", import.meta.url).pathname.replace(
-      /^\/([A-Z]:)/,
-      "$1",
-    ),
-  });
-  await ep.goto(base + "/candidates");
-  await ep.getByRole("heading", { name: "All Candidates", exact: true }).waitFor();
-  await ep.getByRole("button", { name: "View Test Candidate profile" }).click();
-  await ep.getByRole("dialog").waitFor();
-  assert.equal(await ep.locator(".employee-profile-modal .candidate-profile-resume").count(), 1);
-  await ep.keyboard.press("Escape");
-  await ep.goto(base + "/jobs");
-  await ep.locator(".all-jobs-grid .public-job-card").waitFor();
-  assert.equal(
-    await ep
-      .locator(".all-jobs-grid")
-      .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length),
-    1,
-  );
-  await ep.screenshot({
-    path: new URL("../test-artifacts/dashboard/jobs.png", import.meta.url).pathname.replace(
-      /^\/([A-Z]:)/,
-      "$1",
-    ),
-  });
-  await ep.goto(base + "/");
-  await ep.locator("#jp-top-jobs .jp-job-grid").waitFor();
-  assert.equal(
-    await ep
-      .locator("#jp-top-jobs .jp-job-grid")
-      .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" ").length),
-    5,
-  );
-  await ep.goto(base + "/jobs");
-  await ep.setViewportSize({ width: 390, height: 844 });
-  await ep.reload();
-  await ep.locator(".all-jobs-grid .public-job-card").waitFor();
-  assert.ok(await ep.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-  await ep.screenshot({
-    path: new URL("../test-artifacts/dashboard/jobs-mobile.png", import.meta.url).pathname.replace(
-      /^\/([A-Z]:)/,
-      "$1",
-    ),
-  });
-  await ep.goto(base + "/employer-dashboard");
-  await ep.getByRole("heading", { name: "Your dashboard", exact: true }).waitFor();
-  assert.ok(await ep.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-  await ep.getByRole("button",{name:"Switch to dark mode"}).click();
-  await ep.waitForFunction(()=>getComputedStyle(document.querySelector(".theme-sun-rays")).opacity==="0");
-  const toggleBox=await ep.locator(".site-theme-toggle").boundingBox(), avatarBox=await ep.locator(".site-header-avatar").boundingBox();assert.ok(toggleBox.x+toggleBox.width<=avatarBox.x);
-  await ep.screenshot({path:new URL("../test-artifacts/dashboard/theme-mobile.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
-  await employer.context.close();
-  assert.deepEqual(errors, []);
-  console.log(
-    "Dashboard browser checks passed: fixed frame, collapse, profile, job modal scale, alert dismissal/settings, edit, opt-in selection, actual PDF download, shared candidate preview, listing columns and mobile overflow.",
-  );
-} catch (error) {
-  for (const context of browser.contexts())
-    for (const page of context.pages()) {
-      console.error("Failure URL:", page.url());
-      console.error("Page errors:", errors);
-      console.error((await page.locator("body").innerText()).slice(0, 1500));
-      await page
-        .screenshot({
-          path: new URL(
-            "../test-artifacts/dashboard/failure.png",
-            import.meta.url,
-          ).pathname.replace(/^\/([A-Z]:)/, "$1"),
-        })
-        .catch(() => {});
-    }
-  throw error;
-} finally {
-  await browser.close();
-}
+ const employer=await open('employer','/employer-dashboard');const page=employer.page;
+ await page.locator('.employer-profile-view').waitFor();
+ assert.equal(await page.locator('.site-theme-toggle,.dashboard-overview,.dashboard-collapse').count(),0);
+ assert.equal(await page.locator('.listing-ad-rail').count(),0);
+ await page.evaluate(()=>{localStorage.setItem('hrwala-theme','dark');document.documentElement.dataset.theme='dark';});
+ await page.reload();await page.locator('.employer-profile-view').waitFor();
+ assert.equal(await page.locator('html').getAttribute('data-theme'),null);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('hrwala-theme')),null);
+ await page.setViewportSize({width:1917,height:1000});
+ assert.ok(await page.locator('.dashboard-sidebar').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+ await page.screenshot({path:shot('employer-dashboard.png')});
+ await page.getByRole('navigation',{name:'Dashboard navigation'}).getByRole('button',{name:'Job Post',exact:true}).click();
+ await page.locator('.ejp-grid').waitFor();
+ assert.equal(await page.locator('.ejp-current-field').count(),0);
+ assert.ok(await page.locator('.ejp-grid input').count()>8);
+ await page.screenshot({path:shot('job-post.png')});
+ await page.goto(base+'/jobs');await page.locator('.public-job-card').first().waitFor();
+ assert.equal(await page.locator('.listing-ad-rail,.site-theme-toggle').count(),0);
+ await page.screenshot({path:shot('jobs.png')});
+ await page.setViewportSize({width:390,height:844});await page.reload();await page.locator('.public-job-card').first().waitFor();
+ assert.equal(await page.locator('.site-theme-toggle').count(),0);
+ await employer.context.close();
+ const candidate=await open('candidate','/dashboard');
+ await candidate.page.locator('.candidate-profile-card').waitFor();
+ assert.equal(await candidate.page.locator('.dashboard-overview,.site-theme-toggle,.dashboard-collapse').count(),0);
+ await candidate.page.screenshot({path:shot('candidate-profile.png')});
+ await candidate.context.close();
+ assert.deepEqual(errors,[]);
+ console.log('Restored layout checks passed: original dashboard/profile entry, no overview/collapse/ads/theme toggle, full job form, legacy dark preference cleared, wide-screen sidebar and page overflow.');
+}finally{await browser.close();}

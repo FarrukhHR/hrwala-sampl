@@ -1,5 +1,4 @@
 import {useEnhancedSearch} from "./useEnhancedSearch";
-import ListingAdRail from "./ListingAdRail";
 import AtsFilters from "./AtsFilters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
@@ -29,7 +28,6 @@ import {
   type JobMatchSpec,
 } from "./employee-search";
 
-import "./listing-refresh.css";
 
 export default function AllCandidatesPage() {
   const params = new URLSearchParams(window.location.search);
@@ -329,7 +327,6 @@ export default function AllCandidatesPage() {
               </button>
             )}
           </section>
-          <ListingAdRail />
         </div>
       </main>
       {selected && (

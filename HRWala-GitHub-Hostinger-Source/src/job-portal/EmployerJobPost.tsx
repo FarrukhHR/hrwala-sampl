@@ -1,4 +1,3 @@
-import ProgressiveJobFields from "./ProgressiveJobFields";
 import { createPortal } from "react-dom";
 import ThemeDatePicker from "./ThemeDatePicker";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -271,9 +270,6 @@ export default function EmployerJobPost({
 }: Props) {
   const cloneDialog=useRef<HTMLElement>(null);
   const [cloneOpen, setCloneOpen] = useState(false);
-  const [formVersion,setFormVersion]=useState(0);
-  const [expanded, setExpanded] = useState(!!editJob);
-  const [detailsComplete, setDetailsComplete] = useState(!!editJob);
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
   const [draft, setDraft] = useState<JobPostDraft>(() => {
@@ -294,7 +290,7 @@ export default function EmployerJobPost({
   const [benefitInput, setBenefitInput] = useState('');
   const benefits = parseBenefits(draft.benefits);
   function useJob(job: PostedJobRecord) {
-    const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setExpanded(true);setDetailsComplete(true);setCloneOpen(false);setStep("form");
+    const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setCloneOpen(false);setStep("form");
   }
   useEffect(()=>{if(editJob)useJob(editJob);},[editJob?.id]);
   useEffect(()=>{if(!cloneOpen)return;const overflow=document.body.style.overflow;document.body.style.overflow="hidden";const previous=document.activeElement as HTMLElement;cloneDialog.current?.querySelector<HTMLButtonElement>("button")?.focus();const key=(event:KeyboardEvent)=>{if(event.key==="Escape")setCloneOpen(false);if(event.key==="Tab"){const items=Array.from(cloneDialog.current?.querySelectorAll<HTMLButtonElement>("button")||[]);const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};document.addEventListener("keydown",key);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key);previous?.focus();};},[cloneOpen]);
@@ -330,7 +326,6 @@ export default function EmployerJobPost({
 
   function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!expanded && !detailsComplete) { event.currentTarget.querySelector<HTMLButtonElement>(".ejp-next-field")?.click(); return; }
     if (!draft.country.trim()) {
       event.currentTarget.querySelector<HTMLSelectElement>('[name="country"]')?.focus();
       return;
@@ -379,7 +374,6 @@ export default function EmployerJobPost({
   }
 
   function handlePostAnother() {
-    setExpanded(false);setDetailsComplete(false);setFormVersion(value=>value+1);
     setDraft(emptyJobDraft);
     setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
@@ -550,10 +544,10 @@ export default function EmployerJobPost({
 
   return (
     <section key="form" className="employer-job-post is-form" aria-label="Post a Job">
-      <div className="ejp-heading-row"><h2>{editJob ? "Edit job" : "HRwala GPT Job Post"}</h2>{!editJob && <button type="button" className="ejp-clone-btn" onClick={()=>setCloneOpen(true)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V4H4v11h4"/></svg> Clone</button>}</div>
+      <h2 className="ejp-heading-row">{editJob ? "Edit job" : "Post a Job"}{!editJob && <button type="button" className="ejp-clone-btn" onClick={()=>setCloneOpen(true)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V4H4v11h4"/></svg> Clone</button>}</h2>
       {cloneOpen && createPortal(<div className="hr-dialog-backdrop" onClick={event=>{if(event.target===event.currentTarget)setCloneOpen(false);}}><section ref={cloneDialog} className="hr-slide-dialog" role="dialog" aria-modal="true" aria-label="Clone a posted job"><header><h2>Clone a posted job</h2><button type="button" autoFocus onClick={()=>setCloneOpen(false)} aria-label="Close clone jobs">&times;</button></header><p>Choose a job to copy its fields into your new post.</p>{jobs.length ? jobs.map(job=><button type="button" className="clone-job-option" key={job.id} onClick={()=>useJob(job)}><strong>{job.jobTitle}</strong><span>{job.location} ? {job.status}</span></button>) : <p>No posted jobs to clone yet.</p>}</section></div>,document.body)}
       <form className="ejp-form-card" onSubmit={handleCreate}>
-        <ProgressiveJobFields key={formVersion} expanded={expanded} onComplete={()=>setDetailsComplete(true)}>
+        <div className="ejp-grid">
           <label className="ejp-field">
             <span>Job Title</span>
             <input
@@ -853,9 +847,9 @@ export default function EmployerJobPost({
               </span>
             </div>
           </label>
-        </ProgressiveJobFields>
+        </div>
 
-        <div className="ejp-form-actions" hidden={!expanded && !detailsComplete}>
+        <div className="ejp-form-actions">
           <button type="submit" className="ejp-primary-btn">
             &#43; Review job
           </button>

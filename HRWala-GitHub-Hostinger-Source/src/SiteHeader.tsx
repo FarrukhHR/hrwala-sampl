@@ -1,4 +1,3 @@
-import ThemeToggle from "./ThemeToggle";
 import "./site-header.css";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
@@ -211,7 +210,6 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         />
       </a>
 
-      <ThemeToggle />
       {isAuthenticated && accountRoute ? (
         <a
           href={accountRoute || "/select-profile"}

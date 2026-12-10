@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
 import './mobile-top.css'
-import './theme.css'
+import './job-portal/functional-controls.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
 import AuthSessionMonitor from './job-portal/AuthSessionMonitor';
 import { installNotificationSoundPrimer } from './job-portal/notifications';

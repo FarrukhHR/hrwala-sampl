@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { createClient } from "@supabase/supabase-js";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
 // src/job-portal/prerender-data.ts
@@ -18,82 +18,6 @@ function readPrerenderJobs() {
 }
 function readPrerenderJob() {
 	return read("hrwala-public-job");
-}
-// src/ThemeToggle.tsx
-function ThemeToggle() {
-	const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
-	const mask = `theme-cutout-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-	useEffect(() => {
-		const sync = () => setDark(document.documentElement.dataset.theme === "dark");
-		const storage = (event) => {
-			if (event.key !== "hrwala-theme") return;
-			document.documentElement.dataset.theme = event.newValue === "dark" ? "dark" : "light";
-			document.documentElement.style.colorScheme = document.documentElement.dataset.theme;
-			sync();
-		};
-		window.addEventListener("hrwala-theme-changed", sync);
-		window.addEventListener("storage", storage);
-		sync();
-		return () => {
-			window.removeEventListener("hrwala-theme-changed", sync);
-			window.removeEventListener("storage", storage);
-		};
-	}, []);
-	function toggle() {
-		const next = dark ? "light" : "dark";
-		document.documentElement.dataset.theme = next;
-		document.documentElement.style.colorScheme = next;
-		document.querySelector("meta[name=\"theme-color\"]")?.setAttribute("content", next === "dark" ? "#101b2d" : "#0144ab");
-		try {
-			localStorage.setItem("hrwala-theme", next);
-		} catch {}
-		setDark(!dark);
-		window.dispatchEvent(new Event("hrwala-theme-changed"));
-	}
-	return /* @__PURE__ */ jsx("button", {
-		type: "button",
-		className: "site-theme-toggle",
-		"aria-label": dark ? "Switch to light mode" : "Switch to dark mode",
-		title: dark ? "Light mode" : "Dark mode",
-		"aria-pressed": dark,
-		onClick: toggle,
-		children: /* @__PURE__ */ jsxs("svg", {
-			className: "site-theme-icon",
-			viewBox: "0 0 24 24",
-			fill: "none",
-			"aria-hidden": "true",
-			children: [
-				/* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("mask", {
-					id: mask,
-					children: [/* @__PURE__ */ jsx("rect", {
-						width: "24",
-						height: "24",
-						fill: "white"
-					}), /* @__PURE__ */ jsx("circle", {
-						className: "theme-moon-cutout",
-						cx: "16",
-						cy: "8",
-						r: "6",
-						fill: "black"
-					})]
-				}) }),
-				/* @__PURE__ */ jsx("circle", {
-					cx: "12",
-					cy: "12",
-					r: "6.7",
-					fill: "currentColor",
-					mask: `url(#${mask})`
-				}),
-				/* @__PURE__ */ jsx("g", {
-					className: "theme-sun-rays",
-					stroke: "currentColor",
-					strokeWidth: "1.8",
-					strokeLinecap: "round",
-					children: /* @__PURE__ */ jsx("path", { d: "M12 1v2M12 21v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" })
-				})
-			]
-		})
-	});
 }
 // src/supabase.tsx
 var url$1 = "https://tuoefnaaroqhguyuwson.supabase.co";
@@ -884,7 +808,6 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				src: logoSrc
 			})
 		}),
-		/* @__PURE__ */ jsx(ThemeToggle, {}),
 		isAuthenticated && accountRoute ? /* @__PURE__ */ jsxs("a", {
 			href: accountRoute || "/select-profile",
 			onClick: openAccount,
@@ -10542,7 +10465,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		window.addEventListener("hrwala-interest-updated", update);
 		return () => window.removeEventListener("hrwala-interest-updated", update);
 	}, []);
-	const topJobs = useMemo(() => [...filtered].sort((a, b) => (interestOwner ? interestScore(b, interestOwner) - interestScore(a, interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 10), [
+	const topJobs = useMemo(() => [...filtered].sort((a, b) => (interestOwner ? interestScore(b, interestOwner) - interestScore(a, interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 9), [
 		filtered,
 		interestOwner,
 		interestVersion
@@ -11286,44 +11209,17 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		]
 	});
 }
-// src/job-portal/ListingAdRail.tsx
-function ListingAdRail() {
-	return /* @__PURE__ */ jsx("aside", {
-		className: "listing-ad-rail",
-		"aria-label": "Company advertising",
-		children: /* @__PURE__ */ jsxs("div", { children: [
-			/* @__PURE__ */ jsx("span", { children: "COMPANY SPOTLIGHT" }),
-			/* @__PURE__ */ jsx("strong", { children: "Your next opportunity starts here." }),
-			/* @__PURE__ */ jsx("p", { children: "Connect with Pakistan's growing workforce." }),
-			/* @__PURE__ */ jsx("a", {
-				href: "/contact",
-				children: "Advertise with HRwala →"
-			})
-		] })
-	});
-}
 // src/job-portal/AtsFilters.tsx
 function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, onKeywordsChange, onApply, onClear }) {
-	const [expanded, setExpanded] = useState(false);
 	return /* @__PURE__ */ jsxs("aside", {
-		className: `jobs-filters${expanded ? " is-expanded" : ""}`,
+		className: "jobs-filters",
 		"aria-label": "ATS Filters",
 		children: [/* @__PURE__ */ jsxs("div", {
 			className: "jobs-filters-head",
-			children: [
-				/* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "jobs-filter-toggle",
-					"aria-expanded": expanded,
-					onClick: () => setExpanded((value) => !value),
-					children: expanded ? "Hide filters" : "Show filters"
-				}),
-				/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }),
-				activeCount > 0 && /* @__PURE__ */ jsxs("span", {
-					className: "jobs-filters-count",
-					children: [activeCount, " active"]
-				})
-			]
+			children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), activeCount > 0 && /* @__PURE__ */ jsxs("span", {
+				className: "jobs-filters-count",
+				children: [activeCount, " active"]
+			})]
 		}), /* @__PURE__ */ jsxs("form", {
 			onSubmit: (event) => {
 				event.preventDefault();
@@ -11359,7 +11255,7 @@ function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, on
 							children: ["Role Keywords", /* @__PURE__ */ jsx("input", {
 								className: keywords.trim() ? "is-active" : void 0,
 								value: keywords,
-								placeholder: "AI-ready search: skills or keywords",
+								placeholder: "e.g. Figma, React, Sales...",
 								onChange: (event) => onKeywordsChange(event.target.value)
 							})]
 						})
@@ -11591,67 +11487,63 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 					})]
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "all-jobs-body",
-					children: [
-						/* @__PURE__ */ jsx(AtsFilters, {
-							coreFields: coreFields.map(renderFilterSelect),
-							qualificationFields: qualificationFields.map(renderFilterSelect),
-							keywords: filters.keywords,
-							activeCount: activeFilterCount,
-							onKeywordsChange: (value) => setFilters((current) => ({
-								...current,
-								keywords: value
-							})),
-							onApply: () => setApplied({ ...filters }),
-							onClear: () => {
-								setFilters(empty);
-								setApplied(empty);
-								setCity("");
-								setQuery("");
-								setSearch({
-									query: "",
-									city: ""
-								});
-							}
-						}),
-						/* @__PURE__ */ jsxs("section", {
-							className: "all-jobs-results",
-							"aria-label": "All jobs",
-							children: [
-								/* @__PURE__ */ jsxs("h2", { children: ["All ", /* @__PURE__ */ jsx("span", { children: "Jobs" })] }),
-								loading && /* @__PURE__ */ jsx("p", {
-									role: "status",
-									children: "Loading jobs..."
-								}),
-								error && /* @__PURE__ */ jsxs("div", {
-									role: "alert",
-									children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
-										type: "button",
-										onClick: () => void refresh(),
-										children: "Try again"
-									})]
-								}),
-								/* @__PURE__ */ jsx("div", {
-									className: "all-jobs-grid",
-									children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-										job,
-										onOpen: setSelected
-									}, job.id))
-								}),
-								!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
-									className: "jobs-empty",
-									children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
-								}),
-								visible < filtered.length && /* @__PURE__ */ jsx("button", {
-									id: "jobs-more",
+					children: [/* @__PURE__ */ jsx(AtsFilters, {
+						coreFields: coreFields.map(renderFilterSelect),
+						qualificationFields: qualificationFields.map(renderFilterSelect),
+						keywords: filters.keywords,
+						activeCount: activeFilterCount,
+						onKeywordsChange: (value) => setFilters((current) => ({
+							...current,
+							keywords: value
+						})),
+						onApply: () => setApplied({ ...filters }),
+						onClear: () => {
+							setFilters(empty);
+							setApplied(empty);
+							setCity("");
+							setQuery("");
+							setSearch({
+								query: "",
+								city: ""
+							});
+						}
+					}), /* @__PURE__ */ jsxs("section", {
+						className: "all-jobs-results",
+						"aria-label": "All jobs",
+						children: [
+							/* @__PURE__ */ jsxs("h2", { children: ["All ", /* @__PURE__ */ jsx("span", { children: "Jobs" })] }),
+							loading && /* @__PURE__ */ jsx("p", {
+								role: "status",
+								children: "Loading jobs..."
+							}),
+							error && /* @__PURE__ */ jsxs("div", {
+								role: "alert",
+								children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
 									type: "button",
-									className: "jobs-load-more",
-									onClick: () => setVisible((n) => n + 24),
-									children: "Load more jobs"
-								})
-							]
-						}),
-						/* @__PURE__ */ jsx(ListingAdRail, {})
-					]
+									onClick: () => void refresh(),
+									children: "Try again"
+								})]
+							}),
+							/* @__PURE__ */ jsx("div", {
+								className: "all-jobs-grid",
+								children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+									job,
+									onOpen: setSelected
+								}, job.id))
+							}),
+							!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
+								className: "jobs-empty",
+								children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
+							}),
+							visible < filtered.length && /* @__PURE__ */ jsx("button", {
+								id: "jobs-more",
+								type: "button",
+								className: "jobs-load-more",
+								onClick: () => setVisible((n) => n + 24),
+								children: "Load more jobs"
+							})
+						]
+					})]
 				})]
 			}),
 			selected && /* @__PURE__ */ jsx(JobPreviewSheet, {

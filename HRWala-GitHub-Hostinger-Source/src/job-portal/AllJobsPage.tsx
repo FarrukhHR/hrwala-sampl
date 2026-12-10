@@ -1,6 +1,5 @@
 import {useEnhancedSearch} from "./useEnhancedSearch";
 import { relatedMatch, recordInterest } from "./job-relevance";
-import ListingAdRail from "./ListingAdRail";
 import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
 import { useEffect, useMemo, useState } from "react";
@@ -41,7 +40,6 @@ const empty: Filters = {
   age: "",
   keywords: "",
 };
-import "./listing-refresh.css";
 
 export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
@@ -272,7 +270,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               </button>
             )}
           </section>
-          <ListingAdRail />
         </div>
       </main>
       {selected && <JobPreviewSheet job={selected} onClose={() => setSelected(null)} />}

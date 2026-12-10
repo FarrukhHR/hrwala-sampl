@@ -1,3 +1,13 @@
+# Layout restoration
+
+The redesign described below was rejected. The dashboard, profile, jobs, forms and directory styles have been restored to their pre-redesign version (786de8b). The new overview, collapsing sidebar, fixed scrolling frame, advertising rails and progressive form presentation were removed. Dark mode and its toggle were removed. A small light-only reset script clears the previous browser preference, including requests from older cached HTML.
+
+Functional account controls, job edit/clone, downloads, relevance matching, alert preferences and status notifications remain. Backend migrations were not reverted or executed during this restoration. No users or production data were changed.
+
+Verification: npm run typecheck, production build and scripts/check-dashboard-ui.mjs (updated for the restored design). Current screenshots are under test-artifacts/restored-layout/.
+
+The remaining sections describe backend setup and historical implementation; the visual redesign and dark-theme descriptions below are superseded by this restoration.
+
 # Dashboard and portal refresh
 
 Implemented in the existing HRwala source. No production database or account was changed during development.

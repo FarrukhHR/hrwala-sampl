@@ -1,6 +1,5 @@
 import { loadAlertRule } from "./alert-preferences";
 import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
-import DashboardOverview from "./DashboardOverview";
 import CvSectionEditor from "./CvSectionEditor";
 import { readCvSections, type CvSection } from "./cv-extra-sections";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
@@ -44,7 +43,6 @@ import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } f
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
 
-import "./dashboard-refresh.css";
 
 const assets = "/assets/portal-account/";
 const baseSteps = [
@@ -58,7 +56,7 @@ const sidebarItems = ["Profile", "CV", "Jobs", "Messages", "Settings", "Account"
 
 function candidateTabFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
-  if (!tab || tab === "dashboard") return -1;
+  if (!tab || tab === "dashboard") return 0;
   if (tab === "help") return 7;
   if (tab === "feedback") return 6;
   if (tab === "privacy") return 5;
@@ -702,11 +700,10 @@ export default function CandidateDashboard() {
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
   const isProfileComplete = savedProfile.profileComplete === "true";
   const [helpTicketId, setHelpTicketId] = useState(() => new URLSearchParams(window.location.search).get("ticket") || "");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("hrwala-sidebar-collapsed") === "true");
   const [activeSection, setActiveSection] = useState(() => {
     const target = candidateTabFromSearch(window.location.search);
     if (target >= 4) return target;
-    return target === -1 || stored.profileComplete === "true" ? target : 0;
+    return stored.profileComplete === "true" ? target : 0;
   });
   useEffect(() => {
     const updateSection = () => {
@@ -1449,21 +1446,20 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${sidebarCollapsed ? " is-sidebar-collapsed" : ""}${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'feedback' : activeSection === 7 ? 'help' : 'profile'}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'feedback' : activeSection === 7 ? 'help' : 'profile'}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
 
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
-          <button type="button" className="dashboard-collapse" aria-label={sidebarCollapsed ? "Expand menu" : "Collapse menu"} aria-expanded={!sidebarCollapsed} onClick={() => { setSidebarCollapsed(!sidebarCollapsed); localStorage.setItem("hrwala-sidebar-collapsed", String(!sidebarCollapsed)); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-3 4 3 4"/></svg></button>
           <h1>My Dashboard</h1>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
               <span className="dashboard-menu-current"><strong>{activeSection === -1 ? "Dashboard" : sidebarItems[activeSection]}</strong></span>
               <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
-            <div className="dashboard-menu-panel"><button type="button" title="Dashboard" className={activeSection === -1 ? "is-active" : ""} aria-current={activeSection === -1 ? "page" : undefined} onClick={() => selectSection(-1)}><span className="dashboard-nav-label"><svg className="dashboard-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></span></button>
+            <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
                 const isLocked = !isProfileComplete && index > 0 && index < 4;
                 const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
@@ -1487,7 +1483,7 @@ export default function CandidateDashboard() {
             </div>
           </details>
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
-            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" /><button type="button" title="Dashboard" className={activeSection === -1 ? "is-active" : ""} aria-current={activeSection === -1 ? "page" : undefined} onClick={() => selectSection(-1)}><span className="dashboard-nav-label"><svg className="dashboard-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></span></button>
+            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
               const isLocked = !isProfileComplete && index > 0 && index < 4;
               const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
@@ -1520,7 +1516,6 @@ export default function CandidateDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
-<div className={`dashboard-content-panel${activeSection === -1 ? " is-active" : ""}`} aria-hidden={activeSection !== -1} inert={activeSection !== -1}><DashboardOverview role="candidate" onNavigate={selectSection} /></div>
         <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
         {!profileReady ? <section className="dashboard-profile" aria-busy={!profileLoadError}>{profileLoadError ? <p role="alert">{profileLoadError}</p> : <div className="profile-loading-placeholder" aria-label="Profile" />}{profileLoadError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}</section> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
