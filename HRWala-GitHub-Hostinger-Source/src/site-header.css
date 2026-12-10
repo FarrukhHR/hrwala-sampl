@@ -1,6 +1,6 @@
-.site-header-nav > .design-header-link{font-size:17px}
-.site-header-coming{display:inline-block;color:#0144ab;font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:17px;font-weight:500;line-height:1.4;white-space:nowrap;cursor:default;animation:site-header-coming-blink 1.8s ease-in-out infinite}
-.site-mobile-menu .site-header-coming{padding:20px 8px;font-size:40px;font-weight:600}
-@media(max-width:767px){.site-mobile-navigation .site-mobile-menu a{font-size:40px}}
-@keyframes site-header-coming-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.site-header-nav > .design-header-link{font-size:15.5px}
+.site-header-coming{display:inline-block;color:#0144ab;font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:15.5px;font-weight:500;line-height:1.4;white-space:nowrap;cursor:default;animation:site-header-coming-blink 1s steps(1,end) infinite}
+.site-mobile-menu .site-header-coming{padding:20px 8px;font-size:36px;font-weight:600}
+@media(max-width:767px){.site-mobile-navigation .site-mobile-menu a{font-size:36px}}
+@keyframes site-header-coming-blink{0%,100%{opacity:1}50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.site-header-coming{animation:none}}
