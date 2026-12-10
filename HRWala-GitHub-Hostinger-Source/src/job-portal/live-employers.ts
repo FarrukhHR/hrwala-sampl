@@ -1,5 +1,5 @@
 import { supabase } from "../supabase";
-import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
+import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile } from "./profile-photo";
 import type { EmployerProfileData } from "./EmployerProfile";
 
 export type AppliedCompanyProfile = {
@@ -107,6 +107,19 @@ export async function syncEmployerProfile(
   }
 }
 
+export async function loadOwnEmployerProfile(userId: string): Promise<{
+  payload: Record<string, string>;
+  logo_data: string | null;
+} | null> {
+  const { data, error } = await supabase
+    .from("hrwala_employer_profiles")
+    .select("payload, logo_data")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as { payload: Record<string, string>; logo_data: string | null };
+}
+
 export async function listEmployerProfiles(): Promise<EmployerDirectoryRecord[]> {
   const { data, error } = await supabase
     .from("hrwala_employer_logos")
@@ -148,12 +161,17 @@ export async function resolveEmployerLogo(
           )?.logoUrl || ""
         : "");
     if (remoteLogo) {
-      void fetch(remoteLogo)
-        .then(response => response.blob())
-        .then(blob =>
-          storeProfilePhoto(cacheKey, new File([blob], "employer-logo", { type: blob.type })),
-        )
-        .catch(() => {});
+      if (remoteLogo.startsWith("data:")) {
+        const logoFile = dataUrlToFile(remoteLogo, "employer-logo");
+        if (logoFile) void storeProfilePhoto(cacheKey, logoFile).catch(() => {});
+      } else {
+        void fetch(remoteLogo)
+          .then(response => response.blob())
+          .then(blob =>
+            storeProfilePhoto(cacheKey, new File([blob], "employer-logo", { type: blob.type })),
+          )
+          .catch(() => {});
+      }
       return remoteLogo;
     }
 

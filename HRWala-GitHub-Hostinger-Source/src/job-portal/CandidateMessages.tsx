@@ -12,7 +12,7 @@ import {
 import type { JobApplication } from "./applications";
 import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
-import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
+import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
 import { listEmployerProfiles } from "./live-employers";
 import { evaluateMessagePolicy } from "./message-policy";
 import "./candidate-messages.css";
@@ -101,9 +101,14 @@ export default function CandidateMessages({
             const remoteLogo = (employerId ? byId.get(employerId) : "") || byCompany.get(app.companyName.trim().toLowerCase());
             if (remoteLogo) {
               next[app.id] = remoteLogo;
-              void fetch(remoteLogo).then(response => response.blob()).then(blob =>
-                storeProfilePhoto(`conversation-logo:${userId}:${app.id}`, new File([blob], "employer-logo", { type: blob.type })),
-              ).catch(() => { /* The current avatar still renders if device caching is unavailable. */ });
+              if (remoteLogo.startsWith("data:")) {
+                const logoFile = dataUrlToFile(remoteLogo, "employer-logo");
+                if (logoFile) void storeProfilePhoto(`conversation-logo:${userId}:${app.id}`, logoFile).catch(() => {});
+              } else {
+                void fetch(remoteLogo).then(response => response.blob()).then(blob =>
+                  storeProfilePhoto(`conversation-logo:${userId}:${app.id}`, new File([blob], "employer-logo", { type: blob.type })),
+                ).catch(() => { /* The current avatar still renders if device caching is unavailable. */ });
+              }
             }
           }
           const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");

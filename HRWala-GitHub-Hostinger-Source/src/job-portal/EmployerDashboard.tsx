@@ -42,8 +42,8 @@ import {
   subscribeMessages,
 } from "./messages";
 import { formatPhone, profileCities } from "./personal-details";
-import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto } from "./profile-photo";
-import { syncEmployerProfile } from "./live-employers";
+import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile } from "./profile-photo";
+import { loadOwnEmployerProfile, syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
 import SearchableSelect from "./SearchableSelect";
@@ -276,20 +276,41 @@ export default function EmployerDashboard() {
           window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
           return;
         }
+        const remote = await loadOwnEmployerProfile(user.id).catch(() => null);
+        if (!active) return;
         const meta = user.user_metadata as Record<string, unknown> | undefined;
+        const remotePayload = remote?.payload || {};
+        const useRemote =
+          remotePayload.profileComplete === "true" ||
+          (Boolean(remotePayload.companyName) && !stored.companyName);
+        const source: EmployerDraft = useRemote ? { ...stored, ...remotePayload } : stored;
         const nextDraft: EmployerDraft = {
-          ...stored,
+          ...source,
           companyName:
-            stored.companyName ||
+            source.companyName ||
             (typeof meta?.company_name === "string" ? meta.company_name : "") ||
             (typeof meta?.full_name === "string" ? meta.full_name : "") ||
             (typeof meta?.name === "string" ? meta.name : ""),
-          email: user.email || stored.email || "",
+          email: user.email || source.email || "",
         };
+        const ownerEmail = (nextDraft.email || "default").toLowerCase();
+        if (remote?.logo_data?.startsWith("data:image/")) {
+          const logoFile = dataUrlToFile(remote.logo_data, "employer-logo");
+          if (logoFile) void storeProfilePhoto(`employer-logo:${ownerEmail}`, logoFile).catch(() => {});
+          setLogoUrl(remote.logo_data);
+        }
+        if (typeof remotePayload.bannerUrl === "string" && remotePayload.bannerUrl.startsWith("data:image/")) {
+          const bannerFile = dataUrlToFile(remotePayload.bannerUrl, "employer-banner");
+          if (bannerFile) void storeProfilePhoto(`employer-banner:${ownerEmail}`, bannerFile).catch(() => {});
+          setBannerUrl(remotePayload.bannerUrl);
+        }
         localStorage.setItem("hrwala-portal-role", "employer");
         localStorage.setItem("hrwala-employer-draft", JSON.stringify(nextDraft));
         setSavedProfile(nextDraft);
         setDraft(nextDraft);
+        if (nextDraft.profileComplete === "true" && sessionStorage.getItem("hrwala-employer-profile-mode") !== "edit") {
+          setShowProfile(true);
+        }
         return;
       }
       if (error && (!error.status || error.status >= 500)) return;

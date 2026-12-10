@@ -1,4 +1,4 @@
-﻿const databaseName = 'hrwala-profile-media';
+const databaseName = 'hrwala-profile-media';
 function openPhotos(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 1);
@@ -43,4 +43,19 @@ export function profilePhotoUrl(photo: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(photo);
   });
+}
+export function dataUrlToFile(dataUrl: string, filename: string): File | null {
+  try {
+    const match = /^data:([^;,]+);base64,(.+)$/i.exec(dataUrl.trim());
+    if (!match) return null;
+    const mime = match[1];
+    const binary = atob(match[2]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new File([bytes], filename, { type: mime });
+  } catch {
+    return null;
+  }
 }

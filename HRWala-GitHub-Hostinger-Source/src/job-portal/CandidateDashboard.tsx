@@ -35,7 +35,7 @@ import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live
 import { resolveEmployerLogo } from "./live-employers";
 import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
-import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl } from "./profile-photo";
+import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
 
@@ -989,8 +989,14 @@ export default function CandidateDashboard() {
           const restored = normalizePersonalDetails({ ...source,
             fullName: source.fullName || String(user.user_metadata?.full_name || user.user_metadata?.name || ""), email });
           if (remote?.photo_data?.startsWith("data:image/")) {
-            const blob = await (await fetch(remote.photo_data)).blob();
-            await storeProfilePhoto(email, new File([blob], "profile-photo", { type: blob.type }));
+            try {
+              const photoFile = dataUrlToFile(remote.photo_data, "profile-photo");
+              if (photoFile) {
+                await storeProfilePhoto(email, photoFile);
+              }
+            } catch {
+              // Photo still renders from remote.photo_data even if local IndexedDB caching fails.
+            }
           }
           if (!active) return;
           localStorage.setItem("hrwala-candidate-draft", JSON.stringify(restored));
