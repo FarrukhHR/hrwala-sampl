@@ -14,7 +14,7 @@ const supabase = { auth: {
   signOut: async () => { signouts++; if (logoutFails) throw new Error("Expired session"); return { error: null }; },
 } };
 const exports = {};
-vm.runInNewContext(code, { exports, require: () => ({ supabase, authStorageKey: key, saveCandidateCvs: async () => {}, removeProfilePhotos: async () => {} }), localStorage: storage, sessionStorage: storage,
+vm.runInNewContext(code, { exports, require: () => ({ supabase, authStorageKey: key, clearLocalCandidateCvs: async () => {}, removeProfilePhotos: async () => {} }), localStorage: storage, sessionStorage: storage,
   setTimeout, clearTimeout, Date, CustomEvent: class { constructor(type) { this.type=type; } }, PopStateEvent: class { constructor(type) { this.type=type; } },
   window: { location: { get pathname() { return route; } }, dispatchEvent: event => events.push(event.type) },
   history: { replaceState: (_s,_t,path) => { route=path; } },

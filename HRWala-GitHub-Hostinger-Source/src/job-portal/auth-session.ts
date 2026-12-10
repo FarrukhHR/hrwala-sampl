@@ -80,3 +80,8 @@ export function getVerifiedAuthUser(): Promise<User | null> {
   })().catch(() => null).finally(() => { pending = undefined; });
   return pending;
 }
+
+export async function clearDeletedAccountState(email:string,userId:string){
+ clearAccountCache(email,userId);
+ await Promise.allSettled([clearLocalCandidateCvs(email.toLowerCase()),removeProfilePhotos([email.toLowerCase(),`profile-video:${email.toLowerCase()}`,`employer-logo:${email.toLowerCase()}`,`employer-banner:${email.toLowerCase()}`])]);
+}

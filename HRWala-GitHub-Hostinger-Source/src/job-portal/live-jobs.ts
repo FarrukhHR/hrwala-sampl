@@ -186,3 +186,10 @@ export async function openApplicationCv(path: string) {
     throw error;
   }
 }
+
+export async function updatePublishedJob(job: PostedJobRecord): Promise<void> {
+ const user=await requirePublishingUser();
+ const {data,error}=await supabase.from("hrwala_jobs").update({payload:job,status:job.status}).eq("id",job.id).eq("employer_id",user.id).select("id").single();
+ if(error || !data)throw new Error("Your job could not be updated. Please try again.");
+ window.dispatchEvent(new CustomEvent(JOBS_EVENT));
+}

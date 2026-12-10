@@ -1658,3 +1658,5 @@
 @media(min-width:1121px) {
   .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,300px)); }
 }
+
+@media(min-width:1121px){.jp-page #jp-top-jobs .jp-job-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;justify-content:stretch}.jp-page #jp-top-jobs .public-job-card{padding:16px;min-width:0}.jp-page #jp-top-jobs .public-job-head h3{font-size:17px}.jp-page #jp-top-jobs .public-job-head p{font-size:12px}.jp-page #jp-top-jobs .public-job-salary{font-size:14px}}

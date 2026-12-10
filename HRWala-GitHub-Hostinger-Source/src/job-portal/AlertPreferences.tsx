@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  defaultAlertRule,
+  loadAlertRule,
+  saveAlertRule,
+  type AlertRule,
+} from "./alert-preferences";
+import "./public-jobs.css";
+export default function AlertPreferences({ onClose }: { onClose: () => void }) {
+  const [rule, setRule] = useState<AlertRule>(defaultAlertRule);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const dialog = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let active = true;
+    void loadAlertRule()
+      .then((value) => {
+        if (active) {
+          setRule(value);
+          setReady(true);
+        }
+      })
+      .catch((error) => {
+        if (active) setError(error.message);
+      });
+    const previous = document.activeElement as HTMLElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "Tab") {
+        const items = Array.from(
+          dialog.current?.querySelectorAll<HTMLElement>(
+            "button:not(:disabled),input:not(:disabled),select:not(:disabled)",
+          ) || [],
+        );
+        const first = items[0],
+          last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      active = false;
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", key);
+      previous?.focus();
+    };
+  }, []);
+  function field(key: keyof AlertRule, value: string | boolean) {
+    setRule((current) => ({ ...current, [key]: value }));
+  }
+  return createPortal(
+    <div
+      className="hr-dialog-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !busy) onClose();
+      }}
+    >
+      <section
+        ref={dialog}
+        className="hr-slide-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="alert-preferences-title"
+      >
+        <header>
+          <h2 id="alert-preferences-title">Set job alert</h2>
+          <button type="button" disabled={busy} onClick={onClose} aria-label="Close alert settings">
+            &times;
+          </button>
+        </header>
+        <p>Choose the opportunities you want to hear about.</p>
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setBusy(true);
+            setError("");
+            try {
+              await saveAlertRule({ ...rule, enabled: true });
+              onClose();
+            } catch (error) {
+              setError(error instanceof Error ? error.message : "Could not save alerts.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <fieldset disabled={!ready || busy} style={{ border: 0, padding: 0 }}>
+            <div className="hr-dialog-fields">
+              {[
+                ["keywords", "Role or skills"],
+                ["city", "City"],
+                ["country", "Country"],
+                ["minSalary", "Minimum monthly salary"],
+                ["maxSalary", "Maximum monthly salary"],
+              ].map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type={key.includes("Salary") ? "number" : "text"}
+                    min="0"
+                    value={String(rule[key as keyof AlertRule])}
+                    onChange={(e) => field(key as keyof AlertRule, e.target.value)}
+                  />
+                </label>
+              ))}
+              <label>
+                Job type
+                <select value={rule.jobType} onChange={(e) => field("jobType", e.target.value)}>
+                  {["", "Full-time", "Part-time", "Contract", "Internship", "Remote"].map(
+                    (value) => (
+                      <option key={value} value={value}>
+                        {value || "Any job type"}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <label>
+                Frequency
+                <select value={rule.frequency} onChange={(e) => field("frequency", e.target.value)}>
+                  <option>Daily</option>
+                  <option>Weekly</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit">{busy ? "Saving..." : "Save alert"}</button>
+          </fieldset>
+          {error && <p role="alert">{error}</p>}
+        </form>
+      </section>
+    </div>,
+    document.body,
+  );
+}

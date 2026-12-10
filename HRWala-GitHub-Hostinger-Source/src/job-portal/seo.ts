@@ -65,7 +65,7 @@ const FAQ_SCHEMA = {
 export function resolveRouteSeo(pathname: string): RouteSeoConfig {
   const clean = pathname.replace(/\/+$/, "") || "/";
 
-  if (clean === "/candidates") return { title: "Employee Portal | HRwala.net", description: "Explore employee profiles, qualifications and skills on HRwala.net.", robots: "index, follow", canonical: `${SITE_ORIGIN}/candidates` };
+  if (clean === "/candidates") return { title: "Candidate Portal | HRwala.net", description: "Explore candidate profiles, qualifications and skills on HRwala.net.", robots: "index, follow", canonical: `${SITE_ORIGIN}/candidates` };
   const publicPage = publicPages.find(p=>p.path===clean);
   if (publicPage) return { title:`${publicPage.title} | HRwala.net`, description:publicPage.description, robots:"index, follow", canonical:`${SITE_ORIGIN}${clean}`, schema: publicPage.path.startsWith("/blog/") ? [{ "@context":"https://schema.org", "@type":"Article", headline:publicPage.title, description:publicPage.description, mainEntityOfPage:`${SITE_ORIGIN}${clean}`, publisher: { "@id": "https://hrwala.net/#organization" } }, ORGANIZATION_SCHEMA] : [ORGANIZATION_SCHEMA] };
   const city = cityPages.find(p=>p.path===clean);

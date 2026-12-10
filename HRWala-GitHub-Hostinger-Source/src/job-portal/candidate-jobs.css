@@ -456,3 +456,5 @@
     transition: none;
   }
 }
+
+.candidate-job-row{position:relative;transition:transform .22s ease,opacity .22s ease;border:1px solid #dce7f5;border-radius:15px;margin-bottom:14px;padding:22px;background:#fff}.candidate-job-row.is-alert{padding-right:48px}.candidate-alert-dismiss{position:absolute;right:14px;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:28px;height:28px;background:#edf4ff;color:#0144ab;font-size:22px;cursor:pointer}.candidate-job-row.is-dismissing{transform:translateX(110%);opacity:0}.candidate-job-list{overflow:hidden}.alert-channels{display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid #dce7f5;border-radius:16px;margin:20px 0}.alert-channels label{display:flex;gap:10px;align-items:center}.alert-channels small{color:#7b8ba0;font-size:11px}.alert-channels input[type=tel]{border:1px solid #cbdcf2;border-radius:10px;padding:10px}.alert-channels button{align-self:start;border:0;background:#edf5ff;color:#0144ab;border-radius:10px;padding:10px 18px;font-weight:650}@media(prefers-reduced-motion:reduce){.candidate-job-row{transition:none}}

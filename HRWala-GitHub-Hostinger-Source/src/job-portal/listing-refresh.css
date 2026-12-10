@@ -1,0 +1,27 @@
+/* Dedicated scrolling results between fixed filters and advertising. */
+@media(min-width:1001px){
+.all-jobs-page:has(>.all-jobs-main){height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.all-jobs-page>.all-jobs-main{min-height:0;flex:1;display:flex;flex-direction:column;width:calc(100% - 48px);max-width:1600px;margin:0 auto 20px;padding:0}
+.all-jobs-main>.all-jobs-search{flex:none;min-height:0;padding:22px 26px;margin:0 0 18px;border-radius:20px}
+.all-jobs-search h1{font-size:36px!important;line-height:1.3;margin-bottom:16px}
+.all-jobs-search .jobs-search-art{max-height:140px;object-fit:contain}
+.all-jobs-main>.all-jobs-body{display:grid;grid-template-columns:260px minmax(0,1fr) 190px;gap:20px;min-height:0;flex:1;overflow:hidden}
+.all-jobs-body>.jobs-filters{height:100%;overflow-y:auto;min-height:0;position:static}
+.all-jobs-body>.all-jobs-results{height:100%;min-height:0;overflow-y:auto;padding:0 8px 24px 0;scrollbar-gutter:stable}
+.all-jobs-results>.all-jobs-grid,.employee-directory .all-jobs-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px}
+.all-jobs-results>h2{position:sticky;top:0;z-index:2;background:white;margin:0;padding:6px 0 16px;font-size:26px}
+.all-jobs-results .public-job-card{min-height:0;padding:20px}
+.all-jobs-results .public-job-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px}
+.all-jobs-results .public-job-head h3{font-size:19px}.all-jobs-results .public-job-head p{font-size:14px;flex-shrink:0;max-width:45%;text-align:right}
+.listing-ad-rail{position:static;align-self:start;min-width:0}.listing-ad-rail>div{padding:22px 18px;background:linear-gradient(150deg,#edf5ff,#fff7df);border:1px solid #d4e3f6;border-radius:18px;min-height:320px;display:flex;flex-direction:column;gap:18px}.listing-ad-rail span{font-size:10px;letter-spacing:1px;font-weight:750;color:#6f819a}.listing-ad-rail strong{font-size:23px;line-height:1.45;color:#0144ab}.listing-ad-rail p{font-size:13px;line-height:1.7;color:#526a89}.listing-ad-rail a{font-size:13px;font-weight:700;color:#0144ab}
+}
+@media(min-width:1001px) and (max-width:1250px){.all-jobs-main>.all-jobs-body{grid-template-columns:230px minmax(0,1fr) 150px;gap:14px}.listing-ad-rail>div{padding:16px}.listing-ad-rail strong{font-size:19px}}
+@media(max-width:1000px){.listing-ad-rail{display:none}.all-jobs-grid,.employee-directory .all-jobs-grid{grid-template-columns:minmax(0,1fr)!important}}
+.all-jobs-page .jp-city{min-width:0;position:relative}.all-jobs-page .jp-city input{outline:0!important;box-shadow:none!important;border:0!important;width:100%;height:100%;background:transparent;padding-right:35px!important;min-width:0}.all-jobs-page .jp-city:focus-within{outline:2px solid #0144ab;outline-offset:2px}.all-jobs-page .jp-city-menu{z-index:100}
+.employee-directory .employee-card{padding:22px;gap:14px}.employee-directory .employee-card-facts{padding:12px 0}.employee-profile-backdrop{backdrop-filter:blur(9px)}
+body .job-preview-sheet{font-size:16px;zoom:1;max-width:1120px;width:calc(100% - 40px)}
+
+@media(min-width:1001px){.all-jobs-body>.jobs-filters .jobs-filter-fields{grid-template-columns:minmax(0,1fr)}.all-jobs-body>.jobs-filters .jobs-filters-head{padding:18px}.all-jobs-body>.jobs-filters h2{font-size:26px}.all-jobs-body>.jobs-filters .jobs-filters-body{padding:16px}}
+
+.jobs-filter-toggle{display:none}
+@media(max-width:1000px){.all-jobs-page:has(>.all-jobs-main){height:100dvh;overflow:hidden;display:flex;flex-direction:column}.all-jobs-page>.all-jobs-main{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 12px 12px}.all-jobs-main>.all-jobs-search{flex:none;margin-bottom:12px;padding:18px;min-height:0}.all-jobs-main>.all-jobs-body{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px;overflow:hidden}.all-jobs-body>.jobs-filters{flex:none;max-height:38dvh;overflow-y:auto;min-height:0;position:static}.all-jobs-body>.all-jobs-results{min-height:0;flex:1;overflow-y:auto}.all-jobs-body>.jobs-filters:not(.is-expanded)>form{display:none}.jobs-filter-toggle{display:block;float:right;border:1px solid #c6daf6;background:white;color:#0144ab;border-radius:8px;padding:7px 10px;font:600 11px DashboardPoppins,sans-serif}.jobs-filters-head{display:block;padding:12px 16px}.jobs-filters-head h2{font-size:23px}.all-jobs-main>.all-jobs-search .jobs-search-art{display:none}.all-jobs-results>h2{font-size:25px;margin:0 0 12px}.all-jobs-search h1{font-size:28px;margin:0 0 14px}.all-jobs-search .jp-search{min-height:0}.all-jobs-main>.all-jobs-search .jp-search{gap:8px}}

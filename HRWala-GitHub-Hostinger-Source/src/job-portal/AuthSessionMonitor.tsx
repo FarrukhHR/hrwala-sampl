@@ -1,14 +1,16 @@
+import {completePendingAccountLink} from "./account-controls";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabase";
 import { ACCOUNT_DELETED_EVENT, getVerifiedAuthUser } from "./auth-session";
 import "./auth-session.css";
 
 export default function AuthSessionMonitor() {
+  const [linkError,setLinkError]=useState("");
   const [deleted, setDeleted] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const notify = () => setDeleted(true);
-    const check = () => { if (!document.hidden) void getVerifiedAuthUser().catch(() => {}); };
+    const check = () => { if (!document.hidden) {void getVerifiedAuthUser().catch(() => {});if(sessionStorage.getItem("hrwala-account-link"))void completePendingAccountLink().catch(error=>setLinkError(error.message));} };
     window.addEventListener(ACCOUNT_DELETED_EVENT, notify);
     window.addEventListener("focus", check);
     window.addEventListener("popstate", check);
@@ -37,7 +39,7 @@ export default function AuthSessionMonitor() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [deleted]);
-  if (!deleted) return null;
+  if (!deleted) return linkError ? <div className="account-link-notice" role="alert">{linkError}<button type="button" onClick={()=>{sessionStorage.removeItem("hrwala-account-link");setLinkError("");}}>Dismiss</button></div> : null;
   return <div className="account-deleted-backdrop">
     <section className="account-deleted-dialog" role="alertdialog" aria-modal="true" aria-labelledby="account-deleted-title" aria-describedby="account-deleted-description">
       <h2 id="account-deleted-title">Your account has been deleted</h2>

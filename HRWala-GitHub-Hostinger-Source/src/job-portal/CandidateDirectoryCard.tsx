@@ -25,7 +25,7 @@ export default function CandidateDirectoryCard({
     )}
     <div className="employee-card-person">
       {candidate.photoUrl ? <img src={candidate.photoUrl} alt="" loading="lazy" /> : <span className="employee-avatar-placeholder">{initials}</span>}
-      <div><h3>{candidate.fullName}</h3><p>{candidate.city || "City not provided"}</p></div>
+      <div><h3>{candidate.fullName}</h3><p>{candidate.headline || "Candidate"}</p><p>{[candidate.city, candidate.sector, candidate.experienceYears].filter(Boolean).join(" ? ") || "Details not provided"}</p></div>
     </div>
     <div className="employee-card-facts"><div><span>Qualification</span><strong>{qualification || "Not provided"}</strong></div><div><span>Age</span><strong>{candidate.age ? `${candidate.age} years` : "Not provided"}</strong></div></div>
     <div className="employee-card-skills"><span className="employee-field-label">Skills</span><p>{skills.slice(0, 3).join(" \u00b7 ") || "Not provided"}{skills.length > 3 ? ` +${skills.length - 3}` : ""}</p></div>

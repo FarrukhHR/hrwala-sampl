@@ -1,3 +1,6 @@
+import AccountSwitch from "./AccountSwitch";
+import { deleteCurrentAccount } from "./account-controls";
+import AlertChannels from "./AlertChannels";
 import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -55,6 +58,7 @@ export default function EmployerSettings({
   const [busy, setBusy] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
+  const [deleteBusy,setDeleteBusy]=useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -140,22 +144,22 @@ export default function EmployerSettings({
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
 
-  function deleteAccount() {
+  async function deleteAccount() {
+    if(deleteBusy)return;
     if (!confirmDelete) {
       setConfirmDelete(true);
       setNotice(null);
       return;
     }
-    setNotice({
-      error: false,
-      text: "Account deletion requires backend review. Please contact hello@hrwala.net to complete the request.",
-    });
+    setDeleteBusy(true);
+    try { await deleteCurrentAccount(); } catch(error) { setNotice({error:true,text:error instanceof Error?error.message:"Account deletion failed."}); } finally {setDeleteBusy(false);}
   }
 
   if (mode === "privacy") {
     return (
       <section className="employer-settings is-privacy" aria-label="Account and Privacy">
         <h2>Account</h2>
+        <AccountSwitch role="employer" />
         <div className="esettings-divider" aria-hidden="true" />
 
         <div className="esettings-email-section">
@@ -236,13 +240,13 @@ export default function EmployerSettings({
             <button type="button" className="esettings-signout" onClick={() => void signOut()}>
               Sign Out
             </button>
-            <button type="button" className="esettings-delete" onClick={deleteAccount}>
-              {confirmDelete ? "Request deletion again" : "Delete Account"}
+            <button type="button" className="esettings-delete" disabled={deleteBusy} onClick={()=>void deleteAccount()}>
+              {deleteBusy ? "Deleting..." : confirmDelete ? "Confirm permanent deletion" : "Delete Account"}
             </button>
           </div>
           {confirmDelete ? (
             <p className="esettings-delete-warning">
-              For security, account deletion is completed by HRwala support.
+              This permanently deletes your account and its data.
             </p>
           ) : null}
         </section>
@@ -305,6 +309,7 @@ export default function EmployerSettings({
         </div>
       </section>
 
+      <AlertChannels />
       <MessagingPreferences
         conversationNotifications={settings.conversationNotifications}
         notificationSound={settings.notificationSound}

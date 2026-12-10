@@ -706,8 +706,8 @@ function hrwalaSeoPrerender(): Plugin {
         },
         {
           fileName: 'candidates.html',
-          title: 'Employee Portal | HRwala.net',
-          description: 'Browse verified candidate profiles on HRwala.net.',
+          title: 'Candidate Portal | HRwala.net',
+          description: 'Browse registered candidate profiles on HRwala.net.',
           robots: 'noindex, nofollow',
           canonical: `${siteOrigin}/candidates`,
           prerenderBody: '<main><h1>Find Your Next Hire</h1></main>',

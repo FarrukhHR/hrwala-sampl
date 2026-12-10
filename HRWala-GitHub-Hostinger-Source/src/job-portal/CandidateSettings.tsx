@@ -1,3 +1,7 @@
+import { loadAlertRule,saveAlertRule } from "./alert-preferences";
+import AccountSwitch from "./AccountSwitch";
+import { deleteCurrentAccount } from "./account-controls";
+import AlertChannels from "./AlertChannels";
 import MessagingPreferences from "./MessagingPreferences";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -17,6 +21,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   const [settings, setSettings] = useState<Settings>(readSettings);
   const [notice, setNotice] = useState("");
   const [newEmail, setNewEmail] = useState("");
+  const [deleteBusy,setDeleteBusy]=useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -46,6 +51,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   function save(next: Settings, message = "Settings saved.") {
+    if(next.frequency!==settings.frequency)void loadAlertRule().then(rule=>saveAlertRule({...rule,enabled:next.frequency==="Off"?false:rule.enabled,frequency:next.frequency==="Weekly"?"Weekly":"Daily"})).catch(error=>setNotice(error.message));
     setSettings(next);
     localStorage.setItem("hrwala-settings", JSON.stringify(next));
     window.dispatchEvent(new CustomEvent(PREFS_UPDATED_EVENT));
@@ -83,16 +89,19 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   async function deleteAccount() {
+    if(deleteBusy)return;
     if (!confirmDelete) {
       setConfirmDelete(true);
       return;
     }
-    setNotice("Account deletion requires backend review. Please contact hello@hrwala.net to complete the request.");
+    setDeleteBusy(true);
+    try { await deleteCurrentAccount(); } catch(error) { setNotice(error instanceof Error ? error.message : "Account deletion failed."); } finally {setDeleteBusy(false);}
   }
 
   if (mode === "privacy") {
     return <section className="candidate-settings" aria-label="Account and Privacy">
       <h2>Account</h2>
+      <AccountSwitch role="candidate" />
       <div className="candidate-settings-divider" />
       <form className="candidate-settings-row candidate-email-row" onSubmit={changeEmail}>
         <div><h3>Change Your Email Address</h3><p>Enter the new email address you'd like to use for your HRwala account.</p></div>
@@ -130,9 +139,9 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         <h3>Manage Account</h3>
         <div>
           <button type="button" className="candidate-signout" onClick={signOut}>Sign Out</button>
-          <button type="button" className="candidate-delete" onClick={deleteAccount}>{confirmDelete ? "Request deletion again" : "Delete Account"}</button>
+          <button type="button" className="candidate-delete" disabled={deleteBusy} onClick={()=>void deleteAccount()}>{deleteBusy ? "Deleting..." : confirmDelete ? "Confirm permanent deletion" : "Delete Account"}</button>
         </div>
-        {confirmDelete && <p className="candidate-delete-warning">For security, account deletion is completed by HRwala support.</p>}
+        {confirmDelete && <p className="candidate-delete-warning">This permanently deletes your account and its data. Confirm only if you want to continue.</p>}
       </section>
       {notice && <p className="candidate-settings-notice" role="status">{notice}</p>}
       {!privacyBusy && !privacyLoaded && <button type="button" onClick={() => setPrivacyAttempt(n => n + 1)}>Retry privacy settings</button>}
@@ -166,7 +175,8 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         </label>
       ))}
     </section>
-    <MessagingPreferences
+    <AlertChannels />
+      <MessagingPreferences
       conversationNotifications={settings.conversationNotifications}
       notificationSound={settings.notificationSound}
       enterToSend={settings.enterToSend}

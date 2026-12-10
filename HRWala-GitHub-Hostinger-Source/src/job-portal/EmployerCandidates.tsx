@@ -1,4 +1,3 @@
-import { openApplicationCv } from './live-jobs';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CandidateProfile from "./CandidateProfile";
@@ -271,6 +270,7 @@ export default function EmployerCandidates({
   onChangeStatus,
 }: Props) {
   const [filters, setFilters] = useState<AtsFilters>(emptyFilters);
+  const [multiple, setMultiple] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState("");
@@ -383,7 +383,7 @@ export default function EmployerCandidates({
     setDownloadStatus(`Preparing 0 of ${selected.length}...`);
     try {
       const { downloadApplications } = await import("./profile-downloads");
-      const failures = await downloadApplications(selected, resolvePhoto, count => setDownloadStatus(`Preparing ${count} of ${selected.length}...`));
+      const failures = await downloadApplications(selected, resolvePhoto, count => setDownloadStatus(`Preparing ${count} of ${selected.length}...`), true);
       setDownloadStatus(failures ? `Downloaded ${selected.length - failures} files. ${failures} failed; see DOWNLOAD_ERRORS.txt in the ZIP.` : `Downloaded ${selected.length} files.`);
     } catch (error) { setDownloadStatus(error instanceof Error ? error.message : "Download failed. Please try again."); }
     finally { setDownloadBusy(false); }
@@ -393,10 +393,6 @@ export default function EmployerCandidates({
   function openCandidateProfile(app: JobApplication) {
     if (app.status === "Applied") {
       onChangeStatus(app.id, "Viewed");
-    }
-    if (app.submissionKind === "cv" && app.cvPath) {
-      void openApplicationCv(app.cvPath).catch(error => window.alert(error.message));
-      return;
     }
     setActiveProfileId(app.id);
   }
@@ -459,6 +455,8 @@ export default function EmployerCandidates({
           </header>
 
           <div className="ecand-download-toolbar">
+            <label><input type="checkbox" checked={multiple} onChange={event=>{setMultiple(event.target.checked);setSelectedIds([]);}} /> Select multiple</label>
+            {multiple && <>
             <label><input type="checkbox" disabled={downloadBusy || !filteredApplications.length}
               checked={filteredApplications.length > 0 && filteredApplications.every(app => selectedIds.includes(app.id))}
               onChange={event => setSelectedIds(current => event.target.checked
@@ -466,9 +464,10 @@ export default function EmployerCandidates({
                 : current.filter(id => !filteredApplications.some(app => app.id === id)))} /> Select all shown</label>
             <span>{applications.filter(app => selectedIds.includes(app.id)).length} selected</span>
             <button type="button" disabled={downloadBusy || !selectedIds.some(id => applications.some(app => app.id === id))} onClick={() => void downloadSelected()}>
-              {downloadBusy ? "Preparing downloads..." : "Download Selected (ZIP)"}
+              {downloadBusy ? "Preparing downloads..." : "Download"}
             </button>
             <button type="button" disabled={downloadBusy || !selectedIds.length} onClick={() => setSelectedIds([])}>Clear selection</button>
+            </>}
           </div>
           {downloadStatus && <p className="ecand-download-status" role="status">{downloadStatus}</p>}
 
@@ -500,8 +499,8 @@ export default function EmployerCandidates({
                 return (
                   <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}`}>
                     <div className="ecand-select-person">
-                    <input type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
-                      checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />
+                    {multiple && <input type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
+                      checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />}
                     <button
                       type="button"
                       className="ecand-person-btn"
@@ -551,6 +550,8 @@ export default function EmployerCandidates({
                     </div>
 
                     <div className="ecand-status-cell">
+                      <button type="button" className="ejobs-mini-action" disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}>Download profile</button>
+                      {app.cvPath && <button type="button" className="ejobs-mini-action" onClick={async()=>{setDownloadBusy(true);try{const {downloadApplicationCv}=await import("./profile-downloads");await downloadApplicationCv(app);}catch(error){setDownloadStatus(error instanceof Error?error.message:"CV download failed.");}finally{setDownloadBusy(false);}}} disabled={downloadBusy}>Download CV</button>}
                       <StatusDropdown
                         status={app.status}
                         candidateName={app.candidateName}

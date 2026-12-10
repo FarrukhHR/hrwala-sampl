@@ -10,6 +10,8 @@ type Props = {
   applications: JobApplication[];
   fallbackCompanyName?: string;
   onPostJob: () => void;
+  onEditJob: (job:PostedJobRecord)=>void;
+  onViewJob: (job:PostedJobRecord)=>void;
   onSearchCandidates: () => void;
   onSelectJob: (job: PostedJobRecord) => void;
   onChangeStatus: (jobId: string, nextStatus: "Open" | "Closed") => void;
@@ -21,6 +23,8 @@ export default function EmployerJobs({
   jobs,
   applications,
   fallbackCompanyName,
+  onEditJob,
+  onViewJob,
   onPostJob,
   onSearchCandidates,
   onSelectJob,
@@ -66,7 +70,7 @@ export default function EmployerJobs({
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>
           <span className="ejobs-col-count">Viewed</span>
-          <span className="ejobs-col-count">New</span>
+          <span className="ejobs-col-count">Applied</span>
           <span className="ejobs-col-status">Status</span>
           <span className="ejobs-col-action">Candidate Search</span>
         </div>
@@ -86,8 +90,7 @@ export default function EmployerJobs({
               const menuOpen = openMenuId === job.id;
               const jobApps = applications.filter(
                 app =>
-                  app.jobId === job.id ||
-                  app.jobTitle.trim().toLowerCase() === job.jobTitle.trim().toLowerCase(),
+                  app.jobId === job.id,
               );
               const viewedCount = jobApps.length
                 ? jobApps.filter(app => app.status !== "Applied").length
@@ -134,14 +137,15 @@ export default function EmployerJobs({
                     </button>
                   </div>
 
-                  <div className="ejobs-cell ejobs-cell-count" data-label="New">
+                  <div className="ejobs-cell ejobs-cell-count" data-label="Applied">
                     <button
                       type="button"
                       className="ejobs-count-btn"
-                      aria-label={`View ${newCount} new applicants for ${job.jobTitle}`}
+                      aria-label={`View ${jobApps.length} applications for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job)}
                     >
-                      {newCount}
+                      {jobApps.length}
+ <small className="ejobs-application-split">{newCount} new &middot; {viewedCount} old</small>
                     </button>
                   </div>
 
@@ -190,6 +194,8 @@ export default function EmployerJobs({
                   </div>
 
                   <div className="ejobs-action-cell">
+<button type="button" className="ejobs-mini-action" onClick={()=>onViewJob(job)}>View job</button>
+<button type="button" className="ejobs-mini-action" onClick={()=>onEditJob(job)}>Edit job</button>
                     <a
                       className="ejobs-search-employees"
                       href={searchHref}

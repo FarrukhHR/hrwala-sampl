@@ -1,5 +1,6 @@
+import { recordInterest } from "./job-relevance";
 import { compareOptionLabels } from "./option-search";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Job } from "./jobs";
 import { formatJobDeadline } from "./EmployerJobPost";
@@ -30,23 +31,6 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
     closeTimer = useRef<number | undefined>(undefined);
-  useLayoutEffect(() => {
-    let active = true;
-    const fit = () => {
-      if (!active || !content.current || !sheet.current) return;
-      const element = content.current;
-      element.style.zoom = "1";
-      if (window.innerWidth <= 900 || companyOpen) return;
-      const style = getComputedStyle(sheet.current);
-      const available = window.innerHeight - 64 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 2;
-      const height = element.getBoundingClientRect().height;
-      element.style.zoom = String(Math.min(1, available / Math.max(1, height)));
-    };
-    fit();
-    void document.fonts.ready.then(fit);
-    window.addEventListener("resize", fit);
-    return () => { active = false; window.removeEventListener("resize", fit); };
-  }, [job, message, isEmployer, companyOpen]);
   function close() {
     if (busy) return;
     setClosing(true);
@@ -106,6 +90,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   useEffect(() => {
     if (applyOpen) apply.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, [applyOpen]);
+  useEffect(()=>{void recordInterest(job.title);},[job.id]);
   async function beginApply() {
     setMessage("");
     const {
@@ -225,10 +210,10 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   type="button"
                   className="jobs-primary"
                   onClick={() => void beginApply()}
-                  disabled={!record || isEmployer}
+                  disabled={!record || isEmployer || record.status === "Closed"}
                   title={isEmployer ? "Employer accounts cannot apply for jobs" : undefined}
                 >
-                  Apply now
+                  {record?.status === "Closed" ? "Applications closed" : "Apply now"}
                 </button>
                 <button
                   type="button"
@@ -339,13 +324,13 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                     disabled={busy}
                     onClick={() => void send("profile")}
                   >
-                    <strong>Send profile</strong>
-                    <span>Recommended</span>
-                    <small>Share your complete HRWala profile with this employer.</small>
+                    <strong>Apply with my profile</strong>
+                    <span>CV is optional</span>
+                    <small>Your complete HRWala profile is included with every application.</small>
                   </button>
                   <div className="job-send-cv">
-                    <strong>Send CV</strong>
-                    <p>Send a PDF CV instead (maximum 4 MB).</p>
+                    <strong>Attach a CV</strong>
+                    <p>Include a PDF CV with your profile (maximum 4 MB).</p>
                     {cvs.length > 0 && (
                       <select
                         aria-label="Choose saved CV"
@@ -375,7 +360,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                       disabled={busy || !cv}
                       onClick={() => void send("cv")}
                     >
-                      {busy ? "Sending..." : "Send CV"}
+                      {busy ? "Sending..." : "Send profile + CV"}
                     </button>
                   </div>
                 </>

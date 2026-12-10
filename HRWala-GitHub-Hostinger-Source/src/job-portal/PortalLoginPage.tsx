@@ -1,3 +1,4 @@
+import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import EmailVerification from "./EmailVerification";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
@@ -69,7 +70,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [loginEmail, setLoginEmail] = useState(() => readRememberedLogin(targetRole).email);
+  const [loginEmail, setLoginEmail] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link") ? "" : readRememberedLogin(targetRole).email);
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvReading, setCvReading] = useState(false);
@@ -94,7 +95,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
   useEffect(() => {
     const remembered = readRememberedLogin(targetRole);
-    setLoginEmail(remembered.email);
+    setLoginEmail(new URLSearchParams(window.location.search).has("link") ? "" : remembered.email);
     setRememberMe(remembered.remember);
   }, [targetRole]);
 
@@ -218,6 +219,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
       }
 
+      await completePendingAccountLink();
       const resolvedEmail = data.user?.email || email;
       registerAccountRole(resolvedEmail, targetRole);
       setBusy(false);
@@ -300,7 +302,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         timer = setTimeout(() => reject(new Error("Your CV is uploaded. Automatic scanning took too long; you can enter your details manually.")), 4500);
       })]);
       if (version !== cvReadVersion.current) return;
-      cvAutofill.current = extracted;
+      cvAutofill.current = {...extracted,cvFetched:"true"};
       setCvScanNotice("Scan complete");
     } catch (error) {
       if (version === cvReadVersion.current) {
@@ -403,6 +405,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         }
         localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
           ...mergeCvDraft({ fullName, email }, cvAutofill.current, true),
+          cvFetched: cvAutofill.current.cvFetched || "",
           fullName, email,
         }));
       } else {

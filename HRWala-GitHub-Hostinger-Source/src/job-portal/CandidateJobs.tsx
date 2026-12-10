@@ -1,3 +1,6 @@
+import AlertPreferences from "./AlertPreferences";
+import {loadAlertRule,defaultAlertRule,type AlertRule} from "./alert-preferences";
+import {matchesAlert} from "../../supabase/functions/_shared/job-matching";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
 import {
@@ -5,7 +8,7 @@ import {
   subscribeApplications,
   type JobApplication,
 } from "./applications";
-import { listPublicJobs, loadRemoteApplications } from "./live-jobs";
+import { jobFromRecord, listPublicJobs, loadRemoteApplications } from "./live-jobs";
 import {
   listEmployerProfiles,
   type AppliedCompanyFallback,
@@ -44,6 +47,15 @@ export default function CandidateJobs() {
   const [selected, setSelected] = useState<Job | null>(null);
   const [error, setError] = useState("");
   const [cleared, setCleared] = useState(false);
+  const [alertOpen,setAlertOpen]=useState(false);
+  const [rule,setRule]=useState<AlertRule>(defaultAlertRule);
+  const [dismissed,setDismissed]=useState<string[]>([]);
+  const [dismissing,setDismissing]=useState<string[]>([]);
+  const [owner,setOwner]=useState("");
+  useEffect(()=>{let active=true;const refresh=()=>void loadAlertRule().then(rule=>{if(active){setRule(rule);setCleared(false);}}).catch(()=>{});refresh();void supabase.auth.getUser().then(({data:{user}})=>{if(active&&user){setOwner(user.id);try{setDismissed(JSON.parse(localStorage.getItem(`hrwala-dismissed-alerts:${user.id}`)||"[]"));}catch{}}});window.addEventListener("hrwala-alert-preferences-updated",refresh);return()=>{active=false;window.removeEventListener("hrwala-alert-preferences-updated",refresh);};},[]);
+  const alertJobs=jobs.filter(job=>!dismissed.includes(job.id)&&job.record&&matchesAlert(job.record as unknown as Record<string,unknown>,rule));
+  function dismissAlert(id:string){setDismissing(current=>[...current,id]);window.setTimeout(()=>setDismissed(current=>{const next=[...current,id];if(owner)localStorage.setItem(`hrwala-dismissed-alerts:${owner}`,JSON.stringify(next));return next;}),220);}
+
 
   useEffect(() => {
     const onPop = () => {
@@ -183,10 +195,11 @@ export default function CandidateJobs() {
         ))}
       </div>
       <div className="candidate-jobs-divider" aria-hidden="true" />
+      {tab===2&&<button type="button" className="candidate-job-action" onClick={()=>setAlertOpen(true)}>&#43; Set alert</button>}
       <div className="candidate-jobs-content" key={tab}>
         {error && <p role="alert">{error}</p>}
-        {tab === 2 && !cleared && jobs.length > 0 && (
-          <button type="button" className="candidate-jobs-clear" onClick={() => setCleared(true)}>
+        {tab === 2 && !cleared && alertJobs.length > 0 && (
+          <button type="button" className="candidate-jobs-clear" onClick={() => {alertJobs.forEach(job=>dismissAlert(job.id));setCleared(true);}}>
             Clear Alerts
           </button>
         )}
@@ -195,7 +208,7 @@ export default function CandidateJobs() {
           {tab === 0 &&
             applications.map((app) => {
               const meta = APPLICATION_STATUS_META[app.status];
-              const jobDetail = jobById.get(app.jobId);
+              const jobDetail = app.jobSnapshot ? jobFromRecord(app.jobSnapshot) : jobById.get(app.jobId);
               const companyLogo = logoMap[app.companyName.trim().toLowerCase()] || "";
               const fallback: AppliedCompanyFallback = {
                 companyName: app.companyName,
@@ -269,6 +282,7 @@ export default function CandidateJobs() {
                       <span>{meta.label}</span>
                     </span>
                     <p className="candidate-job-date">Applied {app.appliedDate}</p>
+                    {jobDetail&&<button type="button" className="candidate-job-action" onClick={()=>setSelected(jobDetail)}>View job</button>}
                   </div>
                 </article>
               );
@@ -278,7 +292,7 @@ export default function CandidateJobs() {
             <p className="candidate-jobs-empty">You haven’t applied for a job yet.</p>
           )}
 
-          {(tab === 1 ? saved : tab === 2 && !cleared ? jobs : []).map((job) => {
+          {(tab === 1 ? saved : tab === 2 && !cleared ? alertJobs : []).map((job) => {
             const companyLogo = logoMap[job.company.trim().toLowerCase()] || "";
             const appliedApp =
               appliedByJobId.get(job.id) ||
@@ -292,7 +306,7 @@ export default function CandidateJobs() {
             return (
               <article
                 key={job.id}
-                className={`candidate-job-row ${tab === 1 ? "is-saved" : "is-alert"}`}
+                className={`candidate-job-row ${tab === 1 ? "is-saved" : "is-alert"}${dismissing.includes(job.id)?" is-dismissing":""}`}
               >
                 {companyLogo ? (
                   <img src={companyLogo} alt="" className="candidate-job-logo" />
@@ -339,6 +353,7 @@ export default function CandidateJobs() {
                   )}
                 </div>
 
+                {tab === 2 && <button type="button" className="candidate-alert-dismiss" aria-label={`Clear alert for ${job.title}`} onClick={()=>dismissAlert(job.id)}>&times;</button>}
                 {tab === 1 && (
                   <p className="candidate-job-date">
                     {job.record?.timeline
@@ -359,11 +374,12 @@ export default function CandidateJobs() {
           })}
 
           {tab === 1 && !saved.length && <p className="candidate-jobs-empty">No saved jobs yet.</p>}
-          {tab === 2 && (cleared || !jobs.length) && (
+          {tab === 2 && (cleared || !alertJobs.length) && (
             <p className="candidate-jobs-empty">No job alerts right now.</p>
           )}
         </div>
       </div>
+      {alertOpen&&<AlertPreferences onClose={()=>{setAlertOpen(false);setCleared(false);}}/>}
       {selected && <JobPreviewSheet job={selected} onClose={() => setSelected(null)} />}
     </section>
   );

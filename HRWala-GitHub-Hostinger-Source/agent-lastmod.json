@@ -1,15 +1,15 @@
 {
   "https://hrwala.net/": {
-    "hash": "93d6a4f02554172a9f8f40f8a7a351906c5dded3881fc7ef7baf82f3576f3e62",
-    "lastmod": "2026-12-10T17:35:26.057Z"
+    "hash": "a7ae841c8fbefca144907b1f2706d5c88f268e9eb6cee619fda5633d6aa03319",
+    "lastmod": "2026-12-10T20:09:34.199Z"
   },
   "https://hrwala.net/discover": {
     "hash": "9138df5156df98b3cf3f5d9624741e75cd17362fddd50e1f3fc4b2ccfa7e7520",
     "lastmod": "2026-12-10T17:35:26.058Z"
   },
   "https://hrwala.net/jobs": {
-    "hash": "8020f6d20d958ba561b08dd10bf738172ce90274c8c49b673b87247a5c4462bd",
-    "lastmod": "2026-12-10T17:35:26.058Z"
+    "hash": "691c0188f0073cb6d162ce0773c70c22114286df2230254675e6ce41027d0e93",
+    "lastmod": "2026-12-10T20:09:34.200Z"
   },
   "https://hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -74,5 +74,21 @@
   "https://hrwala.net/jobs/graphic-designer-management-consultant-lahore--cf5499ce-1c47-48d8-8098-f1034a0ef70a": {
     "hash": "f29f58076dd350ed0d014cb542cc1d880d54422c7ffa0d987861bbdfcbef3d47",
     "lastmod": "2026-12-10T17:35:26.058Z"
+  },
+  "https://hrwala.net/jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b": {
+    "hash": "2827f745d21a584a72221c1497eca1e7b51542e2999c713a6a1ad71d81dbba74",
+    "lastmod": "2026-12-10T20:09:34.201Z"
+  },
+  "https://hrwala.net/jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c": {
+    "hash": "8f8fb798337b0c4556fab23af2d3001eac4f2e9c585e79671670c136872152ef",
+    "lastmod": "2026-12-10T20:09:34.201Z"
+  },
+  "https://hrwala.net/jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0": {
+    "hash": "87ffa01e966cce013e336cb5bcf7297daefcc26ee62d04b615bec90039e4754e",
+    "lastmod": "2026-12-10T20:09:34.201Z"
+  },
+  "https://hrwala.net/jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448": {
+    "hash": "47f764043feb29179d5aa13d5b1b04eddcb412fda6456ed8fb1a825358ffe6fd",
+    "lastmod": "2026-12-10T20:09:34.201Z"
   }
 }

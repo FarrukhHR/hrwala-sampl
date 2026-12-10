@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CandidateDirectoryRecord } from "./live-candidates";
-import EmployeeProfileDocument from "./EmployeeProfileDocument";
+import CandidateProfile from "./CandidateProfile";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import { employeeSummary } from "./employee-presentation";
 import "./employee-directory.css";
 
 export default function CandidatePreviewSheet({ candidate, onClose }: { candidate: CandidateDirectoryRecord; onClose: () => void }) {
+  const profile = { draft: { fullName:candidate.fullName, email:candidate.email, contact:candidate.contact, city:candidate.city, gender:candidate.gender, dob:candidate.dob, cnic:candidate.cnic, age:candidate.age }, photoUrl:candidate.photoUrl, videoUrl:candidate.videoUrl, academics:candidate.academics, certifications:candidate.certifications, professions:candidate.professions, experiences:candidate.experiences, expertise:candidate.expertise, skills:candidate.skills, readOnly:true };
   const sheet = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,8 +32,8 @@ export default function CandidatePreviewSheet({ candidate, onClose }: { candidat
   }, [candidate.id]);
   async function download() {
     setBusy(true); setStatus("");
-    try { const { profileDocumentPdf, saveDownload, safeDownloadName } = await import("./profile-downloads");
-      saveDownload(await profileDocumentPdf(<EmployeeProfileDocument candidate={candidate} />, ".employee-profile-document"), `${safeDownloadName(candidate.fullName)}-Profile.pdf`);
+    try { const { profilePdf, saveDownload, safeDownloadName } = await import("./profile-downloads");
+      saveDownload(await profilePdf(profile), `${safeDownloadName(candidate.fullName)}-Profile.pdf`);
     } catch { setStatus("Download failed. Please try again."); } finally { setBusy(false); }
   }
   async function copy() {
@@ -47,7 +48,7 @@ export default function CandidatePreviewSheet({ candidate, onClose }: { candidat
   }
   return createPortal(<div className="employee-profile-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="employee-profile-modal" ref={sheet} role="dialog" aria-modal="true" aria-labelledby="employee-profile-title" tabIndex={-1}>
-      <div className="employee-profile-toolbar"><span id="employee-profile-title">Employee profile</span><button type="button" onClick={onClose} aria-label="Close employee profile">Close &times;</button></div>
+      <div className="employee-profile-toolbar"><span id="employee-profile-title">Candidate profile</span><button type="button" onClick={onClose} aria-label="Close candidate profile">Close &times;</button></div>
       <div className="employee-profile-actions">
         <button type="button" className="is-primary" disabled={busy} onClick={() => { setComposer(value => !value); setStatus(""); }}>Message</button>
         {candidate.email ? <a href={`mailto:${candidate.email}`}>Email</a> : <button type="button" disabled title="Email is available to signed-in employers when provided">Email</button>}
@@ -57,7 +58,7 @@ export default function CandidatePreviewSheet({ candidate, onClose }: { candidat
       {status && <p className="employee-profile-notice" role="status">{status}</p>}
       {thread && <a className="employee-inbox-link" href={`/employer-dashboard?tab=messages&conversation=${encodeURIComponent(thread)}`}>Open portal messages &rarr;</a>}
       {composer && <form className="employee-message-composer" onSubmit={event => { event.preventDefault(); void send(); }}><label htmlFor="employee-message">Message to {candidate.fullName}</label><textarea id="employee-message" value={message} onChange={event => setMessage(event.target.value)} maxLength={5000} required autoFocus placeholder="Introduce yourself and the opportunity..." /><button type="submit" disabled={busy || !message.trim()}>{busy ? "Sending..." : "Send Message"}</button></form>}
-      <EmployeeProfileDocument candidate={candidate} />
+      <CandidateProfile {...profile} />
       {candidate.videoUrl && <section className="employee-profile-document"><h2>Profile video</h2><ProfileVideoPlayer src={candidate.videoUrl} label={`${candidate.fullName} profile video`} /></section>}
     </div>
   </div>, document.body);

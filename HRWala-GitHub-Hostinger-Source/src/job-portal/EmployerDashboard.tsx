@@ -1,3 +1,6 @@
+import JobPreviewSheet from "./JobPreviewSheet";
+import { jobFromRecord, updatePublishedJob } from "./live-jobs";
+import DashboardOverview from "./DashboardOverview";
 import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
@@ -48,6 +51,8 @@ import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
 import SearchableSelect from "./SearchableSelect";
 import DashboardNavIcon from "./DashboardNavIcon";
+
+import "./dashboard-refresh.css";
 
 const assets = "/assets/portal-account/";
 const sidebarItems = [
@@ -152,6 +157,7 @@ function readEmployerDraft(): EmployerDraft {
 
 function sectionFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
+  if (!tab || tab === "dashboard") return -1;
   if (tab === "help") return 8;
   if (tab === "feedback") return 7;
   if (tab === "privacy") return 6;
@@ -171,10 +177,11 @@ export default function EmployerDashboard() {
   const [helpTicketId, setHelpTicketId] = useState(
     () => new URLSearchParams(window.location.search).get("ticket") || "",
   );
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("hrwala-sidebar-collapsed") === "true");
   const [activeSection, setActiveSection] = useState(() => {
     const target = sectionFromSearch(window.location.search);
     if (target >= 5) return target;
-    return initialDraft.profileComplete === "true" ? target : 0;
+    return target === -1 || initialDraft.profileComplete === "true" ? target : 0;
   });
   const [showProfile, setShowProfile] = useState(
     () =>
@@ -191,6 +198,8 @@ export default function EmployerDashboard() {
     step: "prompt",
   });
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const [editJob, setEditJob] = useState<PostedJobRecord | null>(null);
+  const [viewJob, setViewJob] = useState<PostedJobRecord | null>(null);
   const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
@@ -201,6 +210,7 @@ export default function EmployerDashboard() {
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
   const [remoteAppsReady, setRemoteAppsReady] = useState(false);
 
+  useEffect(()=>{document.querySelector(".dashboard-content-transition")?.scrollTo({top:0,behavior:"auto"});},[activeSection]);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
@@ -637,9 +647,9 @@ export default function EmployerDashboard() {
       return;
     }
     const url = new URL(window.location.href);
-    const key = sectionKeys[index];
+    const key = index === -1 ? "dashboard" : sectionKeys[index];
     if (key !== "help") url.searchParams.delete("ticket");
-    if (key === "company-profile") url.searchParams.delete("tab");
+    if (key === "company-profile") url.searchParams.set("tab", "company-profile");
     else url.searchParams.set("tab", key);
     history.pushState({}, "", url.pathname + url.search + url.hash);
     setActiveSection(index);
@@ -655,8 +665,9 @@ export default function EmployerDashboard() {
   }
 
   async function handleJobPosted(job: PostedJobRecord) {
-    await publishJob(job);
-    const next = [job, ...postedJobs];
+    if (editJob?.id === job.id) await updatePublishedJob(job);
+    else await publishJob(job);
+    const next = [job, ...postedJobs.filter(existing=>existing.id!==job.id)];
     writeEmployerJobs(next);
     setPostedJobs(next);
   }
@@ -869,7 +880,7 @@ export default function EmployerDashboard() {
 
   return (
     <div
-      className={`candidate-dashboard employer-dashboard${showProfile && activeSection === 0 ? " is-company-summary" : ""}`}
+      className={`candidate-dashboard employer-dashboard${sidebarCollapsed ? " is-sidebar-collapsed" : ""}${showProfile && activeSection === 0 ? " is-company-summary" : ""}`}
       data-dashboard-section={sectionKey}
     >
       <div className="design-page dashboard-shared-header">
@@ -878,17 +889,18 @@ export default function EmployerDashboard() {
 
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
+          <button type="button" className="dashboard-collapse" aria-label={sidebarCollapsed ? "Expand menu" : "Collapse menu"} aria-expanded={!sidebarCollapsed} onClick={() => { setSidebarCollapsed(!sidebarCollapsed); localStorage.setItem("hrwala-sidebar-collapsed", String(!sidebarCollapsed)); }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-3 4 3 4"/></svg></button>
           <h1>My Dashboard</h1>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
               <span className="dashboard-menu-current">
-                <strong>{sidebarItems[activeSection]}</strong>
+                <strong>{activeSection === -1 ? "Dashboard" : sidebarItems[activeSection]}</strong>
               </span>
               <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
-            <div className="dashboard-menu-panel">
+            <div className="dashboard-menu-panel"><button type="button" title="Dashboard" className={activeSection === -1 ? "is-active" : ""} aria-current={activeSection === -1 ? "page" : undefined} onClick={() => selectSection(-1)}><span className="dashboard-nav-label"><svg className="dashboard-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></span></button>
               {sidebarItems.map((item, index) => {
                 const isLocked = !isProfileComplete && index > 0 && index < 5;
                 const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
@@ -897,7 +909,8 @@ export default function EmployerDashboard() {
                     key={item}
                     type="button"
                     disabled={isLocked}
-                    title={isLocked ? "Complete Company Profile to unlock" : undefined}
+                    title={isLocked ? "Complete Company Profile to unlock" : item}
+                  aria-label={item}
                     className={index === activeSection ? "is-active" : ""}
                     aria-current={index === activeSection ? "page" : undefined}
                     onClick={() => selectSection(index)}
@@ -922,7 +935,7 @@ export default function EmployerDashboard() {
           </details>
 
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
-            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
+            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" /><button type="button" title="Dashboard" className={activeSection === -1 ? "is-active" : ""} aria-current={activeSection === -1 ? "page" : undefined} onClick={() => selectSection(-1)}><span className="dashboard-nav-label"><svg className="dashboard-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></span></button>
             {sidebarItems.map((item, index) => {
               const isLocked = !isProfileComplete && index > 0 && index < 5;
               const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
@@ -931,7 +944,8 @@ export default function EmployerDashboard() {
                   key={item}
                   type="button"
                   disabled={isLocked}
-                  title={isLocked ? "Complete Company Profile to unlock" : undefined}
+                  title={isLocked ? "Complete Company Profile to unlock" : item}
+                  aria-label={item}
                   className={index === activeSection ? "is-active" : ""}
                   aria-current={index === activeSection ? "page" : undefined}
                   onClick={() => selectSection(index)}
@@ -954,6 +968,7 @@ export default function EmployerDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
+<div className={`dashboard-content-panel${activeSection === -1 ? " is-active" : ""}`} aria-hidden={activeSection !== -1} inert={activeSection !== -1}><DashboardOverview role="employer" onNavigate={selectSection} applications={applications} jobs={postedJobs}/></div>
           <div
             className={`dashboard-content-panel${activeSection === 0 ? " is-active" : ""}`}
             aria-hidden={activeSection !== 0}
@@ -1197,13 +1212,15 @@ export default function EmployerDashboard() {
             inert={activeSection !== 1}
           >
             <EmployerJobPost
-              key={savedProfile.email}
+              key={`${savedProfile.email}:${editJob?.id || "new-job"}`}
+              editJob={editJob}
+              jobs={postedJobs}
               ownerEmail={savedProfile.email}
               companyName={savedProfile.companyName}
               defaultCity={savedProfile.city}
               defaultSector={savedProfile.sector}
               sectorOptions={sectorOptions}
-              onViewAllJobs={() => selectSection(2)}
+              onViewAllJobs={() => {setEditJob(null);selectSection(2);}}
               onJobPosted={handleJobPosted}
             />
           </div>
@@ -1217,7 +1234,9 @@ export default function EmployerDashboard() {
               jobs={postedJobs}
               applications={applications}
               fallbackCompanyName={savedProfile.companyName}
-              onPostJob={() => selectSection(1)}
+              onEditJob={job=>{setEditJob(job);selectSection(1);}}
+              onViewJob={setViewJob}
+              onPostJob={() => {setEditJob(null);selectSection(1);}}
               onSearchCandidates={() => {
                 history.pushState({}, "", "/candidates");
                 window.dispatchEvent(new PopStateEvent("popstate"));
@@ -1300,6 +1319,7 @@ export default function EmployerDashboard() {
           </div>
         </div>
       </main>
+      {viewJob && <JobPreviewSheet job={jobFromRecord(viewJob)} onClose={()=>setViewJob(null)} />}
 
       <EmployerBannerModal
         open={bannerModal.open}

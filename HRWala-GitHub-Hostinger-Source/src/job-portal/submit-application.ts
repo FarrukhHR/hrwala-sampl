@@ -23,7 +23,7 @@ export async function submitJobApplication(
   const self = buildSelfCandidateSnapshot();
   if (self.email.toLowerCase() !== user.email?.toLowerCase())
     throw new Error("Please complete your candidate profile using your signed-in email.");
-  if (kind === "profile" && self.snapshot.draft.profileComplete !== "true")
+  if (self.snapshot.draft.profileComplete !== "true")
     throw new Error("Please complete your profile in My Portal before sending it.");
   if (kind === "cv") {
     if (!cv) throw new Error("Choose a PDF CV to send.");
@@ -44,27 +44,11 @@ export async function submitJobApplication(
   if (existing) throw new Error("You have already applied for this job.");
   const id = crypto.randomUUID();
   const photoUrl = await loadSelfCandidatePhoto();
-  const snapshot =
-    kind === "profile"
-      ? { ...self.snapshot, photoUrl }
-      : {
-          ...self.snapshot,
-          draft: { fullName: self.name, email: self.email, city: self.city },
-          photoUrl,
-          academics: [],
-          certifications: [],
-          professions: [],
-          experiences: [],
-          expertise: [],
-          skills: [],
-          sector: "",
-          experienceYears: 0,
-          educationLevel: "",
-          license: "",
-        };
+  const snapshot = { ...self.snapshot, photoUrl };
   const application: JobApplication = {
     id,
     jobId: job.id,
+    jobSnapshot: job,
     jobTitle: job.jobTitle,
     jobCategory: job.industry,
     companyName: job.companyName,

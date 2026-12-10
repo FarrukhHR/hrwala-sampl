@@ -102,7 +102,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
         <div><dt>Gender:</dt><dd>{shown(draft.gender)}</dd></div>
         <div><dt>CNIC:</dt><dd>{shown(formatCNIC(draft.cnic || ''))}</dd></div>
         <div><dt>Date of birth:</dt><dd>{shown(displayBirthDate(draft.dob || ''))}</dd></div>
-        <div><dt>Age:</dt><dd>{shown(ageFromBirthDate(draft.dob || ''))}</dd></div>
+        <div><dt>Age:</dt><dd>{shown(ageFromBirthDate(draft.dob || '') || draft.age)}</dd></div>
       </dl>
     </section>
 

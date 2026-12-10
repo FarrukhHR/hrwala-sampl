@@ -1,3 +1,4 @@
+import type {PostedJobRecord} from "./EmployerJobPost";
 import { normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -85,6 +86,7 @@ export type CandidateProfileSnapshot = {
 };
 
 export type JobApplication = {
+  jobSnapshot?: PostedJobRecord;
   submissionKind?: "profile" | "cv";
   cvPath?: string;
   remote?: boolean;

@@ -1,3 +1,5 @@
+import {useEnhancedSearch} from "./useEnhancedSearch";
+import ListingAdRail from "./ListingAdRail";
 import AtsFilters from "./AtsFilters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
@@ -26,6 +28,8 @@ import {
   type JobMatchResult,
   type JobMatchSpec,
 } from "./employee-search";
+
+import "./listing-refresh.css";
 
 export default function AllCandidatesPage() {
   const params = new URLSearchParams(window.location.search);
@@ -91,17 +95,18 @@ export default function AllCandidatesPage() {
     };
   }, []);
 
+  const expansions=useEnhancedSearch(search.query);
   const ranked = useMemo<
     Array<{ candidate: CandidateDirectoryRecord; match: JobMatchResult | null }>
   >(() => {
     const base = candidates.filter((candidate) =>
-      matchesEmployee(candidate, applied, search.query, search.city),
+      matchesEmployee(candidate, applied, search.query, search.city) || expansions.some(term=>matchesEmployee(candidate,applied,term,search.city)),
     );
     if (!jobMatch) {
       return base.map((candidate) => ({ candidate, match: null }));
     }
     return rankEmployeesForJobSpec(base, jobMatch);
-  }, [candidates, search, applied, jobMatch]);
+  }, [candidates, search, applied, jobMatch,expansions]);
 
   const relatedCount = useMemo(
     () => ranked.filter((item) => item.match && item.match.score > 0).length,
@@ -215,7 +220,7 @@ export default function AllCandidatesPage() {
             >
               <input
                 aria-label="Role, skill or sector"
-                placeholder="Role, skill or sector"
+                placeholder="AI-ready search: role, skill or sector"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -226,7 +231,7 @@ export default function AllCandidatesPage() {
                 placeholder="City"
               />
               <button type="submit" className="jobs-primary">
-                Search Employees
+                Search Candidates
               </button>
             </form>
           </div>
@@ -244,9 +249,9 @@ export default function AllCandidatesPage() {
             onApply={() => setApplied({ ...filters })}
             onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); clearJobMatch(); }} />
 
-          <section className="all-jobs-results" aria-label="All employees" aria-busy={loading && !candidates.length}>
+          <section className="all-jobs-results" aria-label="All candidates" aria-busy={loading && !candidates.length}>
             <h2>
-              All <span>Employees</span>
+              All <span>Candidates</span>
             </h2>
             {jobMatch && (
               <div className="emp-job-match-banner" role="status">
@@ -257,7 +262,7 @@ export default function AllCandidatesPage() {
                   <p>
                     {relatedCount > 0
                       ? `${relatedCount} related ${relatedCount === 1 ? "profile" : "profiles"} prioritized at the top based on job specifications.`
-                      : "Showing all available employees. Profiles matching your job specs automatically rank at the top."}
+                      : "Showing all available candidates. Profiles matching your job specs automatically rank at the top."}
                   </p>
                   {jobMatchSpecs.length > 0 && (
                     <div className="emp-job-match-pills">
@@ -311,7 +316,7 @@ export default function AllCandidatesPage() {
               <p className="jobs-empty">
                 {candidates.length
                   ? "No candidates match your search. Try clearing the filters."
-                  : "No employee profiles available yet. Verified employee accounts appear here automatically."}
+                  : "No public candidate profiles available yet. Candidate accounts appear here automatically."}
               </p>
             )}
             {visible < ranked.length && (
@@ -324,6 +329,7 @@ export default function AllCandidatesPage() {
               </button>
             )}
           </section>
+          <ListingAdRail />
         </div>
       </main>
       {selected && (

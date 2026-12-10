@@ -1,3 +1,6 @@
+import {useEnhancedSearch} from "./useEnhancedSearch";
+import { relatedMatch, recordInterest } from "./job-relevance";
+import ListingAdRail from "./ListingAdRail";
 import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
 import { useEffect, useMemo, useState } from "react";
@@ -38,6 +41,8 @@ const empty: Filters = {
   age: "",
   keywords: "",
 };
+import "./listing-refresh.css";
+
 export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
   const [jobs, setJobs] = useState<Job[]>(initialJobs),
@@ -78,6 +83,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
       window.removeEventListener("focus", update);
     };
   }, []);
+  const expansions=useEnhancedSearch(search.query);
   const filtered = useMemo(
     () =>
       jobs.filter((job) => {
@@ -88,10 +94,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         const has = (source: string | undefined, value: string) =>
           (source || "").toLowerCase().includes(value.toLowerCase());
         return (
-          search.query
-            .toLowerCase()
-            .split(/\s+/)
-            .every((t) => text.includes(t)) &&
+          (relatedMatch(search.query, text) || expansions.some(term=>relatedMatch(term,text))) &&
           has(job.city, search.city) &&
           has(job.role, applied.role) &&
           has(job.experience, applied.experience) &&
@@ -109,7 +112,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             .every((t) => text.includes(t))
         );
       }),
-    [jobs, search, applied],
+    [jobs, search, applied,expansions],
   );
   useEffect(() => setVisible(24), [search, applied]);
   useEffect(() => {
@@ -206,11 +209,12 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               onSubmit={(e) => {
                 e.preventDefault();
                 setSearch({ query, city });
+                void recordInterest(query);
               }}
             >
               <input
                 aria-label="Job title, skill or company"
-                placeholder="Job title, skill or company"
+                placeholder="AI-ready search: title, skill or company"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -268,6 +272,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               </button>
             )}
           </section>
+          <ListingAdRail />
         </div>
       </main>
       {selected && <JobPreviewSheet job={selected} onClose={() => setSelected(null)} />}

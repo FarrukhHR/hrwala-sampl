@@ -31,7 +31,7 @@ export const defaultCandidatePrefs: CandidatePrefs = {
   enterToSend: true,
   notificationSound: true,
   frequency: "Weekly",
-  visibility: "applications",
+  visibility: "all",
   showPhone: false,
 };
 

@@ -1,3 +1,4 @@
+import { relatedMatch } from "./job-relevance";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import type { CandidateDirectoryRecord } from "./live-candidates";
 
@@ -452,10 +453,7 @@ export function matchesEmployee(
   const educationText = c.academics.map((row) => row[0]).join(" ");
   const requiredRank = educationRank(requestedEducation);
   return (
-    query
-      .split(/\s+/)
-      .filter(Boolean)
-      .every((word) => has(all, word)) &&
+    relatedMatch(query,all) &&
     has(c.city, city) &&
     roleTerms.every((word) => has(roles, word)) &&
     has(c.city, filter.city) &&

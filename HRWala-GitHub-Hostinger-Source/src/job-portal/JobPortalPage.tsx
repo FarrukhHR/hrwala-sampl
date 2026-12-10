@@ -1,3 +1,6 @@
+import {useEnhancedSearch} from "./useEnhancedSearch";
+import { supabase } from "../supabase";
+import { interestScore, recordInterest, loadInterests } from "./job-relevance";
 import { readPrerenderJobs } from "./prerender-data";
 import PublicJobCard from './PublicJobCard';
 import JobPreviewSheet from './JobPreviewSheet';
@@ -883,10 +886,14 @@ useLayoutEffect(() => {
     const timer=window.setInterval(()=>{if(!document.hidden)update();},30000);
     return()=>{controller.abort();clearInterval(timer);window.removeEventListener(JOBS_EVENT,update);window.removeEventListener('focus',update);};
   },[]);
-  const filtered=useMemo(()=>filterJobs(jobs,search.query,search.city,browse),[jobs,search,browse]);
+  const expansions=useEnhancedSearch(search.query);
+  const filtered=useMemo(()=>jobs.filter(job=>filterJobs([job],search.query,search.city,browse).length || expansions.some(term=>filterJobs([job],term,search.city,browse).length)),[jobs,search,browse,expansions]);
+  const [interestOwner,setInterestOwner]=useState("");
+  const [interestVersion,setInterestVersion]=useState(0);
+  useEffect(()=>{void supabase.auth.getSession().then(({data:{session}})=>{setInterestOwner(session?.user.id||"");if(session?.user.id)void loadInterests(session.user.id);});const update=()=>setInterestVersion(value=>value+1);window.addEventListener("hrwala-interest-updated",update);return()=>window.removeEventListener("hrwala-interest-updated",update);},[]);
   const topJobs = useMemo(() => [...filtered]
-    .sort((a, b) => (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0))
-    .slice(0, 9), [filtered]);
+    .sort((a, b) => (interestOwner ? interestScore(b,interestOwner)-interestScore(a,interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0))
+    .slice(0, 10), [filtered,interestOwner,interestVersion]);
   const browseItems = useMemo(
   () =>
     tab === 'City' ? pakistanCities :
@@ -899,7 +906,8 @@ useLayoutEffect(() => {
   [tab, jobs]
 );
   function scrollResults(){requestAnimationFrame(()=>results.current?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}))}
-  function runSearch(e?:FormEvent){e?.preventDefault();setSearch({query,city});setBrowse(null);setSearched(true);scrollResults()}
+  function runSearch(e?:FormEvent){e?.preventDefault();void recordInterest(query);
+    setSearch({query,city});setBrowse(null);setSearched(true);scrollResults()}
   function quickSearch(value:string){setQuery(value);setSearch({query:value,city:''});setCity('');setBrowse(null);setSearched(true);scrollResults()}
   function browseSearch(value:string){setQuery('');setCity('');setSearch({query:'',city:''});if(value==='Remote'){setSearch({query:'',city:'Remote'}) ;setBrowse(null)}else setBrowse({tab,value});setSearched(true);scrollResults()}
   function reset(){setQuery('');setCity('');setSearch({query:'',city:''});setBrowse(null);setSearched(false)}
@@ -946,7 +954,7 @@ useLayoutEffect(() => {
 </span>{' '}
   Changes Everything.
 </p><p className="jp-hero-description">Connect with leading employers and employees across Pakistan.</p>
-        <form className="jp-search" onSubmit={runSearch}><input ref={queryInput} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Job title, skill or company" aria-label="Job title, skill or company"/><CitySelect value={city} onChange={setCity}/><button className="jp-primary" type="submit">Search jobs</button></form>
+        <form className="jp-search" onSubmit={runSearch}><input ref={queryInput} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="AI-ready search: title, skill or company" aria-label="Job title, skill or company"/><CitySelect value={city} onChange={setCity}/><button className="jp-primary" type="submit">Search jobs</button></form>
         <p className="jp-popular">Popular: {['IT & Software','Banking','Sales','Remote'].map((value,i)=><span key={value}>{i>0&&<span aria-hidden="true"> · </span>}<button type="button" onClick={()=>value==='Remote'?(setCity('Remote'),setQuery(''),setSearch({query:'',city:'Remote'}),setBrowse(null),setSearched(true),scrollResults()):quickSearch(value==='IT & Software'?'Information Technology':value)}>{value}</button></span>)}</p>
         <div className="jp-hero-actions"><button type="button" className="jp-primary" onClick={()=>{queryInput.current?.focus();queryInput.current?.scrollIntoView({block:'center',behavior:'smooth'})}}>Find a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'contact',subject:'Post a Job — Employer inquiry'})}>Post a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'info',title:'Coming Soon',message:'This feature is coming soon.'})}>Freelancers</button><button
   type="button"

@@ -40,7 +40,7 @@ export async function profileDocumentPdf(content: ReactNode, selector = ".candid
     // Export a document, without the on-screen card's decorative frame.
     Object.assign(profile.style, { border: "0", borderRadius: "0", boxShadow: "none", padding: "24px 28px" });
     await document.fonts.ready;
-    await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => image.decode().catch(() => {})));
+    await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => typeof image.decode === "function" ? image.decode().catch(() => {}) : Promise.resolve()));
     let protectedRows: { top: number; bottom: number }[] = [];
     const canvas = await capture(stage, {
       scale: Math.min(2, 16000 / Math.max(1, stage.scrollHeight)),
@@ -87,8 +87,8 @@ export async function downloadProfile(props: CandidateProfileProps) {
   saveDownload(await profilePdf(props), `${safeDownloadName(props.draft.fullName || "Candidate")}-Profile.pdf`);
 }
 
-export async function applicationFile(app: JobApplication, photoUrl = ""): Promise<Blob> {
-  if (app.submissionKind === "cv") {
+export async function applicationFile(app: JobApplication, photoUrl = "", kind: "profile" | "cv" = "profile"): Promise<Blob> {
+  if (kind === "cv") {
     if (!app.cvPath) throw new Error("Submitted CV is unavailable.");
     const { data, error } = await supabase.storage.from("hrwala-application-cvs").download(app.cvPath);
     if (error || !data) throw new Error("Submitted CV could not be downloaded.");
@@ -97,14 +97,15 @@ export async function applicationFile(app: JobApplication, photoUrl = ""): Promi
   return profilePdf({ ...app.profile, photoUrl: photoUrl || app.profile.photoUrl || app.avatarUrl || "", readOnly: true });
 }
 
-export async function downloadApplications(apps: JobApplication[], photo: (app: JobApplication) => string, progress: (done: number) => void) {
+export async function downloadApplications(apps: JobApplication[], photo: (app: JobApplication) => string, progress: (done: number) => void, forceZip = false) {
+  if (apps.length === 1 && !forceZip) { const app=apps[0];saveDownload(await applicationFile(app,photo(app)), `${safeDownloadName(app.candidateName)}-Profile.pdf`);progress(1);return 0; }
   const { zipSync, strToU8 } = await import("fflate");
   const files: Record<string, Uint8Array> = {};
   const failures: string[] = [];
   for (const [index, app] of apps.entries()) {
     try {
       const blob = await applicationFile(app, photo(app));
-      const name = `${index + 1}-${safeDownloadName(app.candidateName)}-${safeDownloadName(app.jobTitle)}-${app.submissionKind === "cv" ? "CV" : "Profile"}.pdf`;
+      const name = `${index + 1}-${safeDownloadName(app.candidateName)}-${safeDownloadName(app.jobTitle)}-Profile.pdf`;
       files[name] = new Uint8Array(await blob.arrayBuffer());
     } catch (error) { failures.push(`${app.candidateName} (${app.jobTitle}): ${error instanceof Error ? error.message : "Download failed"}`); }
     progress(index + 1);
@@ -114,4 +115,8 @@ export async function downloadApplications(apps: JobApplication[], photo: (app: 
   const archive = zipSync(files, { level: 0 });
   saveDownload(new Blob([new Uint8Array(archive)], { type: "application/zip" }), "Selected-Candidates.zip");
   return failures.length;
+}
+
+export async function downloadApplicationCv(app:JobApplication){
+ saveDownload(await applicationFile(app,"","cv"),`${safeDownloadName(app.candidateName)}-CV.pdf`);
 }

@@ -7,7 +7,7 @@ export async function loadCandidatePrivacy(): Promise<CandidatePrivacy> {
   const { data, error } = await supabase.from("hrwala_candidate_privacy")
     .select("visibility,show_phone").eq("id", auth.user.id).maybeSingle();
   if (error) throw new Error("Your privacy settings could not be loaded. Please try again.");
-  return { visibility: data?.visibility === "all" ? "all" : "applications", showPhone: data?.show_phone === true };
+  return { visibility: data?.visibility === "applications" ? "applications" : "all", showPhone: data?.show_phone === true };
 }
 export async function saveCandidatePrivacy(settings: CandidatePrivacy): Promise<void> {
   const { data: auth, error: authError } = await supabase.auth.getUser();

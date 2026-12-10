@@ -1266,6 +1266,154 @@ function jobSchema(job) {
 		}
 	};
 }
+// supabase/functions/_shared/job-matching.ts
+var groups = [
+	[
+		"hr",
+		"human resources",
+		"recruitment",
+		"recruiter",
+		"talent acquisition",
+		"payroll",
+		"people operations"
+	],
+	[
+		"developer",
+		"development",
+		"programmer",
+		"software",
+		"coding",
+		"frontend",
+		"backend",
+		"fullstack",
+		"react",
+		"javascript",
+		"typescript"
+	],
+	[
+		"designer",
+		"design",
+		"graphic",
+		"graphics",
+		"ui",
+		"ux",
+		"figma",
+		"creative"
+	],
+	[
+		"accountant",
+		"accounting",
+		"accounts",
+		"finance",
+		"bookkeeping",
+		"audit"
+	],
+	[
+		"sales",
+		"selling",
+		"business development",
+		"account executive"
+	],
+	[
+		"marketing",
+		"digital marketing",
+		"seo",
+		"social media",
+		"advertising"
+	],
+	[
+		"hospitality",
+		"hotel",
+		"hotels",
+		"restaurant",
+		"chef",
+		"kitchen"
+	],
+	[
+		"customer support",
+		"customer service",
+		"call center",
+		"call centre",
+		"helpdesk"
+	],
+	[
+		"teacher",
+		"teaching",
+		"education",
+		"tutor",
+		"lecturer"
+	],
+	[
+		"nurse",
+		"nursing",
+		"healthcare",
+		"medical",
+		"hospital"
+	]
+];
+var stop = /* @__PURE__ */ new Set([
+	"a",
+	"an",
+	"the",
+	"and",
+	"or",
+	"for",
+	"in",
+	"of",
+	"to",
+	"with",
+	"job",
+	"jobs",
+	"find",
+	"show",
+	"me",
+	"looking",
+	"work",
+	"i",
+	"want"
+]);
+function terms(value) {
+	return value.toLowerCase().replace(/[^a-z0-9+#. ]/g, " ").split(/\s+/).filter((w) => w && !stop.has(w));
+}
+function relatedMatch(query, text) {
+	const q = terms(query);
+	if (!q.length) return true;
+	const lower = text.toLowerCase();
+	const words = terms(text);
+	return q.every((term) => words.some((word) => word === term || term.length >= 4 && word.startsWith(term)) || groups.some((group) => group.some((item) => item === term || item.split(" ").includes(term)) && group.some((item) => new RegExp(`(^|[^a-z])${item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i").test(lower))));
+}
+// src/job-portal/job-relevance.ts
+var key$1 = (id) => `hrwala-interests:${id}`;
+var owner = "";
+async function recordInterest(query) {
+	const { data: { session } } = await supabase.auth.getSession();
+	owner = session?.user.id || "";
+	if (!owner || !query.trim()) return;
+	try {
+		const list = JSON.parse(localStorage.getItem(key$1(owner)) || "[]");
+		localStorage.setItem(key$1(owner), JSON.stringify([query.trim().slice(0, 120), ...list].slice(0, 40)));
+		window.dispatchEvent(new Event("hrwala-interest-updated"));
+		supabase.from("hrwala_search_interests").upsert({
+			id: owner,
+			queries: [query.trim().slice(0, 120), ...list].slice(0, 40),
+			updated_at: (/* @__PURE__ */ new Date()).toISOString()
+		}).then(() => {});
+	} catch {}
+}
+function interestScore(job, id) {
+	try {
+		return JSON.parse(localStorage.getItem(key$1(id)) || "[]").reduce((score, query, index) => score + (relatedMatch(query, `${job.title} ${job.sector} ${job.record?.skills || ""}`) ? 1 / (index + 1) : 0), 0);
+	} catch {
+		return 0;
+	}
+}
+async function loadInterests(id) {
+	const { data } = await supabase.from("hrwala_search_interests").select("queries").eq("id", id).maybeSingle();
+	if (Array.isArray(data?.queries)) {
+		localStorage.setItem(key$1(id), JSON.stringify(data.queries));
+		window.dispatchEvent(new Event("hrwala-interest-updated"));
+	}
+}
 // src/job-portal/option-search.ts
 var alphabet = new Intl.Collator("en", {
 	sensitivity: "base",
@@ -1733,7 +1881,7 @@ async function submitJobApplication(job, kind, cv) {
 	if (resolveUserRole(user) === "employer") throw new Error("Please use a candidate account to apply for jobs.");
 	const self = buildSelfCandidateSnapshot();
 	if (self.email.toLowerCase() !== user.email?.toLowerCase()) throw new Error("Please complete your candidate profile using your signed-in email.");
-	if (kind === "profile" && self.snapshot.draft.profileComplete !== "true") throw new Error("Please complete your profile in My Portal before sending it.");
+	if (self.snapshot.draft.profileComplete !== "true") throw new Error("Please complete your profile in My Portal before sending it.");
 	if (kind === "cv") {
 		if (!cv) throw new Error("Choose a PDF CV to send.");
 		if (cv.size > 4194304) throw new Error("Your CV must be 4 MB or smaller.");
@@ -1744,31 +1892,14 @@ async function submitJobApplication(job, kind, cv) {
 	if (existing) throw new Error("You have already applied for this job.");
 	const id = crypto.randomUUID();
 	const photoUrl = await loadSelfCandidatePhoto();
-	const snapshot = kind === "profile" ? {
+	const snapshot = {
 		...self.snapshot,
 		photoUrl
-	} : {
-		...self.snapshot,
-		draft: {
-			fullName: self.name,
-			email: self.email,
-			city: self.city
-		},
-		photoUrl,
-		academics: [],
-		certifications: [],
-		professions: [],
-		experiences: [],
-		expertise: [],
-		skills: [],
-		sector: "",
-		experienceYears: 0,
-		educationLevel: "",
-		license: ""
 	};
 	const application = {
 		id,
 		jobId: job.id,
+		jobSnapshot: job,
 		jobTitle: job.jobTitle,
 		jobCategory: job.industry,
 		companyName: job.companyName,
@@ -2075,31 +2206,6 @@ function JobPreviewSheet({ job, onClose }) {
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
 	const content = useRef(null);
 	const sheet = useRef(null), apply = useRef(null), closeTimer = useRef(void 0);
-	useLayoutEffect(() => {
-		let active = true;
-		const fit = () => {
-			if (!active || !content.current || !sheet.current) return;
-			const element = content.current;
-			element.style.zoom = "1";
-			if (window.innerWidth <= 900 || companyOpen) return;
-			const style = getComputedStyle(sheet.current);
-			const available = window.innerHeight - 64 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 2;
-			const height = element.getBoundingClientRect().height;
-			element.style.zoom = String(Math.min(1, available / Math.max(1, height)));
-		};
-		fit();
-		document.fonts.ready.then(fit);
-		window.addEventListener("resize", fit);
-		return () => {
-			active = false;
-			window.removeEventListener("resize", fit);
-		};
-	}, [
-		job,
-		message,
-		isEmployer,
-		companyOpen
-	]);
 	function close() {
 		if (busy) return;
 		setClosing(true);
@@ -2152,6 +2258,9 @@ function JobPreviewSheet({ job, onClose }) {
 	useEffect(() => {
 		if (applyOpen) apply.current?.querySelector("button")?.focus();
 	}, [applyOpen]);
+	useEffect(() => {
+		recordInterest(job.title);
+	}, [job.id]);
 	async function beginApply() {
 		setMessage("");
 		const { data: { user } } = await supabase.auth.getUser();
@@ -2272,9 +2381,9 @@ function JobPreviewSheet({ job, onClose }) {
 									type: "button",
 									className: "jobs-primary",
 									onClick: () => void beginApply(),
-									disabled: !record || isEmployer,
+									disabled: !record || isEmployer || record.status === "Closed",
 									title: isEmployer ? "Employer accounts cannot apply for jobs" : void 0,
-									children: "Apply now"
+									children: record?.status === "Closed" ? "Applications closed" : "Apply now"
 								}), /* @__PURE__ */ jsxs("button", {
 									type: "button",
 									className: "jobs-save",
@@ -2370,15 +2479,15 @@ function JobPreviewSheet({ job, onClose }) {
 						disabled: busy,
 						onClick: () => void send("profile"),
 						children: [
-							/* @__PURE__ */ jsx("strong", { children: "Send profile" }),
-							/* @__PURE__ */ jsx("span", { children: "Recommended" }),
-							/* @__PURE__ */ jsx("small", { children: "Share your complete HRWala profile with this employer." })
+							/* @__PURE__ */ jsx("strong", { children: "Apply with my profile" }),
+							/* @__PURE__ */ jsx("span", { children: "CV is optional" }),
+							/* @__PURE__ */ jsx("small", { children: "Your complete HRWala profile is included with every application." })
 						]
 					}), /* @__PURE__ */ jsxs("div", {
 						className: "job-send-cv",
 						children: [
-							/* @__PURE__ */ jsx("strong", { children: "Send CV" }),
-							/* @__PURE__ */ jsx("p", { children: "Send a PDF CV instead (maximum 4 MB)." }),
+							/* @__PURE__ */ jsx("strong", { children: "Attach a CV" }),
+							/* @__PURE__ */ jsx("p", { children: "Include a PDF CV with your profile (maximum 4 MB)." }),
 							cvs.length > 0 && /* @__PURE__ */ jsx("select", {
 								"aria-label": "Choose saved CV",
 								value: cvs.indexOf(cv),
@@ -2400,7 +2509,7 @@ function JobPreviewSheet({ job, onClose }) {
 								className: "jobs-primary",
 								disabled: busy || !cv,
 								onClick: () => void send("cv"),
-								children: busy ? "Sending..." : "Send CV"
+								children: busy ? "Sending..." : "Send profile + CV"
 							})
 						]
 					})] }),
@@ -8822,6 +8931,32 @@ function App() {
 		})
 	});
 }
+// src/job-portal/useEnhancedSearch.ts
+function useEnhancedSearch(query) {
+	const [result, setResult] = useState({
+		query: "",
+		expansions: []
+	});
+	useEffect(() => {
+		let active = true;
+		if (!query.trim() || true) return;
+		const controller = new AbortController();
+		supabase.functions.invoke("search-expansion", {
+			body: { query: query.slice(0, 160) },
+			signal: controller.signal
+		}).then(({ data }) => {
+			if (active) setResult({
+				query,
+				expansions: Array.isArray(data?.expansions) ? data.expansions : []
+			});
+		}).catch(() => {});
+		return () => {
+			active = false;
+			controller.abort();
+		};
+	}, [query]);
+	return result.query === query ? result.expansions : [];
+}
 // src/job-portal/PublicJobCard.tsx
 function PublicJobCard({ job, onOpen }) {
 	const jobMode = jobTypeLabel(job.type);
@@ -9057,7 +9192,7 @@ function filterJobs(jobs, query, city, browse) {
 			job.type,
 			job.city
 		].join(" ").toLowerCase();
-		const queryMatch = q.split(/\s+/).every((term) => text.includes(term));
+		const queryMatch = relatedMatch(q, `${text} ${job.description || ""} ${job.record?.skills || ""} ${job.record?.technicalSkills || ""}`);
 		const cityMatch = !location || (location === "remote" ? job.remote === true : job.city.toLowerCase().includes(location) || ["pakistan", "multiple cities"].includes(job.city.toLowerCase()));
 		const value = browse?.value.toLowerCase();
 		const map = {
@@ -10312,12 +10447,29 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 			window.removeEventListener("focus", update);
 		};
 	}, []);
-	const filtered = useMemo(() => filterJobs(jobs, search.query, search.city, browse), [
+	const expansions = useEnhancedSearch(search.query);
+	const filtered = useMemo(() => jobs.filter((job) => filterJobs([job], search.query, search.city, browse).length || expansions.some((term) => filterJobs([job], term, search.city, browse).length)), [
 		jobs,
 		search,
-		browse
+		browse,
+		expansions
 	]);
-	const topJobs = useMemo(() => [...filtered].sort((a, b) => (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 9), [filtered]);
+	const [interestOwner, setInterestOwner] = useState("");
+	const [interestVersion, setInterestVersion] = useState(0);
+	useEffect(() => {
+		supabase.auth.getSession().then(({ data: { session } }) => {
+			setInterestOwner(session?.user.id || "");
+			if (session?.user.id) loadInterests(session.user.id);
+		});
+		const update = () => setInterestVersion((value) => value + 1);
+		window.addEventListener("hrwala-interest-updated", update);
+		return () => window.removeEventListener("hrwala-interest-updated", update);
+	}, []);
+	const topJobs = useMemo(() => [...filtered].sort((a, b) => (interestOwner ? interestScore(b, interestOwner) - interestScore(a, interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 10), [
+		filtered,
+		interestOwner,
+		interestVersion
+	]);
 	const browseItems = useMemo(() => tab === "City" ? pakistanCities : tab === "Company" ? [...new Set(jobs.map((job) => job.company))] : tab === "Role" ? roleTitles : tab === "Sector" ? sectors : tab === "Job Type" ? [
 		"Full-time",
 		"Part-time",
@@ -10340,6 +10492,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	}
 	function runSearch(e) {
 		e?.preventDefault();
+		recordInterest(query);
 		setSearch({
 			query,
 			city
@@ -10487,7 +10640,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										type: "search",
 										value: query,
 										onChange: (e) => setQuery(e.target.value),
-										placeholder: "Job title, skill or company",
+										placeholder: "AI-ready search: title, skill or company",
 										"aria-label": "Job title, skill or company"
 									}),
 									/* @__PURE__ */ jsx(CitySelect, {
@@ -11056,17 +11209,44 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		]
 	});
 }
+// src/job-portal/ListingAdRail.tsx
+function ListingAdRail() {
+	return /* @__PURE__ */ jsx("aside", {
+		className: "listing-ad-rail",
+		"aria-label": "Company advertising",
+		children: /* @__PURE__ */ jsxs("div", { children: [
+			/* @__PURE__ */ jsx("span", { children: "COMPANY SPOTLIGHT" }),
+			/* @__PURE__ */ jsx("strong", { children: "Your next opportunity starts here." }),
+			/* @__PURE__ */ jsx("p", { children: "Connect with Pakistan's growing workforce." }),
+			/* @__PURE__ */ jsx("a", {
+				href: "/contact",
+				children: "Advertise with HRwala →"
+			})
+		] })
+	});
+}
 // src/job-portal/AtsFilters.tsx
 function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, onKeywordsChange, onApply, onClear }) {
+	const [expanded, setExpanded] = useState(false);
 	return /* @__PURE__ */ jsxs("aside", {
-		className: "jobs-filters",
+		className: `jobs-filters${expanded ? " is-expanded" : ""}`,
 		"aria-label": "ATS Filters",
 		children: [/* @__PURE__ */ jsxs("div", {
 			className: "jobs-filters-head",
-			children: [/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }), activeCount > 0 && /* @__PURE__ */ jsxs("span", {
-				className: "jobs-filters-count",
-				children: [activeCount, " active"]
-			})]
+			children: [
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "jobs-filter-toggle",
+					"aria-expanded": expanded,
+					onClick: () => setExpanded((value) => !value),
+					children: expanded ? "Hide filters" : "Show filters"
+				}),
+				/* @__PURE__ */ jsxs("h2", { children: ["ATS ", /* @__PURE__ */ jsx("span", { children: "Filters" })] }),
+				activeCount > 0 && /* @__PURE__ */ jsxs("span", {
+					className: "jobs-filters-count",
+					children: [activeCount, " active"]
+				})
+			]
 		}), /* @__PURE__ */ jsxs("form", {
 			onSubmit: (event) => {
 				event.preventDefault();
@@ -11102,7 +11282,7 @@ function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, on
 							children: ["Role Keywords", /* @__PURE__ */ jsx("input", {
 								className: keywords.trim() ? "is-active" : void 0,
 								value: keywords,
-								placeholder: "e.g. Figma, React, Sales...",
+								placeholder: "AI-ready search: skills or keywords",
 								onChange: (event) => onKeywordsChange(event.target.value)
 							})]
 						})
@@ -11173,6 +11353,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			window.removeEventListener("focus", update);
 		};
 	}, []);
+	const expansions = useEnhancedSearch(search.query);
 	const filtered = useMemo(() => jobs.filter((job) => {
 		const r = job.record;
 		const text = [
@@ -11184,11 +11365,12 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			r?.roleSpecs
 		].join(" ").toLowerCase();
 		const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
-		return search.query.toLowerCase().split(/\s+/).every((t) => text.includes(t)) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(r?.technicalSkills, applied.technical) && has(r?.skills, applied.skills) && has(r?.education, applied.education) && has(r?.certification, applied.certification) && has(r?.licenseRegistration, applied.license) && has(r?.ageRange, applied.age) && applied.keywords.toLowerCase().split(/\s+/).every((t) => text.includes(t));
+		return (relatedMatch(search.query, text) || expansions.some((term) => relatedMatch(term, text))) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(r?.technicalSkills, applied.technical) && has(r?.skills, applied.skills) && has(r?.education, applied.education) && has(r?.certification, applied.certification) && has(r?.licenseRegistration, applied.license) && has(r?.ageRange, applied.age) && applied.keywords.toLowerCase().split(/\s+/).every((t) => text.includes(t));
 	}), [
 		jobs,
 		search,
-		applied
+		applied,
+		expansions
 	]);
 	useEffect(() => setVisible(24), [search, applied]);
 	useEffect(() => {
@@ -11306,11 +11488,12 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 								query,
 								city
 							});
+							recordInterest(query);
 						},
 						children: [
 							/* @__PURE__ */ jsx("input", {
 								"aria-label": "Job title, skill or company",
-								placeholder: "Job title, skill or company",
+								placeholder: "AI-ready search: title, skill or company",
 								value: query,
 								onChange: (e) => setQuery(e.target.value)
 							}),
@@ -11331,63 +11514,67 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 					})]
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "all-jobs-body",
-					children: [/* @__PURE__ */ jsx(AtsFilters, {
-						coreFields: coreFields.map(renderFilterSelect),
-						qualificationFields: qualificationFields.map(renderFilterSelect),
-						keywords: filters.keywords,
-						activeCount: activeFilterCount,
-						onKeywordsChange: (value) => setFilters((current) => ({
-							...current,
-							keywords: value
-						})),
-						onApply: () => setApplied({ ...filters }),
-						onClear: () => {
-							setFilters(empty);
-							setApplied(empty);
-							setCity("");
-							setQuery("");
-							setSearch({
-								query: "",
-								city: ""
-							});
-						}
-					}), /* @__PURE__ */ jsxs("section", {
-						className: "all-jobs-results",
-						"aria-label": "All jobs",
-						children: [
-							/* @__PURE__ */ jsxs("h2", { children: ["All ", /* @__PURE__ */ jsx("span", { children: "Jobs" })] }),
-							loading && /* @__PURE__ */ jsx("p", {
-								role: "status",
-								children: "Loading jobs..."
-							}),
-							error && /* @__PURE__ */ jsxs("div", {
-								role: "alert",
-								children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
+					children: [
+						/* @__PURE__ */ jsx(AtsFilters, {
+							coreFields: coreFields.map(renderFilterSelect),
+							qualificationFields: qualificationFields.map(renderFilterSelect),
+							keywords: filters.keywords,
+							activeCount: activeFilterCount,
+							onKeywordsChange: (value) => setFilters((current) => ({
+								...current,
+								keywords: value
+							})),
+							onApply: () => setApplied({ ...filters }),
+							onClear: () => {
+								setFilters(empty);
+								setApplied(empty);
+								setCity("");
+								setQuery("");
+								setSearch({
+									query: "",
+									city: ""
+								});
+							}
+						}),
+						/* @__PURE__ */ jsxs("section", {
+							className: "all-jobs-results",
+							"aria-label": "All jobs",
+							children: [
+								/* @__PURE__ */ jsxs("h2", { children: ["All ", /* @__PURE__ */ jsx("span", { children: "Jobs" })] }),
+								loading && /* @__PURE__ */ jsx("p", {
+									role: "status",
+									children: "Loading jobs..."
+								}),
+								error && /* @__PURE__ */ jsxs("div", {
+									role: "alert",
+									children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
+										type: "button",
+										onClick: () => void refresh(),
+										children: "Try again"
+									})]
+								}),
+								/* @__PURE__ */ jsx("div", {
+									className: "all-jobs-grid",
+									children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+										job,
+										onOpen: setSelected
+									}, job.id))
+								}),
+								!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
+									className: "jobs-empty",
+									children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
+								}),
+								visible < filtered.length && /* @__PURE__ */ jsx("button", {
+									id: "jobs-more",
 									type: "button",
-									onClick: () => void refresh(),
-									children: "Try again"
-								})]
-							}),
-							/* @__PURE__ */ jsx("div", {
-								className: "all-jobs-grid",
-								children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-									job,
-									onOpen: setSelected
-								}, job.id))
-							}),
-							!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
-								className: "jobs-empty",
-								children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
-							}),
-							visible < filtered.length && /* @__PURE__ */ jsx("button", {
-								id: "jobs-more",
-								type: "button",
-								className: "jobs-load-more",
-								onClick: () => setVisible((n) => n + 24),
-								children: "Load more jobs"
-							})
-						]
-					})]
+									className: "jobs-load-more",
+									onClick: () => setVisible((n) => n + 24),
+									children: "Load more jobs"
+								})
+							]
+						}),
+						/* @__PURE__ */ jsx(ListingAdRail, {})
+					]
 				})]
 			}),
 			selected && /* @__PURE__ */ jsx(JobPreviewSheet, {
@@ -11847,6 +12034,47 @@ function SelectProfilePage() {
 			})
 		]
 	});
+}
+// src/job-portal/account-controls.ts
+async function accountAction(action, extra = {}) {
+	const { data, error } = await supabase.functions.invoke("account-control", {
+		body: {
+			action,
+			...extra
+		},
+		signal: AbortSignal.timeout(2e4)
+	});
+	if (error) {
+		let detail = "Account service is unavailable. Please retry.";
+		try {
+			const payload = await error.context?.json();
+			if (payload?.error) detail = payload.error;
+		} catch {}
+		throw new Error(detail);
+	}
+	if (data?.error) throw new Error(data.error);
+	return data;
+}
+var pendingLink;
+function completePendingAccountLink() {
+	if (pendingLink) return pendingLink;
+	pendingLink = finishLink().finally(() => {
+		pendingLink = void 0;
+	});
+	return pendingLink;
+}
+async function finishLink() {
+	const raw = sessionStorage.getItem("hrwala-account-link");
+	if (!raw) return;
+	const request = JSON.parse(raw);
+	const { data: { user } } = await supabase.auth.getUser();
+	if (!user || user.id === request.source) return;
+	if (Date.now() > request.expires) {
+		sessionStorage.removeItem("hrwala-account-link");
+		throw new Error("Account linking expired. Start again from Account settings.");
+	}
+	await accountAction("complete", { ticket: request.ticket });
+	sessionStorage.removeItem("hrwala-account-link");
 }
 // src/job-portal/AuthCaptcha.tsx
 var provider = "turnstile";
@@ -12571,7 +12799,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const employerDestination = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("next") === "job-post" ? "/employer-dashboard?tab=job-post" : "/employer-dashboard";
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmation, setShowConfirmation] = useState(false);
-	const [loginEmail, setLoginEmail] = useState(() => readRememberedLogin(targetRole).email);
+	const [loginEmail, setLoginEmail] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link") ? "" : readRememberedLogin(targetRole).email);
 	const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
 	const [cvFile, setCvFile] = useState(null);
 	const [cvReading, setCvReading] = useState(false);
@@ -12599,7 +12827,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	}
 	useEffect(() => {
 		const remembered = readRememberedLogin(targetRole);
-		setLoginEmail(remembered.email);
+		setLoginEmail(new URLSearchParams(window.location.search).has("link") ? "" : remembered.email);
 		setRememberMe(remembered.remember);
 	}, [targetRole]);
 	useEffect(() => {
@@ -12709,6 +12937,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				return;
 			}
 			if (!existingRole && data.user) await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
+			await completePendingAccountLink();
 			const resolvedEmail = data.user?.email || email;
 			registerAccountRole(resolvedEmail, targetRole);
 			setBusy(false);
@@ -12780,7 +13009,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				timer = setTimeout(() => reject(/* @__PURE__ */ new Error("Your CV is uploaded. Automatic scanning took too long; you can enter your details manually.")), 4500);
 			})]);
 			if (version !== cvReadVersion.current) return;
-			cvAutofill.current = extracted;
+			cvAutofill.current = {
+				...extracted,
+				cvFetched: "true"
+			};
 			setCvScanNotice("Scan complete");
 		} catch (error) {
 			if (version === cvReadVersion.current) {
@@ -12866,6 +13098,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 						fullName,
 						email
 					}, cvAutofill.current, true),
+					cvFetched: cvAutofill.current.cvFetched || "",
 					fullName,
 					email
 				}));
