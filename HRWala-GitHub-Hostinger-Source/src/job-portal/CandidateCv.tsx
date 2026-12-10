@@ -14,7 +14,7 @@ export default function CandidateCv({ owner }: { owner: string }) {
     setBusy(true);
     readCandidateCvs(owner)
       .then(saved => { if (active) setFiles(saved); })
-      .catch(() => { if (active) setNotice('Your saved CVs could not be loaded. Please try again.'); })
+      .catch(error => { if (active) setNotice(error instanceof Error ? error.message : 'Your saved CVs could not be loaded. Please try again.'); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
   }, [owner]);
@@ -46,8 +46,8 @@ export default function CandidateCv({ owner }: { owner: string }) {
       await saveCandidateCvs(owner, updated);
       setFiles(updated);
       setNotice('');
-    } catch {
-      setNotice('Your CV could not be saved. Please try again.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Your CV could not be saved. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -95,7 +95,7 @@ export default function CandidateCv({ owner }: { owner: string }) {
             return <div className="candidate-cv-file-row" key={`${file.name}-${file.lastModified}-${index}`}>
               <div>
                 <p className="candidate-cv-filename">{file.name}</p>
-                <p>{(file.size / 1024 / 1024).toFixed(2)} MB · Saved on this device</p>
+                <p>{(file.size / 1024 / 1024).toFixed(2)} MB · Saved to your account</p>
               </div>
               <div className="candidate-cv-file-actions">
                 <button type="button" className="is-delete" disabled={busy} onClick={() => void remove(index)}>Delete</button>

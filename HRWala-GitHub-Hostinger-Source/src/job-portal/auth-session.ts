@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { supabase, authStorageKey } from "../supabase";
-import { saveCandidateCvs } from "./candidate-cv-storage";
+import { clearLocalCandidateCvs } from "./candidate-cv-storage";
 import { removeProfilePhotos } from "./profile-photo";
 
 export const ACCOUNT_DELETED_EVENT = "hrwala-account-deleted";
@@ -65,7 +65,7 @@ export function getVerifiedAuthUser(): Promise<User | null> {
         clearAccountCache(cached.user.email, cached.user.id);
         const email = cached.user.email?.trim().toLowerCase();
         if (email) void Promise.allSettled([
-          saveCandidateCvs(email, []),
+          clearLocalCandidateCvs(email),
           removeProfilePhotos([email, `profile-video:${email}`, `employer-logo:${email}`, `employer-banner:${email}`]),
         ]);
         window.dispatchEvent(new CustomEvent(ACCOUNT_DELETED_EVENT));

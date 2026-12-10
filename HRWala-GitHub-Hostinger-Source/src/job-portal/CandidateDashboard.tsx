@@ -995,7 +995,7 @@ export default function CandidateDashboard() {
           const ownCache = cached.email?.toLowerCase() === email.toLowerCase() ? cached : {};
           const remote = await loadOwnCandidateProfile(user.id);
           if (!active) return;
-          const source = remote?.payload?.profileComplete === "true" ? remote.payload : ownCache;
+          const source = remote?.payload || ownCache;
           const restored = normalizePersonalDetails({ ...source,
             fullName: source.fullName || String(user.user_metadata?.full_name || user.user_metadata?.name || ""), email });
           if (remote?.photo_data?.startsWith("data:image/")) {
@@ -1059,12 +1059,17 @@ export default function CandidateDashboard() {
     if (draft.email) void loadProfileVideo(draft.email).then(video => {
       if (!active || !video) return;
       if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
-      videoObjectUrl.current = URL.createObjectURL(video);
-      setVideoUrl(videoObjectUrl.current);
-      setVideoName(video instanceof File ? video.name : "Profile video");
-    }).catch(() => { if (active) setVideoNotice("Your saved video could not be loaded. Please try again."); });
+      videoObjectUrl.current = "";
+      setVideoUrl(video.url);
+      setVideoName(video.name);
+      setVideoNotice("");
+    }).catch(error => { if (active) setVideoNotice(error instanceof Error ? error.message : "Your saved video could not be loaded. Please try again."); });
+    const refresh = window.setInterval(() => {
+      if (draft.email) void loadProfileVideo(draft.email).then(video => { if (active) { setVideoUrl(video?.url || ""); setVideoName(video?.name || ""); } }).catch(() => {});
+    }, 45 * 60 * 1000);
     return () => {
       active = false;
+      window.clearInterval(refresh);
       if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
       videoObjectUrl.current = "";
     };
@@ -1237,16 +1242,16 @@ export default function CandidateDashboard() {
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
     let resolvedPhotoUrl = photoUrl;
     const isFinalStep = isEditingProfile || step === steps.length - 1;
-    if (isFinalStep) setSaving(true);
+    setSaving(true);
     try {
-      if (isFinalStep && pendingPhotoFile && snapshot.email) {
+      if (pendingPhotoFile && snapshot.email) {
         setPhotoBusy(true);
-        await storeProfilePhoto(snapshot.email, pendingPhotoFile);
+        await storeProfilePhoto(snapshot.email, pendingPhotoFile).catch(() => {});
         resolvedPhotoUrl = await profilePhotoUrl(pendingPhotoFile);
         setPhotoUrl(resolvedPhotoUrl);
         setPendingPhotoFile(null);
       }
-      localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot));
+      try { localStorage.setItem("hrwala-candidate-draft", JSON.stringify(snapshot)); } catch { /* The cloud save below is authoritative; caching is optional. */ }
     } catch {
       setSaveNotice("Your changes could not be saved. Please free up browser storage and try again.");
       setSaving(false);
@@ -1256,16 +1261,8 @@ export default function CandidateDashboard() {
     }
     setSavedProfile(snapshot);
     setDraft(snapshot);
-    if (snapshot.profileComplete === "true") {
-      if (isFinalStep) {
-        try { await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl); }
-        catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); setSaving(false); return; }
-      } else {
-        // Intermediate steps move on instantly; the online copy syncs in the background.
-        void syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl).catch(error =>
-          setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."));
-      }
-    }
+    try { await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl); }
+    catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); setSaving(false); return; }
     setSaving(false);
     if (!isEditingProfile && step < steps.length - 1) {
       const nextStep = step + 1;

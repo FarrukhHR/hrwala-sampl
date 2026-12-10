@@ -198,7 +198,6 @@ export async function syncCandidateProfileToDirectory(
   payload: Record<string, string>,
   photoUrl = "",
 ): Promise<void> {
-  if (payload.profileComplete !== "true") return;
   const now = new Date().toISOString();
   // getSession reads the locally stored (auto-refreshed) session without an extra network round trip;
   // row-level security still verifies the token on the server when saving.
