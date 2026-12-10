@@ -714,6 +714,13 @@ export default function CandidateDashboard() {
         return;
       }
       setActiveSection(target);
+      if (readDraft().profileComplete === "true") {
+        const editing = target === 0 && history.state?.hrwalaProfileEdit === true;
+        if (editing) sessionStorage.setItem("hrwala-profile-mode", "edit");
+        else sessionStorage.removeItem("hrwala-profile-mode");
+        setShowProfile(!editing);
+        setSaveNotice("");
+      }
     };
     const initTarget = candidateTabFromSearch(window.location.search);
     if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget > 0 && initTarget < 4) {
@@ -742,6 +749,7 @@ export default function CandidateDashboard() {
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
   const [showProfile, setShowProfile] = useState(() => stored.profileComplete === "true" && sessionStorage.getItem("hrwala-profile-mode") !== "edit");
+  const isEditingProfile = !showProfile && sessionStorage.getItem("hrwala-profile-mode") === "edit";
   const [profileReady, setProfileReady] = useState(() => hasCurrentProfileCache(stored));
   const [profileLoadError, setProfileLoadError] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
@@ -1202,7 +1210,7 @@ export default function CandidateDashboard() {
       return;
     }
 
-    if (step === steps.length - 1) {
+    if (isEditingProfile || step === steps.length - 1) {
       for (let i = 0; i < steps.length; i++) {
         const missing = validateStepData(i);
         if (missing) {
@@ -1216,11 +1224,11 @@ export default function CandidateDashboard() {
       }
     }
 
-    const snapshot = normalizePersonalDetails({ ...draft, profileComplete: step === steps.length - 1 ? "true" : draft.profileComplete || "",
+    const snapshot = normalizePersonalDetails({ ...draft, profileComplete: isEditingProfile || step === steps.length - 1 ? "true" : draft.profileComplete || "",
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
     let resolvedPhotoUrl = photoUrl;
-    const isFinalStep = step === steps.length - 1;
+    const isFinalStep = isEditingProfile || step === steps.length - 1;
     if (isFinalStep) setSaving(true);
     try {
       if (isFinalStep && pendingPhotoFile && snapshot.email) {
@@ -1251,7 +1259,7 @@ export default function CandidateDashboard() {
       }
     }
     setSaving(false);
-    if (step < steps.length - 1) {
+    if (!isEditingProfile && step < steps.length - 1) {
       const nextStep = step + 1;
       setSaveNotice("");
       setStep(nextStep);
@@ -1259,6 +1267,7 @@ export default function CandidateDashboard() {
     } else {
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
       sessionStorage.removeItem("hrwala-profile-mode");
+      history.replaceState({ ...history.state, hrwalaProfileEdit: false }, "", window.location.href);
       setShowProfile(true);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1267,12 +1276,15 @@ export default function CandidateDashboard() {
   function viewProfile() {
     if (savedProfile.profileComplete !== "true") return;
     sessionStorage.removeItem("hrwala-profile-mode");
+    history.replaceState({ ...history.state, hrwalaProfileEdit: false }, "", window.location.href);
     setShowProfile(true);
     if (mobileMenu.current) mobileMenu.current.open = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function editProfile() {
+    history.replaceState({ ...history.state, hrwalaProfileEdit: false }, "", window.location.href);
+    history.pushState({ ...history.state, hrwalaProfileEdit: true }, "", window.location.href);
     sessionStorage.setItem("hrwala-profile-mode", "edit");
     setShowProfile(false);
     selectStep(0);
@@ -1902,7 +1914,7 @@ export default function CandidateDashboard() {
               {(step >= 1 && step < steps.length) && <button className="dashboard-back" type="button" onClick={() => selectStep(step - 1)}>Back</button>}
               {saveNotice && <p className="dashboard-save-notice" role="status">{saveNotice}</p>}
               <button type="submit" className={saving ? "is-saving" : undefined} disabled={photoBusy || videoBusy || saving} aria-busy={saving}>
-                {saving ? <><span className="dashboard-btn-spinner" aria-hidden="true" />Saving...</> : step === steps.length - 1 ? "Create" : "Save & Next"}
+                {saving ? <><span className="dashboard-btn-spinner" aria-hidden="true" />Saving...</> : isEditingProfile ? "Save" : step === steps.length - 1 ? "Create" : "Save & Next"}
               </button>
             </div>
           </form>
