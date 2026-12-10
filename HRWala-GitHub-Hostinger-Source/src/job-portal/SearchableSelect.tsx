@@ -1,3 +1,4 @@
+import { alphabeticalOptions, matchesOption } from "./option-search";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import "./searchable-select.css";
 
@@ -15,9 +16,7 @@ export type SearchableGroupConfig = {
 type NormalizedOption = { label: string; value: string };
 
 function normalizeOptions(options: readonly SearchableOption[]): NormalizedOption[] {
-  return options.map((opt) =>
-    typeof opt === "string" ? { label: opt, value: opt } : opt,
-  );
+  return alphabeticalOptions(options.map(opt => typeof opt === "string" ? { label: opt, value: opt } : opt), opt => opt.label);
 }
 
 export default function SearchableSelect({
@@ -106,18 +105,14 @@ export default function SearchableSelect({
   const trimmedQuery = query.trim();
   const filtered = useMemo(() => {
     if (!searching || !trimmedQuery) return source;
-    const q = trimmedQuery.toLowerCase();
-    return source.filter(
-      (opt) =>
-        opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
-    );
+    return source.filter(opt => matchesOption(opt.label, trimmedQuery));
   }, [searching, trimmedQuery, source]);
 
   const showEmptyOption =
     Boolean(allowEmptyOption) &&
     (!searching ||
       !trimmedQuery ||
-      allowEmptyOption!.toLowerCase().includes(trimmedQuery.toLowerCase()));
+      matchesOption(allowEmptyOption!, trimmedQuery));
 
   const exactMatch = source.find(
     (opt) =>
@@ -181,7 +176,7 @@ export default function SearchableSelect({
         onFocus={() => {
           if (disabled) return;
           setOpen(true);
-          setSearching(false);
+          setSearching(Boolean(query.trim()));
           setActiveIndex(-1);
         }}
         onChange={(event) => {
@@ -261,7 +256,7 @@ export default function SearchableSelect({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (disabled) return;
-                setSearching(false);
+                setSearching(Boolean(query.trim()));
           setActiveGroup(null);
           setActiveIndex(-1);
           setOpen((current) => !current);
@@ -276,7 +271,7 @@ export default function SearchableSelect({
         <div className="searchable-select-menu" id={menuId}>
           {grouped && !activeGroup && (!searching || !trimmedQuery) ? (
             <div className="searchable-select-groups">
-              {grouped.groups.map((grp) => (
+              {alphabeticalOptions(grouped.groups, group => group.label).map((grp) => (
                 <button
                   type="button"
                   key={grp.label}

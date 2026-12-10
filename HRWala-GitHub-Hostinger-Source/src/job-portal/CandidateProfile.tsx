@@ -164,8 +164,8 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </section>
     )}
 
-    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
-    <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
+    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} className="candidate-profile-education" />
+    <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" />
 
     <footer className="candidate-profile-actionbar">
       {!exportMode && <div className="candidate-profile-actions">

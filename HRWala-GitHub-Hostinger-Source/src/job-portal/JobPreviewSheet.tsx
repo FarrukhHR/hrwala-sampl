@@ -1,3 +1,4 @@
+import { compareOptionLabels } from "./option-search";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Job } from "./jobs";
@@ -351,7 +352,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         value={cvs.indexOf(cv!)}
                         onChange={(e) => setCv(cvs[Number(e.target.value)])}
                       >
-                        {cvs.map((file, i) => (
+                        {[...cvs.entries()].sort(([,a],[,b]) => compareOptionLabels(a.name,b.name)).map(([i,file]) => (
                           <option value={i} key={i}>
                             {file.name}
                           </option>

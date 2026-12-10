@@ -382,11 +382,11 @@ function ContactForm() {
         <label className="contact-form-field">
           <span>How Can We Help?</span>
           <select defaultValue="General Inquiry" name="inquiry">
-            <option>General Inquiry</option>
-            <option>Job Seeker Support</option>
-            <option>Employer Recruitment</option>
-            <option>HR Services</option>
             <option>Certifications</option>
+            <option>Employer Recruitment</option>
+            <option>General Inquiry</option>
+            <option>HR Services</option>
+            <option>Job Seeker Support</option>
           </select>
         </label>
 

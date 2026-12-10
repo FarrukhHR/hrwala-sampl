@@ -281,3 +281,16 @@
  .candidate-profile-header-video{margin-left:0}
  .candidate-profile-resume .candidate-profile-personal dl>div,.candidate-profile-resume .candidate-resume-competencies,.candidate-profile-resume .candidate-profile-section td{font-size:14px}
 }
+
+/* Give institution names room and keep completion years at the right edge. */
+@media(min-width:801px){
+ .candidate-profile-resume .candidate-profile-education :is(th,td):nth-child(1){width:25%}
+ .candidate-profile-resume .candidate-profile-education :is(th,td):nth-child(2){width:20%}
+ .candidate-profile-resume .candidate-profile-education :is(th,td):nth-child(3){width:40%;padding-right:28px;overflow-wrap:break-word;word-break:normal}
+ .candidate-profile-resume .candidate-profile-education td:nth-child(3){font-size:14px;line-height:1.65}
+ .candidate-profile-resume .candidate-profile-education :is(th,td):nth-child(4){width:15%;text-align:right;padding-right:0}
+ .candidate-profile-resume .candidate-profile-education td:nth-child(4){white-space:nowrap}
+ .candidate-profile-resume .candidate-profile-education tbody td{padding-bottom:14px;vertical-align:top}
+}
+
+.candidate-profile-resume .candidate-profile-competencies-sec{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}

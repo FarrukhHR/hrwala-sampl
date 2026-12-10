@@ -1,3 +1,4 @@
+import { alphabeticalOptions, matchesOption } from "./option-search";
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { pakistanCities } from './pakistanCities';
 
@@ -20,23 +21,22 @@ export default function CitySelect({
   const id = useId();
 
   const cities = useMemo(
-    () => pakistanCities.filter(city =>
-      city.toLowerCase().includes(value.trim().toLowerCase())
-    ),
+    () => alphabeticalOptions(pakistanCities.filter(city => matchesOption(city, value)), city => city),
     [value]
   );
 
   const options = useMemo(() => {
     const result = [
-      { label: 'All cities', value: '' },
       ...cities.map(city => ({ label: city, value: city })),
     ];
 
-    if (allowRemote && 'remote'.includes(value.trim().toLowerCase())) {
+    if (allowRemote && matchesOption('Remote', value)) {
       result.push({ label: 'Remote', value: 'Remote' });
     }
 
-    return result;
+    const sorted = alphabeticalOptions(result, option => option.label);
+    if (!value.trim() || matchesOption('All cities', value)) sorted.unshift({ label: 'All cities', value: '' });
+    return sorted;
   }, [allowRemote, cities, value]);
 
   useEffect(() => {

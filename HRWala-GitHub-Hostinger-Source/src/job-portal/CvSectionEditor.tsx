@@ -1,3 +1,4 @@
+import { alphabeticalOptions } from "./option-search";
 import type { CvSection } from "./cv-extra-sections";
 export default function CvSectionEditor({ section, onChange, onRemove }: { section: CvSection; onChange: (section: CvSection) => void; onRemove: () => void }) {
   return <div className="dashboard-cv-section">
@@ -5,7 +6,7 @@ export default function CvSectionEditor({ section, onChange, onRemove }: { secti
     <p className="dashboard-details-hint">Imported from your CV. Edit or remove any information you prefer not to share.</p>
     {section.fields.map(field => <div className="dashboard-cv-field" key={field.id}>
       <label className="dashboard-field"><span>{field.label}</span>
-        {field.options?.length ? <select value={field.value} onChange={event => onChange({ ...section, fields: section.fields.map(item => item.id === field.id ? { ...item, value:event.target.value } : item) })}><option value="">Select</option>{field.options.map(option => <option key={option}>{option}</option>)}</select>
+        {field.options?.length ? <select value={field.value} onChange={event => onChange({ ...section, fields: section.fields.map(item => item.id === field.id ? { ...item, value:event.target.value } : item) })}><option value="">Select</option>{alphabeticalOptions(field.options, option => option).map(option => <option key={option}>{option}</option>)}</select>
         : field.multiline ? <textarea value={field.value} onChange={event => onChange({ ...section, fields: section.fields.map(item => item.id === field.id ? { ...item, value:event.target.value } : item) })} />
         : <input value={field.value} onChange={event => onChange({ ...section, fields: section.fields.map(item => item.id === field.id ? { ...item, value:event.target.value } : item) })} />}
       </label>
