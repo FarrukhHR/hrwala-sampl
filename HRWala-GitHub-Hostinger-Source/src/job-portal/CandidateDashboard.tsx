@@ -1101,8 +1101,12 @@ export default function CandidateDashboard() {
   const activeCvSection = step >= baseSteps.length ? cvSections[step - baseSteps.length] : undefined;
   const isCompactEntry = (index: number, length: number) =>
     index !== (expandedEntries[step] ?? length - 1);
-  const finishEditingEntry = () =>
+  const finishEditingEntry = () => {
+    const error = validateStepData(step);
+    if (error) { setSaveNotice(error); return; }
+    setSaveNotice("");
     setExpandedEntries(current => ({ ...current, [step]: -1 }));
+  };
   const editEntry = (index: number) => {
     setExpandedEntries(current => ({ ...current, [step]: index }));
     requestAnimationFrame(() => requestAnimationFrame(() => {

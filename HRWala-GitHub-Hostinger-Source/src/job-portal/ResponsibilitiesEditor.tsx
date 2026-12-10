@@ -12,7 +12,7 @@ const FONT_SIZE_OPTIONS = [
 
 type ListKind = "none" | "bullet" | "decimal" | "alpha";
 
-const HTML_TAG_RE = /<\/?(?:ul|ol|li|p|div|br|strong|b|span)\b/i;
+const HTML_TAG_RE = /<\/?(?:ul|ol|li|p|div|br|strong|b|span|em|i|u|s|blockquote|font|h[1-6])\b/i;
 
 function escapeHtml(text: string): string {
   return text
@@ -76,124 +76,45 @@ export function richTextToPlainText(raw: string): string {
 export function sanitizeResponsibilitiesHtml(raw: string): string {
   if (!raw) return "";
   const withoutZwsp = raw.replace(/\u200B/g, "");
-  if (typeof DOMParser === "undefined") return withoutZwsp;
-
-  const doc = new DOMParser().parseFromString(`<div>${withoutZwsp}</div>`, "text/html");
+  if (typeof DOMParser === "undefined") return escapeHtml(withoutZwsp);
+  const doc = new DOMParser().parseFromString(withoutZwsp, "text/html");
   const outDoc = document.implementation.createHTMLDocument("");
-
-  const sanitizeNode = (node: Node): Node[] => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const txt = (node.textContent || "").replace(/\u200B/g, "");
-      return txt ? [outDoc.createTextNode(txt)] : [];
-    }
+  const blocked = new Set(["script","style","iframe","object","embed","svg","math","input","button","form","link","meta","img"]);
+  const allowed = new Set(["p","div","br","strong","b","em","i","u","s","strike","span","ul","ol","li","blockquote","h1","h2","h3","h4","h5","h6"]);
+  function sanitize(node: Node): Node[] {
+    if (node.nodeType === Node.TEXT_NODE) return [outDoc.createTextNode((node.textContent || "").replace(/\u200B/g, ""))];
     if (node.nodeType !== Node.ELEMENT_NODE) return [];
-    const el = node as HTMLElement;
-    const tag = el.tagName.toLowerCase();
-
-    if (tag === "script" || tag === "style") return [];
-    if (tag === "br") return [outDoc.createElement("br")];
-
-    const children = Array.from(el.childNodes).flatMap(sanitizeNode);
-
-    if (tag === "b" || tag === "strong") {
-      const strong = outDoc.createElement("strong");
-      children.forEach((child) => strong.appendChild(child));
-      return children.length ? [strong] : [];
-    }
-
-    if (tag === "font") {
-      const sizeAttr = el.getAttribute("data-fs") || el.style.fontSize;
-      if (sizeAttr && ALLOWED_FONT_SIZES.has(sizeAttr)) {
-        const span = outDoc.createElement("span");
-        span.style.fontSize = sizeAttr;
-        span.setAttribute("data-fs", sizeAttr);
-        children.forEach((child) => span.appendChild(child));
-        return children.length ? [span] : [];
-      }
-      return children;
-    }
-
-    if (tag === "span") {
-      const rawFs = (el.getAttribute("data-fs") || el.style.fontSize || "").trim();
-      const fw = (el.style.fontWeight || "").trim();
-      let wrapped: Node[] = children;
-      if (fw === "bold" || Number(fw) >= 700) {
-        const strong = outDoc.createElement("strong");
-        wrapped.forEach((child) => strong.appendChild(child));
-        wrapped = wrapped.length ? [strong] : [];
-      }
-      if (ALLOWED_FONT_SIZES.has(rawFs)) {
-        const span = outDoc.createElement("span");
-        span.style.fontSize = rawFs;
-        span.setAttribute("data-fs", rawFs);
-        wrapped.forEach((child) => span.appendChild(child));
-        return wrapped.length ? [span] : [];
-      }
-      return wrapped;
-    }
-
-    if (tag === "ul") {
-      const ul = outDoc.createElement("ul");
-      children.forEach((child) => {
-        if (child.nodeName.toLowerCase() === "li") {
-          ul.appendChild(child);
-        } else if ((child.textContent || "").trim()) {
-          const li = outDoc.createElement("li");
-          li.appendChild(child);
-          ul.appendChild(li);
-        }
-      });
-      return ul.childNodes.length ? [ul] : [];
-    }
-
+    const original = node as HTMLElement;
+    const tag = original.tagName.toLowerCase();
+    if (blocked.has(tag)) return [];
+    const children = Array.from(original.childNodes).flatMap(sanitize);
+    const clean = outDoc.createElement(allowed.has(tag) ? tag : ["font","a"].includes(tag) ? "span" : "div");
+    children.forEach(child => clean.appendChild(child));
+    if (/^h[1-6]$/.test(tag)) { clean.style.fontSize = `${[24,20,18,16,14,13][Number(tag[1])-1]}px`; clean.style.fontWeight = "700"; }
+    const size = (original.getAttribute("data-fs") || original.style.fontSize || "").trim();
+    if (/^(?:[89]|[1-3]\d|4[0-8])(?:\.\d+)?px$|^(?:[6-9]|[12]\d|3[0-6])(?:\.\d+)?pt$/.test(size)) { clean.style.fontSize = size; clean.setAttribute("data-fs",size); }
+    if (original.style.fontWeight === "bold" || Number(original.style.fontWeight) >= 600) clean.style.fontWeight = original.style.fontWeight;
+    if (original.style.fontStyle === "italic") clean.style.fontStyle = "italic";
+    const decoration = original.style.textDecorationLine || original.style.textDecoration;
+    if (/^(?:underline|line-through)(?: (?:underline|line-through))*$/.test(decoration)) clean.style.textDecorationLine = decoration;
+    if (/^(left|right|center|justify)$/.test(original.style.textAlign)) clean.style.textAlign = original.style.textAlign;
+    if (/^[a-zA-Z0-9 ,"'-]+$/.test(original.style.fontFamily)) clean.style.fontFamily = original.style.fontFamily;
+    const color = original.style.color;
+    if (/^(?:#[a-f0-9]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(color)) clean.style.color = color;
     if (tag === "ol") {
-      const ol = outDoc.createElement("ol");
-      const isAlpha =
-        el.getAttribute("type") === "a" ||
-        el.getAttribute("data-list") === "alpha" ||
-        el.style.listStyleType === "lower-alpha";
-      ol.setAttribute("type", isAlpha ? "a" : "1");
-      ol.setAttribute("data-list", isAlpha ? "alpha" : "decimal");
-      children.forEach((child) => {
-        if (child.nodeName.toLowerCase() === "li") {
-          ol.appendChild(child);
-        } else if ((child.textContent || "").trim()) {
-          const li = outDoc.createElement("li");
-          li.appendChild(child);
-          ol.appendChild(li);
-        }
-      });
-      return ol.childNodes.length ? [ol] : [];
+      const type = original.getAttribute("type") || (original.getAttribute("data-list") === "alpha" ? "a" : "1");
+      if (/^[1aAiI]$/.test(type)) clean.setAttribute("type",type);
+      clean.setAttribute("data-list",type === "a" ? "alpha" : "decimal");
+      clean.style.listStyleType = ({"1":"decimal",a:"lower-alpha",A:"upper-alpha",i:"lower-roman",I:"upper-roman"} as Record<string,string>)[type] || "decimal";
+      const start = original.getAttribute("start"); if (start && /^\d{1,5}$/.test(start)) clean.setAttribute("start",start);
     }
-
-    if (tag === "li") {
-      const li = outDoc.createElement("li");
-      children.forEach((child) => li.appendChild(child));
-      return [li];
-    }
-
-    if (tag === "div" || tag === "p") {
-      const div = outDoc.createElement("div");
-      if (children.length === 0) {
-        div.appendChild(outDoc.createElement("br"));
-      } else {
-        children.forEach((child) => div.appendChild(child));
-      }
-      return [div];
-    }
-
-    return children;
-  };
-
+    const listStyle = original.style.listStyleType;
+    if (/^(disc|circle|square|decimal|lower-alpha|upper-alpha|lower-roman|upper-roman)$/.test(listStyle)) clean.style.listStyleType = listStyle;
+    return [clean];
+  }
   const container = outDoc.createElement("div");
-  const sourceRoot = doc.body.firstElementChild || doc.body;
-  Array.from(sourceRoot.childNodes)
-    .flatMap(sanitizeNode)
-    .forEach((n) => container.appendChild(n));
-
-  const html = container.innerHTML;
-  if (!richTextToPlainText(html).trim()) return "";
-  return html;
+  Array.from(doc.body.childNodes).flatMap(sanitize).forEach(node => container.appendChild(node));
+  return richTextToPlainText(container.innerHTML).trim() ? container.innerHTML : "";
 }
 
 export function normalizeResponsibilitiesHtml(raw: string): string {
@@ -299,30 +220,6 @@ function placeCaretAtEnd(node: Node) {
   sel.addRange(range);
 }
 
-function clampDomToMaxCharsKeepCaret(root: HTMLElement, maxChars: number) {
-  let remaining = maxChars;
-  let lastKeptNode: Node = root;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const toRemove: Node[] = [];
-  let current = walker.nextNode();
-  while (current) {
-    const raw = (current.nodeValue || "").replace(/\u200B/g, "");
-    if (remaining <= 0) {
-      toRemove.push(current);
-    } else if (raw.length > remaining) {
-      current.nodeValue = raw.slice(0, remaining);
-      lastKeptNode = current;
-      remaining = 0;
-    } else {
-      remaining -= raw.length;
-      lastKeptNode = current;
-    }
-    current = walker.nextNode();
-  }
-  toRemove.forEach((n) => n.parentNode?.removeChild(n));
-  placeCaretAtEnd(lastKeptNode);
-}
-
 function placeCaretAtStart(el: HTMLElement) {
   const sel = window.getSelection();
   if (!sel) return;
@@ -354,9 +251,10 @@ export default function ResponsibilitiesEditor({
   const [listKind, setListKind] = useState<ListKind>("none");
 
   const plainText = richTextToPlainText(value);
-  const charCount = Math.min(plainText.length, MAX_CHARS);
+  const charCount = plainText.length;
   const isEmpty = plainText.trim().length === 0;
-  const isGreenComplete = charCount >= MAX_CHARS;
+  const isOverLimit = charCount > MAX_CHARS;
+  const isGreenComplete = charCount > 0 && !isOverLimit;
 
   useEffect(() => {
     const el = editorRef.current;
@@ -658,20 +556,11 @@ export default function ResponsibilitiesEditor({
     event.preventDefault();
     const el = editorRef.current;
     if (!el) return;
-    const pasted = event.clipboardData.getData("text/plain");
-    if (!pasted) return;
-
-    const sel = window.getSelection();
-    const selectedLen =
-      sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)
-        ? sel.toString().replace(/\u200B/g, "").length
-        : 0;
-    const currentLen = richTextToPlainText(el.innerHTML).length;
-    const remaining = Math.max(0, MAX_CHARS - (currentLen - selectedLen));
-    if (remaining <= 0) return;
-
-    const clipped = pasted.slice(0, remaining);
-    document.execCommand("insertText", false, clipped);
+    const html = event.clipboardData.getData("text/html");
+    const plain = event.clipboardData.getData("text/plain");
+    const safeHtml = html ? sanitizeResponsibilitiesHtml(html) : "";
+    if (safeHtml) document.execCommand("insertHTML", false, safeHtml);
+    else if (plain) document.execCommand("insertHTML", false, normalizeResponsibilitiesHtml(plain));
     emitChange();
   };
 
@@ -769,62 +658,14 @@ export default function ResponsibilitiesEditor({
             onKeyUp={inspectSelection}
             onMouseUp={inspectSelection}
             onPaste={handlePaste}
-            onBeforeInput={(event) => {
-              if (readOnly) {
-                event.preventDefault();
-                return;
-              }
-              const native = event.nativeEvent as InputEvent;
-              if (native.isComposing) return;
-              const inputType = native.inputType || "";
-              if (
-                inputType.startsWith("insert") &&
-                inputType !== "insertOrderedList" &&
-                inputType !== "insertUnorderedList"
-              ) {
-                const el = editorRef.current;
-                if (!el) return;
-                const sel = window.getSelection();
-                const selectedLen =
-                  sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)
-                    ? sel.toString().replace(/\u200B/g, "").length
-                    : 0;
-                const currLen = richTextToPlainText(el.innerHTML).length;
-                const remaining = MAX_CHARS - (currLen - selectedLen);
-                if (remaining <= 0) {
-                  event.preventDefault();
-                  return;
-                }
-                const insertedText =
-                  native.data ??
-                  (inputType === "insertParagraph" || inputType === "insertLineBreak" ? "\n" : "");
-                if (insertedText.length > remaining) {
-                  event.preventDefault();
-                  document.execCommand("insertText", false, insertedText.slice(0, remaining));
-                  emitChange();
-                }
-              }
-            }}
-            onCompositionEnd={() => {
-              const el = editorRef.current;
-              if (!el) return;
-              if (richTextToPlainText(el.innerHTML).length > MAX_CHARS) {
-                clampDomToMaxCharsKeepCaret(el, MAX_CHARS);
-              }
-              emitChange();
-            }}
-            onInput={(event) => {
-              const native = event.nativeEvent as InputEvent;
-              if (native.isComposing) return;
-              const el = editorRef.current;
-              if (el && richTextToPlainText(el.innerHTML).length > MAX_CHARS) {
-                clampDomToMaxCharsKeepCaret(el, MAX_CHARS);
-              }
-              emitChange();
-            }}
+            onBeforeInput={event => { if (readOnly) event.preventDefault(); }}
+            onCompositionEnd={() => { if (!readOnly) emitChange(); }}
+            onInput={event => { if (!(event.nativeEvent as InputEvent).isComposing && !readOnly) emitChange(); }}
+            aria-invalid={isOverLimit || undefined}
+
           />
           {!readOnly && (
-            <small className={`resp-editor-count${isGreenComplete ? " is-complete" : ""}`}>
+            <small className={`resp-editor-count${isOverLimit ? " is-over" : isGreenComplete ? " is-complete" : ""}`}>
               {charCount}/{MAX_CHARS}
             </small>
           )}

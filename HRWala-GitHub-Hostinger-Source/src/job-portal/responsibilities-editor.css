@@ -215,7 +215,7 @@
 
 .resp-editor-surface ul,
 .resp-rich-content ul {
-  list-style-type: disc !important;
+  list-style-type: disc;
   list-style-position: outside;
   margin: 4px 0;
   padding-left: 22px;
@@ -223,7 +223,7 @@
 
 .resp-editor-surface ol,
 .resp-rich-content ol {
-  list-style-type: decimal !important;
+  list-style-type: decimal;
   list-style-position: outside;
   margin: 4px 0;
   padding-left: 22px;
@@ -233,7 +233,7 @@
 .resp-editor-surface ol[data-list="alpha"],
 .resp-rich-content ol[type="a"],
 .resp-rich-content ol[data-list="alpha"] {
-  list-style-type: lower-alpha !important;
+  list-style-type: lower-alpha;
 }
 
 .resp-editor-surface li,
@@ -301,3 +301,10 @@
     font-size: 11.5px;
   }
 }
+
+/* Character status uses text colour only, without a badge or coloured shell. */
+.resp-editor-count,.resp-editor-count.is-over,.resp-editor-count.is-complete{background:none;border:0;border-radius:0;padding:2px 0}
+.resp-editor-shell.is-limit-ok,.resp-editor-shell.is-over-limit{border-color:#bfcfe1}
+.resp-editor-shell.is-limit-ok:focus-within,.resp-editor-shell.is-over-limit:focus-within{border-color:#0144ab}
+.resp-rich-content em,.resp-editor-surface em,.resp-rich-content i,.resp-editor-surface i{font-style:italic}
+.resp-rich-content u,.resp-editor-surface u{text-decoration:underline}

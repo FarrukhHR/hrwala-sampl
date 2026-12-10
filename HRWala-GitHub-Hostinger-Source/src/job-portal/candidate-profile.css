@@ -238,3 +238,15 @@
  .candidate-profile-resume .candidate-resume-job-heading{grid-template-columns:minmax(0,1fr);gap:5px}
  .candidate-resume-job-dates{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 12px;white-space:normal}
 }
+
+/* Readable profile text with a consistent hierarchy below the identity. */
+.candidate-profile-resume .candidate-profile-section h2{font-size:19px;line-height:1.4}
+.candidate-profile-resume .candidate-profile-personal dl>div,
+.candidate-profile-resume .candidate-resume-competencies,
+.candidate-profile-resume .candidate-profile-section td{font-size:14px;line-height:1.65}
+.candidate-profile-resume .candidate-resume-job-heading h3{font-size:15px;line-height:1.5}
+.candidate-profile-resume .candidate-resume-job-company{font-size:13px}
+.candidate-profile-resume .candidate-resume-description,.candidate-profile-resume .candidate-resume-description .resp-rich-content{font-size:14px;line-height:1.7}
+.candidate-profile-resume .candidate-resume-description .resp-rich-content p,
+.candidate-profile-resume .candidate-resume-description .resp-rich-content li{font-size:inherit;line-height:inherit}
+@media(max-width:520px){.candidate-profile-resume .candidate-profile-section h2{font-size:17px}.candidate-profile-resume .candidate-profile-personal dl>div{font-size:13px}}
