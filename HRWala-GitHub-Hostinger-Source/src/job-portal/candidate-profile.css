@@ -250,3 +250,34 @@
 .candidate-profile-resume .candidate-resume-description .resp-rich-content p,
 .candidate-profile-resume .candidate-resume-description .resp-rich-content li{font-size:inherit;line-height:inherit}
 @media(max-width:520px){.candidate-profile-resume .candidate-profile-section h2{font-size:17px}.candidate-profile-resume .candidate-profile-personal dl>div{font-size:13px}}
+
+/* Keep the portrait, identity and video aligned as one header. */
+.candidate-profile-resume .candidate-profile-identity{align-items:center;min-height:0;padding:0 0 12px;margin-bottom:14px;border-bottom:1px solid #e5e7eb}
+.candidate-profile-resume .candidate-profile-person{align-items:center;gap:22px}
+.candidate-profile-resume .candidate-profile-photo,
+.candidate-profile-resume .candidate-profile-initials{width:116px;height:116px;border-radius:50%;flex:0 0 116px}
+.candidate-profile-resume .candidate-profile-name h1{word-spacing:-.06em;letter-spacing:normal;margin-bottom:7px}
+.candidate-profile-resume .candidate-profile-headline-tags{font-size:14px;line-height:1.5;margin-bottom:8px}
+.candidate-profile-resume .candidate-profile-contact{gap:3px}
+.candidate-profile-resume .candidate-profile-contact p{font-size:13px;line-height:1.55}
+.candidate-profile-resume .candidate-profile-personal dl>div,
+.candidate-profile-resume .candidate-resume-competencies,
+.candidate-profile-resume .candidate-profile-section td{font-size:15px;line-height:1.65}
+.candidate-profile-resume .candidate-profile-section th{font-size:13.5px}
+.candidate-profile-resume .candidate-resume-job-heading h3{font-size:16px}
+.candidate-profile-resume .candidate-resume-job p.candidate-resume-job-company{font-size:14px}
+.candidate-profile-resume .candidate-resume-job-dates{font-size:13px}
+.candidate-profile-resume .candidate-resume-job-dates small{font-size:12px}
+/* Same default as the editor; saved inline font sizes take precedence. */
+.candidate-profile-resume .resp-rich-content{font:400 14px/1.6 DashboardPoppins,sans-serif}
+.candidate-profile-resume .resp-rich-content :is(p,div,li){font-size:inherit;line-height:inherit}
+.candidate-profile-resume .candidate-resume-description .resp-rich-content{font-size:14px;line-height:1.6}
+@media(max-width:800px){.candidate-profile-header-video{margin-left:138px}}
+@media(max-width:520px){
+ .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{width:88px;height:88px;flex-basis:88px}
+ .candidate-profile-resume .candidate-profile-person{gap:16px;align-items:flex-start}
+ .candidate-profile-resume .candidate-profile-contact p{font-size:12px}
+ .candidate-profile-resume .candidate-profile-headline-tags{font-size:13px}
+ .candidate-profile-header-video{margin-left:0}
+ .candidate-profile-resume .candidate-profile-personal dl>div,.candidate-profile-resume .candidate-resume-competencies,.candidate-profile-resume .candidate-profile-section td{font-size:14px}
+}
