@@ -57,9 +57,9 @@ const sidebarItems = [
   "Candidates",
   "Messages",
   "Settings",
-  "Account & Privacy",
+  "Account",
+  "Feedback",
   "Help",
-  "Feedback & Suggestions",
 ] as const;
 
 const sectionKeys = [
@@ -70,8 +70,8 @@ const sectionKeys = [
   "messages",
   "settings",
   "privacy",
-  "help",
   "feedback",
+  "help",
 ] as const;
 
 const sectorOptions = [
@@ -152,8 +152,8 @@ function readEmployerDraft(): EmployerDraft {
 
 function sectionFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
-  if (tab === "feedback") return 8;
-  if (tab === "help") return 7;
+  if (tab === "help") return 8;
+  if (tab === "feedback") return 7;
   if (tab === "privacy") return 6;
   if (tab === "settings") return 5;
   if (tab === "messages") return 4;
@@ -580,12 +580,12 @@ export default function EmployerDashboard() {
               isSupportTicketUnread(t) &&
               prev[t.id] !== t.lastMessageAt,
           );
-          if (freshReply && activeSectionRef.current !== 7) {
+          if (freshReply && activeSectionRef.current !== 8) {
             setMessageToast({
               id: `support-${freshReply.id}-${freshReply.lastMessageAt}`,
               senderName: "HRwala Support",
               action: "replied to your query",
-              targetSection: 7,
+              targetSection: 8,
             });
             void playNotificationSound("employer", "messages");
           }
@@ -870,7 +870,7 @@ export default function EmployerDashboard() {
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
                 const isLocked = !isProfileComplete && index > 0 && index < 5;
-                const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 7 && helpUnread);
+                const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
                 return (
                   <button
                     key={item}
@@ -904,7 +904,7 @@ export default function EmployerDashboard() {
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
               const isLocked = !isProfileComplete && index > 0 && index < 5;
-              const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 7 && helpUnread);
+              const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
               return (
                 <button
                   key={item}
@@ -1255,13 +1255,11 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 7}
             inert={activeSection !== 7}
           >
-            <DashboardHelpTab
+            <DashboardFeedbackTab
               role="employer"
               userName={savedProfile.companyName || draft.companyName}
               userEmail={savedProfile.email || draft.email}
               active={activeSection === 7}
-              initialTicketId={helpTicketId}
-              onUnreadChange={setHelpUnread}
             />
           </div>
 
@@ -1270,11 +1268,13 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 8}
             inert={activeSection !== 8}
           >
-            <DashboardFeedbackTab
+            <DashboardHelpTab
               role="employer"
               userName={savedProfile.companyName || draft.companyName}
               userEmail={savedProfile.email || draft.email}
               active={activeSection === 8}
+              initialTicketId={helpTicketId}
+              onUnreadChange={setHelpUnread}
             />
           </div>
         </div>

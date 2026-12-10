@@ -47,12 +47,12 @@ const steps = [
   "Certification",
   "Skill Set",
 ] as const;
-const sidebarItems = ["My Profile", "CV", "Jobs", "Messages", "Settings", "Account & Privacy", "Help", "Feedback & Suggestions"];
+const sidebarItems = ["Profile", "CV", "Jobs", "Messages", "Settings", "Account", "Feedback", "Help"];
 
 function candidateTabFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
-  if (tab === "feedback") return 7;
-  if (tab === "help") return 6;
+  if (tab === "help") return 7;
+  if (tab === "feedback") return 6;
   if (tab === "privacy") return 5;
   if (tab === "settings") return 4;
   if (tab === "messages") return 3;
@@ -925,12 +925,12 @@ export default function CandidateDashboard() {
               isSupportTicketUnread(t) &&
               prev[t.id] !== t.lastMessageAt,
           );
-          if (freshReply && activeSectionRef.current !== 6) {
+          if (freshReply && activeSectionRef.current !== 7) {
             setMessageToast({
               id: `support-${freshReply.id}-${freshReply.lastMessageAt}`,
               senderName: "HRwala Support",
               action: "replied to your query",
-              targetSection: 6,
+              targetSection: 7,
             });
             void playNotificationSound("candidate", "messages");
           }
@@ -1397,7 +1397,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'help' : activeSection === 7 ? 'feedback' : 'profile'}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'feedback' : activeSection === 7 ? 'help' : 'profile'}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
@@ -1413,7 +1413,7 @@ export default function CandidateDashboard() {
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
                 const isLocked = !isProfileComplete && index > 0 && index < 4;
-                const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 6 && helpUnread);
+                const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
                 return (
                 <button key={item} type="button" disabled={isLocked}
                   title={isLocked ? "Complete Create Profile to unlock" : undefined}
@@ -1436,7 +1436,7 @@ export default function CandidateDashboard() {
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
               const isLocked = !isProfileComplete && index > 0 && index < 4;
-              const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 6 && helpUnread);
+              const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
               return (
                 <button
                   key={item}
@@ -1903,21 +1903,21 @@ export default function CandidateDashboard() {
           <CandidateSettings mode="privacy" />
         </div>
         <div className={`dashboard-content-panel${activeSection === 6 ? ' is-active' : ''}`} aria-hidden={activeSection !== 6} inert={activeSection !== 6}>
-          <DashboardHelpTab
-            role="candidate"
-            userName={savedProfile.fullName || draft.fullName}
-            userEmail={savedProfile.email || draft.email}
-            active={activeSection === 6}
-            initialTicketId={helpTicketId}
-            onUnreadChange={setHelpUnread}
-          />
-        </div>
-        <div className={`dashboard-content-panel${activeSection === 7 ? ' is-active' : ''}`} aria-hidden={activeSection !== 7} inert={activeSection !== 7}>
           <DashboardFeedbackTab
             role="candidate"
             userName={savedProfile.fullName || draft.fullName}
             userEmail={savedProfile.email || draft.email}
+            active={activeSection === 6}
+          />
+        </div>
+        <div className={`dashboard-content-panel${activeSection === 7 ? ' is-active' : ''}`} aria-hidden={activeSection !== 7} inert={activeSection !== 7}>
+          <DashboardHelpTab
+            role="candidate"
+            userName={savedProfile.fullName || draft.fullName}
+            userEmail={savedProfile.email || draft.email}
             active={activeSection === 7}
+            initialTicketId={helpTicketId}
+            onUnreadChange={setHelpUnread}
           />
         </div>
         </div>
