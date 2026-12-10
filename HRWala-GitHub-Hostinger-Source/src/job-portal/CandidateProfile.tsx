@@ -1,3 +1,4 @@
+import { readCvSections, type CvSection } from "./cv-extra-sections";
 import { useState } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
@@ -52,10 +53,13 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       setDownloadError(error instanceof Error ? error.message : "Profile download failed. Please try again.");
     } finally { setDownloading(false); }
   }
+  const cvSections = readCvSections(draft);
+  const introductory = cvSections.filter(section => /summary|profile|objective|about|competenc|creation|innovation|project/i.test(section.title));
+  const additional = cvSections.filter(section => !introductory.includes(section));
   const name = shown(draft.fullName);
   const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'HR';
   const headline = [experiences[0]?.[0] || professions[0]?.[0], draft.city].filter(Boolean).join(' - ');
-  return <section className="candidate-profile-card" aria-label="My Profile" data-node-id="709:1119">
+  return <section className="candidate-profile-card candidate-profile-resume" aria-label="My Profile" data-node-id="709:1119">
     <header className="candidate-profile-identity">
       <div className="candidate-profile-person">
       {photoUrl ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> :
@@ -63,21 +67,33 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       <div className="candidate-profile-name">
         <h1>{name}</h1>
         {headline && <p>{headline}</p>}
-        <p className="candidate-profile-email">{shown(draft.email)}</p>
+        <p className="candidate-profile-contact"><strong>Contact:</strong> {shown(formatPhone(draft.contact || ''))} <span aria-hidden="true"> | </span> <a href={`mailto:${draft.email || ''}`}>{shown(draft.email)}</a></p>
+        <p className="candidate-profile-contact"><strong>Address 1:</strong> {shown(draft.city)}</p>
+        {draft.address2?.trim() && <p className="candidate-profile-contact"><strong>Address 2:</strong> {draft.address2}</p>}
       </div>
       </div>
-      {!exportMode && <div className="candidate-profile-actions">
-        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
-          {downloading ? "Preparing..." : "Download"}
-        </button>
-      {!readOnly && onEdit ? (
-        <button className="candidate-profile-edit" type="button" onClick={onEdit}>
-          <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
-        </button>
-      ) : null}
+      {videoUrl && !exportMode && <div className="candidate-profile-header-video">
+        <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
       </div>}
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
+    {introductory.map(section => <CvProfileSection key={section.id} section={section} />)}
+    <section className="candidate-profile-section candidate-resume-experience" aria-label="Professional Experience">
+      <h2>Professional Experience</h2>
+      {experiences.filter(row => row.some(value => value?.trim())).map((row, index) => <article className="candidate-resume-job" key={index}>
+        <div className="candidate-resume-job-heading"><h3>{[row[0], row[1]].filter(Boolean).join(' | ') || 'Experience'}</h3><span>{[row[3], row[4]].filter(Boolean).join(' - ')}</span></div>
+        {(row[2] || row[5]) && <p className="candidate-resume-job-meta">{[row[2], row[5]].filter(Boolean).join(' | ')}</p>}
+        {row[6] && <p className="candidate-resume-keywords"><strong>Expertise:</strong> {row[6]}</p>}
+        {expertise[index]?.[0] && <RichResponsibilities html={expertise[index][0]} />}
+        {expertise[index]?.[1] && <p className="candidate-resume-description">{expertise[index][1]}</p>}
+      </article>)}
+      {!experiences.some(row => row.some(value => value?.trim())) && <p className="candidate-profile-empty">Not provided</p>}
+    </section>
+    {expertise.slice(experiences.length).some(row => row.some(value => value?.trim())) && <ProfileTable title="Additional Responsibilities" columns={['Responsibilities', 'Details']} rows={expertise.slice(experiences.length)} richFirstColumn />}
+    {additional.map(section => <CvProfileSection key={section.id} section={section} />)}
+    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
+    <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
+    <ProfileTable title="Skill Set" columns={['Skill', 'Skill level', 'Years practiced', 'Company']} rows={skills.map(row => [row[0], row[2], row[3], row[4] || ''])} />
     <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       <dl>
@@ -90,14 +106,30 @@ export default function CandidateProfile(props: CandidateProfileProps) {
         <div><dt>Age:</dt><dd>{shown(ageFromBirthDate(draft.dob || ''))}</dd></div>
       </dl>
     </section>
-    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
-    <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
-    <ProfileTable title="Experience" columns={['Designation', 'Organization', 'City', 'From', 'To', 'Period']} rows={experiences} className="candidate-profile-experience" />
-    <ProfileTable title="Responsibilities" columns={expertise.some(row => row[1]?.trim()) ? ['Responsibilities', 'Details'] : ['Responsibilities']} rows={expertise} className="candidate-profile-expertise" richFirstColumn />
-    <ProfileTable title="Skill Set" columns={['Skill', 'Skill level', 'Years practiced', 'Company']} rows={skills.map(row => [row[0], row[2], row[3], row[4] || ''])} />
-    {videoUrl && !exportMode && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
-      <h2>Profile Video</h2>
-      <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
-    </section>}
+    <div className="candidate-profile-actionbar">
+      {!exportMode && <div className="candidate-profile-actions">
+        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
+          {downloading ? "Preparing..." : "Download Profile"}
+        </button>
+      {!readOnly && onEdit ? (
+        <button className="candidate-profile-edit" type="button" onClick={onEdit}>
+          <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
+        </button>
+      ) : null}
+      </div>}
+    </div>
+  </section>;
+}
+
+function CvProfileSection({ section }: { section: CvSection }) {
+  const populated = section.fields.filter(field => field.value.trim());
+  if (!populated.length) return null;
+  return <section className="candidate-profile-section candidate-resume-extra" aria-label={section.title}>
+    <h2>{section.title}</h2>
+    {populated.map(field => <div className="candidate-resume-extra-field" key={field.id}>
+      {field.label !== "Details" && <h3>{field.label}</h3>}
+      {/competenc|skills|expertise/i.test(section.title) && field.value.includes("\n") ? <ul className="candidate-resume-competencies">{field.value.split("\n").filter(Boolean).map((line,index) => <li key={index}>{line.replace(/^[\u2022*\-]\s*/, "")}</li>)}</ul> : <div className="candidate-resume-description">{field.value}</div>}
+    </div>)}
   </section>;
 }

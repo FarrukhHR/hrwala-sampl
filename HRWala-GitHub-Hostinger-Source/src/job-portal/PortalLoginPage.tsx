@@ -14,6 +14,7 @@ import {
 } from "./auth-role";
 import { saveCandidateCvs } from "./candidate-cv-storage";
 import { parseCvText, mergeCvDraft, type CvDraft } from "./cv-profile-parser";
+import { extractCvSections } from "./cv-extra-sections";
 import { profileCities } from "./personal-details";
 import { validateRoleEmail } from "./email-validation";
 import { validNewPassword, PASSWORD_REQUIREMENTS, passwordErrorMessage } from "./password-policy";
@@ -72,6 +73,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvReading, setCvReading] = useState(false);
+  const [cvScanNotice, setCvScanNotice] = useState("");
   const cvReadVersion = useRef(0);
   const cvAutofill = useRef<CvDraft>({});
   const [cvError, setCvError] = useState(false);
@@ -283,14 +285,30 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     }
     setCvFile(file);
     setCvReading(true);
+    setCvScanNotice("");
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const { readCvText } = await import("./cv-text");
-      const extracted = parseCvText(await readCvText(file), profileCities);
+      const scan = async () => {
+        const { readCvText } = await import("./cv-text");
+        const text = await readCvText(file);
+        const extracted = parseCvText(text, profileCities, true);
+        const sections = extractCvSections(text);
+        if (sections.length) extracted.cvSections = JSON.stringify(sections);
+        return extracted;
+      };
+      const extracted = await Promise.race([scan(), new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Your CV is uploaded. Automatic scanning took too long; you can enter your details manually.")), 4500);
+      })]);
       if (version !== cvReadVersion.current) return;
       cvAutofill.current = extracted;
-    } catch {
-      if (version === cvReadVersion.current) cvAutofill.current = {};
+      setCvScanNotice("Scan complete");
+    } catch (error) {
+      if (version === cvReadVersion.current) {
+        cvAutofill.current = {};
+        setCvScanNotice(error instanceof Error ? error.message : "CV uploaded. Please enter your details manually.");
+      }
     } finally {
+      clearTimeout(timer);
       if (version === cvReadVersion.current) setCvReading(false);
     }
   }
@@ -299,6 +317,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     event.preventDefault();
     if (busy || signupInFlight.current || cvReading) return;
 
+    if (!employer && !cvFile) {
+      setCvError(true);
+      setMessage("Please upload your CV before creating your profile.");
+      return;
+    }
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email") || "").trim().toLowerCase();
     const companyName = String(fields.get("company") || "").trim();
@@ -379,7 +402,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
           try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
         }
         localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
-          ...mergeCvDraft({ fullName, email }, cvAutofill.current),
+          ...mergeCvDraft({ fullName, email }, cvAutofill.current, true),
           fullName, email,
         }));
       } else {
@@ -481,12 +504,13 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
                 {!employer && (
                   <label
-                    className={`portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}`}
+                    className={`portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}${cvReading ? " is-scanning" : ""}`}
                   >
                     <input
                       type="file"
                       name="cv"
-                      disabled={busy}
+                      disabled={busy || cvReading}
+                      aria-required="true"
                       accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       onChange={event => {
                         const selected = event.target.files?.[0];
@@ -494,17 +518,17 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                         void handleCvChange(selected);
                       }}
                     />
-                    {cvFile ? (
+                    {cvReading ? <span className="portal-cv-scanning" role="status"><span className="portal-cv-scan-document" aria-hidden="true" /><strong>Scanning CV...</strong><small>Extracting your profile details</small></span> : cvFile ? (
                       <>
                         <span className="portal-cv-upload-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                        <strong>Uploaded</strong>
+                        <strong>CV Uploaded</strong>
                         <span className="portal-cv-filename" title={cvFile.name}>{cvFile.name}</span>
-                        <small>Click to change</small>
+                        <small role="status">{cvScanNotice || "Click to change"}</small>
                       </>
                     ) : (
                       <>
                         <img src={`${assets}upload-cv.svg`} alt="" width="24" height="25" />
-                        <strong>Upload CV</strong>
+                        <strong>Upload CV <span className="portal-cv-required">*</span></strong>
                         <span>Max 4 MB</span>
                       </>
                     )}
@@ -565,7 +589,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
               <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
               <button className="portal-login-submit" type="submit" disabled={busy || cvReading || (captchaEnabled && !captchaToken)}>
-                {busy ? "Creating Profile..." : cvReading ? "Reading CV..." : "Create Profile"}
+                {busy ? "Creating Profile..." : cvReading ? "Scanning CV..." : "Create Profile"}
               </button>
               {message && <p className="portal-login-message" role="status">{message}</p>}
               <p className="portal-login-switch">

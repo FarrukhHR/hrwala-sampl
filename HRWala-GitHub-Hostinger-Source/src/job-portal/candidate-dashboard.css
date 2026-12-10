@@ -1099,3 +1099,15 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-btn-spinner{width:15px;height:15px;flex-shrink:0;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:dashboard-btn-spin .7s linear infinite}
 @keyframes dashboard-btn-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.dashboard-btn-spinner{animation-duration:1.6s}}
+
+.dashboard-steps{display:flex;flex-wrap:wrap}
+.dashboard-steps button{flex:1 1 140px}
+.dashboard-cv-section{min-width:0}
+.dashboard-cv-section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:10px}
+.dashboard-cv-section-heading h3{margin:0;color:#0144ab;font-size:18px}
+.dashboard-cv-section-heading button,.dashboard-cv-field-remove{border:1px solid #d7e3f2;border-radius:7px;background:#fff;color:#b42318;padding:7px 10px;cursor:pointer}
+.dashboard-cv-field{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:10px;align-items:start;margin-top:18px}
+.dashboard-cv-field-remove{margin-top:24px;font-size:20px;padding:0;width:34px;height:34px}
+.dashboard-cv-field textarea{width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid #bfcfe1;border-radius:8px;color:#20344e;background:#fff;font:400 13px/1.7 DashboardPoppins,sans-serif}
+.dashboard-cv-field select{height:41px;padding:0 12px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;font:400 13px DashboardPoppins,sans-serif}
+@media(max-width:520px){.dashboard-steps{display:flex}.dashboard-steps button{flex-basis:calc(50% - 14px);font-size:11px}}

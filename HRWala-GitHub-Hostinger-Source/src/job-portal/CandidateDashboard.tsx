@@ -1,3 +1,5 @@
+import CvSectionEditor from "./CvSectionEditor";
+import { readCvSections, type CvSection } from "./cv-extra-sections";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import ThemeDatePicker from "./ThemeDatePicker";
@@ -40,7 +42,7 @@ import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } f
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
 
 const assets = "/assets/portal-account/";
-const steps = [
+const baseSteps = [
   "Personal Info",
   "Experience",
   "Academics",
@@ -1081,11 +1083,17 @@ export default function CandidateDashboard() {
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readEditableExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
+  const cvSections = readCvSections(draft);
+  const steps: readonly string[] = [...baseSteps, ...cvSections.map(section => section.title)];
+  function updateCvSections(sections: CvSection[]) {
+    setDraft(current => ({ ...current, cvSections: JSON.stringify(sections) }));
+  }
   const [expandedEntries, setExpandedEntries] = useState<Record<number, number>>({});
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
     return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
   });
+  const activeCvSection = step >= baseSteps.length ? cvSections[step - baseSteps.length] : undefined;
   const isCompactEntry = (index: number, length: number) =>
     index !== (expandedEntries[step] ?? length - 1);
   const finishEditingEntry = () =>
@@ -1503,7 +1511,7 @@ export default function CandidateDashboard() {
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
           experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
-            formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to)])}
+            formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to), row.expertise])}
           expertise={readExpertise(savedProfile).map(row => [row.responsibility, row.details])}
           skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced, row.company])}
         /> : <section className="dashboard-profile">
@@ -1905,7 +1913,12 @@ export default function CandidateDashboard() {
                   }}>Add Skill</button>
                 </div>
               </div>
-            ) : null}
+            ) : activeCvSection ? <CvSectionEditor section={activeCvSection}
+              onChange={section => {
+                if (section.fields.length) updateCvSections(cvSections.map(item => item.id === section.id ? section : item));
+                else { updateCvSections(cvSections.filter(item => item.id !== section.id)); setStep(Math.max(0, step - 1)); }
+              }}
+              onRemove={() => { updateCvSections(cvSections.filter(item => item.id !== activeCvSection.id)); setStep(Math.max(0, step - 1)); }} /> : null}
             </div>
 
             {videoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{videoNotice}</p>}

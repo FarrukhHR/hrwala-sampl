@@ -48,10 +48,10 @@ export async function profileDocumentPdf(content: ReactNode, selector = ".candid
       logging: false,
       onclone: (_document, element) => {
         const start = element.getBoundingClientRect().top;
-        protectedRows = Array.from(element.querySelectorAll("tr, .candidate-profile-personal dl>div, .candidate-profile-identity, .employee-profile-identity, .employee-profile-overview, .employee-profile-entry, h2"))
+        protectedRows = Array.from(element.querySelectorAll("tr, .candidate-resume-job, .candidate-resume-extra-field, .candidate-profile-personal dl>div, .candidate-profile-identity, .employee-profile-identity, .employee-profile-overview, .employee-profile-entry, h2"))
           .map(row => {
             const rect = row.getBoundingClientRect();
-            const firstRow = row.tagName === "H2" ? row.parentElement?.querySelector("tbody tr, .employee-profile-entry, .employee-profile-tags")?.getBoundingClientRect() : undefined;
+            const firstRow = row.tagName === "H2" ? row.parentElement?.querySelector("tbody tr, .candidate-resume-job, .candidate-resume-extra-field, .employee-profile-entry, .employee-profile-tags")?.getBoundingClientRect() : undefined;
             return { top: rect.top - start, bottom: Math.max(rect.bottom, firstRow?.bottom || 0) - start };
           });
       },

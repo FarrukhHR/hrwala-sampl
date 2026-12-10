@@ -11998,6 +11998,7 @@ var headings = [
 	[/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
 	[/^(?:profession|professional details|industry)$/i, "professionEntries"],
 	[/^(?:summary|profile|objective|professional summary|career objective|about me)$/i, "summary"],
+	[/^(?:executive profile|core technology based competencies|core competencies|creations? (?:&|and) innovations?|experience (?:&|and) expertise|early career|certifications?, training (?:&|and) achievements|memberships?|additional information|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i, "ignore"],
 	[/^(?:references?|projects?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteering)$/i, "ignore"]
 ];
 var aliases = {
@@ -12140,17 +12141,23 @@ function valueFor(key, value) {
 	if (key === "level") return /^(beginner|intermediate|advanced|expert)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
 	return value;
 }
-function parseCvText(text, cities = []) {
+function parseCvText(text, cities = [], includeAllSections = false) {
 	const result = {};
 	const rows = {};
 	let section = "personal";
 	let row = {};
 	function flush() {
-		if (layouts[section] && Object.values(row).some(Boolean)) (rows[section] ||= []).push(row);
+		if (layouts[section] && Object.values(row).some(Boolean)) {
+			(rows[section] ||= []).push(row);
+			if (includeAllSections && section === "experiences") (rows.expertiseEntries ||= []).push({
+				responsibility: row.responsibilities || "",
+				details: ""
+			});
+		}
 		row = {};
 	}
 	function assign(key, value) {
-		value = valueFor(key, clean(value));
+		value = includeAllSections && key === "to" && /^(?:present|current|till date|ongoing)$/i.test(value.trim()) ? "Present" : valueFor(key, clean(value));
 		if (!value) return;
 		if (!layouts[section]) {
 			if (!result[key]) result[key] = value;
@@ -12174,7 +12181,7 @@ function parseCvText(text, cities = []) {
 			if (!colon?.[2]) continue;
 		}
 		const content = heading && colon?.[2] ? colon[2] : line;
-		if (![
+		if (!includeAllSections && ![
 			"personal",
 			"academics",
 			"experiences"
@@ -12217,7 +12224,7 @@ function parseCvText(text, cities = []) {
 			const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
 			const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
 			const institution = /\b(?:university|college|institute|school|academy|board)\b/i;
-			const degreePart = parts.find((part) => degreePattern.test(part));
+			const degreePart = parts.find((part) => degreePattern.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : void 0);
 			if (degreePart) {
 				if (row.degree) flush();
 				row.degree = degreePart.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
@@ -12237,7 +12244,7 @@ function parseCvText(text, cities = []) {
 			if (date) {
 				if (row.from) flush();
 				row.from = month(date[1]);
-				row.to = month(date[2]);
+				row.to = includeAllSections && /^(?:present|current|till date|ongoing)$/i.test(date[2]) ? "Present" : month(date[2]);
 				const prefix = content.slice(0, date.index).replace(/[|,\s\u2013\u2014-]+$/, "");
 				if (prefix) {
 					const header = prefix.split(/\s*(?:\||\bat\b|@)\s*/i);
@@ -12261,13 +12268,14 @@ function parseCvText(text, cities = []) {
 				row.designation = at?.[1] || parts[0];
 				if (at?.[2] || parts[1]) row.organization = at?.[2] || parts[1];
 				if (parts[2]) row.city = parts[2];
-			} else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) row.organization = content;
+			} else if (includeAllSections && row.designation && /^(?:managed|developed|led|responsible|created|worked|assisted|supported|built|tracked|introduced|set|hr |hris|board|multi)/i.test(content)) row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
+			else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) row.organization = content;
 		}
 	}
 	flush();
 	for (const [sectionKey, entries] of Object.entries(rows)) {
 		const fields = layouts[sectionKey];
-		if (!fields || !["academics", "experiences"].includes(sectionKey)) continue;
+		if (!fields || !includeAllSections && !["academics", "experiences"].includes(sectionKey)) continue;
 		const normalized = entries.map((entry) => Object.fromEntries(fields.map((key) => [key, entry[key] || ""])));
 		const unique = normalized.filter((entry, i) => normalized.findIndex((other) => JSON.stringify(entry) === JSON.stringify(other)) === i);
 		if (unique.length) result[sectionKey] = JSON.stringify(unique);
@@ -12275,10 +12283,23 @@ function parseCvText(text, cities = []) {
 	return result;
 }
 /** Fill only blank fields; never replace an edited row or another account's data. */
-function mergeCvDraft(existing, extracted) {
+function mergeCvDraft(existing, extracted, includeAllSections = false) {
 	const merged = { ...existing };
 	for (const [key, value] of Object.entries(extracted)) {
-		if (!value.trim() || ![
+		if (!value.trim() || !(includeAllSections ? [
+			"fullName",
+			"contact",
+			"city",
+			"gender",
+			"dob",
+			"cnic",
+			"academics",
+			"experiences",
+			"certifications",
+			"skillEntries",
+			"expertiseEntries",
+			"cvSections"
+		] : [
 			"fullName",
 			"contact",
 			"city",
@@ -12287,7 +12308,7 @@ function mergeCvDraft(existing, extracted) {
 			"cnic",
 			"academics",
 			"experiences"
-		].includes(key)) continue;
+		]).includes(key)) continue;
 		let blank = !merged[key]?.trim();
 		if (layouts[key] && !blank) try {
 			const rows = JSON.parse(merged[key]);
@@ -12296,6 +12317,70 @@ function mergeCvDraft(existing, extracted) {
 		if (blank) merged[key] = value;
 	}
 	return merged;
+}
+// src/job-portal/cv-extra-sections.ts
+/** Preserve additional, explicitly headed CV content as editable fields. Never infer facts. */
+function extractCvSections(text) {
+	const sections = [];
+	let active;
+	let standard = true;
+	const existing = /^(?:personal (?:details|information)|contact(?: details| information)?|education|academics?|academic qualifications|qualifications|educational background|education and qualifications|academic details|certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training|(?:professional|work|employment|career|relevant) (?:experience|history)|experience|(?:technical|professional|key|core|soft|hard)?\s*skills?(?: set)?|expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i;
+	const extra = /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me|core technology based competencies|core competencies|creations? (?:&|and) innovations?|projects?(?: and achievements)?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteer(?:ing| experience)?|references?|early career|experience (?:&|and) expertise|certifications?, training (?:&|and) achievements|memberships?|additional information|personal projects|research|leadership|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i;
+	const knownLabels = /^(?:name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|issuing organization|year)$/i;
+	const newSection = (title) => {
+		const found = sections.find((section) => section.title.toLowerCase() === title.toLowerCase());
+		if (found) return found;
+		const section = {
+			id: `cv-section-${sections.length + 1}`,
+			title,
+			fields: []
+		};
+		sections.push(section);
+		return section;
+	};
+	const lines = text.replace(/\r/g, "").split("\n");
+	for (const [index, raw] of lines.entries()) {
+		const line = raw.trim();
+		if (!line || /^page \d+(?: of \d+)?$/i.test(line)) continue;
+		const clean = line.replace(/[:|]$/, "").trim();
+		if (existing.test(clean)) {
+			active = void 0;
+			standard = true;
+			continue;
+		}
+		const separatedTitle = clean.length < 65 && /^(?:[A-Z][a-zA-Z]*|[&/])(?: (?:[A-Z][a-zA-Z]*|and|of|in|the|[&/])){1,7}$/.test(clean) && index > 2 && !lines[index - 1]?.trim() && !lines[index + 1]?.trim();
+		if (extra.test(clean) || separatedTitle || clean.length < 65 && /^[A-Z][A-Z &/,-]{3,}$/.test(clean) && !/^(?:CV|RESUME|CURRICULUM VITAE)$/.test(clean)) {
+			active = newSection(clean);
+			standard = false;
+			continue;
+		}
+		const labelled = /^(?:https?:|www\.)/i.test(line) ? null : /^([^:]{2,50}):\s*(.+)$/.exec(line);
+		if (standard) {
+			if (!labelled || knownLabels.test(labelled[1])) continue;
+			active = newSection("Additional CV Information");
+		}
+		if (!active) continue;
+		if (labelled) active.fields.push({
+			id: `${active.id}-field-${active.fields.length + 1}`,
+			label: labelled[1].trim(),
+			value: /^(yes|no)$/i.test(labelled[2]) ? labelled[2][0].toUpperCase() + labelled[2].slice(1).toLowerCase() : labelled[2].trim(),
+			multiline: labelled[2].length > 100,
+			.../^(yes|no)$/i.test(labelled[2]) ? { options: ["Yes", "No"] } : {}
+		});
+		else {
+			const previous = active.fields[active.fields.length - 1];
+			if (previous?.label === "Details") {
+				previous.value += "\n" + line;
+				previous.multiline = true;
+			} else active.fields.push({
+				id: `${active.id}-field-${active.fields.length + 1}`,
+				label: "Details",
+				value: line,
+				multiline: true
+			});
+		}
+	}
+	return sections.filter((section) => section.fields.length);
 }
 // src/job-portal/password-policy.ts
 var PASSWORD_REQUIREMENTS = "Use at least 6 characters with an uppercase letter, a lowercase letter, a number and a symbol.";
@@ -12349,6 +12434,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
 	const [cvFile, setCvFile] = useState(null);
 	const [cvReading, setCvReading] = useState(false);
+	const [cvScanNotice, setCvScanNotice] = useState("");
 	const cvReadVersion = useRef(0);
 	const cvAutofill = useRef({});
 	const [cvError, setCvError] = useState(false);
@@ -12538,20 +12624,41 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		}
 		setCvFile(file);
 		setCvReading(true);
+		setCvScanNotice("");
+		let timer;
 		try {
-			const { readCvText } = await import("./assets/cv-text-l9CHq0Rt.js");
-			const extracted = parseCvText(await readCvText(file), profileCities);
+			const scan = async () => {
+				const { readCvText } = await import("./assets/cv-text-l9CHq0Rt.js");
+				const text = await readCvText(file);
+				const extracted = parseCvText(text, profileCities, true);
+				const sections = extractCvSections(text);
+				if (sections.length) extracted.cvSections = JSON.stringify(sections);
+				return extracted;
+			};
+			const extracted = await Promise.race([scan(), new Promise((_, reject) => {
+				timer = setTimeout(() => reject(/* @__PURE__ */ new Error("Your CV is uploaded. Automatic scanning took too long; you can enter your details manually.")), 4500);
+			})]);
 			if (version !== cvReadVersion.current) return;
 			cvAutofill.current = extracted;
-		} catch {
-			if (version === cvReadVersion.current) cvAutofill.current = {};
+			setCvScanNotice("Scan complete");
+		} catch (error) {
+			if (version === cvReadVersion.current) {
+				cvAutofill.current = {};
+				setCvScanNotice(error instanceof Error ? error.message : "CV uploaded. Please enter your details manually.");
+			}
 		} finally {
+			clearTimeout(timer);
 			if (version === cvReadVersion.current) setCvReading(false);
 		}
 	}
 	async function createProfile(event) {
 		event.preventDefault();
 		if (busy || signupInFlight.current || cvReading) return;
+		if (!employer && !cvFile) {
+			setCvError(true);
+			setMessage("Please upload your CV before creating your profile.");
+			return;
+		}
 		const fields = new FormData(event.currentTarget);
 		const email = String(fields.get("email") || "").trim().toLowerCase();
 		const companyName = String(fields.get("company") || "").trim();
@@ -12617,7 +12724,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 					...mergeCvDraft({
 						fullName,
 						email
-					}, cvAutofill.current),
+					}, cvAutofill.current, true),
 					fullName,
 					email
 				}));
@@ -12705,18 +12812,30 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 										})]
 									})]
 								}), !employer && /* @__PURE__ */ jsxs("label", {
-									className: `portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}`,
+									className: `portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}${cvReading ? " is-scanning" : ""}`,
 									children: [/* @__PURE__ */ jsx("input", {
 										type: "file",
 										name: "cv",
-										disabled: busy,
+										disabled: busy || cvReading,
+										"aria-required": "true",
 										accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 										onChange: (event) => {
 											const selected = event.target.files?.[0];
 											event.target.value = "";
 											handleCvChange(selected);
 										}
-									}), cvFile ? /* @__PURE__ */ jsxs(Fragment, { children: [
+									}), cvReading ? /* @__PURE__ */ jsxs("span", {
+										className: "portal-cv-scanning",
+										role: "status",
+										children: [
+											/* @__PURE__ */ jsx("span", {
+												className: "portal-cv-scan-document",
+												"aria-hidden": "true"
+											}),
+											/* @__PURE__ */ jsx("strong", { children: "Scanning CV..." }),
+											/* @__PURE__ */ jsx("small", { children: "Extracting your profile details" })
+										]
+									}) : cvFile ? /* @__PURE__ */ jsxs(Fragment, { children: [
 										/* @__PURE__ */ jsx("span", {
 											className: "portal-cv-upload-check",
 											"aria-hidden": "true",
@@ -12734,13 +12853,16 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 												})
 											})
 										}),
-										/* @__PURE__ */ jsx("strong", { children: "Uploaded" }),
+										/* @__PURE__ */ jsx("strong", { children: "CV Uploaded" }),
 										/* @__PURE__ */ jsx("span", {
 											className: "portal-cv-filename",
 											title: cvFile.name,
 											children: cvFile.name
 										}),
-										/* @__PURE__ */ jsx("small", { children: "Click to change" })
+										/* @__PURE__ */ jsx("small", {
+											role: "status",
+											children: cvScanNotice || "Click to change"
+										})
 									] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
 										/* @__PURE__ */ jsx("img", {
 											src: `${assets}upload-cv.svg`,
@@ -12748,7 +12870,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 											width: "24",
 											height: "25"
 										}),
-										/* @__PURE__ */ jsx("strong", { children: "Upload CV" }),
+										/* @__PURE__ */ jsxs("strong", { children: ["Upload CV ", /* @__PURE__ */ jsx("span", {
+											className: "portal-cv-required",
+											children: "*"
+										})] }),
 										/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
 									] })]
 								})]
@@ -12823,7 +12948,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 								className: "portal-login-submit",
 								type: "submit",
 								disabled: busy || cvReading || captchaEnabled && !captchaToken,
-								children: busy ? "Creating Profile..." : cvReading ? "Reading CV..." : "Create Profile"
+								children: busy ? "Creating Profile..." : cvReading ? "Scanning CV..." : "Create Profile"
 							}),
 							message && /* @__PURE__ */ jsx("p", {
 								className: "portal-login-message",

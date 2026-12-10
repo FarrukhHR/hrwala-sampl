@@ -18,6 +18,7 @@ const headings: Array<[RegExp, string]> = [
   [/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
   [/^(?:profession|professional details|industry)$/i, "professionEntries"],
   [/^(?:summary|profile|objective|professional summary|career objective|about me)$/i, "summary"],
+  [/^(?:executive profile|core technology based competencies|core competencies|creations? (?:&|and) innovations?|experience (?:&|and) expertise|early career|certifications?, training (?:&|and) achievements|memberships?|additional information|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i, "ignore"],
   [/^(?:references?|projects?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteering)$/i, "ignore"],
 ];
 const aliases: Record<string, Record<string, string>> = {
@@ -63,17 +64,20 @@ function valueFor(key: string, value: string): string {
   return value;
 }
 
-export function parseCvText(text: string, cities: readonly string[] = []): CvDraft {
+export function parseCvText(text: string, cities: readonly string[] = [], includeAllSections = false): CvDraft {
   const result: CvDraft = {};
   const rows: Record<string, Row[]> = {};
   let section = "personal";
   let row: Row = {};
   function flush() {
-    if (layouts[section] && Object.values(row).some(Boolean)) (rows[section] ||= []).push(row);
+    if (layouts[section] && Object.values(row).some(Boolean)) {
+      (rows[section] ||= []).push(row);
+      if (includeAllSections && section === "experiences") (rows.expertiseEntries ||= []).push({ responsibility: row.responsibilities || "", details: "" });
+    }
     row = {};
   }
   function assign(key: string, value: string) {
-    value = valueFor(key, clean(value));
+    value = includeAllSections && key === "to" && /^(?:present|current|till date|ongoing)$/i.test(value.trim()) ? "Present" : valueFor(key, clean(value));
     if (!value) return;
     if (!layouts[section]) { if (!result[key]) result[key] = value; return; }
     if (row[key]) flush();
@@ -89,7 +93,7 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
       if (!colon?.[2]) continue;
     }
     const content = heading && colon?.[2] ? colon[2] : line;
-    if (!["personal", "academics", "experiences"].includes(section)) continue;
+    if (!includeAllSections && !["personal", "academics", "experiences"].includes(section)) continue;
     const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
     const key = label && aliases[section]?.[label[1].toLowerCase().replace(/\.$/, "").trim()];
     if (key && label) { assign(key, label[2]); continue; }
@@ -126,7 +130,7 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
       const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
       const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
       const institution = /\b(?:university|college|institute|school|academy|board)\b/i;
-      const degreePart = parts.find(part => degreePattern.test(part));
+      const degreePart = parts.find(part => degreePattern.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : undefined);
       if (degreePart) {
         if (row.degree) flush();
         row.degree = degreePart.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
@@ -145,7 +149,7 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
       const date = /((?:[A-Za-z]{3,9}\.?[\s,/-]+\d{4})|(?:\d{4}[-/]\d{1,2})|(?:\d{1,2}[/-]\d{4}))\s*(?:[-\u2013\u2014]|to)\s*((?:[A-Za-z]{3,9}\.?[\s,/-]+\d{4})|(?:\d{4}[-/]\d{1,2})|(?:\d{1,2}[/-]\d{4})|present|current|till date|ongoing)/i.exec(content);
       if (date) {
         if (row.from) flush();
-        row.from = month(date[1]); row.to = month(date[2]);
+        row.from = month(date[1]); row.to = includeAllSections && /^(?:present|current|till date|ongoing)$/i.test(date[2]) ? "Present" : month(date[2]);
         const prefix = content.slice(0, date.index).replace(/[|,\s\u2013\u2014-]+$/, "");
         if (prefix) {
           const header = prefix.split(/\s*(?:\||\bat\b|@)\s*/i);
@@ -166,6 +170,8 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
         row.designation = at?.[1] || parts[0];
         if (at?.[2] || parts[1]) row.organization = at?.[2] || parts[1];
         if (parts[2]) row.city = parts[2];
+      } else if (includeAllSections && row.designation && /^(?:managed|developed|led|responsible|created|worked|assisted|supported|built|tracked|introduced|set|hr |hris|board|multi)/i.test(content)) {
+        row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
       } else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) {
         row.organization = content;
 
@@ -175,7 +181,7 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
   flush();
   for (const [sectionKey, entries] of Object.entries(rows)) {
     const fields = layouts[sectionKey];
-    if (!fields || !["academics", "experiences"].includes(sectionKey)) continue;
+    if (!fields || (!includeAllSections && !["academics", "experiences"].includes(sectionKey))) continue;
     const normalized = entries.map(entry => Object.fromEntries(fields.map(key => [key, entry[key] || ""])));
     const unique = normalized.filter((entry, i) => normalized.findIndex(other => JSON.stringify(entry) === JSON.stringify(other)) === i);
     if (unique.length) result[sectionKey] = JSON.stringify(unique);
@@ -184,10 +190,10 @@ export function parseCvText(text: string, cities: readonly string[] = []): CvDra
 }
 
 /** Fill only blank fields; never replace an edited row or another account's data. */
-export function mergeCvDraft(existing: CvDraft, extracted: CvDraft): CvDraft {
+export function mergeCvDraft(existing: CvDraft, extracted: CvDraft, includeAllSections = false): CvDraft {
   const merged = { ...existing };
   for (const [key, value] of Object.entries(extracted)) {
-    if (!value.trim() || !["fullName", "contact", "city", "gender", "dob", "cnic", "academics", "experiences"].includes(key)) continue;
+    if (!value.trim() || !(includeAllSections ? ["fullName", "contact", "city", "gender", "dob", "cnic", "academics", "experiences", "certifications", "skillEntries", "expertiseEntries", "cvSections"] : ["fullName", "contact", "city", "gender", "dob", "cnic", "academics", "experiences"]).includes(key)) continue;
     let blank = !merged[key]?.trim();
     if (layouts[key] && !blank) {
       try { const rows = JSON.parse(merged[key]); blank = Array.isArray(rows) && rows.every(row => row && typeof row === "object" && Object.values(row).every(v => !v)); } catch { /* Preserve an existing value. */ }
