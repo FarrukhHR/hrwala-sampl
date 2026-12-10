@@ -57,14 +57,18 @@ try {
   assert.equal((sitemap.match(/<url>/g) || []).length, (sitemap.match(/<lastmod>/g) || []).length);
   assert.ok(!sitemap.includes('undefined'));
   // Exercise registration and execution against both current and legacy API hosts.
-  const { default: ts } = await import('typescript');
-  const source = await readFile(new URL('../src/job-portal/webmcp.ts', import.meta.url), 'utf8');
-  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } });
+  const source = await readFile(new URL('../public/webmcp.js', import.meta.url), 'utf8');
+  const homepage = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+  assert.match(homepage.split('</head>')[0], /<script src="\/webmcp.js"><\/script>/);
+  const earlyScript = await get('/webmcp.js');
+  assert.equal(earlyScript.status, 200);
+  assert.match(earlyScript.headers.get('content-type'), /javascript/);
+  assert.equal(await earlyScript.text(), source);
   for (const host of ['document', 'navigator', 'unsupported']) {
     let tool;
     const sandbox = { document: {}, navigator: {}, exports: {}, fetch: async () => ({ ok: true, text: async () => 'Public information' }), console };
     if (host !== 'unsupported') sandbox[host].modelContext = { registerTool: value => { tool = value; } };
-    vm.runInNewContext(compiled.outputText + '\nregisterPublicAgentTools();', sandbox);
+    vm.runInNewContext(source, sandbox);
     if (host === 'unsupported') assert.equal(tool, undefined);
     else {
       assert.equal(tool.name, 'hrwala_public_information');
@@ -72,5 +76,12 @@ try {
       assert.ok((await tool.execute({ secret: true })).error);
     }
   }
+  let failedFetchTool;
+  vm.runInNewContext(source, { document: { modelContext: { registerTool: value => { failedFetchTool = value; } } }, navigator: {}, console, fetch: async () => { throw new Error('offline'); } });
+  assert.ok((await failedFetchTool.execute({})).error);
+  // An incomplete current API must not mask a usable legacy API.
+  let legacyTool;
+  vm.runInNewContext(source, { document: { modelContext: {} }, navigator: { modelContext: { registerTool: value => { legacyTool = value; } } }, console });
+  assert.equal(legacyTool.name, 'hrwala_public_information');
   console.log('Agent HTTP, schema, sitemap, MCP and WebMCP checks passed. Apache/PHP deployment requires hosted verification.');
 } finally { globalThis.fetch = nativeFetch; server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }

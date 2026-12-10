@@ -2,7 +2,7 @@
 
 Build with `npm run build` and deploy the complete dist directory, including dotfiles and `.well-known`. Preserve `.htaccess` on Apache/Hostinger. Apache needs mod_rewrite, mod_headers, mod_mime and PHP for `/mcp` (rewritten to mcp.php). The Node alternative uses `node server.mjs` with agent-mcp.mjs alongside it; it does not use PHP.
 
-Public agent resources: `/llms.txt`, `/index.md`, `/.well-known/mcp/server-card.json`, and the read-only `/mcp` JSON-RPC endpoint (initialize, ping, resources/list, resources/read). No account, application, CV or candidate tools are exposed. WebMCP registers a public-information tool when the browser supports document.modelContext or legacy navigator.modelContext. Unsupported browsers continue normally.
+Public agent resources: `/llms.txt`, `/index.md`, `/.well-known/mcp/server-card.json`, and the read-only `/mcp` JSON-RPC endpoint (initialize, ping, resources/list, resources/read). No account, application, CV or candidate tools are exposed. The small /webmcp.js script runs synchronously in the HTML head, independently of the React application, and registers a public-information tool when the browser supports document.modelContext or legacy navigator.modelContext. Unsupported browsers continue normally.
 
 Homepage requests explicitly accepting text/markdown receive index.md. Link headers advertise this alternate and llms.txt; Vary: Accept prevents mixed cached representations. Check through the deployed CDN, since Vite preview does not implement Apache rewrite/header rules.
 

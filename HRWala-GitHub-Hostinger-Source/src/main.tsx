@@ -1,4 +1,3 @@
-import { registerPublicAgentTools } from "./job-portal/webmcp";
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
@@ -9,7 +8,6 @@ import AuthSessionMonitor from './job-portal/AuthSessionMonitor';
 import { installNotificationSoundPrimer } from './job-portal/notifications';
 
 installNotificationSoundPrimer();
-registerPublicAgentTools();
 
 function PrerenderHandoff() {
   React.useLayoutEffect(() => {
