@@ -77,27 +77,15 @@ export default function CandidateProfile(props: CandidateProfileProps) {
           <h1>{name}</h1>
           {uniqueHeadline && <p className="candidate-profile-headline-tags">{uniqueHeadline}</p>}
           <div className="candidate-profile-contact">
-            {(phoneText || emailText) && (
-              <p>
-                {phoneText ? <><strong>Contact:</strong> {phoneText}</> : null}
-                {phoneText && emailText ? ' • ' : null}
-                {emailText ? <a href={`mailto:${emailText}`}>{emailText}</a> : null}
-              </p>
-            )}
-            {draft.city?.trim() && <p><strong>Address 1:</strong> {draft.city.trim()}</p>}
-            {draft.address2?.trim() && <p><strong>Address 2:</strong> {draft.address2.trim()}</p>}
+            {phoneText && <p><span className="candidate-profile-contact-label">Contact</span><a href={`tel:${phoneText.replace(/\s/g, '')}`}>{phoneText}</a></p>}
+            {emailText && <p><span className="candidate-profile-contact-label">Email</span><a href={`mailto:${emailText}`}>{emailText}</a></p>}
+            {draft.city?.trim() && <p><span className="candidate-profile-contact-label">Address 1</span><span>{draft.city.trim()}</span></p>}
+            {draft.address2?.trim() && <p><span className="candidate-profile-contact-label">Address 2</span><span>{draft.address2.trim()}</span></p>}
           </div>
         </div>
       </div>
-      {!exportMode && <div className="candidate-profile-actions">
-        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
-          {downloading ? "Preparing..." : "Download"}
-        </button>
-        {!readOnly && onEdit ? (
-          <button className="candidate-profile-edit" type="button" onClick={onEdit}>
-            <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
-          </button>
-        ) : null}
+      {videoUrl && !exportMode && <div className="candidate-profile-header-video">
+        <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
       </div>}
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
@@ -174,9 +162,17 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} />
     <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} />
 
-    {videoUrl && !exportMode && <section className="candidate-profile-section candidate-profile-video" aria-label="Profile video">
-      <h2>Profile Video</h2>
-      <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
-    </section>}
+    <footer className="candidate-profile-actionbar">
+      {!exportMode && <div className="candidate-profile-actions">
+        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
+          {downloading ? "Preparing..." : "Download"}
+        </button>
+        {!readOnly && onEdit ? (
+          <button className="candidate-profile-edit" type="button" onClick={onEdit}>
+            <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
+          </button>
+        ) : null}
+      </div>}
+    </footer>
   </section>;
 }

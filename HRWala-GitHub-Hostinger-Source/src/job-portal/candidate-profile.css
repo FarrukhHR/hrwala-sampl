@@ -155,3 +155,38 @@
   .candidate-resume-competencies{columns:1}
   .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Profile identity: circular portrait, clear contact rows and side video. */
+.candidate-profile-resume .candidate-profile-photo,
+.candidate-profile-resume .candidate-profile-initials{border-radius:50%;aspect-ratio:1;object-fit:cover;border:2px solid #dbe7f6}
+.candidate-profile-resume .candidate-profile-identity{grid-template-columns:minmax(0,1fr) 240px;gap:30px;align-items:start}
+.candidate-profile-resume .candidate-profile-identity:not(:has(.candidate-profile-header-video)){grid-template-columns:minmax(0,1fr)}
+.candidate-profile-resume .candidate-profile-name h1{margin-bottom:7px;line-height:1.2;letter-spacing:-.5px}
+.candidate-profile-resume .candidate-profile-headline-tags{margin-bottom:14px;color:#b96c00;font-size:14px;font-weight:600;line-height:1.5}
+.candidate-profile-resume .candidate-profile-contact{gap:7px;color:#20344e}
+.candidate-profile-resume .candidate-profile-contact p{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.5;min-width:0}
+.candidate-profile-contact-label{color:#748298;font-size:11px;font-weight:500;align-self:center}
+.candidate-profile-resume .candidate-profile-contact a{text-decoration:none;font-weight:500;color:#20344e}
+.candidate-profile-resume .candidate-profile-contact a:hover{color:#0144ab;text-decoration:underline}
+.candidate-profile-header-video{width:240px;max-width:100%;justify-self:end}
+.candidate-profile-header-video .candidate-profile-video-preview{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid #dbe7f6}
+.candidate-profile-header-video video{width:100%;height:100%;object-fit:cover}
+.candidate-profile-actionbar{padding-top:18px;border-top:1px solid #e5ebf3;margin-top:10px}
+.candidate-profile-actionbar .candidate-profile-actions{display:flex;justify-content:flex-end;gap:10px}
+.candidate-profile-actionbar .candidate-profile-edit{min-height:42px;font-size:13px;box-shadow:none;border:1px solid #0144ab}
+.candidate-profile-actionbar .candidate-profile-edit:first-child{background:#fff;color:#0144ab}
+@media(max-width:1100px){
+ .candidate-profile-resume .candidate-profile-identity{grid-template-columns:minmax(0,1fr) 190px;gap:20px}
+ .candidate-profile-header-video{width:190px}
+}
+@media(max-width:800px){
+ .candidate-profile-resume .candidate-profile-identity{grid-template-columns:minmax(0,1fr);gap:20px}
+ .candidate-profile-header-video{justify-self:start;width:240px;margin-left:126px}
+}
+@media(max-width:520px){
+ .candidate-profile-header-video{margin-left:0;width:100%;max-width:280px}
+ .candidate-profile-resume .candidate-profile-person{gap:14px}
+ .candidate-profile-resume .candidate-profile-contact p{grid-template-columns:minmax(0,1fr);gap:1px;font-size:12px}
+ .candidate-profile-actionbar .candidate-profile-actions{justify-content:stretch}
+ .candidate-profile-actionbar .candidate-profile-edit{flex:1;min-width:0}
+}
