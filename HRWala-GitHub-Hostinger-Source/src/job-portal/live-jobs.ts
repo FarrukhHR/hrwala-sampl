@@ -169,6 +169,8 @@ export async function setRemoteApplicationStatus(id: string, status: Application
     .eq("id", id)
     .select("id");
   if (error || !data?.length) throw new Error("Unable to update application status.");
+  window.dispatchEvent(new CustomEvent("hrwala-messages-updated"));
+  window.dispatchEvent(new CustomEvent("hrwala-applications-updated"));
 }
 export async function openApplicationCv(path: string) {
   // Open synchronously so browsers do not block the tab while the signed URL loads.

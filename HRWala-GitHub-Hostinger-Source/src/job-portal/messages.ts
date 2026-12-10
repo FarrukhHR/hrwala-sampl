@@ -1,3 +1,4 @@
+import type { ApplicationStatus } from "./applications";
 import { supabase } from "../supabase";
 import { sanitizeMessageForStorage } from "./message-policy";
 
@@ -7,6 +8,7 @@ export type PortalMessage = {
   senderId: string;
   body: string;
   createdAt: string;
+  applicationStatus?: ApplicationStatus;
 };
 
 export const MESSAGES_UPDATED_EVENT = "hrwala-messages-updated";
@@ -18,6 +20,7 @@ function normalizeMessages(
     sender_id: string;
     body: string;
     created_at: string;
+    application_status?: ApplicationStatus;
   }> | null,
 ): PortalMessage[] {
   return (rows || []).map(row => ({
@@ -26,6 +29,7 @@ function normalizeMessages(
     senderId: row.sender_id,
     body: row.body,
     createdAt: row.created_at,
+    applicationStatus: row.application_status,
   }));
 }
 
@@ -46,13 +50,14 @@ export async function loadMessages(applicationIds: string[]): Promise<PortalMess
   const result: PortalMessage[] = [...directMessages];
   for (let batch = 0; batch < ids.length; batch += 100) {
     for (let offset = 0; ; offset += 500) {
-      const { data, error } = await supabase.from('hrwala_messages')
-        .select('id,application_id,sender_id,body,created_at')
-        .in('application_id', ids.slice(batch, batch + 100))
-        .order('created_at', { ascending: true }).order('id')
-        .range(offset, offset + 499);
+      const query=(extended:boolean)=>supabase.from('hrwala_messages')
+        .select(extended?'id,application_id,sender_id,body,created_at,application_status':'id,application_id,sender_id,body,created_at')
+        .in('application_id',ids.slice(batch,batch+100)).order('created_at',{ascending:true}).order('id').range(offset,offset+499);
+      let {data,error}=await query(true);
+      // Keep existing conversations usable while the status migration is being deployed.
+      if(error && (error.code==='42703' || error.message?.includes('application_status')))({data,error}=await query(false));
       if (error) throw new Error('Messages could not be loaded. Please try again.');
-      result.push(...normalizeMessages(data));
+      result.push(...normalizeMessages(data as unknown as Parameters<typeof normalizeMessages>[0]));
       if (!data || data.length < 500) break;
     }
   }

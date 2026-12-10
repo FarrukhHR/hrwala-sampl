@@ -64,3 +64,13 @@ Production build passed. The browser suite verified desktop/mobile frames, menu 
 Screenshots: `test-artifacts/dashboard/overview.png`, `profile.png`, `jobs.png`, `jobs-mobile.png`, `job-post.png`. These use fictional test accounts.
 
 Supabase/Hostinger deployment credentials were not available in this session. No live schema deployment, account switching/deletion or external alert delivery was performed.
+
+## Theme toggle and application status notifications
+
+The header now includes a rotating sun/crescent toggle next to the profile icon. The setting persists across pages and browser restarts. `/theme-init.js` applies it before the application loads. Reduced-motion preferences disable the rotation. Profile PDFs retain light paper styling.
+
+After the dashboard migration, apply `supabase/migrations/20261211_application_status_notifications.sql`. It atomically creates an employer-authored, status-specific message in the application's existing conversation and a private email queue entry whenever its status changes. Re-saving the same status creates no duplicate. Covered statuses: Viewed, Shortlisted, Interviewed, Hired, Rejected, and a return to Applied. It does not invent interview times, joining dates or offer details. The trusted status label is a server-controlled message field; clients cannot set it.
+
+Redeploy `job-alert-delivery` so it includes `_shared/status-email-delivery.ts`. Use the existing email webhook and delivery token. The adapter must accept the additional `hrwala_application_status` template with `subject`, `text`, `status`, `applicationId` and the Messages link, and honour `Idempotency-Key: application-status:<event UUID>`. Schedule the authenticated worker POST every minute for prompt email delivery; job alert daily/weekly cadence is still respected. Status emails follow the candidate's Application Updates preference and do not depend on job-alert matching preferences. Failures retry with backoff (up to five attempts); expired worker claims can be reclaimed after 20 minutes.
+
+Checks: `node scripts/check-status-notifications-db.mjs`, `node scripts/check-status-email-delivery.mjs`, and the updated dashboard browser suite. Live inbox delivery remains pending email adapter setup and deployment.

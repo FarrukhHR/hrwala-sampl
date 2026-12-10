@@ -376,9 +376,10 @@ export default function CandidateMessages({
                   const policy = evaluateMessagePolicy(message.body);
                   return (
                     <div
-                      className={`candidate-message-bubble${mine ? " is-mine" : ""}${policy.blocked ? " is-policy-blocked" : ""}`}
+                      className={`candidate-message-bubble${mine ? " is-mine" : ""}${policy.blocked ? " is-policy-blocked" : ""}${message.applicationStatus ? " is-status-update" : ""}`}
                       key={message.id}
                     >
+                      {message.applicationStatus && <span className="candidate-status-message-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Application update &middot; {message.applicationStatus}</span>}
                       {policy.blocked ? (
                         <>
                           <p className="candidate-message-blurred" aria-hidden="true">
@@ -400,7 +401,7 @@ export default function CandidateMessages({
                           </div>
                         </>
                       ) : (
-                        <p>{message.body}</p>
+                        <p>{message.applicationStatus ? message.body.replace(/^Application update:[^\n]*\n\n/, "") : message.body}</p>
                       )}
                       <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                     </div>

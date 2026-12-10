@@ -1,3 +1,4 @@
+import { loadApplicationEmailPreference,saveApplicationEmailPreference } from "./notification-preferences";
 import { loadAlertRule,saveAlertRule } from "./alert-preferences";
 import AccountSwitch from "./AccountSwitch";
 import { deleteCurrentAccount } from "./account-controls";
@@ -19,6 +20,7 @@ const readSettings = readCandidatePrefs;
 
 export default function CandidateSettings({ mode }: { mode: "settings" | "privacy" }) {
   const [settings, setSettings] = useState<Settings>(readSettings);
+  useEffect(()=>{let active=true;void loadApplicationEmailPreference().then(enabled=>{if(active){if(enabled===null)void saveApplicationEmailPreference(readCandidatePrefs().application).catch(()=>{});else setSettings(current=>({...current,application:enabled}));}}).catch(()=>{});return()=>{active=false;};},[]);
   const [notice, setNotice] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [deleteBusy,setDeleteBusy]=useState(false);
@@ -51,6 +53,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   function save(next: Settings, message = "Settings saved.") {
+    if(next.application!==settings.application)void saveApplicationEmailPreference(next.application).catch(error=>setNotice(error.message));
     if(next.frequency!==settings.frequency)void loadAlertRule().then(rule=>saveAlertRule({...rule,enabled:next.frequency==="Off"?false:rule.enabled,frequency:next.frequency==="Weekly"?"Weekly":"Daily"})).catch(error=>setNotice(error.message));
     setSettings(next);
     localStorage.setItem("hrwala-settings", JSON.stringify(next));

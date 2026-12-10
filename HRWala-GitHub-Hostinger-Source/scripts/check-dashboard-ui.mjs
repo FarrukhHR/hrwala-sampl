@@ -190,6 +190,7 @@ async function open(role, path) {
           created_at: record.postedAt,
         },
       ];
+    else if(table === "hrwala_messages") data=[{id:"status-test-message",application_id:application.id,sender_id:employerId,body:"Application update: Shortlisted\n\nHi Test Candidate,\n\nCongratulations! You have been shortlisted for HR Manager at Test Company. Please watch this conversation for the next steps.",created_at:record.postedAt,application_status:"Shortlisted"}];
     else if (table === "hrwala_candidate_profiles") data = { payload: candidate, photo_data: null };
     else if (table === "hrwala_employer_profiles")
       data = url.searchParams.has("id")
@@ -241,6 +242,13 @@ try {
     .getByRole("button", { name: "Profile", exact: true })
     .click();
   await page.getByRole("heading", { name: candidate.fullName, exact: true }).waitFor();
+  await page.getByRole("button",{name:"Switch to dark mode"}).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+  assert.equal(await page.getByRole("button",{name:"Switch to light mode"}).getAttribute("aria-pressed"),"true");
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector(".theme-sun-rays")).opacity==="0");
+  await page.screenshot({path:new URL("../test-artifacts/dashboard/profile-dark.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
+  await page.reload();await page.getByRole("heading",{name:candidate.fullName,exact:true}).waitFor();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+  await page.getByRole("button",{name:"Switch to light mode"}).click();
   assert.equal(
     await page
       .locator(".candidate-profile-identity")
@@ -293,6 +301,13 @@ try {
   await page.getByRole("button", { name: "Set alert" }).click();
   await page.getByRole("dialog", { name: "Set job alert" }).waitFor();
   await page.keyboard.press("Escape");
+  await page.getByRole("navigation",{name:"Dashboard navigation"}).getByRole("button",{name:"Messages",exact:true}).click();
+  await page.locator(".candidate-message-bubble.is-status-update").waitFor();
+  assert.match(await page.locator(".candidate-status-message-label").innerText(),/Shortlisted/);
+  await page.screenshot({path:new URL("../test-artifacts/dashboard/status-message.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
+  await page.getByRole("button",{name:"Switch to dark mode"}).click();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector(".theme-sun-rays")).opacity==="0");
+  await page.screenshot({path:new URL("../test-artifacts/dashboard/status-message-dark.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
   await context.close();
   const employer = await open("employer", "/employer-dashboard?tab=jobs");
   const ep = employer.page;
@@ -389,6 +404,10 @@ try {
   await ep.goto(base + "/employer-dashboard");
   await ep.getByRole("heading", { name: "Your dashboard", exact: true }).waitFor();
   assert.ok(await ep.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+  await ep.getByRole("button",{name:"Switch to dark mode"}).click();
+  await ep.waitForFunction(()=>getComputedStyle(document.querySelector(".theme-sun-rays")).opacity==="0");
+  const toggleBox=await ep.locator(".site-theme-toggle").boundingBox(), avatarBox=await ep.locator(".site-header-avatar").boundingBox();assert.ok(toggleBox.x+toggleBox.width<=avatarBox.x);
+  await ep.screenshot({path:new URL("../test-artifacts/dashboard/theme-mobile.png",import.meta.url).pathname.replace(/^\/([A-Z]:)/,"$1")});
   await employer.context.close();
   assert.deepEqual(errors, []);
   console.log(

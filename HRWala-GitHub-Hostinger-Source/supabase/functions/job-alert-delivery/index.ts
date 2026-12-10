@@ -1,3 +1,4 @@
+import { deliverStatusEmails } from "../_shared/status-email-delivery.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizeAlertRule, matchesAlert } from "../_shared/job-matching.ts";
 const admin = createClient(
@@ -22,6 +23,7 @@ Deno.serve(async (req) => {
   let sent = 0,
     failed = 0;
   try {
+    const statusEmails=await deliverStatusEmails(admin,config.email);
     const jobs: Record<string, unknown>[] = [];
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await admin
@@ -129,7 +131,7 @@ Deno.serve(async (req) => {
       }
       if (!prefs || prefs.length < 200) break;
     }
-    return Response.json({ sent, failed });
+    return Response.json({ sent, failed, statusEmails });
   } catch {
     return Response.json(
       { error: "Job alert delivery could not finish.", sent, failed },
