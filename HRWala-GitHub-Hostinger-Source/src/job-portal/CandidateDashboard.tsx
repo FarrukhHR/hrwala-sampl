@@ -1159,7 +1159,7 @@ export default function CandidateDashboard() {
       }
       const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
       if (!emailCheck.ok) return emailCheck.message;
-      if (!draft.city?.trim()) return "Please select your city.";
+      if (!draft.city?.trim()) return "Please select Address 1.";
       if (!/^\d{5}-\d{7}-\d$/.test(formatCNIC(draft.cnic || ""))) {
         return "Please enter a valid 13-digit CNIC.";
       }
@@ -1347,13 +1347,24 @@ export default function CandidateDashboard() {
     if (name === "city") return <label className="dashboard-field"><span>{label}</span>
       <SearchableSelect
         name="city"
-        label="City"
+        label={label}
         value={draft.city || ""}
         options={profileCities}
-        placeholder="Select or type your city"
+        placeholder="Select or type address 1"
         required
-        customLabel="city"
+        customLabel="address 1"
         onChange={value => setDraft(current => ({ ...current, city: value }))}
+      />
+    </label>;
+    if (name === "address2") return <label className="dashboard-field"><span>{label}</span>
+      <SearchableSelect
+        name="address2"
+        label={label}
+        value={draft.address2 || ""}
+        options={profileCities}
+        placeholder="Select or type address 2"
+        customLabel="address 2"
+        onChange={value => setDraft(current => ({ ...current, address2: value }))}
       />
     </label>;
     if (name === "gender") return <label className="dashboard-field"><span>{label}</span>
@@ -1514,7 +1525,8 @@ export default function CandidateDashboard() {
                   {input("fullName", "Full name", "text", "Enter your full name")}
                   {input("contact", "Contact #", "tel", "Enter your phone number")}
                   {input("email", "Email address", "email", "Enter your email address")}
-                  {input("city", "City", "text", "Enter city")}
+                  {input("city", "Address 1", "text", "Select or type address 1")}
+                  {input("address2", "Address 2", "text", "Select or type address 2")}
                   {input("cnic", "CNIC", "text", "Enter CNIC (XXXXX-XXXXXXX-X)")}
                   {input("gender", "Gender", "text", "Enter your gender")}
                   {input("dob", "Date of Birth", "text", "DD/MM/YYYY")}

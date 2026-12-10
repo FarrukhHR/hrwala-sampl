@@ -82,6 +82,8 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       <h2>Personal Details</h2>
       <dl>
         <div><dt>Contact number:</dt><dd>{shown(formatPhone(draft.contact || ''))}</dd></div>
+        <div><dt>Address 1:</dt><dd>{shown(draft.city)}</dd></div>
+        {draft.address2?.trim() ? <div><dt>Address 2:</dt><dd>{shown(draft.address2)}</dd></div> : null}
         <div><dt>Gender:</dt><dd>{shown(draft.gender)}</dd></div>
         <div><dt>CNIC:</dt><dd>{shown(formatCNIC(draft.cnic || ''))}</dd></div>
         <div><dt>Date of birth:</dt><dd>{shown(displayBirthDate(draft.dob || ''))}</dd></div>
