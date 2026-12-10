@@ -28,7 +28,7 @@ export const publicPages: PublicPage[] = [
     sections: [
       {
         heading: "Talk to our team",
-        text: "Email hello@hrwala.net or contact +92 305 5243737 for account support, employer enquiries and HR services. Include the job title or a description of the problem. Never send passwords or verification codes.",
+        text: "Visit 9B-Commerical, Bahria Town, Lahore. Email hello@hrwala.net or contact +92 305 5243737 for account support, employer enquiries and HR services. Include the job title or a description of the problem. Never send passwords or verification codes.",
       },
       {
         heading: "Job and account concerns",

@@ -772,19 +772,28 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			}), /* @__PURE__ */ jsxs("nav", {
 				className: "site-header-nav",
 				"aria-label": "Primary navigation",
-				children: [/* @__PURE__ */ jsx("a", {
-					href: "/",
-					"aria-current": isJobPortalActive ? "page" : void 0,
-					className: `[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isJobPortalActive ? " is-active" : ""}`,
-					"data-node-id": "5:5",
-					children: "Job Portal"
-				}), /* @__PURE__ */ jsx("a", {
-					href: "/discover",
-					"aria-current": isDiscoverActive ? "page" : void 0,
-					className: `[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isDiscoverActive ? " is-active" : ""}`,
-					"data-node-id": "5:17",
-					children: "Discover"
-				})]
+				children: [
+					/* @__PURE__ */ jsx("a", {
+						href: "/",
+						"aria-current": isJobPortalActive ? "page" : void 0,
+						className: `[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isJobPortalActive ? " is-active" : ""}`,
+						"data-node-id": "5:5",
+						children: "Job Portal"
+					}),
+					/* @__PURE__ */ jsx("a", {
+						href: "/discover",
+						"aria-current": isDiscoverActive ? "page" : void 0,
+						className: `[word-break:break-word] font-['Poppins:Medium'] leading-[normal] not-italic text-[15.059px] whitespace-nowrap design-header-link${isDiscoverActive ? " is-active" : ""}`,
+						"data-node-id": "5:17",
+						children: "Discover"
+					}),
+					/* @__PURE__ */ jsx("span", {
+						className: "site-header-coming",
+						"aria-label": "Hotliers100, coming soon",
+						title: "Coming soon",
+						children: "Hotliers100"
+					})
+				]
 			})]
 		}),
 		/* @__PURE__ */ jsx("a", {
@@ -867,19 +876,28 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				"aria-label": "Main navigation",
 				"aria-hidden": !menuOpen,
 				inert: !menuOpen,
-				children: [/* @__PURE__ */ jsx("a", {
-					href: "/",
-					className: isJobPortalActive ? "is-active" : void 0,
-					"aria-current": isJobPortalActive ? "page" : void 0,
-					onClick: () => setMenuOpen(false),
-					children: "Job Portal"
-				}), /* @__PURE__ */ jsx("a", {
-					href: "/discover",
-					className: isDiscoverActive ? "is-active" : void 0,
-					"aria-current": isDiscoverActive ? "page" : void 0,
-					onClick: () => setMenuOpen(false),
-					children: "Discover"
-				})]
+				children: [
+					/* @__PURE__ */ jsx("a", {
+						href: "/",
+						className: isJobPortalActive ? "is-active" : void 0,
+						"aria-current": isJobPortalActive ? "page" : void 0,
+						onClick: () => setMenuOpen(false),
+						children: "Job Portal"
+					}),
+					/* @__PURE__ */ jsx("a", {
+						href: "/discover",
+						className: isDiscoverActive ? "is-active" : void 0,
+						"aria-current": isDiscoverActive ? "page" : void 0,
+						onClick: () => setMenuOpen(false),
+						children: "Discover"
+					}),
+					/* @__PURE__ */ jsx("span", {
+						className: "site-header-coming",
+						"aria-label": "Hotliers100, coming soon",
+						title: "Coming soon",
+						children: "Hotliers100"
+					})
+				]
 			})]
 		})
 	] });
@@ -1248,12 +1266,31 @@ function jobSchema(job) {
 		}
 	};
 }
+// src/job-portal/option-search.ts
+var alphabet = new Intl.Collator("en", {
+	sensitivity: "base",
+	numeric: true
+});
+var compareOptionLabels = (a, b) => alphabet.compare(a.trim(), b.trim());
+var normalizeSearch = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+/** A single letter matches the start, never arbitrary letters in the middle. */
+function matchesOption(label, query) {
+	const text = normalizeSearch(label), search = normalizeSearch(query);
+	if (!search) return true;
+	if (search.length === 1) return text.startsWith(search);
+	if (text.startsWith(search)) return true;
+	const words = text.split(/[\s,|/()\-]+/).filter(Boolean);
+	return search.split(" ").every((token) => words.some((word) => word.startsWith(token)));
+}
+function alphabeticalOptions(options, label) {
+	return [...options].sort((a, b) => compareOptionLabels(label(a), label(b)));
+}
 // src/job-portal/SearchableSelect.tsx
 function normalizeOptions(options) {
-	return options.map((opt) => typeof opt === "string" ? {
+	return alphabeticalOptions(options.map((opt) => typeof opt === "string" ? {
 		label: opt,
 		value: opt
-	} : opt);
+	} : opt), (opt) => opt.label);
 }
 function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped }) {
 	const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
@@ -1267,7 +1304,6 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 	const [searching, setSearching] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const [activeGroup, setActiveGroup] = useState(null);
-	const [customMode, setCustomMode] = useState(null);
 	const root = useRef(null);
 	const inputRef = useRef(null);
 	const menuId = useId();
@@ -1297,25 +1333,22 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 	const trimmedQuery = query.trim();
 	const filtered = useMemo(() => {
 		if (!searching || !trimmedQuery) return source;
-		const q = trimmedQuery.toLowerCase();
-		return source.filter((opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q));
+		return source.filter((opt) => matchesOption(opt.label, trimmedQuery));
 	}, [
 		searching,
 		trimmedQuery,
 		source
 	]);
-	const showEmptyOption = Boolean(allowEmptyOption) && (!searching || !trimmedQuery || allowEmptyOption.toLowerCase().includes(trimmedQuery.toLowerCase()));
+	const showEmptyOption = Boolean(allowEmptyOption) && (!searching || !trimmedQuery || matchesOption(allowEmptyOption, trimmedQuery));
 	const exactMatch = source.find((opt) => opt.label.toLowerCase() === trimmedQuery.toLowerCase() || opt.value.toLowerCase() === trimmedQuery.toLowerCase());
 	const canUseCustom = allowCustom && Boolean(trimmedQuery) && !exactMatch;
 	const fallbackCustomKind = customLabel || label.toLowerCase();
-	const activeCustomKind = currentGroup ? currentGroup.customKind : grouped ? grouped.rootCustomKind : fallbackCustomKind;
-	const effectivePlaceholder = customMode ? `Type ${customMode}` : placeholder;
+	const effectivePlaceholder = placeholder.replace(/^Select or type(?:\s+|$)/i, "Search ").trim();
 	function choose(option) {
 		onChange(option.value);
 		setQuery(option.label);
 		setOpen(false);
 		setActiveGroup(null);
-		setCustomMode(null);
 		setSearching(false);
 		setActiveIndex(-1);
 	}
@@ -1324,24 +1357,8 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 		setQuery("");
 		setOpen(false);
 		setActiveGroup(null);
-		setCustomMode(null);
 		setSearching(false);
 		setActiveIndex(-1);
-	}
-	function startCustomEntry(kind) {
-		setCustomMode(kind);
-		setOpen(false);
-		setActiveGroup(null);
-		setSearching(false);
-		setActiveIndex(-1);
-		if (query.trim().toLowerCase() === "other college / university") {
-			setQuery("");
-			onChange("");
-		}
-		requestAnimationFrame(() => {
-			inputRef.current?.focus();
-			inputRef.current?.select();
-		});
 	}
 	useEffect(() => {
 		if (open && activeIndex >= 0) root.current?.querySelector(`[data-ss-idx="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" });
@@ -1371,9 +1388,9 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 				required,
 				disabled,
 				onFocus: () => {
-					if (disabled || customMode) return;
+					if (disabled) return;
 					setOpen(true);
-					setSearching(false);
+					setSearching(Boolean(query.trim()));
 					setActiveIndex(-1);
 				},
 				onChange: (event) => {
@@ -1381,7 +1398,7 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 					setQuery(next);
 					setSearching(true);
 					setActiveIndex(-1);
-					if (!customMode && !disabled) setOpen(true);
+					if (!disabled) setOpen(true);
 					if (!next.trim()) {
 						onChange("");
 						return;
@@ -1403,7 +1420,6 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 					if (event.key === "Escape") {
 						setOpen(false);
 						setActiveGroup(null);
-						setCustomMode(null);
 						setSearching(false);
 						setActiveIndex(-1);
 					} else if (event.key === "ArrowDown") {
@@ -1423,7 +1439,7 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 						} else if (exactMatch) {
 							event.preventDefault();
 							choose(exactMatch);
-						} else if (allowCustom && (customMode || canUseCustom)) {
+						} else if (allowCustom && canUseCustom) {
 							event.preventDefault();
 							choose({
 								label: trimmedQuery,
@@ -1441,8 +1457,7 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 				onMouseDown: (e) => e.preventDefault(),
 				onClick: () => {
 					if (disabled) return;
-					setCustomMode(null);
-					setSearching(false);
+					setSearching(Boolean(query.trim()));
 					setActiveGroup(null);
 					setActiveIndex(-1);
 					setOpen((current) => !current);
@@ -1456,9 +1471,9 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 			open && !disabled && /* @__PURE__ */ jsx("div", {
 				className: "searchable-select-menu",
 				id: menuId,
-				children: grouped && !activeGroup && (!searching || !trimmedQuery) ? /* @__PURE__ */ jsxs("div", {
+				children: grouped && !activeGroup && (!searching || !trimmedQuery) ? /* @__PURE__ */ jsx("div", {
 					className: "searchable-select-groups",
-					children: [grouped.groups.map((grp) => /* @__PURE__ */ jsxs("button", {
+					children: alphabeticalOptions(grouped.groups, (group) => group.label).map((grp) => /* @__PURE__ */ jsxs("button", {
 						type: "button",
 						onClick: () => {
 							setActiveGroup(grp.label);
@@ -1473,61 +1488,35 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 								children: /* @__PURE__ */ jsx("path", { d: "m2 2 4 4-4 4" })
 							})
 						]
-					}, grp.label)), allowCustom && /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "searchable-select-custom-entry",
-						onClick: () => startCustomEntry(grouped.rootCustomKind),
-						children: `+ Type custom ${grouped.rootCustomKind}`
-					})]
-				}) : /* @__PURE__ */ jsxs(Fragment, { children: [
-					grouped && activeGroup && /* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "searchable-select-back",
-						onClick: () => {
-							setActiveGroup(null);
-							setActiveIndex(-1);
-						},
-						children: ["‹ ", activeGroup]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "searchable-select-list",
-						children: [selectableItems.map((item, idx) => {
-							if (item.kind === "empty") return /* @__PURE__ */ jsx("button", {
-								type: "button",
-								"data-ss-idx": idx,
-								className: `${!value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
-								onClick: clearSelection,
-								children: allowEmptyOption
-							}, "__empty__");
-							const { opt } = item;
-							return /* @__PURE__ */ jsx("button", {
-								type: "button",
-								"data-ss-idx": idx,
-								className: `${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
-								onClick: () => choose(opt),
-								children: opt.label
-							}, opt.value);
-						}), !filtered.length && !canUseCustom && /* @__PURE__ */ jsx("p", { children: `No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found` })]
-					}),
-					allowCustom && (canUseCustom ? /* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "searchable-select-custom-footer",
-						onClick: () => choose({
-							label: trimmedQuery,
-							value: trimmedQuery
-						}),
-						children: [
-							"Use “",
-							trimmedQuery,
-							"”"
-						]
-					}) : /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "searchable-select-custom-footer",
-						onClick: () => startCustomEntry(activeCustomKind),
-						children: `+ Type custom ${activeCustomKind}`
-					}))
-				] })
+					}, grp.label))
+				}) : /* @__PURE__ */ jsxs(Fragment, { children: [grouped && activeGroup && /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					className: "searchable-select-back",
+					onClick: () => {
+						setActiveGroup(null);
+						setActiveIndex(-1);
+					},
+					children: ["‹ ", activeGroup]
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "searchable-select-list",
+					children: [selectableItems.map((item, idx) => {
+						if (item.kind === "empty") return /* @__PURE__ */ jsx("button", {
+							type: "button",
+							"data-ss-idx": idx,
+							className: `${!value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
+							onClick: clearSelection,
+							children: allowEmptyOption
+						}, "__empty__");
+						const { opt } = item;
+						return /* @__PURE__ */ jsx("button", {
+							type: "button",
+							"data-ss-idx": idx,
+							className: `${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
+							onClick: () => choose(opt),
+							children: opt.label
+						}, opt.value);
+					}), !filtered.length && /* @__PURE__ */ jsx("p", { children: `No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found` })]
+				})] })
 			})
 		]
 	});
@@ -2394,7 +2383,7 @@ function JobPreviewSheet({ job, onClose }) {
 								"aria-label": "Choose saved CV",
 								value: cvs.indexOf(cv),
 								onChange: (e) => setCv(cvs[Number(e.target.value)]),
-								children: cvs.map((file, i) => /* @__PURE__ */ jsx("option", {
+								children: [...cvs.entries()].sort(([, a], [, b]) => compareOptionLabels(a.name, b.name)).map(([i, file]) => /* @__PURE__ */ jsx("option", {
 									value: i,
 									children: file.name
 								}, i))
@@ -3100,11 +3089,11 @@ function ContactForm() {
 							defaultValue: "General Inquiry",
 							name: "inquiry",
 							children: [
-								/* @__PURE__ */ jsx("option", { children: "General Inquiry" }),
-								/* @__PURE__ */ jsx("option", { children: "Job Seeker Support" }),
+								/* @__PURE__ */ jsx("option", { children: "Certifications" }),
 								/* @__PURE__ */ jsx("option", { children: "Employer Recruitment" }),
+								/* @__PURE__ */ jsx("option", { children: "General Inquiry" }),
 								/* @__PURE__ */ jsx("option", { children: "HR Services" }),
-								/* @__PURE__ */ jsx("option", { children: "Certifications" })
+								/* @__PURE__ */ jsx("option", { children: "Job Seeker Support" })
 							]
 						})]
 					}),
@@ -8894,20 +8883,22 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 	const root = useRef(null);
 	const input = useRef(null);
 	const id = useId();
-	const cities = useMemo(() => pakistanCities.filter((city) => city.toLowerCase().includes(value.trim().toLowerCase())), [value]);
+	const cities = useMemo(() => alphabeticalOptions(pakistanCities.filter((city) => matchesOption(city, value)), (city) => city), [value]);
 	const options = useMemo(() => {
-		const result = [{
-			label: "All cities",
-			value: ""
-		}, ...cities.map((city) => ({
+		const result = [...cities.map((city) => ({
 			label: city,
 			value: city
 		}))];
-		if (allowRemote && "remote".includes(value.trim().toLowerCase())) result.push({
+		if (allowRemote && matchesOption("Remote", value)) result.push({
 			label: "Remote",
 			value: "Remote"
 		});
-		return result;
+		const sorted = alphabeticalOptions(result, (option) => option.label);
+		if (!value.trim() || matchesOption("All cities", value)) sorted.unshift({
+			label: "All cities",
+			value: ""
+		});
+		return sorted;
 	}, [
 		allowRemote,
 		cities,
@@ -13229,7 +13220,7 @@ var publicPages = [
 		description: "Contact the HRwala team for account help, recruitment and HR service enquiries.",
 		sections: [{
 			heading: "Talk to our team",
-			text: "Email hello@hrwala.net or contact +92 305 5243737 for account support, employer enquiries and HR services. Include the job title or a description of the problem. Never send passwords or verification codes."
+			text: "Visit 9B-Commerical, Bahria Town, Lahore. Email hello@hrwala.net or contact +92 305 5243737 for account support, employer enquiries and HR services. Include the job title or a description of the problem. Never send passwords or verification codes."
 		}, {
 			heading: "Job and account concerns",
 			text: "If a vacancy appears misleading or a message asks for payment or sensitive information, report the job and employer name to hello@hrwala.net. Avoid sending identity documents until you have checked who is requesting them."

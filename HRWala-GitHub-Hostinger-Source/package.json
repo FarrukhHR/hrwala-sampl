@@ -11,7 +11,8 @@
     "check:security": "node scripts/check-server-security.mjs && node scripts/check-support-security.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "check:agents": "node scripts/check-agent-readiness.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",

@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Content-Signal: search=yes, ai-train=no
 Disallow: /dashboard
 Disallow: /employer-dashboard
 Disallow: /login

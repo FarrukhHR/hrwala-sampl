@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "hrwala-public",
+    "title": "HRwala public information",
+    "version": "1.0.0"
+  },
+  "name": "hrwala-public",
+  "description": "Read-only public site information. No access to accounts, CVs, candidates or applications.",
+  "documentationUrl": "https://hrwala.net/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://hrwala.net/mcp"
+  },
+  "capabilities": {
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  }
+}

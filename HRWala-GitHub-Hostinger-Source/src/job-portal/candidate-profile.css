@@ -294,3 +294,18 @@
 }
 
 .candidate-profile-resume .candidate-profile-competencies-sec{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}
+
+/* Compact identity block with a softly rounded square portrait. */
+.candidate-profile-resume .candidate-profile-photo,
+.candidate-profile-resume .candidate-profile-initials{border-radius:12px;object-position:center 30%;border:1px solid #dbe7f6}
+.candidate-profile-resume .candidate-profile-person{gap:18px;align-items:center}
+.candidate-profile-resume .candidate-profile-name h1{margin:0 0 3px;line-height:1.12}
+.candidate-profile-resume .candidate-profile-name .candidate-profile-headline-tags{margin:0 0 5px;line-height:1.35}
+.candidate-profile-resume .candidate-profile-contact{gap:1px}
+.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:13px;line-height:1.35}
+.candidate-profile-resume .candidate-profile-identity{padding-bottom:12px;margin-bottom:12px}
+@media(max-width:520px){
+ .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{border-radius:10px}
+ .candidate-profile-resume .candidate-profile-person{gap:14px;align-items:flex-start}
+ .candidate-profile-resume .candidate-profile-contact p{font-size:12px;line-height:1.4}
+}

@@ -1,3 +1,4 @@
+import { organizationSchema, serviceSchema, hrServiceSchema } from "./business-schema";
 import { publicPages, cityPages } from "./public-content";
 export const SITE_ORIGIN = "https://hrwala.net";
 export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
@@ -34,16 +35,7 @@ type RouteSeoConfig = {
   schema?: object[];
 };
 
-const ORGANIZATION_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "HRwala.net",
-  url: `${SITE_ORIGIN}/`,
-  logo: `${SITE_ORIGIN}/hrwala-app/icon-512.png`,
-  email: "hello@hrwala.net",
-  telephone: "+92-305-5243737",
-  areaServed: "PK",
-};
+const ORGANIZATION_SCHEMA = organizationSchema;
 
 const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
@@ -75,7 +67,7 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
 
   if (clean === "/candidates") return { title: "Employee Portal | HRwala.net", description: "Explore employee profiles, qualifications and skills on HRwala.net.", robots: "index, follow", canonical: `${SITE_ORIGIN}/candidates` };
   const publicPage = publicPages.find(p=>p.path===clean);
-  if (publicPage) return { title:`${publicPage.title} | HRwala.net`, description:publicPage.description, robots:"index, follow", canonical:`${SITE_ORIGIN}${clean}` };
+  if (publicPage) return { title:`${publicPage.title} | HRwala.net`, description:publicPage.description, robots:"index, follow", canonical:`${SITE_ORIGIN}${clean}`, schema: publicPage.path.startsWith("/blog/") ? [{ "@context":"https://schema.org", "@type":"Article", headline:publicPage.title, description:publicPage.description, mainEntityOfPage:`${SITE_ORIGIN}${clean}`, publisher: { "@id": "https://hrwala.net/#organization" } }, ORGANIZATION_SCHEMA] : [ORGANIZATION_SCHEMA] };
   const city = cityPages.find(p=>p.path===clean);
   if(city) return {title:`${city.title} | HRwala.net`,description:`Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${SITE_ORIGIN}${clean}`};
   if (/^\/jobs\/[^/]+$/.test(clean)) return {title:"Job Details | HRwala.net",description:"View this job and its application requirements on HRwala.net.",robots:"noindex, follow",canonical:`${SITE_ORIGIN}${clean}`};
@@ -87,7 +79,7 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
         "Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.",
       robots: "index, follow",
       canonical: `${SITE_ORIGIN}/`,
-      schema: [ORGANIZATION_SCHEMA, WEBSITE_SCHEMA],
+      schema: [ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, serviceSchema],
     };
   }
 
@@ -99,7 +91,7 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
         "Learn about HRwala.net, our A' La Carte HR services, HRwala HR software, HR certifications, leadership team and partner network across Pakistan.",
       robots: "index, follow",
       canonical: `${SITE_ORIGIN}/discover`,
-      schema: [ORGANIZATION_SCHEMA, FAQ_SCHEMA],
+      schema: [ORGANIZATION_SCHEMA, FAQ_SCHEMA, hrServiceSchema],
     };
   }
 

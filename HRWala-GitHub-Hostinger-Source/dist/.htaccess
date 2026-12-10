@@ -2,9 +2,17 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_mime.c>
   AddType text/javascript .js .mjs
+  AddType text/markdown .md
 </IfModule>
 
 <IfModule mod_headers.c>
+  <FilesMatch "^(index\.(html|md))?$">
+    Header always merge Vary "Accept"
+    Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
+  </FilesMatch>
+  <Files "server-card.json">
+    Header always set Access-Control-Allow-Origin "*"
+  </Files>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
@@ -38,6 +46,11 @@ ErrorDocument 404 /404.html
 
   # Keep the generated Node renderer internal.
   RewriteRule ^server(?:/|$) - [R=404,L,NC]
+
+  RewriteRule ^mcp/?$ mcp.php [L]
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{HTTP_ACCEPT} !text/markdown[[:space:]]*;[[:space:]]*q=0([.]0*)?([,[:space:]]|$) [NC]
+  RewriteRule ^$ index.md [L]
 
   # Serve existing static files directly, and map root / to index.html
   RewriteCond %{REQUEST_FILENAME} -f

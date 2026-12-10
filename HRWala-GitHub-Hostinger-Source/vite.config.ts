@@ -1,3 +1,5 @@
+import { organizationSchema, serviceSchema, hrServiceSchema } from "./src/job-portal/business-schema.ts";
+import { resolveRouteSeo } from "./src/job-portal/seo.ts";
 import { publicPages, cityPages } from "./src/job-portal/public-content.ts";
 import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
 import { build as buildSsr, createServer, defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
@@ -486,16 +488,7 @@ function hrwalaSeoPrerender(): Plugin {
     },
   ]
 
-  const orgSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'HRwala.net',
-    url: `${siteOrigin}/`,
-    logo: `${siteOrigin}/hrwala-app/icon-512.png`,
-    email: 'hello@hrwala.net',
-    telephone: '+92-305-5243737',
-    areaServed: 'PK',
-  }
+  const orgSchema = organizationSchema;
 
   const websiteSchema = {
     '@context': 'https://schema.org',
@@ -646,7 +639,7 @@ function hrwalaSeoPrerender(): Plugin {
             'Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.',
           robots: 'index, follow',
           canonical: `${siteOrigin}/`,
-          schemas: [orgSchema, websiteSchema],
+          schemas: [orgSchema, websiteSchema, serviceSchema],
           prerenderBody: homeBody,
         },
         {
@@ -657,7 +650,7 @@ function hrwalaSeoPrerender(): Plugin {
             "Learn about HRwala.net, our A' La Carte HR services, HRwala HR software, HR certifications, leadership team and partner network across Pakistan.",
           robots: 'index, follow',
           canonical: `${siteOrigin}/discover`,
-          schemas: [orgSchema, faqSchema],
+          schemas: [orgSchema, faqSchema, hrServiceSchema],
           prerenderBody: discoverBody,
         },
         {
@@ -754,7 +747,20 @@ function hrwalaSeoPrerender(): Plugin {
       routes.find(route=>route.fileName === "jobs.html")!.prerenderBody += `<section><h2>Current vacancies</h2><ul>${jobLinks || "<li>No open jobs right now.</li>"}</ul></section>`;
       routes.find(route=>route.fileName === "index.html")!.prerenderBody += `<section><h2>Latest jobs</h2><ul>${jobLinks}</ul><p><a href="/blog">Career guides</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a></p></section>`;
       for(const job of liveJobs) routes.push({fileName:`${jobPath(job).slice(1)}.html`,title:`${job.jobTitle} at ${job.companyName} | HRwala`,description:`${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,robots:"index, follow",canonical:`${siteOrigin}${jobPath(job)}`,schemas:[jobSchema(job)],prerenderBody:`${sharedNav}<main><h1>${esc(job.jobTitle)}</h1><p>${esc(job.companyName)} | ${esc(job.location)} | ${esc(job.jobType)}</p><p>${esc(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${esc(job.postedAt)} | Apply by: ${esc(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${esc(job.roleSpecs)}</p><h2>Requirements</h2><p>${esc(job.education)} | ${esc(job.experienceYears)} | ${esc(job.skills)}</p><h2>Benefits</h2><p>${esc(job.benefits)}</p><a href="${jobPath(job)}#apply">Apply for this job</a></main>${sharedFooter}`});
-      const urls=routes.filter(route=>route.robots.startsWith("index")).map(route=>`  <url><loc>${esc(route.canonical)}</loc></url>`).join("\n");
+      // Content fingerprints retain lastmod across rebuilds until published content changes.
+      const historyFile = path.resolve(import.meta.dirname, 'agent-lastmod.json');
+      const history = JSON.parse(fs.readFileSync(historyFile, 'utf8')) as Record<string, {hash:string; lastmod:string}>;
+      const { createHash } = await import('node:crypto');
+      const dates: Record<string,string> = {};
+      for (const route of routes.filter(r=>r.robots.startsWith('index'))) {
+        const hash = createHash('sha256').update(JSON.stringify([route.title,route.description,route.prerenderBody,route.schemas])).digest('hex');
+        const previous = history[route.canonical];
+        const lastmod = previous?.hash === hash ? previous.lastmod : new Date().toISOString();
+        history[route.canonical] = {hash,lastmod}; dates[new URL(route.canonical).pathname] = lastmod;
+      }
+      fs.writeFileSync(historyFile, JSON.stringify(history,null,2)+'\n');
+      fs.writeFileSync(path.join(distDir,'page-lastmod.json'),JSON.stringify(dates));
+      const urls=routes.filter(route=>route.robots.startsWith("index")).map(route=>`  <url><loc>${esc(route.canonical)}</loc><lastmod>${dates[new URL(route.canonical).pathname]}</lastmod></url>`).join("\n");
       fs.writeFileSync(path.join(distDir,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
       fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path)]));
       // Bundle its imports too: transpiling this file alone left a missing
@@ -781,7 +787,7 @@ function hrwalaSeoPrerender(): Plugin {
           description: route.description,
           robots: route.robots,
           canonical: route.canonical,
-          schemas: route.schemas,
+          schemas: route.schemas || resolveRouteSeo(new URL(route.canonical).pathname).schema,
           prerenderBody: route.prerenderBody,
           publicJobs,
           publicJob: liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,

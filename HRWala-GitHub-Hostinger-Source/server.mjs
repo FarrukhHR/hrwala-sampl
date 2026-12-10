@@ -1,3 +1,4 @@
+import { handleMcp } from "./agent-mcp.mjs";
 import { renderPublicRoute } from "./dist/server/prerender.mjs";
 import http from "node:http";
 import fs from "node:fs/promises";
@@ -35,7 +36,7 @@ async function jobs(id) {
     result.push(
       ...rows
         .filter((r) => !r.payload.timeline || r.payload.timeline >= today)
-        .map((r) => ({ ...r.payload, id: r.id, postedAt: r.created_at, status: r.status })),
+        .map((r) => ({ ...r.payload, id: r.id, postedAt: r.created_at, updatedAt: r.updated_at || r.created_at, status: r.status })),
     );
     if (rows.length < 500) break;
   }
@@ -66,6 +67,7 @@ const mime = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".json": "application/json",
   ".png": "image/png",
@@ -102,8 +104,16 @@ export const server = http.createServer(async (req, res) => {
     if (decodedPath.includes("\\") || decodedPath.includes("\0") || decodedPath.split("/").some(segment => segment === ".." || (segment.startsWith(".") && segment !== ".well-known"))) {
       send(400, "Bad request", "text/plain"); return;
     }
-    if (/^\/server(?:\/|$)/i.test(decodedPath) || /\.map$/i.test(decodedPath)) {
+    if (/^\/server(?:\/|$)/i.test(decodedPath) || /\.(map|php)$/i.test(decodedPath)) {
       send(404, "Not found", "text/plain"); return;
+    }
+    if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
+      await handleMcp(req,res,()=>fs.readFile(path.join(dist,"llms.txt"),"utf8")); return;
+    }
+    if (url.pathname === "/.well-known/mcp/server-card.json") res.setHeader("Access-Control-Allow-Origin", "*");
+    if (url.pathname === "/") {
+      res.setHeader("Vary", "Accept");
+      res.setHeader("Link", '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"');
     }
     if (!["GET", "HEAD"].includes(req.method)) {
       send(405, "Method not allowed", "text/plain");
@@ -131,6 +141,12 @@ export const server = http.createServer(async (req, res) => {
       res.end();
       return;
     }
+    const markdown = (req.headers.accept || "").split(",").some(value => {
+      const [type, ...parameters] = value.trim().split(";");
+      const quality = parameters.find(p=>p.trim().startsWith("q="));
+      return type.toLowerCase() === "text/markdown" && (!quality || Number(quality.trim().slice(2)) > 0);
+    });
+    if (url.pathname === "/" && markdown) { send(200, await fs.readFile(path.join(dist,"index.md")), mime[".md"]); return; }
     if (url.pathname === "/" || url.pathname === "/jobs") {
       const current = await jobs();
       let html = await fs.readFile(
@@ -143,10 +159,15 @@ export const server = http.createServer(async (req, res) => {
       return;
     }
     if (url.pathname === "/sitemap.xml") {
-      const urls = ["/", "/discover", "/jobs", ...pages, ...(await jobs()).map(jobPath)];
+      const currentJobs = await jobs();
+      const dates = JSON.parse(await fs.readFile(path.join(dist,"page-lastmod.json"),"utf8"));
+      const urls = [...new Set(["/", "/discover", "/jobs", ...pages, ...currentJobs.map(jobPath)])];
+      for (const job of currentJobs) dates[jobPath(job)] = job.updatedAt || job.postedAt;
+      const latest = currentJobs.map(j=>j.updatedAt || j.postedAt).sort().at(-1);
+      for (const listing of ["/", "/jobs"]) if (latest && latest > dates[listing]) dates[listing] = latest;
       send(
         200,
-        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://hrwala.net${escape(p)}</loc></url>`).join("")}</urlset>`,
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://hrwala.net${escape(p)}</loc><lastmod>${escape(dates[p])}</lastmod></url>`).join("")}</urlset>`,
         mime[".xml"],
       );
       return;
