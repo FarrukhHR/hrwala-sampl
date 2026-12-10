@@ -70,7 +70,6 @@ export default function SearchableSelect({
   const [searching, setSearching] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
-  const [customMode, setCustomMode] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const menuId = useId();
@@ -128,19 +127,13 @@ export default function SearchableSelect({
   const canUseCustom = allowCustom && Boolean(trimmedQuery) && !exactMatch;
 
   const fallbackCustomKind = customLabel || label.toLowerCase();
-  const activeCustomKind = currentGroup
-    ? currentGroup.customKind
-    : grouped
-      ? grouped.rootCustomKind
-      : fallbackCustomKind;
-  const effectivePlaceholder = customMode ? `Type ${customMode}` : placeholder;
+  const effectivePlaceholder = placeholder.replace(/^Select or type(?:\s+|$)/i, "Search ").trim();
 
   function choose(option: NormalizedOption) {
     onChange(option.value);
     setQuery(option.label);
     setOpen(false);
     setActiveGroup(null);
-    setCustomMode(null);
     setSearching(false);
     setActiveIndex(-1);
   }
@@ -150,25 +143,8 @@ export default function SearchableSelect({
     setQuery("");
     setOpen(false);
     setActiveGroup(null);
-    setCustomMode(null);
     setSearching(false);
     setActiveIndex(-1);
-  }
-
-  function startCustomEntry(kind: string) {
-    setCustomMode(kind);
-    setOpen(false);
-    setActiveGroup(null);
-    setSearching(false);
-    setActiveIndex(-1);
-    if (query.trim().toLowerCase() === "other college / university") {
-      setQuery("");
-      onChange("");
-    }
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    });
   }
 
   useEffect(() => {
@@ -203,7 +179,7 @@ export default function SearchableSelect({
         required={required}
         disabled={disabled}
         onFocus={() => {
-          if (disabled || customMode) return;
+          if (disabled) return;
           setOpen(true);
           setSearching(false);
           setActiveIndex(-1);
@@ -213,7 +189,7 @@ export default function SearchableSelect({
           setQuery(next);
           setSearching(true);
           setActiveIndex(-1);
-          if (!customMode && !disabled) setOpen(true);
+          if (!disabled) setOpen(true);
 
           if (!next.trim()) {
             onChange("");
@@ -249,8 +225,7 @@ export default function SearchableSelect({
           if (event.key === "Escape") {
             setOpen(false);
             setActiveGroup(null);
-            setCustomMode(null);
-            setSearching(false);
+                    setSearching(false);
             setActiveIndex(-1);
           } else if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -271,7 +246,7 @@ export default function SearchableSelect({
             } else if (exactMatch) {
               event.preventDefault();
               choose(exactMatch);
-            } else if (allowCustom && (customMode || canUseCustom)) {
+            } else if (allowCustom && canUseCustom) {
               event.preventDefault();
               choose({ label: trimmedQuery, value: trimmedQuery });
             }
@@ -286,8 +261,7 @@ export default function SearchableSelect({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (disabled) return;
-          setCustomMode(null);
-          setSearching(false);
+                setSearching(false);
           setActiveGroup(null);
           setActiveIndex(-1);
           setOpen((current) => !current);
@@ -317,15 +291,7 @@ export default function SearchableSelect({
                   </svg>
                 </button>
               ))}
-              {allowCustom && (
-                <button
-                  type="button"
-                  className="searchable-select-custom-entry"
-                  onClick={() => startCustomEntry(grouped.rootCustomKind)}
-                >
-                  {`+ Type custom ${grouped.rootCustomKind}`}
-                </button>
-              )}
+
             </div>
           ) : (
             <>
@@ -369,30 +335,13 @@ export default function SearchableSelect({
                     </button>
                   );
                 })}
-                {!filtered.length && !canUseCustom && (
+                {!filtered.length && (
                   <p>
                     {`No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found`}
                   </p>
                 )}
               </div>
-              {allowCustom &&
-                (canUseCustom ? (
-                  <button
-                    type="button"
-                    className="searchable-select-custom-footer"
-                    onClick={() => choose({ label: trimmedQuery, value: trimmedQuery })}
-                  >
-                    Use “{trimmedQuery}”
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="searchable-select-custom-footer"
-                    onClick={() => startCustomEntry(activeCustomKind)}
-                  >
-                    {`+ Type custom ${activeCustomKind}`}
-                  </button>
-                ))}
+
             </>
           )}
         </div>
