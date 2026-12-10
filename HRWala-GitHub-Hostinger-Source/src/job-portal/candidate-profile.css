@@ -192,3 +192,17 @@
  .candidate-profile-actionbar .candidate-profile-actions{justify-content:stretch}
  .candidate-profile-actionbar .candidate-profile-edit{flex:1;min-width:0}
 }
+
+/* Compact CV-style identity details. */
+.candidate-profile-resume .candidate-profile-name{color:#000;letter-spacing:normal;word-spacing:normal}
+.candidate-profile-resume .candidate-profile-name h1{color:#000;font-weight:900;letter-spacing:normal;word-spacing:normal;margin-bottom:6px}
+.candidate-profile-resume .candidate-profile-headline-tags{color:#000;margin:0 0 6px;font-size:13px;font-weight:500;letter-spacing:normal;word-spacing:normal}
+.candidate-profile-resume .candidate-profile-contact{gap:2px;color:#000;letter-spacing:normal;word-spacing:normal}
+.candidate-profile-resume .candidate-profile-contact p{display:block;margin:0;font-size:12.5px;line-height:1.6;color:#000}
+.candidate-profile-resume .candidate-profile-contact p.candidate-profile-contact-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0}
+.candidate-profile-contact-item{white-space:nowrap}
+.candidate-profile-resume .candidate-profile-contact strong{color:#000;font-weight:600}
+.candidate-profile-resume .candidate-profile-contact a{color:#000;text-decoration:none;font-weight:400;transition:color 220ms ease}
+.candidate-profile-resume .candidate-profile-contact a:hover,.candidate-profile-resume .candidate-profile-contact a:focus-visible{color:#0144ab;text-decoration:none}
+@media(max-width:520px){.candidate-profile-resume .candidate-profile-contact p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.candidate-profile-resume .candidate-profile-contact a{transition:none}}

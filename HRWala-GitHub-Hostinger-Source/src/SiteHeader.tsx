@@ -1,3 +1,4 @@
+import "./site-header.css";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
 import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
@@ -191,6 +192,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           >
             Discover
           </a>
+          <span className="site-header-coming" aria-label="Hotliers100, coming soon" title="Coming soon">Hotliers100</span>
         </nav>
       </div>
 
@@ -288,6 +290,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           >
             Discover
           </a>
+          <span className="site-header-coming" aria-label="Hotliers100, coming soon" title="Coming soon">Hotliers100</span>
         </nav>
       </div>
     </>

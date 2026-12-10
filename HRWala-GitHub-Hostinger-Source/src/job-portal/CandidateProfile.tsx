@@ -77,10 +77,13 @@ export default function CandidateProfile(props: CandidateProfileProps) {
           <h1>{name}</h1>
           {uniqueHeadline && <p className="candidate-profile-headline-tags">{uniqueHeadline}</p>}
           <div className="candidate-profile-contact">
-            {phoneText && <p><span className="candidate-profile-contact-label">Contact</span><a href={`tel:${phoneText.replace(/\s/g, '')}`}>{phoneText}</a></p>}
-            {emailText && <p><span className="candidate-profile-contact-label">Email</span><a href={`mailto:${emailText}`}>{emailText}</a></p>}
-            {draft.city?.trim() && <p><span className="candidate-profile-contact-label">Address 1</span><span>{draft.city.trim()}</span></p>}
-            {draft.address2?.trim() && <p><span className="candidate-profile-contact-label">Address 2</span><span>{draft.address2.trim()}</span></p>}
+            {(phoneText || emailText) && <p className="candidate-profile-contact-line">
+              {phoneText && <span className="candidate-profile-contact-item"><strong>Contact:</strong> <a href={`tel:${phoneText.replace(/\s/g, '')}`}>{phoneText}</a></span>}
+              {phoneText && emailText && <span className="candidate-profile-contact-separator" aria-hidden="true">&bull;</span>}
+              {emailText && <a href={`mailto:${emailText}`} aria-label={`Email ${emailText}`}>{emailText}</a>}
+            </p>}
+            {draft.city?.trim() && <p><strong>Address 1:</strong> {draft.city.trim()}</p>}
+            {draft.address2?.trim() && <p><strong>Address 2:</strong> {draft.address2.trim()}</p>}
           </div>
         </div>
       </div>
