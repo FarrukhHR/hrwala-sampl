@@ -206,3 +206,35 @@
 .candidate-profile-resume .candidate-profile-contact a:hover,.candidate-profile-resume .candidate-profile-contact a:focus-visible{color:#0144ab;text-decoration:none}
 @media(max-width:520px){.candidate-profile-resume .candidate-profile-contact p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.candidate-profile-resume .candidate-profile-contact a{transition:none}}
+
+/* Profile sections share the compact black typography of the identity block. */
+.candidate-profile-resume .candidate-profile-section{margin-bottom:24px}
+.candidate-profile-resume .candidate-profile-section h2{color:#000;border-bottom:1px solid #e5e7eb;font-size:18px;font-weight:700;padding-bottom:9px;margin-bottom:13px}
+.candidate-profile-resume .candidate-profile-personal dl{gap:9px 24px}
+.candidate-profile-resume .candidate-profile-personal dl>div{font-size:13px;line-height:1.6;gap:5px;color:#000}
+.candidate-profile-resume .candidate-profile-personal dt{color:#000;font-weight:600}
+.candidate-profile-resume .candidate-profile-personal dd{color:#000;font-weight:400}
+.candidate-profile-resume .candidate-resume-competencies{columns:auto;font-size:13px;line-height:1.7;color:#000;padding-left:18px}
+.candidate-profile-resume .candidate-resume-competencies li{margin-bottom:6px;color:#000}
+.candidate-profile-resume .candidate-resume-skill-meta{color:#000}
+.candidate-profile-resume .candidate-resume-job{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid #edf0f4}
+.candidate-profile-resume .candidate-resume-job:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.candidate-profile-resume .candidate-resume-job-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px 24px;margin-bottom:10px}
+.candidate-resume-job-identity{min-width:0}
+.candidate-profile-resume .candidate-resume-job-heading h3{color:#000;font-size:14px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.candidate-profile-resume .candidate-resume-job p.candidate-resume-job-company{margin:3px 0 0;color:#000;font-size:12.5px;line-height:1.6;font-weight:400}
+.candidate-resume-job-dates{display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#000;font-size:12px;line-height:1.6;white-space:nowrap}
+.candidate-resume-job-dates small{font-size:11px;font-weight:400}
+.candidate-profile-resume .candidate-resume-description,
+.candidate-profile-resume .candidate-resume-description .resp-rich-content,
+.candidate-profile-resume .candidate-resume-job p,
+.candidate-profile-resume .candidate-resume-job li{color:#000;font-size:13px;line-height:1.75}
+.candidate-profile-resume .candidate-resume-description p{margin:0 0 6px}
+.candidate-profile-resume .candidate-resume-job ul,.candidate-profile-resume .candidate-resume-job ol{margin:5px 0;padding-left:19px}
+.candidate-profile-resume .candidate-resume-extra-field h3{color:#000;font-size:14px}
+.candidate-profile-resume .candidate-profile-section th{color:#000;font-size:12px;font-weight:600}
+.candidate-profile-resume .candidate-profile-section td{color:#000;font-size:13px}
+@media(max-width:600px){
+ .candidate-profile-resume .candidate-resume-job-heading{grid-template-columns:minmax(0,1fr);gap:5px}
+ .candidate-resume-job-dates{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 12px;white-space:normal}
+}

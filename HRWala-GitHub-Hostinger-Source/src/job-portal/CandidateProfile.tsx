@@ -126,7 +126,6 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
       <h2>Professional Experience</h2>
       {populatedExperiences.length ? populatedExperiences.map((row, index) => {
-        const title = [row[0], row[1]].filter(Boolean).join(' | ');
         const city = row[2]?.trim() ? ` (${row[2].trim()})` : '';
         const dateRange = [row[3], row[4]].filter(Boolean).join(' – ');
         const period = row[5]?.trim() ? ` · ${row[5].trim()}` : '';
@@ -136,8 +135,11 @@ export default function CandidateProfile(props: CandidateProfileProps) {
         return (
           <article className="candidate-resume-job" key={index}>
             <div className="candidate-resume-job-heading">
-              <h3>{title || 'Not provided'}{city}</h3>
-              {(dateRange || period) && <span>{dateRange}{period}</span>}
+              <div className="candidate-resume-job-identity">
+                <h3>{row[0]?.trim() || 'Experience'}</h3>
+                {(row[1]?.trim() || city) && <p className="candidate-resume-job-company">{row[1]?.trim()}{city}</p>}
+              </div>
+              {(dateRange || period) && <div className="candidate-resume-job-dates"><span>{dateRange}</span>{row[5]?.trim() && <small>{row[5].trim()}</small>}</div>}
             </div>
             {hasResp && (
               <div className="candidate-resume-description">
