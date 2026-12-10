@@ -155,7 +155,7 @@ export default function EmployerSettings({
   if (mode === "privacy") {
     return (
       <section className="employer-settings is-privacy" aria-label="Account and Privacy">
-        <h2>Account &amp; Privacy</h2>
+        <h2>Account</h2>
         <div className="esettings-divider" aria-hidden="true" />
 
         <div className="esettings-email-section">

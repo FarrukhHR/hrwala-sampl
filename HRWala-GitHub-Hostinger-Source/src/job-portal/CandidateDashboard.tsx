@@ -1018,15 +1018,18 @@ export default function CandidateDashboard() {
           setProfileReady(true);
           window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
         } catch (error) {
-          if (active) setProfileLoadError(error instanceof Error ? error.message : "Unable to load your profile. Please try again.");
+          if (active) {
+            const msg = error instanceof Error && !/failed to fetch/i.test(error.message)
+              ? error.message
+              : "Unable to load your profile right now. Please check your connection and try again.";
+            setProfileLoadError(msg);
+          }
         }
         return;
       }
-      setProfileReady(true);
-      if (!stored.fullName || !stored.email) {
-        history.replaceState({}, "", "/signup?intent=find");
-        window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
-      }
+      if (error && (!error.status || error.status >= 500)) return;
+      history.replaceState({}, "", "/login?intent=find");
+      window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
     });
     return () => {
       active = false;

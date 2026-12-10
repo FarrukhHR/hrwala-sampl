@@ -12384,6 +12384,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		let active = true;
 		supabase.auth.getUser().then(({ data }) => {
 			if (!active || !data.user || !data.user.email_confirmed_at) return;
+			const metaRole = data.user.user_metadata?.portal_role;
+			if (metaRole !== "candidate" && metaRole !== "employer") return;
 			const existingRole = resolveUserRole(data.user);
 			if (existingRole && existingRole !== targetRole) return;
 			if (data.user.email) registerAccountRole(data.user.email, targetRole);
@@ -12461,6 +12463,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				setBusy(false);
 				if (error.code === "email_not_confirmed") {
 					awaitVerification(email);
+					return;
+				}
+				if (error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) {
+					setMessage("Account doesn't exist or password is incorrect. Please sign up first if you are new.");
 					return;
 				}
 				setMessage(passwordErrorMessage(error));

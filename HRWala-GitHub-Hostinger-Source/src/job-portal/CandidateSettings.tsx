@@ -92,7 +92,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
 
   if (mode === "privacy") {
     return <section className="candidate-settings" aria-label="Account and Privacy">
-      <h2>Account &amp; Privacy</h2>
+      <h2>Account</h2>
       <div className="candidate-settings-divider" />
       <form className="candidate-settings-row candidate-email-row" onSubmit={changeEmail}>
         <div><h3>Change Your Email Address</h3><p>Enter the new email address you'd like to use for your HRwala account.</p></div>

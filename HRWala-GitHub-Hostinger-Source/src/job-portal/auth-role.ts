@@ -140,7 +140,41 @@ export async function verifyDashboardSessionRole(
     }
   }
 
-  const existingRole = resolveUserRole(user);
+  let existingRole = resolveUserRole(user);
+
+  // If this session came from Google OAuth without a registered HRwala role,
+  // check whether a legacy profile row exists before allowing dashboard access.
+  if (!user.user_metadata?.portal_role && "id" in user && typeof (user as { id?: string }).id === "string") {
+    const userId = (user as { id: string }).id;
+    try {
+      const [{ data: candidateRow }, { data: employerRow }] = await Promise.all([
+        supabase.from("hrwala_candidate_profiles").select("id").eq("id", userId).maybeSingle(),
+        supabase.from("hrwala_employer_profiles").select("id").eq("id", userId).maybeSingle(),
+      ]);
+      if (employerRow?.id) existingRole = "employer";
+      else if (candidateRow?.id) existingRole = "candidate";
+      else existingRole = null;
+    } catch {
+      // If profile lookup fails due to network, do not treat an unverified OAuth user as registered
+      existingRole = null;
+    }
+
+    if (!existingRole) {
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Proceed with cleanup even if signOut fails
+      }
+      localStorage.removeItem("hrwala-portal-role");
+      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+      setPendingAuthError("Account doesn't exist. Please sign up first.");
+      return {
+        ok: false,
+        redirectTo: expectedRole === "employer" ? "/login?intent=post" : "/login?intent=find",
+      };
+    }
+  }
+
   if (existingRole && existingRole !== expectedRole) {
     try {
       await supabase.auth.signOut();
@@ -156,9 +190,9 @@ export async function verifyDashboardSessionRole(
     };
   }
 
-  if (!existingRole) {
+  if (!user.user_metadata?.portal_role && existingRole) {
     try {
-      await supabase.auth.updateUser({ data: { portal_role: expectedRole } });
+      await supabase.auth.updateUser({ data: { portal_role: existingRole } });
     } catch {
       // Non-fatal; local registry below still records the role for this device
     }

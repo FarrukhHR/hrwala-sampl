@@ -92,7 +92,7 @@ export default function DashboardFeedbackTab({
       <section className="support-card" aria-label="Feedback and Suggestions">
         <div className="support-header">
           <div>
-            <h2>Feedback &amp; Suggestions</h2>
+            <h2>Feedback</h2>
             <p>
               Share your experience or suggest improvements for HRwala.net and our services. Need a reply? Use the Help tab anytime.
             </p>
