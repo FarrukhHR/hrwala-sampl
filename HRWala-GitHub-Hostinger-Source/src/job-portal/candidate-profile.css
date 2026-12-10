@@ -103,16 +103,16 @@
 .candidate-profile-video-preview { position:relative;width:301.6px;max-width:100%;aspect-ratio:301.6 / 172.057;border-radius:16.94px; }
 .dashboard-video-filename { max-width:100%;overflow-wrap:anywhere; }
 
-/* CV-inspired reading order, keeping HRWala's DashboardPoppins font and previous sizing */
-.candidate-profile-resume{font-family:DashboardPoppins,sans-serif;color:#12171f}
+/* CV-inspired reading order, keeping HRWala's DashboardPoppins font and black body text */
+.candidate-profile-resume{font-family:DashboardPoppins,sans-serif;color:#111111}
 .candidate-profile-resume .candidate-profile-identity{grid-template-columns:minmax(0,1fr) auto;align-items:flex-start;padding:8px 0 24px;min-height:130px;gap:24px}
-.candidate-profile-resume .candidate-profile-person{align-items:flex-start;gap:22px}
-.candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{width:104px;height:104px;border-radius:14px;border:1.5px solid #dbe7f6}
+.candidate-profile-resume .candidate-profile-person{align-items:center;gap:22px}
+.candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{width:104px;height:104px;border-radius:50%;border:1.5px solid #dbe7f6}
 .candidate-profile-resume .candidate-profile-name h1{margin:0 0 4px;color:#0144ab;font:800 30px/1.2 DashboardPoppins,sans-serif;letter-spacing:-.54px}
-.candidate-profile-resume .candidate-profile-headline-tags{margin:0 0 8px;color:#d97706;font:600 15px/1.45 DashboardPoppins,sans-serif}
-.candidate-profile-resume .candidate-profile-contact{display:flex;flex-direction:column;gap:2px;font:400 15px/1.55 DashboardPoppins,sans-serif;color:#12171f}
-.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:15px;line-height:1.55}
-.candidate-profile-resume .candidate-profile-contact strong{font-weight:700;color:#12171f}
+.candidate-profile-resume .candidate-profile-headline-tags{margin:0 0 6px;color:#d97706;font:600 15px/1.45 DashboardPoppins,sans-serif}
+.candidate-profile-resume .candidate-profile-contact{display:flex;flex-direction:column;gap:2px;font:400 15px/1.55 DashboardPoppins,sans-serif;color:#111111}
+.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:15px;line-height:1.55;color:#111111}
+.candidate-profile-resume .candidate-profile-contact strong{font-weight:700;color:#000000}
 .candidate-profile-contact a{color:#0144ab;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .candidate-profile-resume .candidate-profile-section{padding:0 0 4px;margin:0 0 24px;background:none}
 .candidate-profile-resume .candidate-profile-section h2{font:800 21px/1.35 DashboardPoppins,sans-serif;color:#0144ab;border-bottom:1.5px solid #f6ac04;padding-bottom:6px;margin:0 0 14px}
@@ -120,19 +120,21 @@
 .candidate-resume-job:last-child{margin-bottom:0}
 .candidate-resume-job-heading{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin-bottom:6px}
 .candidate-resume-job-heading h3,.candidate-resume-extra-field h3{margin:0;color:#0144ab;font:700 16.5px/1.45 DashboardPoppins,sans-serif}
-.candidate-resume-job-heading>span{flex-shrink:0;font:600 14px/1.45 DashboardPoppins,sans-serif;color:#536a88}
-.candidate-resume-description,.candidate-resume-description .resp-rich-content{font:400 15.5px/1.6 DashboardPoppins,sans-serif;color:#20344e;overflow-wrap:anywhere}
-.candidate-resume-job p,.candidate-resume-job li{font-size:15.5px;line-height:1.6}
+.candidate-resume-job-heading>span{flex-shrink:0;font:600 14px/1.45 DashboardPoppins,sans-serif;color:#111111}
+.candidate-resume-description,.candidate-resume-description .resp-rich-content{font:400 15.5px/1.6 DashboardPoppins,sans-serif;color:#111111;overflow-wrap:anywhere}
+.candidate-resume-job p,.candidate-resume-job li{font-size:15.5px;line-height:1.6;color:#111111}
 .candidate-resume-job ul,.candidate-resume-job ol{padding-left:22px;margin:4px 0}
 .candidate-resume-extra-field+.candidate-resume-extra-field{margin-top:12px}
-.candidate-profile-resume .candidate-profile-section th{font:700 15.5px/1.45 DashboardPoppins,sans-serif;padding:0 18px 8px 0;color:#536a88}
-.candidate-profile-resume .candidate-profile-section td{font:400 15.5px/1.55 DashboardPoppins,sans-serif;padding:0 18px 8px 0;color:#12171f}
+.candidate-profile-resume .candidate-profile-section th{font:700 15.5px/1.45 DashboardPoppins,sans-serif;padding:0 18px 8px 0;color:#000000}
+.candidate-profile-resume .candidate-profile-section td{font:400 15.5px/1.55 DashboardPoppins,sans-serif;padding:0 18px 8px 0;color:#111111}
 .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
-.candidate-profile-resume .candidate-profile-personal dl>div{font-size:15.5px;line-height:1.55}
-.candidate-resume-competencies{columns:2;column-gap:32px;margin:0;padding-left:20px;color:#12171f;font:400 15.5px/1.65 DashboardPoppins,sans-serif;list-style-type:disc}
-.candidate-resume-competencies li{break-inside:avoid;margin-bottom:4px}
-.candidate-resume-competencies strong{font-weight:700;color:#12171f}
-.candidate-resume-skill-meta{color:#536a88;font-weight:400}
+.candidate-profile-resume .candidate-profile-personal dl>div{font-size:15.5px;line-height:1.55;color:#111111}
+.candidate-profile-resume .candidate-profile-personal dt{color:#000000}
+.candidate-profile-resume .candidate-profile-personal dd{color:#111111}
+.candidate-resume-competencies{columns:2;column-gap:32px;margin:0;padding-left:20px;color:#111111;font:400 15.5px/1.65 DashboardPoppins,sans-serif;list-style-type:disc}
+.candidate-resume-competencies li{break-inside:avoid;margin-bottom:4px;color:#111111}
+.candidate-resume-competencies strong{font-weight:700;color:#000000}
+.candidate-resume-skill-meta{color:#111111;font-weight:400}
 @media(max-width:1100px){
   .candidate-profile-resume .candidate-profile-name h1{font-size:28px}
   .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr))}
