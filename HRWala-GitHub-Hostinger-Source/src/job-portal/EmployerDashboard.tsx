@@ -47,6 +47,7 @@ import { syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
 import SearchableSelect from "./SearchableSelect";
+import DashboardNavIcon from "./DashboardNavIcon";
 
 const assets = "/assets/portal-account/";
 const sidebarItems = [
@@ -856,7 +857,7 @@ export default function EmployerDashboard() {
 
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
-          <h1>Dashboard</h1>
+          <h1>My Dashboard</h1>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
               <span className="dashboard-menu-current">
@@ -881,6 +882,7 @@ export default function EmployerDashboard() {
                     onClick={() => selectSection(index)}
                   >
                     <span className="dashboard-nav-label">
+                      <DashboardNavIcon item={item} />
                       <span>{item}</span>
                       {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
                     </span>
@@ -914,6 +916,7 @@ export default function EmployerDashboard() {
                   onClick={() => selectSection(index)}
                 >
                   <span className="dashboard-nav-label">
+                    <DashboardNavIcon item={item} />
                     <span>{item}</span>
                     {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
                   </span>

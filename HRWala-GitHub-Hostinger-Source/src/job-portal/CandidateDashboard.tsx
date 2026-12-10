@@ -12,6 +12,7 @@ import CandidateMessages from "./CandidateMessages";
 import CandidateSettings from "./CandidateSettings";
 import DashboardHelpTab from "./DashboardHelpTab";
 import DashboardFeedbackTab from "./DashboardFeedbackTab";
+import DashboardNavIcon from "./DashboardNavIcon";
 import MessageToast, { type IncomingMessageToast } from "./MessageToast";
 import { playNotificationSound } from "./notifications";
 import { readCandidatePrefs } from "./dashboard-prefs";
@@ -1403,7 +1404,7 @@ export default function CandidateDashboard() {
 
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
-          <h1>Dashboard</h1>
+          <h1>My Dashboard</h1>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
               <span className="dashboard-menu-current"><strong>{sidebarItems[activeSection]}</strong></span>
@@ -1420,6 +1421,7 @@ export default function CandidateDashboard() {
                   aria-current={index === activeSection ? "page" : undefined}
                   onClick={() => selectSection(index)}>
                   <span className="dashboard-nav-label">
+                    <DashboardNavIcon item={item} />
                     <span>{item}</span>
                     {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
                   </span>
@@ -1446,6 +1448,7 @@ export default function CandidateDashboard() {
                   onClick={!isLocked ? () => selectSection(index) : undefined}
                 >
                   <span className="dashboard-nav-label">
+                    <DashboardNavIcon item={item} />
                     <span>{item}</span>
                     {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
                   </span>
