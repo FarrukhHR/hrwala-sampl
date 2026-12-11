@@ -109,8 +109,9 @@ function ExecutiveProfileContent({ text }: { text: string }) {
 }
 
 /** Format extracted plain text without changing the saved CV fields. */
-export default function CvProfileContent({ text, title }: { text: string; title: string }) {
+export default function CvProfileContent({ text, title, paragraph = false }: { text: string; title: string; paragraph?: boolean }) {
   if (/<(?:p|div|ul|ol|li|strong|b|span|h[1-6])(?:\s|>)/i.test(text)) return <div className="candidate-cv-copy"><RichResponsibilities html={text} /></div>;
+  if (paragraph) return <div className="candidate-cv-copy is-paragraph">{text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).map((part, index) => <p key={index}>{part.split(/\r?\n/).map(line => line.replace(/^\s*[•●▪◦*\-]\s*/, '').trim()).filter(Boolean).join(' ')}</p>)}</div>;
   if (EXEC_SECTION_RE.test(title)) {
     return <ExecutiveProfileContent text={text} />;
   }

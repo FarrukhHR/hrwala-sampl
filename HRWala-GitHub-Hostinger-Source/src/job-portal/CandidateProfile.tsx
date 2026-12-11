@@ -97,7 +97,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       {!section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
       {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
         {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
-        <CvProfileContent text={field.value} title={section.title} />
+        <CvProfileContent text={field.value} title={section.title} paragraph={group === 'expertise'} />
       </div>)}
     </div>);
   }

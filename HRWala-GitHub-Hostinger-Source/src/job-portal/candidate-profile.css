@@ -423,3 +423,11 @@
 .candidate-profile-resume .candidate-exec-highlights li::marker{color:#0144ab}
 .candidate-profile-resume .candidate-exec-skills{display:flex;flex-wrap:wrap;gap:8px}
 .candidate-profile-resume .candidate-exec-skill-pill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#f2f6fd;border:1px solid #d5e3f7;color:#0f294a;font-size:12.5px;font-weight:500;line-height:1.35}
+/* Expertise reads as compact paragraphs rather than widely spaced CV lines. */
+.candidate-profile-resume .candidate-profile-expertise .candidate-cv-copy,
+.candidate-profile-resume .candidate-profile-expertise .resp-rich-content{font-size:14px;line-height:1.5}
+.candidate-profile-resume .candidate-profile-expertise .candidate-cv-copy :is(p,div,li){line-height:1.5;margin-top:0;margin-bottom:0}
+.candidate-profile-resume .candidate-profile-expertise .candidate-cv-copy p+p{margin-top:5px}
+.candidate-profile-resume .candidate-profile-expertise .candidate-cv-copy .resp-rich-content p+p{margin-top:0}
+.candidate-profile-resume .candidate-profile-expertise .candidate-cv-subsection+.candidate-cv-subsection{margin-top:14px}
+.candidate-profile-resume .candidate-profile-expertise .candidate-cv-subsection-title{margin-bottom:7px}
