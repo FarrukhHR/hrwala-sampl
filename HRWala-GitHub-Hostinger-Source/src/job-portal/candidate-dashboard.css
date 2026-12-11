@@ -1111,3 +1111,21 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-field textarea{width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid #bfcfe1;border-radius:8px;color:#20344e;background:#fff;font:400 13px/1.7 DashboardPoppins,sans-serif}
 .dashboard-cv-field select{height:41px;padding:0 12px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;font:400 13px DashboardPoppins,sans-serif}
 @media(max-width:520px){.dashboard-steps{display:flex}.dashboard-steps button{flex-basis:calc(50% - 14px);font-size:11px}}
+
+/* One stable CV step after the five standard profile tabs. */
+.dashboard-step-form .dashboard-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.dashboard-step-form .dashboard-steps.has-cv-details{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dashboard-step-form .dashboard-steps button{min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.4}
+.dashboard-step-form .dashboard-steps button:last-child{grid-column:auto}
+.dashboard-cv-details{min-width:0}
+.dashboard-cv-details-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px}
+.dashboard-cv-details-heading h3{margin:0;font-size:18px;font-weight:700;color:#111}
+.dashboard-cv-details-heading>span{color:#748298;font-size:11px;font-weight:400}
+.dashboard-cv-details .dashboard-cv-section{padding:20px 0;border-bottom:1px solid #e5e7eb}
+.dashboard-cv-details .dashboard-cv-section:last-child{border-bottom:0;padding-bottom:0}
+.dashboard-cv-details .dashboard-cv-section-heading{margin-bottom:0}
+.dashboard-cv-details .dashboard-cv-section-heading h3{color:#111;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.dashboard-cv-section-heading .dashboard-cv-section-remove{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;padding:0;font-size:20px;line-height:1;background:#fff;border:1px solid #d7e3f2;color:#b42318;border-radius:6px;cursor:pointer}
+.dashboard-cv-section-remove:focus-visible,.dashboard-cv-field-remove:focus-visible{outline:2px solid #f6ac04;outline-offset:2px}
+@media(max-width:800px){.dashboard-step-form .dashboard-steps,.dashboard-step-form .dashboard-steps.has-cv-details{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.dashboard-step-form .dashboard-steps,.dashboard-step-form .dashboard-steps.has-cv-details{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-cv-details-heading{gap:10px}.dashboard-cv-details-heading h3{font-size:16px}}

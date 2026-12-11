@@ -1097,16 +1097,17 @@ export default function CandidateDashboard() {
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() => readEditableExpertise(stored));
   const [experiences, setExperiences] = useState<Experience[]>(() => readExperiences(stored));
   const cvSections = readCvSections(draft);
-  const steps: readonly string[] = [...baseSteps, ...cvSections.map(section => section.title)];
+  const hasCvDetails = cvSections.length > 0 || Boolean(draft.cvSections);
+  const steps: readonly string[] = [...baseSteps, ...(hasCvDetails ? ["From Your CV"] : [])];
   function updateCvSections(sections: CvSection[]) {
     setDraft(current => ({ ...current, cvSections: JSON.stringify(sections) }));
   }
   const [expandedEntries, setExpandedEntries] = useState<Record<number, number>>({});
   const [step, setStep] = useState(() => {
     const saved = Number(sessionStorage.getItem("hrwala-onboarding-step"));
-    return Number.isInteger(saved) && saved >= 0 && saved < steps.length ? saved : 0;
+    if (!Number.isInteger(saved) || saved < 0) return 0;
+    return Math.min(saved, steps.length - 1);
   });
-  const activeCvSection = step >= baseSteps.length ? cvSections[step - baseSteps.length] : undefined;
   const isCompactEntry = (index: number, length: number) =>
     index !== (expandedEntries[step] ?? length - 1);
   const finishEditingEntry = () => {
@@ -1528,7 +1529,7 @@ export default function CandidateDashboard() {
         /> : <section className="dashboard-profile">
           <h2>{sessionStorage.getItem("hrwala-profile-mode") === "edit" ? "Edit Profile" : "Create Profile"}</h2>
           <form className={`dashboard-step-form${(step >= 1 && step < steps.length) ? " is-academics" : ""}`} onSubmit={updateStep}>
-          <div className="dashboard-steps" role="tablist" aria-label="Profile setup steps">
+          <div className={`dashboard-steps${hasCvDetails ? " has-cv-details" : ""}`} role="tablist" aria-label="Profile setup steps">
             {steps.map((name, index) => {
               const stepLocked = !isProfileComplete && index > firstIncompleteStep;
               const stepCompleted = index < firstIncompleteStep && index !== step;
@@ -1925,12 +1926,17 @@ export default function CandidateDashboard() {
                   }}>Add Skill</button>
                 </div>
               </div>
-            ) : activeCvSection ? <CvSectionEditor section={activeCvSection}
-              onChange={section => {
-                if (section.fields.length) updateCvSections(cvSections.map(item => item.id === section.id ? section : item));
-                else { updateCvSections(cvSections.filter(item => item.id !== section.id)); setStep(Math.max(0, step - 1)); }
-              }}
-              onRemove={() => { updateCvSections(cvSections.filter(item => item.id !== activeCvSection.id)); setStep(Math.max(0, step - 1)); }} /> : null}
+            ) : step === baseSteps.length && hasCvDetails ? (
+              <div className="dashboard-cv-details">
+                <div className="dashboard-cv-details-heading"><h3>From Your CV</h3><span>Fetched from CV</span></div>
+                {cvSections.length ? cvSections.map(section => <CvSectionEditor key={section.id} section={section}
+                  onChange={updated => updateCvSections(updated.fields.length
+                    ? cvSections.map(item => item.id === updated.id ? updated : item)
+                    : cvSections.filter(item => item.id !== updated.id))}
+                  onRemove={() => updateCvSections(cvSections.filter(item => item.id !== section.id))} />)
+                  : <p className="dashboard-details-hint">No additional CV information to include.</p>}
+              </div>
+            ) : null}
             </div>
 
             {videoNotice && step === 0 && <p className="dashboard-media-notice" role="alert">{videoNotice}</p>}
