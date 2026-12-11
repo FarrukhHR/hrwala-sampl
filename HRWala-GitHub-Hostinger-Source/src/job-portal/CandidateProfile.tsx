@@ -76,15 +76,24 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const extraExpertise = expertise
     .slice(populatedExperiences.length)
     .filter(row => row.some(cell => richTextToPlainText(cell || '').trim()));
-  const cvSections = readCvSections(draft).filter(section => section.fields.some(field => field.value.trim()));
   const cvGroup = (title: string) => /^(?:executive|professional)?\s*(?:profile|summary)$|objective|about me/i.test(title) ? 'executive'
-    : /competenc|^skills?(?: set)?$/i.test(title) ? 'core'
-    : /early career|work history/i.test(title) ? 'experience'
-    : /certificat|training.*achievement/i.test(title) ? 'certifications'
-    : /address|additional (?:cv )?information|personal|contact|languages?|interests?|hobbies|references?/i.test(title) ? 'personal' : 'expertise';
+    : /competenc|skills?|tools|proficiency/i.test(title) ? 'core'
+    : /early career|work history|employment|job title|designation|employer|company/i.test(title) ? 'experience'
+    : /certificat|training.*achievement|licenses?/i.test(title) ? 'certifications'
+    : /academic|education|degree|institution|university|college|graduation|field of study/i.test(title) ? 'academics'
+    : /address|additional (?:cv )?information|personal|contact|phone|email|linkedin|nationality|marital|passport|gender|birth|cnic|languages?|interests?|hobbies|references?/i.test(title) ? 'personal' : 'expertise';
+  const cvSections = readCvSections(draft).filter(section => section.fields.some(field => field.value.trim())).flatMap(section =>
+    /^additional (?:cv )?information$/i.test(section.title)
+      ? section.fields.filter(field => field.value.trim()).map(field => ({ ...section, id: `${section.id}-${field.id}`, title: field.label, fields: [field], flat: true }))
+      : [{ ...section, flat: false }]);
+  const personalExtras = cvSections.filter(section => section.flat && cvGroup(section.title) === 'personal').flatMap(section => section.fields);
+  for (const field of personalExtras) {
+    if (!personalDetails.some(([label, value]) => label?.toLowerCase() === field.label.toLowerCase() && value?.trim() === field.value.trim())
+      && ![draft.city, draft.address2].some(value => value?.trim() === field.value.trim())) personalDetails.push([field.label, field.value]);
+  }
   function renderCvSections(group: string) {
-    return cvSections.filter(section => cvGroup(section.title) === group).map(section => <div className="candidate-profile-cv-section candidate-cv-subsection" key={section.id}>
-      {!/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
+    return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className="candidate-profile-cv-section candidate-cv-subsection" key={section.id}>
+      {!section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
       {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
         {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
         <CvProfileContent text={field.value} title={section.title} />
@@ -192,9 +201,9 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </section>
     )}
 
-    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} className="candidate-profile-education" />
+    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} className="candidate-profile-education" extraContent={cvSections.some(section => cvGroup(section.title) === 'academics') ? renderCvSections('academics') : undefined} />
     <ProfileTable title="Certifications" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" extraContent={cvSections.some(section => cvGroup(section.title) === 'certifications') ? renderCvSections('certifications') : undefined} />
-    {(personalDetails.length > 0 || cvSections.some(section => cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
+    {(personalDetails.length > 0 || cvSections.some(section => !section.flat && cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       {personalDetails.length > 0 && <dl>
         {personalDetails.map(([label, value]) => <div key={label}><dt>{label}:</dt><dd>{shown(value)}</dd></div>)}
