@@ -240,7 +240,7 @@
 }
 
 /* Readable profile text with a consistent hierarchy below the identity. */
-.candidate-profile-resume .candidate-profile-section h2{font-size:19px;line-height:1.4}
+.candidate-profile-resume .candidate-profile-section h2{font-size:21px;line-height:1.4}
 .candidate-profile-resume .candidate-profile-personal dl>div,
 .candidate-profile-resume .candidate-resume-competencies,
 .candidate-profile-resume .candidate-profile-section td{font-size:14px;line-height:1.65}
@@ -249,7 +249,7 @@
 .candidate-profile-resume .candidate-resume-description,.candidate-profile-resume .candidate-resume-description .resp-rich-content{font-size:14px;line-height:1.7}
 .candidate-profile-resume .candidate-resume-description .resp-rich-content p,
 .candidate-profile-resume .candidate-resume-description .resp-rich-content li{font-size:inherit;line-height:inherit}
-@media(max-width:520px){.candidate-profile-resume .candidate-profile-section h2{font-size:17px}.candidate-profile-resume .candidate-profile-personal dl>div{font-size:13px}}
+@media(max-width:520px){.candidate-profile-resume .candidate-profile-section h2{font-size:19px}.candidate-profile-resume .candidate-profile-personal dl>div{font-size:13px}}
 
 /* Keep the portrait, identity and video aligned as one header. */
 .candidate-profile-resume .candidate-profile-identity{align-items:center;min-height:0;padding:0 0 12px;margin-bottom:14px;border-bottom:0}
