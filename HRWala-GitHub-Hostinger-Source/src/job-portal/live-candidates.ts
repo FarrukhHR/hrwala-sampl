@@ -10,6 +10,7 @@ export type CandidateDirectoryRecord = {
   email: string;
   contact: string;
   city: string;
+  country?: string;
   gender: string;
   dob: string;
   age: string;
@@ -73,7 +74,7 @@ function parseRows(value: unknown, kind = ""): ProfileRow[] {
           : /^(\d{4})-(\d{2})$/.exec(row.to || "");
       const months = start && end ? Math.max(0, (Number(end[1]) - Number(start[1])) * 12 + Number(end[2]) - Number(start[2])) : 0;
       const duration = row.period || (start && end ? `${Math.floor(months / 12)} years ${months % 12} months` : "");
-      return [row.designation, row.organization, row.city, row.from, row.to, duration].map(cell => String(cell || ""));
+      return [row.designation, row.organization, row.city, row.from, row.to, duration, row.expertise, row.country].map(cell => String(cell || ""));
     }
     if (kind === "expertise") return [row.responsibility, row.details].map(cell => String(cell || ""));
     if (kind === "skill") return [row.skill, row.tools, row.level, row.practiced].map(cell => String(cell || ""));
@@ -126,6 +127,7 @@ export function buildCandidateRecord(
     email: String(payload.email || "").trim(),
     contact: formatPhone(String(payload.contact || "").trim()),
     city: String(payload.city || "").trim(),
+    country: String(payload.country || "").trim(),
     gender: String(payload.gender || "").trim(),
     dob: displayBirthDate(dob),
     age: dob ? ageFromBirthDate(dob) : String(payload.age || ""),

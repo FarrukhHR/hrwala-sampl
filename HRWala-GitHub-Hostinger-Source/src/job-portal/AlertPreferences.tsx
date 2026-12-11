@@ -99,19 +99,19 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
             <div className="hr-dialog-fields">
               {[
                 ["keywords", "Role or skills"],
-                ["city", "City"],
                 ["country", "Country"],
+                ["city", "City"],
                 ["minSalary", "Minimum monthly salary"],
                 ["maxSalary", "Maximum monthly salary"],
               ].map(([key, label]) => (
                 <label key={key}>
                   {label}
-                  <input
+                  {key === 'country' ? <CountrySelect value={rule.country} onChange={value => field('country', value)} filter /> : <input
                     type={key.includes("Salary") ? "number" : "text"}
                     min="0"
                     value={String(rule[key as keyof AlertRule])}
                     onChange={(e) => field(key as keyof AlertRule, e.target.value)}
-                  />
+                  />}
                 </label>
               ))}
               <label>
@@ -143,3 +143,4 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
     document.body,
   );
 }
+import CountrySelect from "./CountrySelect";

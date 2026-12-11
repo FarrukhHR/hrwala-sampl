@@ -31,6 +31,7 @@ import {
 
 export default function AllCandidatesPage() {
   const params = new URLSearchParams(window.location.search);
+  const [country, setCountry] = useState(params.get('country') || '');
   const initialRelated = readJobMatchSpec(params);
   const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(readCachedEmployeeDirectory);
   const request = useRef<AbortController | null>(null);
@@ -98,13 +99,13 @@ export default function AllCandidatesPage() {
     Array<{ candidate: CandidateDirectoryRecord; match: JobMatchResult | null }>
   >(() => {
     const base = candidates.filter((candidate) =>
-      matchesEmployee(candidate, applied, search.query, search.city) || expansions.some(term=>matchesEmployee(candidate,applied,term,search.city)),
+      matchesCountry(candidate.country, country) && (matchesEmployee(candidate, applied, search.query, search.city) || expansions.some(term=>matchesEmployee(candidate,applied,term,search.city))),
     );
     if (!jobMatch) {
       return base.map((candidate) => ({ candidate, match: null }));
     }
     return rankEmployeesForJobSpec(base, jobMatch);
-  }, [candidates, search, applied, jobMatch,expansions]);
+  }, [candidates, search, applied, jobMatch,expansions,country]);
 
   const relatedCount = useMemo(
     () => ranked.filter((item) => item.match && item.match.score > 0).length,
@@ -141,6 +142,7 @@ export default function AllCandidatesPage() {
 
   const coreFields: [keyof CandidateFilters, string, (c: CandidateDirectoryRecord) => string[]][] = [
     ["role", "Role", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
+    ["country", "Country", (c) => [c.country || '']],
     ["city", "City", (c) => [c.city]],
     ["sector", "Sector", (c) => [c.sector]],
     ["experience", "Experience Range", (c) => [c.experienceYears]],
@@ -168,7 +170,7 @@ export default function AllCandidatesPage() {
   ]) => {
     const emptyLabel = `Any ${label.toLowerCase()}`;
     const opts =
-      key === "city"
+      key === "country" ? countries : key === "city"
         ? [
             ...(filters.city && !pakistanCities.includes(filters.city) ? [filters.city] : []),
             ...pakistanCities,
@@ -222,6 +224,7 @@ export default function AllCandidatesPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+              <CountrySelect value={country} onChange={setCountry} filter />
               <CitySelect
                 value={city}
                 onChange={setCity}
@@ -245,7 +248,7 @@ export default function AllCandidatesPage() {
             keywords={filters.keywords} activeCount={activeFilterCount}
             onKeywordsChange={value => setFilters(current => ({ ...current, keywords: value }))}
             onApply={() => setApplied({ ...filters })}
-            onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); clearJobMatch(); }} />
+            onClear={() => { setCountry(""); setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); clearJobMatch(); }} />
 
           <section className="all-jobs-results" aria-label="All candidates" aria-busy={loading && !candidates.length}>
             <h2>
@@ -335,3 +338,5 @@ export default function AllCandidatesPage() {
     </div>
   );
 }
+import CountrySelect from "./CountrySelect";
+import { countries, matchesCountry } from "./countries";

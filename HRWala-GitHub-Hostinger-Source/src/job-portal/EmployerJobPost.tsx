@@ -1,3 +1,4 @@
+import { countries as countryOptions } from "./countries";
 import { monthlySalary } from "./job-format";
 import { createPortal } from "react-dom";
 import ThemeDatePicker from "./ThemeDatePicker";
@@ -178,16 +179,7 @@ const jobTypeOptions = [
   "Contract",
   "Internship",
 ] as const;
-const countryOptions = [
-  "Afghanistan", "Algeria", "Argentina", "Australia", "Austria", "Bahrain",
-  "Bangladesh", "Belgium", "Brazil", "Canada", "China", "Denmark", "Egypt",
-  "Finland", "France", "Germany", "Greece", "Hong Kong", "India", "Indonesia",
-  "Iran", "Iraq", "Ireland", "Italy", "Japan", "Jordan", "Kuwait", "Malaysia",
-  "Mexico", "Netherlands", "New Zealand", "Nigeria", "Norway", "Oman",
-  "Pakistan", "Poland", "Portugal", "Qatar", "Romania", "Saudi Arabia",
-  "Singapore", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden",
-  "Switzerland", "Türkiye", "United Arab Emirates", "United Kingdom",
-] as const;
+
 
 const ageRangeOptions = [
   "Open to all ages",
@@ -731,10 +723,7 @@ export default function EmployerJobPost({
                 setDraft(current => ({
                   ...current,
                   country,
-                  location:
-                    country.trim().toLowerCase() === "pakistan" || !country.trim()
-                      ? current.location
-                      : "",
+                  location: current.location,
                 }));
               }}
             />
@@ -747,9 +736,9 @@ export default function EmployerJobPost({
               label="City"
               value={draft.location}
               options={locationOptions}
-              placeholder={draft.country.trim() && !pakistanSelected ? "City not required" : "Select or type city"}
+              placeholder="Search or type city"
               required={pakistanSelected}
-              disabled={!!draft.country.trim() && !pakistanSelected}
+
               customLabel="city"
               onChange={value => updateField("location", value)}
             />

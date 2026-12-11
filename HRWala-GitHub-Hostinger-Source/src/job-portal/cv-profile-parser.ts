@@ -4,7 +4,7 @@ type Row = Record<string, string>;
 const layouts: Record<string, string[]> = {
   academics: ["degree", "fieldOfStudy", "institution", "completionYear"],
   certifications: ["degree", "fieldOfStudy", "institution", "completionYear"],
-  experiences: ["designation", "organization", "city", "from", "to"],
+  experiences: ["designation", "organization", "city", "country", "from", "to"],
   expertiseEntries: ["responsibility", "details"],
   skillEntries: ["skill", "tools", "practiced", "level"],
   professionEntries: ["profession", "sector", "experience"],
@@ -147,6 +147,7 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
     const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
     const labelName = label?.[1].toLowerCase().replace(/\.$/, "").trim();
     const key = labelName && (aliases[section]?.[labelName] ||
+      (/^country(?:\s*[12])?$/.test(labelName) && ['personal', 'experiences'].includes(section) ? (/2$/.test(labelName) ? 'country2' : 'country') : undefined) ||
       (["academics", "certifications"].includes(section) && /^(?:graduated|completed|year of completion|year of graduation|passing year|year|dates?|duration)$/.test(labelName) ? "completionYear" : undefined) ||
       (section === "academics" && /^(?:college|institute|school name|university name|college name)$/.test(labelName) ? "institution" : undefined) ||
       (section === "experiences" && /^(?:company name|organization name)$/.test(labelName) ? "organization" : undefined));
@@ -243,7 +244,7 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
   for (const [sectionKey, entries] of Object.entries(rows)) {
     const fields = layouts[sectionKey];
     if (!fields || (!includeAllSections && !["academics", "experiences"].includes(sectionKey))) continue;
-    const normalized = entries.map(entry => Object.fromEntries(fields.map(key => [key, entry[key] || ""])));
+    const normalized = entries.map(entry => Object.fromEntries(fields.filter(key => key !== 'country' || entry.country).map(key => [key, entry[key] || ""])));
     const unique = normalized.filter((entry, i) => normalized.findIndex(other => JSON.stringify(entry) === JSON.stringify(other)) === i);
     if (unique.length) result[sectionKey] = JSON.stringify(unique);
   }
@@ -254,7 +255,7 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
 export function mergeCvDraft(existing: CvDraft, extracted: CvDraft, includeAllSections = false): CvDraft {
   const merged = { ...existing };
   for (const [key, value] of Object.entries(extracted)) {
-    if (!value.trim() || !(includeAllSections ? ["fullName", "contact", "city", "address2", "gender", "dob", "cnic", "academics", "experiences", "certifications", "skillEntries", "expertiseEntries", "cvSections"] : ["fullName", "contact", "city", "address2", "gender", "dob", "cnic", "academics", "experiences"]).includes(key)) continue;
+    if (!value.trim() || !(includeAllSections ? ["fullName", "contact", "country", "country2", "city", "address2", "gender", "dob", "cnic", "academics", "experiences", "certifications", "skillEntries", "expertiseEntries", "cvSections"] : ["fullName", "contact", "country", "country2", "city", "address2", "gender", "dob", "cnic", "academics", "experiences"]).includes(key)) continue;
     let blank = !merged[key]?.trim();
     if (layouts[key] && !blank) {
       try { const rows = JSON.parse(merged[key]); blank = Array.isArray(rows) && rows.every(row => row && typeof row === "object" && Object.values(row).every(v => !v)); } catch { /* Preserve an existing value. */ }

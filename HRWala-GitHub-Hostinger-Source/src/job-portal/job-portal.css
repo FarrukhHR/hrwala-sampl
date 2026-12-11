@@ -1662,3 +1662,8 @@
 @media(min-width:1280px) {
   .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+/* Search across countries and cities, with custom entries supported. */
+.jp-page .jp-search:has(>.dashboard-searchable-select){grid-template-columns:minmax(0,1.5fr) minmax(120px,1fr) minmax(120px,1fr) 125px;width:840px;max-width:100%}
+.jp-page .jp-search>.dashboard-searchable-select{min-width:0;align-self:center}
+@media(max-width:1100px){.jp-page .jp-search:has(>.dashboard-searchable-select){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jp-page .jp-search>input:first-child{grid-column:1/-1}}
+@media(max-width:520px){.jp-page .jp-search:has(>.dashboard-searchable-select){grid-template-columns:minmax(0,1fr)}}

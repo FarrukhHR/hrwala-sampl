@@ -5,6 +5,7 @@ export type EmployerProfileData = {
   contact: string;
   email: string;
   city: string;
+  country?: string;
   ntn: string;
   sector: string;
   address: string;
@@ -32,10 +33,10 @@ function displayWebsite(raw?: string) {
   return (raw?.trim() || "").replace(/^https?:\/\//i, "");
 }
 
-function mapsHref(address?: string, city?: string) {
-  const parts = [address?.trim(), city?.trim()].filter(Boolean);
+function mapsHref(address?: string, city?: string, country?: string) {
+  const parts = [address?.trim(), city?.trim(), country?.trim()].filter(Boolean);
   if (!parts.length) return "";
-  const query = [...parts, "Pakistan"].join(", ");
+  const query = parts.join(", ");
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
@@ -50,13 +51,13 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
       .join("")
       .toUpperCase() || "HR";
   const subtitle =
-    [profile.sector?.trim(), profile.city?.trim() ? `${profile.city.trim()}, Pakistan` : ""]
+    [profile.sector?.trim(), [profile.city?.trim(), profile.country?.trim()].filter(Boolean).join(', ')]
       .filter(Boolean)
       .join("  ·  ") || "Company profile";
   const siteUrl = websiteHref(profile.website);
-  const googleMapsUrl = mapsHref(profile.address, profile.city);
+  const googleMapsUrl = mapsHref(profile.address, profile.city, profile.country);
   const mapsLabel =
-    profile.address?.trim() || (profile.city?.trim() ? `${profile.city.trim()}, Pakistan` : "");
+    profile.address?.trim() || [profile.city?.trim(), profile.country?.trim()].filter(Boolean).join(', ');
 
   return (
     <section className="employer-profile-view" aria-label="Company Profile" data-node-id="830:1299">

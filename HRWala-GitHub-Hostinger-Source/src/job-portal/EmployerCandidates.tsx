@@ -29,6 +29,7 @@ type Props = {
 };
 
 type AtsFilters = {
+  country: string;
   role: string;
   experienceRange: string;
   sector: string;
@@ -43,6 +44,7 @@ type AtsFilters = {
 };
 
 const emptyFilters: AtsFilters = {
+  country: "",
   role: "",
   experienceRange: "",
   sector: "",
@@ -115,6 +117,7 @@ function matchesAtsFilters(
   if (filters.sector && !sectorHaystack.includes(q(filters.sector))) return false;
 
   if (filters.city && app.candidateCity.trim().toLowerCase() !== q(filters.city)) return false;
+  if (filters.country && (app.profile.draft.country || '').trim().toLowerCase() !== q(filters.country)) return false;
 
   const toolsText = app.profile.skills.map(r => `${r[0]} ${r[1]}`).join(" ").toLowerCase();
   if (filters.technicalSkill && !toolsText.includes(q(filters.technicalSkill))) return false;
@@ -615,6 +618,10 @@ export default function EmployerCandidates({
               </label>
 
               <label className="ecand-filter-field">
+                <span>Country</span>
+                <CountrySelect value={filters.country} onChange={value => updateFilter('country', value)} filter />
+              </label>
+              <label className="ecand-filter-field">
                 <span>City</span>
                 <SearchableSelect
                   label="City"
@@ -844,3 +851,4 @@ export default function EmployerCandidates({
     </section>
   );
 }
+import CountrySelect from "./CountrySelect";

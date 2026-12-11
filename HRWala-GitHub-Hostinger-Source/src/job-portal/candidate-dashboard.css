@@ -1158,6 +1158,11 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details .dashboard-cv-field{margin-top:15px}
 /* Use the outer page scrollbar and keep navigation visible. */
 @media(min-width:801px){
+ .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(3),
+ .dashboard-experience .dashboard-academic-entry .dashboard-academic-fields>.dashboard-field:nth-child(4){grid-column:span 2}
+ .dashboard-experience .dashboard-academic-entry .dashboard-experience-dates{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:801px){
  body:has(.candidate-dashboard)::before{
   content:"";position:fixed;pointer-events:none;z-index:0;
   top:8.194444vw;bottom:24px;left:max(24px,calc((100% - 1800px)/2));right:max(24px,calc((100% - 1800px)/2));

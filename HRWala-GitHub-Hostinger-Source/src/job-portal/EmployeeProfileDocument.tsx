@@ -14,7 +14,7 @@ export default function EmployeeProfileDocument({ candidate }: { candidate: Cand
   return <article className="employee-profile-document">
     <header className="employee-profile-identity">
       {candidate.photoUrl ? <img src={candidate.photoUrl} alt={`${candidate.fullName} profile`} /> : <span className="employee-avatar-placeholder">{initials}</span>}
-      <div><span className="employee-profile-eyebrow">Employee profile</span><h1>{candidate.fullName}</h1><p>{[candidate.city, candidate.age ? `${candidate.age} years old` : ""].filter(Boolean).join(" · ") || "Location not provided"}</p>
+      <div><span className="employee-profile-eyebrow">Employee profile</span><h1>{candidate.fullName}</h1><p>{[candidate.country, candidate.city, candidate.age ? `${candidate.age} years old` : ""].filter(Boolean).join(" · ") || "Location not provided"}</p>
         {candidate.headline && candidate.headline !== "Candidate" && <p className="employee-profile-headline">{candidate.headline}</p>}
       </div>
     </header>
@@ -31,7 +31,7 @@ export default function EmployeeProfileDocument({ candidate }: { candidate: Cand
       {candidate.skills.some(row => row[2] || row[3]) && <div className="employee-profile-skill-details">{candidate.skills.map((row, index) => <div className="employee-profile-entry" key={index}><strong>{show(row[0])}</strong><span>{[row[2], row[3]].filter(Boolean).join(" · ")}</span></div>)}</div>}
     </section>
     <section className="employee-profile-section"><h2>Experience</h2>{candidate.experiences.length ? candidate.experiences.map((row, index) => <div className="employee-profile-entry employee-profile-experience" key={index}>
-      <div><h3>{show(row[0])}</h3><p>{[row[1], row[2]].filter(Boolean).join(" · ")}</p></div>
+      <div><h3>{show(row[0])}</h3><p>{[row[1], row[7], row[2]].filter(Boolean).join(" · ")}</p></div>
       <p className="employee-profile-period">{[date(row[3]), date(row[4])].filter(Boolean).join(" – ")}{row[5] ? ` · ${row[5]}` : ""}</p>
     </div>) : <p className="employee-profile-empty">Not provided</p>}</section>
     <section className="employee-profile-section"><h2>Education</h2>{candidate.academics.length ? [...candidate.academics].sort((a, b) => qualificationRank(b[0]) - qualificationRank(a[0])).map((row, index) => <div className="employee-profile-entry" key={index}>

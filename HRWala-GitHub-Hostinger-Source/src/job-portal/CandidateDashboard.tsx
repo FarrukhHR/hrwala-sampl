@@ -4,6 +4,7 @@ import CvSectionEditor from "./CvSectionEditor";
 import { readCvSections, type CvSection } from "./cv-extra-sections";
 import { repairCvAcademicRow } from "./cv-profile-parser";
 import { setExperienceCurrent } from "./experience-current-job";
+import CountrySelect from "./CountrySelect";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import ThemeDatePicker from "./ThemeDatePicker";
@@ -614,7 +615,7 @@ function readEditableExpertise(draft: Draft): Expertise[] {
   return readExpertise(draft);
 }
 
-type Experience = { designation: string; organization: string; city: string; from: string; to: string; expertise: string; previousTo?: string };
+type Experience = { designation: string; organization: string; city: string; country?: string; from: string; to: string; expertise: string; previousTo?: string };
 const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "", expertise: "" });
 function readExperiences(draft: Draft): Experience[] {
   try {
@@ -1529,7 +1530,7 @@ export default function CandidateDashboard() {
           certifications={readAcademics({ academics: savedProfile.certifications || "" }).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}
           professions={readProfessions(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.profession, row.sector, row.experience])}
           experiences={readExperiences(savedProfile).filter(row => Object.values(row).some(value => value.trim())).map(row => [row.designation, row.organization, row.city,
-            formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to), row.expertise])}
+            formatProfileMonth(row.from), formatProfileMonth(row.to), experiencePeriod(row.from, row.to), row.expertise, row.country || ''])}
           expertise={readExpertise(savedProfile).map(row => [row.responsibility, row.details])}
           skills={readSkills(savedProfile).map(row => [row.skill, row.tools, row.level, row.practiced, row.company])}
         /> : <section className="dashboard-profile">
@@ -1563,7 +1564,9 @@ export default function CandidateDashboard() {
                   {input("fullName", "Full name", "text", "Enter your full name")}
                   {input("contact", "Contact #", "tel", "Enter your phone number")}
                   {input("email", "Email address", "email", "Enter your email address")}
+                  <label className="dashboard-field"><span>Country</span><CountrySelect name="country" value={draft.country || ''} onChange={country => setDraft(current => ({ ...current, country }))} /></label>
                   {input("city", "Address 1", "text", "Select or type address 1")}
+                  <label className="dashboard-field"><span>Country (Address 2)</span><CountrySelect name="country2" value={draft.country2 || ''} onChange={country2 => setDraft(current => ({ ...current, country2 }))} /></label>
                   {input("address2", "Address 2", "text", "Select or type address 2")}
                   {input("cnic", "CNIC", "text", "Enter CNIC (XXXXX-XXXXXXX-X)")}
                   {input("gender", "Gender", "text", "Enter your gender")}
@@ -1781,11 +1784,12 @@ export default function CandidateDashboard() {
                         {([
                           ["designation", "Designation", "Enter your job title"],
                           ["organization", "Organization", "Enter organization name"],
+                          ["country", "Country", "Search country"],
                           ["city", "City", "Enter city"],
                         ] as const).map(([name, label, placeholder]) => (
                           <label className="dashboard-field" key={name}>
                             <span>{label}</span>
-                            {name === "city" ? (
+                            {name === "country" ? <CountrySelect name={`experiences[${index}].country`} value={experience.country || ''} onChange={value => update('country', value)} /> : name === "city" ? (
                               <SearchableSelect
                                 name={`experiences[${index}].city`}
                                 label="City"

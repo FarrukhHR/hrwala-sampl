@@ -2220,3 +2220,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Country and city share the search row; stack cleanly on small screens. */
+.all-jobs-search form:has(>.dashboard-searchable-select){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(130px,1fr) minmax(130px,1fr) 135px;max-width:980px;width:100%}
+.all-jobs-search form>.dashboard-searchable-select{min-width:0}
+@media(max-width:800px){.all-jobs-search form:has(>.dashboard-searchable-select){grid-template-columns:repeat(2,minmax(0,1fr))}.all-jobs-search form>input:first-child{grid-column:1/-1}}
+@media(max-width:520px){.all-jobs-search form:has(>.dashboard-searchable-select){grid-template-columns:minmax(0,1fr)}}

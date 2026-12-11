@@ -114,6 +114,7 @@ function formatNTN(value: string) {
 }
 
 type EmployerDraft = {
+  country: string;
   companyName: string;
   contact: string;
   email: string;
@@ -127,6 +128,7 @@ type EmployerDraft = {
 };
 
 const emptyDraft: EmployerDraft = {
+  country: "",
   companyName: "",
   contact: "",
   email: "",
@@ -1030,6 +1032,10 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
+                      <span>Country</span>
+                      <CountrySelect name="country" value={draft.country || ''} onChange={country => setDraft(current => ({ ...current, country }))} />
+                    </label>
+                    <label className="dashboard-field">
                       <span>City<span className="employer-required-mark" aria-hidden="true">*</span></span>
                       <SearchableSelect
                         name="city"
@@ -1338,3 +1344,4 @@ export default function EmployerDashboard() {
     </div>
   );
 }
+import CountrySelect from "./CountrySelect";

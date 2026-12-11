@@ -127,8 +127,8 @@ export default function CandidateProfile(props: CandidateProfileProps) {
               {emailText && <a href={`mailto:${emailText}`} aria-label={`Email ${emailText}`}>{emailText}</a>}
             </p>}
             {(draft.city?.trim() || draft.address2?.trim()) && <p className="candidate-profile-address-line">
-              {draft.city?.trim() && <span><strong>Address 1:</strong> {draft.city.trim()}</span>}
-              {draft.address2?.trim() && <span><strong>Address 2:</strong> {draft.address2.trim()}</span>}
+              {draft.city?.trim() && <span><strong>Address 1:</strong> {[draft.country?.trim(), draft.city.trim()].filter(Boolean).join(' · ')}</span>}
+              {draft.address2?.trim() && <span><strong>Address 2:</strong> {[draft.country2?.trim(), draft.address2.trim()].filter(Boolean).join(' · ')}</span>}
             </p>}
           </div>
         </div>
@@ -163,7 +163,8 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     {(populatedExperiences.length > 0 || cvSections.some(section => cvGroup(section.title) === 'experience')) && <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
       <h2>Professional Experience</h2>
       {populatedExperiences.length ? populatedExperiences.map((row, index) => {
-        const city = row[2]?.trim() ? ` (${row[2].trim()})` : '';
+        const location = [row[7]?.trim(), row[2]?.trim()].filter(Boolean).join(' · ');
+        const city = location ? ` (${location})` : '';
         const dateRange = [row[3], row[4]].filter(Boolean).join(' – ');
         const period = row[5]?.trim() ? ` · ${row[5].trim()}` : '';
         const respHtml = expertise[index]?.[0] || '';
