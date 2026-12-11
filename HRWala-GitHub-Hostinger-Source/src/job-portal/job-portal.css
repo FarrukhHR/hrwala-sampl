@@ -1647,6 +1647,7 @@
 }
 
 /* Latest vacancies use the available desktop width. */
+.jp-page #jp-top-jobs .public-job-head h3{color:#000}
 @media(min-width:1121px) {
   .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

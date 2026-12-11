@@ -344,7 +344,7 @@
 }
 
 /* Balanced identity block with a circular portrait and compact contact rows. */
-.candidate-profile-card.candidate-profile-resume{padding-top:26px}
+.candidate-profile-card.candidate-profile-resume{padding-top:20px}
 @media(max-width:800px){.candidate-profile-card.candidate-profile-resume{padding-top:16px}}
 .candidate-profile-resume .candidate-profile-photo,
 .candidate-profile-resume .candidate-profile-initials{border-radius:50%;object-position:center 30%;border:1px solid #dbe7f6}
@@ -355,6 +355,11 @@
 .candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:13px;line-height:1.5}
 .candidate-profile-resume .candidate-profile-contact p.candidate-profile-address-line{display:flex;flex-wrap:wrap;gap:3px 22px}
 .candidate-profile-resume .candidate-profile-personal dt{font-weight:700;color:#000}
+.candidate-profile-resume .candidate-profile-section th,
+.candidate-profile-resume .candidate-profile-section tbody td::before,
+.candidate-profile-resume .candidate-resume-extra-field h3{
+ color:#000;font-size:12px;font-weight:700;line-height:1.5;
+}
 .candidate-profile-resume .candidate-profile-identity{padding-bottom:12px;margin-bottom:12px}
 @media(max-width:520px){
  .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{border-radius:50%}
