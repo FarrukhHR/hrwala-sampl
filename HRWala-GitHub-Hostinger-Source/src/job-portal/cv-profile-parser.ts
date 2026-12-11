@@ -31,6 +31,20 @@ const aliases: Record<string, Record<string, string>> = {
   professionEntries: { profession: "profession", sector: "sector", industry: "sector", experience: "experience", "experience years": "experience", "years of experience": "experience" },
 };
 function clean(line: string) { return line.replace(/^[\s\u2022\u25cf\u25aa\u25e6*-]+/, "").replace(/\s+/g, " ").trim(); }
+const institutionPattern = /\b(?:universit(?:y|ies)|colleges?|institutes?|institutions?|schools?|academ(?:y|ies)|boards?|polytechnics?)\b/i;
+function degreeSubject(degree: string): string {
+  const match = /\bin\s+(.+)$/i.exec(degree)
+    || /^(?:B\.?S\.?C?|M\.?S\.?C?|BBA|MBA|PhD|ICS|ICom|F\.?Sc)\s*\(([^)]+)\)$/i.exec(degree)
+    || /^(?:B\.?S\.?C?|M\.?S\.?C?|BBA|MBA|PhD)\s+(.+)$/i.exec(degree);
+  return match?.[1].replace(/\)$/, "").trim() || "";
+}
+/** Repair the old CV-only mapping without replacing a supplied institution. */
+export function repairCvAcademicRow<T extends { degree: string; fieldOfStudy: string; institution: string }>(entry: T): T {
+  if (!entry.institution.trim() && institutionPattern.test(entry.fieldOfStudy)) {
+    return { ...entry, institution: entry.fieldOfStudy, fieldOfStudy: degreeSubject(entry.degree) };
+  }
+  return entry;
+}
 function month(value: string): string {
   value = value.trim().replace(/\./g, "").replace(/([A-Za-z])\s*[,/-]\s*(?=\d{4}$)/, "$1 ");
   const reverse = /^(\d{1,2})[/-](\d{4})$/.exec(value);
@@ -129,13 +143,13 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
     } else if (section === "academics" || section === "certifications") {
       const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
       const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
-      const institution = /\b(?:university|college|institute|school|academy|board)\b/i;
-      const degreePart = parts.find(part => degreePattern.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : undefined);
+      const institution = institutionPattern;
+      const degreePart = parts.find(part => degreePattern.test(part) && !institution.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : undefined);
       if (degreePart) {
         if (row.degree) flush();
         row.degree = degreePart.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
-        const field = /\bin\s+(.+)$/i.exec(row.degree) || /^(?:B\.?S\.?C?|M\.?S\.?C?|BBA|MBA|PhD)\s*\(?(.+?)\)?$/i.exec(row.degree);
-        if (field) row.fieldOfStudy = field[1].replace(/\)$/, "");
+        const field = degreeSubject(row.degree);
+        if (field) row.fieldOfStudy = field;
       }
       const school = parts.find(part => institution.test(part) && (!degreePart || part !== degreePart));
       if (school) {

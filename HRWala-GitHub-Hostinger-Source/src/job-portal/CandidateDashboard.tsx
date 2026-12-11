@@ -2,6 +2,7 @@ import { loadAlertRule } from "./alert-preferences";
 import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
 import CvSectionEditor from "./CvSectionEditor";
 import { readCvSections, type CvSection } from "./cv-extra-sections";
+import { repairCvAcademicRow } from "./cv-profile-parser";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import ThemeDatePicker from "./ThemeDatePicker";
@@ -648,12 +649,15 @@ function readAcademics(draft: Draft): Academic[] {
     const saved: unknown = JSON.parse(draft.academics || "null");
     if (Array.isArray(saved) && saved.length && saved.every(entry => entry &&
       ["degree", "fieldOfStudy", "institution"].every(key => typeof entry[key] === "string"))) {
-      return trimTrailingEmpty((saved as Array<Record<string, string>>).map(entry => ({
+      return trimTrailingEmpty((saved as Array<Record<string, string>>).map(entry => {
+        const academic = {
         degree: entry.degree || "",
         fieldOfStudy: entry.fieldOfStudy || "",
         institution: entry.institution || "",
         completionYear: entry.completionYear || entry.completionTo || entry.completionFrom || "",
-      })));
+        };
+        return draft.cvFetched === "true" ? repairCvAcademicRow(academic) : academic;
+      }));
     }
   } catch { /* Fall back to the earlier single-qualification draft. */ }
   return [{ degree: draft.degree || "", fieldOfStudy: draft.fieldOfStudy || "", institution: draft.institution || "", completionYear: draft.graduationYear || "" }];

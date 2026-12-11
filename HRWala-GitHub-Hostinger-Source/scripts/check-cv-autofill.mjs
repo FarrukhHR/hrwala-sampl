@@ -4,7 +4,23 @@ import ts from "typescript";
 
 const source = readFileSync(new URL("../src/job-portal/cv-profile-parser.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { parseCvText, mergeCvDraft } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+const { parseCvText, mergeCvDraft, repairCvAcademicRow } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+// College names (including plurals) must never become subjects.
+for (const separator of ["\n", " | ", "\t"]) {
+  const row = JSON.parse(parseCvText(`Education\nICS (Physics)${separator}Punjab Group of Colleges, Main Campus${separator}2022`).academics)[0];
+  assert.equal(row.institution, "Punjab Group of Colleges, Main Campus");
+  assert.equal(row.fieldOfStudy, "Physics");
+  assert.equal(row.completionYear, "2022");
+}
+for (const school of ["Beaconhouse Schools", "City Academies", "Technical Institutes", "Board of Intermediate Education"]) {
+  const row = JSON.parse(parseCvText(`Education\nICS\n${school}\n2021`).academics)[0];
+  assert.equal(row.institution, school);
+  assert.equal(row.fieldOfStudy, "");
+}
+const oldRow = { degree: "ICS (Physics)", fieldOfStudy: "Punjab Group of Colleges, Main Campus", institution: "", completionYear: "2022" };
+assert.deepEqual(repairCvAcademicRow(oldRow), { ...oldRow, fieldOfStudy: "Physics", institution: oldRow.fieldOfStudy });
+const editedRow = { ...oldRow, institution: "My selected institution" };
+assert.deepEqual(repairCvAcademicRow(editedRow), editedRow);
 const cv = `Ayesha Khan
 Email: cv-email@example.com
 Phone: +92 300 1234567
