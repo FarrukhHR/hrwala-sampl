@@ -8,6 +8,7 @@ import {
 } from "./applications";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import { resolveUserRole } from "./auth-role";
+import { applicationCvFormat } from "./application-cv-file";
 
 export async function submitJobApplication(
   job: PostedJobRecord,
@@ -25,15 +26,8 @@ export async function submitJobApplication(
     throw new Error("Please complete your candidate profile using your signed-in email.");
   if (self.snapshot.draft.profileComplete !== "true")
     throw new Error("Please complete your profile in My Portal before sending it.");
-  if (kind === "cv") {
-    if (!cv) throw new Error("Choose a PDF CV to send.");
-    if (cv.size > 4 * 1024 * 1024) throw new Error("Your CV must be 4 MB or smaller.");
-    if (
-      !cv.name.toLowerCase().endsWith(".pdf") ||
-      new TextDecoder().decode(await cv.slice(0, 5).arrayBuffer()) !== "%PDF-"
-    )
-      throw new Error("Please choose a valid PDF CV.");
-  }
+  if (kind === "cv" && !cv) throw new Error("Choose a CV to send.");
+  const cvFormat = kind === "cv" && cv ? await applicationCvFormat(cv) : null;
   const { data: existing, error: lookupError } = await supabase
     .from("hrwala_job_applications")
     .select("id")
@@ -70,11 +64,11 @@ export async function submitJobApplication(
     remote: true,
   };
   let cvPath: string | undefined;
-  if (kind === "cv" && cv) {
-    cvPath = `${user.id}/${id}/cv.pdf`;
+  if (kind === "cv" && cv && cvFormat) {
+    cvPath = `${user.id}/${id}/cv.${cvFormat.extension}`;
     const { error } = await supabase.storage
       .from("hrwala-application-cvs")
-      .upload(cvPath, cv, { contentType: "application/pdf", upsert: false });
+      .upload(cvPath, cv, { contentType: cvFormat.contentType, upsert: false });
     if (error) throw new Error("Your CV could not be uploaded. Please try again.");
   }
   const { error } = await supabase

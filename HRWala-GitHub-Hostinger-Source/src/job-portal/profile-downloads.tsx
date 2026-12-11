@@ -118,5 +118,6 @@ export async function downloadApplications(apps: JobApplication[], photo: (app: 
 }
 
 export async function downloadApplicationCv(app:JobApplication){
- saveDownload(await applicationFile(app,"","cv"),`${safeDownloadName(app.candidateName)}-CV.pdf`);
+ const extension = /\.(pdf|docx|doc)$/i.exec(app.cvPath || '')?.[1].toLowerCase() || 'pdf';
+ saveDownload(await applicationFile(app,"","cv"),`${safeDownloadName(app.candidateName)}-CV.${extension}`);
 }

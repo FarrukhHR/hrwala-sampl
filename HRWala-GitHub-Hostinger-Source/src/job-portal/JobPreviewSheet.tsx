@@ -464,7 +464,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         <span className="job-cv-upload-meta">PDF · Max 4 MB</span>
                         <input
                           type="file"
-                          accept="application/pdf,.pdf"
+                          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                           disabled={busy}
                           onChange={(e) => {
                             const file = e.target.files?.[0];
@@ -498,7 +498,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                       disabled={busy || (attachCv && !cv)}
                       onClick={() => void send(attachCv ? "cv" : "profile")}
                     >
-                      {busy ? "Sending..." : "Confirm"}
+                      {busy ? "Applying..." : "Confirm"}
                     </button>
                   </div>
                 </>
