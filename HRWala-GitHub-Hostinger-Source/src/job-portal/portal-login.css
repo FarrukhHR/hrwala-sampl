@@ -837,3 +837,5 @@
 .portal-cv-scan-document::after{content:"";position:absolute;left:0;right:0;height:3px;background:#f6ac04;animation:portal-cv-scan 1s ease-in-out infinite alternate}
 @keyframes portal-cv-scan{from{top:2px}to{top:30px}}
 @media(prefers-reduced-motion:reduce){.portal-cv-scan-document::after{animation:none;top:16px}}
+.portal-cv-retry{align-self:center;border:1px solid #0144ab;border-radius:6px;background:#fff;color:#0144ab;padding:8px 12px;font:600 12px/1.4 DashboardPoppins,sans-serif;cursor:pointer}
+.portal-cv-retry:disabled{opacity:.6;cursor:wait}

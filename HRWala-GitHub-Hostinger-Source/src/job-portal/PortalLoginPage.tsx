@@ -279,38 +279,40 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     setCvReading(false);
     setCvError(false);
     setMessage("");
-    if (!/\.(pdf|doc|docx)$/i.test(file.name) || file.size === 0 || file.size > 4 * 1024 * 1024) {
+    if (!/\.(pdf|docx)$/i.test(file.name) || file.size === 0 || file.size > 4 * 1024 * 1024) {
       setCvFile(null);
       setCvError(true);
-      setMessage("Please upload a valid PDF or Word CV (.pdf, .doc, .docx) up to 4 MB.");
+      setMessage("Please upload a readable PDF or Word (.docx) CV up to 4 MB. Convert older .doc files to .docx or PDF first.");
       return;
     }
     setCvFile(file);
     setCvReading(true);
     setCvScanNotice("");
-    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const scan = async () => {
         const { readCvText } = await import("./cv-text");
         const text = await readCvText(file);
+        if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
         const extracted = parseCvText(text, profileCities, true);
         const sections = extractCvSections(text);
         if (sections.length) extracted.cvSections = JSON.stringify(sections);
+        if (!Object.keys(extracted).length) throw new Error("No profile information could be identified in this CV. Please choose a readable CV with clear section headings.");
         return extracted;
       };
-      const extracted = await Promise.race([scan(), new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("Your CV is uploaded. Automatic scanning took too long; you can enter your details manually.")), 4500);
-      })]);
+      // Reader/worker chunks may take longer on a slow connection. Wait for
+      // actual extraction rather than treating elapsed time as a scan failure.
+      const extracted = await scan();
       if (version !== cvReadVersion.current) return;
       cvAutofill.current = {...extracted,cvFetched:"true"};
       setCvScanNotice("Scan complete");
     } catch (error) {
       if (version === cvReadVersion.current) {
         cvAutofill.current = {};
-        setCvScanNotice(error instanceof Error ? error.message : "CV uploaded. Please enter your details manually.");
+        setCvError(true);
+        setCvScanNotice("Scan incomplete. Retry scanning or choose another readable CV.");
+        setMessage(error instanceof Error ? error.message : "Unable to scan this CV. Please retry or choose another file.");
       }
     } finally {
-      clearTimeout(timer);
       if (version === cvReadVersion.current) setCvReading(false);
     }
   }
@@ -322,6 +324,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     if (!employer && !cvFile) {
       setCvError(true);
       setMessage("Please upload your CV before creating your profile.");
+      return;
+    }
+    if (!employer && cvAutofill.current.cvFetched !== "true") {
+      setCvError(true);
+      setMessage("Please complete CV scanning before creating your profile. Retry scanning or upload a readable PDF or DOCX CV.");
       return;
     }
     const fields = new FormData(event.currentTarget);
@@ -514,17 +521,17 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                       name="cv"
                       disabled={busy || cvReading}
                       aria-required="true"
-                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       onChange={event => {
                         const selected = event.target.files?.[0];
                         event.target.value = "";
                         void handleCvChange(selected);
                       }}
                     />
-                    {cvReading ? <span className="portal-cv-scanning" role="status"><span className="portal-cv-scan-document" aria-hidden="true" /><strong>Scanning CV...</strong><small>Extracting your profile details</small></span> : cvFile ? (
+                    {cvReading ? <span className="portal-cv-scanning" role="status"><span className="portal-cv-scan-document" aria-hidden="true" /><strong>Scanning CV...</strong><small>Please wait. Slower connections may take longer.</small></span> : cvFile ? (
                       <>
-                        <span className="portal-cv-upload-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                        <strong>CV Uploaded</strong>
+                        {!cvError && <span className="portal-cv-upload-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+                        <strong>{cvError ? "CV scan incomplete" : "CV Uploaded"}</strong>
                         <span className="portal-cv-filename" title={cvFile.name}>{cvFile.name}</span>
                         <small role="status">{cvScanNotice || "Click to change"}</small>
                       </>
@@ -537,6 +544,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     )}
                   </label>
                 )}
+                {!employer && cvFile && cvError && !cvReading && <button type="button" className="portal-cv-retry" disabled={busy} onClick={() => void handleCvChange(cvFile)}>Retry CV scanning</button>}
               </div>
 
               <label className="portal-login-field">
