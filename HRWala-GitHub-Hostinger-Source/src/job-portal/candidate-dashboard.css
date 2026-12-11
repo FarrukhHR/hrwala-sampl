@@ -1120,6 +1120,20 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details{min-width:0}
 .dashboard-cv-details-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px}
 .dashboard-cv-details-heading h3{margin:0;font-size:18px;font-weight:700;color:#111}
+.dashboard-cv-details .dashboard-cv-details-heading{margin-bottom:4px}
+.dashboard-cv-details .dashboard-cv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin-top:14px}
+.dashboard-cv-details .dashboard-cv-fields .dashboard-cv-field{display:block;margin:0;min-width:0}
+.dashboard-cv-details .dashboard-cv-field:only-child,.dashboard-cv-details .dashboard-cv-field.is-multiline{grid-column:1/-1}
+.dashboard-cv-details .dashboard-cv-field-label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px;font-size:13px;font-weight:600}
+.dashboard-cv-details .dashboard-cv-field-remove{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:4px;background:transparent;color:#8b3540;font-size:19px;line-height:1;box-shadow:none}
+.dashboard-cv-details .dashboard-cv-field-remove:hover{background:#fff0f0;color:#b42318}
+.dashboard-cv-details .dashboard-cv-field textarea{min-height:118px;padding:12px 14px;color:#111;line-height:1.7;box-shadow:none}
+.dashboard-cv-details .dashboard-cv-field .dashboard-field{gap:6px}
+@media(max-width:600px){
+ .dashboard-cv-details .dashboard-cv-fields{grid-template-columns:minmax(0,1fr);gap:14px}
+ .dashboard-cv-details .dashboard-cv-section-heading{flex-wrap:wrap;gap:8px}
+ .dashboard-cv-details .dashboard-cv-section-actions{margin-left:auto}
+}
 .dashboard-cv-details-heading>span{color:#748298;font-size:11px;font-weight:400}
 .dashboard-cv-details .dashboard-cv-section{padding:20px 0;border-bottom:1px solid #e5e7eb}
 .dashboard-cv-details .dashboard-cv-section:last-child{border-bottom:0;padding-bottom:0}
