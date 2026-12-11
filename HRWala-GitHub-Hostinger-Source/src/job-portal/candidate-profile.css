@@ -295,6 +295,51 @@
 
 .candidate-profile-resume .candidate-profile-competencies-sec{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}
 
+/* Keep profile facts aligned and long skill lists balanced across the page. */
+.candidate-profile-resume .candidate-profile-personal dl{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;
+ margin:0;padding:0;background:none;border:0;border-radius:0;
+}
+.candidate-profile-resume .candidate-profile-personal dl>div{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ gap:3px;min-width:0;text-align:left;
+}
+.candidate-profile-resume .candidate-profile-personal dt{
+ margin:0;font-size:12px;font-weight:500;line-height:1.5;color:#565e6b;
+}
+.candidate-profile-resume .candidate-profile-personal dd{
+ margin:0;font-size:15px;font-weight:400;line-height:1.6;overflow-wrap:anywhere;
+}
+.candidate-profile-resume .candidate-resume-competencies{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px;
+ columns:auto;margin:0;padding:0;list-style:none;
+}
+.candidate-profile-resume .candidate-resume-competencies li{
+ position:relative;min-width:0;margin:0;padding-left:15px;font-size:15px;
+ line-height:1.6;overflow-wrap:anywhere;
+}
+.candidate-profile-resume .candidate-resume-competencies li::before{
+ content:"";position:absolute;top:.65em;left:1px;width:4px;height:4px;
+ border-radius:50%;background:#353b43;
+}
+.candidate-profile-resume .candidate-resume-competencies strong{font-weight:500}
+@media(max-width:1100px){
+ .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+ .candidate-profile-resume .candidate-profile-personal dl>div:nth-child(3n){align-items:flex-start;text-align:left}
+ .candidate-profile-resume .candidate-resume-competencies{gap:9px 24px}
+}
+@media(max-width:520px){
+ .candidate-profile-resume .candidate-resume-competencies{grid-template-columns:minmax(0,1fr)}
+ .candidate-profile-resume .candidate-resume-competencies li,
+ .candidate-profile-resume .candidate-profile-personal dd{font-size:14px}
+}
+@media(max-width:340px){
+ .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
+}
+
 /* Compact identity block with a softly rounded square portrait. */
 .candidate-profile-resume .candidate-profile-photo,
 .candidate-profile-resume .candidate-profile-initials{border-radius:12px;object-position:center 30%;border:1px solid #dbe7f6}
