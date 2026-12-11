@@ -12,6 +12,13 @@ import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 const assets = "/assets/job-listings/";
+function ApplicationIcon({ cv = false }: { cv?: boolean }) {
+  return <svg className="job-application-icon" width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <circle cx="32" cy="32" r="30" fill="#edf4ff" />
+    {cv ? <><path d="M21 13h17l9 10v28H21z" fill="white" stroke="#0144ab" strokeWidth="2" strokeLinejoin="round"/><path d="M38 13v11h9M27 31h14M27 37h14M27 43h9" stroke="#0144ab" strokeWidth="2" strokeLinecap="round"/><path d="M16 22v29a5 5 0 0 0 5 5h19" stroke="#f6ac04" strokeWidth="2" strokeLinecap="round"/></>
+      : <><rect x="13" y="16" width="38" height="34" rx="5" fill="white" stroke="#0144ab" strokeWidth="2"/><circle cx="26" cy="29" r="5" stroke="#0144ab" strokeWidth="2"/><path d="M18 43c1-9 15-9 16 0M38 27h7M38 33h7M38 39h5" stroke="#0144ab" strokeWidth="2" strokeLinecap="round"/><path d="m44 47 3 3 6-7" stroke="#f6ac04" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></>}
+  </svg>;
+}
 function formatExperienceLabel(experience?: string) {
   const trimmed = experience?.trim() || "";
   if (!trimmed) return "";
@@ -334,20 +341,20 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                 {job.title} · {job.company}
               </p>
               {!success && (
-                <>
-                  <button
-                    type="button"
+                <div className="job-application-options">
+                  <div
                     className="job-send-profile"
-                    disabled={busy}
-                    onClick={() => void send("profile")}
                   >
+                    <ApplicationIcon />
                     <strong>Apply with my profile</strong>
-                    <span>CV is optional</span>
                     <small>Your complete HRWala profile is included with every application.</small>
-                  </button>
+                    <span className="job-application-note">No CV required</span>
+                    <button type="button" className="jobs-primary" disabled={busy} onClick={() => void send("profile")}>{busy ? "Sending..." : "Send my profile"}</button>
+                  </div>
                   <div className="job-send-cv">
+                    <ApplicationIcon cv />
                     <strong>Attach a CV</strong>
-                    <p>Include a PDF CV with your profile (maximum 4 MB).</p>
+                    <p>Send your CV along with your profile.</p>
                     {cvs.length > 0 && (
                       <select
                         aria-label="Choose saved CV"
@@ -361,8 +368,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         ))}
                       </select>
                     )}
-                    <label>
-                      Choose PDF CV
+                    <label className="job-cv-upload">
+                      Upload PDF <span>Max 4 MB</span>
                       <input
                         type="file"
                         accept="application/pdf,.pdf"
@@ -370,7 +377,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         onChange={(e) => setCv(e.target.files?.[0])}
                       />
                     </label>
-                    {cv && <small>{cv.name}</small>}
+                    {cv && <small className="job-cv-selected" title={cv.name}>{cv.name}</small>}
                     <button
                       type="button"
                       className="jobs-primary"
@@ -380,7 +387,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                       {busy ? "Sending..." : "Send profile + CV"}
                     </button>
                   </div>
-                </>
+                </div>
               )}
               <p role={success ? "status" : "alert"}>{message}</p>
               {success && (

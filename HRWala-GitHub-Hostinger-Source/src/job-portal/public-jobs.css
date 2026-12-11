@@ -1120,6 +1120,36 @@
  .job-preview-sheet .job-role-copy :is(p,ul){font-size:14px;line-height:1.75}
 }
 
+/* Compact, equal application choices inside the existing dialog. */
+.job-apply-dialog{width:min(560px,100%);padding:24px;border-radius:16px}
+.job-apply-dialog h2{font-size:23px;font-weight:700;line-height:1.35}
+.job-apply-dialog>p{margin:6px 0 18px;font-size:13px;line-height:1.5}
+.job-apply-dialog>p:empty{display:none}
+.job-application-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.job-application-options :is(.job-send-profile,.job-send-cv){
+ display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;width:auto;
+ padding:18px 14px;margin:0;border:1px solid #ccd9eb;border-radius:12px;
+ background:#fff;text-align:center;cursor:default;color:#111;
+}
+.job-application-options .job-send-profile{background:#f7faff;border-color:#8fafe0}
+.job-application-icon{flex-shrink:0;margin-bottom:2px}
+.job-application-options :is(.job-send-profile,.job-send-cv)>strong{font-size:16px;line-height:1.45;font-weight:700;color:#000}
+.job-application-options :is(.job-send-profile small,.job-send-cv p){font-size:12px;line-height:1.6;color:#506177;margin:0;width:100%}
+.job-application-options .job-send-profile .job-application-note{background:transparent;color:#0144ab;padding:0;font-size:11px;white-space:normal}
+.job-application-options .jobs-primary{width:100%;min-height:40px;font-size:12px;padding:10px 8px;border-radius:7px;margin-top:auto}
+.job-application-options .job-send-cv select{width:100%;height:35px;padding:6px 8px;border:1px solid #d3deec;border-radius:6px;background:#fff;color:#222;font:400 11px DashboardPoppins,sans-serif}
+.job-application-options .job-send-cv .job-cv-upload{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;border:1px dashed #9bb7db;border-radius:6px;font-size:11px;color:#0144ab;cursor:pointer}
+.job-cv-upload span{font-size:10px;color:#63738a}
+.job-application-options .job-cv-upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.job-cv-upload:focus-within{outline:2px solid #0144ab;outline-offset:2px}
+.job-application-options .job-send-cv .job-cv-selected{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#365075}
+@media(max-width:520px){
+ .job-apply-dialog{padding:22px 16px}
+ .job-application-options{grid-template-columns:minmax(0,1fr)}
+ .job-application-options :is(.job-send-profile,.job-send-cv){padding:14px;gap:8px}
+ .job-application-icon{width:48px;height:48px}
+}
+
 /* Candidate Directory cards & preview sheet */
 .public-job-card .candidate-dir-main {
   box-sizing: border-box;
