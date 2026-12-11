@@ -100,6 +100,18 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       {videoUrl && !exportMode && <div className="candidate-profile-header-video">
         <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
       </div>}
+    <div className="candidate-profile-actionbar">
+      {!exportMode && <div className="candidate-profile-actions">
+        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
+          {downloading ? "Preparing..." : "Download"}
+        </button>
+        {!readOnly && onEdit ? (
+          <button className="candidate-profile-edit" type="button" onClick={onEdit}>
+            <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
+          </button>
+        ) : null}
+      </div>}
+    </div>
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
 
@@ -178,17 +190,6 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </div>)}
     </section>)}
 
-    <footer className="candidate-profile-actionbar">
-      {!exportMode && <div className="candidate-profile-actions">
-        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
-          {downloading ? "Preparing..." : "Download"}
-        </button>
-        {!readOnly && onEdit ? (
-          <button className="candidate-profile-edit" type="button" onClick={onEdit}>
-            <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
-          </button>
-        ) : null}
-      </div>}
-    </footer>
+
   </section>;
 }

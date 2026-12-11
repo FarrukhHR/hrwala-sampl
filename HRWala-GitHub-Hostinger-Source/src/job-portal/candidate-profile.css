@@ -367,7 +367,11 @@
  .candidate-cv-career{flex-direction:column;gap:4px}
  .candidate-cv-field-heading{align-items:flex-start}
 }
-.candidate-profile-card.candidate-profile-resume{padding-top:20px}
+.candidate-profile-card.candidate-profile-resume{padding-top:12px}
+.candidate-profile-resume .candidate-profile-identity{row-gap:12px}
+.candidate-profile-identity .candidate-profile-actionbar{grid-column:1/-1;padding:0;margin:0;border:0}
+.candidate-profile-identity .candidate-profile-actionbar:empty{display:none}
+.candidate-profile-identity .candidate-profile-actionbar .candidate-profile-edit{min-height:36px;min-width:120px;padding:8px 12px;font-size:12px}
 @media(max-width:800px){.candidate-profile-card.candidate-profile-resume{padding-top:16px}}
 .candidate-profile-resume .candidate-profile-photo,
 .candidate-profile-resume .candidate-profile-initials{border-radius:50%;object-position:center 30%;border:1px solid #dbe7f6}
