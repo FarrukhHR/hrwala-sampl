@@ -1931,8 +1931,7 @@ export default function CandidateDashboard() {
               </div>
             ) : step === baseSteps.length && hasCvDetails ? (
               <div className="dashboard-cv-details">
-                <div className="dashboard-cv-details-heading"><span className="dashboard-cv-source"><svg width="13" height="15" viewBox="0 0 16 18" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M9.5 1.5H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6z"/><path d="M9.5 1.5V6H14M5 9h6M5 12h5"/></svg>Fetched from CV</span></div>
-                {cvSections.length ? cvSections.map(section => <CvSectionEditor key={section.id} section={section}
+                {cvSections.length ? cvSections.map((section, index) => <CvSectionEditor key={section.id} section={section} first={index === 0}
                   onChange={updated => updateCvSections(updated.fields.length
                     ? cvSections.map(item => item.id === updated.id ? updated : item)
                     : cvSections.filter(item => item.id !== updated.id))}

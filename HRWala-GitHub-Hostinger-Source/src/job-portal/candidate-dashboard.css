@@ -1180,3 +1180,16 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .candidate-dashboard .dashboard-experience-expertise .dashboard-tools-input{min-height:41px;padding:4px 8px;gap:6px}
 .candidate-dashboard .dashboard-experience-expertise .dashboard-tools-input>input:not([type="hidden"]){border-radius:0;background:transparent;min-width:0}
 .dashboard-experience .resp-editor-field{margin-top:18px}
+
+/* Align the first CV title and source; use consistent, quiet remove controls. */
+.dashboard-cv-details .dashboard-cv-section:first-child{padding-top:8px}
+.dashboard-cv-details .dashboard-cv-section-heading{min-height:30px;align-items:center}
+.dashboard-cv-details :is(.dashboard-cv-section-remove,.dashboard-cv-field-remove){
+ display:grid;place-items:center;width:28px;height:28px;flex-basis:28px;
+ padding:0;margin:0;border:1px solid #dce4ee;border-radius:6px;
+ background:#fff;color:#687588;box-shadow:none;
+ transition:color 150ms ease,border-color 150ms ease,background-color 150ms ease;
+}
+.dashboard-cv-details :is(.dashboard-cv-section-remove,.dashboard-cv-field-remove):hover{
+ color:#b42318;border-color:#edc8c5;background:#fff6f5;
+}
