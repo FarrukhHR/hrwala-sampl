@@ -15,6 +15,7 @@ import {
 } from "./auth-role";
 import { saveCandidateCvs } from "./candidate-cv-storage";
 import { parseCvText, mergeCvDraft, type CvDraft } from "./cv-profile-parser";
+import { applyExecutiveProfile } from "./cv-executive-profile";
 import { extractCvSections } from "./cv-extra-sections";
 import { profileCities } from "./personal-details";
 import { validateRoleEmail } from "./email-validation";
@@ -294,7 +295,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         const text = await readCvText(file);
         if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
         const extracted = parseCvText(text, profileCities, true);
-        const sections = extractCvSections(text);
+        const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
         if (sections.length) extracted.cvSections = JSON.stringify(sections);
         if (!Object.keys(extracted).length) throw new Error("No profile information could be identified in this CV. Please choose a readable CV with clear section headings.");
         return extracted;
