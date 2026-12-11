@@ -1,5 +1,6 @@
 import { countries as countryOptions } from "./countries";
 import { monthlySalary } from "./job-format";
+import ResponsibilitiesEditor, { RichResponsibilities } from "./ResponsibilitiesEditor";
 import { createPortal } from "react-dom";
 import ThemeDatePicker from "./ThemeDatePicker";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -485,7 +486,7 @@ export default function EmployerJobPost({
 
         <section className="ejp-preview-section" aria-label="Role specifications">
           <h3>Role specifications</h3>
-          <p className="ejp-specs-copy">{draft.roleSpecs}</p>
+          <div className="ejp-specs-copy"><RichResponsibilities html={draft.roleSpecs} /></div>
         </section>
 
         {postError && <p role="alert">{postError}</p>}
@@ -821,22 +822,7 @@ export default function EmployerJobPost({
               value={draft.timeline} required onChange={value => updateField("timeline", value)} />
           </label>
 
-          <label className="ejp-field ejp-span-full">
-            <span>Role Description</span>
-            <div className="ejp-textarea-wrap">
-              <textarea
-                name="roleSpecs"
-                maxLength={5000}
-                value={draft.roleSpecs}
-                placeholder="Describe the role, key responsibilities and requirements."
-                required
-                onChange={event => updateField("roleSpecs", event.target.value)}
-              />
-              <span className="ejp-char-count" aria-live="polite">
-                {draft.roleSpecs.length}/5000
-              </span>
-            </div>
-          </label>
+          <div className="ejp-field ejp-span-full"><ResponsibilitiesEditor name="roleSpecs" label="Role Description" guidance="" value={draft.roleSpecs} maxChars={5000} required placeholder="Describe the role, key responsibilities and requirements." onChange={value => updateField("roleSpecs", value)} /></div>
         </div>
 
         <div className="ejp-form-actions">

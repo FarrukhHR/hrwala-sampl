@@ -308,3 +308,10 @@
 .resp-editor-shell.is-limit-ok:focus-within,.resp-editor-shell.is-over-limit:focus-within{border-color:#0144ab}
 .resp-rich-content em,.resp-editor-surface em,.resp-rich-content i,.resp-editor-surface i{font-style:italic}
 .resp-rich-content u,.resp-editor-surface u{text-decoration:underline}
+.resp-editor-field{position:relative}
+.resp-editor-hidden-label,.resp-editor-validation{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.resp-editor-field.is-unlabelled{margin-top:0}
+.resp-editor-validation{min-height:0!important;max-height:1px!important;min-width:0!important}
+.ejp-field>.resp-editor-field{margin-top:0}
+.resp-required,.resp-validation-error{color:#dc2626}
+.resp-validation-error{font-size:12px;line-height:1.5}

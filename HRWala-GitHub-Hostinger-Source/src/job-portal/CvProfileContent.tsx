@@ -110,6 +110,7 @@ function ExecutiveProfileContent({ text }: { text: string }) {
 
 /** Format extracted plain text without changing the saved CV fields. */
 export default function CvProfileContent({ text, title }: { text: string; title: string }) {
+  if (/<(?:p|div|ul|ol|li|strong|b|span|h[1-6])(?:\s|>)/i.test(text)) return <div className="candidate-cv-copy"><RichResponsibilities html={text} /></div>;
   if (EXEC_SECTION_RE.test(title)) {
     return <ExecutiveProfileContent text={text} />;
   }
@@ -133,3 +134,4 @@ export default function CvProfileContent({ text, title }: { text: string; title:
       }))}
   </div>;
 }
+import { RichResponsibilities } from './ResponsibilitiesEditor';

@@ -158,10 +158,11 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
           <h2>About Company</h2>
           <div className="employer-overview-body">
             <h3>Company Overview</h3>
-            <p>{shown(profile.overview)}</p>
+            <RichResponsibilities html={profile.overview || ''} />
           </div>
         </article>
       </div>
     </section>
   );
 }
+import { RichResponsibilities } from './ResponsibilitiesEditor';

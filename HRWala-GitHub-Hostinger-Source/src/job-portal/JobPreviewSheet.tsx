@@ -49,6 +49,7 @@ function formatExperienceLabel(experience?: string) {
   return /experience/i.test(trimmed) ? trimmed : `Experience: ${trimmed}`;
 }
 function JobCopy({ text }: { text: string }) {
+  if (/<(?:p|div|ul|ol|li|strong|b|span|h[1-6])(?:\s|>)/i.test(text)) return <RichResponsibilities html={text} />;
   const blocks: Array<{ bullet: boolean; lines: string[] }> = [];
   for (const line of text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)) {
     const bullet = /^(?:[-*\u2022\u25cf]\s+|\d+[.)]\s+)/.test(line);
@@ -532,3 +533,4 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     document.body,
   );
 }
+import { RichResponsibilities } from './ResponsibilitiesEditor';

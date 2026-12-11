@@ -1206,3 +1206,9 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details :is(.dashboard-cv-section-remove,.dashboard-cv-field-remove):hover{
  color:#b42318;border-color:transparent;background:transparent;
 }
+/* Imported Details fields start at the editor, with no repeated heading. */
+.dashboard-cv-details .dashboard-cv-field.is-unlabelled{position:relative}
+.dashboard-cv-details .dashboard-cv-field.is-unlabelled>.dashboard-field>.dashboard-cv-field-label{position:absolute;right:8px;top:6px;z-index:3;min-height:28px}
+.dashboard-cv-details .dashboard-cv-field.is-unlabelled .resp-editor-toolbar{padding-right:44px}
+.dashboard-cv-details .dashboard-cv-field .resp-editor-field{margin-top:0;gap:0}
+.dashboard-cv-details .dashboard-cv-field .resp-editor-surface{min-height:130px}

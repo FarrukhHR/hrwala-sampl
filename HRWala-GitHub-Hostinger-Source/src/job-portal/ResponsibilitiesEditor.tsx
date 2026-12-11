@@ -236,26 +236,43 @@ export default function ResponsibilitiesEditor({
   onChange,
   name,
   readOnly = false,
+  label = "Responsibilities",
+  guidance = "Add Responsibilities to help companies find you",
+  hideLabel = false,
+  placeholder = "Describe your responsibilities (use toolbar for bullets, numbers, bold, or font size)...",
+  maxChars = MAX_CHARS,
+  required = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   name: string;
   readOnly?: boolean;
+  label?: string;
+  guidance?: string;
+  hideLabel?: boolean;
+  placeholder?: string;
+  maxChars?: number | null;
+  required?: boolean;
 }) {
   const labelId = useId();
   const editorRef = useRef<HTMLDivElement>(null);
+  const validationRef = useRef<HTMLTextAreaElement>(null);
   const lastEmittedRef = useRef<string | null>(null);
   const savedRangeRef = useRef<Range | null>(null);
 
   const [isBold, setIsBold] = useState(false);
   const [fontSize, setFontSize] = useState<string>("14px");
   const [listKind, setListKind] = useState<ListKind>("none");
+  const [showValidationError, setShowValidationError] = useState(false);
 
   const plainText = richTextToPlainText(value);
   const charCount = plainText.length;
   const isEmpty = plainText.trim().length === 0;
-  const isOverLimit = charCount > MAX_CHARS;
+  const isOverLimit = maxChars !== null && charCount > maxChars;
   const isGreenComplete = charCount > 0 && !isOverLimit;
+  useEffect(() => {
+    validationRef.current?.setCustomValidity(isOverLimit ? `${label} must be ${maxChars} characters or fewer.` : '');
+  }, [isOverLimit, label, maxChars]);
 
   useEffect(() => {
     const el = editorRef.current;
@@ -566,17 +583,17 @@ export default function ResponsibilitiesEditor({
   };
 
   return (
-    <div className="dashboard-field dashboard-responsibilities resp-editor-field">
-      <span id={labelId} className="resp-editor-label">
-        Responsibilities{" "}
-        <span className="dashboard-responsibilities-guidance">
-          (Add Responsibilities to help companies find you)
-        </span>
+    <div className={`dashboard-field dashboard-responsibilities resp-editor-field${hideLabel ? ' is-unlabelled' : ''}`}>
+      <span id={labelId} className={hideLabel ? "resp-editor-hidden-label" : "resp-editor-label"}>
+        {label}{required && <span className="resp-required" aria-hidden="true"> *</span>}{" "}
+        {guidance && <span className="dashboard-responsibilities-guidance">
+          ({guidance})
+        </span>}
       </span>
 
       <div className={`resp-editor-shell${!readOnly && isGreenComplete ? " is-limit-ok" : ""}`}>
         {!readOnly && (
-          <div className="resp-editor-toolbar" role="toolbar" aria-label="Responsibilities formatting">
+          <div className="resp-editor-toolbar" role="toolbar" aria-label={`${label} formatting`}>
             <div className="resp-toolbar-group">
               <button
                 type="button"
@@ -649,12 +666,13 @@ export default function ResponsibilitiesEditor({
             ref={editorRef}
             role="textbox"
             aria-multiline="true"
+            aria-required={required || undefined}
             aria-labelledby={labelId}
             contentEditable={!readOnly}
             suppressContentEditableWarning
             tabIndex={readOnly ? -1 : 0}
             className={`resp-editor-surface${isEmpty ? " is-empty" : ""}`}
-            data-placeholder="Describe your responsibilities (use toolbar for bullets, 1.2.3, a.b.c, bold, or font size)..."
+            data-placeholder={placeholder}
             onKeyDown={handleKeyDown}
             onKeyUp={inspectSelection}
             onMouseUp={inspectSelection}
@@ -667,13 +685,15 @@ export default function ResponsibilitiesEditor({
           />
           {!readOnly && (
             <small className={`resp-editor-count${isOverLimit ? " is-over" : isGreenComplete ? " is-complete" : ""}`}>
-              {charCount}/{MAX_CHARS}
+              {charCount}{maxChars !== null ? `/${maxChars}` : ''}
             </small>
           )}
         </div>
       </div>
 
       <input type="hidden" name={name} value={value} />
+      {!readOnly && <textarea ref={validationRef} className="resp-editor-validation" value={plainText.trim()} onChange={() => {}} required={required} tabIndex={-1} aria-hidden="true" onInvalid={event => { event.preventDefault(); setShowValidationError(true); editorRef.current?.focus(); }} />}
+      {showValidationError && (isOverLimit || (required && isEmpty)) && <small className="resp-validation-error" role="alert">{isOverLimit ? `Keep ${label.toLowerCase()} within ${maxChars} characters.` : `Please enter ${label.toLowerCase()}.`}</small>}
     </div>
   );
 }

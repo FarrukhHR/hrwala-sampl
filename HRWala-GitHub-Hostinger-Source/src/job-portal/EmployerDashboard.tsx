@@ -1,3 +1,4 @@
+import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobFromRecord, updatePublishedJob } from "./live-jobs";
 import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
@@ -822,7 +823,7 @@ export default function EmployerDashboard() {
       setNotice({ error: true, text: "Please enter your company website." });
       return;
     }
-    if (!trimmedOverview) {
+    if (!richTextToPlainText(trimmedOverview).trim()) {
       setNotice({ error: true, text: "Please write your company overview." });
       return;
     }
@@ -1112,18 +1113,7 @@ export default function EmployerDashboard() {
                       />
                     </label>
 
-                    <label className="dashboard-field employer-overview-field">
-                      <span>Overview<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <textarea
-                        name="overview"
-                        value={draft.overview}
-                        placeholder="Write company overview"
-                        required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, overview: event.target.value }))
-                        }
-                      />
-                    </label>
+                    <div className="dashboard-field employer-overview-field"><span>Overview<span className="employer-required-mark" aria-hidden="true">*</span></span><ResponsibilitiesEditor name="overview" label="Company overview" hideLabel guidance="" maxChars={null} value={draft.overview} placeholder="Write company overview" required onChange={overview => setDraft(current => ({ ...current, overview }))} /></div>
                   </div>
 
                   <div className="employer-side-column">

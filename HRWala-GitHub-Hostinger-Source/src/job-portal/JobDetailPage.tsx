@@ -114,7 +114,7 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
               .map(([title, value]) => (
                 <section key={title}>
                   <h2>{title}</h2>
-                  <p style={{ whiteSpace: "pre-wrap" }}>{value}</p>
+                  {title === 'Role specifications' ? <RichResponsibilities html={value} /> : <p style={{ whiteSpace: "pre-wrap" }}>{value}</p>}
                 </section>
               ))}
           </article>
@@ -124,3 +124,4 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
     </div>
   );
 }
+import { RichResponsibilities } from './ResponsibilitiesEditor';
