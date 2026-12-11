@@ -1120,7 +1120,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details{min-width:0}
 .dashboard-cv-details-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px}
 .dashboard-cv-details-heading h3{margin:0;font-size:18px;font-weight:700;color:#111}
-.dashboard-cv-details .dashboard-cv-details-heading{margin-bottom:4px}
+.dashboard-cv-details .dashboard-cv-details-heading{justify-content:flex-end;margin:0 0 2px;min-height:24px}
 .dashboard-cv-details .dashboard-cv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin-top:14px}
 .dashboard-cv-details .dashboard-cv-fields .dashboard-cv-field{display:block;margin:0;min-width:0}
 .dashboard-cv-details .dashboard-cv-field:only-child,.dashboard-cv-details .dashboard-cv-field.is-multiline{grid-column:1/-1}
@@ -1138,17 +1138,22 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details .dashboard-cv-section{padding:20px 0;border-bottom:1px solid #e5e7eb}
 .dashboard-cv-details .dashboard-cv-section:last-child{border-bottom:0;padding-bottom:0}
 .dashboard-cv-details .dashboard-cv-section-heading{margin-bottom:0}
-.dashboard-cv-details .dashboard-cv-section-heading h3{color:#111;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.dashboard-cv-details .dashboard-cv-section-heading h3{color:#111;font-size:15px;font-weight:800;overflow-wrap:anywhere}
 .dashboard-cv-section-heading .dashboard-cv-section-remove{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;padding:0;font-size:20px;line-height:1;background:#fff;border:1px solid #d7e3f2;color:#b42318;border-radius:6px;cursor:pointer}
 .dashboard-cv-section-remove:focus-visible,.dashboard-cv-field-remove:focus-visible{outline:2px solid #f6ac04;outline-offset:2px}
 @media(max-width:800px){.dashboard-step-form .dashboard-steps,.dashboard-step-form .dashboard-steps.has-cv-details{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.dashboard-step-form .dashboard-steps,.dashboard-step-form .dashboard-steps.has-cv-details{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-cv-details-heading{gap:10px}.dashboard-cv-details-heading h3{font-size:16px}}
 
-/* Source labels belong to imported sections only. */
+/* One source label for the complete imported CV area. */
 .dashboard-cv-section-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .dashboard-cv-source{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#748298;font:400 11px/1.4 DashboardPoppins,sans-serif}
 .dashboard-cv-source svg{color:#0144ab;flex-shrink:0}
-.dashboard-cv-details .dashboard-cv-section{padding:22px 0}
+.dashboard-cv-details .dashboard-cv-section{padding:18px 0 22px}
+.dashboard-cv-details .dashboard-cv-section+.dashboard-cv-section{padding-top:24px}
+.dashboard-cv-details .dashboard-cv-fields{margin-top:12px}
+.dashboard-cv-details .dashboard-cv-section-remove{border-color:transparent;background:transparent;color:#8b3540}
+.dashboard-cv-details .dashboard-cv-section-remove:hover{border-color:#f0ccd0;background:#fff4f4;color:#b42318}
+.dashboard-cv-details .dashboard-field :is(input,textarea,select){border-color:#ccd8e7;border-radius:8px}
 .dashboard-cv-details .dashboard-cv-section-heading h3{font-size:16px;line-height:1.4}
 .dashboard-cv-details .dashboard-cv-field{margin-top:15px}
 /* Keep the shared dashboard header and navigation in view; the document owns scrolling. */
