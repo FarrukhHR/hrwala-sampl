@@ -431,3 +431,16 @@
 .candidate-profile-resume .candidate-profile-expertise .candidate-cv-copy .resp-rich-content p+p{margin-top:0}
 .candidate-profile-resume .candidate-profile-expertise .candidate-cv-subsection+.candidate-cv-subsection{margin-top:14px}
 .candidate-profile-resume .candidate-profile-expertise .candidate-cv-subsection-title{margin-bottom:7px}
+/* Academics follows the same entry hierarchy as professional experience. */
+.candidate-academic-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px 24px;padding:14px 0;border-bottom:1px solid #edf0f4}
+.candidate-academic-entry:first-of-type{padding-top:0}
+.candidate-academic-entry:last-of-type{padding-bottom:0;border-bottom:0}
+.candidate-academic-qualification{min-width:0}
+.candidate-profile-resume .candidate-academic-qualification h3{margin:0 0 4px;color:#000;font:400 15px/1.5 DashboardPoppins,sans-serif;overflow-wrap:anywhere}
+.candidate-academic-qualification h3 strong{font-weight:700}
+.candidate-academic-separator{color:#6b7280}
+.candidate-profile-resume .candidate-academic-qualification p{margin:0;color:#111;font:400 14px/1.6 DashboardPoppins,sans-serif;overflow-wrap:anywhere}
+.candidate-academic-year{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;color:#000;font:400 13px/1.5 DashboardPoppins,sans-serif}
+.candidate-academic-year>span:first-child{font-size:12px;font-weight:700}
+.candidate-academic-entry+.candidate-cv-subsection{margin-top:18px}
+@media(max-width:600px){.candidate-academic-entry{grid-template-columns:minmax(0,1fr);gap:7px}.candidate-academic-year{flex-direction:row;align-items:baseline;gap:8px;white-space:normal}}

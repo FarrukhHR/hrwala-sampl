@@ -80,10 +80,15 @@ export default function CandidateCv({ owner }: { owner: string }) {
           <small>Max upload size: 6 MB</small>
         </label>
       </section>
+      <section className="candidate-cv-option candidate-cv-builder-option candidate-cv-ai-profile-option" aria-labelledby="candidate-ai-profile-title">
+        <h3 id="candidate-ai-profile-title">HRwala AI Profile</h3>
+        <p>Build or refine your HRwala profile using AI.</p>
+        <button type="button" onClick={() => setNotice('HRwala AI Profile builder is coming soon.')}>Create Your Profile with HRwala AI</button>
+      </section>
       <section className="candidate-cv-option candidate-cv-builder-option" aria-labelledby="candidate-cv-builder-title">
-        <h3 id="candidate-cv-builder-title">HRwala GPT CV</h3>
+        <h3 id="candidate-cv-builder-title">HRwala AI CV</h3>
         <p>Start with your profile and edit the details.</p>
-        <button type="button" onClick={() => setNotice('HRwala CV builder is coming soon. You can upload your CV now.')}>Create your CV with HRwala</button>
+        <button type="button" onClick={() => setNotice('HRwala AI CV builder is coming soon. You can upload your CV now.')}>Create your CV with HRwala AI</button>
       </section>
     </div>
     <section className="candidate-cv-state" aria-label="Saved CVs" aria-busy={busy}>

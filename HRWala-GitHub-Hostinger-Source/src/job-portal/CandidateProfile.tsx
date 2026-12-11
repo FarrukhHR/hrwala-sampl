@@ -5,6 +5,7 @@ import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './p
 import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
 import { readCvSections } from './cv-extra-sections';
 import CvProfileContent from './CvProfileContent';
+import ProfileAcademics from './ProfileAcademics';
 
 type Row = string[];
 export type CandidateProfileProps = {
@@ -204,7 +205,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </section>
     )}
 
-    <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} className="candidate-profile-education" extraContent={cvSections.some(section => cvGroup(section.title) === 'academics') ? renderCvSections('academics') : undefined} />
+    <ProfileAcademics rows={academics} extraContent={cvSections.some(section => cvGroup(section.title) === 'academics') ? renderCvSections('academics') : undefined} />
     <ProfileTable title="Certifications" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" extraContent={cvSections.some(section => cvGroup(section.title) === 'certifications') ? renderCvSections('certifications') : undefined} />
     {(personalDetails.length > 0 || cvSections.some(section => !section.flat && cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>

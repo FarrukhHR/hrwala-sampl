@@ -1443,6 +1443,196 @@ var countries = [...new Set(codes.map((code) => names.of(code) || code)), "Other
 function matchesCountry(actual, selected) {
 	return !selected.trim() || (actual || "").trim().toLowerCase() === selected.trim().toLowerCase();
 }
+// src/job-portal/ResponsibilitiesEditor.tsx
+var HTML_TAG_RE = /<\/?(?:ul|ol|li|p|div|br|strong|b|span|em|i|u|s|blockquote|font|h[1-6])\b/i;
+function escapeHtml(text) {
+	return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function richTextToPlainText(raw) {
+	if (!raw) return "";
+	const cleaned = raw.replace(/\u200B/g, "");
+	if (!HTML_TAG_RE.test(cleaned)) return cleaned;
+	if (typeof DOMParser === "undefined") return cleaned.replace(/<\/?(?:li|p|div|br|ul|ol)[^>]*>/gi, "\n").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim();
+	const doc = new DOMParser().parseFromString(`<div>${cleaned}</div>`, "text/html");
+	const lines = [];
+	let currentLine = "";
+	const flushLine = () => {
+		lines.push(currentLine);
+		currentLine = "";
+	};
+	const walk = (node) => {
+		if (node.nodeType === Node.TEXT_NODE) {
+			currentLine += node.textContent || "";
+			return;
+		}
+		if (node.nodeType !== Node.ELEMENT_NODE) return;
+		const el = node;
+		const tag = el.tagName.toLowerCase();
+		if (tag === "br") {
+			flushLine();
+			return;
+		}
+		if ((tag === "div" || tag === "p" || tag === "li" || tag === "ul" || tag === "ol") && currentLine) flushLine();
+		Array.from(el.childNodes).forEach(walk);
+		if ((tag === "div" || tag === "p" || tag === "li") && (currentLine || lines.length > 0)) flushLine();
+	};
+	const root = doc.body.firstElementChild || doc.body;
+	Array.from(root.childNodes).forEach(walk);
+	if (currentLine) lines.push(currentLine);
+	return lines.join("\n").replace(/\n+$/g, "");
+}
+function sanitizeResponsibilitiesHtml(raw) {
+	if (!raw) return "";
+	const withoutZwsp = raw.replace(/\u200B/g, "");
+	if (typeof DOMParser === "undefined") return escapeHtml(withoutZwsp);
+	const doc = new DOMParser().parseFromString(withoutZwsp, "text/html");
+	const outDoc = document.implementation.createHTMLDocument("");
+	const blocked = /* @__PURE__ */ new Set([
+		"script",
+		"style",
+		"iframe",
+		"object",
+		"embed",
+		"svg",
+		"math",
+		"input",
+		"button",
+		"form",
+		"link",
+		"meta",
+		"img"
+	]);
+	const allowed = /* @__PURE__ */ new Set([
+		"p",
+		"div",
+		"br",
+		"strong",
+		"b",
+		"em",
+		"i",
+		"u",
+		"s",
+		"strike",
+		"span",
+		"ul",
+		"ol",
+		"li",
+		"blockquote",
+		"h1",
+		"h2",
+		"h3",
+		"h4",
+		"h5",
+		"h6"
+	]);
+	function sanitize(node) {
+		if (node.nodeType === Node.TEXT_NODE) return [outDoc.createTextNode((node.textContent || "").replace(/\u200B/g, ""))];
+		if (node.nodeType !== Node.ELEMENT_NODE) return [];
+		const original = node;
+		const tag = original.tagName.toLowerCase();
+		if (blocked.has(tag)) return [];
+		const children = Array.from(original.childNodes).flatMap(sanitize);
+		const clean = outDoc.createElement(allowed.has(tag) ? tag : ["font", "a"].includes(tag) ? "span" : "div");
+		children.forEach((child) => clean.appendChild(child));
+		if (/^h[1-6]$/.test(tag)) {
+			clean.style.fontSize = `${[
+				24,
+				20,
+				18,
+				16,
+				14,
+				13
+			][Number(tag[1]) - 1]}px`;
+			clean.style.fontWeight = "700";
+		}
+		const size = (original.getAttribute("data-fs") || original.style.fontSize || "").trim();
+		if (/^(?:[89]|[1-3]\d|4[0-8])(?:\.\d+)?px$|^(?:[6-9]|[12]\d|3[0-6])(?:\.\d+)?pt$/.test(size)) {
+			clean.style.fontSize = size;
+			clean.setAttribute("data-fs", size);
+		}
+		if (original.style.fontWeight === "bold" || Number(original.style.fontWeight) >= 600) clean.style.fontWeight = original.style.fontWeight;
+		if (original.style.fontStyle === "italic") clean.style.fontStyle = "italic";
+		const decoration = original.style.textDecorationLine || original.style.textDecoration;
+		if (/^(?:underline|line-through)(?: (?:underline|line-through))*$/.test(decoration)) clean.style.textDecorationLine = decoration;
+		if (/^(left|right|center|justify)$/.test(original.style.textAlign)) clean.style.textAlign = original.style.textAlign;
+		if (/^[a-zA-Z0-9 ,"'-]+$/.test(original.style.fontFamily)) clean.style.fontFamily = original.style.fontFamily;
+		const color = original.style.color;
+		if (/^(?:#[a-f0-9]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(color)) clean.style.color = color;
+		if (tag === "ol") {
+			const type = original.getAttribute("type") || (original.getAttribute("data-list") === "alpha" ? "a" : "1");
+			if (/^[1aAiI]$/.test(type)) clean.setAttribute("type", type);
+			clean.setAttribute("data-list", type === "a" ? "alpha" : "decimal");
+			clean.style.listStyleType = {
+				"1": "decimal",
+				a: "lower-alpha",
+				A: "upper-alpha",
+				i: "lower-roman",
+				I: "upper-roman"
+			}[type] || "decimal";
+			const start = original.getAttribute("start");
+			if (start && /^\d{1,5}$/.test(start)) clean.setAttribute("start", start);
+		}
+		const listStyle = original.style.listStyleType;
+		if (/^(disc|circle|square|decimal|lower-alpha|upper-alpha|lower-roman|upper-roman)$/.test(listStyle)) clean.style.listStyleType = listStyle;
+		return [clean];
+	}
+	const container = outDoc.createElement("div");
+	Array.from(doc.body.childNodes).flatMap(sanitize).forEach((node) => container.appendChild(node));
+	return richTextToPlainText(container.innerHTML).trim() ? container.innerHTML : "";
+}
+function normalizeResponsibilitiesHtml(raw) {
+	if (!raw || !raw.trim()) return "";
+	if (HTML_TAG_RE.test(raw)) return sanitizeResponsibilitiesHtml(raw);
+	const lines = raw.split(/\r?\n/);
+	const parts = [];
+	let activeList = null;
+	const closeList = () => {
+		if (!activeList) return;
+		parts.push(activeList === "bullet" ? "</ul>" : "</ol>");
+		activeList = null;
+	};
+	for (const line of lines) {
+		const trimmed = line.trim();
+		const bulletMatch = /^(?:[\u2022\-*])\s*(.*)$/.exec(trimmed);
+		const decimalMatch = /^\d+[.)]\s+(.*)$/.exec(trimmed);
+		const alphaMatch = /^[a-z][.)]\s+(.*)$/i.exec(trimmed);
+		if (bulletMatch) {
+			if (activeList !== "bullet") {
+				closeList();
+				parts.push("<ul>");
+				activeList = "bullet";
+			}
+			parts.push(`<li>${escapeHtml(bulletMatch[1])}</li>`);
+		} else if (decimalMatch) {
+			if (activeList !== "decimal") {
+				closeList();
+				parts.push("<ol type=\"1\" data-list=\"decimal\">");
+				activeList = "decimal";
+			}
+			parts.push(`<li>${escapeHtml(decimalMatch[1])}</li>`);
+		} else if (alphaMatch) {
+			if (activeList !== "alpha") {
+				closeList();
+				parts.push("<ol type=\"a\" data-list=\"alpha\">");
+				activeList = "alpha";
+			}
+			parts.push(`<li>${escapeHtml(alphaMatch[1])}</li>`);
+		} else {
+			closeList();
+			parts.push(trimmed ? `<div>${escapeHtml(line)}</div>` : "<div><br></div>");
+		}
+	}
+	closeList();
+	return sanitizeResponsibilitiesHtml(parts.join(""));
+}
+function RichResponsibilities({ html, fallback = "Not provided" }) {
+	const normalized = normalizeResponsibilitiesHtml(html || "");
+	if (!normalized) return /* @__PURE__ */ jsx("span", { children: fallback });
+	return /* @__PURE__ */ jsx("div", {
+		className: "resp-rich-content",
+		dangerouslySetInnerHTML: { __html: normalized }
+	});
+}
 // src/job-portal/SearchableSelect.tsx
 function normalizeOptions(options) {
 	return alphabeticalOptions(options.map((opt) => typeof opt === "string" ? {
@@ -2112,7 +2302,7 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 						className: "employer-info-card",
 						children: [/* @__PURE__ */ jsx("h2", { children: "About Company" }), /* @__PURE__ */ jsxs("div", {
 							className: "employer-overview-body",
-							children: [/* @__PURE__ */ jsx("h3", { children: "Company Overview" }), /* @__PURE__ */ jsx("p", { children: shown(profile.overview) })]
+							children: [/* @__PURE__ */ jsx("h3", { children: "Company Overview" }), /* @__PURE__ */ jsx(RichResponsibilities, { html: profile.overview || "" })]
 						})]
 					})
 				]
@@ -2338,6 +2528,7 @@ function formatExperienceLabel(experience) {
 	return /experience/i.test(trimmed) ? trimmed : `Experience: ${trimmed}`;
 }
 function JobCopy({ text }) {
+	if (/<(?:p|div|ul|ol|li|strong|b|span|h[1-6])(?:\s|>)/i.test(text)) return /* @__PURE__ */ jsx(RichResponsibilities, { html: text });
 	const blocks = [];
 	for (const line of text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)) {
 		const bullet = /^(?:[-*\u2022\u25cf]\s+|\d+[.)]\s+)/.test(line);
@@ -2961,7 +3152,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 						["Benefits", job.benefits],
 						["Certification", job.certification],
 						["Job level", job.jobLevel]
-					].filter(([, value]) => value).map(([title, value]) => /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: title }), /* @__PURE__ */ jsx("p", {
+					].filter(([, value]) => value).map(([title, value]) => /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: title }), title === "Role specifications" ? /* @__PURE__ */ jsx(RichResponsibilities, { html: value }) : /* @__PURE__ */ jsx("p", {
 						style: { whiteSpace: "pre-wrap" },
 						children: value
 					})] }, title))
@@ -13042,6 +13233,7 @@ function mergeCvDraft(existing, extracted, includeAllSections = false) {
 			"fullName",
 			"contact",
 			"country",
+			"country2",
 			"city",
 			"address2",
 			"gender",
@@ -13057,6 +13249,7 @@ function mergeCvDraft(existing, extracted, includeAllSections = false) {
 			"fullName",
 			"contact",
 			"country",
+			"country2",
 			"city",
 			"address2",
 			"gender",
@@ -13205,7 +13398,7 @@ function extractCvSections(text) {
 	let standard = true;
 	const existing = /^(?:personal (?:details|information)|contact(?: details| information)?|education|academics?|academic qualifications|qualifications|educational background|education and qualifications|academic details|certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training|(?:professional|work|employment|career|relevant) (?:experience|history)|experience|(?:technical|professional|key|core|soft|hard)?\s*skills?(?: set)?|expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i;
 	const extra = /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me|core technology based competencies|core competencies|creations? (?:&|and) innovations?|projects?(?: and achievements)?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteer(?:ing| experience)?|references?|early career|experience (?:&|and) expertise|certifications?, training (?:&|and) achievements|memberships?|additional information|personal projects|research|leadership|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i;
-	const knownLabels = /^(?:name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|issuing organization|year)$/i;
+	const knownLabels = /^(?:country(?:\s*[12])?|name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|issuing organization|year)$/i;
 	const newSection = (title) => {
 		const found = sections.find((section) => section.title.toLowerCase() === title.toLowerCase());
 		if (found) return found;
