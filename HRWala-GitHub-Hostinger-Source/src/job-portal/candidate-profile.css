@@ -457,12 +457,15 @@
 @media(max-width:800px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}}
 @media(max-width:340px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}}
 
-/* Dedicated Skill Set section formatting */
-.candidate-profile-resume .candidate-profile-skillset-sec{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}
-.candidate-skillset-list{display:flex;flex-direction:column;gap:12px}
-.candidate-skillset-item{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid #edf0f4}
+/* Dedicated Skill Set section formatting matching upper CV sections */
+.candidate-skillset-list{display:flex;flex-direction:column;gap:14px}
+.candidate-skillset-item{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid #edf0f4}
 .candidate-skillset-item:last-child{padding-bottom:0;border-bottom:0}
-.candidate-skillset-tags{display:flex;flex-wrap:wrap;gap:8px}
-.candidate-skillset-tag{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#f2f6fd;border:1px solid #d5e3f7;color:#0f294a;font:500 13px/1.35 DashboardPoppins,sans-serif}
-.candidate-skillset-meta{margin:0;font:400 14px/1.55 DashboardPoppins,sans-serif;color:#111}
-.candidate-skillset-meta strong{font-weight:700;color:#000}
+.candidate-skillset-bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 30px;margin:0;padding-left:19px;list-style:disc outside;color:#111111;font:400 14px/1.65 DashboardPoppins,sans-serif}
+.candidate-skillset-bullets.is-single{grid-template-columns:minmax(0,1fr)}
+.candidate-skillset-bullets li{margin:0;padding-left:3px;color:#111111;overflow-wrap:anywhere;break-inside:avoid}
+.candidate-skillset-bullets li::marker{color:#111111}
+.candidate-skillset-meta{margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;font:400 14px/1.6 DashboardPoppins,sans-serif;color:#111111}
+.candidate-skillset-meta strong{font-weight:700;color:#000000}
+.candidate-skillset-dot{color:#6b7280;padding:0 6px}
+@media(max-width:650px){.candidate-skillset-bullets{grid-template-columns:minmax(0,1fr)}}

@@ -148,22 +148,33 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       <div className="candidate-skillset-list">
         {populatedSkills.map((row, index) => {
           const skillItems = (row[0] || '').split(',').map(item => item.trim()).filter(Boolean);
-          const metaParts = [row[2]?.trim(), row[3]?.trim()].filter(Boolean);
+          const tools = row[1]?.trim();
+          const level = row[2]?.trim();
+          const practiced = row[3]?.trim();
           const company = row[4]?.trim();
+          const metaItems: Array<[string, string]> = [
+            ...(level ? [['Skills Level', level] as [string, string]] : []),
+            ...(practiced ? [['Years Practiced', practiced] as [string, string]] : []),
+            ...(tools ? [['Tools', tools] as [string, string]] : []),
+            ...(company ? [['Companies', company] as [string, string]] : []),
+          ];
           return (
             <article className="candidate-skillset-item" key={index}>
               {skillItems.length > 0 && (
-                <div className="candidate-skillset-tags">
+                <ul className={`candidate-skillset-bullets${skillItems.length === 1 ? ' is-single' : ''}`}>
                   {skillItems.map((item, i) => (
-                    <span className="candidate-skillset-tag" key={i}>{item}</span>
+                    <li key={i}>{item}</li>
                   ))}
-                </div>
+                </ul>
               )}
-              {(metaParts.length > 0 || company) && (
+              {metaItems.length > 0 && (
                 <p className="candidate-skillset-meta">
-                  {metaParts.length > 0 && <span>{metaParts.join(' · ')}</span>}
-                  {metaParts.length > 0 && company && <span aria-hidden="true"> · </span>}
-                  {company && <span><strong>Companies:</strong> {company}</span>}
+                  {metaItems.map(([label, val], i) => (
+                    <span key={label}>
+                      {i > 0 && <span className="candidate-skillset-dot" aria-hidden="true"> · </span>}
+                      <strong>{label}:</strong> {val}
+                    </span>
+                  ))}
                 </p>
               )}
             </article>
