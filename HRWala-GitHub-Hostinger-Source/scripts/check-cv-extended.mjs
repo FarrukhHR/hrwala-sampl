@@ -64,4 +64,21 @@ assert.deepEqual(mergeCvDraft(saved,parsed,true),saved);
 assert.deepEqual(readCvSections({cvSections:'{"bad":true}'}),[]);
 assert.deepEqual(extractCvSections(""),[]);
 assert(!extractCvSections("Education\nBS Computing | Example University | 2020").length);
+for (const addresses of [
+  'Address 1: House 1, Lahore\nAddress 2: House 2, Islamabad\nAddress 3: House 3, Karachi',
+  'Current Address: House 1, Lahore\nPermanent Address: House 2, Islamabad\nPostal Address: House 3, Karachi',
+  'Address: House 1, Lahore | Address: House 2, Islamabad | Address: House 3, Karachi',
+]) {
+  const input = `Personal Information\n${addresses}\nEducation\nBS | Example University | 2020`;
+  const mapped = parseCvText(input, ['Lahore', 'Islamabad', 'Karachi'], true);
+  assert.equal(mapped.city, 'House 1, Lahore');
+  assert.equal(mapped.address2, 'House 2, Islamabad');
+  const extras = extractCvSections(input);
+  const additional = extras.find(section => section.title === 'Additional Addresses');
+  assert.equal(additional.fields.length, 1);
+  assert.equal(additional.fields[0].label, 'Address 3');
+  assert.equal(additional.fields[0].value, 'House 3, Karachi');
+  assert.equal(mergeCvDraft({}, mapped, true).address2, 'House 2, Islamabad');
+  assert.equal(mergeCvDraft({ address2: 'My edited address' }, mapped, true).address2, 'My edited address');
+}
 console.log("Extended CV tests passed: all base mappings, added sections, explicit dropdowns, current jobs, identity preservation, edit/delete persistence and idempotent merging.");

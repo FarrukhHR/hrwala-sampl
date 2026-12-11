@@ -92,6 +92,7 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
   const rows: Record<string, Row[]> = {};
   let section = "personal";
   let row: Row = {};
+  let addressCount = 0;
   function flush() {
     if (layouts[section] && Object.values(row).some(Boolean)) {
       (rows[section] ||= []).push(row);
@@ -106,7 +107,7 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
     if (row[key]) flush();
     row[key] = value;
   }
-  const rawLines = text.normalize("NFKC").replace(/\r/g, "").replace(/\t/g, " | ").split("\n").filter(line => line.trim());
+  const rawLines = text.normalize("NFKC").replace(/\r/g, "").replace(/\t/g, " | ").replace(/\s*\|\s*(?=(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*\d*\s*:)/gi, "\n").split("\n").filter(line => line.trim());
   const lines = rawLines.map(clean);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -121,6 +122,16 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
       if (!colon?.[2]) continue;
     }
     const content = heading && colon?.[2] ? colon[2] : line;
+    if (section === "personal") {
+      const address = /^(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*(\d+)?\s*[:\-]\s*(.+)$/i.exec(content);
+      if (address) {
+        const number = address[1] ? Number(address[1]) : addressCount + 1;
+        addressCount = Math.max(addressCount, number);
+        const key = number === 1 ? "city" : `address${number}`;
+        if (number === 1 || !result[key]) result[key] = address[2].trim();
+        continue;
+      }
+    }
     const bullet = /^\s*[\u2022\u25cf\u25aa\u25e6*\-]\s+/.test(rawLines[i]);
     if (!includeAllSections && !["personal", "academics", "experiences"].includes(section)) continue;
     const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
@@ -232,7 +243,7 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
 export function mergeCvDraft(existing: CvDraft, extracted: CvDraft, includeAllSections = false): CvDraft {
   const merged = { ...existing };
   for (const [key, value] of Object.entries(extracted)) {
-    if (!value.trim() || !(includeAllSections ? ["fullName", "contact", "city", "gender", "dob", "cnic", "academics", "experiences", "certifications", "skillEntries", "expertiseEntries", "cvSections"] : ["fullName", "contact", "city", "gender", "dob", "cnic", "academics", "experiences"]).includes(key)) continue;
+    if (!value.trim() || !(includeAllSections ? ["fullName", "contact", "city", "address2", "gender", "dob", "cnic", "academics", "experiences", "certifications", "skillEntries", "expertiseEntries", "cvSections"] : ["fullName", "contact", "city", "address2", "gender", "dob", "cnic", "academics", "experiences"]).includes(key)) continue;
     let blank = !merged[key]?.trim();
     if (layouts[key] && !blank) {
       try { const rows = JSON.parse(merged[key]); blank = Array.isArray(rows) && rows.every(row => row && typeof row === "object" && Object.values(row).every(v => !v)); } catch { /* Preserve an existing value. */ }

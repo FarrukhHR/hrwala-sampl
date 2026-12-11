@@ -21,10 +21,21 @@ export function extractCvSections(text: string): CvSection[] {
     const section = { id: `cv-section-${sections.length + 1}`, title, fields: [] as CvField[] };
     sections.push(section); return section;
   };
-  const lines = text.replace(/\r/g, "").split("\n");
+  const lines = text.normalize("NFKC").replace(/\r/g, "").replace(/\s*\|\s*(?=(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*\d*\s*:)/gi, "\n").split("\n");
+  let addressCount = 0;
   for (const [index, raw] of lines.entries()) {
     const line = raw.trim();
     if (!line || /^page \d+(?: of \d+)?$/i.test(line)) continue;
+    const address = /^(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*(\d+)?\s*[:\-]\s*(.+)$/i.exec(line);
+    if (address) {
+      const number = address[1] ? Number(address[1]) : addressCount + 1;
+      addressCount = Math.max(addressCount, number);
+      if (number > 2) {
+        const addresses = newSection("Additional Addresses");
+        addresses.fields.push({ id: `${addresses.id}-field-${addresses.fields.length + 1}`, label: `Address ${number}`, value: address[2].trim(), multiline: address[2].length > 100 });
+      }
+      continue;
+    }
     const clean = line.replace(/[:|]$/, "").trim();
     if (existing.test(clean)) { active = undefined; standard = true; continue; }
     const separatedTitle = clean.length < 65 && /^(?:[A-Z][a-zA-Z]*|[&/])(?: (?:[A-Z][a-zA-Z]*|and|of|in|the|[&/])){1,7}$/.test(clean) && index > 2 && !lines[index - 1]?.trim() && !lines[index + 1]?.trim();
