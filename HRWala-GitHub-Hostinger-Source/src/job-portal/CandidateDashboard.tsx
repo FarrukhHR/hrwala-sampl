@@ -41,7 +41,7 @@ import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { resolveEmployerLogo } from "./live-employers";
 import { validateRoleEmailSync } from "./email-validation";
-import { profileCities, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
+import { profileCities, maritalStatusOptions, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
@@ -1416,6 +1416,31 @@ export default function CandidateDashboard() {
         onChange={value => setDraft(current => ({ ...current, gender: value }))}
       />
     </label>;
+    if (name === "maritalStatus") return <label className="dashboard-field"><span>{label}</span>
+      <SearchableSelect
+        name="maritalStatus"
+        label="Marital Status"
+        value={draft.maritalStatus || ""}
+        options={maritalStatusOptions}
+        placeholder="Select or type marital status"
+        customLabel="marital status"
+        onChange={value => setDraft(current => ({ ...current, maritalStatus: value }))}
+      />
+    </label>;
+    if (name === "dependents") return <label className="dashboard-field"><span>{label}</span>
+      <input
+        name="dependents"
+        type="text"
+        inputMode="numeric"
+        maxLength={2}
+        value={draft.dependents || ""}
+        placeholder={placeholder || "Enter number of dependents"}
+        onChange={event => {
+          const digits = event.target.value.replace(/\D/g, "").slice(0, 2);
+          setDraft(current => ({ ...current, dependents: digits }));
+        }}
+      />
+    </label>;
     const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
     if (dob) return <label className="dashboard-field"><span>{label}</span>
       <ThemeDatePicker name={name} label={label} value={draft.dob || ""} min="1900-01-01" max={localToday()} required
@@ -1572,6 +1597,8 @@ export default function CandidateDashboard() {
                   {input("gender", "Gender", "text", "Enter your gender")}
                   {input("dob", "Date of Birth", "text", "DD/MM/YYYY")}
                   {input("age", "Age", "number", "Enter your age")}
+                  {input("maritalStatus", "Marital Status", "text", "Select or type marital status")}
+                  {input("dependents", "Number of Dependents", "text", "e.g. 0, 1, 2")}
                 </div>
 
                 <div className="dashboard-uploads">

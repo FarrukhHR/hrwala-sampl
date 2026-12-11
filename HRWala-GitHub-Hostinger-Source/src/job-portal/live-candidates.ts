@@ -12,6 +12,8 @@ export type CandidateDirectoryRecord = {
   city: string;
   country?: string;
   gender: string;
+  maritalStatus?: string;
+  dependents?: string;
   dob: string;
   age: string;
   cnic: string;
@@ -129,6 +131,8 @@ export function buildCandidateRecord(
     city: String(payload.city || "").trim(),
     country: String(payload.country || "").trim(),
     gender: String(payload.gender || "").trim(),
+    maritalStatus: String(payload.maritalStatus || "").trim() || undefined,
+    dependents: String(payload.dependents || "").trim() || undefined,
     dob: displayBirthDate(dob),
     age: dob ? ageFromBirthDate(dob) : String(payload.age || ""),
     license: String(payload.license || payload.licenseRegistration || ""),

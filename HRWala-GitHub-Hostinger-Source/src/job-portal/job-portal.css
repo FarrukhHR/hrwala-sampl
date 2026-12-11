@@ -56,7 +56,7 @@
 .jp-app-button[aria-disabled=true]{cursor:default}
 .jp-hero-portrait{position:relative;min-width:0;align-self:stretch;pointer-events:none}
 .jp-hero-portrait img{position:absolute;width:559px;max-width:none;height:540px;object-fit:cover;right:0;bottom:-88px}
-.jp-browse{margin:46px 30px 40px 72px}
+.jp-browse{margin:34px 30px 28px 72px}
 .jp-page h2{font-size:37px;font-weight: 800;line-height:1.45;letter-spacing:-1.11px}
 .jp-page h2>span{color:var(--jp-gold)}
 .jp-browse>h2{margin-bottom:20px}
@@ -76,7 +76,7 @@
 .jp-employer-grid button{width:97px;max-width:100%;border-radius:10px;box-shadow:0 1px 5px #0004;transition:transform .15s}
 .jp-employer-grid button:hover{transform:translateY(-3px)}
 .jp-employer-grid img{width:97px;height:auto;aspect-ratio:97/55;object-fit:cover;border-radius:10px}
-.jp-results{margin:0 28px 38px;scroll-margin-top:24px;outline:none}
+.jp-results{margin:0 28px 28px;scroll-margin-top:24px;outline:none}
 .jp-result-status{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:20px;margin:0 12px 8px;font-size:13px}
 .jp-result-status button{font-size:13px;text-decoration:underline}
 .jp-sample-label{margin-left:auto;color:#6d7890;font-size:11px}

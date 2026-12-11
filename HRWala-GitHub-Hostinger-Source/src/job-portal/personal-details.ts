@@ -35,8 +35,13 @@ export function displayBirthDate(value: string) {
   const iso = normalizeBirthDate(value);
   return iso ? iso.split('-').reverse().join('/') : '';
 }
+export const maritalStatusOptions = ['Single', 'Married', 'Divorced', 'Widowed', 'Separated', 'Prefer not to say'] as const;
 export function normalizePersonalDetails(draft: Record<string, string>): Record<string, string> {
-  const gender = ['Male', 'Female', 'Prefer not to say'].find(option => option.toLowerCase() === (draft.gender || '').trim().toLowerCase()) || '';
-  return { ...draft, gender, contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
+  const gender = ['Male', 'Female', 'Prefer not to say'].find(option => option.toLowerCase() === (draft.gender || '').trim().toLowerCase()) || (draft.gender || '').trim();
+  const rawMarital = (draft.maritalStatus || '').trim();
+  const maritalStatus = maritalStatusOptions.find(option => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
+  const rawDependents = (draft.dependents || '').trim();
+  const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
+  return { ...draft, gender, maritalStatus, dependents, contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
     dob: normalizeBirthDate(draft.dob || ''), age: ageFromBirthDate(draft.dob || '') };
 }

@@ -5,7 +5,7 @@ import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './p
 import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
 import { readCvSections } from './cv-extra-sections';
 import CvProfileContent from './CvProfileContent';
-import ProfileAcademics, { formatYearLabel } from './ProfileAcademics';
+import ProfileAcademics, { ProfileCredentialEntry, formatYearLabel } from './ProfileAcademics';
 
 type Row = string[];
 export type CandidateProfileProps = {
@@ -25,23 +25,32 @@ export type CandidateProfileProps = {
 
 const shown = (value?: string) => value?.trim() || '';
 
-function ProfileTable({ title, columns, rows, className = '', extraContent }: {
-  title: string; columns: string[]; rows: Row[]; className?: string; extraContent?: ReactNode;
-}) {
-  const populated = rows.filter(row => row.some(value => value?.trim()));
-  if (!populated.length && !extraContent) return null;
-  const visibleColumns = columns.map((column, cell) => ({ column, cell })).filter(({ cell }) => populated.some(row => row[cell]?.trim()));
-  return <section className={`candidate-profile-section ${className}`} aria-label={title}>
-    <h2>{title}</h2>
-    {populated.length ? <table>
-      <caption className="profile-sr-only">{title}</caption>
-      <thead><tr>{visibleColumns.map(({ column }) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
-      <tbody>{populated.map((row, index) => <tr key={index}>
-        {visibleColumns.map(({ column, cell }) => { const val = shown(row[cell]); const isYear = /year/i.test(column); return <td key={column} className={isYear ? 'candidate-table-year' : undefined} data-label={val ? column : undefined}>{isYear && val ? formatYearLabel(val) : val}</td>; })}
-      </tr>)}</tbody>
-    </table> : null}
-    {extraContent}
-  </section>;
+function normalizePersonalLabel(label: string) {
+  return label
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:no\.?|number)\s+of\s+dependents$/, 'number of dependents')
+    .replace(/^dependents$/, 'number of dependents');
+}
+
+function ProfileCertifications({ rows, extraContent }: { rows: Row[]; extraContent?: ReactNode }) {
+  const entries = rows.filter(row => row.some(value => value?.trim()));
+  if (!entries.length && !extraContent) return null;
+  return (
+    <section className="candidate-profile-section candidate-profile-certifications" aria-label="Certifications">
+      <h2>Certifications</h2>
+      {entries.map((row, index) => (
+        <ProfileCredentialEntry
+          key={index}
+          title={row[0]}
+          subtitle={row[1]}
+          detail={row[2]}
+          year={row[3]}
+        />
+      ))}
+      {extraContent}
+    </section>
+  );
 }
 
 export default function CandidateProfile(props: CandidateProfileProps) {
@@ -68,8 +77,12 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const phoneText = formatPhone(draft.contact || '');
   const emailText = draft.email?.trim() || '';
   const personalDetails = [
-    ['Gender', draft.gender], ['CNIC', formatCNIC(draft.cnic || '')],
-    ['Date of birth', displayBirthDate(draft.dob || '')], ['Age', ageFromBirthDate(draft.dob || '') || draft.age],
+    ['Gender', draft.gender],
+    ['CNIC', formatCNIC(draft.cnic || '')],
+    ['Date of birth', displayBirthDate(draft.dob || '')],
+    ['Age', ageFromBirthDate(draft.dob || '') || draft.age],
+    ['Marital Status', draft.maritalStatus],
+    ['Number of Dependents', draft.dependents],
   ].filter(([, value]) => value?.trim());
 
   const populatedExperiences = experiences.filter(row => row.some(cell => cell?.trim()));
@@ -83,23 +96,81 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     : /early career|work history|employment|job title|designation|employer|company/i.test(title) ? 'experience'
     : /certificat|training.*achievement|licenses?/i.test(title) ? 'certifications'
     : /academic|education|degree|institution|university|college|graduation|field of study/i.test(title) ? 'academics'
-    : /address|additional (?:cv )?information|personal|contact|phone|email|linkedin|nationality|marital|passport|gender|birth|cnic|languages?|interests?|hobbies|references?/i.test(title) ? 'personal' : 'expertise';
+    : /address|additional (?:cv )?information|personal|contact|phone|email|linkedin|nationality|marital|dependents?|passport|gender|birth|cnic|languages?|interests?|hobbies|references?/i.test(title) ? 'personal' : 'expertise';
   const cvSections = readCvSections(draft).filter(section => section.fields.some(field => field.value.trim())).flatMap(section =>
     /^additional (?:cv )?information$/i.test(section.title)
       ? section.fields.filter(field => field.value.trim()).map(field => ({ ...section, id: `${section.id}-${field.id}`, title: field.label, fields: [field], flat: true }))
       : [{ ...section, flat: false }]);
   const personalExtras = cvSections.filter(section => section.flat && cvGroup(section.title) === 'personal').flatMap(section => section.fields);
   for (const field of personalExtras) {
-    if (!personalDetails.some(([label, value]) => label?.toLowerCase() === field.label.toLowerCase() && value?.trim() === field.value.trim())
-      && ![draft.city, draft.address2].some(value => value?.trim() === field.value.trim())) personalDetails.push([field.label, field.value]);
+    const normFieldLabel = normalizePersonalLabel(field.label);
+    const alreadyPresent = personalDetails.some(([label, value]) => {
+      const normExisting = normalizePersonalLabel(label || '');
+      if (normExisting === normFieldLabel && (normExisting === 'marital status' || normExisting === 'number of dependents' || value?.trim() === field.value.trim())) {
+        return true;
+      }
+      return false;
+    });
+    if (!alreadyPresent && ![draft.city, draft.address2].some(value => value?.trim() === field.value.trim())) {
+      personalDetails.push([field.label, field.value]);
+    }
   }
+
   function renderCvSections(group: string) {
-    return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className="candidate-profile-cv-section candidate-cv-subsection" key={section.id}>
-      {!section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
-      {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
-        {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{formatYearLabel(/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1])}</span>}</div>}
-        <CvProfileContent text={field.value} title={section.title} paragraph={group === 'expertise'} />
-      </div>)}
+    const isCredentialGroup = group === 'certifications' || group === 'academics';
+    return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className={`candidate-profile-cv-section candidate-cv-subsection${isCredentialGroup ? ' is-credential-subsection' : ''}`} key={section.id}>
+      {!isCredentialGroup && !section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
+      {section.fields.filter(field => field.value.trim()).map(field => {
+        if (isCredentialGroup) {
+          if (field.label !== "Details" && !/<(?:ul|ol|li)\b/i.test(field.value)) {
+            const labelYear = /\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] || '';
+            const cleanLabel = field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '').trim();
+            const plainVal = richTextToPlainText(field.value).trim();
+            if (!/^\s*(?:[•●▪◦*\-]\s*|\d+[.)]\s+)/m.test(plainVal)) {
+              const valYear = !labelYear ? /\|\s*((?:19|20)\d{2})\s*$/.exec(plainVal)?.[1] || '' : '';
+              const cleanVal = (valYear ? plainVal.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '') : plainVal).replace(/\s+/g, ' ').trim();
+              return (
+                <ProfileCredentialEntry
+                  key={field.id}
+                  title={cleanLabel}
+                  detail={cleanVal}
+                  year={labelYear || valYear}
+                />
+              );
+            }
+          }
+          if (field.label === "Details" && !/<(?:ul|ol|li)\b/i.test(field.value)) {
+            const lines = richTextToPlainText(field.value).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+            if (lines.length > 0 && lines.every(line => line.includes('|'))) {
+              return (
+                <div className="candidate-credential-lines" key={field.id}>
+                  {lines.map((line, i) => {
+                    const parts = line.split(/\s*\|\s*/).filter(Boolean);
+                    const last = parts.at(-1) || '';
+                    const hasYear = /^(?:year\s+)?(?:19|20)\d{2}$/i.test(last);
+                    const year = hasYear ? last : '';
+                    const bodyParts = hasYear ? parts.slice(0, -1) : parts;
+                    return (
+                      <ProfileCredentialEntry
+                        key={`${field.id}-${i}`}
+                        title={bodyParts[0] || ''}
+                        detail={bodyParts.slice(1).join(' · ')}
+                        year={year}
+                      />
+                    );
+                  })}
+                </div>
+              );
+            }
+          }
+        }
+        return (
+          <div className="candidate-resume-extra-field" key={field.id}>
+            {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{formatYearLabel(/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1])}</span>}</div>}
+            <CvProfileContent text={field.value} title={section.title} paragraph={group === 'expertise'} />
+          </div>
+        );
+      })}
     </div>);
   }
 
@@ -232,7 +303,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     )}
 
     <ProfileAcademics rows={academics} extraContent={cvSections.some(section => cvGroup(section.title) === 'academics') ? renderCvSections('academics') : undefined} />
-    <ProfileTable title="Certifications" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" extraContent={cvSections.some(section => cvGroup(section.title) === 'certifications') ? renderCvSections('certifications') : undefined} />
+    <ProfileCertifications rows={certifications} extraContent={cvSections.some(section => cvGroup(section.title) === 'certifications') ? renderCvSections('certifications') : undefined} />
     {(personalDetails.length > 0 || cvSections.some(section => !section.flat && cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       {personalDetails.length > 0 && <dl>
@@ -240,7 +311,5 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </dl>}
       {renderCvSections('personal')}
     </section>}
-
-
   </section>;
 }

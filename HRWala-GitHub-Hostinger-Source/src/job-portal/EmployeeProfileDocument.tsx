@@ -23,9 +23,11 @@ export default function EmployeeProfileDocument({ candidate }: { candidate: Cand
       <div><dt>Experience</dt><dd>{show(candidate.experienceYears)}</dd></div>
       <div><dt>Sector</dt><dd>{show(candidate.sector)}</dd></div>
     </dl>
-    {(candidate.email || candidate.contact) && <section className="employee-profile-section"><h2>Contact</h2><dl className="employee-profile-contact">
+    {(candidate.email || candidate.contact || candidate.maritalStatus || candidate.dependents) && <section className="employee-profile-section"><h2>Personal &amp; Contact</h2><dl className="employee-profile-contact">
       {candidate.email && <div><dt>Email</dt><dd>{candidate.email}</dd></div>}
       {candidate.contact && <div><dt>Phone</dt><dd>{candidate.contact}</dd></div>}
+      {candidate.maritalStatus && <div><dt>Marital Status</dt><dd>{candidate.maritalStatus}</dd></div>}
+      {candidate.dependents && <div><dt>Number of Dependents</dt><dd>{candidate.dependents}</dd></div>}
     </dl></section>}
     <section className="employee-profile-section"><h2>Skills</h2><div className="employee-profile-tags">{skills.length ? skills.map(skill => <span key={skill}>{skill}</span>) : <p className="employee-profile-empty">Not provided</p>}</div>
       {candidate.skills.some(row => row[2] || row[3] || row[4]) && <div className="employee-profile-skill-details">{candidate.skills.map((row, index) => <div className="employee-profile-entry" key={index}><strong>{show(row[0])}</strong><span>{[row[2], row[3], row[4]].filter(Boolean).join(" · ")}</span></div>)}</div>}
