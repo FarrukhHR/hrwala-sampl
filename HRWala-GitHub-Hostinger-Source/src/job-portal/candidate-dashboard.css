@@ -1186,10 +1186,10 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details .dashboard-cv-section-heading{min-height:30px;align-items:center}
 .dashboard-cv-details :is(.dashboard-cv-section-remove,.dashboard-cv-field-remove){
  display:grid;place-items:center;width:28px;height:28px;flex-basis:28px;
- padding:0;margin:0;border:1px solid #dce4ee;border-radius:6px;
- background:#fff;color:#687588;box-shadow:none;
- transition:color 150ms ease,border-color 150ms ease,background-color 150ms ease;
+ padding:0;margin:0;border:0;border-radius:6px;
+ background:transparent;color:#687588;box-shadow:none;
+ transition:color 150ms ease,background-color 150ms ease;
 }
 .dashboard-cv-details :is(.dashboard-cv-section-remove,.dashboard-cv-field-remove):hover{
- color:#b42318;border-color:#edc8c5;background:#fff6f5;
+ color:#b42318;border-color:transparent;background:transparent;
 }
