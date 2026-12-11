@@ -346,6 +346,12 @@
 
 /* Balanced identity block with a circular portrait and compact contact rows. */
 .candidate-profile-resume .candidate-profile-cv-section{font:400 14px/1.65 DashboardPoppins,sans-serif;color:#000}
+.candidate-cv-subsection+.candidate-cv-subsection,
+.candidate-profile-section dl+.candidate-cv-subsection,
+.candidate-profile-section table+.candidate-cv-subsection,
+.candidate-resume-job+.candidate-cv-subsection,
+.candidate-resume-competencies+.candidate-cv-subsection{margin-top:18px}
+.candidate-profile-resume .candidate-cv-subsection-title{margin:0 0 10px;font:700 16px/1.5 DashboardPoppins,sans-serif;color:#000}
 .candidate-profile-resume .candidate-profile-cv-section .candidate-resume-extra-field+.candidate-resume-extra-field{margin-top:16px}
 .candidate-cv-field-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px}
 .candidate-profile-resume .candidate-profile-cv-section :is(.candidate-cv-field-heading,.candidate-cv-career) h3{margin:0;font:700 14px/1.5 DashboardPoppins,sans-serif;color:#000}

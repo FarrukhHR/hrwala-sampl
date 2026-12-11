@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
@@ -24,11 +24,11 @@ export type CandidateProfileProps = {
 
 const shown = (value?: string) => value?.trim() || '';
 
-function ProfileTable({ title, columns, rows, className = '' }: {
-  title: string; columns: string[]; rows: Row[]; className?: string;
+function ProfileTable({ title, columns, rows, className = '', extraContent }: {
+  title: string; columns: string[]; rows: Row[]; className?: string; extraContent?: ReactNode;
 }) {
   const populated = rows.filter(row => row.some(value => value?.trim()));
-  if (!populated.length) return null;
+  if (!populated.length && !extraContent) return null;
   const visibleColumns = columns.map((column, cell) => ({ column, cell })).filter(({ cell }) => populated.some(row => row[cell]?.trim()));
   return <section className={`candidate-profile-section ${className}`} aria-label={title}>
     <h2>{title}</h2>
@@ -39,6 +39,7 @@ function ProfileTable({ title, columns, rows, className = '' }: {
         {visibleColumns.map(({ column, cell }) => <td key={column} data-label={row[cell]?.trim() ? column : undefined}>{shown(row[cell])}</td>)}
       </tr>)}</tbody>
     </table> : null}
+    {extraContent}
   </section>;
 }
 
@@ -75,6 +76,21 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const extraExpertise = expertise
     .slice(populatedExperiences.length)
     .filter(row => row.some(cell => richTextToPlainText(cell || '').trim()));
+  const cvSections = readCvSections(draft).filter(section => section.fields.some(field => field.value.trim()));
+  const cvGroup = (title: string) => /^(?:executive|professional)?\s*(?:profile|summary)$|objective|about me/i.test(title) ? 'executive'
+    : /competenc|^skills?(?: set)?$/i.test(title) ? 'core'
+    : /early career|work history/i.test(title) ? 'experience'
+    : /certificat|training.*achievement/i.test(title) ? 'certifications'
+    : /address|additional (?:cv )?information|personal|contact|languages?|interests?|hobbies|references?/i.test(title) ? 'personal' : 'expertise';
+  function renderCvSections(group: string) {
+    return cvSections.filter(section => cvGroup(section.title) === group).map(section => <div className="candidate-profile-cv-section candidate-cv-subsection" key={section.id}>
+      {!/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
+      {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
+        {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
+        <CvProfileContent text={field.value} title={section.title} />
+      </div>)}
+    </div>);
+  }
 
   return <section className="candidate-profile-card candidate-profile-resume" aria-label="Profile" data-node-id="709:1119">
     <header className="candidate-profile-identity">
@@ -113,15 +129,10 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
 
-    {personalDetails.length > 0 && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
-      <h2>Personal Details</h2>
-      <dl>
-        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}:</dt><dd>{shown(value)}</dd></div>)}
-      </dl>
-    </section>}
+    {cvSections.some(section => cvGroup(section.title) === 'executive') && <section className="candidate-profile-section" aria-label="Executive Profile"><h2>Executive Profile</h2>{renderCvSections('executive')}</section>}
 
-    {populatedSkills.length > 0 && <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Skill Set">
-      <h2>Skill Set</h2>
+    {(populatedSkills.length > 0 || cvSections.some(section => cvGroup(section.title) === 'core')) && <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Core Competencies">
+      <h2>Core Competencies</h2>
       {populatedSkills.length ? (
         <ul className="candidate-resume-competencies">
           {populatedSkills.map((row, index) => {
@@ -135,9 +146,10 @@ export default function CandidateProfile(props: CandidateProfileProps) {
           })}
         </ul>
       ) : null}
+      {renderCvSections('core')}
     </section>}
 
-    {populatedExperiences.length > 0 && <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
+    {(populatedExperiences.length > 0 || cvSections.some(section => cvGroup(section.title) === 'experience')) && <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
       <h2>Professional Experience</h2>
       {populatedExperiences.length ? populatedExperiences.map((row, index) => {
         const city = row[2]?.trim() ? ` (${row[2].trim()})` : '';
@@ -164,29 +176,31 @@ export default function CandidateProfile(props: CandidateProfileProps) {
           </article>
         );
       }) : null}
+      {renderCvSections('experience')}
     </section>}
 
-    {extraExpertise.length > 0 && (
-      <section className="candidate-profile-section candidate-profile-expertise" aria-label="Responsibilities">
-        <h2>Responsibilities</h2>
+    {(extraExpertise.length > 0 || cvSections.some(section => cvGroup(section.title) === 'expertise')) && (
+      <section className="candidate-profile-section candidate-profile-expertise" aria-label="Areas of Expertise">
+        <h2>Areas of Expertise</h2>
         {extraExpertise.map((row, index) => (
           <div className="candidate-resume-extra-field" key={index}>
             {richTextToPlainText(row[0] || '').trim() ? <RichResponsibilities html={row[0]} /> : null}
             {row[1]?.trim() ? <p>{row[1].trim()}</p> : null}
           </div>
         ))}
+        {renderCvSections('expertise')}
       </section>
     )}
 
     <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} className="candidate-profile-education" />
-    <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" />
-    {readCvSections(draft).filter(section => section.fields.some(field => field.value.trim())).map(section => <section className="candidate-profile-section candidate-profile-cv-section" key={section.id} aria-label={section.title}>
-      <h2>{section.title}</h2>
-      {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
-        {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
-        <CvProfileContent text={field.value} title={section.title} />
-      </div>)}
-    </section>)}
+    <ProfileTable title="Certifications" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" extraContent={cvSections.some(section => cvGroup(section.title) === 'certifications') ? renderCvSections('certifications') : undefined} />
+    {(personalDetails.length > 0 || cvSections.some(section => cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
+      <h2>Personal Details</h2>
+      {personalDetails.length > 0 && <dl>
+        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}:</dt><dd>{shown(value)}</dd></div>)}
+      </dl>}
+      {renderCvSections('personal')}
+    </section>}
 
 
   </section>;
