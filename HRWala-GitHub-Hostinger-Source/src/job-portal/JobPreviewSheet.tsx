@@ -246,7 +246,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               <div className="job-tags">
                 <span>{jobTypeLabel(job.type)}</span>
                 <span>{job.remote ? "Remote" : jobWorkMode(job.type, job.city)}</span>
-                {job.experience && <span className="job-experience-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12h18M10 12v3h4v-3"/></svg>{formatExperienceLabel(job.experience)}</span>}
+                {job.experience && <span className="job-experience-tag">{formatExperienceLabel(job.experience)}</span>}
               </div>
             </div>
             <div className="job-summary-action">

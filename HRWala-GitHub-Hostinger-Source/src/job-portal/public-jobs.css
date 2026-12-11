@@ -570,8 +570,9 @@
   color: #0144ab;
   background: #cce0ff;
 }
-.job-preview-sheet .job-tags .job-experience-tag{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#163b6b;border:1px solid #b7cdea;font-weight:600}
-.job-experience-tag svg{flex-shrink:0}
+.job-preview-sheet .job-tags{gap:5px 0;align-items:baseline}
+.job-preview-sheet .job-tags span{padding:0;border:0;border-radius:0;background:transparent;color:#111;font-size:13px;font-weight:500;line-height:1.6}
+.job-preview-sheet .job-tags span+span::before{content:"·";display:inline-block;margin:0 10px;color:#64748b;font-weight:400}
 .job-summary-action {
   padding-top: 8px;
   min-width: 300px;
