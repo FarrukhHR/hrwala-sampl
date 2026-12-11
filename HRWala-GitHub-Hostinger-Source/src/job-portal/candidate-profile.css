@@ -360,6 +360,8 @@
 .candidate-profile-resume .candidate-resume-extra-field h3{
  color:#000;font-size:12px;font-weight:700;line-height:1.5;
 }
+.candidate-profile-resume .candidate-profile-education th,
+.candidate-profile-resume .candidate-profile-education tbody td::before{font-size:14px}
 .candidate-profile-resume .candidate-profile-identity{padding-bottom:12px;margin-bottom:12px}
 @media(max-width:520px){
  .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{border-radius:50%}
