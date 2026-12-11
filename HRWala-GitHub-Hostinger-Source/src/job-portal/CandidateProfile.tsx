@@ -64,7 +64,6 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const phoneText = formatPhone(draft.contact || '');
   const emailText = draft.email?.trim() || '';
   const personalDetails = [
-    ['Contact number', phoneText], ['Address 1', draft.city], ['Address 2', draft.address2],
     ['Gender', draft.gender], ['CNIC', formatCNIC(draft.cnic || '')],
     ['Date of birth', displayBirthDate(draft.dob || '')], ['Age', ageFromBirthDate(draft.dob || '') || draft.age],
   ].filter(([, value]) => value?.trim());
