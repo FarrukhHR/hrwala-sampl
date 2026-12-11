@@ -1550,7 +1550,6 @@ export default function CandidateDashboard() {
             })}
           </div>
 
-            {draft.cvFetched === "true" && step < 3 && <div className="cv-fetched-note"><span>Fetched from your CV</span><button type="button" onClick={()=>setDraft(current=>({...current,cvFetched:"reviewed"}))}>Mark reviewed</button></div>}
             <div className="dashboard-step-content" key={step}>
             {step === 0 ? (
               <div className="dashboard-personal-layout">
@@ -1928,7 +1927,7 @@ export default function CandidateDashboard() {
               </div>
             ) : step === baseSteps.length && hasCvDetails ? (
               <div className="dashboard-cv-details">
-                <div className="dashboard-cv-details-heading"><h3>From Your CV</h3><span>Fetched from CV</span></div>
+                <div className="dashboard-cv-details-heading"><h3>From Your CV</h3></div>
                 {cvSections.length ? cvSections.map(section => <CvSectionEditor key={section.id} section={section}
                   onChange={updated => updateCvSections(updated.fields.length
                     ? cvSections.map(item => item.id === updated.id ? updated : item)

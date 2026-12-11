@@ -4,7 +4,10 @@ export default function CvSectionEditor({ section, onChange, onRemove }: { secti
   return <div className="dashboard-cv-section">
     <div className="dashboard-cv-section-heading">
       <h3>{section.title}</h3>
-      <button type="button" className="dashboard-cv-section-remove" aria-label={`Remove ${section.title} section`} title={`Remove ${section.title} section`} onClick={onRemove}>&times;</button>
+      <div className="dashboard-cv-section-actions">
+        <span className="dashboard-cv-source"><svg width="13" height="15" viewBox="0 0 16 18" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M9.5 1.5H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6z"/><path d="M9.5 1.5V6H14M5 9h6M5 12h5"/></svg>Fetched from CV</span>
+        <button type="button" className="dashboard-cv-section-remove" aria-label={`Remove ${section.title} section`} title={`Remove ${section.title} section`} onClick={onRemove}>&times;</button>
+      </div>
     </div>
     {section.fields.map(field => <div className="dashboard-cv-field" key={field.id}>
       <label className="dashboard-field"><span>{field.label}</span>
