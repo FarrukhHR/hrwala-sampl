@@ -1,15 +1,15 @@
 {
   "https://hrwala.net/": {
-    "hash": "a7ae841c8fbefca144907b1f2706d5c88f268e9eb6cee619fda5633d6aa03319",
-    "lastmod": "2026-12-10T20:09:34.199Z"
+    "hash": "526c90b014ed447fef6ca488f975a5c32c1ffdf688a9a349a3fc3b93c90ffecf",
+    "lastmod": "2026-12-11T12:45:32.456Z"
   },
   "https://hrwala.net/discover": {
     "hash": "9138df5156df98b3cf3f5d9624741e75cd17362fddd50e1f3fc4b2ccfa7e7520",
     "lastmod": "2026-12-10T17:35:26.058Z"
   },
   "https://hrwala.net/jobs": {
-    "hash": "691c0188f0073cb6d162ce0773c70c22114286df2230254675e6ce41027d0e93",
-    "lastmod": "2026-12-10T20:09:34.200Z"
+    "hash": "2da82e5cfdbcdac0d33d7973fa2f6bb4997c05e125c1df045c05d48ab3d7da56",
+    "lastmod": "2026-12-11T12:45:32.457Z"
   },
   "https://hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -90,5 +90,17 @@
   "https://hrwala.net/jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448": {
     "hash": "47f764043feb29179d5aa13d5b1b04eddcb412fda6456ed8fb1a825358ffe6fd",
     "lastmod": "2026-12-10T20:09:34.201Z"
+  },
+  "https://hrwala.net/jobs/cafeteria-cook-the-baron-pakistan-islamabad--e1efe243-fbfb-4e68-ae55-c7c1d092cdf5": {
+    "hash": "e71db937c5480c8871fb856a221f0f09ea3a7d06038cdb5b2a6f7ec4a1bd84c7",
+    "lastmod": "2026-12-11T12:45:32.458Z"
+  },
+  "https://hrwala.net/jobs/pastry-chef-the-baron-pakistan-islamabad--7dd7cee2-959c-4077-8c0c-1d6210f2b458": {
+    "hash": "2197affc1da4b2d5bb23abe0e4d6ae198a60a9e07adbb2c93e6ef3a4f5bec720",
+    "lastmod": "2026-12-11T12:45:32.458Z"
+  },
+  "https://hrwala.net/jobs/demi-chef-de-partie-the-baron-pakistan-islamabad--8e5fd3e6-6182-467c-aac7-aa5715e09d40": {
+    "hash": "2082885311879e7879dab6da4343de140d78ca7726716cfa4538e7a2b43e6a4e",
+    "lastmod": "2026-12-11T12:45:32.458Z"
   }
 }
