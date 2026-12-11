@@ -766,7 +766,8 @@ export default function CandidateDashboard() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
-  const [videoBusy, setVideoBusy] = useState(false);
+  const [videoOperation, setVideoOperation] = useState<"uploading" | "deleting" | null>(null);
+  const videoBusy = videoOperation !== null;
   const [videoNotice, setVideoNotice] = useState("");
   const videoObjectUrl = useRef("");
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
@@ -1336,7 +1337,7 @@ export default function CandidateDashboard() {
   async function deleteProfileVideo() {
     if (videoBusy) return;
     setVideoNotice("");
-    setVideoBusy(true);
+    setVideoOperation("deleting");
     try {
       await removeProfileVideo(draft.email);
       if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
@@ -1346,15 +1347,15 @@ export default function CandidateDashboard() {
     } catch (error) {
       setVideoNotice(error instanceof Error ? error.message : "Your video could not be removed. Please try again.");
     } finally {
-      setVideoBusy(false);
+      setVideoOperation(null);
     }
   }
 
   async function uploadProfileVideo(file?: File) {
-    if (!file) return;
+    if (!file || videoBusy) return;
     setVideoNotice("");
     if (!draft.email) { setVideoNotice("Enter your email address before uploading a video."); return; }
-    setVideoBusy(true);
+    setVideoOperation("uploading");
     try {
       await storeProfileVideo(draft.email, file);
       if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
@@ -1363,7 +1364,7 @@ export default function CandidateDashboard() {
       setVideoName(file.name);
     } catch (error) {
       setVideoNotice(error instanceof Error ? error.message : "Your video could not be saved. Please try again.");
-    } finally { setVideoBusy(false); }
+    } finally { setVideoOperation(null); }
   }
 
   function selectStep(index: number) {
@@ -1596,7 +1597,7 @@ export default function CandidateDashboard() {
                     <input type="file" name="profileVideo" accept="video/*" disabled={videoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfileVideo(file); }} />
                     <span className="dashboard-video-success" hidden={!videoUrl}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                     {!videoUrl && <img src={`${assets}dashboard-video-upload.svg`} alt="" width="22" height="22" />}
-                    <strong>{videoBusy ? "Saving video..." : videoUrl ? "Video uploaded" : "Upload Video"}</strong>
+                    <strong role="status">{videoOperation === "uploading" ? "Uploading video..." : videoOperation === "deleting" ? "Deleting video..." : videoUrl ? "Video uploaded" : "Upload Video"}</strong>
                     <span className="dashboard-video-filename">{videoUrl ? videoName : "Max upload size: 40 MB"}</span>
                     <small>{videoUrl ? "Click to change" : ""}</small>
                   </label>
