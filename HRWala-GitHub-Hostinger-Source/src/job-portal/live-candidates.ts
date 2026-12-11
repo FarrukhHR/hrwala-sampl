@@ -77,7 +77,7 @@ function parseRows(value: unknown, kind = ""): ProfileRow[] {
       return [row.designation, row.organization, row.city, row.from, row.to, duration, row.expertise, row.country].map(cell => String(cell || ""));
     }
     if (kind === "expertise") return [row.responsibility, row.details].map(cell => String(cell || ""));
-    if (kind === "skill") return [row.skill, row.tools, row.level, row.practiced].map(cell => String(cell || ""));
+    if (kind === "skill") return [row.skill, row.tools, row.level, row.practiced, row.company].map(cell => String(cell || ""));
     return [];
   });
 }

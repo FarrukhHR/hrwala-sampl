@@ -143,21 +143,36 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     {cvSections.some(section => cvGroup(section.title) === 'executive') && <section className="candidate-profile-section" aria-label="Executive Profile"><h2>Executive Profile</h2>{renderCvSections('executive')}</section>}
     {cvSections.some(section => cvGroup(section.title) === 'innovations') && <section className="candidate-profile-section" aria-label="Creations & Innovations"><h2>Creations &amp; Innovations</h2>{renderCvSections('innovations')}</section>}
 
-    {(populatedSkills.length > 0 || cvSections.some(section => cvGroup(section.title) === 'core')) && <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Core Competencies">
+    {populatedSkills.length > 0 && <section className="candidate-profile-section candidate-profile-skillset-sec" aria-label="Skill Set">
+      <h2>Skill Set</h2>
+      <div className="candidate-skillset-list">
+        {populatedSkills.map((row, index) => {
+          const skillItems = (row[0] || '').split(',').map(item => item.trim()).filter(Boolean);
+          const metaParts = [row[2]?.trim(), row[3]?.trim()].filter(Boolean);
+          const company = row[4]?.trim();
+          return (
+            <article className="candidate-skillset-item" key={index}>
+              {skillItems.length > 0 && (
+                <div className="candidate-skillset-tags">
+                  {skillItems.map((item, i) => (
+                    <span className="candidate-skillset-tag" key={i}>{item}</span>
+                  ))}
+                </div>
+              )}
+              {(metaParts.length > 0 || company) && (
+                <p className="candidate-skillset-meta">
+                  {metaParts.length > 0 && <span>{metaParts.join(' · ')}</span>}
+                  {metaParts.length > 0 && company && <span aria-hidden="true"> · </span>}
+                  {company && <span><strong>Companies:</strong> {company}</span>}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>}
+    {cvSections.some(section => cvGroup(section.title) === 'core') && <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Core Competencies">
       <h2>Core Competencies</h2>
-      {populatedSkills.length ? (
-        <ul className="candidate-resume-competencies">
-          {populatedSkills.map((row, index) => {
-            const meta = [row[2], row[3], row[4]].filter(Boolean).join(' · ');
-            return (
-              <li key={index}>
-                <strong>{shown(row[0])}</strong>
-                {meta ? <span className="candidate-resume-skill-meta"> — {meta}</span> : null}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
       {renderCvSections('core')}
     </section>}
 

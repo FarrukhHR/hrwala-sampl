@@ -456,3 +456,13 @@
 @media(max-width:1100px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}}
 @media(max-width:340px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}}
+
+/* Dedicated Skill Set section formatting */
+.candidate-profile-resume .candidate-profile-skillset-sec{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}
+.candidate-skillset-list{display:flex;flex-direction:column;gap:12px}
+.candidate-skillset-item{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid #edf0f4}
+.candidate-skillset-item:last-child{padding-bottom:0;border-bottom:0}
+.candidate-skillset-tags{display:flex;flex-wrap:wrap;gap:8px}
+.candidate-skillset-tag{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#f2f6fd;border:1px solid #d5e3f7;color:#0f294a;font:500 13px/1.35 DashboardPoppins,sans-serif}
+.candidate-skillset-meta{margin:0;font:400 14px/1.55 DashboardPoppins,sans-serif;color:#111}
+.candidate-skillset-meta strong{font-weight:700;color:#000}
