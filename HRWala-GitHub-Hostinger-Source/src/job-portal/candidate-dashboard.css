@@ -1156,3 +1156,8 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
  .dashboard-cv-source{font-size:10px;gap:4px}
  .dashboard-cv-details .dashboard-cv-section-heading h3{font-size:14px}
 }
+
+/* The keyword container owns the border; its typing input stays unboxed. */
+.candidate-dashboard .dashboard-experience-expertise .dashboard-tools-input{min-height:41px;padding:4px 8px;gap:6px}
+.candidate-dashboard .dashboard-experience-expertise .dashboard-tools-input>input:not([type="hidden"]){border-radius:0;background:transparent;min-width:0}
+.dashboard-experience .resp-editor-field{margin-top:18px}
