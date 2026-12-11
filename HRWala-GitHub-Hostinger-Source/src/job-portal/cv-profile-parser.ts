@@ -56,6 +56,15 @@ function month(value: string): string {
   const index = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(named[1].slice(0, 3).toLowerCase());
   return `${named[2]}-${String(index + 1).padStart(2, "0")}`;
 }
+const currentPattern = /\b(?:present|current|ongoing|pursuing|expected|till date|to date|now)\b/i;
+function completionYear(value: string): string {
+  if (currentPattern.test(value)) return "";
+  const years = value.match(/\b(?:19|20)\d{2}\b/g);
+  return years?.at(-1) || "";
+}
+const dateToken = "(?:[A-Za-z]{3,9}\\.?[\\s,/-]+\\d{4}|\\d{4}[-/]\\d{1,2}|\\d{1,2}[/-]\\d{4})";
+const experienceRange = new RegExp(`(${dateToken})\\s*(?:[-\\u2013\\u2014]|to)\\s*(${dateToken}|present|current|till date|to date|ongoing|now)`, "i");
+const dutyPattern = /^(?:managed|developed|led|responsible|created|worked|assisted|supported|built|tracked|introduced|set|implemented|designed|delivered|coordinated|maintained|handled|achieved|improved|reduced|increased|oversaw|supervised|trained|hr |hris|board|multi)\b/i;
 function birthDate(value: string): string {
   let result = value.trim();
   const numeric = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(result);
@@ -73,7 +82,7 @@ function valueFor(key: string, value: string): string {
   if (key === "from" || key === "to") return month(value);
   if (key === "dob") return birthDate(value);
   if (key === "gender") return /^(male|female|prefer not to say)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
-  if (key === "completionYear") return /\b(?:19|20)\d{2}\b/.exec(value)?.[0] || "";
+  if (key === "completionYear") return completionYear(value);
   if (key === "level") return /^(beginner|intermediate|advanced|expert)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
   return value;
 }
@@ -97,19 +106,29 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
     if (row[key]) flush();
     row[key] = value;
   }
-  const lines = text.replace(/\r/g, "").replace(/\t/g, " | ").split("\n").map(clean).filter(Boolean);
+  const rawLines = text.normalize("NFKC").replace(/\r/g, "").replace(/\t/g, " | ").split("\n").filter(line => line.trim());
+  const lines = rawLines.map(clean);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const colon = /^([^:]{2,45}):\s*(.*)$/.exec(line);
     const heading = headings.find(([pattern]) => pattern.test((colon?.[1] || line).replace(/\s*[:|]$/, "").trim()));
+    if (section === "experiences" && row.designation && /^(?:key )?responsibilities$/i.test(colon?.[1] || line)) {
+      if (includeAllSections && colon?.[2]) row.responsibilities = [row.responsibilities, colon[2]].filter(Boolean).join("\n");
+      continue;
+    }
     if (heading && (!colon || !colon[2] || ["skillEntries", "expertiseEntries", "professionEntries"].includes(heading[1]))) {
       flush(); section = heading[1];
       if (!colon?.[2]) continue;
     }
     const content = heading && colon?.[2] ? colon[2] : line;
+    const bullet = /^\s*[\u2022\u25cf\u25aa\u25e6*\-]\s+/.test(rawLines[i]);
     if (!includeAllSections && !["personal", "academics", "experiences"].includes(section)) continue;
     const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
-    const key = label && aliases[section]?.[label[1].toLowerCase().replace(/\.$/, "").trim()];
+    const labelName = label?.[1].toLowerCase().replace(/\.$/, "").trim();
+    const key = labelName && (aliases[section]?.[labelName] ||
+      (["academics", "certifications"].includes(section) && /^(?:graduated|completed|year of completion|year of graduation|passing year|year|dates?|duration)$/.test(labelName) ? "completionYear" : undefined) ||
+      (section === "academics" && /^(?:college|institute|school name|university name|college name)$/.test(labelName) ? "institution" : undefined) ||
+      (section === "experiences" && /^(?:company name|organization name)$/.test(labelName) ? "organization" : undefined));
     if (key && label) { assign(key, label[2]); continue; }
     // Personal fields can also appear as unlabelled contact lines.
     if (section === "personal") {
@@ -142,12 +161,12 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
       assign("profession", content);
     } else if (section === "academics" || section === "certifications") {
       const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
-      const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
+      const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|m\.?\s?phil|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
       const institution = institutionPattern;
       const degreePart = parts.find(part => degreePattern.test(part) && !institution.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : undefined);
       if (degreePart) {
         if (row.degree) flush();
-        row.degree = degreePart.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
+        row.degree = degreePart.replace(/^\(?\b(?:19|20)\d{2}(?:\s*[-\u2013\u2014]\s*(?:19|20)\d{2})?\)?\s*[-:,]?\s*/, "").replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
         const field = degreeSubject(row.degree);
         if (field) row.fieldOfStudy = field;
       }
@@ -156,15 +175,21 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
         if (row.institution && row.degree && !degreePart) flush();
         row.institution = school.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
       }
+      // Separate subject column: degree | subject | institution | dates.
+      const subject = degreePart && parts.find(part => part !== degreePart && part !== school && !institution.test(part) && !/\b\d{4}\b|^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(part));
+      if (subject && !row.fieldOfStudy) row.fieldOfStudy = subject;
       if (row.degree && !row.fieldOfStudy && !school && !degreePart && !/\d{4}|^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content) && content.length < 80) row.fieldOfStudy = content;
-      const years = content.match(/\b(?:19|20)\d{2}\b/g);
-      if (years && !/\b(?:present|current|ongoing|pursuing|expected)\b/i.test(content)) row.completionYear = years[years.length - 1];
+      if (/\b(?:19|20)\d{2}\b/.test(content) && !/^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content)) row.completionYear = completionYear(content);
     } else if (section === "experiences") {
-      const date = /((?:[A-Za-z]{3,9}\.?[\s,/-]+\d{4})|(?:\d{4}[-/]\d{1,2})|(?:\d{1,2}[/-]\d{4}))\s*(?:[-\u2013\u2014]|to)\s*((?:[A-Za-z]{3,9}\.?[\s,/-]+\d{4})|(?:\d{4}[-/]\d{1,2})|(?:\d{1,2}[/-]\d{4})|present|current|till date|ongoing)/i.exec(content);
+      if (includeAllSections && row.designation && (bullet || dutyPattern.test(content))) {
+        row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
+        continue;
+      }
+      const date = experienceRange.exec(content);
       if (date) {
         if (row.from) flush();
-        row.from = month(date[1]); row.to = includeAllSections && /^(?:present|current|till date|ongoing)$/i.test(date[2]) ? "Present" : month(date[2]);
-        const prefix = content.slice(0, date.index).replace(/[|,\s\u2013\u2014-]+$/, "");
+        row.from = month(date[1]); row.to = includeAllSections && currentPattern.test(date[2]) ? "Present" : month(date[2]);
+        const prefix = [content.slice(0, date.index), content.slice(date.index + date[0].length)].map(value => value.replace(/^[|,\s\u2013\u2014()\[\]-]+|[|,\s\u2013\u2014()\[\]-]+$/g, "")).filter(Boolean).join(" | ");
         if (prefix) {
           const header = prefix.split(/\s*(?:\||\bat\b|@)\s*/i);
           if (!row.designation) row.designation = header[0];

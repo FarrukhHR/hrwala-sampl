@@ -36,13 +36,18 @@ export async function readCvText(file: File): Promise<string> {
       for (let n = 1; n <= doc.numPages; n++) {
         const page = await doc.getPage(n);
         const content = await page.getTextContent();
-        let text = "", y: number | undefined;
+        let text = "", y: number | undefined, right: number | undefined;
         for (const item of content.items) {
           if (!("str" in item)) continue;
+          if (!item.str.trim() && !item.hasEOL) continue;
           const nextY = item.transform[5];
-          if (y !== undefined && Math.abs(nextY - y) > 3 && !text.endsWith("\n")) text += "\n";
+          const sameLine = y !== undefined && Math.abs(nextY - y) <= 3 && !text.endsWith("\n");
+          if (y !== undefined && !sameLine && !text.endsWith("\n")) text += "\n";
+          // Preserve table columns instead of joining degree, institution and year.
+          if (sameLine && right !== undefined && item.str.trim() && item.transform[4] - right > Math.max(18, Math.abs(item.transform[0]) * 1.8)) text += " | ";
           text += item.str + (item.hasEOL ? "\n" : " ");
           y = nextY;
+          right = item.transform[4] + item.width;
         }
         pages.push(text);
         page.cleanup();

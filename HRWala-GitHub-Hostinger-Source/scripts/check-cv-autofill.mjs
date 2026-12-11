@@ -139,6 +139,15 @@ const file = new File([pdf.output("arraybuffer")], "sample-cv.pdf", { type: "app
 const pdfDraft = parseCvText(await readCvText(file));
 assert.equal(pdfDraft.city, parsed.city);
 for (const section of ["academics", "experiences"]) assert.deepEqual(JSON.parse(pdfDraft[section]), JSON.parse(parsed[section]));
+const tablePdf = new jsPDF();
+tablePdf.setFontSize(10);
+tablePdf.text("Education", 15, 15);
+tablePdf.text("BS", 15, 25);
+tablePdf.text("Computer Science", 45, 25);
+tablePdf.text("City University", 110, 25);
+tablePdf.text("2021", 180, 25);
+const tableDraft = parseCvText(await readCvText(new File([tablePdf.output("arraybuffer")], "table-cv.pdf", { type: "application/pdf" })));
+assert.deepEqual(JSON.parse(tableDraft.academics)[0], { degree: "BS", fieldOfStudy: "Computer Science", institution: "City University", completionYear: "2021" });
 const blank = new jsPDF();
 await assert.rejects(readCvText(new File([blank.output("arraybuffer")], "scanned.pdf")), /no readable text/);
 await assert.rejects(readCvText(new File(["old Word document"], "legacy.doc")), /older DOC/);
