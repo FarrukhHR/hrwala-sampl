@@ -1,6 +1,6 @@
 import { jobPath } from "./job-seo";
 import type { Job } from "./jobs";
-import { jobTypeLabel, jobWorkMode } from "./job-format";
+import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
 import "./public-jobs.css";
 export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job: Job) => void }) {
   const jobMode = jobTypeLabel(job.type);
@@ -25,7 +25,7 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
           <h3>{job.title}</h3>
           <p>{job.company}</p>
         </div>
-        <strong className="public-job-salary">{job.record?.salaryRange || "Salary not disclosed"}</strong>
+        <strong className="public-job-salary">{salaryLabel(job.record?.salaryRange) || "Salary not disclosed"}</strong>
         <div className="public-job-meta">
           <div className="public-job-chips">
             <span className="public-job-location">

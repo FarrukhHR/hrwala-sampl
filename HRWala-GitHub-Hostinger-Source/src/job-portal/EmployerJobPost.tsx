@@ -1,3 +1,4 @@
+import { monthlySalary } from "./job-format";
 import { createPortal } from "react-dom";
 import ThemeDatePicker from "./ThemeDatePicker";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -653,15 +654,15 @@ export default function EmployerJobPost({
           <fieldset className="ejp-field ejp-salary-field">
             <legend>Salary Range (PKR / month)</legend>
             <div className="ejp-salary-inputs">
-              <input type="text" name="salaryMinimum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMinimum} placeholder="Minimum" aria-label="Minimum monthly salary (PKR)" required onChange={event => {
+              <input type="text" name="salaryMinimum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMinimum} placeholder="Minimum" aria-label="Minimum monthly salary (PKR)" required={!salaryMaximum} onChange={event => {
                 const value = formatSalaryAmount(event.target.value);
                 setSalaryMinimum(value);
-                updateField('salaryRange', value && salaryMaximum ? `PKR ${value} – ${salaryMaximum} / month` : '');
+                updateField('salaryRange', monthlySalary(value, salaryMaximum));
               }} />
-              <input type="text" name="salaryMaximum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMaximum} placeholder="Maximum" aria-label="Maximum monthly salary (PKR)" aria-invalid={!!salaryError} aria-describedby={salaryError ? 'ejp-salary-error' : undefined} required onChange={event => {
+              <input type="text" name="salaryMaximum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMaximum} placeholder="Maximum" aria-label="Maximum monthly salary (PKR)" aria-invalid={!!salaryError} aria-describedby={salaryError ? 'ejp-salary-error' : undefined} required={!salaryMinimum} onChange={event => {
                 const value = formatSalaryAmount(event.target.value);
                 setSalaryMaximum(value);
-                updateField('salaryRange', salaryMinimum && value ? `PKR ${salaryMinimum} – ${value} / month` : '');
+                updateField('salaryRange', monthlySalary(salaryMinimum, value));
               }} />
             </div>
             {salaryError && <small className="ejp-field-error" id="ejp-salary-error" role="alert">{salaryError}</small>}
