@@ -1150,6 +1150,23 @@
  .job-application-icon{width:48px;height:48px}
 }
 
+/* One confirmation action; profile stays included and CV is selectable. */
+.job-application-options :is(.job-send-profile,.job-send-cv){position:relative;padding:16px 12px;gap:8px;justify-content:flex-start}
+.job-application-options .job-send-cv{cursor:pointer}
+.job-application-options .job-send-cv.is-selected{background:#f7faff;border-color:#8fafe0}
+.job-application-options .job-application-icon{width:50px;height:50px;margin:0}
+.job-application-options :is(.job-send-profile,.job-send-cv)>strong{font-size:15px}
+.job-application-options .job-choice-check{
+ position:absolute;top:10px;right:10px;display:grid;place-items:center;
+ width:18px;height:18px;padding:0;border:1px solid #becce0;border-radius:50%;
+ background:#fff;color:#fff;font-size:12px;line-height:1;
+}
+.job-application-options .job-choice-check::before{content:none}
+.job-application-options :is(.job-send-profile,.is-selected)>.job-choice-check{background:#0144ab;border-color:#0144ab}
+.job-application-options .job-send-cv .job-cv-upload{padding:7px 8px;background:transparent;border:0;justify-content:center;flex-wrap:wrap;gap:3px 8px}
+.job-application-confirm{display:block;width:100%;margin-top:16px;min-height:42px;border-radius:8px;font-size:14px}
+.job-send-cv:focus-visible{outline:2px solid #0144ab;outline-offset:3px}
+
 /* Candidate Directory cards & preview sheet */
 .public-job-card .candidate-dir-main {
   box-sizing: border-box;
