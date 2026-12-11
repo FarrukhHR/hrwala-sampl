@@ -2199,6 +2199,11 @@ function AppliedCompanyProfile({ jobId, fallback, onClose, backLabel = "Back to 
 }
 // src/job-portal/JobPreviewSheet.tsx
 var assets$1 = "/assets/job-listings/";
+function formatExperienceLabel(experience) {
+	const trimmed = experience?.trim() || "";
+	if (!trimmed) return "";
+	return /experience/i.test(trimmed) ? trimmed : `Experience: ${trimmed}`;
+}
 function JobCopy({ text }) {
 	const blocks = [];
 	for (const line of text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)) {
@@ -2383,7 +2388,7 @@ function JobPreviewSheet({ job, onClose }) {
 								children: [
 									/* @__PURE__ */ jsx("span", { children: jobTypeLabel(job.type) }),
 									/* @__PURE__ */ jsx("span", { children: job.remote ? "Remote" : jobWorkMode(job.type, job.city) }),
-									job.experience && /* @__PURE__ */ jsx("span", { children: job.experience })
+									job.experience && /* @__PURE__ */ jsx("span", { children: formatExperienceLabel(job.experience) })
 								]
 							})
 						] }), /* @__PURE__ */ jsxs("div", {
@@ -2423,7 +2428,7 @@ function JobPreviewSheet({ job, onClose }) {
 								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "About the role" }), /* @__PURE__ */ jsx(JobCopy, { text: job.description || record?.roleSpecs || "No description provided." })] }),
 								job.description?.trim() && record?.roleSpecs?.trim() && record.roleSpecs.replace(/\s+/g, " ").trim() !== job.description.replace(/\s+/g, " ").trim() && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll do" }), /* @__PURE__ */ jsx(JobCopy, { text: record.roleSpecs })] }),
 								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll need" }), /* @__PURE__ */ jsx("ul", { children: [
-									job.experience,
+									formatExperienceLabel(job.experience),
 									record?.education,
 									record?.certification,
 									record?.skills,

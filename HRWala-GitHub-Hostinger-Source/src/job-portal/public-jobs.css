@@ -241,9 +241,10 @@
   border: 1px solid #0144ab;
   border-radius: 8px;
   padding: 12px 22px;
-  font: 800 14px/1.4 HRwalaPoppins,
+  font: 700 14px/1.4 HRwalaPoppins,
     DashboardPoppins,
     sans-serif;
+  font-synthesis-weight: none;
   cursor: pointer;
   transition: background 0.18s ease;
 }
@@ -562,7 +563,8 @@
   color: #fff;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
+  font-synthesis-weight: none;
 }
 .job-tags span:nth-child(3) {
   color: #0144ab;
@@ -595,8 +597,9 @@
   border-radius: 9px;
   background: #fff;
   color: #0144ab;
-  font: 800 15px/1.4 HRwalaPoppins,
+  font: 700 14px/1.4 HRwalaPoppins,
     sans-serif;
+  font-synthesis-weight: none;
   cursor: pointer;
 }
 .jobs-save img {

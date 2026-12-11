@@ -12,6 +12,11 @@ import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 const assets = "/assets/job-listings/";
+function formatExperienceLabel(experience?: string) {
+  const trimmed = experience?.trim() || "";
+  if (!trimmed) return "";
+  return /experience/i.test(trimmed) ? trimmed : `Experience: ${trimmed}`;
+}
 function JobCopy({ text }: { text: string }) {
   const blocks: Array<{ bullet: boolean; lines: string[] }> = [];
   for (const line of text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)) {
@@ -208,7 +213,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               <div className="job-tags">
                 <span>{jobTypeLabel(job.type)}</span>
                 <span>{job.remote ? "Remote" : jobWorkMode(job.type, job.city)}</span>
-                {job.experience && <span>{job.experience}</span>}
+                {job.experience && <span>{formatExperienceLabel(job.experience)}</span>}
               </div>
             </div>
             <div className="job-summary-action">
@@ -259,7 +264,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                 <h2>What you’ll need</h2>
                 <ul>
                   {[
-                    job.experience,
+                    formatExperienceLabel(job.experience),
                     record?.education,
                     record?.certification,
                     record?.skills,
