@@ -21,7 +21,7 @@ export type CandidateProfileProps = {
   readOnly?: boolean;
   exportMode?: boolean;
 };
-const assets = '/assets/portal-account/';
+
 const shown = (value?: string) => value?.trim() || '';
 
 function ProfileTable({ title, columns, rows, className = '' }: {
@@ -82,7 +82,17 @@ export default function CandidateProfile(props: CandidateProfileProps) {
         {photoUrl ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> :
           <div className="candidate-profile-initials" aria-label="Profile photo not provided">{initials}</div>}
         <div className="candidate-profile-name">
-          <h1>{name}</h1>
+          <div className="candidate-profile-title-row">
+            <h1>{name}</h1>
+            {!exportMode && <div className="candidate-profile-quick-actions">
+              <button type="button" title={downloading ? 'Preparing download...' : 'Download profile'} aria-label={downloading ? 'Preparing download' : 'Download profile'} disabled={downloading} onClick={() => void download()}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg>
+              </button>
+              {!readOnly && onEdit && <button type="button" title="Edit profile" aria-label="Edit profile" onClick={onEdit}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7a2.1 2.1 0 0 0-5-5L4 14z" /></svg>
+              </button>}
+            </div>}
+          </div>
           {uniqueHeadline && <p className="candidate-profile-headline-tags">{uniqueHeadline}</p>}
           <div className="candidate-profile-contact">
             {(phoneText || emailText) && <p className="candidate-profile-contact-line">
@@ -100,18 +110,6 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       {videoUrl && !exportMode && <div className="candidate-profile-header-video">
         <ProfileVideoPlayer src={videoUrl} label={`${name} profile video`} className="candidate-profile-video-preview" />
       </div>}
-    <div className="candidate-profile-actionbar">
-      {!exportMode && <div className="candidate-profile-actions">
-        <button className="candidate-profile-edit" type="button" disabled={downloading} onClick={() => void download()}>
-          {downloading ? "Preparing..." : "Download"}
-        </button>
-        {!readOnly && onEdit ? (
-          <button className="candidate-profile-edit" type="button" onClick={onEdit}>
-            <img src={`${assets}profile-edit.svg`} width="18" height="18" alt="" />Edit Profile
-          </button>
-        ) : null}
-      </div>}
-    </div>
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
 
