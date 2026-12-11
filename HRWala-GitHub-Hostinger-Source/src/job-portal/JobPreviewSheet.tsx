@@ -13,11 +13,35 @@ import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 const assets = "/assets/job-listings/";
 function ApplicationIcon({ cv = false }: { cv?: boolean }) {
-  return <svg className="job-application-icon" width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <circle cx="32" cy="32" r="30" fill="#edf4ff" />
-    {cv ? <><path d="M21 13h17l9 10v28H21z" fill="white" stroke="#0144ab" strokeWidth="2" strokeLinejoin="round"/><path d="M38 13v11h9M27 31h14M27 37h14M27 43h9" stroke="#0144ab" strokeWidth="2" strokeLinecap="round"/><path d="M16 22v29a5 5 0 0 0 5 5h19" stroke="#f6ac04" strokeWidth="2" strokeLinecap="round"/></>
-      : <><rect x="13" y="16" width="38" height="34" rx="5" fill="white" stroke="#0144ab" strokeWidth="2"/><circle cx="26" cy="29" r="5" stroke="#0144ab" strokeWidth="2"/><path d="M18 43c1-9 15-9 16 0M38 27h7M38 33h7M38 39h5" stroke="#0144ab" strokeWidth="2" strokeLinecap="round"/><path d="m44 47 3 3 6-7" stroke="#f6ac04" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></>}
-  </svg>;
+  return (
+    <div className="job-application-icon-wrap" aria-hidden="true">
+      <svg className="job-application-icon" width="32" height="32" viewBox="0 0 36 36" fill="none">
+        {cv ? (
+          <>
+            <path d="M11 6h10l6 6v18a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#fff" stroke="#0144ab" strokeWidth="1.9" strokeLinejoin="round" />
+            <path d="M21 6v6h6" stroke="#0144ab" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M13 18h10M13 22.5h10M13 27h6" stroke="#0144ab" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M7 12v17a4 4 0 0 0 4 4h11" stroke="#f6ac04" strokeWidth="1.9" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <rect x="4" y="7" width="28" height="22" rx="4" fill="#fff" stroke="#0144ab" strokeWidth="1.9" />
+            <circle cx="13" cy="15.5" r="3.2" stroke="#0144ab" strokeWidth="1.8" />
+            <path d="M8.5 24.5c.8-4.8 8.2-4.8 9 0" stroke="#0144ab" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M20.5 14h6.5M20.5 18.5h6.5M20.5 23h4.5" stroke="#0144ab" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="m24.5 25.5 2.2 2.2 4.3-4.7" stroke="#f6ac04" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+function CheckIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 function formatExperienceLabel(experience?: string) {
   const trimmed = experience?.trim() || "";
@@ -329,74 +353,177 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               aria-modal="true"
               aria-labelledby="apply-title"
             >
-              <button
-                type="button"
-                className="job-apply-close"
-                onClick={() => setApplyOpen(false)}
-                disabled={busy}
-                aria-label="Close application options"
-              >
-                ×
-              </button>
-              <h2 id="apply-title">{success ? "Application sent" : "Apply for this job"}</h2>
-              <p>
-                {job.title} · {job.company}
-              </p>
-              {!success && (
-                <div className="job-application-options">
-                  <div
-                    className="job-send-profile"
-                  >
-                    <span className="job-choice-check" aria-label="Profile always included">✓</span>
-                    <ApplicationIcon />
-                    <strong>Apply with my profile</strong>
-                    <small>Your complete HRWala profile is included with every application.</small>
+              <div className="job-apply-header">
+                <div className="job-apply-heading">
+                  <h2 id="apply-title">{success ? "Application sent" : "Apply for this job"}</h2>
+                  <p className="job-apply-subtitle">
+                    <span className="job-apply-role">{job.title}</span>
+                    <span className="job-apply-dot" aria-hidden="true">·</span>
+                    <span className="job-apply-company">{job.company}</span>
+                    {job.city ? (
+                      <>
+                        <span className="job-apply-dot" aria-hidden="true">·</span>
+                        <span>{job.city}</span>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="job-apply-close"
+                  onClick={() => setApplyOpen(false)}
+                  disabled={busy}
+                  aria-label="Close application options"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
+              {!success ? (
+                <>
+                  <div className="job-application-options">
+                    <div className="job-send-profile">
+                      <span className="job-choice-check" aria-label="Profile always included">
+                        <CheckIcon />
+                      </span>
+                      <ApplicationIcon />
+                      <strong>Apply with my profile</strong>
+                      <small>Your complete HRWala profile is included with every application.</small>
+                      <div className="job-profile-included-pill">
+                        <CheckIcon size={13} />
+                        <span>Always included</span>
+                      </div>
+                    </div>
+                    <div
+                      className={`job-send-cv${attachCv ? " is-selected" : ""}`}
+                      role="checkbox"
+                      aria-checked={attachCv}
+                      aria-label="Attach a CV"
+                      aria-disabled={busy}
+                      tabIndex={busy ? -1 : 0}
+                      onClick={(event) => {
+                        if (!busy && !(event.target as HTMLElement).closest("select,label,input")) {
+                          setAttachCv((value) => !value);
+                        }
+                      }}
+                      onKeyDown={(event) => {
+                        if (
+                          !busy &&
+                          event.target === event.currentTarget &&
+                          ["Enter", " "].includes(event.key)
+                        ) {
+                          event.preventDefault();
+                          setAttachCv((value) => !value);
+                        }
+                      }}
+                    >
+                      <span className="job-choice-check" aria-hidden="true">
+                        {attachCv ? <CheckIcon /> : null}
+                      </span>
+                      <ApplicationIcon cv />
+                      <strong>Attach a CV</strong>
+                      <p>Send your CV along with your profile.</p>
+                      <div className="job-cv-select-wrap">
+                        <svg className="job-cv-select-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M4.5 2h4.8l3.2 3.2V13.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                          <path d="M9.2 2v3.3h3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <select
+                          aria-label="Choose saved CV"
+                          disabled={busy}
+                          value={cvs.indexOf(cv!)}
+                          onClick={() => {
+                            if (!busy) setAttachCv(true);
+                          }}
+                          onChange={(e) => {
+                            setCv(cvs[Number(e.target.value)]);
+                            setAttachCv(true);
+                          }}
+                        >
+                          {!cvs.length && <option value={-1}>No saved CVs</option>}
+                          {[...cvs.entries()]
+                            .sort(([, a], [, b]) => compareOptionLabels(a.name, b.name))
+                            .map(([i, file]) => (
+                              <option value={i} key={i}>
+                                {file.name}
+                              </option>
+                            ))}
+                          {cvs.length === 1 && <option disabled>No more saved CVs</option>}
+                        </select>
+                        <svg className="job-cv-select-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="m4.5 6.2 3.5 3.6 3.5-3.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                      <label className="job-cv-upload">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M8 10.5V3m0 0L5.2 5.8M8 3l2.8 2.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M3 10.8v1.5A1.2 1.2 0 0 0 4.2 13.5h7.6a1.2 1.2 0 0 0 1.2-1.2v-1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                        <span className="job-cv-upload-text">Upload a CV</span>
+                        <span className="job-cv-upload-meta">PDF · Max 4 MB</span>
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          disabled={busy}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              setCvs((files) => [...files, file]);
+                              setCv(file);
+                              setAttachCv(true);
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
-                  <div className={`job-send-cv${attachCv ? " is-selected" : ""}`} role="checkbox" aria-checked={attachCv} aria-label="Attach a CV" aria-disabled={busy} tabIndex={busy ? -1 : 0}
-                    onClick={event => { if (!busy && !(event.target as HTMLElement).closest('select,label,input')) setAttachCv(value => !value); }}
-                    onKeyDown={event => { if (!busy && event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) { event.preventDefault(); setAttachCv(value => !value); } }}>
-                    <span className="job-choice-check" aria-hidden="true">{attachCv ? '✓' : ''}</span>
-                    <ApplicationIcon cv />
-                    <strong>Attach a CV</strong>
-                    <p>Send your CV along with your profile.</p>
-                      <select
-                        aria-label="Choose saved CV"
-                        disabled={busy}
-                        value={cvs.indexOf(cv!)}
-                        onClick={() => { if (!busy) setAttachCv(true); }}
-                        onChange={(e) => { setCv(cvs[Number(e.target.value)]); setAttachCv(true); }}
-                      >
-                        {!cvs.length && <option value={-1}>No saved CVs</option>}
-                        {[...cvs.entries()].sort(([,a],[,b]) => compareOptionLabels(a.name,b.name)).map(([i,file]) => (
-                          <option value={i} key={i}>
-                            {file.name}
-                          </option>
-                        ))}
-                        {cvs.length === 1 && <option disabled>No more saved CVs</option>}
-                      </select>
-                    <label className="job-cv-upload">
-                      Upload a CV <span>PDF · Max 4 MB</span>
-                      <input
-                        type="file"
-                        accept="application/pdf,.pdf"
-                        disabled={busy}
-                        onChange={(e) => { const file = e.target.files?.[0]; if (file) { setCvs(files => [...files, file]); setCv(file); setAttachCv(true); } }}
-                      />
-                    </label>
+                  {message && (
+                    <p className="job-apply-alert" role="alert">
+                      {message}
+                    </p>
+                  )}
+                  <div className="job-apply-footer">
+                    <button
+                      type="button"
+                      className="job-apply-secondary"
+                      disabled={busy}
+                      onClick={() => setApplyOpen(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="jobs-primary job-application-confirm"
+                      disabled={busy || (attachCv && !cv)}
+                      onClick={() => void send(attachCv ? "cv" : "profile")}
+                    >
+                      {busy ? "Sending..." : "Confirm"}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="job-apply-success">
+                  <div className="job-apply-success-icon" aria-hidden="true">
+                    <CheckIcon size={26} />
+                  </div>
+                  <p role="status">{message || "Your application has been submitted."}</p>
+                  <div className="job-apply-success-actions">
+                    <button
+                      type="button"
+                      className="job-apply-secondary"
+                      onClick={() => {
+                        setApplyOpen(false);
+                        setCompanyOpen(true);
+                      }}
+                    >
+                      View Company Profile
+                    </button>
+                    <button type="button" className="jobs-primary" onClick={() => setApplyOpen(false)}>
+                      Done
+                    </button>
                   </div>
                 </div>
-              )}
-              {!success && <button type="button" className="jobs-primary job-application-confirm" disabled={busy || (attachCv && !cv)} onClick={() => void send(attachCv ? "cv" : "profile")}>{busy ? "Sending..." : "Confirm"}</button>}
-              <p role={success ? "status" : "alert"}>{message}</p>
-              {success && (
-                <button type="button" className="jobs-primary" onClick={() => { setApplyOpen(false); setCompanyOpen(true); }}>
-                  View Company Profile
-                </button>
-              )}
-              {success && (
-                <button type="button" className="jobs-primary" onClick={() => setApplyOpen(false)}>
-                  Done
-                </button>
               )}
             </div>
           </div>

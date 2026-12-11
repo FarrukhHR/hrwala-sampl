@@ -2199,6 +2199,100 @@ function AppliedCompanyProfile({ jobId, fallback, onClose, backLabel = "Back to 
 }
 // src/job-portal/JobPreviewSheet.tsx
 var assets$1 = "/assets/job-listings/";
+function ApplicationIcon({ cv = false }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: "job-application-icon-wrap",
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ jsx("svg", {
+			className: "job-application-icon",
+			width: "32",
+			height: "32",
+			viewBox: "0 0 36 36",
+			fill: "none",
+			children: cv ? /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx("path", {
+					d: "M11 6h10l6 6v18a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+					fill: "#fff",
+					stroke: "#0144ab",
+					strokeWidth: "1.9",
+					strokeLinejoin: "round"
+				}),
+				/* @__PURE__ */ jsx("path", {
+					d: "M21 6v6h6",
+					stroke: "#0144ab",
+					strokeWidth: "1.9",
+					strokeLinecap: "round",
+					strokeLinejoin: "round"
+				}),
+				/* @__PURE__ */ jsx("path", {
+					d: "M13 18h10M13 22.5h10M13 27h6",
+					stroke: "#0144ab",
+					strokeWidth: "1.8",
+					strokeLinecap: "round"
+				}),
+				/* @__PURE__ */ jsx("path", {
+					d: "M7 12v17a4 4 0 0 0 4 4h11",
+					stroke: "#f6ac04",
+					strokeWidth: "1.9",
+					strokeLinecap: "round"
+				})
+			] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx("rect", {
+					x: "4",
+					y: "7",
+					width: "28",
+					height: "22",
+					rx: "4",
+					fill: "#fff",
+					stroke: "#0144ab",
+					strokeWidth: "1.9"
+				}),
+				/* @__PURE__ */ jsx("circle", {
+					cx: "13",
+					cy: "15.5",
+					r: "3.2",
+					stroke: "#0144ab",
+					strokeWidth: "1.8"
+				}),
+				/* @__PURE__ */ jsx("path", {
+					d: "M8.5 24.5c.8-4.8 8.2-4.8 9 0",
+					stroke: "#0144ab",
+					strokeWidth: "1.8",
+					strokeLinecap: "round"
+				}),
+				/* @__PURE__ */ jsx("path", {
+					d: "M20.5 14h6.5M20.5 18.5h6.5M20.5 23h4.5",
+					stroke: "#0144ab",
+					strokeWidth: "1.8",
+					strokeLinecap: "round"
+				}),
+				/* @__PURE__ */ jsx("path", {
+					d: "m24.5 25.5 2.2 2.2 4.3-4.7",
+					stroke: "#f6ac04",
+					strokeWidth: "2.2",
+					strokeLinecap: "round",
+					strokeLinejoin: "round"
+				})
+			] })
+		})
+	});
+}
+function CheckIcon({ size = 12 }) {
+	return /* @__PURE__ */ jsx("svg", {
+		width: size,
+		height: size,
+		viewBox: "0 0 16 16",
+		fill: "none",
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ jsx("path", {
+			d: "m3.5 8.5 3 3 6-7",
+			stroke: "currentColor",
+			strokeWidth: "2.4",
+			strokeLinecap: "round",
+			strokeLinejoin: "round"
+		})
+	});
+}
 function formatExperienceLabel(experience) {
 	const trimmed = experience?.trim() || "";
 	if (!trimmed) return "";
@@ -2223,6 +2317,7 @@ function JobPreviewSheet({ job, onClose }) {
 	const [companyOpen, setCompanyOpen] = useState(false);
 	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false), [remainingVacancies, setRemainingVacancies] = useState(() => Math.max(0, Number(record?.vacancies || 1) || 1));
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
+	const [attachCv, setAttachCv] = useState(false);
 	const content = useRef(null);
 	const sheet = useRef(null), apply = useRef(null), closeTimer = useRef(void 0);
 	function close() {
@@ -2297,6 +2392,7 @@ function JobPreviewSheet({ job, onClose }) {
 		const files = await readCandidateCvs(user.email || "").catch(() => []);
 		setCvs(files);
 		setCv(files[0]);
+		setAttachCv(false);
 		setApplyOpen(true);
 	}
 	async function send(kind) {
@@ -2469,84 +2565,266 @@ function JobPreviewSheet({ job, onClose }) {
 				role: "dialog",
 				"aria-modal": "true",
 				"aria-labelledby": "apply-title",
-				children: [
-					/* @__PURE__ */ jsx("button", {
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "job-apply-header",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "job-apply-heading",
+						children: [/* @__PURE__ */ jsx("h2", {
+							id: "apply-title",
+							children: success ? "Application sent" : "Apply for this job"
+						}), /* @__PURE__ */ jsxs("p", {
+							className: "job-apply-subtitle",
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "job-apply-role",
+									children: job.title
+								}),
+								/* @__PURE__ */ jsx("span", {
+									className: "job-apply-dot",
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ jsx("span", {
+									className: "job-apply-company",
+									children: job.company
+								}),
+								job.city ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
+									className: "job-apply-dot",
+									"aria-hidden": "true",
+									children: "·"
+								}), /* @__PURE__ */ jsx("span", { children: job.city })] }) : null
+							]
+						})]
+					}), /* @__PURE__ */ jsx("button", {
 						type: "button",
 						className: "job-apply-close",
 						onClick: () => setApplyOpen(false),
 						disabled: busy,
 						"aria-label": "Close application options",
-						children: "×"
-					}),
-					/* @__PURE__ */ jsx("h2", {
-						id: "apply-title",
-						children: success ? "Application sent" : "Apply for this job"
-					}),
-					/* @__PURE__ */ jsxs("p", { children: [
-						job.title,
-						" · ",
-						job.company
-					] }),
-					!success && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "job-send-profile",
-						disabled: busy,
-						onClick: () => void send("profile"),
-						children: [
-							/* @__PURE__ */ jsx("strong", { children: "Apply with my profile" }),
-							/* @__PURE__ */ jsx("span", { children: "CV is optional" }),
-							/* @__PURE__ */ jsx("small", { children: "Your complete HRWala profile is included with every application." })
-						]
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "job-send-cv",
-						children: [
-							/* @__PURE__ */ jsx("strong", { children: "Attach a CV" }),
-							/* @__PURE__ */ jsx("p", { children: "Include a PDF CV with your profile (maximum 4 MB)." }),
-							cvs.length > 0 && /* @__PURE__ */ jsx("select", {
-								"aria-label": "Choose saved CV",
-								value: cvs.indexOf(cv),
-								onChange: (e) => setCv(cvs[Number(e.target.value)]),
-								children: [...cvs.entries()].sort(([, a], [, b]) => compareOptionLabels(a.name, b.name)).map(([i, file]) => /* @__PURE__ */ jsx("option", {
-									value: i,
-									children: file.name
-								}, i))
-							}),
-							/* @__PURE__ */ jsxs("label", { children: ["Choose PDF CV", /* @__PURE__ */ jsx("input", {
-								type: "file",
-								accept: "application/pdf,.pdf",
-								disabled: busy,
-								onChange: (e) => setCv(e.target.files?.[0])
-							})] }),
-							cv && /* @__PURE__ */ jsx("small", { children: cv.name }),
-							/* @__PURE__ */ jsx("button", {
-								type: "button",
-								className: "jobs-primary",
-								disabled: busy || !cv,
-								onClick: () => void send("cv"),
-								children: busy ? "Sending..." : "Send profile + CV"
+						children: /* @__PURE__ */ jsx("svg", {
+							width: "16",
+							height: "16",
+							viewBox: "0 0 16 16",
+							fill: "none",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ jsx("path", {
+								d: "M4 4l8 8M12 4l-8 8",
+								stroke: "currentColor",
+								strokeWidth: "1.9",
+								strokeLinecap: "round"
 							})
-						]
-					})] }),
-					/* @__PURE__ */ jsx("p", {
-						role: success ? "status" : "alert",
+						})
+					})]
+				}), !success ? /* @__PURE__ */ jsxs(Fragment, { children: [
+					/* @__PURE__ */ jsxs("div", {
+						className: "job-application-options",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "job-send-profile",
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "job-choice-check",
+									"aria-label": "Profile always included",
+									children: /* @__PURE__ */ jsx(CheckIcon, {})
+								}),
+								/* @__PURE__ */ jsx(ApplicationIcon, {}),
+								/* @__PURE__ */ jsx("strong", { children: "Apply with my profile" }),
+								/* @__PURE__ */ jsx("small", { children: "Your complete HRWala profile is included with every application." }),
+								/* @__PURE__ */ jsxs("div", {
+									className: "job-profile-included-pill",
+									children: [/* @__PURE__ */ jsx(CheckIcon, { size: 13 }), /* @__PURE__ */ jsx("span", { children: "Always included" })]
+								})
+							]
+						}), /* @__PURE__ */ jsxs("div", {
+							className: `job-send-cv${attachCv ? " is-selected" : ""}`,
+							role: "checkbox",
+							"aria-checked": attachCv,
+							"aria-label": "Attach a CV",
+							"aria-disabled": busy,
+							tabIndex: busy ? -1 : 0,
+							onClick: (event) => {
+								if (!busy && !event.target.closest("select,label,input")) setAttachCv((value) => !value);
+							},
+							onKeyDown: (event) => {
+								if (!busy && event.target === event.currentTarget && ["Enter", " "].includes(event.key)) {
+									event.preventDefault();
+									setAttachCv((value) => !value);
+								}
+							},
+							children: [
+								/* @__PURE__ */ jsx("span", {
+									className: "job-choice-check",
+									"aria-hidden": "true",
+									children: attachCv ? /* @__PURE__ */ jsx(CheckIcon, {}) : null
+								}),
+								/* @__PURE__ */ jsx(ApplicationIcon, { cv: true }),
+								/* @__PURE__ */ jsx("strong", { children: "Attach a CV" }),
+								/* @__PURE__ */ jsx("p", { children: "Send your CV along with your profile." }),
+								/* @__PURE__ */ jsxs("div", {
+									className: "job-cv-select-wrap",
+									children: [
+										/* @__PURE__ */ jsxs("svg", {
+											className: "job-cv-select-icon",
+											width: "15",
+											height: "15",
+											viewBox: "0 0 16 16",
+											fill: "none",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ jsx("path", {
+												d: "M4.5 2h4.8l3.2 3.2V13.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
+												stroke: "currentColor",
+												strokeWidth: "1.4",
+												strokeLinejoin: "round"
+											}), /* @__PURE__ */ jsx("path", {
+												d: "M9.2 2v3.3h3.3",
+												stroke: "currentColor",
+												strokeWidth: "1.4",
+												strokeLinecap: "round",
+												strokeLinejoin: "round"
+											})]
+										}),
+										/* @__PURE__ */ jsxs("select", {
+											"aria-label": "Choose saved CV",
+											disabled: busy,
+											value: cvs.indexOf(cv),
+											onClick: () => {
+												if (!busy) setAttachCv(true);
+											},
+											onChange: (e) => {
+												setCv(cvs[Number(e.target.value)]);
+												setAttachCv(true);
+											},
+											children: [
+												!cvs.length && /* @__PURE__ */ jsx("option", {
+													value: -1,
+													children: "No saved CVs"
+												}),
+												[...cvs.entries()].sort(([, a], [, b]) => compareOptionLabels(a.name, b.name)).map(([i, file]) => /* @__PURE__ */ jsx("option", {
+													value: i,
+													children: file.name
+												}, i)),
+												cvs.length === 1 && /* @__PURE__ */ jsx("option", {
+													disabled: true,
+													children: "No more saved CVs"
+												})
+											]
+										}),
+										/* @__PURE__ */ jsx("svg", {
+											className: "job-cv-select-chevron",
+											width: "14",
+											height: "14",
+											viewBox: "0 0 16 16",
+											fill: "none",
+											"aria-hidden": "true",
+											children: /* @__PURE__ */ jsx("path", {
+												d: "m4.5 6.2 3.5 3.6 3.5-3.6",
+												stroke: "currentColor",
+												strokeWidth: "1.6",
+												strokeLinecap: "round",
+												strokeLinejoin: "round"
+											})
+										})
+									]
+								}),
+								/* @__PURE__ */ jsxs("label", {
+									className: "job-cv-upload",
+									children: [
+										/* @__PURE__ */ jsxs("svg", {
+											width: "14",
+											height: "14",
+											viewBox: "0 0 16 16",
+											fill: "none",
+											"aria-hidden": "true",
+											children: [/* @__PURE__ */ jsx("path", {
+												d: "M8 10.5V3m0 0L5.2 5.8M8 3l2.8 2.8",
+												stroke: "currentColor",
+												strokeWidth: "1.6",
+												strokeLinecap: "round",
+												strokeLinejoin: "round"
+											}), /* @__PURE__ */ jsx("path", {
+												d: "M3 10.8v1.5A1.2 1.2 0 0 0 4.2 13.5h7.6a1.2 1.2 0 0 0 1.2-1.2v-1.5",
+												stroke: "currentColor",
+												strokeWidth: "1.5",
+												strokeLinecap: "round"
+											})]
+										}),
+										/* @__PURE__ */ jsx("span", {
+											className: "job-cv-upload-text",
+											children: "Upload a CV"
+										}),
+										/* @__PURE__ */ jsx("span", {
+											className: "job-cv-upload-meta",
+											children: "PDF · Max 4 MB"
+										}),
+										/* @__PURE__ */ jsx("input", {
+											type: "file",
+											accept: "application/pdf,.pdf",
+											disabled: busy,
+											onChange: (e) => {
+												const file = e.target.files?.[0];
+												if (file) {
+													setCvs((files) => [...files, file]);
+													setCv(file);
+													setAttachCv(true);
+												}
+											}
+										})
+									]
+								})
+							]
+						})]
+					}),
+					message && /* @__PURE__ */ jsx("p", {
+						className: "job-apply-alert",
+						role: "alert",
 						children: message
 					}),
-					success && /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "jobs-primary",
-						onClick: () => {
-							setApplyOpen(false);
-							setCompanyOpen(true);
-						},
-						children: "View Company Profile"
-					}),
-					success && /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "jobs-primary",
-						onClick: () => setApplyOpen(false),
-						children: "Done"
+					/* @__PURE__ */ jsxs("div", {
+						className: "job-apply-footer",
+						children: [/* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "job-apply-secondary",
+							disabled: busy,
+							onClick: () => setApplyOpen(false),
+							children: "Cancel"
+						}), /* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "jobs-primary job-application-confirm",
+							disabled: busy || attachCv && !cv,
+							onClick: () => void send(attachCv ? "cv" : "profile"),
+							children: busy ? "Sending..." : "Confirm"
+						})]
 					})
-				]
+				] }) : /* @__PURE__ */ jsxs("div", {
+					className: "job-apply-success",
+					children: [
+						/* @__PURE__ */ jsx("div", {
+							className: "job-apply-success-icon",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ jsx(CheckIcon, { size: 26 })
+						}),
+						/* @__PURE__ */ jsx("p", {
+							role: "status",
+							children: message || "Your application has been submitted."
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "job-apply-success-actions",
+							children: [/* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "job-apply-secondary",
+								onClick: () => {
+									setApplyOpen(false);
+									setCompanyOpen(true);
+								},
+								children: "View Company Profile"
+							}), /* @__PURE__ */ jsx("button", {
+								type: "button",
+								className: "jobs-primary",
+								onClick: () => setApplyOpen(false),
+								children: "Done"
+							})]
+						})
+					]
+				})]
 			})
 		})]
 	}), document.body);
@@ -12993,28 +13271,27 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		setCvReading(false);
 		setCvError(false);
 		setMessage("");
-		if (!/\.(pdf|doc|docx)$/i.test(file.name) || file.size === 0 || file.size > 4194304) {
+		if (!/\.(pdf|docx)$/i.test(file.name) || file.size === 0 || file.size > 4194304) {
 			setCvFile(null);
 			setCvError(true);
-			setMessage("Please upload a valid PDF or Word CV (.pdf, .doc, .docx) up to 4 MB.");
+			setMessage("Please upload a readable PDF or Word (.docx) CV up to 4 MB. Convert older .doc files to .docx or PDF first.");
 			return;
 		}
 		setCvFile(file);
 		setCvReading(true);
 		setCvScanNotice("");
-		let timer;
 		try {
 			const scan = async () => {
 				const { readCvText } = await import("./assets/cv-text-CX5Dj4RG.js");
 				const text = await readCvText(file);
+				if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
 				const extracted = parseCvText(text, profileCities, true);
 				const sections = extractCvSections(text);
 				if (sections.length) extracted.cvSections = JSON.stringify(sections);
+				if (!Object.keys(extracted).length) throw new Error("No profile information could be identified in this CV. Please choose a readable CV with clear section headings.");
 				return extracted;
 			};
-			const extracted = await Promise.race([scan(), new Promise((_, reject) => {
-				timer = setTimeout(() => reject(/* @__PURE__ */ new Error("Your CV is uploaded. Automatic scanning took too long; you can enter your details manually.")), 4500);
-			})]);
+			const extracted = await scan();
 			if (version !== cvReadVersion.current) return;
 			cvAutofill.current = {
 				...extracted,
@@ -13024,10 +13301,11 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		} catch (error) {
 			if (version === cvReadVersion.current) {
 				cvAutofill.current = {};
-				setCvScanNotice(error instanceof Error ? error.message : "CV uploaded. Please enter your details manually.");
+				setCvError(true);
+				setCvScanNotice("Scan incomplete. Retry scanning or choose another readable CV.");
+				setMessage(error instanceof Error ? error.message : "Unable to scan this CV. Please retry or choose another file.");
 			}
 		} finally {
-			clearTimeout(timer);
 			if (version === cvReadVersion.current) setCvReading(false);
 		}
 	}
@@ -13037,6 +13315,11 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		if (!employer && !cvFile) {
 			setCvError(true);
 			setMessage("Please upload your CV before creating your profile.");
+			return;
+		}
+		if (!employer && cvAutofill.current.cvFetched !== "true") {
+			setCvError(true);
+			setMessage("Please complete CV scanning before creating your profile. Retry scanning or upload a readable PDF or DOCX CV.");
 			return;
 		}
 		const fields = new FormData(event.currentTarget);
@@ -13171,93 +13454,103 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: "portal-signup-contact",
-								children: [/* @__PURE__ */ jsxs("div", {
-									className: "portal-signup-fields",
-									children: [/* @__PURE__ */ jsxs("label", {
-										className: "portal-login-field",
-										children: [employer ? "Company Name" : "Full Name", /* @__PURE__ */ jsx("input", {
-											type: "text",
-											name: employer ? "company" : "name",
-											autoComplete: employer ? "organization" : "name",
-											placeholder: employer ? "Enter your company name" : "Enter your full name",
-											required: true
+								children: [
+									/* @__PURE__ */ jsxs("div", {
+										className: "portal-signup-fields",
+										children: [/* @__PURE__ */ jsxs("label", {
+											className: "portal-login-field",
+											children: [employer ? "Company Name" : "Full Name", /* @__PURE__ */ jsx("input", {
+												type: "text",
+												name: employer ? "company" : "name",
+												autoComplete: employer ? "organization" : "name",
+												placeholder: employer ? "Enter your company name" : "Enter your full name",
+												required: true
+											})]
+										}), /* @__PURE__ */ jsxs("label", {
+											className: "portal-login-field",
+											children: [employer ? "Email Address" : "Personal Email Address", /* @__PURE__ */ jsx("input", {
+												type: "email",
+												name: "email",
+												autoComplete: "email",
+												placeholder: employer ? "Enter your email (e.g. name@gmail.com)" : "Enter your personal email (e.g. name@gmail.com)",
+												required: true
+											})]
 										})]
-									}), /* @__PURE__ */ jsxs("label", {
-										className: "portal-login-field",
-										children: [employer ? "Email Address" : "Personal Email Address", /* @__PURE__ */ jsx("input", {
-											type: "email",
-											name: "email",
-											autoComplete: "email",
-											placeholder: employer ? "Enter your email (e.g. name@gmail.com)" : "Enter your personal email (e.g. name@gmail.com)",
-											required: true
-										})]
-									})]
-								}), !employer && /* @__PURE__ */ jsxs("label", {
-									className: `portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}${cvReading ? " is-scanning" : ""}`,
-									children: [/* @__PURE__ */ jsx("input", {
-										type: "file",
-										name: "cv",
-										disabled: busy || cvReading,
-										"aria-required": "true",
-										accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-										onChange: (event) => {
-											const selected = event.target.files?.[0];
-											event.target.value = "";
-											handleCvChange(selected);
-										}
-									}), cvReading ? /* @__PURE__ */ jsxs("span", {
-										className: "portal-cv-scanning",
-										role: "status",
-										children: [
-											/* @__PURE__ */ jsx("span", {
-												className: "portal-cv-scan-document",
-												"aria-hidden": "true"
-											}),
-											/* @__PURE__ */ jsx("strong", { children: "Scanning CV..." }),
-											/* @__PURE__ */ jsx("small", { children: "Extracting your profile details" })
-										]
-									}) : cvFile ? /* @__PURE__ */ jsxs(Fragment, { children: [
-										/* @__PURE__ */ jsx("span", {
-											className: "portal-cv-upload-check",
-											"aria-hidden": "true",
-											children: /* @__PURE__ */ jsx("svg", {
-												width: "15",
-												height: "15",
-												viewBox: "0 0 24 24",
-												fill: "none",
-												children: /* @__PURE__ */ jsx("path", {
-													d: "m5 12 4 4L19 6",
-													stroke: "white",
-													strokeWidth: "3",
-													strokeLinecap: "round",
-													strokeLinejoin: "round"
-												})
-											})
-										}),
-										/* @__PURE__ */ jsx("strong", { children: "CV Uploaded" }),
-										/* @__PURE__ */ jsx("span", {
-											className: "portal-cv-filename",
-											title: cvFile.name,
-											children: cvFile.name
-										}),
-										/* @__PURE__ */ jsx("small", {
+									}),
+									!employer && /* @__PURE__ */ jsxs("label", {
+										className: `portal-cv-upload${cvFile ? " is-uploaded" : ""}${cvError ? " is-error" : ""}${cvReading ? " is-scanning" : ""}`,
+										children: [/* @__PURE__ */ jsx("input", {
+											type: "file",
+											name: "cv",
+											disabled: busy || cvReading,
+											"aria-required": "true",
+											accept: ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+											onChange: (event) => {
+												const selected = event.target.files?.[0];
+												event.target.value = "";
+												handleCvChange(selected);
+											}
+										}), cvReading ? /* @__PURE__ */ jsxs("span", {
+											className: "portal-cv-scanning",
 											role: "status",
-											children: cvScanNotice || "Click to change"
-										})
-									] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-										/* @__PURE__ */ jsx("img", {
-											src: `${assets}upload-cv.svg`,
-											alt: "",
-											width: "24",
-											height: "25"
-										}),
-										/* @__PURE__ */ jsxs("strong", { children: ["Upload CV ", /* @__PURE__ */ jsx("span", {
-											className: "portal-cv-required",
-											children: "*"
-										})] }),
-										/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
-									] })]
-								})]
+											children: [
+												/* @__PURE__ */ jsx("span", {
+													className: "portal-cv-scan-document",
+													"aria-hidden": "true"
+												}),
+												/* @__PURE__ */ jsx("strong", { children: "Scanning CV..." }),
+												/* @__PURE__ */ jsx("small", { children: "Please wait. Slower connections may take longer." })
+											]
+										}) : cvFile ? /* @__PURE__ */ jsxs(Fragment, { children: [
+											!cvError && /* @__PURE__ */ jsx("span", {
+												className: "portal-cv-upload-check",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx("svg", {
+													width: "15",
+													height: "15",
+													viewBox: "0 0 24 24",
+													fill: "none",
+													children: /* @__PURE__ */ jsx("path", {
+														d: "m5 12 4 4L19 6",
+														stroke: "white",
+														strokeWidth: "3",
+														strokeLinecap: "round",
+														strokeLinejoin: "round"
+													})
+												})
+											}),
+											/* @__PURE__ */ jsx("strong", { children: cvError ? "CV scan incomplete" : "CV Uploaded" }),
+											/* @__PURE__ */ jsx("span", {
+												className: "portal-cv-filename",
+												title: cvFile.name,
+												children: cvFile.name
+											}),
+											/* @__PURE__ */ jsx("small", {
+												role: "status",
+												children: cvScanNotice || "Click to change"
+											})
+										] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+											/* @__PURE__ */ jsx("img", {
+												src: `${assets}upload-cv.svg`,
+												alt: "",
+												width: "24",
+												height: "25"
+											}),
+											/* @__PURE__ */ jsxs("strong", { children: ["Upload CV ", /* @__PURE__ */ jsx("span", {
+												className: "portal-cv-required",
+												children: "*"
+											})] }),
+											/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
+										] })]
+									}),
+									!employer && cvFile && cvError && !cvReading && /* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "portal-cv-retry",
+										disabled: busy,
+										onClick: () => void handleCvChange(cvFile),
+										children: "Retry CV scanning"
+									})
+								]
 							}),
 							/* @__PURE__ */ jsxs("label", {
 								className: "portal-login-field",
