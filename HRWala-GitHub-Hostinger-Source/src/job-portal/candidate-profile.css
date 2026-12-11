@@ -344,6 +344,29 @@
 }
 
 /* Balanced identity block with a circular portrait and compact contact rows. */
+.candidate-profile-resume .candidate-profile-cv-section{font:400 14px/1.65 DashboardPoppins,sans-serif;color:#000}
+.candidate-profile-resume .candidate-profile-cv-section .candidate-resume-extra-field+.candidate-resume-extra-field{margin-top:16px}
+.candidate-cv-field-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px}
+.candidate-profile-resume .candidate-profile-cv-section :is(.candidate-cv-field-heading,.candidate-cv-career) h3{margin:0;font:700 14px/1.5 DashboardPoppins,sans-serif;color:#000}
+.candidate-cv-field-heading>span,.candidate-cv-career>span{flex-shrink:0;font-size:12px;line-height:1.6;color:#303b49}
+.candidate-profile-resume .candidate-cv-copy{overflow-wrap:anywhere;font-size:14px;line-height:1.65}
+.candidate-profile-resume .candidate-cv-copy p{margin:0;font:inherit;color:inherit}
+.candidate-profile-resume .candidate-cv-copy p+p{margin-top:8px}
+.candidate-profile-resume .candidate-cv-copy ul{margin:0;padding-left:19px;list-style:disc outside}
+.candidate-profile-resume .candidate-cv-copy li{padding-left:3px;margin:0 0 7px;font:inherit;break-inside:avoid}
+.candidate-profile-resume .candidate-cv-copy li:last-child{margin-bottom:0}
+.candidate-profile-resume .candidate-cv-copy.is-competencies ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 30px}
+.candidate-profile-resume .candidate-cv-copy.is-competencies li{margin:0}
+.candidate-cv-career{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid #edf0f4}
+.candidate-cv-career:first-child{padding-top:0}
+.candidate-cv-career:last-child{padding-bottom:0;border:0}
+.candidate-cv-career>div{min-width:0}
+.candidate-profile-resume .candidate-cv-career p{margin-top:3px}
+@media(max-width:650px){
+ .candidate-profile-resume .candidate-cv-copy.is-competencies ul{grid-template-columns:minmax(0,1fr)}
+ .candidate-cv-career{flex-direction:column;gap:4px}
+ .candidate-cv-field-heading{align-items:flex-start}
+}
 .candidate-profile-card.candidate-profile-resume{padding-top:20px}
 @media(max-width:800px){.candidate-profile-card.candidate-profile-resume{padding-top:16px}}
 .candidate-profile-resume .candidate-profile-photo,

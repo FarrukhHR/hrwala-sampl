@@ -4,6 +4,7 @@ import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
 import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
 import { readCvSections } from './cv-extra-sections';
+import CvProfileContent from './CvProfileContent';
 
 type Row = string[];
 export type CandidateProfileProps = {
@@ -169,11 +170,11 @@ export default function CandidateProfile(props: CandidateProfileProps) {
 
     <ProfileTable title="Academics" columns={['Degree', 'Field of study', 'Institution', 'Completion year']} rows={academics} className="candidate-profile-education" />
     <ProfileTable title="Certification" columns={['Certification', 'Field of study', 'Institution', 'Completion year']} rows={certifications} className="candidate-profile-education" />
-    {readCvSections(draft).filter(section => section.fields.some(field => field.value.trim())).map(section => <section className="candidate-profile-section" key={section.id} aria-label={section.title}>
+    {readCvSections(draft).filter(section => section.fields.some(field => field.value.trim())).map(section => <section className="candidate-profile-section candidate-profile-cv-section" key={section.id} aria-label={section.title}>
       <h2>{section.title}</h2>
       {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
-        {field.label !== "Details" && <h3>{field.label}</h3>}
-        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{field.value}</p>
+        {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
+        <CvProfileContent text={field.value} title={section.title} />
       </div>)}
     </section>)}
 
