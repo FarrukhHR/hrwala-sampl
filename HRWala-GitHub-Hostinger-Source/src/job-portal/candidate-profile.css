@@ -342,17 +342,19 @@
  .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Compact identity block with a softly rounded square portrait. */
+/* Balanced identity block with a circular portrait and compact contact rows. */
 .candidate-profile-resume .candidate-profile-photo,
-.candidate-profile-resume .candidate-profile-initials{border-radius:12px;object-position:center 30%;border:1px solid #dbe7f6}
-.candidate-profile-resume .candidate-profile-person{gap:18px;align-items:center}
-.candidate-profile-resume .candidate-profile-name h1{margin:0 0 3px;line-height:1.12}
-.candidate-profile-resume .candidate-profile-name .candidate-profile-headline-tags{margin:0 0 5px;line-height:1.35}
-.candidate-profile-resume .candidate-profile-contact{gap:1px}
-.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:13px;line-height:1.35}
+.candidate-profile-resume .candidate-profile-initials{border-radius:50%;object-position:center 30%;border:1px solid #dbe7f6}
+.candidate-profile-resume .candidate-profile-person{gap:28px;align-items:center}
+.candidate-profile-resume .candidate-profile-name h1{margin:0 0 6px;line-height:1.18;letter-spacing:-.02em;word-spacing:normal}
+.candidate-profile-resume .candidate-profile-name .candidate-profile-headline-tags{margin:0 0 9px;line-height:1.4}
+.candidate-profile-resume .candidate-profile-contact{gap:4px}
+.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:13px;line-height:1.5}
+.candidate-profile-resume .candidate-profile-contact p.candidate-profile-address-line{display:flex;flex-wrap:wrap;gap:3px 22px}
+.candidate-profile-resume .candidate-profile-personal dt{font-weight:700;color:#000}
 .candidate-profile-resume .candidate-profile-identity{padding-bottom:12px;margin-bottom:12px}
 @media(max-width:520px){
- .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{border-radius:10px}
- .candidate-profile-resume .candidate-profile-person{gap:14px;align-items:flex-start}
+ .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{border-radius:50%}
+ .candidate-profile-resume .candidate-profile-person{gap:18px;align-items:center}
  .candidate-profile-resume .candidate-profile-contact p{font-size:12px;line-height:1.4}
 }

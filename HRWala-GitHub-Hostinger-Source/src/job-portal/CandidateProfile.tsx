@@ -82,8 +82,10 @@ export default function CandidateProfile(props: CandidateProfileProps) {
               {phoneText && emailText && <span className="candidate-profile-contact-separator" aria-hidden="true">&bull;</span>}
               {emailText && <a href={`mailto:${emailText}`} aria-label={`Email ${emailText}`}>{emailText}</a>}
             </p>}
-            {draft.city?.trim() && <p><strong>Address 1:</strong> {draft.city.trim()}</p>}
-            {draft.address2?.trim() && <p><strong>Address 2:</strong> {draft.address2.trim()}</p>}
+            {(draft.city?.trim() || draft.address2?.trim()) && <p className="candidate-profile-address-line">
+              {draft.city?.trim() && <span><strong>Address 1:</strong> {draft.city.trim()}</span>}
+              {draft.address2?.trim() && <span><strong>Address 2:</strong> {draft.address2.trim()}</span>}
+            </p>}
           </div>
         </div>
       </div>
