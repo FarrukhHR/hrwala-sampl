@@ -20,21 +20,23 @@ export type CandidateProfileProps = {
   exportMode?: boolean;
 };
 const assets = '/assets/portal-account/';
-const shown = (value?: string) => value?.trim() || 'Not provided';
+const shown = (value?: string) => value?.trim() || '';
 
 function ProfileTable({ title, columns, rows, className = '' }: {
   title: string; columns: string[]; rows: Row[]; className?: string;
 }) {
   const populated = rows.filter(row => row.some(value => value?.trim()));
+  if (!populated.length) return null;
+  const visibleColumns = columns.map((column, cell) => ({ column, cell })).filter(({ cell }) => populated.some(row => row[cell]?.trim()));
   return <section className={`candidate-profile-section ${className}`} aria-label={title}>
     <h2>{title}</h2>
     {populated.length ? <table>
       <caption className="profile-sr-only">{title}</caption>
-      <thead><tr>{columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+      <thead><tr>{visibleColumns.map(({ column }) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
       <tbody>{populated.map((row, index) => <tr key={index}>
-        {columns.map((column, cell) => <td key={column} data-label={column}>{shown(row[cell])}</td>)}
+        {visibleColumns.map(({ column, cell }) => <td key={column} data-label={row[cell]?.trim() ? column : undefined}>{shown(row[cell])}</td>)}
       </tr>)}</tbody>
-    </table> : <p className="candidate-profile-empty">Not provided</p>}
+    </table> : null}
   </section>;
 }
 
@@ -61,6 +63,11 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const uniqueHeadline = Array.from(new Set(headlineParts)).join(' • ');
   const phoneText = formatPhone(draft.contact || '');
   const emailText = draft.email?.trim() || '';
+  const personalDetails = [
+    ['Contact number', phoneText], ['Address 1', draft.city], ['Address 2', draft.address2],
+    ['Gender', draft.gender], ['CNIC', formatCNIC(draft.cnic || '')],
+    ['Date of birth', displayBirthDate(draft.dob || '')], ['Age', ageFromBirthDate(draft.dob || '') || draft.age],
+  ].filter(([, value]) => value?.trim());
 
   const populatedExperiences = experiences.filter(row => row.some(cell => cell?.trim()));
   const populatedSkills = skills.filter(row => row.some(cell => cell?.trim()));
@@ -95,20 +102,14 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
 
-    <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
+    {personalDetails.length > 0 && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       <dl>
-        <div><dt>Contact number:</dt><dd>{shown(phoneText)}</dd></div>
-        <div><dt>Address 1:</dt><dd>{shown(draft.city)}</dd></div>
-        {draft.address2?.trim() ? <div><dt>Address 2:</dt><dd>{shown(draft.address2)}</dd></div> : null}
-        <div><dt>Gender:</dt><dd>{shown(draft.gender)}</dd></div>
-        <div><dt>CNIC:</dt><dd>{shown(formatCNIC(draft.cnic || ''))}</dd></div>
-        <div><dt>Date of birth:</dt><dd>{shown(displayBirthDate(draft.dob || ''))}</dd></div>
-        <div><dt>Age:</dt><dd>{shown(ageFromBirthDate(draft.dob || '') || draft.age)}</dd></div>
+        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}:</dt><dd>{shown(value)}</dd></div>)}
       </dl>
-    </section>
+    </section>}
 
-    <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Skill Set">
+    {populatedSkills.length > 0 && <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Skill Set">
       <h2>Skill Set</h2>
       {populatedSkills.length ? (
         <ul className="candidate-resume-competencies">
@@ -122,10 +123,10 @@ export default function CandidateProfile(props: CandidateProfileProps) {
             );
           })}
         </ul>
-      ) : <p className="candidate-profile-empty">Not provided</p>}
-    </section>
+      ) : null}
+    </section>}
 
-    <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
+    {populatedExperiences.length > 0 && <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
       <h2>Professional Experience</h2>
       {populatedExperiences.length ? populatedExperiences.map((row, index) => {
         const city = row[2]?.trim() ? ` (${row[2].trim()})` : '';
@@ -138,7 +139,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
           <article className="candidate-resume-job" key={index}>
             <div className="candidate-resume-job-heading">
               <div className="candidate-resume-job-identity">
-                <h3>{row[0]?.trim() || 'Experience'}</h3>
+                {row[0]?.trim() && <h3>{row[0].trim()}</h3>}
                 {(row[1]?.trim() || city) && <p className="candidate-resume-job-company">{row[1]?.trim()}{city}</p>}
               </div>
               {(dateRange || period) && <div className="candidate-resume-job-dates"><span>{dateRange}</span>{row[5]?.trim() && <small>{row[5].trim()}</small>}</div>}
@@ -151,8 +152,8 @@ export default function CandidateProfile(props: CandidateProfileProps) {
             )}
           </article>
         );
-      }) : <p className="candidate-profile-empty">Not provided</p>}
-    </section>
+      }) : null}
+    </section>}
 
     {extraExpertise.length > 0 && (
       <section className="candidate-profile-section candidate-profile-expertise" aria-label="Responsibilities">
