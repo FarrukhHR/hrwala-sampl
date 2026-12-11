@@ -295,6 +295,7 @@
  .candidate-profile-resume .candidate-profile-education tbody td{padding-bottom:14px;vertical-align:top}
 }
 
+.candidate-profile-resume .candidate-profile-personal,
 .candidate-profile-resume .candidate-profile-competencies-sec{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}
 
 /* Keep profile facts aligned and long skill lists balanced across the page. */
