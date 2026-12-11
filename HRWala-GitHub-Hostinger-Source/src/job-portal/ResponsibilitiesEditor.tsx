@@ -542,6 +542,22 @@ export default function ResponsibilitiesEditor({
     if (!sel || sel.rangeCount === 0) return;
     const range = sel.getRangeAt(0);
 
+    if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && el.contains(range.commonAncestorContainer)) {
+      event.preventDefault();
+      // Non-breaking spaces preserve the eight-space indent after save/render.
+      if (!document.execCommand("insertHTML", false, "&nbsp;".repeat(8))) {
+        range.deleteContents();
+        const spaces = document.createTextNode("\u00a0".repeat(8));
+        range.insertNode(spaces);
+        range.setStartAfter(spaces);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      emitChange();
+      return;
+    }
+
     if (event.key === "Backspace" && range.collapsed) {
       const li = closestInside(range.startContainer, "li", el);
       const list = li ? closestListInside(li, el) : null;
