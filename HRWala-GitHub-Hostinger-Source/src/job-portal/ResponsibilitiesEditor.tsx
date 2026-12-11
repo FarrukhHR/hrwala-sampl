@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import "./responsibilities-editor.css";
 
-const MAX_CHARS = 2000;
+export const RESPONSIBILITIES_MAX_CHARS = 3000;
+const MAX_CHARS = RESPONSIBILITIES_MAX_CHARS;
 const ALLOWED_FONT_SIZES = new Set(["12px", "14px", "16px", "18px"]);
 const FONT_SIZE_OPTIONS = [
   { value: "12px", label: "12 px (Small)" },

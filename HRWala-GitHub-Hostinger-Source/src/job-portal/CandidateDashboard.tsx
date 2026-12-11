@@ -6,7 +6,7 @@ import { repairCvAcademicRow } from "./cv-profile-parser";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import ThemeDatePicker from "./ThemeDatePicker";
-import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
+import ResponsibilitiesEditor, { richTextToPlainText, RESPONSIBILITIES_MAX_CHARS } from "./ResponsibilitiesEditor";
 import { supabase } from "../supabase";
 import SearchableSelect, { type SearchableGroupConfig } from "./SearchableSelect";
 import "./candidate-dashboard.css";
@@ -1217,9 +1217,9 @@ export default function CandidateDashboard() {
         const entry = expertiseEntries[idx];
         const rawResp = entry ? [entry.responsibility, entry.details].filter(Boolean).join("\n") : "";
         const respLen = richTextToPlainText(rawResp).length;
-        if (respLen > 2000) {
-          const excess = respLen - 2000;
-          return `Responsibilities exceed 2000 characters. Please remove ${excess} ${excess === 1 ? "character" : "characters"}.`;
+        if (respLen > RESPONSIBILITIES_MAX_CHARS) {
+          const excess = respLen - RESPONSIBILITIES_MAX_CHARS;
+          return `Responsibilities exceed ${RESPONSIBILITIES_MAX_CHARS} characters. Please remove ${excess} ${excess === 1 ? "character" : "characters"}.`;
         }
       }
     }
