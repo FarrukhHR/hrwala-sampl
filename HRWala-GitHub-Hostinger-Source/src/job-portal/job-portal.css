@@ -1646,7 +1646,7 @@
   .jp-page .jp-shared-header { height:106px !important; }
 }
 
-/* Latest nine vacancies grow naturally into three desktop rows. */
+/* Latest vacancies use the available desktop width. */
 @media(min-width:1121px) {
   .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
@@ -1657,4 +1657,7 @@
 }
 @media(min-width:1121px) {
   .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(3,minmax(0,300px)); }
+}
+@media(min-width:1280px) {
+  .jp-page #jp-top-jobs .jp-job-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }

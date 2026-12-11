@@ -1156,16 +1156,15 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details .dashboard-field :is(input,textarea,select){border-color:#ccd8e7;border-radius:8px}
 .dashboard-cv-details .dashboard-cv-section-heading h3{font-size:16px;line-height:1.4}
 .dashboard-cv-details .dashboard-cv-field{margin-top:15px}
-/* Keep the shared dashboard header and navigation in view; the document owns scrolling. */
-.candidate-dashboard .dashboard-shared-header{position:sticky;top:0;z-index:100;background:#fff}
+/* Keep header, blue shell background, and sidebar static on desktop; scroll only the right content card */
 @media(min-width:801px){
- .candidate-dashboard .dashboard-sidebar{position:sticky;top:calc(8.194444vw + 16px);align-self:start;height:fit-content}
- :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] .dashboard-sidebar{position:static;top:0;align-self:start}
+ :is(.candidate-dashboard,.employer-dashboard){display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+ :is(.candidate-dashboard,.employer-dashboard) .dashboard-shared-header{position:relative;flex-shrink:0}
+ :is(.candidate-dashboard,.employer-dashboard) main.dashboard-shell{flex:1 1 auto;height:auto!important;min-height:0!important;grid-template-rows:minmax(0,1fr);align-items:stretch!important;overflow:hidden!important;margin-bottom:20px}
+ :is(.candidate-dashboard,.employer-dashboard) .dashboard-sidebar{position:static;top:0;align-self:start;max-height:100%;overflow-y:auto;scrollbar-width:thin}
+ :is(.candidate-dashboard,.employer-dashboard):not([data-dashboard-section='messages']) .dashboard-content-transition{height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin}
+ :is(.candidate-dashboard,.employer-dashboard):not([data-dashboard-section='messages']) .dashboard-content-panel.is-active{height:auto!important;min-height:100%;overflow:visible!important}
 }
-.candidate-dashboard .candidate-messages,
-.candidate-dashboard .candidate-messages-workspace,
-.candidate-dashboard .candidate-message-list,
-.candidate-dashboard .candidate-message-bubbles{height:auto!important;max-height:none!important;overflow:visible!important}
 @media(min-width:801px) and (max-height:800px){
  .candidate-dashboard .dashboard-sidebar nav{gap:5px;padding:10px}
  .candidate-dashboard .dashboard-sidebar nav button{min-height:36px;padding-top:7px;padding-bottom:7px;font-size:14px}

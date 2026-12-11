@@ -10465,7 +10465,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		window.addEventListener("hrwala-interest-updated", update);
 		return () => window.removeEventListener("hrwala-interest-updated", update);
 	}, []);
-	const topJobs = useMemo(() => [...filtered].sort((a, b) => (interestOwner ? interestScore(b, interestOwner) - interestScore(a, interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 9), [
+	const topJobs = useMemo(() => [...filtered].sort((a, b) => (interestOwner ? interestScore(b, interestOwner) - interestScore(a, interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0)).slice(0, 12), [
 		filtered,
 		interestOwner,
 		interestVersion

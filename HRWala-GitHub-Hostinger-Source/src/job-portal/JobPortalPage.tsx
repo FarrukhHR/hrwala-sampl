@@ -893,7 +893,7 @@ useLayoutEffect(() => {
   useEffect(()=>{void supabase.auth.getSession().then(({data:{session}})=>{setInterestOwner(session?.user.id||"");if(session?.user.id)void loadInterests(session.user.id);});const update=()=>setInterestVersion(value=>value+1);window.addEventListener("hrwala-interest-updated",update);return()=>window.removeEventListener("hrwala-interest-updated",update);},[]);
   const topJobs = useMemo(() => [...filtered]
     .sort((a, b) => (interestOwner ? interestScore(b,interestOwner)-interestScore(a,interestOwner) : 0) || (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0))
-    .slice(0, 9), [filtered,interestOwner,interestVersion]);
+    .slice(0, 12), [filtered,interestOwner,interestVersion]);
   const browseItems = useMemo(
   () =>
     tab === 'City' ? pakistanCities :

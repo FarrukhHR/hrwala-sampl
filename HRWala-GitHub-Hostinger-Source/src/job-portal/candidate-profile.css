@@ -344,6 +344,8 @@
 }
 
 /* Balanced identity block with a circular portrait and compact contact rows. */
+.candidate-profile-card.candidate-profile-resume{padding-top:36px}
+@media(max-width:800px){.candidate-profile-card.candidate-profile-resume{padding-top:16px}}
 .candidate-profile-resume .candidate-profile-photo,
 .candidate-profile-resume .candidate-profile-initials{border-radius:50%;object-position:center 30%;border:1px solid #dbe7f6}
 .candidate-profile-resume .candidate-profile-person{gap:28px;align-items:center}
