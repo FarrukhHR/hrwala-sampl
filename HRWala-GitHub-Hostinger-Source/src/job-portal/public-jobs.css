@@ -1085,6 +1085,38 @@
 }
 .jobs-filter-actions > button:last-child { background:#f8fafc;border-color:#dce3ed;color:#46566d;font-weight:500; }
 
+/* Job preview: readable copy and balanced summary hierarchy. */
+.job-preview-sheet .job-summary{gap:28px;align-items:start;padding:26px 32px}
+.job-preview-sheet .job-summary h1{font-weight:700;font-size:32px;line-height:1.25;letter-spacing:-.5px}
+.job-preview-sheet .job-summary p{color:#000;font-size:14px;line-height:1.6}
+.job-preview-sheet .job-summary-action{min-width:0;max-width:390px;padding-top:0}
+.job-preview-sheet .job-summary-action>strong{display:block;font-size:24px;line-height:1.4;letter-spacing:-.4px;font-weight:700}
+.job-preview-sheet .job-summary-action>p{margin:7px 0 16px;color:#000}
+.job-preview-sheet .job-summary-action>div{gap:12px;flex-wrap:wrap}
+.job-preview-sheet .job-preview-columns{grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:32px;padding:28px 12px 0}
+.job-preview-sheet .job-role-copy section{margin:0 0 26px}
+.job-preview-sheet .job-role-copy h2{margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.4;letter-spacing:normal;color:#000}
+.job-preview-sheet .job-role-copy :is(p,ul){font-size:15px;line-height:1.8;color:#171b21;white-space:normal}
+.job-preview-sheet .job-role-copy p+p,.job-preview-sheet .job-role-copy p+ul{margin-top:10px}
+.job-preview-sheet .job-role-copy li{margin:0 0 8px;padding-left:4px}
+.job-preview-sheet .job-role-copy li::marker{color:#333}
+.job-preview-sheet .job-details{padding:22px 24px}
+.job-preview-sheet .job-details h2{font-size:20px;font-weight:700}
+.job-preview-sheet .job-details dt{color:#303b49;line-height:1.5}
+.job-preview-sheet .job-details dd{font-size:14px;line-height:1.6}
+@media(max-width:900px){
+ .job-preview-sheet .job-preview-columns{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 0 0}
+ .job-preview-sheet .job-summary{padding:22px;grid-template-columns:minmax(0,1fr)}
+ .job-preview-sheet .job-summary h1{font-size:26px}
+ .job-preview-sheet .job-summary-action{max-width:none}
+}
+@media(max-width:520px){
+ .job-preview-sheet .job-summary{padding:18px}
+ .job-preview-sheet .job-summary h1{font-size:23px}
+ .job-preview-sheet .job-summary-action>strong{font-size:20px}
+ .job-preview-sheet .job-role-copy :is(p,ul){font-size:14px;line-height:1.75}
+}
+
 /* Candidate Directory cards & preview sheet */
 .public-job-card .candidate-dir-main {
   box-sizing: border-box;

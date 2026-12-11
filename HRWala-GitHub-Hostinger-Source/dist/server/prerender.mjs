@@ -2199,6 +2199,20 @@ function AppliedCompanyProfile({ jobId, fallback, onClose, backLabel = "Back to 
 }
 // src/job-portal/JobPreviewSheet.tsx
 var assets$1 = "/assets/job-listings/";
+function JobCopy({ text }) {
+	const blocks = [];
+	for (const line of text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)) {
+		const bullet = /^(?:[-*\u2022\u25cf]\s+|\d+[.)]\s+)/.test(line);
+		const value = bullet ? line.replace(/^(?:[-*\u2022\u25cf]\s+|\d+[.)]\s+)/, "") : line;
+		const previous = blocks.at(-1);
+		if (bullet && previous?.bullet) previous.lines.push(value);
+		else blocks.push({
+			bullet,
+			lines: [value]
+		});
+	}
+	return /* @__PURE__ */ jsx(Fragment, { children: blocks.map((block, index) => block.bullet ? /* @__PURE__ */ jsx("ul", { children: block.lines.map((line, i) => /* @__PURE__ */ jsx("li", { children: line }, i)) }, index) : /* @__PURE__ */ jsx("p", { children: block.lines[0] }, index)) });
+}
 function JobPreviewSheet({ job, onClose }) {
 	const record = job.record;
 	const [companyOpen, setCompanyOpen] = useState(false);
@@ -2401,18 +2415,13 @@ function JobPreviewSheet({ job, onClose }) {
 							]
 						})]
 					}),
-					/* @__PURE__ */ jsx("img", {
-						className: "job-overview-divider",
-						src: `${assets$1}divider.svg`,
-						alt: ""
-					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "job-preview-columns",
 						children: [/* @__PURE__ */ jsxs("div", {
 							className: "job-role-copy",
 							children: [
-								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "About the role" }), /* @__PURE__ */ jsx("p", { children: record?.roleSpecs || job.description || "No description provided." })] }),
-								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll do" }), /* @__PURE__ */ jsx("p", { children: record?.roleSpecs || "See the role description above." })] }),
+								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "About the role" }), /* @__PURE__ */ jsx(JobCopy, { text: job.description || record?.roleSpecs || "No description provided." })] }),
+								job.description?.trim() && record?.roleSpecs?.trim() && record.roleSpecs.replace(/\s+/g, " ").trim() !== job.description.replace(/\s+/g, " ").trim() && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll do" }), /* @__PURE__ */ jsx(JobCopy, { text: record.roleSpecs })] }),
 								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll need" }), /* @__PURE__ */ jsx("ul", { children: [
 									job.experience,
 									record?.education,
@@ -2421,7 +2430,7 @@ function JobPreviewSheet({ job, onClose }) {
 									record?.technicalSkills,
 									record?.licenseRegistration
 								].filter(Boolean).map((v, i) => /* @__PURE__ */ jsx("li", { children: v }, i)) })] }),
-								record?.benefits && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Benefits" }), /* @__PURE__ */ jsx("p", { children: record.benefits })] })
+								record?.benefits && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Benefits" }), /* @__PURE__ */ jsx(JobCopy, { text: record.benefits })] })
 							]
 						}), /* @__PURE__ */ jsxs("aside", {
 							className: "job-details",
@@ -10850,7 +10859,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						/* @__PURE__ */ jsxs("div", {
 							className: "jp-result-status",
 							role: "status",
-							children: [loading ? "Loading jobs…" : loadError || (searched ? `${filtered.length} matching ${filtered.length === 1 ? "job" : "jobs"}${search.city ? ` · ${search.city}` : ""}${browse ? ` · ${browse.value}` : ""}` : ""), searched && /* @__PURE__ */ jsx("button", {
+							children: [loadError || (searched ? `${filtered.length} matching ${filtered.length === 1 ? "job" : "jobs"}${search.city ? ` · ${search.city}` : ""}${browse ? ` · ${browse.value}` : ""}` : ""), searched && /* @__PURE__ */ jsx("button", {
 								type: "button",
 								onClick: reset,
 								children: "Clear filters"

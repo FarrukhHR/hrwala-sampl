@@ -12,6 +12,19 @@ import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 const assets = "/assets/job-listings/";
+function JobCopy({ text }: { text: string }) {
+  const blocks: Array<{ bullet: boolean; lines: string[] }> = [];
+  for (const line of text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)) {
+    const bullet = /^(?:[-*\u2022\u25cf]\s+|\d+[.)]\s+)/.test(line);
+    const value = bullet ? line.replace(/^(?:[-*\u2022\u25cf]\s+|\d+[.)]\s+)/, "") : line;
+    const previous = blocks.at(-1);
+    if (bullet && previous?.bullet) previous.lines.push(value);
+    else blocks.push({ bullet, lines: [value] });
+  }
+  return <>{blocks.map((block, index) => block.bullet
+    ? <ul key={index}>{block.lines.map((line, i) => <li key={i}>{line}</li>)}</ul>
+    : <p key={index}>{block.lines[0]}</p>)}</>;
+}
 export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: () => void }) {
   const record = job.record;
   const [companyOpen, setCompanyOpen] = useState(false);
@@ -232,17 +245,16 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               )}
             </div>
           </section>
-          <img className="job-overview-divider" src={`${assets}divider.svg`} alt="" />
           <div className="job-preview-columns">
             <div className="job-role-copy">
               <section>
                 <h2>About the role</h2>
-                <p>{record?.roleSpecs || job.description || "No description provided."}</p>
+                <JobCopy text={job.description || record?.roleSpecs || "No description provided."} />
               </section>
-              <section>
+              {job.description?.trim() && record?.roleSpecs?.trim() && record.roleSpecs.replace(/\s+/g, ' ').trim() !== job.description.replace(/\s+/g, ' ').trim() && <section>
                 <h2>What you’ll do</h2>
-                <p>{record?.roleSpecs || "See the role description above."}</p>
-              </section>
+                <JobCopy text={record.roleSpecs} />
+              </section>}
               <section>
                 <h2>What you’ll need</h2>
                 <ul>
@@ -263,7 +275,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               {record?.benefits && (
                 <section>
                   <h2>Benefits</h2>
-                  <p>{record.benefits}</p>
+                  <JobCopy text={record.benefits} />
                 </section>
               )}
             </div>
