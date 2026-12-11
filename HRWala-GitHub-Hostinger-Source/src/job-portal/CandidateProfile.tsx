@@ -77,6 +77,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     .slice(populatedExperiences.length)
     .filter(row => row.some(cell => richTextToPlainText(cell || '').trim()));
   const cvGroup = (title: string) => /^(?:executive|professional)?\s*(?:profile|summary)$|objective|about me/i.test(title) ? 'executive'
+    : /^creations?\s*(?:&|and)\s*innovations?$/i.test(title) ? 'innovations'
     : /competenc|skills?|tools|proficiency/i.test(title) ? 'core'
     : /early career|work history|employment|job title|designation|employer|company/i.test(title) ? 'experience'
     : /certificat|training.*achievement|licenses?/i.test(title) ? 'certifications'
@@ -93,7 +94,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   }
   function renderCvSections(group: string) {
     return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className="candidate-profile-cv-section candidate-cv-subsection" key={section.id}>
-      {!section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
+      {!section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
       {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
         {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
         <CvProfileContent text={field.value} title={section.title} />
@@ -139,6 +140,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     {downloadError && <p role="alert">{downloadError}</p>}
 
     {cvSections.some(section => cvGroup(section.title) === 'executive') && <section className="candidate-profile-section" aria-label="Executive Profile"><h2>Executive Profile</h2>{renderCvSections('executive')}</section>}
+    {cvSections.some(section => cvGroup(section.title) === 'innovations') && <section className="candidate-profile-section" aria-label="Creations & Innovations"><h2>Creations &amp; Innovations</h2>{renderCvSections('innovations')}</section>}
 
     {(populatedSkills.length > 0 || cvSections.some(section => cvGroup(section.title) === 'core')) && <section className="candidate-profile-section candidate-profile-competencies-sec" aria-label="Core Competencies">
       <h2>Core Competencies</h2>
