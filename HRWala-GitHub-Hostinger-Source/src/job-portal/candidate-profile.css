@@ -252,7 +252,9 @@
 @media(max-width:520px){.candidate-profile-resume .candidate-profile-section h2{font-size:17px}.candidate-profile-resume .candidate-profile-personal dl>div{font-size:13px}}
 
 /* Keep the portrait, identity and video aligned as one header. */
-.candidate-profile-resume .candidate-profile-identity{align-items:center;min-height:0;padding:0 0 12px;margin-bottom:14px;border-bottom:1px solid #e5e7eb}
+.candidate-profile-resume .candidate-profile-identity{align-items:center;min-height:0;padding:0 0 12px;margin-bottom:14px;border-bottom:0}
+.candidate-profile-resume .candidate-profile-personal{border-top:0}
+.candidate-profile-resume .candidate-profile-personal h2{font-weight:800}
 .candidate-profile-resume .candidate-profile-person{align-items:center;gap:22px}
 .candidate-profile-resume .candidate-profile-photo,
 .candidate-profile-resume .candidate-profile-initials{width:116px;height:116px;border-radius:50%;flex:0 0 116px}
