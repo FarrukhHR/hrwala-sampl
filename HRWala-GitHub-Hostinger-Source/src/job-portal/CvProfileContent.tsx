@@ -130,7 +130,11 @@ export default function CvProfileContent({ text, title, paragraph = false }: { t
       ? <ul key={index}>{block.values.map((value, i) => <li key={i}>{value}</li>)}</ul>
       : block.values.map((value, i) => {
         const parts = value.split(/\s*\|\s*/).filter(Boolean);
-        if (/^early career$/i.test(title) && parts.length >= 3) return <div className="candidate-cv-career" key={`${index}-${i}`}><div><h3>{parts[0]}</h3><p>{parts.slice(1, -1).join(' · ')}</p></div><span>{parts.at(-1)}</span></div>;
+        if (/^early career$/i.test(title) && parts.length >= 3) {
+          const tail = parts.at(-1)?.trim() || '';
+          const displayTail = /^(?:19|20)\d{2}$/.test(tail) ? `Year ${tail}` : tail;
+          return <div className="candidate-cv-career" key={`${index}-${i}`}><div><h3>{parts[0]}</h3><p>{parts.slice(1, -1).join(' · ')}</p></div><span>{displayTail}</span></div>;
+        }
         return <p key={`${index}-${i}`}>{value}</p>;
       }))}
   </div>;

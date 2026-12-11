@@ -268,8 +268,8 @@
 .candidate-profile-resume .candidate-profile-section th{font-size:13.5px}
 .candidate-profile-resume .candidate-resume-job-heading h3{font-size:16px}
 .candidate-profile-resume .candidate-resume-job p.candidate-resume-job-company{font-size:14px}
-.candidate-profile-resume .candidate-resume-job-dates{font-size:13px}
-.candidate-profile-resume .candidate-resume-job-dates small{font-size:12px}
+.candidate-profile-resume .candidate-resume-job-dates{font-size:14px}
+.candidate-profile-resume .candidate-resume-job-dates small{font-size:13px}
 /* Same default as the editor; saved inline font sizes take precedence. */
 .candidate-profile-resume .resp-rich-content{font:400 14px/1.6 DashboardPoppins,sans-serif}
 .candidate-profile-resume .resp-rich-content :is(p,div,li){font-size:inherit;line-height:inherit}
@@ -355,7 +355,7 @@
 .candidate-profile-resume .candidate-profile-cv-section .candidate-resume-extra-field+.candidate-resume-extra-field{margin-top:16px}
 .candidate-cv-field-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:5px}
 .candidate-profile-resume .candidate-profile-cv-section :is(.candidate-cv-field-heading,.candidate-cv-career) h3{margin:0;font:700 14px/1.5 DashboardPoppins,sans-serif;color:#000}
-.candidate-cv-field-heading>span,.candidate-cv-career>span{flex-shrink:0;font-size:12px;line-height:1.6;color:#303b49}
+.candidate-cv-field-heading>span,.candidate-cv-career>span{flex-shrink:0;font-size:13px;line-height:1.6;color:#303b49}
 .candidate-profile-resume .candidate-cv-copy{overflow-wrap:anywhere;font-size:14px;line-height:1.65}
 .candidate-profile-resume .candidate-cv-copy p{margin:0;font:inherit;color:inherit}
 .candidate-profile-resume .candidate-cv-copy p+p{margin-top:8px}
@@ -440,7 +440,19 @@
 .candidate-academic-qualification h3 strong{font-weight:700}
 .candidate-academic-separator{color:#6b7280}
 .candidate-profile-resume .candidate-academic-qualification p{margin:0;color:#111;font:400 14px/1.6 DashboardPoppins,sans-serif;overflow-wrap:anywhere}
-.candidate-academic-year{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;color:#000;font:400 13px/1.5 DashboardPoppins,sans-serif}
-.candidate-academic-year>span:first-child{font-size:12px;font-weight:700}
+.candidate-academic-year{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;color:#000;font:400 14px/1.5 DashboardPoppins,sans-serif}
+.candidate-academic-year-heading{font-size:13px;font-weight:700;color:#000;line-height:1.45}
+.candidate-academic-year-value{font-size:14px;font-weight:400;color:#111;line-height:1.5}
 .candidate-academic-entry+.candidate-cv-subsection{margin-top:18px}
 @media(max-width:600px){.candidate-academic-entry{grid-template-columns:minmax(0,1fr);gap:7px}.candidate-academic-year{flex-direction:row;align-items:baseline;gap:8px;white-space:normal}}
+
+/* Align Personal Details and certification year sizes with upper profile sections */
+.candidate-profile-resume .candidate-profile-education td.candidate-table-year{font-size:15px;white-space:nowrap}
+.candidate-profile-resume .candidate-profile-personal:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.candidate-profile-resume .candidate-profile-personal dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 28px;padding:2px 0}
+.candidate-profile-resume .candidate-profile-personal dl>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px}
+.candidate-profile-resume .candidate-profile-personal dt{margin:0;font:700 14px/1.45 DashboardPoppins,sans-serif;color:#000}
+.candidate-profile-resume .candidate-profile-personal dd{margin:0;font:400 14px/1.6 DashboardPoppins,sans-serif;color:#111;overflow-wrap:anywhere}
+@media(max-width:1100px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}}
+@media(max-width:340px){.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}}

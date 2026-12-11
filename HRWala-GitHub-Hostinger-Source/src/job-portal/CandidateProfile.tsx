@@ -5,7 +5,7 @@ import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './p
 import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
 import { readCvSections } from './cv-extra-sections';
 import CvProfileContent from './CvProfileContent';
-import ProfileAcademics from './ProfileAcademics';
+import ProfileAcademics, { formatYearLabel } from './ProfileAcademics';
 
 type Row = string[];
 export type CandidateProfileProps = {
@@ -37,7 +37,7 @@ function ProfileTable({ title, columns, rows, className = '', extraContent }: {
       <caption className="profile-sr-only">{title}</caption>
       <thead><tr>{visibleColumns.map(({ column }) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
       <tbody>{populated.map((row, index) => <tr key={index}>
-        {visibleColumns.map(({ column, cell }) => <td key={column} data-label={row[cell]?.trim() ? column : undefined}>{shown(row[cell])}</td>)}
+        {visibleColumns.map(({ column, cell }) => { const val = shown(row[cell]); const isYear = /year/i.test(column); return <td key={column} className={isYear ? 'candidate-table-year' : undefined} data-label={val ? column : undefined}>{isYear && val ? formatYearLabel(val) : val}</td>; })}
       </tr>)}</tbody>
     </table> : null}
     {extraContent}
@@ -97,7 +97,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className="candidate-profile-cv-section candidate-cv-subsection" key={section.id}>
       {!section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
       {section.fields.filter(field => field.value.trim()).map(field => <div className="candidate-resume-extra-field" key={field.id}>
-        {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1]}</span>}</div>}
+        {field.label !== "Details" && <div className="candidate-cv-field-heading"><h3>{field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, '')}</h3>{/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && <span>{formatYearLabel(/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)![1])}</span>}</div>}
         <CvProfileContent text={field.value} title={section.title} paragraph={group === 'expertise'} />
       </div>)}
     </div>);
@@ -178,7 +178,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
                 {row[0]?.trim() && <h3>{row[0].trim()}</h3>}
                 {(row[1]?.trim() || city) && <p className="candidate-resume-job-company">{row[1]?.trim()}{city}</p>}
               </div>
-              {(dateRange || period) && <div className="candidate-resume-job-dates"><span>{dateRange}</span>{row[5]?.trim() && <small>{row[5].trim()}</small>}</div>}
+              {(dateRange || period) && <div className="candidate-resume-job-dates"><span>{/^(?:19|20)\d{2}$/.test(dateRange.trim()) ? formatYearLabel(dateRange) : dateRange}</span>{row[5]?.trim() && <small>{row[5].trim()}</small>}</div>}
             </div>
             {hasResp && (
               <div className="candidate-resume-description">
@@ -210,7 +210,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     {(personalDetails.length > 0 || cvSections.some(section => !section.flat && cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
       <h2>Personal Details</h2>
       {personalDetails.length > 0 && <dl>
-        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}:</dt><dd>{shown(value)}</dd></div>)}
+        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{shown(value)}</dd></div>)}
       </dl>}
       {renderCvSections('personal')}
     </section>}

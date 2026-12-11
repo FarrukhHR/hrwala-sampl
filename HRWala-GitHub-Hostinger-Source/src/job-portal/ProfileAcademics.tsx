@@ -1,8 +1,15 @@
 import type { ReactNode } from 'react';
 
+export function formatYearLabel(value?: string) {
+  const trimmed = value?.trim() || '';
+  if (!trimmed) return '';
+  return /\byear\b/i.test(trimmed) ? trimmed : `Year ${trimmed}`;
+}
+
 export default function ProfileAcademics({ rows, extraContent }: { rows: string[][]; extraContent?: ReactNode }) {
   const entries = rows.filter(row => row.some(value => value?.trim()));
   if (!entries.length && !extraContent) return null;
+  const firstYearIndex = entries.findIndex(row => row[3]?.trim());
   return <section className="candidate-profile-section candidate-profile-academics" aria-label="Academics">
     <h2>Academics</h2>
     {entries.map((row, index) => <article className="candidate-academic-entry" key={index}>
@@ -14,7 +21,14 @@ export default function ProfileAcademics({ rows, extraContent }: { rows: string[
         </h3>}
         {row[2]?.trim() && <p>{row[2].trim()}</p>}
       </div>
-      {row[3]?.trim() && <div className="candidate-academic-year"><span>Completion year</span><span>{row[3].trim()}</span></div>}
+      {row[3]?.trim() && (
+        <div className="candidate-academic-year">
+          {index === firstYearIndex && (
+            <span className="candidate-academic-year-heading">Completion year</span>
+          )}
+          <span className="candidate-academic-year-value">{formatYearLabel(row[3])}</span>
+        </div>
+      )}
     </article>)}
     {extraContent}
   </section>;
