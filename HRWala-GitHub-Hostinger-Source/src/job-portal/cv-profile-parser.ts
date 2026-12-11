@@ -65,6 +65,16 @@ function completionYear(value: string): string {
 const dateToken = "(?:[A-Za-z]{3,9}\\.?[\\s,/-]+\\d{4}|\\d{4}[-/]\\d{1,2}|\\d{1,2}[/-]\\d{4})";
 const experienceRange = new RegExp(`(${dateToken})\\s*(?:[-\\u2013\\u2014]|to)\\s*(${dateToken}|present|current|till date|to date|ongoing|now)`, "i");
 const dutyPattern = /^(?:managed|developed|led|responsible|created|worked|assisted|supported|built|tracked|introduced|set|implemented|designed|delivered|coordinated|maintained|handled|achieved|improved|reduced|increased|oversaw|supervised|trained|hr |hris|board|multi)\b/i;
+const roleWord = /\b(?:engineer|developer|manager|officer|executive|assistant|intern|analyst|accountant|designer|director|consultant|specialist|supervisor|teacher|lead|coordinator|recruiter|administrator|technician|nurse|chef|associate|head|president|ceo|cfo|coo)\b/i;
+const narrativePattern = /\b(?:responsible for|reporting to|reported to|reports to|worked with|working with|worked as|serving as|served as|collaborat\w*|liais\w*|ensur\w*|supporting|managing|including|which|where|duties|responsibilities)\b/i;
+function isRoleHeading(value: string): boolean {
+  const title = value.replace(/^\d+[.)]\s*/, '').trim();
+  return roleWord.test(title) && title.length < 115 && title.split(/\s+/).length <= 12
+    && !dutyPattern.test(title.replace(/^HR\s+/i, '')) && !narrativePattern.test(title)
+    && !/\b(?:I|we|our|was|were|have|has|had|the manager|the director)\b/i.test(title)
+    && !/[.!?](?:\s|$)/.test(title)
+    && !/\b(?:Ltd|Limited|Inc|Corporation|Pvt)\b/i.test(title);
+}
 function birthDate(value: string): string {
   let result = value.trim();
   const numeric = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(result);
@@ -192,11 +202,15 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
       if (row.degree && !row.fieldOfStudy && !school && !degreePart && !/\d{4}|^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content) && content.length < 80) row.fieldOfStudy = content;
       if (/\b(?:19|20)\d{2}\b/.test(content) && !/^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content)) row.completionYear = completionYear(content);
     } else if (section === "experiences") {
-      if (includeAllSections && row.designation && (bullet || dutyPattern.test(content))) {
+      const headerText = content.replace(experienceRange, '').replace(/^[|,\s\u2013\u2014()\[\]-]+|[|,\s\u2013\u2014()\[\]-]+$/g, '');
+      const at = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(headerText);
+      const parts = headerText.split(/\s*\|\s*|\s+[\u2013\u2014]\s+/);
+      const title = isRoleHeading(at?.[1] || parts[0]);
+      if (includeAllSections && row.designation && !title && (bullet || dutyPattern.test(content) || narrativePattern.test(content))) {
         row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
         continue;
       }
-      const date = experienceRange.exec(content);
+      const date = !narrativePattern.test(content) && experienceRange.exec(content);
       if (date) {
         if (row.from) flush();
         row.from = month(date[1]); row.to = includeAllSections && currentPattern.test(date[2]) ? "Present" : month(date[2]);
@@ -212,15 +226,12 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
       }
       const knownCity = cities.find(city => city.toLowerCase() === content.replace(/,?\s*Pakistan$/i, "").toLowerCase());
       if (knownCity) { row.city = knownCity; continue; }
-      const at = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(content);
-      const parts = content.split(/\s*\|\s*|\s+[\u2013\u2014]\s+/);
-      const title = /\b(?:engineer|developer|manager|officer|executive|assistant|intern|analyst|accountant|designer|director|consultant|specialist|supervisor|teacher|lead|coordinator|recruiter|administrator|technician|nurse|chef|associate)\b/i.test(content);
-      if (at || (title && content.length < 140 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content))) {
+      if (title) {
         if (row.designation) flush();
         row.designation = at?.[1] || parts[0];
         if (at?.[2] || parts[1]) row.organization = at?.[2] || parts[1];
         if (parts[2]) row.city = parts[2];
-      } else if (includeAllSections && row.designation && /^(?:managed|developed|led|responsible|created|worked|assisted|supported|built|tracked|introduced|set|hr |hris|board|multi)/i.test(content)) {
+      } else if (includeAllSections && row.designation && (row.organization || row.from)) {
         row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
       } else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) {
         row.organization = content;

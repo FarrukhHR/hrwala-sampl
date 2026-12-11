@@ -46,3 +46,22 @@ assert.equal(JSON.parse(parse("Education\nDegree: BS\nCompletion year: 2018 - 20
 assert.equal(JSON.parse(parse("Experience\nDeveloper at Acme\n2020 - 2023").experiences)[0].from, ""); // No invented month.
 assert.equal(mergeCvDraft({ experiences: '[{"designation":"My edited job"}]' }, experience, true).experiences, '[{"designation":"My edited job"}]');
 console.log("CV accuracy checks passed: subject/institution columns, completion ranges, pending degrees, date layouts, current jobs, responsibility ownership and preserved edits.");
+const narrative = parse(`Experience
+IT Department Manager | Acme Ltd
+Aug 2024 - Mar 2025
+Reporting to Director of Operations
+Collaboration with the sales manager improved customer service.
+Worked as a developer at several client sites.
+The team lead was responsible for quality.
+• IT Support Officer | Next Company
+Apr 2025 - Present
+Help customers resolve technical problems.
+Report to the manager at head office.`);
+assert.deepEqual(JSON.parse(narrative.experiences).map(row => row.designation), ['IT Department Manager', 'IT Support Officer']);
+const descriptions = JSON.parse(narrative.expertiseEntries);
+assert.match(descriptions[0].responsibility, /Reporting to Director/);
+assert.match(descriptions[0].responsibility, /Worked as a developer/);
+assert.doesNotMatch(descriptions[0].responsibility, /Help customers/);
+assert.match(descriptions[1].responsibility, /Help customers/);
+assert.match(descriptions[1].responsibility, /Report to the manager/);
+console.log('Experience heading checks passed: paragraph role words do not create jobs; bulleted titles and description ownership are preserved.');
