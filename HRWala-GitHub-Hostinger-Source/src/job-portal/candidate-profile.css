@@ -369,7 +369,7 @@
  .candidate-cv-field-heading{align-items:flex-start}
 }
 .candidate-profile-card.candidate-profile-resume{padding-top:6px}
-.candidate-profile-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:6px}
+.candidate-profile-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:4px}
 .candidate-profile-resume .candidate-profile-title-row h1{margin:0}
 .candidate-profile-quick-actions{display:flex;align-items:center;gap:7px}
 .candidate-profile-quick-actions button{display:grid;place-items:center;width:33px;height:33px;padding:0;border:1px solid #dce5f0;border-radius:50%;background:#f7faff;color:#0144ab;cursor:pointer;transition:background 160ms ease,border-color 160ms ease}
@@ -385,9 +385,10 @@
 .candidate-profile-resume .candidate-profile-initials{border-radius:50%;object-position:center 30%;border:1px solid #dbe7f6}
 .candidate-profile-resume .candidate-profile-person{gap:28px;align-items:center}
 .candidate-profile-resume .candidate-profile-name h1{margin:0 0 6px;line-height:1.18;letter-spacing:-.02em;word-spacing:normal}
-.candidate-profile-resume .candidate-profile-name .candidate-profile-headline-tags{margin:0 0 9px;line-height:1.4}
-.candidate-profile-resume .candidate-profile-contact{gap:4px}
-.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:13px;line-height:1.5}
+.candidate-profile-resume .candidate-profile-title-row h1{margin:0}
+.candidate-profile-resume .candidate-profile-name .candidate-profile-headline-tags{margin:0 0 5px;line-height:1.35}
+.candidate-profile-resume .candidate-profile-contact{gap:2px}
+.candidate-profile-resume .candidate-profile-contact p{margin:0;font-size:13px;line-height:1.4}
 .candidate-profile-resume .candidate-profile-contact p.candidate-profile-address-line{display:flex;flex-wrap:wrap;gap:3px 22px}
 .candidate-profile-resume .candidate-profile-personal dt{font-weight:700;color:#000}
 .candidate-profile-resume .candidate-profile-section th,
