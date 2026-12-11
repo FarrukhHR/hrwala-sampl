@@ -173,7 +173,7 @@
 .candidate-profile-header-video{width:240px;max-width:100%;justify-self:end}
 .candidate-profile-header-video .candidate-profile-video-preview{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid #dbe7f6}
 .candidate-profile-header-video video{width:100%;height:100%;object-fit:cover}
-.candidate-profile-actionbar{padding-top:18px;border-top:1px solid #e5ebf3;margin-top:10px}
+.candidate-profile-actionbar{padding-top:18px;border-top:0;margin-top:10px}
 .candidate-profile-actionbar .candidate-profile-actions{display:flex;justify-content:flex-end;gap:10px}
 .candidate-profile-actionbar .candidate-profile-edit{min-height:42px;font-size:13px;box-shadow:none;border:1px solid #0144ab}
 .candidate-profile-actionbar .candidate-profile-edit:first-child{background:#fff;color:#0144ab}
@@ -297,6 +297,7 @@
 
 .candidate-profile-resume .candidate-profile-section{border-bottom:1px solid #e5e7eb;padding-bottom:18px;margin-bottom:18px}
 .candidate-profile-resume .candidate-profile-section+.candidate-profile-section{border-top:0}
+.candidate-profile-resume>.candidate-profile-section:last-child{margin-bottom:0;border-bottom:0}
 
 /* Keep profile facts aligned and long skill lists balanced across the page. */
 .candidate-profile-resume .candidate-profile-personal dl{
