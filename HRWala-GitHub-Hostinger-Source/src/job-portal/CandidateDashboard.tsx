@@ -3,6 +3,7 @@ import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
 import CvSectionEditor from "./CvSectionEditor";
 import { readCvSections, type CvSection } from "./cv-extra-sections";
 import { repairCvAcademicRow } from "./cv-profile-parser";
+import { setExperienceCurrent } from "./experience-current-job";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import ThemeDatePicker from "./ThemeDatePicker";
@@ -613,7 +614,7 @@ function readEditableExpertise(draft: Draft): Expertise[] {
   return readExpertise(draft);
 }
 
-type Experience = { designation: string; organization: string; city: string; from: string; to: string; expertise: string };
+type Experience = { designation: string; organization: string; city: string; from: string; to: string; expertise: string; previousTo?: string };
 const emptyExperience = (): Experience => ({ designation: "", organization: "", city: "", from: "", to: "", expertise: "" });
 function readExperiences(draft: Draft): Experience[] {
   try {
@@ -1800,7 +1801,7 @@ export default function CandidateDashboard() {
                           </label>
                         ))}
                         <div className="dashboard-experience-dates">
-                          <ExperienceDate label="From" name={`experiences[${index}].from`} value={experience.from} readOnly={isCompactEntry(index, experiences.length)} onChange={value => update("from", value)} />
+                          <ExperienceDate key="from" label="From" name={`experiences[${index}].from`} value={experience.from} readOnly={isCompactEntry(index, experiences.length)} onChange={value => update("from", value)} />
                           {isCurrentJob ? (
                             <label className="dashboard-field dashboard-month-field">
                               <span>To</span>
@@ -1820,7 +1821,11 @@ export default function CandidateDashboard() {
                                   type="checkbox"
                                   name="experiences[0].currentJob"
                                   checked={isCurrentJob}
-                                  onChange={event => update("to", event.target.checked ? "Present" : "")}
+                                  disabled={isCompactEntry(index, experiences.length)}
+                                  onChange={event => {
+                                    const checked = event.target.checked;
+                                    setExperiences(current => current.map((entry, row) => row === index ? setExperienceCurrent(entry, checked) : entry));
+                                  }}
                                 />
                                 <span>Current job</span>
                               </label>
