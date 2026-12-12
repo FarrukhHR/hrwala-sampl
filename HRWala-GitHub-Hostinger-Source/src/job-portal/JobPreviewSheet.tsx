@@ -339,6 +339,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   ["Job level", record?.jobLevel],
                   ["Age range", record?.ageRange || "Open to all ages"],
                   ["Reports to", record?.reportingTo || "Not specified"],
+                  ...(record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : []),
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>

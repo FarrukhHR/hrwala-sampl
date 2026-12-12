@@ -1,3 +1,4 @@
+import GuidedJobFields from "./GuidedJobFields";
 import { countries as countryOptions } from "./countries";
 import { monthlySalary } from "./job-format";
 import ResponsibilitiesEditor, { RichResponsibilities } from "./ResponsibilitiesEditor";
@@ -27,6 +28,7 @@ export type JobPostDraft = {
   reportingTo: string;
   vacancies: string;
   ageRange: string;
+  maritalStatus?: string;
   licenseRegistration: string;
   timeline: string;
   roleSpecs: string;
@@ -100,6 +102,7 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     reportingTo: str("reportingTo"),
     vacancies: str("vacancies"),
     ageRange: str("ageRange"),
+    maritalStatus: str("maritalStatus"),
     licenseRegistration: str("licenseRegistration"),
     timeline: str("timeline"),
     roleSpecs: str("roleSpecs"),
@@ -149,6 +152,7 @@ const emptyJobDraft: JobPostDraft = {
   reportingTo: "",
   vacancies: "",
   ageRange: "",
+  maritalStatus: "",
   licenseRegistration: "",
   timeline: "",
   roleSpecs: "",
@@ -245,6 +249,7 @@ function trimDraft(draft: JobPostDraft): JobPostDraft {
     reportingTo: draft.reportingTo.trim(),
     vacancies: draft.vacancies.trim(),
     ageRange: draft.ageRange.trim(),
+    maritalStatus: (draft.maritalStatus || "").trim(),
     licenseRegistration: draft.licenseRegistration.trim(),
     timeline: draft.timeline.trim(),
     roleSpecs: draft.roleSpecs.trim(),
@@ -262,6 +267,8 @@ export default function EmployerJobPost({
   onViewAllJobs,
   onJobPosted,
 }: Props) {
+  const [guidedReady,setGuidedReady] = useState(!!editJob);
+  const [guidedComplete,setGuidedComplete] = useState(!!editJob);
   const cloneDialog=useRef<HTMLElement>(null);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
@@ -284,6 +291,7 @@ export default function EmployerJobPost({
   const [benefitInput, setBenefitInput] = useState('');
   const benefits = parseBenefits(draft.benefits);
   function useJob(job: PostedJobRecord) {
+    setGuidedComplete(true);setGuidedReady(true);
     const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setCloneOpen(false);setStep("form");
   }
   useEffect(()=>{if(editJob)useJob(editJob);},[editJob?.id]);
@@ -330,6 +338,7 @@ export default function EmployerJobPost({
     }
     setDraft(current => trimDraft({ ...current, benefits: mergeBenefits(current.benefits, benefitInput) }));
     setBenefitInput('');
+    setGuidedComplete(true);
     setStep("preview");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -368,6 +377,7 @@ export default function EmployerJobPost({
   }
 
   function handlePostAnother() {
+    setGuidedComplete(false);setGuidedReady(false);
     setDraft(emptyJobDraft);
     setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
@@ -376,6 +386,7 @@ export default function EmployerJobPost({
   }
 
   function handleViewAllJobs() {
+    setGuidedComplete(false);setGuidedReady(false);
     setDraft(emptyJobDraft);
     setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
@@ -442,7 +453,7 @@ export default function EmployerJobPost({
               <dd>{draft.skills || "Not specified"}</dd>
             </div>
             <div className="ejp-detail-item">
-              <dt>Technical Skills</dt>
+              <dt>Expertise</dt>
               <dd>{draft.technicalSkills.trim() || "Not specified"}</dd>
             </div>
             {draft.licenseRegistration.trim() ? (
@@ -455,6 +466,7 @@ export default function EmployerJobPost({
               <dt>Age range</dt>
               <dd>{draft.ageRange || "Open to all ages"}</dd>
             </div>
+            {draft.maritalStatus && <div className="ejp-detail-item"><dt>Marital Status</dt><dd>{draft.maritalStatus}</dd></div>}
           </dl>
         </section>
 
@@ -538,10 +550,10 @@ export default function EmployerJobPost({
 
   return (
     <section key="form" className="employer-job-post is-form" aria-label="Post a Job">
-      <h2 className="ejp-heading-row">{editJob ? "Edit job" : "Post a Job"}{!editJob && <button type="button" className="ejp-clone-btn" onClick={()=>setCloneOpen(true)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V4H4v11h4"/></svg> Clone</button>}</h2>
+      <h2 className="ejp-heading-row">{editJob ? "Edit job" : "HRwala AI Job Post"}{!editJob && <button type="button" className="ejp-clone-btn" onClick={()=>setCloneOpen(true)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V4H4v11h4"/></svg> Clone</button>}</h2>
       {cloneOpen && createPortal(<div className="hr-dialog-backdrop" onClick={event=>{if(event.target===event.currentTarget)setCloneOpen(false);}}><section ref={cloneDialog} className="hr-slide-dialog" role="dialog" aria-modal="true" aria-label="Clone a posted job"><header><h2>Clone a posted job</h2><button type="button" autoFocus onClick={()=>setCloneOpen(false)} aria-label="Close clone jobs">&times;</button></header><p>Choose a job to copy its fields into your new post.</p>{jobs.length ? jobs.map(job=><button type="button" className="clone-job-option" key={job.id} onClick={()=>useJob(job)}><strong>{job.jobTitle}</strong><span>{job.location} ? {job.status}</span></button>) : <p>No posted jobs to clone yet.</p>}</section></div>,document.body)}
-      <form className="ejp-form-card" onSubmit={handleCreate}>
-        <div className="ejp-grid">
+      <form className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
+        <GuidedJobFields complete={guidedComplete} onReady={setGuidedReady}>
           <label className="ejp-field">
             <span>Job Title</span>
             <input
@@ -699,12 +711,12 @@ export default function EmployerJobPost({
           </label>
 
           <label className="ejp-field">
-            <span>Technical Skills</span>
+            <span>Expertise</span>
             <input
               type="text"
               name="technicalSkills"
               value={draft.technicalSkills}
-              placeholder="Tools / technologies"
+              placeholder="Expertise, separated by commas"
               onChange={event => updateField("technicalSkills", event.target.value)}
             />
           </label>
@@ -817,19 +829,26 @@ export default function EmployerJobPost({
           </label>
 
           <label className="ejp-field">
+            <span>Marital Status</span>
+            <SearchableSelect name="maritalStatus" label="Marital Status" value={draft.maritalStatus || ""}
+              options={['Any marital status', 'Divorced', 'Married', 'Single', 'Widowed']}
+              placeholder="Select marital status" allowEmptyOption="Not specified" customLabel="marital status"
+              onChange={value=>updateField('maritalStatus',value)} />
+          </label>
+          <label className="ejp-field">
             <span>Application Deadline</span>
             <ThemeDatePicker name="timeline" label="Application Deadline" min={localToday()}
               value={draft.timeline} required onChange={value => updateField("timeline", value)} />
           </label>
 
           <div className="ejp-field ejp-span-full"><ResponsibilitiesEditor name="roleSpecs" label="Role Description" guidance="" value={draft.roleSpecs} maxChars={5000} required placeholder="Describe the role, key responsibilities and requirements." onChange={value => updateField("roleSpecs", value)} /></div>
-        </div>
+        </GuidedJobFields>
 
-        <div className="ejp-form-actions">
+        {guidedReady && <div className="ejp-form-actions">
           <button type="submit" className="ejp-primary-btn">
             &#43; Review job
           </button>
-        </div>
+        </div>}
       </form>
     </section>
   );
