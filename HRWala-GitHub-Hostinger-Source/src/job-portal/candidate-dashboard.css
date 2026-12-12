@@ -1242,3 +1242,11 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 @media(max-width:800px){
  .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) main.dashboard-shell{padding-inline:16px}
 }
+
+/* Reserve a blank right rail equal to the left dashboard sidebar. */
+@media(min-width:801px){
+ .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) main.dashboard-shell{
+  grid-template-columns:clamp(200px,16vw,230px) minmax(0,1fr) clamp(200px,16vw,230px);
+ }
+ .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) .dashboard-content-transition{grid-column:2;min-width:0;width:100%}
+}
