@@ -43,3 +43,10 @@ assert.ok(!cvSection.includes('>Details</label>'));
 assert.ok(cvSection.includes('role="toolbar"'));
 assert.ok(cvSection.includes('Executive Profile formatting'));
 console.log('Shared editor checks passed: labels, optional limits, required validation, preserved 3000/5000 limits and safe formatted CV rendering.');
+
+const overview=render({label:'Company overview',fixedFontSize:'12px',maxChars:null});
+assert.ok(overview.includes('resp-fixed-font'));
+assert.ok(!overview.includes('aria-label="Font size"'));
+assert.ok(overview.includes('Bold (Ctrl+B)'));
+assert.ok(overview.includes('Bullets'));
+console.log('Company overview fixed-font check passed: no font-size selector; bold and bullets retained.');

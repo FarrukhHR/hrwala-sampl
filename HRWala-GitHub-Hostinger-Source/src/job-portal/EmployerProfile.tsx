@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { professionalCompanyOverview } from "./company-overview";
 import { formatWhatsAppNumber } from "./personal-details";
 import "./employer-profile.css";
@@ -45,6 +46,24 @@ function mapsHref(address?: string, city?: string, country?: string) {
 }
 
 export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }: Props) {
+  const overviewRef = useRef<HTMLElement>(null);
+  const mapRef = useRef<HTMLElement>(null);
+  const [overviewWords, setOverviewWords] = useState(100);
+  useEffect(() => {
+    const measure = () => {
+      const width = overviewRef.current?.clientWidth || 400;
+      const height = mapRef.current?.clientHeight || 330;
+      // Estimate capacity at fixed 12px type, reserving header and card padding.
+      const words = Math.max(55, Math.min(160, Math.floor((width - 38) / 38) * Math.floor((height - 100) / 20)));
+      setOverviewWords(previous => previous === words ? previous : words);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    if (overviewRef.current) observer.observe(overviewRef.current);
+    if (mapRef.current) observer.observe(mapRef.current);
+    return () => observer.disconnect();
+  }, []);
   const name = shown(profile.companyName);
   const initials =
     profile.companyName
@@ -133,7 +152,7 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
         </article>
 
         <article className="employer-info-card">
-          <h2>Contact &amp; Location</h2>
+          <h2>Contact</h2>
           <dl>
             <div className="employer-info-row is-compact">
               <dt>Email</dt>
@@ -154,13 +173,13 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
           </dl>
         </article>
 
-        <article className="employer-info-card employer-about-card">
+        <article ref={overviewRef} className="employer-info-card employer-about-card">
           <h2>About Company</h2>
           <div className="employer-overview-body">
-            <RichResponsibilities html={professionalCompanyOverview(profile)} />
+            <RichResponsibilities html={professionalCompanyOverview(profile, overviewWords)} />
           </div>
         </article>
-        {googleMapsUrl && <article className="employer-info-card employer-map-card">
+        {googleMapsUrl && <article ref={mapRef} className="employer-info-card employer-map-card">
           <h2>Location</h2>
           <iframe title={`${name} location: ${mapsLabel}`} src={mapEmbed} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           <a className="employer-map-directions" href={googleMapsUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>

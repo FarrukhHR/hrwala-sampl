@@ -277,6 +277,7 @@ export default function ResponsibilitiesEditor({
   placeholder = "Describe your responsibilities (use toolbar for bullets, numbers, bold, or font size)...",
   maxChars = MAX_CHARS,
   required = false,
+  fixedFontSize,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -288,6 +289,7 @@ export default function ResponsibilitiesEditor({
   placeholder?: string;
   maxChars?: number | null;
   required?: boolean;
+  fixedFontSize?: "12px";
 }) {
   const labelId = useId();
   const editorRef = useRef<HTMLDivElement>(null);
@@ -377,11 +379,14 @@ export default function ResponsibilitiesEditor({
     const el = editorRef.current;
     if (!el) return;
     alignEditorTabParagraphs(el);
+    if (fixedFontSize) {
+      el.querySelectorAll<HTMLElement>("[style], [data-fs], font").forEach(node => { node.style.removeProperty("font-size"); node.removeAttribute("data-fs"); node.removeAttribute("size"); });
+    }
     const sanitized = sanitizeResponsibilitiesHtml(el.innerHTML);
     lastEmittedRef.current = sanitized;
     onChange(sanitized);
     inspectSelection();
-  }, [onChange, inspectSelection]);
+  }, [onChange, inspectSelection, fixedFontSize]);
 
   const restoreSelection = useCallback(() => {
     const el = editorRef.current;
@@ -651,7 +656,7 @@ export default function ResponsibilitiesEditor({
   };
 
   return (
-    <div className={`dashboard-field dashboard-responsibilities resp-editor-field${hideLabel ? ' is-unlabelled' : ''}`}>
+    <div className={`dashboard-field dashboard-responsibilities resp-editor-field${hideLabel ? ' is-unlabelled' : ''}${fixedFontSize ? ' resp-fixed-font' : ''}`}>
       <span id={labelId} className={hideLabel ? "resp-editor-hidden-label" : "resp-editor-label"}>
         {label}{required && <span className="resp-required" aria-hidden="true"> *</span>}{" "}
         {guidance && <span className="dashboard-responsibilities-guidance">
@@ -674,7 +679,7 @@ export default function ResponsibilitiesEditor({
                 B
               </button>
 
-              <span className="resp-toolbar-size-wrap">
+              {!fixedFontSize && <span className="resp-toolbar-size-wrap">
                 <select
                   className="resp-toolbar-size"
                   aria-label="Font size"
@@ -687,7 +692,7 @@ export default function ResponsibilitiesEditor({
                     </option>
                   ))}
                 </select>
-              </span>
+              </span>}
             </div>
 
             <span className="resp-toolbar-divider" aria-hidden="true" />

@@ -315,3 +315,5 @@
 .ejp-field>.resp-editor-field{margin-top:0}
 .resp-required,.resp-validation-error{color:#dc2626}
 .resp-validation-error{font-size:12px;line-height:1.5}
+
+.resp-fixed-font .resp-editor-surface, .resp-fixed-font .resp-editor-surface * { font-size:12px !important; }
