@@ -7,6 +7,7 @@ import {
   type AlertRule,
 } from "./alert-preferences";
 import "./public-jobs.css";
+import "./alert-preferences-dialog.css";
 export default function AlertPreferences({ onClose }: { onClose: () => void }) {
   const [rule, setRule] = useState<AlertRule>(defaultAlertRule);
   const [ready, setReady] = useState(false);
@@ -61,17 +62,18 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
   }
   return createPortal(
     <div
-      className="hr-dialog-backdrop"
+      className="hr-dialog-backdrop job-alert-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget && !busy) onClose();
       }}
     >
       <section
         ref={dialog}
-        className="hr-slide-dialog"
+        className="hr-slide-dialog job-alert-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="alert-preferences-title"
+        aria-describedby="alert-preferences-description"
       >
         <header>
           <h2 id="alert-preferences-title">Set job alert</h2>
@@ -79,7 +81,7 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
             &times;
           </button>
         </header>
-        <p>Choose the opportunities you want to hear about.</p>
+        <p id="alert-preferences-description">Get notified about jobs that match your preferences.</p>
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -104,11 +106,12 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
                 ["minSalary", "Minimum monthly salary"],
                 ["maxSalary", "Maximum monthly salary"],
               ].map(([key, label]) => (
-                <label key={key}>
+                <label key={key} className={key === "keywords" ? "job-alert-keywords" : undefined}>
                   {label}
                   {key === 'country' ? <CountrySelect value={rule.country} onChange={value => field('country', value)} filter /> : <input
                     type={key.includes("Salary") ? "number" : "text"}
                     min="0"
+                    placeholder={key === "keywords" ? "e.g. HR Manager, Recruitment" : key === "city" ? "Any city" : "No limit"}
                     value={String(rule[key as keyof AlertRule])}
                     onChange={(e) => field(key as keyof AlertRule, e.target.value)}
                   />}
@@ -134,9 +137,12 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
                 </select>
               </label>
             </div>
-            <button type="submit">{busy ? "Saving..." : "Save alert"}</button>
           </fieldset>
           {error && <p role="alert">{error}</p>}
+          <footer className="job-alert-footer">
+            <button type="button" className="job-alert-cancel" disabled={busy} onClick={onClose}>Cancel</button>
+            <button type="submit" disabled={!ready || busy}>{busy ? "Saving..." : "Save alert"}</button>
+          </footer>
         </form>
       </section>
     </div>,
