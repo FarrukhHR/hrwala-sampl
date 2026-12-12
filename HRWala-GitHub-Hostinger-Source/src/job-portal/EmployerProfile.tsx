@@ -1,8 +1,11 @@
+import { professionalCompanyOverview } from "./company-overview";
+import { formatWhatsAppNumber } from "./personal-details";
 import "./employer-profile.css";
 
 export type EmployerProfileData = {
   companyName: string;
   contact: string;
+  whatsapp?: string;
   email: string;
   city: string;
   country?: string;
@@ -26,6 +29,7 @@ const shown = (value?: string) => value?.trim() || "Not provided";
 function websiteHref(raw?: string) {
   const value = raw?.trim() || "";
   if (!value) return "";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^https?:/i.test(value)) return "";
   return /^https?:\/\//i.test(value) ? value : `https://${value}`;
 }
 
@@ -59,6 +63,10 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
   const mapsLabel =
     profile.address?.trim() || [profile.city?.trim(), profile.country?.trim()].filter(Boolean).join(', ');
 
+  const phone = formatWhatsAppNumber(profile.contact || "");
+  const whatsapp = formatWhatsAppNumber(profile.whatsapp || "");
+  const mapQuery = [profile.address, profile.city, profile.country].filter(Boolean).join(', ');
+  const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
   return (
     <section className="employer-profile-view" aria-label="Company Profile" data-node-id="830:1299">
       <div className="employer-cover">
@@ -129,38 +137,34 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
           <dl>
             <div className="employer-info-row is-compact">
               <dt>Email</dt>
-              <dd>{shown(profile.email)}</dd>
+              <dd>{profile.email ? <a href={`mailto:${profile.email.trim()}`}>{profile.email}</a> : "Not provided"}</dd>
             </div>
             <div className="employer-info-row is-compact">
               <dt>Contact</dt>
-              <dd>{shown(profile.contact)}</dd>
+              <dd>{phone ? <a href={`tel:${phone}`}>{profile.contact}</a> : "Not provided"}</dd>
             </div>
+            {whatsapp && <div className="employer-info-row is-compact">
+              <dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{profile.whatsapp}</a></dd>
+            </div>}
             <div className="employer-info-row is-compact">
               <dt>Address</dt>
               <dd>{shown(profile.address)}</dd>
             </div>
-            <div className="employer-info-row is-compact">
-              <dt>Google Maps</dt>
-              <dd>
-                {googleMapsUrl ? (
-                  <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
-                    {mapsLabel}
-                  </a>
-                ) : (
-                  "Not provided"
-                )}
-              </dd>
-            </div>
+
           </dl>
         </article>
 
-        <article className="employer-info-card">
+        <article className="employer-info-card employer-about-card">
           <h2>About Company</h2>
           <div className="employer-overview-body">
-            <h3>Company Overview</h3>
-            <RichResponsibilities html={profile.overview || ''} />
+            <RichResponsibilities html={professionalCompanyOverview(profile)} />
           </div>
         </article>
+        {googleMapsUrl && <article className="employer-info-card employer-map-card">
+          <h2>Location</h2>
+          <iframe title={`${name} location: ${mapsLabel}`} src={mapEmbed} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+          <a className="employer-map-directions" href={googleMapsUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+        </article>}
       </div>
     </section>
   );

@@ -142,3 +142,24 @@
     padding:11px 0;
   }
 }
+
+/* Company details reflow to the panel width, including company preview dialogs. */
+.employer-profile-view { min-width:0;max-width:100%;container-type:inline-size;overflow:visible;height:auto; }
+.employer-profile-view .employer-cards-grid { grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;flex:0 0 auto; }
+.employer-profile-view .employer-info-card { height:auto; }
+.employer-profile-view .employer-identity { flex-wrap:wrap; }
+.employer-profile-view .employer-identity-text h1 { font-size:clamp(22px,3cqw,32px); }
+.employer-profile-view .employer-info-row dd { color:#344054;font-size:14px;line-height:1.55; }
+.employer-profile-view .employer-overview-body { font-size:14px;line-height:1.65; }
+.employer-profile-view .employer-overview-body p { font-size:14px;line-height:1.65;text-align:start;color:#344054;white-space:normal; }
+.employer-profile-view .employer-map-card iframe { display:block;width:100%;height:240px;margin-top:14px;border:0;border-radius:10px;background:#eff5fd; }
+.employer-map-directions { align-self:flex-start;margin-top:12px;font-size:13px;color:#0144ab;text-decoration:none; }
+.employer-map-directions:hover { text-decoration:underline; }
+@container (max-width:700px) {
+ .employer-profile-view .employer-cards-grid { grid-template-columns:minmax(0,1fr);padding-inline:0;gap:16px; }
+ .employer-profile-view .employer-info-card:last-child { grid-column:auto; }
+ .employer-profile-view .employer-identity { padding-inline:0;gap:14px; }
+ .employer-profile-view .employer-identity-text { flex-basis:calc(100% - 130px); }
+ .employer-profile-view .employer-edit-btn { margin:0 0 0 auto; }
+ .employer-profile-view .employer-identity-divider { margin-inline:0; }
+}

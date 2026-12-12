@@ -1,3 +1,5 @@
+import { professionalCompanyOverview } from "./company-overview";
+import { formatWhatsAppNumber, isValidWhatsAppNumber } from "./personal-details";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobFromRecord, updatePublishedJob } from "./live-jobs";
@@ -118,6 +120,7 @@ type EmployerDraft = {
   country: string;
   companyName: string;
   contact: string;
+  whatsapp: string;
   email: string;
   city: string;
   ntn: string;
@@ -132,6 +135,7 @@ const emptyDraft: EmployerDraft = {
   country: "",
   companyName: "",
   contact: "",
+  whatsapp: "",
   email: "",
   city: "",
   ntn: "",
@@ -790,7 +794,10 @@ export default function EmployerDashboard() {
     const formattedNtn = formatNTN(draft.ntn || "");
     const trimmedAddress = draft.address.trim();
     const trimmedWebsite = draft.website.trim();
-    const trimmedOverview = draft.overview.trim();
+    const trimmedOverview = professionalCompanyOverview(draft);
+    if (draft.whatsapp && !isValidWhatsAppNumber(draft.whatsapp)) {
+      setNotice({ error: true, text: "Enter a valid WhatsApp number with country code." }); return;
+    }
 
     if (!trimmedCompany) {
       setNotice({ error: true, text: "Please enter your company name." });
@@ -841,6 +848,7 @@ export default function EmployerDashboard() {
       ...draft,
       companyName: trimmedCompany,
       contact: formattedContact,
+      whatsapp: formatWhatsAppNumber(draft.whatsapp || ""),
       email: trimmedEmail,
       ntn: formattedNtn,
       address: trimmedAddress,
@@ -1019,6 +1027,13 @@ export default function EmployerDashboard() {
                         required
                         {...formattedFieldHandlers("contact", formatPhone)}
                       />
+                    </label>
+
+                    <label className="dashboard-field">
+                      <span>WhatsApp number</span>
+                      <input name="whatsapp" type="tel" inputMode="tel" maxLength={18}
+                        value={draft.whatsapp || ""} placeholder="+923001234567"
+                        onChange={event => setDraft(current => ({ ...current, whatsapp: formatWhatsAppNumber(event.target.value) }))} />
                     </label>
 
                     <label className="dashboard-field">
