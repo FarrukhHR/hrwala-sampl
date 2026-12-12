@@ -147,9 +147,13 @@
 .employer-job-post .ejp-heading-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 20px}
 .employer-job-post .ejp-heading-row h2{margin:0;font:700 30px/1.25 DashboardPoppins,sans-serif;letter-spacing:-.5px;color:#000}
 .ejp-clone-select{width:260px;max-width:42%;flex-shrink:0}
-.ejp-clone-select .searchable-select>input{height:44px;padding:0 38px 0 14px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;color:#0144ab;font:600 13px/1.4 DashboardPoppins,sans-serif}
-.ejp-clone-select .searchable-select>input::placeholder{color:#0144ab;opacity:1}
-.ejp-clone-select .searchable-select-toggle{color:#0144ab}
+.ejp-clone-select .searchable-select>input{height:44px;padding:0 38px 0 14px;border:1px solid #bfcfe1;border-radius:8px;background:#fff;color:#000;font:700 13px/1.4 DashboardPoppins,sans-serif}
+.ejp-clone-select .searchable-select>input::placeholder{color:#000;opacity:1;font-weight:700}
+.ejp-clone-select .searchable-select-toggle{color:#000}
 .ejp-clone-select small{display:block;margin-top:5px;font-size:11px;font-weight:400;color:#667085}
 .searchable-select-menu.is-viewport-menu{font-family:DashboardPoppins,sans-serif;box-sizing:border-box;box-shadow:0 5px 16px #102b4d14}
 @media(max-width:600px){.employer-job-post .ejp-heading-row{align-items:flex-start;flex-direction:column;gap:12px}.employer-job-post .ejp-heading-row h2{font-size:25px}.ejp-clone-select{max-width:100%;width:100%}}
+
+.ejp-clone-select .searchable-select>input{border-color:#c8d8ed;border-radius:10px;transition:border-color 160ms ease,background-color 160ms ease}
+.ejp-clone-select .searchable-select>input:hover{border-color:#0144ab;background:#f8faff}
+.ejp-clone-select .searchable-select>input:focus{border-color:#0144ab;outline:2px solid #e3edfc;outline-offset:1px}

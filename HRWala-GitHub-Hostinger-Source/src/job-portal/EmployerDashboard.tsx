@@ -208,6 +208,7 @@ export default function EmployerDashboard() {
   });
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [editJob, setEditJob] = useState<PostedJobRecord | null>(null);
+  const [newPostVersion, setNewPostVersion] = useState(0);
   const [viewJob, setViewJob] = useState<PostedJobRecord | null>(null);
   const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
   const [applications, setApplications] = useState<JobApplication[]>([]);
@@ -929,7 +930,7 @@ export default function EmployerDashboard() {
                   aria-label={item}
                     className={index === activeSection ? "is-active" : ""}
                     aria-current={index === activeSection ? "page" : undefined}
-                    onClick={() => selectSection(index)}
+                    onClick={() => { if (index === 1) { setEditJob(null);setNewPostVersion(version=>version+1); } selectSection(index); }}
                   >
                     <span className="dashboard-nav-label">
                       <DashboardNavIcon item={item} />
@@ -1226,7 +1227,7 @@ export default function EmployerDashboard() {
             inert={activeSection !== 1}
           >
             <EmployerJobPost
-              key={`${savedProfile.email}:${editJob?.id || "new-job"}`}
+              key={`${savedProfile.email}:${editJob?.id || `new-job-${newPostVersion}`}`}
               editJob={editJob}
               jobs={postedJobs}
               ownerEmail={savedProfile.email}
@@ -1251,7 +1252,7 @@ export default function EmployerDashboard() {
               fallbackCompanyName={savedProfile.companyName}
               onEditJob={job=>{setEditJob(job);selectSection(1);}}
               onViewJob={setViewJob}
-              onPostJob={() => {setEditJob(null);selectSection(1);}}
+              onPostJob={() => {setEditJob(null);setNewPostVersion(version=>version+1);selectSection(1);}}
               onSearchCandidates={() => {
                 if (!candidateAccessEnabled) {
                   setNotice({ error: true, text: "Post at least one job to unlock candidate search." });

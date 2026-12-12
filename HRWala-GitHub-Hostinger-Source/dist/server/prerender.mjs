@@ -1420,7 +1420,7 @@ function normalizeOptions(options) {
 		value: opt
 	} : opt), (opt) => opt.label);
 }
-function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped }) {
+function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped, portalMenu = false }) {
 	const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
 	const labelForValue = (val) => {
 		if (!val) return "";
@@ -1435,6 +1435,37 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 	const root = useRef(null);
 	const inputRef = useRef(null);
 	const menuId = useId();
+	const menuRef = useRef(null);
+	const [menuPosition, setMenuPosition] = useState({
+		top: 0,
+		left: 0,
+		width: 0,
+		maxHeight: 230
+	});
+	useLayoutEffect(() => {
+		if (!open || !portalMenu) return;
+		const reposition = () => {
+			const rect = root.current?.getBoundingClientRect();
+			if (!rect) return;
+			const below = window.innerHeight - rect.bottom - 14;
+			const maxHeight = Math.min(230, Math.max(100, below >= 150 ? below : rect.top - 14));
+			const width = Math.min(rect.width, window.innerWidth - 16);
+			setMenuPosition({
+				left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+				top: below >= 150 ? rect.bottom + 6 : Math.max(8, rect.top - maxHeight - 6),
+				width,
+				maxHeight
+			});
+		};
+		reposition();
+		window.addEventListener("resize", reposition);
+		window.addEventListener("scroll", reposition, true);
+		return () => {
+			window.removeEventListener("resize", reposition);
+			window.removeEventListener("scroll", reposition, true);
+		};
+	}, [open, portalMenu]);
+	const renderMenu = (menu) => portalMenu && typeof document !== "undefined" ? createPortal(menu, document.body) : menu;
 	useEffect(() => {
 		setQuery(labelForValue(value));
 	}, [value, normalizedBase]);
@@ -1443,7 +1474,7 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 	}, [customValidity]);
 	useEffect(() => {
 		function closeOutside(event) {
-			if (event.target instanceof Node && !root.current?.contains(event.target)) {
+			if (event.target instanceof Node && !root.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
 				setOpen(false);
 				setActiveGroup(null);
 				setSearching(false);
@@ -1489,7 +1520,7 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 		setActiveIndex(-1);
 	}
 	useEffect(() => {
-		if (open && activeIndex >= 0) root.current?.querySelector(`[data-ss-idx="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" });
+		if (open && activeIndex >= 0) menuRef.current?.querySelector(`[data-ss-idx="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" });
 	}, [open, activeIndex]);
 	const selectableItems = [];
 	if (showEmptyOption) selectableItems.push({ kind: "empty" });
@@ -1596,9 +1627,15 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 					children: /* @__PURE__ */ jsx("path", { d: "m2 2 4 4 4-4" })
 				})
 			}),
-			open && !disabled && /* @__PURE__ */ jsx("div", {
-				className: "searchable-select-menu",
+			open && !disabled && renderMenu(/* @__PURE__ */ jsx("div", {
+				ref: menuRef,
+				className: `searchable-select-menu${portalMenu ? " is-viewport-menu" : ""}`,
 				id: menuId,
+				style: portalMenu ? {
+					position: "fixed",
+					...menuPosition,
+					zIndex: 1e4
+				} : void 0,
 				children: grouped && !activeGroup && (!searching || !trimmedQuery) ? /* @__PURE__ */ jsx("div", {
 					className: "searchable-select-groups",
 					children: alphabeticalOptions(grouped.groups, (group) => group.label).map((grp) => /* @__PURE__ */ jsxs("button", {
@@ -1645,7 +1682,7 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 						}, opt.value);
 					}), !filtered.length && /* @__PURE__ */ jsx("p", { children: `No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found` })]
 				})] })
-			})
+			}))
 		]
 	});
 }

@@ -10,6 +10,7 @@ const fixture=`<!doctype html><html><head><meta charset="utf-8"></head><body><di
 import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>type=>type;window.__vite_plugin_react_preamble_installed__=true;
 const React=await import('react');const {createRoot}=await import('react-dom/client');const {flushSync}=await import('react-dom');const {default:JobPost}=await import('/src/job-portal/EmployerJobPost.tsx');
 const job={id:'clone-test',jobTitle:'HR Manager',companyName:'Example',country:'Pakistan',location:'Lahore',experienceYears:'3?5 years',education:'Bachelor degree',benefits:'Training',salaryRange:'PKR 50,000 / month',jobLevel:'Manager',certification:'',skills:'Hiring',technicalSkills:'HR',industry:'Recruitment',jobType:'Full-time',reportingTo:'Director',vacancies:'2',ageRange:'',maritalStatus:'',licenseRegistration:'',timeline:'2027-12-31',roleSpecs:'Manage HR operations',status:'Open',postedAt:new Date().toISOString()};
+sessionStorage.setItem('hrwala-job-draft:browser-test@example.test',JSON.stringify({...job,jobTitle:'Stale automatic clone'}));
 flushSync(()=>createRoot(document.getElementById('fixture')).render(React.createElement(JobPost,{ownerEmail:'browser-test@example.test',companyName:'Example',jobs:[job],sectorOptions:['Recruitment'],onViewAllJobs(){},async onJobPosted(){}})));window.guidedLoaded=true;
 </script></body></html>`;
 await writeFile(path.join(dir,'job-dropdown-fixture.html'),fixture);
@@ -31,6 +32,8 @@ try{
  const evaluate=async expression=>{const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.result?.exceptionDetails)throw Error(JSON.stringify(result.result.exceptionDetails));return result.result?.result?.value;};
  for(let i=0;i<240;i++){if(await evaluate('!!window.guidedLoaded'))break;await sleep(250);}
  assert.equal(await evaluate('!!window.guidedLoaded'),true,'Fixture did not load');
+ assert.equal(await evaluate('document.querySelector("[name=jobTitle]").value'),'');
+ assert.equal(await evaluate('document.querySelector("[name=cloneJob]").value'),'');
  assert.equal(await evaluate('!!document.querySelector("[name=cloneJob]")'),true);
  assert.equal(await evaluate('document.querySelector("[name=cloneJob]").placeholder'),'Clone a Job');
  await evaluate('document.querySelector(".ejp-clone-select .searchable-select-toggle").click()');await sleep(300);

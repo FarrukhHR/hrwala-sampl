@@ -187,12 +187,17 @@ const jobTypeOptions = [
 
 const ageRangeOptions = [
   "Open to all ages",
-  "18–25 years",
-  "22–30 years",
-  "25–35 years",
-  "30–45 years",
-  "35–50 years",
-  "40+ years",
+  "16–18 years",
+  "19–20 years",
+  "21–25 years",
+  "26–30 years",
+  "31–35 years",
+  "36–40 years",
+  "41–45 years",
+  "46–50 years",
+  "51–55 years",
+  "56–60 years",
+  "61+ years",
 ] as const;
 
 function formatLocation(loc: string, country = "Pakistan") {
@@ -271,21 +276,8 @@ export default function EmployerJobPost({
   const [cloneSource, setCloneSource] = useState("");
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
-  const [draft, setDraft] = useState<JobPostDraft>(() => {
-    try {
-      const stored = JSON.parse(sessionStorage.getItem(draftKey) || "{}");
-      return {
-        ...emptyJobDraft,
-        ...stored,
-        jobType: jobTypeLabel(stored.jobType),
-        country: typeof stored.country === "string" ? stored.country : "Pakistan",
-      };
-    }
-    catch { return emptyJobDraft; }
-  });
-  useEffect(() => {
-    try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* Storage may be unavailable. */ }
-  }, [draft, draftKey]);
+  // New posts never restore another post or an earlier clone automatically.
+  const [draft, setDraft] = useState<JobPostDraft>(() => ({ ...emptyJobDraft }));
   const [benefitInput, setBenefitInput] = useState('');
   const benefits = parseBenefits(draft.benefits);
   function useJob(job: PostedJobRecord) {

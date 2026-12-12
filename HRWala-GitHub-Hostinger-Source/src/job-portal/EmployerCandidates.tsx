@@ -65,7 +65,20 @@ const educationRank: Record<string, number> = {
 };
 
 const experienceRangeOptions = ["0–2 years", "2–5 years", "5+ years"] as const;
-const ageRangeOptions = ["18–25", "25–35", "35–45", "45+"] as const;
+const ageRangeOptions = [
+  "Open to all ages",
+  "16–18",
+  "19–20",
+  "21–25",
+  "26–30",
+  "31–35",
+  "36–40",
+  "41–45",
+  "46–50",
+  "51–55",
+  "56–60",
+  "61+",
+] as const;
 const licenseOptions = ["No license required", "Driving License"] as const;
 
 function getInitials(name: string) {
@@ -85,10 +98,18 @@ function matchesNumericRange(value: number, range: string) {
   if (range === "0–2 years") return value >= 0 && value <= 2;
   if (range === "2–5 years") return value > 2 && value <= 5;
   if (range === "5+ years") return value > 5;
-  if (range === "18–25") return value >= 18 && value <= 25;
-  if (range === "25–35") return value > 25 && value <= 35;
-  if (range === "35–45") return value > 35 && value <= 45;
-  if (range === "45+") return value > 45;
+  if (range === "Open to all ages") return true;
+  if (range === "16–18") return value >= 16 && value <= 18;
+  if (range === "19–20") return value >= 19 && value <= 20;
+  if (range === "21–25") return value >= 21 && value <= 25;
+  if (range === "26–30") return value >= 26 && value <= 30;
+  if (range === "31–35") return value >= 31 && value <= 35;
+  if (range === "36–40") return value >= 36 && value <= 40;
+  if (range === "41–45") return value >= 41 && value <= 45;
+  if (range === "46–50") return value >= 46 && value <= 50;
+  if (range === "51–55") return value >= 51 && value <= 55;
+  if (range === "56–60") return value >= 56 && value <= 60;
+  if (range === "61+") return value >= 61;
   return true;
 }
 
