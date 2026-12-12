@@ -1,0 +1,47 @@
+.international-phone-field {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #bfcfe1;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.international-phone-country,
+.international-phone-number {
+  height: 41px;
+  border: 0;
+  background: transparent;
+  color: #20344e;
+  font: 400 13px/1.45 DashboardPoppins, sans-serif;
+  outline: none;
+}
+
+.international-phone-country {
+  width: 108px;
+  min-width: 0;
+  padding: 0 26px 0 8px;
+  border-right: 1px solid #dfe7f2;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.international-phone-number {
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.international-phone-field:focus-within {
+  border-color: #0144ab;
+  box-shadow: 0 0 0 3px rgba(1, 68, 171, 0.12);
+}
+
+.international-phone-country:focus,
+.international-phone-number:focus {
+  outline: none;
+  box-shadow: none;
+}

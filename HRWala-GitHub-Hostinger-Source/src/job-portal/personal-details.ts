@@ -42,7 +42,7 @@ export function normalizePersonalDetails(draft: Record<string, string>): Record<
   const maritalStatus = maritalStatusOptions.find(option => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
   const rawDependents = (draft.dependents || '').trim();
   const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
-  return { ...draft, gender, maritalStatus, dependents, ...(draft.whatsapp !== undefined ? { whatsapp: formatWhatsAppNumber(draft.whatsapp) } : {}), contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
+  return { ...draft, gender, maritalStatus, dependents, ...(draft.whatsapp !== undefined ? { whatsapp: formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || 'PK') } : {}), contact: formatInternationalPhone(draft.contact || '', draft.contactCountry || draft.country || 'PK'), cnic: formatCNIC(draft.cnic || ''),
     dob: normalizeBirthDate(draft.dob || ''), age: ageFromBirthDate(draft.dob || '') };
 }
 
@@ -56,4 +56,26 @@ export function formatWhatsAppNumber(value: string): string {
 }
 export function isValidWhatsAppNumber(value: string): boolean {
   return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
+}
+import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
+
+export function countryCodeForPhone(value: string, fallback: string = "PK"): CountryCode {
+  const parsed = parsePhoneNumberFromString(value);
+  return parsed?.country || (/^[A-Z]{2}$/.test(fallback) ? fallback as CountryCode : "PK");
+}
+export function formatInternationalPhone(value: string, fallback: string = "PK"): string {
+  if (!value?.trim()) return "";
+  const raw = value.trim();
+  const fallbackCountry = /^[A-Z]{2}$/.test(fallback) ? fallback as CountryCode : "PK";
+  if (!raw.startsWith("+") && !raw.startsWith("00")) {
+    const localParsed = parsePhoneNumberFromString(raw, fallbackCountry);
+    if (localParsed?.isValid()) return localParsed.formatInternational();
+  }
+  const normalized = raw.startsWith("+")
+    ? raw
+    : raw.startsWith("00")
+      ? `+${raw.replace(/\D/g, "").slice(2)}`
+      : `+${getCountryCallingCode(fallbackCountry)}${raw.replace(/\D/g, "").replace(/^0+/, "")}`;
+  const parsed = parsePhoneNumberFromString(normalized);
+  return parsed ? parsed.formatInternational() : normalized;
 }

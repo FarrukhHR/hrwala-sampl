@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
-import { ageFromBirthDate, displayBirthDate, formatPhone, formatCNIC } from './personal-details';
+import { ageFromBirthDate, displayBirthDate, formatInternationalPhone, formatCNIC } from './personal-details';
 import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
 import { readCvSections } from './cv-extra-sections';
 import CvProfileContent from './CvProfileContent';
@@ -76,7 +76,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     draft.sector,
   ].filter(Boolean);
   const uniqueHeadline = Array.from(new Set(headlineParts)).join(' • ');
-  const phoneText = formatPhone(draft.contact || '');
+  const phoneText = formatInternationalPhone(draft.contact || '', draft.contactCountry || draft.country || 'PK');
   const emailText = draft.email?.trim() || '';
   const personalDetails = [
     ['Gender', draft.gender],

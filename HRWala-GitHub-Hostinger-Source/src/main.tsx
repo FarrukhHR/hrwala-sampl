@@ -5,6 +5,7 @@ const App = React.lazy(() => import('./App'))
 import './index.css'
 import './mobile-top.css'
 import './job-portal/functional-controls.css'
+import './job-portal/international-phone.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
 import AuthSessionMonitor from './job-portal/AuthSessionMonitor';
 import { installNotificationSoundPrimer } from './job-portal/notifications';

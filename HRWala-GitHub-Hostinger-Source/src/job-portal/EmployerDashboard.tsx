@@ -1,5 +1,4 @@
 import { professionalCompanyOverview } from "./company-overview";
-import { isValidWhatsAppNumber } from "./personal-details";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobFromRecord, updatePublishedJob } from "./live-jobs";
@@ -46,7 +45,8 @@ import {
   readNotifiedMessageIds,
   subscribeMessages,
 } from "./messages";
-import { formatPhone, profileCities } from "./personal-details";
+import { formatInternationalPhone, countryCodeForPhone, profileCities } from "./personal-details";
+import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile } from "./profile-photo";
 import { loadOwnEmployerProfile, syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
@@ -121,6 +121,8 @@ type EmployerDraft = {
   companyName: string;
   contact: string;
   whatsapp: string;
+  contactCountry?: string;
+  whatsappCountry?: string;
   email: string;
   city: string;
   ntn: string;
@@ -136,6 +138,8 @@ const emptyDraft: EmployerDraft = {
   companyName: "",
   contact: "",
   whatsapp: "",
+  contactCountry: "PK",
+  whatsappCountry: "PK",
   email: "",
   city: "",
   ntn: "",
@@ -152,8 +156,8 @@ function readEmployerDraft(): EmployerDraft {
     const merged = { ...emptyDraft, ...(raw && typeof raw === "object" ? raw : {}) };
     return {
       ...merged,
-      contact: formatPhone(merged.contact || ""),
-      whatsapp: formatPhone(merged.whatsapp || ""),
+      contact: formatInternationalPhone(merged.contact || "", merged.contactCountry || merged.country || "PK"),
+      whatsapp: formatInternationalPhone(merged.whatsapp || "", merged.whatsappCountry || merged.country || "PK"),
       ntn: formatNTN(merged.ntn || ""),
     };
   } catch {
@@ -301,7 +305,7 @@ export default function EmployerDashboard() {
         const source: EmployerDraft = useRemote ? { ...stored, ...remotePayload } : stored;
         const nextDraft: EmployerDraft = {
           ...source,
-          whatsapp: formatPhone(source.whatsapp || ""),
+          whatsapp: formatInternationalPhone(source.whatsapp || "", source.whatsappCountry || source.country || "PK"),
           companyName:
             source.companyName ||
             (typeof meta?.company_name === "string" ? meta.company_name : "") ||
@@ -791,22 +795,22 @@ export default function EmployerDashboard() {
     setNotice(null);
 
     const trimmedCompany = draft.companyName.trim();
-    const formattedContact = formatPhone(draft.contact || "");
+    const formattedContact = formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK");
     const trimmedEmail = draft.email.trim();
     const formattedNtn = formatNTN(draft.ntn || "");
     const trimmedAddress = draft.address.trim();
     const trimmedWebsite = draft.website.trim();
     const trimmedOverview = professionalCompanyOverview(draft);
-    if (draft.whatsapp && !isValidWhatsAppNumber(draft.whatsapp)) {
-      setNotice({ error: true, text: "Enter a valid 11-digit WhatsApp number." }); return;
+    if (draft.whatsapp && !isValidInternationalPhone(draft.whatsapp)) {
+      setNotice({ error: true, text: "Enter a valid international WhatsApp number." }); return;
     }
 
     if (!trimmedCompany) {
       setNotice({ error: true, text: "Please enter your company name." });
       return;
     }
-    if (!/^\d{4} \d{7}$/.test(formattedContact)) {
-      setNotice({ error: true, text: "Please enter a valid 11-digit contact number." });
+    if (!isValidInternationalPhone(formattedContact)) {
+      setNotice({ error: true, text: "Please enter a valid international contact number." });
       return;
     }
     const emailCheck = validateRoleEmailSync(trimmedEmail, "employer");
@@ -850,7 +854,7 @@ export default function EmployerDashboard() {
       ...draft,
       companyName: trimmedCompany,
       contact: formattedContact,
-      whatsapp: formatPhone(draft.whatsapp || ""),
+      whatsapp: formatInternationalPhone(draft.whatsapp || "", draft.whatsappCountry || draft.country || "PK"),
       email: trimmedEmail,
       ntn: formattedNtn,
       address: trimmedAddress,
@@ -1017,26 +1021,25 @@ export default function EmployerDashboard() {
 
                     <label className="dashboard-field">
                       <span>Contact #<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <input
-                        type="tel"
+                      <InternationalPhoneInput
                         name="contact"
-                        inputMode="numeric"
-                        maxLength={16}
-                        pattern="[0-9]{4} [0-9]{7}"
-                        title="Enter an 11-digit phone number."
                         value={draft.contact}
-                        placeholder="0310 1234567"
+                        country={countryCodeForPhone(draft.contact, draft.contactCountry || draft.country || "PK")}
                         required
-                        {...formattedFieldHandlers("contact", formatPhone)}
+                        placeholder="+92 300 1234567"
+                        onChange={(value, country) => setDraft(current => ({ ...current, contact: value, contactCountry: country }))}
                       />
                     </label>
 
                     <label className="dashboard-field">
                       <span>WhatsApp number</span>
-                      <input name="whatsapp" type="tel" inputMode="numeric" maxLength={16}
-                        pattern="[0-9]{4} [0-9]{7}" title="Enter an 11-digit WhatsApp number."
-                        value={draft.whatsapp || ""} placeholder="0300 1234567"
-                        {...formattedFieldHandlers("whatsapp", formatPhone)} />
+                      <InternationalPhoneInput
+                        name="whatsapp"
+                        value={draft.whatsapp || ""}
+                        country={countryCodeForPhone(draft.whatsapp || "", draft.whatsappCountry || draft.country || "PK")}
+                        placeholder="+92 300 1234567"
+                        onChange={(value, country) => setDraft(current => ({ ...current, whatsapp: value, whatsappCountry: country }))}
+                      />
                     </label>
 
                     <label className="dashboard-field">

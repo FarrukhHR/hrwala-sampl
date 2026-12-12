@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { professionalCompanyOverview } from "./company-overview";
-import { formatWhatsAppNumber, formatPhone } from "./personal-details";
+import { formatInternationalPhone } from "./personal-details";
 import "./employer-profile.css";
 
 export type EmployerProfileData = {
   companyName: string;
   contact: string;
   whatsapp?: string;
+  contactCountry?: string;
+  whatsappCountry?: string;
   email: string;
   city: string;
   country?: string;
@@ -82,8 +84,8 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
   const mapsLabel =
     profile.address?.trim() || [profile.city?.trim(), profile.country?.trim()].filter(Boolean).join(', ');
 
-  const phone = formatWhatsAppNumber(profile.contact || "");
-  const whatsapp = formatWhatsAppNumber(profile.whatsapp || "");
+  const phone = formatInternationalPhone(profile.contact || "", profile.contactCountry || profile.country || "PK");
+  const whatsapp = formatInternationalPhone(profile.whatsapp || "", profile.whatsappCountry || profile.country || "PK");
   const mapQuery = [profile.address, profile.city, profile.country].filter(Boolean).join(', ');
   const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
   return (
@@ -160,10 +162,10 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
             </div>
             <div className="employer-info-row is-compact">
               <dt>Contact</dt>
-              <dd>{phone ? <a href={`tel:${phone}`}>{profile.contact}</a> : "Not provided"}</dd>
+              <dd>              {phone ? <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a> : "Not provided"}</dd>
             </div>
             {whatsapp && <div className="employer-info-row is-compact">
-              <dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{formatPhone(profile.whatsapp || "")}</a></dd>
+              <dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{whatsapp}</a></dd>
             </div>}
             <div className="employer-info-row is-compact">
               <dt>Address</dt>

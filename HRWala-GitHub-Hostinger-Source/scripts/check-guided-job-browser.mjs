@@ -38,6 +38,8 @@ try{
  await evaluate('window.setTestTitle("HR Manager")');await sleep(100);
  await evaluate('document.querySelector(".ejp-guided-actions .ejp-primary-btn").click()');await sleep(100);
  assert.equal(await evaluate('document.querySelector("h3").textContent'),'Enter Certification');
+ const sizes=await evaluate('Array.from(document.querySelectorAll(".ejp-guided-actions button")).map(button=>({width:button.getBoundingClientRect().width,height:button.getBoundingClientRect().height}))');
+ assert.equal(sizes[0].width,sizes[1].width);assert.equal(sizes[0].height,sizes[1].height);
  assert.equal(await evaluate('document.querySelector(".ejp-completed-fields [name=jobTitle]").value'),'HR Manager');
  await evaluate('document.querySelector(".ejp-guided-actions .ejp-primary-btn").click()');await sleep(100);
  assert.equal(await evaluate('!!document.querySelector(".ejp-guided-stage")'),false);

@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
 // src/job-portal/prerender-data.ts
@@ -799,12 +800,6 @@ var pakistanCities = [
 ];
 // src/job-portal/personal-details.ts
 var profileCities = pakistanCities;
-function formatPhone(value) {
-	let digits = value.replace(/\D/g, "");
-	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
-	digits = digits.slice(0, 11);
-	return digits.length > 4 ? digits.slice(0, 4) + " " + digits.slice(4) : digits;
-}
 function formatCNIC(value) {
 	const digits = value.replace(/\D/g, "").slice(0, 13);
 	return [
@@ -857,20 +852,24 @@ function normalizePersonalDetails(draft) {
 		gender,
 		maritalStatus,
 		dependents,
-		...draft.whatsapp !== void 0 ? { whatsapp: formatWhatsAppNumber(draft.whatsapp) } : {},
-		contact: formatPhone(draft.contact || ""),
+		...draft.whatsapp !== void 0 ? { whatsapp: formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || "PK") } : {},
+		contact: formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK"),
 		cnic: formatCNIC(draft.cnic || ""),
 		dob: normalizeBirthDate(draft.dob || ""),
 		age: ageFromBirthDate(draft.dob || "")
 	};
 }
-/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
-function formatWhatsAppNumber(value) {
+function formatInternationalPhone(value, fallback = "PK") {
+	if (!value?.trim()) return "";
 	const raw = value.trim();
-	const digits = raw.replace(/\D/g, "").slice(0, 17);
-	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
-	if (raw.startsWith("00")) return "+" + digits.slice(2);
-	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
+	const fallbackCountry = /^[A-Z]{2}$/.test(fallback) ? fallback : "PK";
+	if (!raw.startsWith("+") && !raw.startsWith("00")) {
+		const localParsed = parsePhoneNumberFromString(raw, fallbackCountry);
+		if (localParsed?.isValid()) return localParsed.formatInternational();
+	}
+	const normalized = raw.startsWith("+") ? raw : raw.startsWith("00") ? `+${raw.replace(/\D/g, "").slice(2)}` : `+${getCountryCallingCode(fallbackCountry)}${raw.replace(/\D/g, "").replace(/^0+/, "")}`;
+	const parsed = parsePhoneNumberFromString(normalized);
+	return parsed ? parsed.formatInternational() : normalized;
 }
 // src/job-portal/live-jobs.ts
 var JOBS_EVENT = "hrwala-jobs-updated";
@@ -2220,8 +2219,8 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 	const siteUrl = websiteHref(profile.website);
 	const googleMapsUrl = mapsHref(profile.address, profile.city, profile.country);
 	const mapsLabel = profile.address?.trim() || [profile.city?.trim(), profile.country?.trim()].filter(Boolean).join(", ");
-	const phone = formatWhatsAppNumber(profile.contact || "");
-	const whatsapp = formatWhatsAppNumber(profile.whatsapp || "");
+	const phone = formatInternationalPhone(profile.contact || "", profile.contactCountry || profile.country || "PK");
+	const whatsapp = formatInternationalPhone(profile.whatsapp || "", profile.whatsappCountry || profile.country || "PK");
 	const mapQuery = [
 		profile.address,
 		profile.city,
@@ -2313,10 +2312,10 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: "employer-info-row is-compact",
-								children: [/* @__PURE__ */ jsx("dt", { children: "Contact" }), /* @__PURE__ */ jsx("dd", { children: phone ? /* @__PURE__ */ jsx("a", {
-									href: `tel:${phone}`,
-									children: profile.contact
-								}) : "Not provided" })]
+								children: [/* @__PURE__ */ jsx("dt", { children: "Contact" }), /* @__PURE__ */ jsxs("dd", { children: ["              ", phone ? /* @__PURE__ */ jsx("a", {
+									href: `tel:${phone.replace(/\s/g, "")}`,
+									children: phone
+								}) : "Not provided"] })]
 							}),
 							whatsapp && /* @__PURE__ */ jsxs("div", {
 								className: "employer-info-row is-compact",
@@ -2324,7 +2323,7 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 									href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
 									target: "_blank",
 									rel: "noopener noreferrer",
-									children: formatPhone(profile.whatsapp || "")
+									children: whatsapp
 								}) })]
 							}),
 							/* @__PURE__ */ jsxs("div", {

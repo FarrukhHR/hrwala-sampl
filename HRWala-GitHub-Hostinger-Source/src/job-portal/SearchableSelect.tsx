@@ -1,5 +1,6 @@
+import { createPortal } from "react-dom";
 import { alphabeticalOptions, matchesOption } from "./option-search";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import "./searchable-select.css";
 
 export type SearchableOption = string | { label: string; value: string };
@@ -37,6 +38,7 @@ export default function SearchableSelect({
   ariaInvalid,
   autoComplete = "off",
   grouped,
+  portalMenu = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -55,6 +57,7 @@ export default function SearchableSelect({
   ariaInvalid?: boolean;
   autoComplete?: string;
   grouped?: SearchableGroupConfig;
+  portalMenu?: boolean;
 }) {
   const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
 
@@ -72,6 +75,21 @@ export default function SearchableSelect({
   const root = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const menuId = useId();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuPosition,setMenuPosition] = useState({top:0,left:0,width:0,maxHeight:230});
+  useLayoutEffect(()=>{
+    if (!open || !portalMenu) return;
+    const reposition = () => {
+      const rect=root.current?.getBoundingClientRect();if(!rect)return;
+      const below=window.innerHeight-rect.bottom-14;
+      const maxHeight=Math.min(230, Math.max(100,below>=150 ? below : rect.top-14));
+      const width=Math.min(rect.width,window.innerWidth-16);
+      setMenuPosition({left:Math.max(8,Math.min(rect.left,window.innerWidth-width-8)),top:below>=150?rect.bottom+6:Math.max(8,rect.top-maxHeight-6),width,maxHeight});
+    };
+    reposition();window.addEventListener('resize',reposition);window.addEventListener('scroll',reposition,true);
+    return ()=>{window.removeEventListener('resize',reposition);window.removeEventListener('scroll',reposition,true);};
+  },[open,portalMenu]);
+  const renderMenu = (menu:ReactNode) => portalMenu && typeof document !== 'undefined' ? createPortal(menu,document.body) : menu;
 
   useEffect(() => {
     setQuery(labelForValue(value));
@@ -85,7 +103,7 @@ export default function SearchableSelect({
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) {
+      if (event.target instanceof Node && !root.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
         setOpen(false);
         setActiveGroup(null);
         setSearching(false);
@@ -144,7 +162,7 @@ export default function SearchableSelect({
 
   useEffect(() => {
     if (open && activeIndex >= 0) {
-      root.current
+      menuRef.current
         ?.querySelector(`[data-ss-idx="${activeIndex}"]`)
         ?.scrollIntoView({ block: "nearest" });
     }
@@ -267,8 +285,9 @@ export default function SearchableSelect({
         </svg>
       </button>
 
-      {open && !disabled && (
-        <div className="searchable-select-menu" id={menuId}>
+      {open && !disabled && renderMenu(
+        <div ref={menuRef} className={`searchable-select-menu${portalMenu ? ' is-viewport-menu' : ''}`} id={menuId}
+          style={portalMenu ? {position:'fixed',...menuPosition,zIndex:10000} : undefined}>
           {grouped && !activeGroup && (!searching || !trimmedQuery) ? (
             <div className="searchable-select-groups">
               {alphabeticalOptions(grouped.groups, group => group.label).map((grp) => (

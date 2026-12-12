@@ -1,6 +1,6 @@
 import { supabase } from "../supabase";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
-import { ageFromBirthDate, displayBirthDate, formatCNIC, formatPhone } from "./personal-details";
+import { ageFromBirthDate, displayBirthDate, formatCNIC, formatInternationalPhone } from "./personal-details";
 
 export type ProfileRow = string[];
 
@@ -127,7 +127,7 @@ export function buildCandidateRecord(
     id,
     fullName,
     email: String(payload.email || "").trim(),
-    contact: formatPhone(String(payload.contact || "").trim()),
+    contact: formatInternationalPhone(String(payload.contact || "").trim(), String(payload.contactCountry || payload.country || "PK")),
     city: String(payload.city || "").trim(),
     country: String(payload.country || "").trim(),
     gender: String(payload.gender || "").trim(),

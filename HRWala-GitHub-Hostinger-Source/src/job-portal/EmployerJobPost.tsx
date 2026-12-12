@@ -2,9 +2,8 @@ import GuidedJobFields from "./GuidedJobFields";
 import { countries as countryOptions } from "./countries";
 import { monthlySalary } from "./job-format";
 import ResponsibilitiesEditor, { RichResponsibilities } from "./ResponsibilitiesEditor";
-import { createPortal } from "react-dom";
 import ThemeDatePicker from "./ThemeDatePicker";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
 import SearchableSelect from "./SearchableSelect";
 import { JobSessionExpiredError } from "./live-jobs";
@@ -269,8 +268,7 @@ export default function EmployerJobPost({
 }: Props) {
   const [guidedReady,setGuidedReady] = useState(!!editJob);
   const [guidedComplete,setGuidedComplete] = useState(!!editJob);
-  const cloneDialog=useRef<HTMLElement>(null);
-  const [cloneOpen, setCloneOpen] = useState(false);
+  const [cloneSource, setCloneSource] = useState("");
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
   const [draft, setDraft] = useState<JobPostDraft>(() => {
@@ -292,10 +290,10 @@ export default function EmployerJobPost({
   const benefits = parseBenefits(draft.benefits);
   function useJob(job: PostedJobRecord) {
     setGuidedComplete(true);setGuidedReady(true);
-    const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setCloneOpen(false);setStep("form");
+    const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setCloneSource(job.id);setStep("form");
   }
   useEffect(()=>{if(editJob)useJob(editJob);},[editJob?.id]);
-  useEffect(()=>{if(!cloneOpen)return;const overflow=document.body.style.overflow;document.body.style.overflow="hidden";const previous=document.activeElement as HTMLElement;cloneDialog.current?.querySelector<HTMLButtonElement>("button")?.focus();const key=(event:KeyboardEvent)=>{if(event.key==="Escape")setCloneOpen(false);if(event.key==="Tab"){const items=Array.from(cloneDialog.current?.querySelectorAll<HTMLButtonElement>("button")||[]);const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};document.addEventListener("keydown",key);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key);previous?.focus();};},[cloneOpen]);
+
   function addBenefits(value: string) {
     setDraft(current => ({ ...current, benefits: mergeBenefits(current.benefits, value) }));
     setBenefitInput('');
@@ -377,7 +375,7 @@ export default function EmployerJobPost({
   }
 
   function handlePostAnother() {
-    setGuidedComplete(false);setGuidedReady(false);
+    setCloneSource("");setGuidedComplete(false);setGuidedReady(false);
     setDraft(emptyJobDraft);
     setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
@@ -386,7 +384,7 @@ export default function EmployerJobPost({
   }
 
   function handleViewAllJobs() {
-    setGuidedComplete(false);setGuidedReady(false);
+    setCloneSource("");setGuidedComplete(false);setGuidedReady(false);
     setDraft(emptyJobDraft);
     setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
@@ -550,8 +548,16 @@ export default function EmployerJobPost({
 
   return (
     <section key="form" className="employer-job-post is-form" aria-label="Post a Job">
-      <h2 className="ejp-heading-row">{editJob ? "Edit job" : "HRwala AI Job Post"}{!editJob && <button type="button" className="ejp-clone-btn" onClick={()=>setCloneOpen(true)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V4H4v11h4"/></svg> Clone</button>}</h2>
-      {cloneOpen && createPortal(<div className="hr-dialog-backdrop" onClick={event=>{if(event.target===event.currentTarget)setCloneOpen(false);}}><section ref={cloneDialog} className="hr-slide-dialog" role="dialog" aria-modal="true" aria-label="Clone a posted job"><header><h2>Clone a posted job</h2><button type="button" autoFocus onClick={()=>setCloneOpen(false)} aria-label="Close clone jobs">&times;</button></header><p>Choose a job to copy its fields into your new post.</p>{jobs.length ? jobs.map(job=><button type="button" className="clone-job-option" key={job.id} onClick={()=>useJob(job)}><strong>{job.jobTitle}</strong><span>{job.location} ? {job.status}</span></button>) : <p>No posted jobs to clone yet.</p>}</section></div>,document.body)}
+      <div className="ejp-heading-row">
+        <h2>{editJob ? "Edit job" : "HRwala AI Job Post"}</h2>
+        {!editJob && <div className="ejp-clone-select">
+          <SearchableSelect name="cloneJob" label="Clone a Job" value={cloneSource}
+            options={jobs.map(job=>({value:job.id,label:`${job.jobTitle}${job.location ? ` - ${job.location}` : ''} - ${job.status}`}))}
+            placeholder="Clone a Job" allowCustom={false} portalMenu
+            disabled={!jobs.length} onChange={id=>{const job=jobs.find(item=>item.id===id);if(job)useJob(job);}} />
+          {!jobs.length && <small>No jobs available to clone</small>}
+        </div>}
+      </div>
       <form className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
         <GuidedJobFields complete={guidedComplete} onReady={setGuidedReady}>
           <label className="ejp-field">
@@ -568,7 +574,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Experience Required</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="experienceYears"
               label="Experience Required"
               value={draft.experienceYears}
@@ -582,7 +588,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Education</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="education"
               label="Education"
               value={draft.education}
@@ -675,7 +681,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Job Level</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="jobLevel"
               label="Job Level"
               value={draft.jobLevel}
@@ -723,7 +729,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Country</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="country"
               label="Country"
               value={draft.country}
@@ -744,7 +750,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>City</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="location"
               label="City"
               value={draft.location}
@@ -759,7 +765,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Industry</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="industry"
               label="Industry"
               value={draft.industry}
@@ -773,7 +779,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Job Type</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="jobType"
               label="Job Type"
               value={draft.jobType}
@@ -787,7 +793,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Reporting to</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="reportingTo"
               label="Reporting to"
               value={draft.reportingTo}
@@ -817,7 +823,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Age range</span>
-            <SearchableSelect
+            <SearchableSelect portalMenu
               name="ageRange"
               label="Age range"
               value={draft.ageRange}
@@ -830,7 +836,7 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>Marital Status</span>
-            <SearchableSelect name="maritalStatus" label="Marital Status" value={draft.maritalStatus || ""}
+            <SearchableSelect portalMenu name="maritalStatus" label="Marital Status" value={draft.maritalStatus || ""}
               options={['Any marital status', 'Divorced', 'Married', 'Single', 'Widowed']}
               placeholder="Select marital status" allowEmptyOption="Not specified" customLabel="marital status"
               onChange={value=>updateField('maritalStatus',value)} />
@@ -846,7 +852,7 @@ export default function EmployerJobPost({
 
         {guidedReady && <div className="ejp-form-actions">
           <button type="submit" className="ejp-primary-btn">
-            &#43; Review job
+            Create
           </button>
         </div>}
       </form>

@@ -42,7 +42,9 @@ import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { resolveEmployerLogo } from "./live-employers";
 import { validateRoleEmailSync } from "./email-validation";
-import { profileCities, maritalStatusOptions, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails, formatWhatsAppNumber, isValidWhatsAppNumber } from "./personal-details";
+import { profileCities, maritalStatusOptions, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
+import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
+import { countryCodeForPhone } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
@@ -1201,10 +1203,10 @@ export default function CandidateDashboard() {
   function validateStepData(stepIndex: number): string | null {
     if (stepIndex === 0) {
       if (!draft.fullName?.trim()) return "Please enter your full name.";
-      if (!/^\d{4} \d{7}$/.test(formatPhone(draft.contact || ""))) {
-        return "Please enter a valid 11-digit contact number.";
+      if (!isValidInternationalPhone(draft.contact || "")) {
+        return "Please enter a valid international contact number.";
       }
-      if (!isValidWhatsAppNumber(draft.whatsapp || "")) return "Please enter a valid WhatsApp number with country code.";
+      if (!isValidInternationalPhone(draft.whatsapp || "")) return "Please enter a valid international WhatsApp number.";
       const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
       if (!emailCheck.ok) return emailCheck.message;
       if (!draft.city?.trim()) return "Please select Address 1.";
@@ -1452,10 +1454,24 @@ export default function CandidateDashboard() {
       />
     </label>;
     if (name === "whatsapp") return <label className="dashboard-field"><span>{label}</span>
-      <input name="whatsapp" type="tel" required inputMode="tel" maxLength={18}
-        value={draft.whatsapp || ""} placeholder="+923001234567" pattern="[+][1-9][0-9]{7,14}"
-        title="Enter a WhatsApp number with country code, e.g. +923001234567."
-        onChange={event => setDraft(current => ({ ...current, whatsapp: formatWhatsAppNumber(event.target.value) }))} />
+      <InternationalPhoneInput
+        name="whatsapp"
+        value={draft.whatsapp || ""}
+        country={countryCodeForPhone(draft.whatsapp || "", draft.whatsappCountry || draft.country || "PK")}
+        required
+        placeholder="+92 300 1234567"
+        onChange={(value, country) => setDraft(current => ({ ...current, whatsapp: value, whatsappCountry: country }))}
+      />
+    </label>;
+    if (name === "contact") return <label className="dashboard-field"><span>{label}</span>
+      <InternationalPhoneInput
+        name="contact"
+        value={draft.contact || ""}
+        country={countryCodeForPhone(draft.contact || "", draft.contactCountry || draft.country || "PK")}
+        required
+        placeholder="+92 300 1234567"
+        onChange={(value, country) => setDraft(current => ({ ...current, contact: value, contactCountry: country }))}
+      />
     </label>;
     const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
     if (dob) return <label className="dashboard-field"><span>{label}</span>
@@ -1483,7 +1499,7 @@ export default function CandidateDashboard() {
           const field = event.currentTarget, raw = field.value;
           const caret = field.selectionStart;
           const digitsBefore = caret === null ? 0 : raw.slice(0, caret).replace(/\D/g, "").length;
-          const value = phone ? formatPhone(raw) : cnic ? formatCNIC(raw) : raw;
+          const value = cnic ? formatCNIC(raw) : raw;
           setDraft(current => ({ ...current, [name]: value, ...(dob ? { age: ageFromBirthDate(value) } : {}) }));
           if ((phone || cnic) && caret !== null) requestAnimationFrame(() => {
             let position = 0, digits = 0;
