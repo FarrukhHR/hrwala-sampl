@@ -521,3 +521,37 @@
 @media(max-width:380px){
  .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Consistent 12px body copy; headings keep their established hierarchy. */
+.candidate-profile-resume :where(
+  p,
+  li,
+  dt,
+  dd,
+  td,
+  th,
+  .candidate-cv-copy,
+  .resp-rich-content,
+  .candidate-resume-job-dates,
+  .candidate-resume-job-dates small,
+  .candidate-skillset-meta,
+  .candidate-academic-year,
+  .candidate-academic-year-value
+) {
+  font-size: 12px !important;
+}
+
+.candidate-profile-resume .resp-rich-content :where(p, div, li, span),
+.candidate-profile-resume .candidate-cv-copy :where(p, div, li, span) {
+  font-size: 12px !important;
+}
+
+.candidate-profile-resume :where(ul, ol) {
+  row-gap: 0;
+}
+
+.candidate-profile-resume :where(ul, ol) li {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  line-height: 1.8 !important;
+}
