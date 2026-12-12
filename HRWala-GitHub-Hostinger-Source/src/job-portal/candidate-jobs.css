@@ -785,3 +785,5 @@
  .candidate-jobs .candidate-job-status-dot{width:7px;height:7px}
  .candidate-jobs .candidate-job-side{grid-column:1/-1;padding-top:10px;border-top:1px solid #e8edf5;gap:8px}
 }
+
+.candidate-jobs .candidate-job-action.is-apply-action{font-weight:700}
