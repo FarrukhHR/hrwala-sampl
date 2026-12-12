@@ -95,7 +95,7 @@ export default function EmployerSettings({
       const { data, error: userError } = await supabase.auth.getUser();
       if (userError || !data.user?.email) { setNotice({ error: true, text: "Please sign in again to change your password." }); return; }
       const { error } = await supabase.auth.resetPasswordForEmail(data.user.email, {
-        redirectTo: `${window.location.origin}/login?intent=post`,
+        redirectTo: `${window.location.origin}/reset-password?intent=post`,
         captchaToken,
       });
       setNotice(

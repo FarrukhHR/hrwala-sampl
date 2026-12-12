@@ -6,6 +6,14 @@
 .candidate-dashboard *{box-sizing:border-box}
 html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-shared-header{position:relative;width:1440px;height:118px;margin:0 auto;zoom:calc(100cqw / 1440px)}
+@media (min-width:801px){
+  .candidate-dashboard .dashboard-shared-header .site-header-nav,
+  .employer-dashboard .dashboard-shared-header .site-header-nav{top:50px}
+  .candidate-dashboard .dashboard-shared-header .design-header-logo,
+  .employer-dashboard .dashboard-shared-header .design-header-logo{top:31px}
+  .candidate-dashboard .dashboard-shared-header .site-header-avatar,
+  .employer-dashboard .dashboard-shared-header .site-header-avatar{top:29.5px}
+}
 .candidate-dashboard .dashboard-shared-header .design-header-link[data-node-id="5:31"] span{color:#0144ab}
 .dashboard-shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;max-width:1384px;min-height:636px;margin:0 auto 28px;padding:24px;border-radius:20px;background:#eff5fd}
 .dashboard-sidebar h1{margin:2px 0 13px;text-align:center;font: 800 35px/1.35 "Poppins:Bold",DashboardPoppins,sans-serif;letter-spacing:-1.05px}
@@ -677,6 +685,12 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 }
 .candidate-dashboard[data-dashboard-section='profile'] .dashboard-profile {
   height: auto;
+}
+.candidate-dashboard.is-profile-summary .dashboard-content-panel.is-active > .candidate-profile-card,
+.candidate-dashboard.is-profile-summary .dashboard-content-panel.is-active > .candidate-profile-resume {
+  height: 100%;
+  min-height: 100%;
+  align-self: stretch;
 }
 .candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-form,
 .candidate-dashboard[data-dashboard-section='profile'] .dashboard-step-content,

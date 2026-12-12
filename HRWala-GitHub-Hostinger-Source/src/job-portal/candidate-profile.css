@@ -158,6 +158,13 @@
   .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
 }
 
+@media(min-width:801px){
+ .candidate-dashboard.is-profile-summary .candidate-profile-card.candidate-profile-resume{
+  min-height:100%;
+  height:100%;
+ }
+}
+
 /* Profile identity: circular portrait, clear contact rows and side video. */
 .candidate-profile-resume .candidate-profile-photo,
 .candidate-profile-resume .candidate-profile-initials{border-radius:50%;aspect-ratio:1;object-fit:cover;border:2px solid #dbe7f6}

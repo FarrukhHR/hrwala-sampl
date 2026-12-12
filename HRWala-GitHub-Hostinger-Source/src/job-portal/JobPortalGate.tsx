@@ -8,6 +8,7 @@ import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
 import SelectProfilePage from "./SelectProfilePage";
+const PasswordRecoveryPage = lazy(() => import("./PasswordRecoveryPage"));
 const PortalLoginPage = lazy(() => import("./PortalLoginPage"));
 const CandidateDashboard = lazy(() => import("./CandidateDashboard"));
 const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
@@ -24,6 +25,7 @@ const discoverPath = (path: string) => /^\/discover\/?$/.test(path);
 const isPortalRoute = (path: string) => path === "/" || portalPath(path);
 const selectProfilePath = (path: string) => /^\/select-profile\/?$/.test(path);
 const loginPath = (path: string) => /^\/login\/?$/.test(path);
+const recoveryPath = (path: string) => /^\/(?:forgot-password|reset-password)\/?$/.test(path);
 const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
 const employerDashboardPath = (path: string) => /^\/employer-dashboard\/?$/.test(path);
@@ -39,7 +41,7 @@ function hasRememberedVerifiedSession() {
 }
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(() => window.location.pathname);
+  const [path, setPath] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery" || new URLSearchParams(window.location.search).get("type") === "recovery" ? "/reset-password" : window.location.pathname);
   const routePath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const [employeePostNotice, setEmployeePostNotice] = useState(false);
   useEffect(() => {
@@ -178,7 +180,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
       publicPages.some(p=>p.path===routePath) || cityPages.some(p=>p.path===routePath) || /^\/jobs\/[^/]+$/.test(routePath) || allJobsPath(routePath) || candidatesPath(routePath) || isPortalRoute(routePath) ||
         selectProfilePath(routePath) ||
         loginPath(routePath) ||
-        signupPath(routePath) ||
+        signupPath(routePath) || recoveryPath(routePath) ||
         dashboardPath(routePath) ||
         employerDashboardPath(routePath) ||
         supportAdminPath(routePath) ||
@@ -218,7 +220,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   return (
     <div className="hrwala-route" key={path}>
       <Suspense fallback={<div role="status" style={{minHeight:"60vh",display:"grid",placeItems:"center",color:"#52647d",fontFamily:"DashboardPoppins, sans-serif",fontSize:14}}>Loading your page...</div>}>
-      {publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
+      {recoveryPath(path) ? <PasswordRecoveryPage key={path} mode={path.startsWith("/reset-password") ? "reset" : "request"} /> : publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />

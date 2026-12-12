@@ -81,7 +81,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const cvReadVersion = useRef(0);
   const cvAutofill = useRef<CvDraft>({});
   const [cvError, setCvError] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => new URLSearchParams(window.location.search).get("password") === "updated" ? "Password updated. Please log in with your new password." : "");
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -136,9 +136,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     };
   }, [employer, targetRole]);
 
-  function unavailable(event?: FormEvent) {
-    event?.preventDefault();
-    setMessage("Please enter your email on Sign Up / Account Settings, or contact hello@hrwala.net.");
+  function forgotPassword() {
+    history.pushState({ recoveryEmail: loginEmail.trim() }, "", `/forgot-password?intent=${intent}`);
+    window.dispatchEvent(new PopStateEvent("popstate"));
   }
 
   function syncDraftOnAuth(resolvedEmail: string, fullName: string, userCompanyName = "") {
@@ -609,7 +609,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
               <button className="portal-login-submit" type="submit" disabled={busy || cvReading || (captchaEnabled && !captchaToken)}>
                 {busy ? "Creating Profile..." : cvReading ? "Scanning CV..." : "Create Profile"}
               </button>
-              {message && <p className="portal-login-message" role="status">{message}</p>}
+              {message && <p className={`portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`} role="status">{message}</p>}
               <p className="portal-login-switch">
                 Already have an account?
                 <button type="button" onClick={() => showAuthMode("login")}>
@@ -680,7 +680,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   />
                   Remember me
                 </label>
-                <button type="button" onClick={() => unavailable()}>
+                <button type="button" onClick={forgotPassword}>
                   Forgot password?
                 </button>
               </div>
@@ -704,7 +704,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 </button>
               </p>
               {message && (
-                <p className="portal-login-message" role="status">
+                <p className={`portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`} role="status">
                   {message}
                 </p>
               )}

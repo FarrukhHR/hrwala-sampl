@@ -107,6 +107,7 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
     };
   }
 
+  if (clean === "/forgot-password" || clean === "/reset-password") return { title: "Reset Password | HRwala.net", description: "Securely reset your HRwala account password.", robots: "noindex, nofollow", canonical: `${SITE_ORIGIN}${clean}` };
   if (clean === "/login" || clean === "/job-portal/login") {
     return {
       title: "Log In | HRwala.net",

@@ -69,7 +69,7 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
       const { data, error: userError } = await supabase.auth.getUser();
       if (userError || !data.user?.email) { setNotice("Please sign in again to change your password."); return; }
       const { error } = await supabase.auth.resetPasswordForEmail(data.user.email,
-        { redirectTo: `${window.location.origin}/login?intent=find`, captchaToken });
+        { redirectTo: `${window.location.origin}/reset-password?intent=find`, captchaToken });
       setNotice(error ? error.message : "Password reset link sent to your email.");
     } catch {
       setNotice("Unable to send the reset email. Check your connection and try again.");

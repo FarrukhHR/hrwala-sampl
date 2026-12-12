@@ -839,3 +839,5 @@
 @media(prefers-reduced-motion:reduce){.portal-cv-scan-document::after{animation:none;top:16px}}
 .portal-cv-retry{align-self:center;border:1px solid #0144ab;border-radius:6px;background:#fff;color:#0144ab;padding:8px 12px;font:600 12px/1.4 DashboardPoppins,sans-serif;cursor:pointer}
 .portal-cv-retry:disabled{opacity:.6;cursor:wait}
+
+.portal-login-message.is-success { color: #16834c; }

@@ -193,6 +193,7 @@ export const server = http.createServer(async (req, res) => {
       return;
     }
     if ((route === "/login" || route === "/signup") && url.searchParams.get("intent") === "post") route += "-employer.html";
+    else if (route === "/forgot-password" || route === "/reset-password") route = "/login.html";
     else if (route === "/") route = "/index.html";
     else if (
       [
