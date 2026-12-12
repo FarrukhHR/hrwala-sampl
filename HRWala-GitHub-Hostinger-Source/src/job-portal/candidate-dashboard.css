@@ -1209,17 +1209,11 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 }
 .dashboard-network-empty{display:flex;align-items:center;gap:12px;padding:28px 0;color:#52647d;font-size:14px}
 .dashboard-network-empty .dashboard-nav-icon{width:28px;height:28px}
-.candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) .dashboard-network-section{
-  width:calc(100% - 48px);
-  margin-inline:auto;
-  padding-inline:24px;
-}
-@media(max-width:800px){
-  .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) .dashboard-network-section{
-    width:calc(100% - 16px);
-    padding-inline:18px;
-  }
-}
+/* Use the dashboard content frame once, without a second inset card. */
+.candidate-dashboard .dashboard-network-section{width:100%;max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;min-height:0}
+.candidate-dashboard .dashboard-network-section h2{margin:0 0 16px;padding:0;text-align:left}
+.candidate-dashboard .dashboard-network-empty{padding:18px 0;margin:0;gap:12px;align-items:center}
+.candidate-dashboard .dashboard-network-empty p{margin:0;font-size:14px;line-height:1.5}
 
 /* Align the first CV title and source; use consistent, quiet remove controls. */
 .dashboard-cv-details .dashboard-cv-section:first-child{padding-top:8px}
