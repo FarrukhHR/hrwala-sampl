@@ -505,16 +505,18 @@
 /* Separate main sections clearly while keeping the content within them compact. */
 .candidate-profile-resume .candidate-profile-section{padding-bottom:18px;margin-bottom:24px}
 .candidate-profile-resume .candidate-profile-section h2{margin-bottom:12px}
-.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;padding:0}
-.candidate-profile-resume .candidate-profile-personal dl>div{display:grid;grid-template-columns:minmax(115px,.7fr) minmax(0,1fr);align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f4}
+.candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 32px;padding:2px 0 0}
+.candidate-profile-resume .candidate-profile-personal dl>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;min-width:0}
 .candidate-profile-resume .candidate-profile-personal dt,
 .candidate-profile-resume .candidate-profile-personal dd{font-size:14px;line-height:1.5}
 .candidate-profile-resume .candidate-profile-personal dd{min-width:0}
-.candidate-profile-resume .candidate-profile-personal dl>div:last-child,
-.candidate-profile-resume .candidate-profile-personal dl>div:nth-last-child(2):nth-child(odd){border-bottom:0}
+.candidate-profile-resume .candidate-profile-personal dt{font-weight:700}
+@media(max-width:850px){
+ .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+}
 @media(max-width:650px){
- .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
- .candidate-profile-resume .candidate-profile-personal dl>div{grid-template-columns:minmax(105px,.65fr) minmax(0,1fr)}
- .candidate-profile-resume .candidate-profile-personal dl>div:nth-last-child(2):nth-child(odd){border-bottom:1px solid #edf0f4}
  .candidate-profile-resume .candidate-profile-section{margin-bottom:20px;padding-bottom:16px}
+}
+@media(max-width:380px){
+ .candidate-profile-resume .candidate-profile-personal dl{grid-template-columns:minmax(0,1fr)}
 }
