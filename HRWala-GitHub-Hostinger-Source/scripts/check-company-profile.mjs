@@ -15,7 +15,7 @@ assert.equal(professionalCompanyOverview({companyName:'Example',overview:short})
 let source=readFileSync('src/job-portal/EmployerProfile.tsx','utf8')
 .replace(/import "\.\/employer-profile.css";/,'')
 .replace(/import \{ professionalCompanyOverview \} from "\.\/company-overview";/,`import {professionalCompanyOverview} from "${overviewUrl}";`)
-.replace(/import \{ formatWhatsAppNumber \} from "\.\/personal-details";/,'const formatWhatsAppNumber = value => value.replace(/[^+0-9]/g, "");')
+.replace(/import \{ formatWhatsAppNumber, formatPhone \} from "\.\/personal-details";/,'const formatWhatsAppNumber = value => value.replace(/[^+0-9]/g, ""); const formatPhone = value => value;')
 .replace(/import \{ RichResponsibilities \} from '\.\/ResponsibilitiesEditor';/,'const RichResponsibilities = ({html}) => html;');
 let js=compile(source).replaceAll('"react/jsx-runtime"',JSON.stringify(import.meta.resolve('react/jsx-runtime'))).replaceAll('"react"',JSON.stringify(import.meta.resolve('react')));
 const {default:Profile}=await import(data(js));

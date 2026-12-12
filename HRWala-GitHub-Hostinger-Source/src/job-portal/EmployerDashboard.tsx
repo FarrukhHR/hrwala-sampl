@@ -1,5 +1,5 @@
 import { professionalCompanyOverview } from "./company-overview";
-import { formatWhatsAppNumber, isValidWhatsAppNumber } from "./personal-details";
+import { isValidWhatsAppNumber } from "./personal-details";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobFromRecord, updatePublishedJob } from "./live-jobs";
@@ -153,6 +153,7 @@ function readEmployerDraft(): EmployerDraft {
     return {
       ...merged,
       contact: formatPhone(merged.contact || ""),
+      whatsapp: formatPhone(merged.whatsapp || ""),
       ntn: formatNTN(merged.ntn || ""),
     };
   } catch {
@@ -300,6 +301,7 @@ export default function EmployerDashboard() {
         const source: EmployerDraft = useRemote ? { ...stored, ...remotePayload } : stored;
         const nextDraft: EmployerDraft = {
           ...source,
+          whatsapp: formatPhone(source.whatsapp || ""),
           companyName:
             source.companyName ||
             (typeof meta?.company_name === "string" ? meta.company_name : "") ||
@@ -708,7 +710,7 @@ export default function EmployerDashboard() {
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
 
-  function formattedFieldHandlers(fieldName: "contact" | "ntn", formatter: (value: string) => string) {
+  function formattedFieldHandlers(fieldName: "contact" | "whatsapp" | "ntn", formatter: (value: string) => string) {
     return {
       onKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => {
         const field = event.currentTarget;
@@ -796,7 +798,7 @@ export default function EmployerDashboard() {
     const trimmedWebsite = draft.website.trim();
     const trimmedOverview = professionalCompanyOverview(draft);
     if (draft.whatsapp && !isValidWhatsAppNumber(draft.whatsapp)) {
-      setNotice({ error: true, text: "Enter a valid WhatsApp number with country code." }); return;
+      setNotice({ error: true, text: "Enter a valid 11-digit WhatsApp number." }); return;
     }
 
     if (!trimmedCompany) {
@@ -848,7 +850,7 @@ export default function EmployerDashboard() {
       ...draft,
       companyName: trimmedCompany,
       contact: formattedContact,
-      whatsapp: formatWhatsAppNumber(draft.whatsapp || ""),
+      whatsapp: formatPhone(draft.whatsapp || ""),
       email: trimmedEmail,
       ntn: formattedNtn,
       address: trimmedAddress,
@@ -1031,9 +1033,10 @@ export default function EmployerDashboard() {
 
                     <label className="dashboard-field">
                       <span>WhatsApp number</span>
-                      <input name="whatsapp" type="tel" inputMode="tel" maxLength={18}
-                        value={draft.whatsapp || ""} placeholder="+923001234567"
-                        onChange={event => setDraft(current => ({ ...current, whatsapp: formatWhatsAppNumber(event.target.value) }))} />
+                      <input name="whatsapp" type="tel" inputMode="numeric" maxLength={16}
+                        pattern="[0-9]{4} [0-9]{7}" title="Enter an 11-digit WhatsApp number."
+                        value={draft.whatsapp || ""} placeholder="0300 1234567"
+                        {...formattedFieldHandlers("whatsapp", formatPhone)} />
                     </label>
 
                     <label className="dashboard-field">

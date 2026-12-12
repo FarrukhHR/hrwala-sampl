@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { professionalCompanyOverview } from "./company-overview";
-import { formatWhatsAppNumber } from "./personal-details";
+import { formatWhatsAppNumber, formatPhone } from "./personal-details";
 import "./employer-profile.css";
 
 export type EmployerProfileData = {
@@ -163,7 +163,7 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
               <dd>{phone ? <a href={`tel:${phone}`}>{profile.contact}</a> : "Not provided"}</dd>
             </div>
             {whatsapp && <div className="employer-info-row is-compact">
-              <dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{profile.whatsapp}</a></dd>
+              <dt>WhatsApp</dt><dd><a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{formatPhone(profile.whatsapp || "")}</a></dd>
             </div>}
             <div className="employer-info-row is-compact">
               <dt>Address</dt>
