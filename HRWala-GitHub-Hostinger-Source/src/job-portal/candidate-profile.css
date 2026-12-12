@@ -587,3 +587,9 @@
 .candidate-profile-resume .candidate-cv-group-innovations :is(ul,ol){row-gap:0;margin-top:0;margin-bottom:0}
 .candidate-profile-resume .candidate-cv-group-innovations :is(p,li){margin-top:0 !important;margin-bottom:0 !important}
 .candidate-profile-resume .candidate-cv-group-innovations .candidate-cv-copy p+p{margin-top:2px !important}
+
+/* Match the lower sections to Executive Profile body typography. */
+.candidate-profile-resume :is(.candidate-cv-group-executive,.candidate-cv-group-innovations,.candidate-profile-skillset-sec) :is(.candidate-cv-copy,.resp-rich-content,p,li,td,div,span,strong,b,em,a){
+  font-family:DashboardPoppins,sans-serif !important;
+  font-size:12px !important;
+}
