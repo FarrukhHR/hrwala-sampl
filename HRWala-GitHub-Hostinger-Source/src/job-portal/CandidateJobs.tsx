@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
 import {
   APPLICATION_STATUS_META,
+  readApplications,
   subscribeApplications,
   type JobApplication,
 } from "./applications";
@@ -18,6 +19,7 @@ import JobPreviewSheet from "./JobPreviewSheet";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 import { formatJobDeadline } from "./EmployerJobPost";
 import { jobTypeLabel } from "./job-format";
+import { readPrerenderJobs } from "./prerender-data";
 import "./candidate-jobs.css";
 
 const tabs = [
@@ -44,12 +46,11 @@ export default function CandidateJobs() {
     return id ? { jobId: id } : null;
   });
   const [tab, setTab] = useState(0);
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const [jobs, setJobs] = useState<Job[]>(readPrerenderJobs);
   const [saved, setSaved] = useState<Job[]>([]);
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [logoMap, setLogoMap] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Job | null>(null);
-  const [error, setError] = useState("");
   const [cleared, setCleared] = useState(false);
   const [alertOpen,setAlertOpen]=useState(false);
   const [rule,setRule]=useState<AlertRule>(defaultAlertRule);
@@ -74,31 +75,14 @@ export default function CandidateJobs() {
 
   useEffect(() => {
     let active = true;
-    async function sync() {
+    async function syncApplications() {
       try {
-        const [
-          rows,
-          apps,
-          employers,
-          {
-            data: { user },
-          },
-        ] = await Promise.all([
-          listPublicJobs(),
-          loadRemoteApplications(),
-          listEmployerProfiles().catch(() => []),
+        const [apps, { data: { user } }] = await Promise.all([
+          loadRemoteApplications().catch(() => readApplications()),
           supabase.auth.getUser(),
         ]);
         if (!active) return;
-        setJobs(rows);
         setApplications(apps);
-        const logos: Record<string, string> = {};
-        for (const emp of employers) {
-          const key = emp.companyName.trim().toLowerCase();
-          if (key && emp.logoUrl) logos[key] = emp.logoUrl;
-        }
-        setLogoMap(logos);
-        setError("");
         if (user) {
           try {
             setSaved(JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${user.id}`) || "[]"));
@@ -107,12 +91,12 @@ export default function CandidateJobs() {
           }
         }
       } catch {
-        if (active) setError("Unable to load your jobs. Please try again.");
+        if (active) setApplications(readApplications());
       }
     }
-    void sync();
+    void syncApplications();
     const update = () => {
-      void sync();
+      void syncApplications();
     };
     const unsub = subscribeApplications(update);
     window.addEventListener("hrwala-saved-jobs-updated", update);
@@ -124,6 +108,29 @@ export default function CandidateJobs() {
       window.removeEventListener("focus", update);
     };
   }, []);
+
+  useEffect(() => {
+    if (tab === 0) return;
+    let active = true;
+    async function loadOptionalJobData() {
+      const [rows, employers] = await Promise.all([
+        listPublicJobs().catch(() => jobs),
+        listEmployerProfiles().catch(() => []),
+      ]);
+      if (!active) return;
+      setJobs(rows);
+      const logos: Record<string, string> = {};
+      for (const emp of employers) {
+        const key = emp.companyName.trim().toLowerCase();
+        if (key && emp.logoUrl) logos[key] = emp.logoUrl;
+      }
+      setLogoMap(logos);
+    }
+    void loadOptionalJobData();
+    return () => {
+      active = false;
+    };
+  }, [tab]);
 
   const jobById = useMemo(() => {
     const map = new Map<string, Job>();
@@ -242,8 +249,6 @@ export default function CandidateJobs() {
       </div>
       <div className="candidate-jobs-divider" aria-hidden="true" />
       <div className="candidate-jobs-content" key={tab}>
-        {error && <p role="alert">{error}</p>}
-
         <div className="candidate-job-list">
           {tab === 0 &&
             applications.map((app) => {
