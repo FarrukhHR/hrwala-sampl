@@ -1,0 +1,15 @@
+.application-celebration{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;overflow:hidden;background:#ffffffdb;backdrop-filter:blur(5px);outline:none;animation:application-celebration-away 250ms ease 2550ms forwards}
+.application-confetti{position:absolute;left:50%;top:46%;width:0;height:0;pointer-events:none}
+.application-confetti i{position:absolute;left:-4px;top:-5px;width:8px;height:12px;border-radius:2px;background:var(--color);opacity:0;animation:application-confetti-burst 1050ms cubic-bezier(.16,.7,.36,1) var(--delay) both}
+.application-confetti i:nth-child(3n){width:7px;height:7px;border-radius:50%}
+.application-confirmed{text-align:center;color:#16834c;font-family:DashboardPoppins,sans-serif;opacity:0;animation:application-confirmed-in 350ms ease 900ms forwards}
+.application-confirmed svg{display:block;width:112px;height:112px;margin:auto;overflow:visible}
+.application-confirmed-fill{fill:#edf9f1}
+.application-confirmed-ring{stroke:#20a562;stroke-width:3;stroke-dasharray:277;stroke-dashoffset:277;transform-origin:50% 50%;transform:rotate(-90deg);animation:application-confirmed-draw 500ms ease 1000ms forwards}
+.application-confirmed-tick{stroke:#168c51;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:65;stroke-dashoffset:65;animation:application-confirmed-draw 350ms ease 1400ms forwards}
+.application-confirmed p{margin:16px 0 0;font-size:17px;font-weight:600;line-height:1.5}
+@keyframes application-confetti-burst{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.3)}12%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--rotation)) scale(.7)}}
+@keyframes application-confirmed-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes application-confirmed-draw{to{stroke-dashoffset:0}}
+@keyframes application-celebration-away{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.application-confetti{display:none}.application-confirmed{animation:none;opacity:1}.application-confirmed-ring,.application-confirmed-tick{animation:none;stroke-dashoffset:0}.application-celebration{backdrop-filter:none}}

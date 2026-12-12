@@ -11,6 +11,7 @@ import { supabase } from "../supabase";
 import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
 import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
+import ApplicationCelebration from "./ApplicationCelebration";
 const assets = "/assets/job-listings/";
 function ApplicationIcon({ cv = false }: { cv?: boolean }) {
   return (
@@ -96,10 +97,12 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     document.body.style.overflow = "hidden";
     sheet.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const key = (e: KeyboardEvent) => {
+      if (success && e.key === "Tab") { e.preventDefault(); return; }
       if (e.key === "Escape") {
         e.preventDefault();
         if (!busy) {
-          if (companyOpen) setCompanyOpen(false);
+          if (success) close();
+          else if (companyOpen) setCompanyOpen(false);
           else if (applyOpen) setApplyOpen(false);
           else close();
         }
@@ -136,7 +139,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       if (root) root.inert = !!wasInert;
       previous?.focus({ preventScroll: true });
     };
-  }, [applyOpen, busy, companyOpen]);
+  }, [applyOpen, busy, companyOpen, success]);
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   useEffect(() => {
     if (applyOpen) apply.current?.querySelector<HTMLButtonElement>("button")?.focus();
@@ -345,7 +348,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           </>}
         </div>
       </div>
-        {applyOpen && (
+        {applyOpen && !success && (
           <div className="job-apply-backdrop">
             <div
               ref={apply}
@@ -356,7 +359,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
             >
               <div className="job-apply-header">
                 <div className="job-apply-heading">
-                  <h2 id="apply-title">{success ? "Application sent" : "Apply for this job"}</h2>
+                  <h2 id="apply-title">Apply for this job</h2>
                   <p className="job-apply-subtitle">
                     <span className="job-apply-role">{job.title}</span>
                     <span className="job-apply-dot" aria-hidden="true">·</span>
@@ -381,7 +384,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   </svg>
                 </button>
               </div>
-              {!success ? (
+              {
                 <>
                   <div className="job-application-options">
                     <div className="job-send-profile">
@@ -503,32 +506,11 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                     </button>
                   </div>
                 </>
-              ) : (
-                <div className="job-apply-success">
-                  <div className="job-apply-success-icon" aria-hidden="true">
-                    <CheckIcon size={26} />
-                  </div>
-                  <p role="status">{message || "Your application has been submitted."}</p>
-                  <div className="job-apply-success-actions">
-                    <button
-                      type="button"
-                      className="job-apply-secondary"
-                      onClick={() => {
-                        setApplyOpen(false);
-                        setCompanyOpen(true);
-                      }}
-                    >
-                      View Company Profile
-                    </button>
-                    <button type="button" className="jobs-primary" onClick={() => setApplyOpen(false)}>
-                      Done
-                    </button>
-                  </div>
-                </div>
-              )}
+              }
             </div>
           </div>
         )}
+        {success && <ApplicationCelebration onComplete={close} />}
     </div>,
     document.body,
   );
