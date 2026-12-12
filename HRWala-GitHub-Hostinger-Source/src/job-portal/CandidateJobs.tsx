@@ -299,8 +299,12 @@ export default function CandidateJobs() {
 
                   </div>
 
-                  <p className="candidate-job-date candidate-job-applied-date">{app.appliedDate}</p>
+                  <div className="candidate-job-date candidate-job-applied-date">
+                    <span className="candidate-job-meta-label">Applied on</span>
+                    <span className="candidate-job-date-value"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><rect x="3" y="4.5" width="14" height="13" rx="2"/><path d="M6 2.5v4m8-4v4M3 9h14"/></svg>{app.appliedDate}</span>
+                  </div>
                   <div className="candidate-job-status-stack">
+                    <span className="candidate-job-meta-label">Application status</span>
                     <span
                       className="candidate-job-status"
                       style={{ color: "#263c59" }}
