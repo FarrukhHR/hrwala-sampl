@@ -135,6 +135,13 @@
   margin: 0;
   padding: 0.625vw 30px 48px;
 }
+.candidate-access-disabled{
+  max-width:620px;margin:80px auto;padding:28px 32px;border:1px solid #dbe5f4;
+  border-radius:16px;background:#f8fbff;text-align:center;color:#1f2f48
+}
+.candidate-access-disabled strong{display:block;color:#0144ab;font-size:20px}
+.candidate-access-disabled p{margin:8px 0 0;color:#65758a;font-size:14px}
+
 .all-jobs-search {
   display: flex;
   align-items: center;

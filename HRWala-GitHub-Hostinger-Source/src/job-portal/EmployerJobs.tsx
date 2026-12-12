@@ -8,6 +8,7 @@ import { employeeSearchHref } from "./employee-search";
 type Props = {
   jobs: PostedJobRecord[];
   applications: JobApplication[];
+  candidateAccessEnabled?: boolean;
   fallbackCompanyName?: string;
   onPostJob: () => void;
   onEditJob: (job:PostedJobRecord)=>void;
@@ -22,6 +23,7 @@ const statusCaretSrc = "/assets/portal-account/employer-status-caret.svg";
 export default function EmployerJobs({
   jobs,
   applications,
+  candidateAccessEnabled = true,
   fallbackCompanyName,
   onEditJob,
   onViewJob,
@@ -56,7 +58,13 @@ export default function EmployerJobs({
       <header className="ejobs-head">
         <h2>Jobs Posted</h2>
         <div className="ejobs-head-actions">
-          <button type="button" className="ejobs-search-btn" onClick={onSearchCandidates}>
+          <button
+            type="button"
+            className="ejobs-search-btn"
+            onClick={onSearchCandidates}
+            disabled={!candidateAccessEnabled}
+            title={candidateAccessEnabled ? "Search Candidates" : "Post at least one job to unlock candidate search"}
+          >
             Search Candidates
           </button>
           <button type="button" className="ejobs-post-btn" onClick={onPostJob}>
@@ -199,8 +207,13 @@ export default function EmployerJobs({
                     <a
                       className="ejobs-search-employees"
                       href={searchHref}
+                      aria-disabled={!candidateAccessEnabled}
                       aria-label={`Search candidate for ${job.jobTitle}`}
                       onClick={(event) => {
+                        if (!candidateAccessEnabled) {
+                          event.preventDefault();
+                          return;
+                        }
                         if (
                           event.defaultPrevented ||
                           event.button !== 0 ||

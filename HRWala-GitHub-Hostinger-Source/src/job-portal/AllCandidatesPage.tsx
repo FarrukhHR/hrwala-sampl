@@ -16,6 +16,8 @@ import {
 } from "./live-candidates";
 import "./job-portal.css";
 import "./public-jobs.css";
+import { supabase } from "../supabase";
+import { loadEmployerJobs } from "./live-jobs";
 
 import {
   emptyEmployeeFilters as empty,
@@ -30,6 +32,7 @@ import {
 
 
 export default function AllCandidatesPage() {
+  const [candidateAccess, setCandidateAccess] = useState<"checking" | "allowed" | "disabled">("checking");
   const params = new URLSearchParams(window.location.search);
   const initialRelated = readJobMatchSpec(params);
   const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(readCachedEmployeeDirectory);
@@ -48,6 +51,28 @@ export default function AllCandidatesPage() {
     initialRelated ? empty : readEmployeeFilters(params),
   );
   const [visible, setVisible] = useState(24);
+
+  useEffect(() => {
+    let active = true;
+    async function checkAccess() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active) return;
+      if (!user) {
+        setCandidateAccess("disabled");
+        return;
+      }
+      try {
+        const jobs = await loadEmployerJobs();
+        setCandidateAccess(jobs.length > 0 ? "allowed" : "disabled");
+      } catch {
+        setCandidateAccess("disabled");
+      }
+    }
+    void checkAccess();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function refresh() {
     if (request.current && !request.current.signal.aborted) return;
@@ -74,6 +99,7 @@ export default function AllCandidatesPage() {
   }
 
   useEffect(() => {
+    if (candidateAccess !== "allowed") return;
     void refresh();
     const update = () => {
       void refresh();
@@ -91,7 +117,7 @@ export default function AllCandidatesPage() {
       window.removeEventListener("hrwala-profile-updated", update);
       window.removeEventListener("focus", update);
     };
-  }, []);
+  }, [candidateAccess]);
 
   const expansions=useEnhancedSearch(search.query);
   const ranked = useMemo<
@@ -200,6 +226,20 @@ export default function AllCandidatesPage() {
       </label>
     );
   };
+
+  if (candidateAccess !== "allowed") {
+    return (
+      <div className="all-jobs-page employee-directory">
+        <PublicPageHeader />
+        <main className="all-jobs-main">
+          <section className="candidate-access-disabled" role="status" aria-live="polite">
+            <strong>{candidateAccess === "checking" ? "Checking candidate access..." : "Candidate access disabled"}</strong>
+            {candidateAccess === "disabled" && <p>Post at least one job to unlock candidate search.</p>}
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="all-jobs-page employee-directory">

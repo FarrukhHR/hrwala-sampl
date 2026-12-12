@@ -1,15 +1,15 @@
 {
   "https://hrwala.net/": {
-    "hash": "df175eea6f961842608095d9911158d2484ac750484c15e4e0a14c4c1a53df3a",
-    "lastmod": "2026-12-12T08:30:25.805Z"
+    "hash": "c543ca1e251deb33ab8a649613385c1dcf813cd38f60c351795d0598eb743cc6",
+    "lastmod": "2026-12-12T13:36:30.475Z"
   },
   "https://hrwala.net/discover": {
     "hash": "9138df5156df98b3cf3f5d9624741e75cd17362fddd50e1f3fc4b2ccfa7e7520",
     "lastmod": "2026-12-10T17:35:26.058Z"
   },
   "https://hrwala.net/jobs": {
-    "hash": "0096e5002507ea6d6423bebc9ea8df87135a1aed92587fe06c4713a3bdfb2691",
-    "lastmod": "2026-12-12T08:30:25.809Z"
+    "hash": "83871185b8f4b4767ac9e2e5518be698512e358e1cd46a5454512b2ec3c17802",
+    "lastmod": "2026-12-12T13:36:30.479Z"
   },
   "https://hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -106,5 +106,9 @@
   "https://hrwala.net/jobs/supervisor-peshawarbarracks-peshawar--4841c108-f218-4cd0-beb6-a77d04227100": {
     "hash": "03b700e712875ba3e834e5acb958892ed13c6fa8c4beba47f1867c9386c6cdc9",
     "lastmod": "2026-12-12T08:25:36.151Z"
+  },
+  "https://hrwala.net/jobs/waiter-peshawarbarracks-peshawar--749cc5b1-1e8a-4f37-ba3b-73599276cdae": {
+    "hash": "2a5618db9376cf2e61176ecc1fc829993529cac5a2f226b6588ca96276290d31",
+    "lastmod": "2026-12-12T13:36:30.480Z"
   }
 }

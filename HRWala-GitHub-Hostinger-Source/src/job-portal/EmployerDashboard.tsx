@@ -879,6 +879,7 @@ export default function EmployerDashboard() {
 
   const sectionKey = sectionKeys[activeSection] || "company-profile";
   const isEditMode = sessionStorage.getItem("hrwala-employer-profile-mode") === "edit";
+  const candidateAccessEnabled = postedJobs.length > 0;
 
   return (
     <div
@@ -903,14 +904,14 @@ export default function EmployerDashboard() {
             </summary>
             <div className="dashboard-menu-panel">
               {sidebarItems.map((item, index) => {
-                const isLocked = !isProfileComplete && index > 0 && index < 5;
+                const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
                 const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
                 return (
                   <button
                     key={item}
                     type="button"
                     disabled={isLocked}
-                    title={isLocked ? "Complete Company Profile to unlock" : item}
+                    title={isLocked ? (index === 3 ? "Post at least one job to unlock candidate search" : "Complete Company Profile to unlock") : item}
                   aria-label={item}
                     className={index === activeSection ? "is-active" : ""}
                     aria-current={index === activeSection ? "page" : undefined}
@@ -938,14 +939,14 @@ export default function EmployerDashboard() {
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
-              const isLocked = !isProfileComplete && index > 0 && index < 5;
+              const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
               const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
               return (
                 <button
                   key={item}
                   type="button"
                   disabled={isLocked}
-                  title={isLocked ? "Complete Company Profile to unlock" : item}
+                  title={isLocked ? (index === 3 ? "Post at least one job to unlock candidate search" : "Complete Company Profile to unlock") : item}
                   aria-label={item}
                   className={index === activeSection ? "is-active" : ""}
                   aria-current={index === activeSection ? "page" : undefined}
@@ -1225,11 +1226,17 @@ export default function EmployerDashboard() {
             <EmployerJobs
               jobs={postedJobs}
               applications={applications}
+              candidateAccessEnabled={candidateAccessEnabled}
               fallbackCompanyName={savedProfile.companyName}
               onEditJob={job=>{setEditJob(job);selectSection(1);}}
               onViewJob={setViewJob}
               onPostJob={() => {setEditJob(null);selectSection(1);}}
               onSearchCandidates={() => {
+                if (!candidateAccessEnabled) {
+                  setNotice({ error: true, text: "Post at least one job to unlock candidate search." });
+                  selectSection(1);
+                  return;
+                }
                 history.pushState({}, "", "/candidates");
                 window.dispatchEvent(new PopStateEvent("popstate"));
                 window.scrollTo({ top: 0, behavior: "auto" });

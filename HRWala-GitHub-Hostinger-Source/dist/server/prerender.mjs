@@ -1155,11 +1155,20 @@ function normalizePersonalDetails(draft) {
 		gender,
 		maritalStatus,
 		dependents,
+		...draft.whatsapp !== void 0 ? { whatsapp: formatWhatsAppNumber(draft.whatsapp) } : {},
 		contact: formatPhone(draft.contact || ""),
 		cnic: formatCNIC(draft.cnic || ""),
 		dob: normalizeBirthDate(draft.dob || ""),
 		age: ageFromBirthDate(draft.dob || "")
 	};
+}
+/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
+function formatWhatsAppNumber(value) {
+	const raw = value.trim();
+	const digits = raw.replace(/\D/g, "").slice(0, 17);
+	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
+	if (raw.startsWith("00")) return "+" + digits.slice(2);
+	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
 }
 // src/job-portal/live-jobs.ts
 var JOBS_EVENT = "hrwala-jobs-updated";
@@ -1456,6 +1465,48 @@ function alphabeticalOptions(options, label) {
 var codes = "AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
 var names = new Intl.DisplayNames(["en"], { type: "region" });
 [...new Set(codes.map((code) => names.of(code) || code))];
+// src/job-portal/rich-text-year-columns.ts
+/** Align space-separated title/year rows without changing saved editor content. */
+function alignRichTextYearColumns(html) {
+	if (typeof document === "undefined") return html;
+	const root = document.createElement("div");
+	root.innerHTML = html;
+	for (const block of Array.from(root.querySelectorAll("li,p,div"))) {
+		if (block.querySelector("li,p,div")) continue;
+		const text = block.textContent || "";
+		const separator = /[ \u00a0\t]{2,}(?=(?:19|20)\d{2}\s*[:|])/.exec(text);
+		if (!separator || !text.slice(0, separator.index).trim()) continue;
+		const nodes = [];
+		const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+		let node;
+		while (node = walker.nextNode()) nodes.push(node);
+		const point = (offset) => {
+			for (const node of nodes) {
+				const length = node.textContent?.length || 0;
+				if (offset <= length) return [node, offset];
+				offset -= length;
+			}
+			return [block, block.childNodes.length];
+		};
+		const left = document.createRange(), right = document.createRange();
+		left.selectNodeContents(block);
+		left.setEnd(...point(separator.index));
+		right.selectNodeContents(block);
+		right.setStart(...point(separator.index + separator[0].length));
+		const row = document.createElement("span");
+		row.className = "profile-year-columns";
+		for (const range of [left, right]) {
+			const cell = document.createElement("span");
+			cell.append(range.cloneContents());
+			row.append(cell);
+		}
+		block.replaceChildren(row);
+		block.removeAttribute("data-tab-indent");
+		block.style.removeProperty("padding-left");
+		block.style.removeProperty("text-indent");
+	}
+	return root.innerHTML;
+}
 // src/job-portal/ResponsibilitiesEditor.tsx
 var HTML_TAG_RE = /<\/?(?:ul|ol|li|p|div|br|strong|b|span|em|i|u|s|blockquote|font|h[1-6])\b/i;
 function escapeHtml(text) {
@@ -1644,8 +1695,9 @@ function normalizeResponsibilitiesHtml(raw) {
 	closeList();
 	return sanitizeResponsibilitiesHtml(parts.join(""));
 }
-function RichResponsibilities({ html, fallback = "Not provided" }) {
-	const normalized = normalizeResponsibilitiesHtml(html || "");
+function RichResponsibilities({ html, fallback = "Not provided", alignYearColumns = false }) {
+	const sanitized = normalizeResponsibilitiesHtml(html || "");
+	const normalized = alignYearColumns ? alignRichTextYearColumns(sanitized) : sanitized;
 	if (!normalized) return /* @__PURE__ */ jsx("span", { children: fallback });
 	return /* @__PURE__ */ jsx("div", {
 		className: "resp-rich-content",
@@ -2445,6 +2497,70 @@ function AppliedCompanyProfile({ jobId, fallback, onClose, backLabel = "Back to 
 		})]
 	});
 }
+// src/job-portal/ApplicationCelebration.tsx
+function ApplicationCelebration({ onComplete }) {
+	const complete = useRef(onComplete);
+	complete.current = onComplete;
+	const overlay = useRef(null);
+	useEffect(() => {
+		overlay.current?.focus({ preventScroll: true });
+		const timer = window.setTimeout(() => complete.current(), 2800);
+		return () => window.clearTimeout(timer);
+	}, []);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "application-celebration",
+		ref: overlay,
+		tabIndex: -1,
+		"aria-label": "Application submitted successfully",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "application-confetti",
+			"aria-hidden": "true",
+			children: Array.from({ length: 32 }, (_, index) => {
+				const angle = index * Math.PI * 2 / 32;
+				const radius = 120 + index % 4 * 28;
+				return /* @__PURE__ */ jsx("i", { style: {
+					"--x": `${Math.cos(angle) * radius}px`,
+					"--y": `${Math.sin(angle) * radius}px`,
+					"--rotation": `${index * 47}deg`,
+					"--delay": `${index % 4 * 45}ms`,
+					"--color": [
+						"#0144ab",
+						"#f6ac04",
+						"#16a36b",
+						"#76a9ef"
+					][index % 4]
+				} }, index);
+			})
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "application-confirmed",
+			role: "status",
+			"aria-live": "polite",
+			children: [/* @__PURE__ */ jsxs("svg", {
+				viewBox: "0 0 100 100",
+				fill: "none",
+				"aria-hidden": "true",
+				children: [
+					/* @__PURE__ */ jsx("circle", {
+						className: "application-confirmed-fill",
+						cx: "50",
+						cy: "50",
+						r: "44"
+					}),
+					/* @__PURE__ */ jsx("circle", {
+						className: "application-confirmed-ring",
+						cx: "50",
+						cy: "50",
+						r: "44"
+					}),
+					/* @__PURE__ */ jsx("path", {
+						className: "application-confirmed-tick",
+						d: "m29 50 14 14 28-29"
+					})
+				]
+			}), /* @__PURE__ */ jsx("p", { children: "Applied successfully" })]
+		})]
+	});
+}
 // src/job-portal/JobPreviewSheet.tsx
 var assets$1 = "/assets/job-listings/";
 function ApplicationIcon({ cv = false }) {
@@ -2583,10 +2699,15 @@ function JobPreviewSheet({ job, onClose }) {
 		document.body.style.overflow = "hidden";
 		sheet.current?.querySelector("button")?.focus();
 		const key = (e) => {
+			if (success && e.key === "Tab") {
+				e.preventDefault();
+				return;
+			}
 			if (e.key === "Escape") {
 				e.preventDefault();
 				if (!busy) {
-					if (companyOpen) setCompanyOpen(false);
+					if (success) close();
+					else if (companyOpen) setCompanyOpen(false);
 					else if (applyOpen) setApplyOpen(false);
 					else close();
 				}
@@ -2615,7 +2736,8 @@ function JobPreviewSheet({ job, onClose }) {
 	}, [
 		applyOpen,
 		busy,
-		companyOpen
+		companyOpen,
+		success
 	]);
 	useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 	useEffect(() => {
@@ -2690,395 +2812,369 @@ function JobPreviewSheet({ job, onClose }) {
 		onClick: (e) => {
 			if (e.target === e.currentTarget) close();
 		},
-		children: [/* @__PURE__ */ jsx("div", {
-			ref: sheet,
-			role: "dialog",
-			"aria-modal": "true",
-			"aria-labelledby": companyOpen ? void 0 : "job-preview-title",
-			"aria-label": companyOpen ? "Company profile" : void 0,
-			className: "job-preview-sheet",
-			children: /* @__PURE__ */ jsx("div", {
-				ref: content,
-				className: "job-preview-content",
-				"aria-hidden": applyOpen || void 0,
-				inert: applyOpen || void 0,
-				children: companyOpen ? /* @__PURE__ */ jsx(AppliedCompanyProfile, {
-					jobId: job.id,
-					onClose: () => setCompanyOpen(false),
-					backLabel: "Back to job"
-				}) : /* @__PURE__ */ jsxs(Fragment, { children: [
-					/* @__PURE__ */ jsxs("button", {
-						type: "button",
-						className: "job-back",
-						onClick: close,
-						children: [/* @__PURE__ */ jsx("img", {
-							src: `${assets$1}back.svg`,
-							alt: ""
-						}), "Back to jobs"]
-					}),
-					/* @__PURE__ */ jsxs("section", {
-						className: "job-summary",
-						children: [/* @__PURE__ */ jsxs("div", { children: [
-							/* @__PURE__ */ jsx("h1", {
-								id: "job-preview-title",
-								children: job.title
-							}),
-							/* @__PURE__ */ jsxs("p", { children: [
-								job.company,
-								" · ",
-								job.city
-							] }),
-							/* @__PURE__ */ jsxs("div", {
-								className: "job-tags",
-								children: [
-									/* @__PURE__ */ jsx("span", { children: jobTypeLabel(job.type) }),
-									/* @__PURE__ */ jsx("span", { children: job.remote ? "Remote" : jobWorkMode(job.type, job.city) }),
-									job.experience && /* @__PURE__ */ jsx("span", {
-										className: "job-experience-tag",
-										children: formatExperienceLabel(job.experience)
-									})
-								]
-							})
-						] }), /* @__PURE__ */ jsxs("div", {
-							className: "job-summary-action",
-							children: [
-								/* @__PURE__ */ jsx("strong", { children: salaryLabel(record?.salaryRange) || "Salary not disclosed" }),
-								/* @__PURE__ */ jsx("p", { children: record?.timeline ? `Apply by ${formatJobDeadline(record.timeline)}` : "Applications open" }),
-								/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("button", {
-									type: "button",
-									className: "jobs-primary",
-									onClick: () => void beginApply(),
-									disabled: !record || isEmployer || record.status === "Closed",
-									title: isEmployer ? "Employer accounts cannot apply for jobs" : void 0,
-									children: record?.status === "Closed" ? "Applications closed" : "Apply now"
-								}), /* @__PURE__ */ jsxs("button", {
-									type: "button",
-									className: "jobs-save",
-									onClick: () => void save(),
-									"aria-pressed": saved,
-									children: [/* @__PURE__ */ jsx("img", {
-										src: `${assets$1}save.svg`,
-										alt: ""
-									}), saved ? "Saved" : "Save job"]
-								})] }),
-								isEmployer && /* @__PURE__ */ jsx("p", {
-									className: "job-employer-note",
-									children: "Signed in as Employer — only candidate accounts can apply for jobs."
-								})
-							]
-						})]
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "job-preview-columns",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "job-role-copy",
-							children: [
-								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "About the role" }), /* @__PURE__ */ jsx(JobCopy, { text: job.description || record?.roleSpecs || "No description provided." })] }),
-								job.description?.trim() && record?.roleSpecs?.trim() && record.roleSpecs.replace(/\s+/g, " ").trim() !== job.description.replace(/\s+/g, " ").trim() && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll do" }), /* @__PURE__ */ jsx(JobCopy, { text: record.roleSpecs })] }),
-								/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll need" }), /* @__PURE__ */ jsx("ul", { children: [
-									formatExperienceLabel(job.experience),
-									record?.education,
-									record?.certification,
-									record?.skills,
-									record?.technicalSkills,
-									record?.licenseRegistration
-								].filter(Boolean).map((v, i) => /* @__PURE__ */ jsx("li", { children: v }, i)) })] }),
-								record?.benefits && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Benefits" }), /* @__PURE__ */ jsx(JobCopy, { text: record.benefits })] })
-							]
-						}), /* @__PURE__ */ jsxs("aside", {
-							className: "job-details",
-							children: [/* @__PURE__ */ jsxs("div", {
-								className: "job-details-heading",
-								children: [/* @__PURE__ */ jsx("h2", { children: "Job details" }), /* @__PURE__ */ jsxs("span", { children: [
-									remainingVacancies,
-									" open ",
-									remainingVacancies === 1 ? "position" : "positions"
-								] })]
-							}), /* @__PURE__ */ jsx("dl", { children: [
-								["Department", job.role],
-								["Industry", job.sector],
-								["Job level", record?.jobLevel],
-								["Age range", record?.ageRange || "Open to all ages"],
-								["Reports to", record?.reportingTo || "Not specified"]
-							].map(([label, value]) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: value || "Not specified" })] }, label)) })]
-						})]
-					}),
-					message && !applyOpen && /* @__PURE__ */ jsx("p", {
-						role: "status",
-						children: message
-					})
-				] })
-			})
-		}), applyOpen && /* @__PURE__ */ jsx("div", {
-			className: "job-apply-backdrop",
-			children: /* @__PURE__ */ jsxs("div", {
-				ref: apply,
-				className: "job-apply-dialog",
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				ref: sheet,
 				role: "dialog",
 				"aria-modal": "true",
-				"aria-labelledby": "apply-title",
-				children: [/* @__PURE__ */ jsxs("div", {
-					className: "job-apply-header",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "job-apply-heading",
-						children: [/* @__PURE__ */ jsx("h2", {
-							id: "apply-title",
-							children: success ? "Application sent" : "Apply for this job"
-						}), /* @__PURE__ */ jsxs("p", {
-							className: "job-apply-subtitle",
-							children: [
-								/* @__PURE__ */ jsx("span", {
-									className: "job-apply-role",
+				"aria-labelledby": companyOpen ? void 0 : "job-preview-title",
+				"aria-label": companyOpen ? "Company profile" : void 0,
+				className: "job-preview-sheet",
+				children: /* @__PURE__ */ jsx("div", {
+					ref: content,
+					className: "job-preview-content",
+					"aria-hidden": applyOpen || void 0,
+					inert: applyOpen || void 0,
+					children: companyOpen ? /* @__PURE__ */ jsx(AppliedCompanyProfile, {
+						jobId: job.id,
+						onClose: () => setCompanyOpen(false),
+						backLabel: "Back to job"
+					}) : /* @__PURE__ */ jsxs(Fragment, { children: [
+						/* @__PURE__ */ jsxs("button", {
+							type: "button",
+							className: "job-back",
+							onClick: close,
+							children: [/* @__PURE__ */ jsx("img", {
+								src: `${assets$1}back.svg`,
+								alt: ""
+							}), "Back to jobs"]
+						}),
+						/* @__PURE__ */ jsxs("section", {
+							className: "job-summary",
+							children: [/* @__PURE__ */ jsxs("div", { children: [
+								/* @__PURE__ */ jsx("h1", {
+									id: "job-preview-title",
 									children: job.title
 								}),
-								/* @__PURE__ */ jsx("span", {
-									className: "job-apply-dot",
-									"aria-hidden": "true",
-									children: "·"
-								}),
-								/* @__PURE__ */ jsx("span", {
-									className: "job-apply-company",
-									children: job.company
-								}),
-								job.city ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
-									className: "job-apply-dot",
-									"aria-hidden": "true",
-									children: "·"
-								}), /* @__PURE__ */ jsx("span", { children: job.city })] }) : null
-							]
-						})]
-					}), /* @__PURE__ */ jsx("button", {
-						type: "button",
-						className: "job-apply-close",
-						onClick: () => setApplyOpen(false),
-						disabled: busy,
-						"aria-label": "Close application options",
-						children: /* @__PURE__ */ jsx("svg", {
-							width: "16",
-							height: "16",
-							viewBox: "0 0 16 16",
-							fill: "none",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ jsx("path", {
-								d: "M4 4l8 8M12 4l-8 8",
-								stroke: "currentColor",
-								strokeWidth: "1.9",
-								strokeLinecap: "round"
-							})
-						})
-					})]
-				}), !success ? /* @__PURE__ */ jsxs(Fragment, { children: [
-					/* @__PURE__ */ jsxs("div", {
-						className: "job-application-options",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "job-send-profile",
-							children: [
-								/* @__PURE__ */ jsx("span", {
-									className: "job-choice-check",
-									"aria-label": "Profile always included",
-									children: /* @__PURE__ */ jsx(CheckIcon, {})
-								}),
-								/* @__PURE__ */ jsx(ApplicationIcon, {}),
-								/* @__PURE__ */ jsx("strong", { children: "Apply with my profile" }),
-								/* @__PURE__ */ jsx("small", { children: "Your complete HRWala profile is included with every application." }),
+								/* @__PURE__ */ jsxs("p", { children: [
+									job.company,
+									" · ",
+									job.city
+								] }),
 								/* @__PURE__ */ jsxs("div", {
-									className: "job-profile-included-pill",
-									children: [/* @__PURE__ */ jsx(CheckIcon, { size: 13 }), /* @__PURE__ */ jsx("span", { children: "Always included" })]
-								})
-							]
-						}), /* @__PURE__ */ jsxs("div", {
-							className: `job-send-cv${attachCv ? " is-selected" : ""}`,
-							role: "checkbox",
-							"aria-checked": attachCv,
-							"aria-label": "Attach a CV",
-							"aria-disabled": busy,
-							tabIndex: busy ? -1 : 0,
-							onClick: (event) => {
-								if (!busy && !event.target.closest("select,label,input")) setAttachCv((value) => !value);
-							},
-							onKeyDown: (event) => {
-								if (!busy && event.target === event.currentTarget && ["Enter", " "].includes(event.key)) {
-									event.preventDefault();
-									setAttachCv((value) => !value);
-								}
-							},
-							children: [
-								/* @__PURE__ */ jsx("span", {
-									className: "job-choice-check",
-									"aria-hidden": "true",
-									children: attachCv ? /* @__PURE__ */ jsx(CheckIcon, {}) : null
-								}),
-								/* @__PURE__ */ jsx(ApplicationIcon, { cv: true }),
-								/* @__PURE__ */ jsx("strong", { children: "Attach a CV" }),
-								/* @__PURE__ */ jsx("p", { children: "Send your CV along with your profile." }),
-								/* @__PURE__ */ jsxs("div", {
-									className: "job-cv-select-wrap",
+									className: "job-tags",
 									children: [
-										/* @__PURE__ */ jsxs("svg", {
-											className: "job-cv-select-icon",
-											width: "15",
-											height: "15",
-											viewBox: "0 0 16 16",
-											fill: "none",
-											"aria-hidden": "true",
-											children: [/* @__PURE__ */ jsx("path", {
-												d: "M4.5 2h4.8l3.2 3.2V13.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
-												stroke: "currentColor",
-												strokeWidth: "1.4",
-												strokeLinejoin: "round"
-											}), /* @__PURE__ */ jsx("path", {
-												d: "M9.2 2v3.3h3.3",
-												stroke: "currentColor",
-												strokeWidth: "1.4",
-												strokeLinecap: "round",
-												strokeLinejoin: "round"
-											})]
-										}),
-										/* @__PURE__ */ jsxs("select", {
-											"aria-label": "Choose saved CV",
-											disabled: busy,
-											value: cvs.indexOf(cv),
-											onClick: () => {
-												if (!busy) setAttachCv(true);
-											},
-											onChange: (e) => {
-												setCv(cvs[Number(e.target.value)]);
-												setAttachCv(true);
-											},
-											children: [
-												!cvs.length && /* @__PURE__ */ jsx("option", {
-													value: -1,
-													children: "No saved CVs"
-												}),
-												[...cvs.entries()].sort(([, a], [, b]) => compareOptionLabels(a.name, b.name)).map(([i, file]) => /* @__PURE__ */ jsx("option", {
-													value: i,
-													children: file.name
-												}, i)),
-												cvs.length === 1 && /* @__PURE__ */ jsx("option", {
-													disabled: true,
-													children: "No more saved CVs"
-												})
-											]
-										}),
-										/* @__PURE__ */ jsx("svg", {
-											className: "job-cv-select-chevron",
-											width: "14",
-											height: "14",
-											viewBox: "0 0 16 16",
-											fill: "none",
-											"aria-hidden": "true",
-											children: /* @__PURE__ */ jsx("path", {
-												d: "m4.5 6.2 3.5 3.6 3.5-3.6",
-												stroke: "currentColor",
-												strokeWidth: "1.6",
-												strokeLinecap: "round",
-												strokeLinejoin: "round"
-											})
-										})
-									]
-								}),
-								/* @__PURE__ */ jsxs("label", {
-									className: "job-cv-upload",
-									children: [
-										/* @__PURE__ */ jsxs("svg", {
-											width: "14",
-											height: "14",
-											viewBox: "0 0 16 16",
-											fill: "none",
-											"aria-hidden": "true",
-											children: [/* @__PURE__ */ jsx("path", {
-												d: "M8 10.5V3m0 0L5.2 5.8M8 3l2.8 2.8",
-												stroke: "currentColor",
-												strokeWidth: "1.6",
-												strokeLinecap: "round",
-												strokeLinejoin: "round"
-											}), /* @__PURE__ */ jsx("path", {
-												d: "M3 10.8v1.5A1.2 1.2 0 0 0 4.2 13.5h7.6a1.2 1.2 0 0 0 1.2-1.2v-1.5",
-												stroke: "currentColor",
-												strokeWidth: "1.5",
-												strokeLinecap: "round"
-											})]
-										}),
-										/* @__PURE__ */ jsx("span", {
-											className: "job-cv-upload-text",
-											children: "Upload a CV"
-										}),
-										/* @__PURE__ */ jsx("span", {
-											className: "job-cv-upload-meta",
-											children: "PDF · Max 4 MB"
-										}),
-										/* @__PURE__ */ jsx("input", {
-											type: "file",
-											accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-											disabled: busy,
-											onChange: (e) => {
-												const file = e.target.files?.[0];
-												if (file) {
-													setCvs((files) => [...files, file]);
-													setCv(file);
-													setAttachCv(true);
-												}
-											}
+										/* @__PURE__ */ jsx("span", { children: jobTypeLabel(job.type) }),
+										/* @__PURE__ */ jsx("span", { children: job.remote ? "Remote" : jobWorkMode(job.type, job.city) }),
+										job.experience && /* @__PURE__ */ jsx("span", {
+											className: "job-experience-tag",
+											children: formatExperienceLabel(job.experience)
 										})
 									]
 								})
-							]
-						})]
-					}),
-					message && /* @__PURE__ */ jsx("p", {
-						className: "job-apply-alert",
-						role: "alert",
-						children: message
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "job-apply-footer",
-						children: [/* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "job-apply-secondary",
-							disabled: busy,
-							onClick: () => setApplyOpen(false),
-							children: "Cancel"
-						}), /* @__PURE__ */ jsx("button", {
-							type: "button",
-							className: "jobs-primary job-application-confirm",
-							disabled: busy || attachCv && !cv,
-							onClick: () => void send(attachCv ? "cv" : "profile"),
-							children: busy ? "Applying..." : "Confirm"
-						})]
-					})
-				] }) : /* @__PURE__ */ jsxs("div", {
-					className: "job-apply-success",
-					children: [
-						/* @__PURE__ */ jsx("div", {
-							className: "job-apply-success-icon",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ jsx(CheckIcon, { size: 26 })
-						}),
-						/* @__PURE__ */ jsx("p", {
-							role: "status",
-							children: message || "Your application has been submitted."
+							] }), /* @__PURE__ */ jsxs("div", {
+								className: "job-summary-action",
+								children: [
+									/* @__PURE__ */ jsx("strong", { children: salaryLabel(record?.salaryRange) || "Salary not disclosed" }),
+									/* @__PURE__ */ jsx("p", { children: record?.timeline ? `Apply by ${formatJobDeadline(record.timeline)}` : "Applications open" }),
+									/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "jobs-primary",
+										onClick: () => void beginApply(),
+										disabled: !record || isEmployer || record.status === "Closed",
+										title: isEmployer ? "Employer accounts cannot apply for jobs" : void 0,
+										children: record?.status === "Closed" ? "Applications closed" : "Apply now"
+									}), /* @__PURE__ */ jsxs("button", {
+										type: "button",
+										className: "jobs-save",
+										onClick: () => void save(),
+										"aria-pressed": saved,
+										children: [/* @__PURE__ */ jsx("img", {
+											src: `${assets$1}save.svg`,
+											alt: ""
+										}), saved ? "Saved" : "Save job"]
+									})] }),
+									isEmployer && /* @__PURE__ */ jsx("p", {
+										className: "job-employer-note",
+										children: "Signed in as Employer — only candidate accounts can apply for jobs."
+									})
+								]
+							})]
 						}),
 						/* @__PURE__ */ jsxs("div", {
-							className: "job-apply-success-actions",
+							className: "job-preview-columns",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "job-role-copy",
+								children: [
+									/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "About the role" }), /* @__PURE__ */ jsx(JobCopy, { text: job.description || record?.roleSpecs || "No description provided." })] }),
+									job.description?.trim() && record?.roleSpecs?.trim() && record.roleSpecs.replace(/\s+/g, " ").trim() !== job.description.replace(/\s+/g, " ").trim() && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll do" }), /* @__PURE__ */ jsx(JobCopy, { text: record.roleSpecs })] }),
+									/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "What you’ll need" }), /* @__PURE__ */ jsx("ul", { children: [
+										formatExperienceLabel(job.experience),
+										record?.education,
+										record?.certification,
+										record?.skills,
+										record?.technicalSkills,
+										record?.licenseRegistration
+									].filter(Boolean).map((v, i) => /* @__PURE__ */ jsx("li", { children: v }, i)) })] }),
+									record?.benefits && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Benefits" }), /* @__PURE__ */ jsx(JobCopy, { text: record.benefits })] })
+								]
+							}), /* @__PURE__ */ jsxs("aside", {
+								className: "job-details",
+								children: [/* @__PURE__ */ jsxs("div", {
+									className: "job-details-heading",
+									children: [/* @__PURE__ */ jsx("h2", { children: "Job details" }), /* @__PURE__ */ jsxs("span", { children: [
+										remainingVacancies,
+										" open ",
+										remainingVacancies === 1 ? "position" : "positions"
+									] })]
+								}), /* @__PURE__ */ jsx("dl", { children: [
+									["Department", job.role],
+									["Industry", job.sector],
+									["Job level", record?.jobLevel],
+									["Age range", record?.ageRange || "Open to all ages"],
+									["Reports to", record?.reportingTo || "Not specified"]
+								].map(([label, value]) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: value || "Not specified" })] }, label)) })]
+							})]
+						}),
+						message && !applyOpen && /* @__PURE__ */ jsx("p", {
+							role: "status",
+							children: message
+						})
+					] })
+				})
+			}),
+			applyOpen && !success && /* @__PURE__ */ jsx("div", {
+				className: "job-apply-backdrop",
+				children: /* @__PURE__ */ jsxs("div", {
+					ref: apply,
+					className: "job-apply-dialog",
+					role: "dialog",
+					"aria-modal": "true",
+					"aria-labelledby": "apply-title",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "job-apply-header",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "job-apply-heading",
+							children: [/* @__PURE__ */ jsx("h2", {
+								id: "apply-title",
+								children: "Apply for this job"
+							}), /* @__PURE__ */ jsxs("p", {
+								className: "job-apply-subtitle",
+								children: [
+									/* @__PURE__ */ jsx("span", {
+										className: "job-apply-role",
+										children: job.title
+									}),
+									/* @__PURE__ */ jsx("span", {
+										className: "job-apply-dot",
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									/* @__PURE__ */ jsx("span", {
+										className: "job-apply-company",
+										children: job.company
+									}),
+									job.city ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
+										className: "job-apply-dot",
+										"aria-hidden": "true",
+										children: "·"
+									}), /* @__PURE__ */ jsx("span", { children: job.city })] }) : null
+								]
+							})]
+						}), /* @__PURE__ */ jsx("button", {
+							type: "button",
+							className: "job-apply-close",
+							onClick: () => setApplyOpen(false),
+							disabled: busy,
+							"aria-label": "Close application options",
+							children: /* @__PURE__ */ jsx("svg", {
+								width: "16",
+								height: "16",
+								viewBox: "0 0 16 16",
+								fill: "none",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ jsx("path", {
+									d: "M4 4l8 8M12 4l-8 8",
+									stroke: "currentColor",
+									strokeWidth: "1.9",
+									strokeLinecap: "round"
+								})
+							})
+						})]
+					}), /* @__PURE__ */ jsxs(Fragment, { children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "job-application-options",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "job-send-profile",
+								children: [
+									/* @__PURE__ */ jsx("span", {
+										className: "job-choice-check",
+										"aria-label": "Profile always included",
+										children: /* @__PURE__ */ jsx(CheckIcon, {})
+									}),
+									/* @__PURE__ */ jsx(ApplicationIcon, {}),
+									/* @__PURE__ */ jsx("strong", { children: "Apply with my profile" }),
+									/* @__PURE__ */ jsx("small", { children: "Your complete HRWala profile is included with every application." }),
+									/* @__PURE__ */ jsxs("div", {
+										className: "job-profile-included-pill",
+										children: [/* @__PURE__ */ jsx(CheckIcon, { size: 13 }), /* @__PURE__ */ jsx("span", { children: "Always included" })]
+									})
+								]
+							}), /* @__PURE__ */ jsxs("div", {
+								className: `job-send-cv${attachCv ? " is-selected" : ""}`,
+								role: "checkbox",
+								"aria-checked": attachCv,
+								"aria-label": "Attach a CV",
+								"aria-disabled": busy,
+								tabIndex: busy ? -1 : 0,
+								onClick: (event) => {
+									if (!busy && !event.target.closest("select,label,input")) setAttachCv((value) => !value);
+								},
+								onKeyDown: (event) => {
+									if (!busy && event.target === event.currentTarget && ["Enter", " "].includes(event.key)) {
+										event.preventDefault();
+										setAttachCv((value) => !value);
+									}
+								},
+								children: [
+									/* @__PURE__ */ jsx("span", {
+										className: "job-choice-check",
+										"aria-hidden": "true",
+										children: attachCv ? /* @__PURE__ */ jsx(CheckIcon, {}) : null
+									}),
+									/* @__PURE__ */ jsx(ApplicationIcon, { cv: true }),
+									/* @__PURE__ */ jsx("strong", { children: "Attach a CV" }),
+									/* @__PURE__ */ jsx("p", { children: "Send your CV along with your profile." }),
+									/* @__PURE__ */ jsxs("div", {
+										className: "job-cv-select-wrap",
+										children: [
+											/* @__PURE__ */ jsxs("svg", {
+												className: "job-cv-select-icon",
+												width: "15",
+												height: "15",
+												viewBox: "0 0 16 16",
+												fill: "none",
+												"aria-hidden": "true",
+												children: [/* @__PURE__ */ jsx("path", {
+													d: "M4.5 2h4.8l3.2 3.2V13.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
+													stroke: "currentColor",
+													strokeWidth: "1.4",
+													strokeLinejoin: "round"
+												}), /* @__PURE__ */ jsx("path", {
+													d: "M9.2 2v3.3h3.3",
+													stroke: "currentColor",
+													strokeWidth: "1.4",
+													strokeLinecap: "round",
+													strokeLinejoin: "round"
+												})]
+											}),
+											/* @__PURE__ */ jsxs("select", {
+												"aria-label": "Choose saved CV",
+												disabled: busy,
+												value: cvs.indexOf(cv),
+												onClick: () => {
+													if (!busy) setAttachCv(true);
+												},
+												onChange: (e) => {
+													setCv(cvs[Number(e.target.value)]);
+													setAttachCv(true);
+												},
+												children: [
+													!cvs.length && /* @__PURE__ */ jsx("option", {
+														value: -1,
+														children: "No saved CVs"
+													}),
+													[...cvs.entries()].sort(([, a], [, b]) => compareOptionLabels(a.name, b.name)).map(([i, file]) => /* @__PURE__ */ jsx("option", {
+														value: i,
+														children: file.name
+													}, i)),
+													cvs.length === 1 && /* @__PURE__ */ jsx("option", {
+														disabled: true,
+														children: "No more saved CVs"
+													})
+												]
+											}),
+											/* @__PURE__ */ jsx("svg", {
+												className: "job-cv-select-chevron",
+												width: "14",
+												height: "14",
+												viewBox: "0 0 16 16",
+												fill: "none",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx("path", {
+													d: "m4.5 6.2 3.5 3.6 3.5-3.6",
+													stroke: "currentColor",
+													strokeWidth: "1.6",
+													strokeLinecap: "round",
+													strokeLinejoin: "round"
+												})
+											})
+										]
+									}),
+									/* @__PURE__ */ jsxs("label", {
+										className: "job-cv-upload",
+										children: [
+											/* @__PURE__ */ jsxs("svg", {
+												width: "14",
+												height: "14",
+												viewBox: "0 0 16 16",
+												fill: "none",
+												"aria-hidden": "true",
+												children: [/* @__PURE__ */ jsx("path", {
+													d: "M8 10.5V3m0 0L5.2 5.8M8 3l2.8 2.8",
+													stroke: "currentColor",
+													strokeWidth: "1.6",
+													strokeLinecap: "round",
+													strokeLinejoin: "round"
+												}), /* @__PURE__ */ jsx("path", {
+													d: "M3 10.8v1.5A1.2 1.2 0 0 0 4.2 13.5h7.6a1.2 1.2 0 0 0 1.2-1.2v-1.5",
+													stroke: "currentColor",
+													strokeWidth: "1.5",
+													strokeLinecap: "round"
+												})]
+											}),
+											/* @__PURE__ */ jsx("span", {
+												className: "job-cv-upload-text",
+												children: "Upload a CV"
+											}),
+											/* @__PURE__ */ jsx("span", {
+												className: "job-cv-upload-meta",
+												children: "PDF · Max 4 MB"
+											}),
+											/* @__PURE__ */ jsx("input", {
+												type: "file",
+												accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+												disabled: busy,
+												onChange: (e) => {
+													const file = e.target.files?.[0];
+													if (file) {
+														setCvs((files) => [...files, file]);
+														setCv(file);
+														setAttachCv(true);
+													}
+												}
+											})
+										]
+									})
+								]
+							})]
+						}),
+						message && /* @__PURE__ */ jsx("p", {
+							className: "job-apply-alert",
+							role: "alert",
+							children: message
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "job-apply-footer",
 							children: [/* @__PURE__ */ jsx("button", {
 								type: "button",
 								className: "job-apply-secondary",
-								onClick: () => {
-									setApplyOpen(false);
-									setCompanyOpen(true);
-								},
-								children: "View Company Profile"
+								disabled: busy,
+								onClick: () => setApplyOpen(false),
+								children: "Cancel"
 							}), /* @__PURE__ */ jsx("button", {
 								type: "button",
-								className: "jobs-primary",
-								onClick: () => setApplyOpen(false),
-								children: "Done"
+								className: "jobs-primary job-application-confirm",
+								disabled: busy || attachCv && !cv,
+								onClick: () => void send(attachCv ? "cv" : "profile"),
+								children: busy ? "Applying..." : "Confirm"
 							})]
 						})
-					]
-				})]
-			})
-		})]
+					] })]
+				})
+			}),
+			success && /* @__PURE__ */ jsx(ApplicationCelebration, { onComplete: close })
+		]
 	}), document.body);
 }
 // src/job-portal/JobDetailPage.tsx
