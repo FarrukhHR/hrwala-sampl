@@ -21,9 +21,9 @@ import { jobTypeLabel } from "./job-format";
 import "./candidate-jobs.css";
 
 const tabs = [
-  { label: "Applied For", key: "applied" },
+  { label: "Applied Jobs", key: "applied" },
   { label: "Saved Jobs", key: "saved" },
-  { label: "Jobs Alert", key: "alerts" },
+  { label: "Job Alerts", key: "alerts" },
 ] as const;
 
 type CompanyTarget = {
@@ -312,11 +312,11 @@ export default function CandidateJobs() {
                   <div className="candidate-job-status-stack">
                     <span
                       className="candidate-job-status"
-                      style={{ background: meta.pillBg, color: meta.pillText }}
+                      style={{ color: app.status === "Applied" ? "#0144ab" : meta.pillText }}
                     >
                       <span
                         className="candidate-job-status-dot"
-                        style={{ background: meta.dotColor || meta.pillText }}
+                        style={{ background: app.status === "Applied" ? "#0144ab" : meta.dotColor || meta.pillText }}
                         aria-hidden="true"
                       />
                       <span>{meta.label}</span>

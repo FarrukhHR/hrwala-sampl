@@ -635,6 +635,13 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .employer-dashboard .dashboard-sidebar {
   position: sticky;
   top: 18px;
+  align-self: start;
+}
+.candidate-dashboard[data-dashboard-section='messages'] .dashboard-sidebar,
+.employer-dashboard[data-dashboard-section='messages'] .dashboard-sidebar {
+  position: relative;
+  top: auto;
+  margin-top: 0;
 }
 @media (max-width: 800px) {
   .candidate-dashboard .dashboard-sidebar,
