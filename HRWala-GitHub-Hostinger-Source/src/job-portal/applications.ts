@@ -1,4 +1,5 @@
 import type {PostedJobRecord} from "./EmployerJobPost";
+import { subscribeApplicationUpdates } from './application-updates';
 import { normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -323,6 +324,7 @@ export function writeApplications(apps: JobApplication[]) {
 }
 
 export function subscribeApplications(listener: () => void): () => void {
+  const unsubscribeRemote = subscribeApplicationUpdates(listener);
   const onStorage = (event: StorageEvent) => {
     if (!event.key || event.key === STORAGE_KEY || event.key === CANDIDATE_DRAFT_KEY) {
       listener();
@@ -332,6 +334,7 @@ export function subscribeApplications(listener: () => void): () => void {
   window.addEventListener("hrwala-profile-updated", listener);
   window.addEventListener("storage", onStorage);
   return () => {
+    unsubscribeRemote();
     window.removeEventListener("hrwala-applications-updated", listener);
     window.removeEventListener("hrwala-profile-updated", listener);
     window.removeEventListener("storage", onStorage);

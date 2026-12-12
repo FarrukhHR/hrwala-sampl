@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
 import {
   APPLICATION_STATUS_META,
-  readApplications,
   subscribeApplications,
   type JobApplication,
 } from "./applications";
@@ -75,13 +74,15 @@ export default function CandidateJobs() {
 
   useEffect(() => {
     let active = true;
+    let version = 0;
     async function syncApplications() {
+      const request = ++version;
       try {
         const [apps, { data: { user } }] = await Promise.all([
-          loadRemoteApplications().catch(() => readApplications()),
+          loadRemoteApplications(),
           supabase.auth.getUser(),
         ]);
-        if (!active) return;
+        if (!active || request !== version) return;
         setApplications(apps);
         if (user) {
           try {
@@ -91,7 +92,7 @@ export default function CandidateJobs() {
           }
         }
       } catch {
-        if (active) setApplications(readApplications());
+        // Keep the last confirmed server status during a temporary network error.
       }
     }
     void syncApplications();

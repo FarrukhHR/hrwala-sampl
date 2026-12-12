@@ -365,8 +365,10 @@ export default function EmployerDashboard() {
 
   useEffect(() => {
     let active = true;
+    let version = 0;
     const syncApps = () => {
-      if (active) void loadRemoteApplications().then(apps => { if(active) setApplications(apps); }).catch(() => {});
+      const request = ++version;
+      if (active) void loadRemoteApplications().then(apps => { if(active && request === version) setApplications(apps); }).catch(() => {});
     };
     const syncSelfPhoto = () => {
       void loadSelfCandidatePhoto().then(url => {

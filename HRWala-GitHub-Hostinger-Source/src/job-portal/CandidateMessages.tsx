@@ -9,7 +9,7 @@ import {
   subscribeMessages,
   type PortalMessage,
 } from "./messages";
-import type { JobApplication } from "./applications";
+import { subscribeApplications, type JobApplication } from "./applications";
 import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
@@ -170,11 +170,13 @@ export default function CandidateMessages({
 
     void refresh();
     const unsubscribe = subscribeMessages(() => void refresh());
+    const unsubscribeApps = subscribeApplications(() => void refresh());
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
     return () => {
       active = false;
       unsubscribe();
+      unsubscribeApps();
       window.removeEventListener("focus", onFocus);
     };
   }, [mode]);
