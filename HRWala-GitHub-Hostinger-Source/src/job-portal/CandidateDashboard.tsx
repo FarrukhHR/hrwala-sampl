@@ -1077,7 +1077,7 @@ export default function CandidateDashboard() {
     let active = true;
     setVideoUrl("");
     setVideoName("");
-    if (draft.email) void loadProfileVideo(draft.email).then(video => {
+    void supabase.auth.getSession().then(({ data: { session } }) => session?.user.email ? loadProfileVideo(session.user.email) : undefined).then(video => {
       if (!active || !video) return;
       if (videoObjectUrl.current) URL.revokeObjectURL(videoObjectUrl.current);
       videoObjectUrl.current = "";

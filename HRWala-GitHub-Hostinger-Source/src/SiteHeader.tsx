@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
 import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
 import { supabase } from "./supabase";
-import { getVerifiedAuthUser } from "./job-portal/auth-session";
+
 
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,7 +24,8 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       const isCurrent = () => active && version === refreshVersion;
       try {
         if (active) setPathname(window.location.pathname);
-        const user = await getVerifiedAuthUser();
+        const { data: { session } } = await supabase.auth.getSession();
+        const user = session?.user;
         if (!isCurrent()) return;
 
         const storedRole = localStorage.getItem("hrwala-portal-role");
@@ -45,50 +46,22 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         setIsAuthenticated(true);
         setAccountRoute(role === "employer" ? "/employer-dashboard" : "/dashboard");
 
-        if (role === "employer") {
-          const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
-          if (employerDraft.profileComplete !== "true" || !employerDraft.email) {
-            setImageReady(false);
-            setProfileImage("");
-            return;
-          }
-          const photo = await loadProfilePhoto(
-            `employer-logo:${String(employerDraft.email).toLowerCase()}`,
-          );
-          if (!isCurrent()) return;
-          if (!photo) {
-            setImageReady(false);
-            setProfileImage("");
-            return;
-          }
-          const nextUrl = await profilePhotoUrl(photo);
-          if (!isCurrent()) return;
-          setProfileImage(prev => {
-            if (prev !== nextUrl) setImageReady(false);
-            return nextUrl;
-          });
-          return;
+        const owner = user.email || "";
+        const applyPhoto = (url: string) => {
+          if (!isCurrent() || !url) return;
+          setProfileImage(previous => { if (previous !== url) setImageReady(false); return url; });
+        };
+        let cloudPhotoApplied = false;
+        // Local preview and cloud lookup start together; neither waits on the other.
+        void loadProfilePhoto(role === "employer" ? `employer-logo:${owner}` : owner)
+          .then(photo => photo ? profilePhotoUrl(photo) : "").then(url => { if (!cloudPhotoApplied) applyPhoto(url); }).catch(() => {});
+        const field = role === "employer" ? "logo_data" : "photo_data";
+        const table = role === "employer" ? "hrwala_employer_profiles" : "hrwala_candidate_profiles";
+        const { data: profile, error } = await supabase.from(table).select(field).eq("id", user.id).maybeSingle();
+        if (!error && profile) {
+          const url = String((profile as unknown as Record<string, unknown>)[field] || "");
+          if (url) { cloudPhotoApplied = true; applyPhoto(url); }
         }
-
-        const candidateDraft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
-        if (candidateDraft.profileComplete !== "true" || !candidateDraft.email) {
-          setImageReady(false);
-          setProfileImage("");
-          return;
-        }
-        const photo = await loadProfilePhoto(candidateDraft.email);
-        if (!isCurrent()) return;
-        if (!photo) {
-          setImageReady(false);
-          setProfileImage("");
-          return;
-        }
-        const nextUrl = await profilePhotoUrl(photo);
-        if (!isCurrent()) return;
-        setProfileImage(prev => {
-          if (prev !== nextUrl) setImageReady(false);
-          return nextUrl;
-        });
       } catch {
         if (isCurrent()) {
           setImageReady(false);
@@ -154,7 +127,8 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   async function openAccount(event: MouseEvent<HTMLAnchorElement>) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    const user = await getVerifiedAuthUser();
+    const { data: { session } } = await supabase.auth.getSession();
+        const user = session?.user;
     const storedRole = localStorage.getItem("hrwala-portal-role");
     const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
     const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
