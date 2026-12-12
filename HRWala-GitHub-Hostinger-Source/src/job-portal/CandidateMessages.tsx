@@ -355,6 +355,7 @@ export default function CandidateMessages({
           </div>
 
           {selected ? (
+            <div className="candidate-conversation-panel">
             <div className="candidate-message-thread">
               <header>
                 {renderAvatar(
@@ -404,7 +405,11 @@ export default function CandidateMessages({
                           </div>
                         </>
                       ) : (
-                        <p>{message.applicationStatus ? compactApplicationStatusCopy(message.body) : message.body}</p>
+                        message.applicationStatus ? <div className="candidate-status-copy">
+                          {compactApplicationStatusCopy(message.body).split('\n').filter(Boolean).map((line, index) =>
+                            <p key={index} className={/^Automatic HRwala/i.test(line) ? "candidate-status-automatic" : /^Best regards/i.test(line) ? "candidate-status-signature" : index === 0 ? "candidate-status-greeting" : undefined}>{line}</p>
+                          )}
+                        </div> : <p>{message.body}</p>
                       )}
                       <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                     </div>
@@ -434,6 +439,7 @@ export default function CandidateMessages({
                   {sending ? "Sending..." : "Send"}
                 </button>
               </form>
+            </div>
               <div className="candidate-message-policy-bar">
                 Keep communication on HRwala. Sharing phone/WhatsApp numbers or emails is blurred automatically &mdash;{" "}
                 <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">

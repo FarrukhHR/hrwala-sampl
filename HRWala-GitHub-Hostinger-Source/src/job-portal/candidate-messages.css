@@ -105,3 +105,19 @@
 .candidate-message-bubble.is-status-update p{font-size:12px;line-height:1.45;white-space:pre-line}
 .candidate-message-bubble.is-status-update time{margin-top:4px;font-size:9px;line-height:1.3}
 @media(max-width:600px){.candidate-message-bubble.is-status-update{max-width:100%;padding:10px 11px}}
+
+/* Keep the policy note outside the conversation frame to free message space. */
+.candidate-conversation-panel{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0;height:100%}
+.candidate-conversation-panel>.candidate-message-thread{flex:1;min-height:0}
+.candidate-conversation-panel>.candidate-message-policy-bar{margin:0;padding:0 5px;border:0;background:transparent;color:#7c8798;font-size:9px;font-weight:400;line-height:1.4;text-align:center}
+.candidate-conversation-panel>.candidate-message-policy-bar a{font-size:inherit;font-weight:500;text-decoration:none}
+.candidate-conversation-panel>.candidate-message-policy-bar a:hover{text-decoration:underline}
+.candidate-message-bubble.is-status-update{background:#f7faff;padding:12px 14px;border-radius:10px;border-left:2px solid #0144ab}
+.candidate-message-bubble.is-status-update .candidate-status-message-label{border-radius:5px;margin-bottom:8px;padding:4px 7px;font-size:10px}
+.candidate-message-bubble.is-status-update .candidate-status-copy{display:flex;flex-direction:column;gap:5px}
+.candidate-message-bubble.is-status-update .candidate-status-copy p{margin:0;font-size:12px;line-height:1.5;white-space:normal}
+.candidate-message-bubble.is-status-update .candidate-status-copy .candidate-status-greeting{font-weight:500}
+.candidate-message-bubble.is-status-update .candidate-status-copy .candidate-status-signature{color:#60728a;font-size:11px}
+.candidate-message-bubble.is-status-update .candidate-status-copy .candidate-status-automatic{color:#7c899a;font-size:9px;line-height:1.4}
+.candidate-message-bubble.is-status-update time{margin-top:5px;font-size:9px}
+@media(max-width:800px){.candidate-conversation-panel{flex:1;min-height:0}.candidate-conversation-panel>.candidate-message-policy-bar{font-size:8px}}
