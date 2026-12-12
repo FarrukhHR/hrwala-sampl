@@ -441,6 +441,13 @@ export default function CandidateMessages({
                 </button>
               </form>
             </div>
+
+            </div>
+          ) : null}
+        </div>
+      )}
+
+      {selected && (
               <div className="candidate-message-policy-bar">
                 Keep communication on HRwala. Sharing phone/WhatsApp numbers or emails is blurred automatically &mdash;{" "}
                 <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
@@ -451,9 +458,6 @@ export default function CandidateMessages({
                   Terms &amp; Conditions
                 </a>
               </div>
-            </div>
-          ) : null}
-        </div>
       )}
 
       {error ? <p className="candidate-messages-error" role="alert">{error}</p> : null}
