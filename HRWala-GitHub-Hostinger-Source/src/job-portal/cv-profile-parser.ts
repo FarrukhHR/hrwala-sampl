@@ -12,7 +12,7 @@ const layouts: Record<string, string[]> = {
 const headings: Array<[RegExp, string]> = [
   [/^(?:personal (?:details|information)|contact(?: details| information)?)$/i, "personal"],
   [/^(?:education|academic(?:s| qualifications| background)?|qualifications|educational background|education and qualifications|academic details)$/i, "academics"],
-  [/^(?:certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training)$/i, "certifications"],
+  [/^(?:(?:professional )?(?:certifications?|certificates?|licenses?|courses?|training)(?:\s*(?:,|&|and)\s*(?:certifications?|certificates?|licenses?|courses?|training|achievements?))*)$/i, "certifications"],
   [/^(?:(?:professional|work|employment|career|relevant) (?:experience|history)|experience)$/i, "experiences"],
   [/^(?:expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i, "expertiseEntries"],
   [/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
@@ -24,7 +24,7 @@ const headings: Array<[RegExp, string]> = [
 const aliases: Record<string, Record<string, string>> = {
   personal: { name: "fullName", "full name": "fullName", email: "email", "email address": "email", phone: "contact", "phone number": "contact", mobile: "contact", "mobile no": "contact", "mobile number": "contact", telephone: "contact", "tel": "contact", contact: "contact", "contact #": "contact", "contact number": "contact", city: "city", location: "city", "current city": "city", gender: "gender", dob: "dob", "date of birth": "dob", cnic: "cnic", "marital status": "maritalStatus", "number of dependents": "dependents", "no of dependents": "dependents", "no. of dependents": "dependents", dependents: "dependents" },
   academics: { degree: "degree", qualification: "degree", "field of study": "fieldOfStudy", major: "fieldOfStudy", institution: "institution", university: "institution", school: "institution", "completion year": "completionYear", "graduation year": "completionYear" },
-  certifications: { certification: "degree", certificate: "degree", course: "degree", title: "degree", "field of study": "fieldOfStudy", specialization: "fieldOfStudy", issuer: "institution", institution: "institution", "issuing organization": "institution", year: "completionYear", "completion year": "completionYear" },
+  certifications: { certification: "degree", certificate: "degree", course: "degree", title: "degree", "field of study": "fieldOfStudy", specialization: "fieldOfStudy", issuer: "institution", provider: "institution", "issued by": "institution", institution: "institution", "issuing organization": "institution", year: "completionYear", "completion year": "completionYear" },
   experiences: { designation: "designation", "job title": "designation", position: "designation", role: "designation", organization: "organization", organisation: "organization", company: "organization", employer: "organization", city: "city", location: "city", from: "from", start: "from", "start date": "from", to: "to", end: "to", "end date": "to" },
   expertiseEntries: { responsibility: "responsibility", responsibilities: "responsibility", expertise: "responsibility", details: "details", description: "details" },
   skillEntries: { skill: "skill", tools: "tools", "tools and technologies": "tools", level: "level", proficiency: "level", practiced: "practiced", "years practiced": "practiced", duration: "practiced" },
@@ -181,11 +181,31 @@ export function parseCvText(text: string, cities: readonly string[] = [], includ
     } else if (section === "professionEntries") {
       // A profession heading is explicit evidence, but no industry/duration is inferred.
       assign("profession", content);
-    } else if (section === "academics" || section === "certifications") {
+    } else if (section === "certifications") {
+      const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
+      const year = completionYear(content);
+      const withoutYear = (value: string) => value.replace(/\s*[-,:(]?\s*\b(?:19|20)\d{2}\b\)?\s*$/, "").trim();
+      const title = withoutYear(parts[0]);
+      if (!title) { if (row.degree && year) row.completionYear = year; continue; }
+      // A provider/detail line belongs to the preceding certificate, not a new title.
+      const provider = institutionPattern.test(title) || /^(?:issued by|issuer|provider|awarded by|coursera|udemy|linkedin learning|google|microsoft|cisco|aws|ahla|undp)\b/i.test(title);
+      if (row.degree && parts.length === 1 && (provider || (!year && !bullet && /[,]/.test(title)))) {
+        row.institution = [row.institution, title.replace(/^(?:issued|awarded) by\s*:?\s*/i, "")].filter(Boolean).join("; ");
+        if (year) row.completionYear = year;
+        continue;
+      }
+      if (row.degree) flush();
+      row.degree = title;
+      const details = parts.slice(1).map(withoutYear).filter(Boolean);
+      const providerIndex = details.findIndex(part => institutionPattern.test(part) || /^(?:coursera|udemy|google|microsoft|cisco|aws|ahla|undp)\b/i.test(part));
+      if (providerIndex >= 0) row.institution = details.splice(providerIndex, 1)[0];
+      if (details.length) row.fieldOfStudy = details.join("; ");
+      if (year) row.completionYear = year;
+    } else if (section === "academics") {
       const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
       const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|m\.?\s?phil|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
       const institution = institutionPattern;
-      const degreePart = parts.find(part => degreePattern.test(part) && !institution.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : undefined);
+      const degreePart = parts.find(part => degreePattern.test(part) && !institution.test(part));
       if (degreePart) {
         if (row.degree) flush();
         row.degree = degreePart.replace(/^\(?\b(?:19|20)\d{2}(?:\s*[-\u2013\u2014]\s*(?:19|20)\d{2})?\)?\s*[-:,]?\s*/, "").replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();

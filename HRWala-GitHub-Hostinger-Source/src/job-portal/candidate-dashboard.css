@@ -1194,6 +1194,27 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .candidate-dashboard .dashboard-experience-expertise .dashboard-tools-input>input:not([type="hidden"]){border-radius:0;background:transparent;min-width:0}
 .dashboard-experience .resp-editor-field{margin-top:18px}
 
+/* Compact sidebar with an accessible desktop icon rail. */
+.candidate-dashboard .dashboard-sidebar-heading{display:flex;align-items:center;gap:9px;margin-bottom:14px;min-width:0}
+.candidate-dashboard .dashboard-sidebar-heading h1{margin:0;padding:0;font-size:clamp(19px,1.6vw,25px);letter-spacing:-.6px;white-space:nowrap}
+.candidate-dashboard .dashboard-sidebar-toggle{display:grid;place-items:center;flex:0 0 30px;width:30px;min-height:32px;padding:5px;border:1px solid #d6e3f8;border-radius:8px;background:#fff;color:#0144ab}
+.candidate-dashboard .dashboard-sidebar-toggle svg{width:21px;height:21px}
+.candidate-dashboard .dashboard-sidebar-toggle:hover{background:#e5efff}
+.candidate-dashboard .dashboard-sidebar-toggle:focus-visible{outline:2px solid #0144ab;outline-offset:3px}
+@media(min-width:801px){
+ .candidate-dashboard .dashboard-shell{grid-template-columns:clamp(210px,17vw,250px) minmax(0,1fr)}
+ .candidate-dashboard .dashboard-shell.is-sidebar-collapsed{grid-template-columns:66px minmax(0,1fr)}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-sidebar-heading{justify-content:center}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-sidebar-heading h1{display:none}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-sidebar nav{padding:10px 7px}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-sidebar nav button{justify-content:center;padding:10px;min-height:42px}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-nav-label{gap:0;position:relative}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-nav-label>span:not(.dashboard-nav-dot),
+ .candidate-dashboard .is-sidebar-collapsed nav .dashboard-lock-icon{display:none}
+ .candidate-dashboard .is-sidebar-collapsed .dashboard-nav-dot{position:absolute;right:-5px;top:-3px}
+}
+@media(max-width:800px){.candidate-dashboard .dashboard-sidebar-toggle{display:none}}
+
 /* Align the first CV title and source; use consistent, quiet remove controls. */
 .dashboard-cv-details .dashboard-cv-section:first-child{padding-top:8px}
 .dashboard-cv-details .dashboard-cv-section-heading{min-height:30px;align-items:center}

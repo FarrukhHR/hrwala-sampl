@@ -32,7 +32,7 @@ async function readCvText(file) {
 	}
 	if (/\.pdf$/i.test(file.name)) {
 		const pdfjs = await import("pdfjs-dist");
-		const { default: workerUrl } = await import("./pdf.worker.min-Bkh8PfwT.js");
+		const { default: workerUrl } = await import("./pdf.worker.min-ncqCZ6qm.js");
 		pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 		const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
 		try {

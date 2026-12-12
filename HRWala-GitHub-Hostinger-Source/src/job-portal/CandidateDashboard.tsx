@@ -787,6 +787,7 @@ export default function CandidateDashboard() {
   useEffect(()=>{document.querySelector(".dashboard-content-transition")?.scrollTo({top:0,behavior:"auto"});},[activeSection]);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     checkActivityRef.current();
@@ -1484,9 +1485,16 @@ export default function CandidateDashboard() {
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
 
-      <main className="dashboard-shell">
+      <main className={`dashboard-shell${sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}>
         <aside className="dashboard-sidebar">
-          <h1>My Dashboard</h1>
+          <div className="dashboard-sidebar-heading">
+            <button type="button" className="dashboard-sidebar-toggle" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!sidebarCollapsed} aria-controls="candidate-sidebar-nav" title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setSidebarCollapsed(value => !value)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d={sidebarCollapsed ? "m13 9 3 3-3 3" : "m16 9-3 3 3 3"}/></svg>
+            </button>
+            <h1>My Dashboard</h1>
+          </div>
           <details className="dashboard-mobile-navigation" ref={mobileMenu}>
             <summary>
               <span className="dashboard-menu-current"><strong>{activeSection === -1 ? "Dashboard" : sidebarItems[activeSection]}</strong></span>
@@ -1515,7 +1523,7 @@ export default function CandidateDashboard() {
               })}
             </div>
           </details>
-          <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
+          <nav id="candidate-sidebar-nav" aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
             {sidebarItems.map((item, index) => {
               const isLocked = !isProfileComplete && index > 0 && index < 4;

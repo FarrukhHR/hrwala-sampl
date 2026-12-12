@@ -20,7 +20,11 @@ import { formatJobDeadline } from "./EmployerJobPost";
 import { jobTypeLabel } from "./job-format";
 import "./candidate-jobs.css";
 
-const tabs = ["Applied For", "Saved Jobs", "Jobs Alert"];
+const tabs = [
+  { label: "Applied For", key: "applied" },
+  { label: "Saved Jobs", key: "saved" },
+  { label: "Jobs Alert", key: "alerts" },
+] as const;
 
 type CompanyTarget = {
   jobId: string;
@@ -180,29 +184,65 @@ export default function CandidateJobs() {
 
   return (
     <section className="candidate-jobs" aria-label="Jobs">
-      <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
-        {tabs.map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={tab === i}
-            className={tab === i ? "is-active" : ""}
-            onClick={() => setTab(i)}
-          >
-            {name}
-          </button>
-        ))}
+      <div className="candidate-jobs-toolbar">
+        <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
+          {tabs.map((item, i) => {
+            const count =
+              item.key === "applied"
+                ? applications.length
+                : item.key === "saved"
+                  ? saved.length
+                  : cleared
+                    ? 0
+                    : alertJobs.length;
+
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={tab === i}
+                className={tab === i ? "is-active" : ""}
+                onClick={() => setTab(i)}
+              >
+                <span>{item.label}</span>
+                <span className="candidate-jobs-tab-count" aria-label={`${count} items`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {tab === 2 && (
+          <div className="candidate-jobs-alert-actions">
+            {!cleared && alertJobs.length > 0 && (
+              <button
+                type="button"
+                className="candidate-jobs-clear"
+                onClick={() => {
+                  alertJobs.forEach((job) => dismissAlert(job.id));
+                  setCleared(true);
+                }}
+              >
+                Clear alerts
+              </button>
+            )}
+            <button
+              type="button"
+              className="candidate-jobs-alert-settings"
+              onClick={() => setAlertOpen(true)}
+            >
+              <span className="candidate-jobs-alert-settings-icon" aria-hidden="true">
+                +
+              </span>
+              Set alert
+            </button>
+          </div>
+        )}
       </div>
       <div className="candidate-jobs-divider" aria-hidden="true" />
-      {tab===2&&<button type="button" className="candidate-job-action" onClick={()=>setAlertOpen(true)}>&#43; Set alert</button>}
       <div className="candidate-jobs-content" key={tab}>
         {error && <p role="alert">{error}</p>}
-        {tab === 2 && !cleared && alertJobs.length > 0 && (
-          <button type="button" className="candidate-jobs-clear" onClick={() => {alertJobs.forEach(job=>dismissAlert(job.id));setCleared(true);}}>
-            Clear Alerts
-          </button>
-        )}
 
         <div className="candidate-job-list">
           {tab === 0 &&
@@ -289,7 +329,11 @@ export default function CandidateJobs() {
             })}
 
           {tab === 0 && !applications.length && (
-            <p className="candidate-jobs-empty">You haven’t applied for a job yet.</p>
+            <div className="candidate-jobs-empty">
+              <span className="candidate-jobs-empty-icon" aria-hidden="true">↗</span>
+              <strong>No applications yet</strong>
+              <span>Apply for a job and track its progress from here.</span>
+            </div>
           )}
 
           {(tab === 1 ? saved : tab === 2 && !cleared ? alertJobs : []).map((job) => {
@@ -353,29 +397,46 @@ export default function CandidateJobs() {
                   )}
                 </div>
 
-                {tab === 2 && <button type="button" className="candidate-alert-dismiss" aria-label={`Clear alert for ${job.title}`} onClick={()=>dismissAlert(job.id)}>&times;</button>}
-                {tab === 1 && (
-                  <p className="candidate-job-date">
-                    {job.record?.timeline
-                      ? `Deadline ${formatJobDeadline(job.record.timeline)}`
-                      : ""}
-                  </p>
-                )}
-
-                <button
-                  type="button"
-                  className="candidate-job-action"
-                  onClick={() => setSelected(job)}
-                >
-                  View job
-                </button>
+                <div className={`candidate-job-side ${tab === 2 ? "is-alert-side" : "is-saved-side"}`}>
+                  {tab === 2 ? (
+                    <button
+                      type="button"
+                      className="candidate-alert-dismiss"
+                      aria-label={`Clear alert for ${job.title}`}
+                      onClick={() => dismissAlert(job.id)}
+                    >
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  ) : job.record?.timeline ? (
+                    <p className="candidate-job-date">
+                      Deadline {formatJobDeadline(job.record.timeline)}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="candidate-job-action"
+                    onClick={() => setSelected(job)}
+                  >
+                    View job
+                  </button>
+                </div>
               </article>
             );
           })}
 
-          {tab === 1 && !saved.length && <p className="candidate-jobs-empty">No saved jobs yet.</p>}
+          {tab === 1 && !saved.length && (
+            <div className="candidate-jobs-empty">
+              <span className="candidate-jobs-empty-icon" aria-hidden="true">☆</span>
+              <strong>No saved jobs yet</strong>
+              <span>Save jobs while browsing and they will appear here.</span>
+            </div>
+          )}
           {tab === 2 && (cleared || !alertJobs.length) && (
-            <p className="candidate-jobs-empty">No job alerts right now.</p>
+            <div className="candidate-jobs-empty">
+              <span className="candidate-jobs-empty-icon" aria-hidden="true">✓</span>
+              <strong>You’re all caught up</strong>
+              <span>New jobs matching your preferences will appear here.</span>
+            </div>
           )}
         </div>
       </div>

@@ -1132,15 +1132,29 @@ function ageFromBirthDate(value, today = localToday()) {
 	const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
 	return String(currentYear - year - (currentMonth < month || currentMonth === month && currentDay < day ? 1 : 0));
 }
+var maritalStatusOptions = [
+	"Single",
+	"Married",
+	"Divorced",
+	"Widowed",
+	"Separated",
+	"Prefer not to say"
+];
 function normalizePersonalDetails(draft) {
 	const gender = [
 		"Male",
 		"Female",
 		"Prefer not to say"
-	].find((option) => option.toLowerCase() === (draft.gender || "").trim().toLowerCase()) || "";
+	].find((option) => option.toLowerCase() === (draft.gender || "").trim().toLowerCase()) || (draft.gender || "").trim();
+	const rawMarital = (draft.maritalStatus || "").trim();
+	const maritalStatus = maritalStatusOptions.find((option) => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
+	const rawDependents = (draft.dependents || "").trim();
+	const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
 	return {
 		...draft,
 		gender,
+		maritalStatus,
+		dependents,
 		contact: formatPhone(draft.contact || ""),
 		cnic: formatCNIC(draft.cnic || ""),
 		dob: normalizeBirthDate(draft.dob || ""),
@@ -1555,6 +1569,12 @@ function sanitizeResponsibilitiesHtml(raw) {
 		const decoration = original.style.textDecorationLine || original.style.textDecoration;
 		if (/^(?:underline|line-through)(?: (?:underline|line-through))*$/.test(decoration)) clean.style.textDecorationLine = decoration;
 		if (/^(left|right|center|justify)$/.test(original.style.textAlign)) clean.style.textAlign = original.style.textAlign;
+		const tabIndent = original.getAttribute("data-tab-indent");
+		if (/^(p|div|li|h[1-6])$/.test(tag) && tabIndent && /^\d{1,2}(?:\.\d{1,6})?$/.test(tabIndent) && Number(tabIndent) <= 64) {
+			clean.setAttribute("data-tab-indent", tabIndent);
+			clean.style.paddingLeft = `${tabIndent}em`;
+			clean.style.textIndent = `-${tabIndent}em`;
+		}
 		if (/^[a-zA-Z0-9 ,"'-]+$/.test(original.style.fontFamily)) clean.style.fontFamily = original.style.fontFamily;
 		const color = original.style.color;
 		if (/^(?:#[a-f0-9]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(color)) clean.style.color = color;
@@ -12893,7 +12913,7 @@ var layouts = {
 var headings = [
 	[/^(?:personal (?:details|information)|contact(?: details| information)?)$/i, "personal"],
 	[/^(?:education|academic(?:s| qualifications| background)?|qualifications|educational background|education and qualifications|academic details)$/i, "academics"],
-	[/^(?:certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training)$/i, "certifications"],
+	[/^(?:(?:professional )?(?:certifications?|certificates?|licenses?|courses?|training)(?:\s*(?:,|&|and)\s*(?:certifications?|certificates?|licenses?|courses?|training|achievements?))*)$/i, "certifications"],
 	[/^(?:(?:professional|work|employment|career|relevant) (?:experience|history)|experience)$/i, "experiences"],
 	[/^(?:expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i, "expertiseEntries"],
 	[/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
@@ -12924,7 +12944,12 @@ var aliases = {
 		gender: "gender",
 		dob: "dob",
 		"date of birth": "dob",
-		cnic: "cnic"
+		cnic: "cnic",
+		"marital status": "maritalStatus",
+		"number of dependents": "dependents",
+		"no of dependents": "dependents",
+		"no. of dependents": "dependents",
+		dependents: "dependents"
 	},
 	academics: {
 		degree: "degree",
@@ -12945,6 +12970,8 @@ var aliases = {
 		"field of study": "fieldOfStudy",
 		specialization: "fieldOfStudy",
 		issuer: "institution",
+		provider: "institution",
+		"issued by": "institution",
 		institution: "institution",
 		"issuing organization": "institution",
 		year: "completionYear",
@@ -13157,11 +13184,33 @@ function parseCvText(text, cities = [], includeAllSections = false) {
 			};
 			flush();
 		} else if (section === "professionEntries") assign("profession", content);
-		else if (section === "academics" || section === "certifications") {
+		else if (section === "certifications") {
+			const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
+			const year = completionYear(content);
+			const withoutYear = (value) => value.replace(/\s*[-,:(]?\s*\b(?:19|20)\d{2}\b\)?\s*$/, "").trim();
+			const title = withoutYear(parts[0]);
+			if (!title) {
+				if (row.degree && year) row.completionYear = year;
+				continue;
+			}
+			const provider = institutionPattern.test(title) || /^(?:issued by|issuer|provider|awarded by|coursera|udemy|linkedin learning|google|microsoft|cisco|aws|ahla|undp)\b/i.test(title);
+			if (row.degree && parts.length === 1 && (provider || !year && !bullet && /[,]/.test(title))) {
+				row.institution = [row.institution, title.replace(/^(?:issued|awarded) by\s*:?\s*/i, "")].filter(Boolean).join("; ");
+				if (year) row.completionYear = year;
+				continue;
+			}
+			if (row.degree) flush();
+			row.degree = title;
+			const details = parts.slice(1).map(withoutYear).filter(Boolean);
+			const providerIndex = details.findIndex((part) => institutionPattern.test(part) || /^(?:coursera|udemy|google|microsoft|cisco|aws|ahla|undp)\b/i.test(part));
+			if (providerIndex >= 0) row.institution = details.splice(providerIndex, 1)[0];
+			if (details.length) row.fieldOfStudy = details.join("; ");
+			if (year) row.completionYear = year;
+		} else if (section === "academics") {
 			const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
 			const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|m\.?\s?phil|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
 			const institution = institutionPattern;
-			const degreePart = parts.find((part) => degreePattern.test(part) && !institution.test(part)) || (includeAllSections && section === "certifications" && !institution.test(content) && !/^\d{4}$/.test(content) ? parts[0] : void 0);
+			const degreePart = parts.find((part) => degreePattern.test(part) && !institution.test(part));
 			if (degreePart) {
 				if (row.degree) flush();
 				row.degree = degreePart.replace(/^\(?\b(?:19|20)\d{2}(?:\s*[-\u2013\u2014]\s*(?:19|20)\d{2})?\)?\s*[-:,]?\s*/, "").replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
@@ -13398,7 +13447,7 @@ function extractCvSections(text) {
 	let standard = true;
 	const existing = /^(?:personal (?:details|information)|contact(?: details| information)?|education|academics?|academic qualifications|qualifications|educational background|education and qualifications|academic details|certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training|(?:professional|work|employment|career|relevant) (?:experience|history)|experience|(?:technical|professional|key|core|soft|hard)?\s*skills?(?: set)?|expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i;
 	const extra = /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me|core technology based competencies|core competencies|creations? (?:&|and) innovations?|projects?(?: and achievements)?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteer(?:ing| experience)?|references?|early career|experience (?:&|and) expertise|certifications?, training (?:&|and) achievements|memberships?|additional information|personal projects|research|leadership|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i;
-	const knownLabels = /^(?:country(?:\s*[12])?|name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|issuing organization|year)$/i;
+	const knownLabels = /^(?:country(?:\s*[12])?|name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|marital status|(?:number|no\.?) of dependents|dependents|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|provider|issued by|issuing organization|year)$/i;
 	const newSection = (title) => {
 		const found = sections.find((section) => section.title.toLowerCase() === title.toLowerCase());
 		if (found) return found;
@@ -13431,7 +13480,7 @@ function extractCvSections(text) {
 			continue;
 		}
 		const clean = line.replace(/[:|]$/, "").trim();
-		if (existing.test(clean)) {
+		if (existing.test(clean) || /^(?:(?:professional )?(?:certifications?|certificates?|licenses?|courses?|training)(?:\s*(?:,|&|and)\s*(?:certifications?|certificates?|licenses?|courses?|training|achievements?))*)$/i.test(clean)) {
 			active = void 0;
 			standard = true;
 			continue;
@@ -13722,7 +13771,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		setCvScanNotice("");
 		try {
 			const scan = async () => {
-				const { readCvText } = await import("./assets/cv-text-CX5Dj4RG.js");
+				const { readCvText } = await import("./assets/cv-text-Cqf_WCjP.js");
 				const text = await readCvText(file);
 				if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
 				const extracted = parseCvText(text, profileCities, true);
