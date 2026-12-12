@@ -19,3 +19,5 @@ Verification after deployment:
 - Sitemap includes lastmod for all URLs.
 - Server card returns JSON with CORS enabled; POST /mcp supports initialization and public resource reading.
 - In a WebMCP-enabled browser, inspect hrwala_public_information registration.
+
+WebMCP registration runs immediately, at DOMContentLoaded/load/pageshow, and with bounded startup retries for late browser API injection. No polyfill fabricates native support. Run `node scripts/check-webmcp.mjs` for registration lifecycle checks. Native agent discovery still requires a WebMCP-enabled browser; a network-render error or unsupported browser is not proof that registration code is missing.
