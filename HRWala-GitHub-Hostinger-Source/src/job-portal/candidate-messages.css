@@ -49,7 +49,7 @@
 .candidate-message-policy-links a{color:#b91c1c;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .candidate-message-policy-links a:hover{color:#7f1d1d}
 .candidate-message-policy-bar{flex-shrink:0;padding:7px 14px;border-top:1px solid #edf2f8;background:#f8fafd;color:#576780;font:500 11px/1.4 DashboardPoppins,sans-serif;text-align:center}
-.candidate-message-policy-bar a{color:#0144ab;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.candidate-message-policy-bar a{color:#c62828;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:1100px){
   .candidate-messages-workspace{grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr)}
 }
@@ -110,7 +110,7 @@
 .candidate-conversation-panel{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0;height:100%}
 .candidate-conversation-panel>.candidate-message-thread{flex:1;min-height:0}
 .candidate-conversation-panel>.candidate-message-policy-bar{margin:0;padding:0 5px;border:0;background:transparent;color:#7c8798;font-size:9px;font-weight:400;line-height:1.4;text-align:center}
-.candidate-conversation-panel>.candidate-message-policy-bar a{font-size:inherit;font-weight:500;text-decoration:none}
+.candidate-conversation-panel>.candidate-message-policy-bar a{color:#c62828!important;font-size:inherit;font-weight:800!important;text-decoration:underline;text-underline-offset:2px}
 .candidate-conversation-panel>.candidate-message-policy-bar a:hover{text-decoration:underline}
 .candidate-message-bubble.is-status-update{background:#f7faff;padding:12px 14px;border-radius:10px;border-left:2px solid #0144ab}
 .candidate-message-bubble.is-status-update .candidate-status-message-label{border-radius:5px;margin-bottom:8px;padding:4px 7px;font-size:10px}
@@ -138,7 +138,7 @@
 
 /* Center the policy note under the entire messages workspace. */
 .candidate-messages>.candidate-message-policy-bar{width:100%;box-sizing:border-box;flex-shrink:0;margin:0;padding:8px 12px 0;border:0;background:transparent;color:#748299;text-align:center;font-size:11px;font-weight:400;line-height:1.5}
-.candidate-messages>.candidate-message-policy-bar a{font-size:inherit;font-weight:500;text-decoration:none}
+.candidate-messages>.candidate-message-policy-bar a{color:#c62828!important;font-size:inherit;font-weight:800!important;text-decoration:underline;text-underline-offset:2px}
 .candidate-messages>.candidate-message-policy-bar a:hover{text-decoration:underline}
 @media(max-width:800px){.candidate-messages>.candidate-message-policy-bar{font-size:10.5px;padding-inline:4px}}
 
