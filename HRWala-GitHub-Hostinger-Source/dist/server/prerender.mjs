@@ -21,7 +21,7 @@ function readPrerenderJob() {
 }
 // src/supabase.tsx
 var url$1 = "https://tuoefnaaroqhguyuwson.supabase.co";
-var authStorageKey = `sb-${new URL(url$1).hostname.split(".")[0]}-auth-token`;
+`${new URL(url$1).hostname.split(".")[0]}`;
 var supabase = createClient(url$1, "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_", { auth: {
 	persistSession: true,
 	autoRefreshToken: true,
@@ -296,21 +296,6 @@ function openPhotos() {
 		request.onerror = () => reject(request.error);
 	});
 }
-async function removeProfilePhotos(owners) {
-	const db = await openPhotos();
-	return new Promise((resolve, reject) => {
-		const transaction = db.transaction("photos", "readwrite");
-		for (const owner of owners) transaction.objectStore("photos").delete(owner.toLowerCase());
-		transaction.oncomplete = () => {
-			db.close();
-			resolve();
-		};
-		transaction.onabort = transaction.onerror = () => {
-			db.close();
-			reject(transaction.error);
-		};
-	});
-}
 async function loadProfilePhoto(owner) {
 	const db = await openPhotos();
 	return new Promise((resolve, reject) => {
@@ -333,298 +318,6 @@ function profilePhotoUrl(photo) {
 		reader.readAsDataURL(photo);
 	});
 }
-// src/job-portal/account-media.ts
-var MEDIA_BUCKET = "hrwala-account-media";
-function mediaError(action, error) {
-	const missing = /not found|does not exist|schema cache|bucket|relation/i.test(error?.message || "");
-	return /* @__PURE__ */ new Error(missing ? "Cloud media storage is not configured. Please run the 20261210_account_media.sql migration in Supabase." : `${action} Please check your connection and try again.`);
-}
-async function mediaAccount(owner, allowUnverified = false) {
-	const { data: { session }, error } = await supabase.auth.getSession();
-	if (error) throw mediaError("Your account could not be verified.", error);
-	const user = session?.user;
-	if (!user || user.email?.toLowerCase() !== owner.trim().toLowerCase() || !user.email_confirmed_at) {
-		if (allowUnverified && (!user || user.email?.toLowerCase() === owner.trim().toLowerCase())) return null;
-		throw new Error("Please sign in to your verified account to save or load your files.");
-	}
-	return user;
-}
-async function listMedia(userId, kind) {
-	const { data, error } = await supabase.from("hrwala_account_media").select("*").eq("user_id", userId).eq("kind", kind).order("updated_at");
-	if (error) throw mediaError("Your saved files could not be loaded.", error);
-	return data || [];
-}
-async function saveMedia(row) {
-	const { error } = await supabase.from("hrwala_account_media").upsert({
-		...row,
-		updated_at: (/* @__PURE__ */ new Date()).toISOString()
-	}, { onConflict: "user_id,kind,object_key" });
-	if (error) throw mediaError("Your file information could not be saved.", error);
-}
-async function uploadMedia(userId, kind, key, file) {
-	const path = `${userId}/${kind}/${crypto.randomUUID()}`;
-	const mime = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : /\.docx$/i.test(file.name) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/msword");
-	const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, {
-		contentType: mime,
-		upsert: false
-	});
-	if (error) throw mediaError("Your file could not be uploaded.", error);
-	const row = {
-		user_id: userId,
-		kind,
-		object_key: key,
-		path,
-		file_name: file.name,
-		mime_type: mime,
-		byte_size: file.size,
-		last_modified: file.lastModified,
-		deleted: false
-	};
-	try {
-		await saveMedia(row);
-	} catch (error) {
-		await supabase.storage.from(MEDIA_BUCKET).remove([path]);
-		throw error;
-	}
-	return row;
-}
-async function downloadMedia(row) {
-	if (!row.path) throw new Error("The saved file has no cloud path.");
-	const { data, error } = await supabase.storage.from(MEDIA_BUCKET).download(row.path);
-	if (error || !data) throw mediaError("Your saved file could not be downloaded.", error);
-	return new File([data], row.file_name, {
-		type: row.mime_type,
-		lastModified: row.last_modified
-	});
-}
-async function deleteMedia(row) {
-	await saveMedia({
-		...row,
-		deleted: true
-	});
-	if (row.path) {
-		const { error } = await supabase.storage.from(MEDIA_BUCKET).remove([row.path]);
-		if (error) throw mediaError("The cloud file could not be removed.", error);
-	}
-}
-// src/job-portal/candidate-cv-storage.ts
-var databaseName = "hrwala-candidate-cvs";
-async function openCvDatabase() {
-	return new Promise((resolve, reject) => {
-		const request = indexedDB.open(databaseName, 2);
-		request.onupgradeneeded = () => {
-			if (!request.result.objectStoreNames.contains("cvs")) request.result.createObjectStore("cvs");
-		};
-		request.onsuccess = () => resolve(request.result);
-		request.onerror = () => reject(request.error);
-	});
-}
-async function readLocalCandidateCvs(owner) {
-	const db = await openCvDatabase();
-	return new Promise((resolve, reject) => {
-		const request = db.transaction("cvs", "readonly").objectStore("cvs").get(owner.trim().toLowerCase());
-		request.onsuccess = () => {
-			const value = request.result;
-			resolve(Array.isArray(value) ? value.filter((file) => file instanceof File) : value instanceof File ? [value] : []);
-		};
-		request.onerror = () => reject(request.error);
-		if (request.transaction) request.transaction.oncomplete = () => db.close();
-	});
-}
-async function saveLocalCandidateCvs(owner, files) {
-	const db = await openCvDatabase();
-	return new Promise((resolve, reject) => {
-		const transaction = db.transaction("cvs", "readwrite");
-		transaction.objectStore("cvs").put(files, owner.trim().toLowerCase());
-		transaction.oncomplete = () => {
-			db.close();
-			resolve();
-		};
-		transaction.onabort = transaction.onerror = () => {
-			db.close();
-			reject(transaction.error);
-		};
-	});
-}
-var clearLocalCandidateCvs = (owner) => saveLocalCandidateCvs(owner, []);
-async function fileKey(file) {
-	const bytes = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-	return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("") + "-" + encodeURIComponent(file.name);
-}
-var cvReads = /* @__PURE__ */ new Map();
-function cloudCvs(owner) {
-	const key = owner.trim().toLowerCase();
-	const pending = cvReads.get(key);
-	if (pending) return pending;
-	const request = readCloudCvs(owner).finally(() => cvReads.delete(key));
-	cvReads.set(key, request);
-	return request;
-}
-async function readCloudCvs(owner) {
-	const user = await mediaAccount(owner);
-	if (!user) throw new Error("Please sign in first.");
-	if (!(await listMedia(user.id, "cv-index")).length) {
-		const local = await readLocalCandidateCvs(owner).catch(() => []);
-		const existing = await listMedia(user.id, "cv");
-		for (const file of local) {
-			const key = await fileKey(file);
-			if (!existing.some((row) => row.object_key === key)) existing.push(await uploadMedia(user.id, "cv", key, file));
-		}
-		if (local.length || existing.length) {
-			await saveMedia({
-				user_id: user.id,
-				kind: "cv-index",
-				object_key: "index",
-				path: null,
-				file_name: "",
-				mime_type: "",
-				byte_size: 0,
-				last_modified: 0,
-				deleted: false
-			});
-			await clearLocalCandidateCvs(owner).catch(() => {});
-		}
-	}
-	return {
-		user,
-		rows: await listMedia(user.id, "cv")
-	};
-}
-async function readCandidateCvs(owner) {
-	const { rows } = await cloudCvs(owner);
-	return Promise.all(rows.filter((row) => !row.deleted).map(downloadMedia));
-}
-async function saveCandidateCvs(owner, files) {
-	const user = await mediaAccount(owner, true);
-	if (!user) {
-		await saveLocalCandidateCvs(owner, files);
-		return;
-	}
-	const { rows } = await cloudCvs(owner);
-	const keys = /* @__PURE__ */ new Set();
-	for (const file of files) {
-		if (!file.size || file.size > 6291456 || !/\.(pdf|doc|docx)$/i.test(file.name)) throw new Error("Choose a PDF or Word CV no larger than 6 MB.");
-		const key = await fileKey(file);
-		keys.add(key);
-		if (!rows.some((row) => row.object_key === key && !row.deleted)) await uploadMedia(user.id, "cv", key, file);
-	}
-	for (const row of rows) if (!row.deleted && !keys.has(row.object_key)) await deleteMedia(row);
-	await saveMedia({
-		user_id: user.id,
-		kind: "cv-index",
-		object_key: "index",
-		path: null,
-		file_name: "",
-		mime_type: "",
-		byte_size: 0,
-		last_modified: 0,
-		deleted: false
-	});
-	await clearLocalCandidateCvs(owner).catch(() => {});
-}
-// src/job-portal/auth-session.ts
-var ACCOUNT_DELETED_EVENT = "hrwala-account-deleted";
-function cachedSession() {
-	try {
-		return JSON.parse(localStorage.getItem(authStorageKey) || "null");
-	} catch {
-		return null;
-	}
-}
-function clearAccountCache(email = "", userId = "") {
-	for (const key of [
-		authStorageKey,
-		`${authStorageKey}-user`,
-		`${authStorageKey}-code-verifier`,
-		"hrwala-portal-role",
-		"hrwala-candidate-draft",
-		"hrwala-employer-draft",
-		"hrwala-settings",
-		"hrwala-employer-settings",
-		"hrwala-candidate-directory",
-		"hrwala-employee-cards-v1"
-	]) localStorage.removeItem(key);
-	for (const key of [
-		"hrwala-profile-mode",
-		"hrwala-onboarding-step",
-		"hrwala-post-login-redirect",
-		"hrwala-pending-verification:candidate",
-		"hrwala-pending-verification:employer"
-	]) sessionStorage.removeItem(key);
-	try {
-		const roles = JSON.parse(localStorage.getItem("hrwala-account-roles") || "{}");
-		delete roles[email.toLowerCase()];
-		localStorage.setItem("hrwala-account-roles", JSON.stringify(roles));
-		const remembered = JSON.parse(localStorage.getItem("hrwala-remember-login") || "{}");
-		for (const role of ["candidate", "employer"]) if (remembered[role]?.email?.toLowerCase() === email.toLowerCase()) delete remembered[role];
-		localStorage.setItem("hrwala-remember-login", JSON.stringify(remembered));
-		for (const storage of [localStorage, sessionStorage]) for (let i = storage.length - 1; i >= 0; i--) {
-			const key = storage.key(i) || "";
-			if (key.startsWith("hrwala-") && (userId && key.includes(userId) || email && key.toLowerCase().includes(email.toLowerCase()))) storage.removeItem(key);
-		}
-	} catch {}
-}
-/** Always complete local logout, even when the deleted session cannot be revoked. */
-async function signOutCurrentAccount() {
-	let timeout;
-	try {
-		await Promise.race([supabase.auth.signOut({ scope: "local" }).catch(() => {}), new Promise((resolve) => {
-			timeout = setTimeout(resolve, 3e3);
-		})]);
-	} finally {
-		if (timeout) clearTimeout(timeout);
-		for (const key of [
-			authStorageKey,
-			`${authStorageKey}-user`,
-			`${authStorageKey}-code-verifier`,
-			"hrwala-portal-role"
-		]) localStorage.removeItem(key);
-		window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-	}
-}
-var pending;
-/** A stored JWT is only a hint. Check that its Auth user still exists. */
-function getVerifiedAuthUser() {
-	if (pending) return pending;
-	pending = (async () => {
-		const cached = cachedSession();
-		const { data, error } = await supabase.auth.getUser(cached?.access_token && Number(cached.expires_at) > Date.now() / 1e3 ? cached.access_token : void 0);
-		if (data.user && !error) return data.user;
-		const code = error?.code || "";
-		const deleted = code === "user_not_found" || /user (?:from .* )?(?:does not exist|not found)|user.*has been deleted/i.test(error?.message || "");
-		const invalid = deleted || [
-			"session_not_found",
-			"refresh_token_not_found",
-			"refresh_token_already_used",
-			"bad_jwt"
-		].includes(code);
-		const current = cachedSession();
-		const sameSession = !current || current.access_token === cached?.access_token;
-		if (invalid && cached?.user?.id && sameSession) {
-			await signOutCurrentAccount();
-			if (deleted) {
-				clearAccountCache(cached.user.email, cached.user.id);
-				const email = cached.user.email?.trim().toLowerCase();
-				if (email) Promise.allSettled([clearLocalCandidateCvs(email), removeProfilePhotos([
-					email,
-					`profile-video:${email}`,
-					`employer-logo:${email}`,
-					`employer-banner:${email}`
-				])]);
-				window.dispatchEvent(new CustomEvent(ACCOUNT_DELETED_EVENT));
-			}
-			window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-			if (/^\/(?:dashboard|employer-dashboard|candidates)(?:\/|$)/.test(window.location.pathname)) {
-				history.replaceState({}, "", "/");
-				window.dispatchEvent(new PopStateEvent("popstate"));
-			}
-		}
-		return null;
-	})().catch(() => null).finally(() => {
-		pending = void 0;
-	});
-	return pending;
-}
 // src/SiteHeader.tsx
 function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -643,7 +336,8 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			const isCurrent = () => active && version === refreshVersion;
 			try {
 				if (active) setPathname(window.location.pathname);
-				const user = await getVerifiedAuthUser();
+				const { data: { session } } = await supabase.auth.getSession();
+				const user = session?.user;
 				if (!isCurrent()) return;
 				const storedRole = localStorage.getItem("hrwala-portal-role");
 				if (!user) {
@@ -656,47 +350,28 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				const role = resolveUserRole(user) || (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard") ? "employer" : "candidate");
 				setIsAuthenticated(true);
 				setAccountRoute(role === "employer" ? "/employer-dashboard" : "/dashboard");
-				if (role === "employer") {
-					const employerDraft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
-					if (employerDraft.profileComplete !== "true" || !employerDraft.email) {
-						setImageReady(false);
-						setProfileImage("");
-						return;
-					}
-					const photo = await loadProfilePhoto(`employer-logo:${String(employerDraft.email).toLowerCase()}`);
-					if (!isCurrent()) return;
-					if (!photo) {
-						setImageReady(false);
-						setProfileImage("");
-						return;
-					}
-					const nextUrl = await profilePhotoUrl(photo);
-					if (!isCurrent()) return;
-					setProfileImage((prev) => {
-						if (prev !== nextUrl) setImageReady(false);
-						return nextUrl;
+				const owner = user.email || "";
+				const applyPhoto = (url) => {
+					if (!isCurrent() || !url) return;
+					setProfileImage((previous) => {
+						if (previous !== url) setImageReady(false);
+						return url;
 					});
-					return;
+				};
+				let cloudPhotoApplied = false;
+				loadProfilePhoto(role === "employer" ? `employer-logo:${owner}` : owner).then((photo) => photo ? profilePhotoUrl(photo) : "").then((url) => {
+					if (!cloudPhotoApplied) applyPhoto(url);
+				}).catch(() => {});
+				const field = role === "employer" ? "logo_data" : "photo_data";
+				const table = role === "employer" ? "hrwala_employer_profiles" : "hrwala_candidate_profiles";
+				const { data: profile, error } = await supabase.from(table).select(field).eq("id", user.id).maybeSingle();
+				if (!error && profile) {
+					const url = String(profile[field] || "");
+					if (url) {
+						cloudPhotoApplied = true;
+						applyPhoto(url);
+					}
 				}
-				const candidateDraft = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
-				if (candidateDraft.profileComplete !== "true" || !candidateDraft.email) {
-					setImageReady(false);
-					setProfileImage("");
-					return;
-				}
-				const photo = await loadProfilePhoto(candidateDraft.email);
-				if (!isCurrent()) return;
-				if (!photo) {
-					setImageReady(false);
-					setProfileImage("");
-					return;
-				}
-				const nextUrl = await profilePhotoUrl(photo);
-				if (!isCurrent()) return;
-				setProfileImage((prev) => {
-					if (prev !== nextUrl) setImageReady(false);
-					return nextUrl;
-				});
 			} catch {
 				if (isCurrent()) {
 					setImageReady(false);
@@ -748,7 +423,8 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 	async function openAccount(event) {
 		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
 		event.preventDefault();
-		const user = await getVerifiedAuthUser();
+		const { data: { session } } = await supabase.auth.getSession();
+		const user = session?.user;
 		const storedRole = localStorage.getItem("hrwala-portal-role");
 		const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
 		const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
@@ -921,6 +597,32 @@ function PublicPageHeader() {
 			})
 		})
 	});
+}
+// src/job-portal/shared-read.ts
+var reads = /* @__PURE__ */ new Map();
+/** Deduplicate concurrent reads; only public callers opt into short-lived caching. */
+function sharedRead(key, load, maxAge = 0) {
+	const current = reads.get(key);
+	if (current && (current.pending || current.expires > Date.now())) return current.promise;
+	const entry = {
+		promise: Promise.resolve(),
+		expires: 0,
+		pending: true
+	};
+	entry.promise = Promise.resolve().then(load).then((value) => {
+		entry.pending = false;
+		entry.expires = Date.now() + maxAge;
+		if (!maxAge && reads.get(key) === entry) reads.delete(key);
+		return value;
+	}, (error) => {
+		if (reads.get(key) === entry) reads.delete(key);
+		throw error;
+	});
+	reads.set(key, entry);
+	return entry.promise;
+}
+function invalidateSharedReads(prefix) {
+	for (const key of reads.keys()) if (key.startsWith(prefix)) reads.delete(key);
 }
 // src/job-portal/pakistan-cities.ts
 var pakistanCities = [
@@ -1189,12 +891,10 @@ function jobFromRecord(record, featured = false) {
 		record
 	};
 }
-async function listPublicJobs(signal) {
+async function fetchPublicJobs() {
 	const rows = [];
 	for (let offset = 0;; offset += 500) {
-		let query = supabase.from("hrwala_jobs").select("*").eq("status", "Open").order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
-		if (signal) query = query.abortSignal(signal);
-		const { data, error } = await query;
+		const { data, error } = await supabase.from("hrwala_jobs").select("*").eq("status", "Open").order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
 		if (error) throw new Error("Jobs could not be loaded. Please try again.");
 		for (const row of data || []) {
 			if (excludedPublicJobIds.has(row.id)) continue;
@@ -1211,6 +911,16 @@ async function listPublicJobs(signal) {
 		if (!data || data.length < 500) break;
 	}
 	return rows;
+}
+async function listPublicJobs(signal) {
+	if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+	const jobs = await sharedRead("public-jobs", fetchPublicJobs, 15e3);
+	if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+	return jobs;
+}
+if (typeof window !== "undefined") {
+	window.addEventListener(JOBS_EVENT, () => invalidateSharedReads("public-jobs"));
+	window.addEventListener("hrwala-applications-updated", () => invalidateSharedReads("applications:"));
 }
 // src/job-portal/job-format.ts
 function salaryLabel(value) {
@@ -2175,7 +1885,8 @@ async function applicationCvFormat(file) {
 }
 // src/job-portal/submit-application.ts
 async function submitJobApplication(job, kind, cv) {
-	const { data: { user } } = await supabase.auth.getUser();
+	const { data: { session } } = await supabase.auth.getSession();
+	const user = session?.user;
 	if (!user) throw new Error("Please log in to your candidate account before applying.");
 	if (resolveUserRole(user) === "employer") throw new Error("Please use a candidate account to apply for jobs.");
 	const self = buildSelfCandidateSnapshot();
@@ -2183,11 +1894,10 @@ async function submitJobApplication(job, kind, cv) {
 	if (self.snapshot.draft.profileComplete !== "true") throw new Error("Please complete your profile in My Portal before sending it.");
 	if (kind === "cv" && !cv) throw new Error("Choose a CV to send.");
 	const cvFormat = kind === "cv" && cv ? await applicationCvFormat(cv) : null;
-	const { data: existing, error: lookupError } = await supabase.from("hrwala_job_applications").select("id").eq("job_id", job.id).eq("candidate_id", user.id).maybeSingle();
+	const [{ data: existing, error: lookupError }, photoUrl] = await Promise.all([supabase.from("hrwala_job_applications").select("id").eq("job_id", job.id).eq("candidate_id", user.id).maybeSingle(), loadSelfCandidatePhoto()]);
 	if (lookupError) throw new Error("Unable to check your application. Please try again.");
 	if (existing) throw new Error("You have already applied for this job.");
 	const id = crypto.randomUUID();
-	const photoUrl = await loadSelfCandidatePhoto();
 	const snapshot = {
 		...self.snapshot,
 		photoUrl
@@ -2242,6 +1952,204 @@ async function submitJobApplication(job, kind, cv) {
 		cvPath
 	}, ...readApplications().filter((a) => a.id !== id)]);
 	window.dispatchEvent(new CustomEvent("hrwala-jobs-updated"));
+}
+// src/job-portal/account-media.ts
+var MEDIA_BUCKET = "hrwala-account-media";
+function mediaError(action, error) {
+	const missing = /not found|does not exist|schema cache|bucket|relation/i.test(error?.message || "");
+	return /* @__PURE__ */ new Error(missing ? "Cloud media storage is not configured. Please run the 20261210_account_media.sql migration in Supabase." : `${action} Please check your connection and try again.`);
+}
+async function mediaAccount(owner, allowUnverified = false) {
+	const { data: { session }, error } = await supabase.auth.getSession();
+	if (error) throw mediaError("Your account could not be verified.", error);
+	const user = session?.user;
+	if (!user || user.email?.toLowerCase() !== owner.trim().toLowerCase() || !user.email_confirmed_at) {
+		if (allowUnverified && (!user || user.email?.toLowerCase() === owner.trim().toLowerCase())) return null;
+		throw new Error("Please sign in to your verified account to save or load your files.");
+	}
+	return user;
+}
+async function listMedia(userId, kind) {
+	const { data, error } = await supabase.from("hrwala_account_media").select("*").eq("user_id", userId).eq("kind", kind).order("updated_at");
+	if (error) throw mediaError("Your saved files could not be loaded.", error);
+	return data || [];
+}
+async function saveMedia(row) {
+	const { error } = await supabase.from("hrwala_account_media").upsert({
+		...row,
+		updated_at: (/* @__PURE__ */ new Date()).toISOString()
+	}, { onConflict: "user_id,kind,object_key" });
+	if (error) throw mediaError("Your file information could not be saved.", error);
+}
+async function uploadMedia(userId, kind, key, file) {
+	const path = `${userId}/${kind}/${crypto.randomUUID()}`;
+	const mime = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : /\.docx$/i.test(file.name) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/msword");
+	const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, {
+		contentType: mime,
+		upsert: false
+	});
+	if (error) throw mediaError("Your file could not be uploaded.", error);
+	const row = {
+		user_id: userId,
+		kind,
+		object_key: key,
+		path,
+		file_name: file.name,
+		mime_type: mime,
+		byte_size: file.size,
+		last_modified: file.lastModified,
+		deleted: false
+	};
+	try {
+		await saveMedia(row);
+	} catch (error) {
+		await supabase.storage.from(MEDIA_BUCKET).remove([path]);
+		throw error;
+	}
+	return row;
+}
+async function downloadMedia(row) {
+	if (!row.path) throw new Error("The saved file has no cloud path.");
+	const { data, error } = await supabase.storage.from(MEDIA_BUCKET).download(row.path);
+	if (error || !data) throw mediaError("Your saved file could not be downloaded.", error);
+	return new File([data], row.file_name, {
+		type: row.mime_type,
+		lastModified: row.last_modified
+	});
+}
+async function deleteMedia(row) {
+	await saveMedia({
+		...row,
+		deleted: true
+	});
+	if (row.path) {
+		const { error } = await supabase.storage.from(MEDIA_BUCKET).remove([row.path]);
+		if (error) throw mediaError("The cloud file could not be removed.", error);
+	}
+}
+// src/job-portal/candidate-cv-storage.ts
+var databaseName = "hrwala-candidate-cvs";
+async function openCvDatabase() {
+	return new Promise((resolve, reject) => {
+		const request = indexedDB.open(databaseName, 2);
+		request.onupgradeneeded = () => {
+			if (!request.result.objectStoreNames.contains("cvs")) request.result.createObjectStore("cvs");
+		};
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error);
+	});
+}
+async function readLocalCandidateCvs(owner) {
+	const db = await openCvDatabase();
+	return new Promise((resolve, reject) => {
+		const request = db.transaction("cvs", "readonly").objectStore("cvs").get(owner.trim().toLowerCase());
+		request.onsuccess = () => {
+			const value = request.result;
+			resolve(Array.isArray(value) ? value.filter((file) => file instanceof File) : value instanceof File ? [value] : []);
+		};
+		request.onerror = () => reject(request.error);
+		if (request.transaction) request.transaction.oncomplete = () => db.close();
+	});
+}
+async function saveLocalCandidateCvs(owner, files) {
+	const db = await openCvDatabase();
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction("cvs", "readwrite");
+		transaction.objectStore("cvs").put(files, owner.trim().toLowerCase());
+		transaction.oncomplete = () => {
+			db.close();
+			resolve();
+		};
+		transaction.onabort = transaction.onerror = () => {
+			db.close();
+			reject(transaction.error);
+		};
+	});
+}
+var clearLocalCandidateCvs = (owner) => saveLocalCandidateCvs(owner, []);
+async function fileKey(file) {
+	const bytes = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+	return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("") + "-" + encodeURIComponent(file.name);
+}
+var cvReads = /* @__PURE__ */ new Map();
+function cloudCvs(owner) {
+	const key = owner.trim().toLowerCase();
+	const pending = cvReads.get(key);
+	if (pending) return pending;
+	const request = readCloudCvs(owner).finally(() => cvReads.delete(key));
+	cvReads.set(key, request);
+	return request;
+}
+async function readCloudCvs(owner) {
+	const user = await mediaAccount(owner);
+	if (!user) throw new Error("Please sign in first.");
+	if (!(await listMedia(user.id, "cv-index")).length) {
+		const local = await readLocalCandidateCvs(owner).catch(() => []);
+		const existing = await listMedia(user.id, "cv");
+		for (const file of local) {
+			const key = await fileKey(file);
+			if (!existing.some((row) => row.object_key === key)) existing.push(await uploadMedia(user.id, "cv", key, file));
+		}
+		if (local.length || existing.length) {
+			await saveMedia({
+				user_id: user.id,
+				kind: "cv-index",
+				object_key: "index",
+				path: null,
+				file_name: "",
+				mime_type: "",
+				byte_size: 0,
+				last_modified: 0,
+				deleted: false
+			});
+			await clearLocalCandidateCvs(owner).catch(() => {});
+		}
+	}
+	return {
+		user,
+		rows: await listMedia(user.id, "cv")
+	};
+}
+async function saveCandidateCvs(owner, files) {
+	const user = await mediaAccount(owner, true);
+	if (!user) {
+		await saveLocalCandidateCvs(owner, files);
+		return;
+	}
+	const { rows } = await cloudCvs(owner);
+	const keys = /* @__PURE__ */ new Set();
+	for (const file of files) {
+		if (!file.size || file.size > 6291456 || !/\.(pdf|doc|docx)$/i.test(file.name)) throw new Error("Choose a PDF or Word CV no larger than 6 MB.");
+		const key = await fileKey(file);
+		keys.add(key);
+		if (!rows.some((row) => row.object_key === key && !row.deleted)) await uploadMedia(user.id, "cv", key, file);
+	}
+	for (const row of rows) if (!row.deleted && !keys.has(row.object_key)) await deleteMedia(row);
+	await saveMedia({
+		user_id: user.id,
+		kind: "cv-index",
+		object_key: "index",
+		path: null,
+		file_name: "",
+		mime_type: "",
+		byte_size: 0,
+		last_modified: 0,
+		deleted: false
+	});
+	await clearLocalCandidateCvs(owner).catch(() => {});
+}
+/** List names without downloading every CV; resolve only the chosen attachment. */
+async function readCandidateCvChoices(owner) {
+	const { rows } = await cloudCvs(owner);
+	return rows.filter((row) => !row.deleted).map((row) => ({
+		name: row.file_name,
+		media: row
+	}));
+}
+async function resolveCandidateCv(choice) {
+	if (choice.file) return choice.file;
+	if (choice.media) return downloadMedia(choice.media);
+	throw new Error("Choose a saved CV or upload a CV.");
 }
 // src/job-portal/EmployerProfile.tsx
 var shown = (value) => value?.trim() || "Not provided";
@@ -2683,6 +2591,7 @@ function JobPreviewSheet({ job, onClose }) {
 	const [closing, setClosing] = useState(false), [applyOpen, setApplyOpen] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [success, setSuccess] = useState(false), [remainingVacancies, setRemainingVacancies] = useState(() => Math.max(0, Number(record?.vacancies || 1) || 1));
 	const [cvs, setCvs] = useState([]), [cv, setCv] = useState(), [saved, setSaved] = useState(false), [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
 	const [attachCv, setAttachCv] = useState(false);
+	const [cvLoading, setCvLoading] = useState(false);
 	const content = useRef(null);
 	const sheet = useRef(null), apply = useRef(null), closeTimer = useRef(void 0);
 	function close() {
@@ -2748,7 +2657,8 @@ function JobPreviewSheet({ job, onClose }) {
 	}, [job.id]);
 	async function beginApply() {
 		setMessage("");
-		const { data: { user } } = await supabase.auth.getUser();
+		const { data: { session } } = await supabase.auth.getSession();
+		const user = session?.user;
 		if (user && resolveUserRole(user) === "employer" || readLocalSignedInRole() === "employer") {
 			setIsEmployer(true);
 			setMessage("Employer accounts cannot apply for jobs. Please switch to a candidate account.");
@@ -2760,18 +2670,26 @@ function JobPreviewSheet({ job, onClose }) {
 			window.location.assign("/login?intent=find");
 			return;
 		}
-		const files = await readCandidateCvs(user.email || "").catch(() => []);
-		setCvs(files);
-		setCv(files[0]);
+		setCvs([]);
+		setCv(void 0);
 		setAttachCv(false);
 		setApplyOpen(true);
+		setCvLoading(true);
+		try {
+			const files = await readCandidateCvChoices(user.email || "");
+			setCvs(files);
+			setCv(files[0]);
+		} catch {} finally {
+			setCvLoading(false);
+		}
 	}
 	async function send(kind) {
 		if (!record || busy) return;
 		setBusy(true);
 		setMessage("");
 		try {
-			await submitJobApplication(record, kind, cv);
+			const attachment = kind === "cv" && cv ? await resolveCandidateCv(cv) : void 0;
+			await submitJobApplication(record, kind, attachment);
 			setRemainingVacancies((current) => Math.max(0, current - 1));
 			setSuccess(true);
 			setMessage("Application sent successfully.");
@@ -3060,7 +2978,7 @@ function JobPreviewSheet({ job, onClose }) {
 											}),
 											/* @__PURE__ */ jsxs("select", {
 												"aria-label": "Choose saved CV",
-												disabled: busy,
+												disabled: busy || cvLoading,
 												value: cvs.indexOf(cv),
 												onClick: () => {
 													if (!busy) setAttachCv(true);
@@ -3072,7 +2990,7 @@ function JobPreviewSheet({ job, onClose }) {
 												children: [
 													!cvs.length && /* @__PURE__ */ jsx("option", {
 														value: -1,
-														children: "No saved CVs"
+														children: cvLoading ? "Loading saved CVs..." : "No saved CVs"
 													}),
 													[...cvs.entries()].sort(([, a], [, b]) => compareOptionLabels(a.name, b.name)).map(([i, file]) => /* @__PURE__ */ jsx("option", {
 														value: i,
@@ -3134,12 +3052,16 @@ function JobPreviewSheet({ job, onClose }) {
 											/* @__PURE__ */ jsx("input", {
 												type: "file",
 												accept: ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-												disabled: busy,
+												disabled: busy || cvLoading,
 												onChange: (e) => {
 													const file = e.target.files?.[0];
 													if (file) {
-														setCvs((files) => [...files, file]);
-														setCv(file);
+														const choice = {
+															name: file.name,
+															file
+														};
+														setCvs((files) => [...files, choice]);
+														setCv(choice);
 														setAttachCv(true);
 													}
 												}
@@ -11057,19 +10979,33 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	}, []);
 	useEffect(() => {
 		const controller = new AbortController();
+		let refreshing = false, queued = false, loaded = false;
 		async function refresh() {
-			setLoading(true);
+			if (refreshing) {
+				queued = true;
+				return;
+			}
+			refreshing = true;
+			if (!loaded) setLoading(true);
 			setLoadError("");
 			try {
 				const rows = await listPublicJobs(controller.signal);
 				if (!controller.signal.aborted) {
 					setJobs(rows);
 					setLive(true);
+					loaded = true;
 				}
 			} catch (error) {
 				if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : "Unable to load jobs.");
 			} finally {
-				if (!controller.signal.aborted) setLoading(false);
+				refreshing = false;
+				if (!controller.signal.aborted) {
+					setLoading(false);
+					if (queued) {
+						queued = false;
+						refresh();
+					}
+				}
 			}
 		}
 		refresh();
@@ -13636,7 +13572,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const cvReadVersion = useRef(0);
 	const cvAutofill = useRef({});
 	const [cvError, setCvError] = useState(false);
-	const [message, setMessage] = useState("");
+	const [message, setMessage] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("password") === "updated" ? "Password updated. Please log in with your new password." : "");
 	const [busy, setBusy] = useState(false);
 	const [captchaToken, setCaptchaToken] = useState("");
 	const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -13684,9 +13620,9 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			active = false;
 		};
 	}, [employer, targetRole]);
-	function unavailable(event) {
-		event?.preventDefault();
-		setMessage("Please enter your email on Sign Up / Account Settings, or contact hello@hrwala.net.");
+	function forgotPassword() {
+		history.pushState({ recoveryEmail: loginEmail.trim() }, "", `/forgot-password?intent=${intent}`);
+		window.dispatchEvent(new PopStateEvent("popstate"));
 	}
 	function syncDraftOnAuth(resolvedEmail, fullName, userCompanyName = "") {
 		if (employer) {
@@ -14173,7 +14109,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 								children: busy ? "Creating Profile..." : cvReading ? "Scanning CV..." : "Create Profile"
 							}),
 							message && /* @__PURE__ */ jsx("p", {
-								className: "portal-login-message",
+								className: `portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`,
 								role: "status",
 								children: message
 							}),
@@ -14249,7 +14185,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									}
 								}), "Remember me"] }), /* @__PURE__ */ jsx("button", {
 									type: "button",
-									onClick: () => unavailable(),
+									onClick: forgotPassword,
 									children: "Forgot password?"
 								})]
 							}),
@@ -14279,7 +14215,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 								})]
 							}),
 							message && /* @__PURE__ */ jsx("p", {
-								className: "portal-login-message",
+								className: `portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`,
 								role: "status",
 								children: message
 							})

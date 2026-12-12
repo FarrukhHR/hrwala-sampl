@@ -81,7 +81,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const cvReadVersion = useRef(0);
   const cvAutofill = useRef<CvDraft>({});
   const [cvError, setCvError] = useState(false);
-  const [message, setMessage] = useState(() => new URLSearchParams(window.location.search).get("password") === "updated" ? "Password updated. Please log in with your new password." : "");
+  const [message, setMessage] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("password") === "updated" ? "Password updated. Please log in with your new password." : "");
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -504,15 +504,13 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     />
                   </label>
                   <label className="portal-login-field">
-                    {employer ? "Email Address" : "Personal Email Address"}
+                    Email Address
                     <input
                       type="email"
                       name="email"
                       autoComplete="email"
                       placeholder={
-                        employer
-                          ? "Enter your email (e.g. name@gmail.com)"
-                          : "Enter your personal email (e.g. name@gmail.com)"
+                        "Enter your email (e.g. name@gmail.com)"
                       }
                       required
                     />
@@ -622,7 +620,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
               <h2>Log in to HRwala</h2>
               <p className="portal-login-intro">Access your profile</p>
               <label className="portal-login-field">
-                {employer ? "Email Address" : "Personal Email Address"}
+                Email Address
                 <input
                   type="email"
                   name="email"
@@ -630,9 +628,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   value={loginEmail}
                   onChange={event => setLoginEmail(event.target.value)}
                   placeholder={
-                    employer
-                      ? "Enter your email (e.g. name@gmail.com)"
-                      : "Enter your personal email (e.g. name@gmail.com)"
+                    "Enter your email (e.g. name@gmail.com)"
                   }
                   required
                 />

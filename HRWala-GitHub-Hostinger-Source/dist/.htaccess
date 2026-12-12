@@ -65,6 +65,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{QUERY_STRING} (^|&)intent=post(&|$) [NC]
   RewriteRule ^login/?$ login-employer.html [L]
   RewriteRule ^login/?$ login.html [L]
+  RewriteRule ^(?:forgot-password|reset-password)/?$ login.html [L]
   RewriteCond %{QUERY_STRING} (^|&)intent=post(&|$) [NC]
   RewriteRule ^signup/?$ signup-employer.html [L]
   RewriteRule ^signup/?$ signup.html [L]

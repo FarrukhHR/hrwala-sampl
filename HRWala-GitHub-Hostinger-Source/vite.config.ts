@@ -1,3 +1,4 @@
+import { fetchBuildJobs } from "./scripts/fetch-build-jobs.mjs";
 import { organizationSchema, serviceSchema, hrServiceSchema } from "./src/job-portal/business-schema.ts";
 import { resolveRouteSeo } from "./src/job-portal/seo.ts";
 import { publicPages, cityPages } from "./src/job-portal/public-content.ts";
@@ -737,17 +738,12 @@ function hrwalaSeoPrerender(): Plugin {
       ]);
       const apiUrl = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
       const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
-      try {
-        for(let offset=0;;offset+=500){
-          const response=await fetch(`${apiUrl}/rest/v1/hrwala_jobs?select=*&status=eq.Open&order=created_at.desc,id&offset=${offset}&limit=500`,{headers:{apikey:apiKey},signal:AbortSignal.timeout(15000)});
-          if(!response.ok) throw new Error(`Job API status ${response.status}`);
-          const rows=await response.json() as any[];
-          liveJobs.push(...rows.filter(row=>!excludedPublicJobIds.has(row.id) && (!row.payload.timeline || row.payload.timeline >= new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()))).map(row=>({...row.payload,id:row.id,postedAt:row.created_at,status:row.status})));
-          if(rows.length<500)break;
-        }
-      } catch(error) { throw new Error(`Cannot generate a reliable jobs sitemap: ${error instanceof Error ? error.message : error}`); }
+      const snapshot = await fetchBuildJobs(apiUrl, apiKey);
+      if (!snapshot.available) console.warn(`[hrwala-seo-prerender] Jobs snapshot unavailable after retry; continuing deployment with static sitemap. Live jobs still load in the browser. ${snapshot.error}`);
+      const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      liveJobs = snapshot.jobs.filter(row=>!excludedPublicJobIds.has(row.id) && row.payload && (!row.payload.timeline || row.payload.timeline >= today)).map(row=>({...row.payload,id:row.id,postedAt:row.created_at,status:row.status}));
       const jobLinks=liveJobs.map(job=>`<li><a href="${jobPath(job)}">${esc(job.jobTitle)} at ${esc(job.companyName)}</a> ? ${esc(job.location)} | ${esc(job.jobType)} | ${esc(job.salaryRange || "Salary not disclosed")}</li>`).join("");
-      routes.find(route=>route.fileName === "jobs.html")!.prerenderBody += `<section><h2>Current vacancies</h2><ul>${jobLinks || "<li>No open jobs right now.</li>"}</ul></section>`;
+      routes.find(route=>route.fileName === "jobs.html")!.prerenderBody += `<section><h2>Current vacancies</h2><ul>${jobLinks || (snapshot.available ? "<li>No open jobs right now.</li>" : "<li>Browse current vacancies on the <a href=\"/jobs\">jobs page</a>.</li>")}</ul></section>`;
       routes.find(route=>route.fileName === "index.html")!.prerenderBody += `<section><h2>Latest jobs</h2><ul>${jobLinks}</ul><p><a href="/blog">Career guides</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a></p></section>`;
       for(const job of liveJobs) routes.push({fileName:`${jobPath(job).slice(1)}.html`,title:`${job.jobTitle} at ${job.companyName} | HRwala`,description:`${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,robots:"index, follow",canonical:`${siteOrigin}${jobPath(job)}`,schemas:[jobSchema(job)],prerenderBody:`${sharedNav}<main><h1>${esc(job.jobTitle)}</h1><p>${esc(job.companyName)} | ${esc(job.location)} | ${esc(job.jobType)}</p><p>${esc(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${esc(job.postedAt)} | Apply by: ${esc(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${esc(job.roleSpecs)}</p><h2>Requirements</h2><p>${esc(job.education)} | ${esc(job.experienceYears)} | ${esc(job.skills)}</p><h2>Benefits</h2><p>${esc(job.benefits)}</p><a href="${jobPath(job)}#apply">Apply for this job</a></main>${sharedFooter}`});
       // Content fingerprints retain lastmod across rebuilds until published content changes.
@@ -776,6 +772,8 @@ function hrwalaSeoPrerender(): Plugin {
         const module = await ssrServer.ssrLoadModule("/src/prerender.tsx");
         renderPublicRoute = module.renderPublicRoute;
         for (const route of routes) {
+          const snapshotPath = new URL(route.canonical).pathname;
+          if (!snapshot.available && (snapshotPath === "/" || snapshotPath === "/jobs" || cityPages.some(city=>city.path===snapshotPath))) continue;
           const styledBody = renderPublicRoute(new URL(route.canonical).pathname,publicJobs,liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,route.fileName.includes("-employer") ? "post" : "find");
           if(styledBody !== null) route.prerenderBody = styledBody;
         }
