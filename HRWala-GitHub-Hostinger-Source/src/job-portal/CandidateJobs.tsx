@@ -21,9 +21,9 @@ import { jobTypeLabel } from "./job-format";
 import "./candidate-jobs.css";
 
 const tabs = [
-  { label: "Applied Jobs", key: "applied" },
+  { label: "Applied For", key: "applied" },
   { label: "Saved Jobs", key: "saved" },
-  { label: "Job Alerts", key: "alerts" },
+  { label: "Jobs Alert", key: "alerts" },
 ] as const;
 
 type CompanyTarget = {
@@ -274,7 +274,7 @@ export default function CandidateJobs() {
                   </button>
 
                   <div className="candidate-job-main">
-                    <h2>{app.jobTitle}</h2>
+                    <h2>{jobDetail ? <button type="button" className="candidate-job-title-link" onClick={() => setSelected(jobDetail)}>{app.jobTitle}</button> : app.jobTitle}</h2>
                     <div className="candidate-job-company-line">
                       <button
                         type="button"
@@ -296,33 +296,22 @@ export default function CandidateJobs() {
                         </>
                       )}
                     </div>
-                    <div className="candidate-job-tags">
-                      <span className="candidate-job-tag is-sent">
-                        Sent {app.submissionKind === "cv" ? "CV" : "Profile"}
-                      </span>
-                      {jobDetail?.sector && (
-                        <span className="candidate-job-tag">{jobDetail.sector}</span>
-                      )}
-                      {jobDetail?.type && (
-                        <span className="candidate-job-tag">{jobTypeLabel(jobDetail.type)}</span>
-                      )}
-                    </div>
+
                   </div>
 
+                  <p className="candidate-job-date candidate-job-applied-date">{app.appliedDate}</p>
                   <div className="candidate-job-status-stack">
                     <span
                       className="candidate-job-status"
-                      style={{ color: app.status === "Applied" ? "#0144ab" : meta.pillText }}
+                      style={{ color: "#263c59" }}
                     >
                       <span
                         className="candidate-job-status-dot"
-                        style={{ background: app.status === "Applied" ? "#0144ab" : meta.dotColor || meta.pillText }}
+                        style={{ background: meta.dotColor || meta.pillText }}
                         aria-hidden="true"
                       />
                       <span>{meta.label}</span>
                     </span>
-                    <p className="candidate-job-date">Applied {app.appliedDate}</p>
-                    {jobDetail&&<button type="button" className="candidate-job-action" onClick={()=>setSelected(jobDetail)}>View job</button>}
                   </div>
                 </article>
               );
@@ -361,7 +350,7 @@ export default function CandidateJobs() {
                 )}
 
                 <div className="candidate-job-main">
-                  <h2>{job.title}</h2>
+                  <h2><button type="button" className="candidate-job-title-link" onClick={() => setSelected(job)}>{job.title}</button></h2>
                   <div className="candidate-job-company-line">
                     {appliedApp ? (
                       <button
