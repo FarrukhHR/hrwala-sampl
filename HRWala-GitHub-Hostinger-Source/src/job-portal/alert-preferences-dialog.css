@@ -26,4 +26,14 @@
 .job-alert-dialog button[type=submit]:hover{background:#00388e}
 .job-alert-dialog button:disabled{opacity:.55;cursor:wait}
 .job-alert-dialog form>p[role=alert]{margin:0 0 14px;color:#b42318;font-size:12px;line-height:1.5}
+.job-alert-dialog .searchable-select>input{font-family:inherit;color:#24344c;font-size:12px;font-weight:400}
+.job-alert-dialog .searchable-select-toggle{width:30px;right:5px;color:#0144ab;border-radius:6px}
+.job-alert-dialog .searchable-select-toggle svg{width:12px;height:8px;stroke-width:1.8}
+.job-alert-dialog .searchable-select-menu{padding:4px;border:1px solid #bdcfea;border-radius:8px;box-shadow:0 6px 18px #18365b12;animation:none;max-height:210px}
+.job-alert-dialog .searchable-select-list{gap:0;scrollbar-color:#c7d6ea transparent}
+.job-alert-dialog .searchable-select-list>button{min-height:35px;padding:8px 10px;border:0;border-radius:4px;background:#fff;color:#34475f;font-family:inherit;font-size:12px;font-weight:400;line-height:1.5;text-align:left}
+.job-alert-dialog .searchable-select-list>button:hover,
+.job-alert-dialog .searchable-select-list>button.is-active-opt{background:#f0f5fd;color:#0144ab}
+.job-alert-dialog .searchable-select-list>button.is-selected{background:#eaf2ff;color:#0144ab;font-weight:600}
+.job-alert-dialog .job-alert-dropdown-up .searchable-select-menu{top:auto;bottom:calc(100% + 6px);transform-origin:bottom}
 @media(max-width:520px){.hr-dialog-backdrop.job-alert-backdrop{padding:14px}.hr-slide-dialog.job-alert-dialog{padding:20px;max-height:calc(100dvh - 28px)}.hr-slide-dialog.job-alert-dialog>header{margin:-20px -20px 0;padding:18px 20px}.job-alert-dialog .job-alert-footer{margin:0 -20px -20px;padding:14px 20px}.job-alert-dialog .hr-dialog-fields{grid-template-columns:minmax(0,1fr);gap:13px}.job-alert-dialog .job-alert-keywords{grid-column:auto}.job-alert-dialog>header h2{font-size:20px}}

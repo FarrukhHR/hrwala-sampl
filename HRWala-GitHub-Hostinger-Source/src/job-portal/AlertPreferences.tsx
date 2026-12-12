@@ -8,6 +8,7 @@ import {
 } from "./alert-preferences";
 import "./public-jobs.css";
 import "./alert-preferences-dialog.css";
+import SearchableSelect from "./SearchableSelect";
 export default function AlertPreferences({ onClose }: { onClose: () => void }) {
   const [rule, setRule] = useState<AlertRule>(defaultAlertRule);
   const [ready, setReady] = useState(false);
@@ -31,6 +32,7 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
     document.body.style.overflow = "hidden";
     dialog.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") onClose();
       if (event.key === "Tab") {
         const items = Array.from(
@@ -123,22 +125,16 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
               ))}
               <label>
                 Job type
-                <select value={rule.jobType} onChange={(e) => field("jobType", e.target.value)}>
-                  {["", "Full-time", "Part-time", "Contract", "Internship", "Remote"].map(
-                    (value) => (
-                      <option key={value} value={value}>
-                        {value || "Any job type"}
-                      </option>
-                    ),
-                  )}
-                </select>
+                <SearchableSelect label="Job type" value={rule.jobType} onChange={value => field("jobType", value)}
+                  options={["Full-time", "Part-time", "Contract", "Internship", "Remote"]}
+                  placeholder="Any job type" allowEmptyOption="Any job type" allowCustom={false}
+                  disabled={!ready || busy} className="job-alert-dropdown-up" />
               </label>
               <label>
                 Frequency
-                <select value={rule.frequency} onChange={(e) => field("frequency", e.target.value)}>
-                  <option>Daily</option>
-                  <option>Weekly</option>
-                </select>
+                <SearchableSelect label="Alert frequency" value={rule.frequency} onChange={value => field("frequency", value)}
+                  options={["Daily", "Weekly"]} placeholder="Choose frequency" allowCustom={false} required
+                  disabled={!ready || busy} className="job-alert-dropdown-up" />
               </label>
             </div>
           </fieldset>
