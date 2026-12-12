@@ -121,3 +121,17 @@
 .candidate-message-bubble.is-status-update .candidate-status-copy .candidate-status-automatic{color:#7c899a;font-size:9px;line-height:1.4}
 .candidate-message-bubble.is-status-update time{margin-top:5px;font-size:9px}
 @media(max-width:800px){.candidate-conversation-panel{flex:1;min-height:0}.candidate-conversation-panel>.candidate-message-policy-bar{font-size:8px}}
+
+/* Plain update messages and a single-line composer; preserve the chat frame height. */
+.candidate-message-bubble.is-status-update{background:#fff;border:1px solid #dbe5f2;border-radius:12px 12px 12px 3px;padding:12px 14px}
+.candidate-message-bubble.is-status-update .candidate-status-message-label{background:transparent;color:#34475e;padding:0;margin:0 0 10px;font-size:12px;font-weight:600;border-radius:0}
+.candidate-message-bubble.is-status-update .candidate-status-message-label svg{display:none}
+.candidate-message-bubble.is-status-update .candidate-status-copy{gap:9px}
+.candidate-message-bubble.is-status-update .candidate-status-copy p{font-size:12px;line-height:1.55;font-weight:400;color:#20344e}
+.candidate-message-bubble.is-status-update .candidate-status-copy .candidate-status-signature{font-size:12px;color:#20344e}
+.candidate-message-bubble.is-status-update time{margin-top:8px}
+.candidate-message-reply{align-items:center;padding:10px 12px}
+.candidate-message-reply textarea{height:36px;min-height:36px;max-height:36px;box-sizing:border-box;padding:8px 10px;line-height:18px;overflow-y:auto;border-radius:8px}
+.candidate-message-reply button{height:36px;min-height:36px;align-self:center;padding:7px 15px;border-radius:8px;font-size:12px}
+.candidate-conversation-panel>.candidate-message-policy-bar{font-size:10px;line-height:1.45}
+@media(max-width:800px){.candidate-conversation-panel>.candidate-message-policy-bar{font-size:9.5px}}

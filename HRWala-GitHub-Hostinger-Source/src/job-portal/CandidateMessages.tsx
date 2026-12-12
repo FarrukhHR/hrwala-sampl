@@ -407,7 +407,7 @@ export default function CandidateMessages({
                       ) : (
                         message.applicationStatus ? <div className="candidate-status-copy">
                           {compactApplicationStatusCopy(message.body).split('\n').filter(Boolean).map((line, index) =>
-                            <p key={index} className={/^Automatic HRwala/i.test(line) ? "candidate-status-automatic" : /^Best regards/i.test(line) ? "candidate-status-signature" : index === 0 ? "candidate-status-greeting" : undefined}>{line}</p>
+                            <p key={index} className={/^Best regards/i.test(line) ? "candidate-status-signature" : index === 0 ? "candidate-status-greeting" : undefined}>{line}</p>
                           )}
                         </div> : <p>{message.body}</p>
                       )}
@@ -421,6 +421,7 @@ export default function CandidateMessages({
                   aria-label="Write a reply"
                   value={reply}
                   maxLength={5000}
+                  rows={1}
                   placeholder={enterToSend ? "Write a message... (Enter to send)" : "Write a message..."}
                   onChange={event => setReply(event.target.value)}
                   onKeyDown={event => {
