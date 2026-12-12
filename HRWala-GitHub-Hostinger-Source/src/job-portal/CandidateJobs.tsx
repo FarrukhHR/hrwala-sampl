@@ -396,8 +396,8 @@ export default function CandidateJobs() {
                   )}
                 </div>
 
+                {job.record?.timeline && <p className="candidate-job-date candidate-job-deadline candidate-job-list-deadline">Deadline: {formatJobDeadline(job.record.timeline)}</p>}
                 <div className={`candidate-job-side ${tab === 2 ? "is-alert-side" : "is-saved-side"}`}>
-                  {job.record?.timeline && <p className="candidate-job-date candidate-job-deadline">Deadline: {formatJobDeadline(job.record.timeline)}</p>}
                   {tab === 2 ? (
                     <button
                       type="button"

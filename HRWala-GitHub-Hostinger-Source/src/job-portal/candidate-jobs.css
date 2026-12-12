@@ -735,6 +735,21 @@
 }
 
 /* Compact outlined job cards, following the approved reference. */
+.candidate-jobs :is(.is-saved,.is-alert) .candidate-job-side{flex-direction:row;align-items:center;justify-content:flex-end;gap:9px;min-width:0}
+.candidate-jobs .candidate-job-list-deadline{margin:0;font-size:12px;line-height:1.5;white-space:normal}
+@media(min-width:801px){
+ .candidate-jobs .candidate-job-row:is(.is-saved,.is-alert){grid-template-columns:48px minmax(0,1fr) minmax(160px,.6fr) 138px}
+ .candidate-jobs :is(.is-saved,.is-alert) .candidate-job-list-deadline{grid-column:3;align-self:center}
+ .candidate-jobs :is(.is-saved,.is-alert) .candidate-job-side{grid-column:4;margin:0;padding:0;border:0}
+ .candidate-jobs .is-saved .candidate-job-action{width:104px;min-width:104px;min-height:34px;margin:0}
+}
+@media(max-width:800px){
+ .candidate-jobs :is(.is-saved,.is-alert) .candidate-job-list-deadline{grid-column:1/-1;grid-row:2;padding:10px 116px 0 0;border-top:1px solid #e8edf5;font-size:11px}
+ .candidate-jobs :is(.is-saved,.is-alert) .candidate-job-side{grid-column:2;grid-row:2;justify-self:end;width:auto;border:0;padding-top:10px}
+ .candidate-jobs .is-alert .candidate-job-list-deadline{padding-right:0}
+ .candidate-jobs .is-alert .candidate-job-side{grid-row:3;padding-top:0}
+ .candidate-jobs .is-saved .candidate-job-action{min-width:84px;width:84px}
+}
 .candidate-jobs .candidate-job-list{gap:14px;border:0}
 .candidate-jobs .candidate-job-row{min-height:92px;padding:16px 18px;gap:18px;border:1.5px solid #0144ab;border-radius:10px;background:#fff;box-shadow:none;transform:none}
 .candidate-jobs .candidate-job-row.is-applied{grid-template-columns:48px minmax(0,1fr) minmax(115px,.6fr) minmax(125px,.5fr)}
