@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import CandidateProfile, { type CandidateProfileProps } from "./CandidateProfile";
 import type { JobApplication } from "./applications";
 import { supabase } from "../supabase";
+import { paginateProfile, profilePdfRegions, type PdfRegion } from './profile-pdf-pagination';
 
 export function safeDownloadName(value: string) {
   return value.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/g, "").trim().slice(0, 100) || "Candidate";
@@ -29,55 +30,38 @@ export async function profileDocumentPdf(content: ReactNode, selector = ".candid
   const stage = document.createElement("div");
   stage.className = "candidate-pdf-stage";
   stage.setAttribute("aria-hidden", "true");
-  const exportWidth = 960;
+  const exportWidth = 850;
   stage.style.cssText = `position:fixed;left:-100000px;top:0;width:${exportWidth}px;background:white;font-family:DashboardPoppins,sans-serif;pointer-events:none;z-index:-1`;
   document.body.append(stage);
   const root = createRoot(stage);
   try {
     flushSync(() => root.render(content));
     stage.querySelectorAll<HTMLElement>("*").forEach(element => { element.style.boxSizing = "border-box"; });
-    const profile = stage.querySelector<HTMLElement>(selector)!;
+    const profile = stage.querySelector<HTMLElement>(selector);
+    if (!profile) throw new Error('The profile could not be prepared for download. Please try again.');
     // Export a document, without the on-screen card's decorative frame.
-    Object.assign(profile.style, { border: "0", borderRadius: "0", boxShadow: "none", padding: "24px 28px" });
+    Object.assign(profile.style, { border: "0", borderRadius: "0", boxShadow: "none", padding: "0" });
     await document.fonts.ready;
     await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => typeof image.decode === "function" ? image.decode().catch(() => {}) : Promise.resolve()));
-    let protectedRows: { top: number; bottom: number }[] = [];
+    let protectedRows: PdfRegion[] = [];
     const canvas = await capture(stage, {
-      scale: Math.min(2, 16000 / Math.max(1, stage.scrollHeight)),
+      scale: Math.min(2, 30000 / Math.max(1, stage.scrollHeight)),
       useCORS: true, backgroundColor: "#ffffff", windowWidth: 1600, windowHeight: 1000,
       logging: false,
-      onclone: (_document, element) => {
-        const start = element.getBoundingClientRect().top;
-        protectedRows = Array.from(element.querySelectorAll("tr, .candidate-resume-job, .candidate-academic-entry, .candidate-skillset-item, .candidate-resume-extra-field, .candidate-profile-personal dl>div, .candidate-profile-identity, .employee-profile-identity, .employee-profile-overview, .employee-profile-entry, h2"))
-          .map(row => {
-            const rect = row.getBoundingClientRect();
-            const firstRow = row.tagName === "H2" ? row.parentElement?.querySelector("tbody tr, .candidate-resume-job, .candidate-resume-extra-field, .employee-profile-entry, .employee-profile-tags")?.getBoundingClientRect() : undefined;
-            return { top: rect.top - start, bottom: Math.max(rect.bottom, firstRow?.bottom || 0) - start };
-          });
-      },
+      onclone: (_document, element) => { protectedRows = profilePdfRegions(element); },
     });
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
-    const margin = 0, pageHeight = 297;
-    const nominalPagePixels = pageHeight / 210 * canvas.width;
-    // A tiny border/padding overflow should not create an otherwise empty page.
-    const width = canvas.height > nominalPagePixels && canvas.height <= nominalPagePixels * 1.05
-      ? pageHeight * canvas.width / canvas.height : 210;
+    const margin = 12, width = 210 - margin * 2, pageHeight = 297 - margin * 2;
     const ratio = canvas.width / exportWidth;
     const pagePixels = pageHeight / width * canvas.width;
-    let offset = 0;
-    while (offset < canvas.height) {
-      let end = Math.min(canvas.height, offset + pagePixels);
-      // Keep table rows and headings together unless one row exceeds a whole page.
-      const crossing = protectedRows.filter(row => row.top * ratio < end && row.bottom * ratio > end && row.top * ratio > offset + 40);
-      if (crossing.length) end = Math.min(...crossing.map(row => row.top * ratio));
-      end = Math.max(offset + 1, Math.floor(end));
+    const pages = paginateProfile(canvas.height, pagePixels, protectedRows.map(row => ({ top: row.top * ratio, bottom: row.bottom * ratio })));
+    for (const [index, { start: offset, end }] of pages.entries()) {
       const page = document.createElement("canvas");
       page.width = canvas.width;
       page.height = end - offset;
       page.getContext("2d")!.drawImage(canvas, 0, offset, canvas.width, page.height, 0, 0, page.width, page.height);
-      if (offset) pdf.addPage();
-      pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", (210 - width) / 2, margin, width, page.height / page.width * width);
-      offset = end;
+      if (index) pdf.addPage();
+      pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", margin, margin, width, page.height / page.width * width);
     }
     return pdf.output("blob");
   } finally { root.unmount(); stage.remove(); }
