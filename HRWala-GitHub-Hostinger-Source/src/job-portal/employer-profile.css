@@ -1,179 +1,60 @@
-.employer-profile-view{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;color:#101928;font-family:DashboardPoppins,sans-serif}
-.employer-cover{position:relative;width:100%;height:auto;aspect-ratio:1017/127;flex-shrink:0;border:1px solid #d5e1f0;border-radius:16px;background:#edf4ff;overflow:hidden}
+.employer-profile-view{width:100%;max-width:100%;min-width:0;height:auto;display:flex;flex-direction:column;container-type:inline-size;color:#111;font-family:DashboardPoppins,sans-serif}
+.employer-cover{position:relative;width:100%;aspect-ratio:1017/127;flex-shrink:0;border:1px solid #d5e1f0;border-radius:16px;background:#edf4ff;overflow:hidden}
 .employer-cover-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.employer-adjust-banner-btn{
-  position:absolute;top:12px;right:14px;z-index:2;
-  padding:6px 12px;border:1px solid rgba(255,255,255,.28);border-radius:8px;
-  background:rgba(15,23,42,.62);backdrop-filter:blur(4px);color:#fff;
-  font:600 12px/1.2 DashboardPoppins,sans-serif;cursor:pointer;
-  transition:background-color 140ms ease
-}
-.employer-adjust-banner-btn:hover{background:rgba(15,23,42,.8)}
-.employer-adjust-banner-btn:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
-.employer-edit-btn{
-  position:static;align-self:center;margin:26px 0 0 auto;min-width:122px;min-height:40px;padding:8px 16px;
-  border:0;border-radius:9px;background:#0144ab;color:#fff;
-  font: 800 13px/1.3 DashboardPoppins,sans-serif;box-shadow:none;cursor:pointer
-}
+.employer-adjust-banner-btn{position:absolute;top:12px;right:14px;z-index:2;padding:6px 12px;border:1px solid #ffffff47;border-radius:8px;background:#0f172a9e;color:white;font:600 12px/1.3 DashboardPoppins,sans-serif;cursor:pointer}
+.employer-adjust-banner-btn:hover{background:#0f172acc}
+.employer-identity{display:flex;align-items:center;gap:24px;margin-top:-20px;padding:0 18px;position:relative;z-index:2;min-width:0}
+.employer-logo-circle{position:relative;width:112px;height:112px;flex-shrink:0;display:grid;place-items:center;border:1px solid #e2e7ee;border-radius:50%;background:#fff;overflow:hidden}
+.employer-logo-circle img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.employer-logo-initials{font:700 30px/1 DashboardPoppins,sans-serif;color:#0144ab}
+.employer-identity-text{flex:1;min-width:0;padding-top:20px}
+.employer-identity-text h1{margin:0;font:700 clamp(22px,3cqw,32px)/1.25 DashboardPoppins,sans-serif;letter-spacing:-.5px;color:#000;overflow-wrap:anywhere}
+.employer-identity-text p{margin:5px 0 0;font:400 13px/1.5 DashboardPoppins,sans-serif;color:#52647d;overflow-wrap:anywhere}
+.employer-edit-btn{align-self:center;flex-shrink:0;margin-top:20px;padding:10px 20px;min-height:40px;border:1px solid #0144ab;border-radius:8px;background:#0144ab;color:white;font:700 13px/1.3 DashboardPoppins,sans-serif;cursor:pointer}
 .employer-edit-btn:hover{background:#003b99}
-.employer-edit-btn:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
-.employer-identity{display:flex;align-items:flex-end;gap:20px;padding:0 26px;margin-top:-26px;position:relative;z-index:2;flex-shrink:0}
-.employer-logo-circle{
-  position:relative;width:120px;height:120px;flex-shrink:0;display:grid;place-items:center;
-  border:1px solid #dedede;border-radius:50%;background:#fff;overflow:hidden;
-  box-shadow:none
-}
-.employer-logo-circle img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;object-fit:cover;padding:0;border-radius:50%}
-.employer-logo-initials{font: 800 32px/1 DashboardPoppins,sans-serif;color:#0144ab}
-.employer-identity-text{flex:1;min-width:0;padding:34px 0 8px}
-.employer-identity-text h1{margin:0;font: 800 32px/1.25 DashboardPoppins,sans-serif;letter-spacing:-.64px;color:#000;overflow-wrap:anywhere}
-.employer-identity-text p{margin:4px 0 0;font:500 14px/1.55 DashboardPoppins,sans-serif;color:#506480;overflow-wrap:anywhere}
-.employer-identity-divider{height:1px;flex-shrink:0;margin:16px 26px 18px;background:#d5e1f0}
-.employer-cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:0 26px 8px;flex:1;min-height:0;align-items:stretch}
-.employer-info-card{min-width:0;display:flex;flex-direction:column;padding:15px 18px 16px;border:1px solid #e6e6e6;border-radius:16px;background:#fff}
-.employer-info-card h2{margin:0;padding-bottom:10px;border-bottom:1px solid #e6edf6;font: 800 19px/1.4 DashboardPoppins,sans-serif;letter-spacing:-.19px;color:#101928}
-.employer-info-card dl{margin:0}
-.employer-info-row{padding:13px 0;border-bottom:1px solid #eceff4}
-.employer-info-row:last-child{padding-bottom:0;border-bottom:0}
-.employer-info-row.is-compact{padding:9px 0}
-.employer-info-row.is-compact:last-child{padding-bottom:0}
-.employer-info-row dt{margin:0 0 3px;font: 800 15px/1.3 DashboardPoppins,sans-serif;letter-spacing:-.28px;color:#000}
-.employer-info-row.is-compact dt{font-size:14px}
-.employer-info-row dd{margin:0;font:500 13px/1.45 DashboardPoppins,sans-serif;color:#757575;overflow-wrap:anywhere}
-.employer-info-row.is-compact dd{font-size:12px}
-.employer-info-row a{color:#0144ab;text-decoration:none}
-.employer-info-row a:hover{text-decoration:underline}
-.employer-overview-body{padding-top:10px;min-width:0}
-.employer-overview-body h3{margin:0 0 8px;font: 800 14px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.28px;color:#000}
-.employer-overview-body p{margin:0;font:500 12.5px/1.75 DashboardPoppins,sans-serif;color:#757575;text-align:justify;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(min-width:1101px) and (max-height:760px){
-  .employer-cover{aspect-ratio:1017/105}
-  .employer-identity{margin-top:-20px;padding-right:22px}
-  .employer-logo-circle{width:92px;height:92px}
-  .employer-identity-text{padding:22px 0 4px}
-  .employer-identity-text h1{font-size:26px}
-  .employer-identity-text p{font-size:12px;line-height:1.35}
-  .employer-edit-btn{margin-top:20px;min-height:36px}
-  .employer-identity-divider{margin:10px 26px 12px}
-  .employer-cards-grid{gap:16px;padding-bottom:4px}
-  .employer-info-card{padding:10px 14px}
-  .employer-info-card h2{padding-bottom:7px;font-size:17px}
-  .employer-info-row{padding:7px 0}
-  .employer-info-row.is-compact{padding:5px 0}
-  .employer-info-row dt{margin-bottom:2px;font-size:13px}
-  .employer-info-row dd{font-size:11.5px;line-height:1.35}
-  .employer-overview-body{padding-top:7px}
-  .employer-overview-body h3{margin-bottom:5px;font-size:12px}
-  .employer-overview-body p{font-size:11px;line-height:1.5}
-}
+.employer-edit-btn:focus-visible,.employer-adjust-banner-btn:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
+.employer-identity-divider{height:1px;background:#e1e6ed;margin:20px 18px 0}
+.employer-cards-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;padding:0 18px;min-width:0}
+.employer-info-card{min-width:0;padding:24px 0;border:0;border-bottom:1px solid #e1e6ed;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
+.employer-info-card h2{margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid #e1e6ed;font:700 23px/1.3 DashboardPoppins,sans-serif;letter-spacing:-.3px;color:#000}
+.employer-info-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:0}
+.employer-info-row,.employer-info-row.is-compact{min-width:0;padding:0;border:0}
+.employer-info-row dt{margin:0 0 5px;font:700 12px/1.4 DashboardPoppins,sans-serif;color:#000}
+.employer-info-row dd{margin:0;font:400 12px/1.6 DashboardPoppins,sans-serif;color:#111;overflow-wrap:anywhere}
+.employer-info-row a{color:inherit;text-decoration:none;transition:color 160ms ease}
+.employer-info-row a:hover,.employer-info-row a:focus-visible{color:#0144ab}
+.employer-about-card{grid-column:1/-1;order:-1;min-height:0}
+.employer-overview-body{min-width:0;color:#111}
+.employer-overview-body,.employer-overview-body *{font-size:12px!important;line-height:1.65}
+.employer-overview-body p{margin:0 0 8px;text-align:start;overflow-wrap:anywhere}
+.employer-overview-body p:last-child{margin-bottom:0}
+.employer-map-card{grid-column:1/-1;border-bottom:0;padding-bottom:4px;min-height:0}
+.employer-map-card iframe{display:block;width:100%;height:260px;border:1px solid #e1e6ed;border-radius:10px;background:#eff5fd}
+.employer-map-directions{align-self:flex-start;margin-top:10px;color:#0144ab;font-size:12px;text-decoration:none}
+.employer-map-directions:hover{text-decoration:underline}
 @media(min-width:801px){
-  .employer-dashboard.is-company-summary .employer-profile-view{
-    height:100%;
-    min-height:100%;
-  }
-  .employer-dashboard.is-company-summary .employer-cards-grid{
-    flex:1 1 auto;
-    min-height:0;
-  }
-  .employer-dashboard.is-company-summary .employer-info-card{
-    height:100%;
-  }
+ .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition{align-self:stretch;display:flex;flex-direction:column;min-height:0}
+ .employer-dashboard.is-company-summary .dashboard-content-panel.is-active{display:flex;flex-direction:column;flex:1 0 auto}
+ .employer-dashboard.is-company-summary .employer-profile-view{flex:1 0 auto}
 }
-@media(max-width:1100px){
-  .employer-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 6px 8px}
-  .employer-info-card:last-child{grid-column:1/-1}
-  .employer-identity{padding:0 6px}
-  .employer-identity-divider{margin:14px 6px 16px}
+@container(max-width:700px){
+ .employer-cards-grid{grid-template-columns:minmax(0,1fr);padding-inline:4px;gap:0}
+ .employer-about-card,.employer-map-card{grid-column:auto}
+ .employer-identity{gap:16px;padding-inline:4px;flex-wrap:wrap}
+ .employer-logo-circle{width:88px;height:88px}
+ .employer-identity-text{flex-basis:calc(100% - 110px)}
+ .employer-edit-btn{margin:0 0 0 auto}
+ .employer-identity-divider{margin-inline:4px}
+ .employer-info-card{padding:20px 0}
+ .employer-info-card h2{font-size:21px}
 }
 @media(max-width:800px){
-  .employer-profile-view{height:auto;overflow:visible}
-  .employer-cover{display:flex;flex-direction:column;height:auto;min-height:54px;aspect-ratio:auto;border-radius:14px}
-  .employer-cover-image{position:static;width:100%;height:auto;object-fit:contain}
-  .employer-adjust-banner-btn{position:static;align-self:flex-end;margin:6px 8px;padding:5px 10px;font-size:11px;border-radius:7px}
-  .employer-edit-btn{align-self:flex-end;margin:0 0 0 auto;min-width:auto;min-height:32px;padding:6px 12px;font-size:11.5px;border-radius:8px}
-  .employer-identity{flex-direction:column;align-items:flex-start;gap:8px;padding:0 4px;margin-top:10px}
-  .employer-logo-circle{width:76px;height:76px}
-  .employer-logo-circle img{padding:0}
-  .employer-logo-initials{font-size:22px}
-  .employer-identity-text{padding:2px 0 0}
-  .employer-identity-text h1{font-size:20px;letter-spacing:-.3px}
-  .employer-identity-text p{font-size:12.5px}
-  .employer-identity-divider{margin:14px 0 16px}
-  .employer-cards-grid{grid-template-columns:minmax(0,1fr);gap:14px;padding:0}
-  .employer-info-card:last-child{grid-column:auto}
-  .employer-info-card{padding:14px 16px;border-radius:14px}
-  .employer-info-card h2{font-size:16px}
-  .employer-info-row dt{font-size:13.5px}
-  .employer-info-row dd{font-size:12.5px}
-  .employer-overview-body p{font-size:12.5px;text-align:left}
+ .employer-cover{aspect-ratio:5/1;min-height:90px;border-radius:12px}
+ .employer-identity{margin-top:12px}
+ .employer-identity-text{padding-top:0}
+ .employer-adjust-banner-btn{font-size:11px;padding:5px 8px;top:8px;right:8px}
 }
-
-/* Fill the company summary's dashboard row without fixing or clipping its content. */
-@media (min-width:801px) {
-  .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition {
-    align-self:stretch;
-    display:flex;
-    flex-direction:column;
-    min-height:0;
-  }
-  .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-panel.is-active {
-    display:flex;
-    flex:1 0 auto;
-    flex-direction:column;
-  }
-  .employer-dashboard.is-company-summary .employer-profile-view {
-    height:auto;
-    min-height:0;
-    flex:1 0 auto;
-    overflow:visible;
-  }
-  .employer-dashboard.is-company-summary .employer-cards-grid {
-    flex:1 0 auto;
-    padding-bottom:0;
-  }
-  .employer-dashboard.is-company-summary .employer-info-card {
-    height:auto;
-    padding:18px 18px 20px;
-  }
-  .employer-dashboard.is-company-summary .employer-info-row {
-    padding:14px 0;
-  }
-  .employer-dashboard.is-company-summary .employer-info-row.is-compact {
-    padding:11px 0;
-  }
-}
-
-/* Company details reflow to the panel width, including company preview dialogs. */
-.employer-profile-view { min-width:0;max-width:100%;container-type:inline-size;overflow:visible;height:auto; }
-.employer-profile-view .employer-cards-grid { grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;flex:0 0 auto; }
-.employer-profile-view .employer-info-card { height:auto; }
-.employer-profile-view .employer-identity { flex-wrap:wrap; }
-.employer-profile-view .employer-identity-text h1 { font-size:clamp(22px,3cqw,32px); }
-.employer-profile-view .employer-info-row dd { color:#344054;font-size:14px;line-height:1.55; }
-.employer-profile-view .employer-overview-body { font-size:14px;line-height:1.65; }
-.employer-profile-view .employer-overview-body p { font-size:14px;line-height:1.65;text-align:start;color:#344054;white-space:normal; }
-.employer-profile-view .employer-map-card iframe { display:block;width:100%;height:240px;margin-top:14px;border:0;border-radius:10px;background:#eff5fd; }
-.employer-map-directions { align-self:flex-start;margin-top:12px;font-size:13px;color:#0144ab;text-decoration:none; }
-.employer-map-directions:hover { text-decoration:underline; }
-@container (max-width:700px) {
- .employer-profile-view .employer-cards-grid { grid-template-columns:minmax(0,1fr);padding-inline:0;gap:16px; }
- .employer-profile-view .employer-info-card:last-child { grid-column:auto; }
- .employer-profile-view .employer-identity { padding-inline:0;gap:14px; }
- .employer-profile-view .employer-identity-text { flex-basis:calc(100% - 130px); }
- .employer-profile-view .employer-edit-btn { margin:0 0 0 auto; }
- .employer-profile-view .employer-identity-divider { margin-inline:0; }
-}
-
-.employer-profile-view .employer-cards-grid { align-items:stretch; }
-.employer-profile-view .employer-info-card { height:100%; }
-.employer-profile-view .employer-info-row a { color:inherit;text-decoration:none;transition:color 160ms ease; }
-.employer-profile-view .employer-info-row a:hover,
-.employer-profile-view .employer-info-row a:focus-visible { color:#0144ab;text-decoration:none; }
-.employer-profile-view .employer-overview-body,
-.employer-profile-view .employer-overview-body * { font-size:12px !important;line-height:1.65; }
-.employer-profile-view .employer-about-card,
-.employer-profile-view .employer-map-card { min-height:330px; }
-@container (max-width:700px) {
- .employer-profile-view .employer-info-card { height:auto; }
- .employer-profile-view .employer-about-card { min-height:0; }
+@container(max-width:400px){
+ .employer-info-card dl{grid-template-columns:minmax(0,1fr);gap:14px}
+ .employer-map-card iframe{height:220px}
 }

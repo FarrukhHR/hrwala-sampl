@@ -52,7 +52,7 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
   useEffect(() => {
     const measure = () => {
       const width = overviewRef.current?.clientWidth || 400;
-      const height = mapRef.current?.clientHeight || 330;
+      const height = 260;
       // Estimate capacity at fixed 12px type, reserving header and card padding.
       const words = Math.max(55, Math.min(160, Math.floor((width - 38) / 38) * Math.floor((height - 100) / 20)));
       setOverviewWords(previous => previous === words ? previous : words);
