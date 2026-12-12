@@ -9,7 +9,7 @@ Approved on 12 December 2026. Keep this as the shared presentation for all candi
 ## Presentation
 
 - Circular portrait, compact identity/contact/address lines, small edit/download icons and optional video beside the identity.
-- Personal Details below the identity. Three columns on desktop with bold labels above values; two columns and then one on narrower screens. No per-field row borders.
+- Personal Details at the end of the profile. Three columns on desktop with bold labels above values; two columns and then one on narrower screens. No per-field row borders.
 - Main headings are clearly larger than subheadings. Use the existing black typography, thin light-gray section dividers and spacing between main sections.
 - Keep approved skill, competency, experience, expertise, academic and certification entry formatting.
 - Executive Profile, Creations & Innovations, Skill Set, Core Competencies, Professional Experience, Areas of Expertise, Academics and Certifications follow when populated. Creations & Innovations is a separate section immediately after Executive Profile.

@@ -436,9 +436,10 @@
 .candidate-profile-resume .candidate-profile-identity{padding-bottom:10px;margin-bottom:10px}
 .candidate-profile-resume .candidate-profile-section{padding-bottom:11px;margin-bottom:11px}
 .candidate-profile-resume .candidate-profile-section h2{padding-bottom:6px;margin-bottom:9px;line-height:1.32}
+.candidate-profile-resume :is(.candidate-cv-copy,.candidate-resume-description,.resp-rich-content,.candidate-cv-copy.is-executive,.candidate-exec-overview p,.candidate-exec-highlights li,.candidate-resume-competencies li){font-size:15px;line-height:1.65}
 .candidate-profile-resume .candidate-cv-copy{line-height:1.54}
 .candidate-profile-resume .candidate-cv-copy p+p{margin-top:6px}
-.candidate-profile-resume .candidate-cv-copy li{margin-bottom:4px}
+.candidate-profile-resume :is(.candidate-cv-copy,.candidate-resume-description,.resp-rich-content) li{margin-bottom:5px;line-height:1.65}
 .candidate-profile-resume .candidate-cv-copy.is-competencies ul{gap:5px 30px}
 .candidate-profile-resume .candidate-resume-job{padding:0 0 12px;margin:0 0 12px}
 .candidate-profile-resume .candidate-resume-job-heading{margin-bottom:5px}
