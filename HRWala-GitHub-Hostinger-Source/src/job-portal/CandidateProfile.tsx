@@ -21,6 +21,7 @@ export type CandidateProfileProps = {
   onEdit?: () => void;
   readOnly?: boolean;
   exportMode?: boolean;
+  hideActions?: boolean;
 };
 
 const shown = (value?: string) => value?.trim() || '';
@@ -54,7 +55,7 @@ function ProfileCertifications({ rows, extraContent }: { rows: Row[]; extraConte
 }
 
 export default function CandidateProfile(props: CandidateProfileProps) {
-  const { draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false, exportMode = false } = props;
+  const { draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false, exportMode = false, hideActions = false } = props;
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   async function download() {
@@ -70,7 +71,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const name = shown(draft.fullName);
   const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'HR';
   const headlineParts = [
-    experiences[0]?.[0] || professions[0]?.[0],
+    experiences[0]?.[0] || professions[0]?.[0] || draft.headline,
     ...professions.map(row => row[1]).filter(Boolean),
   ].filter(Boolean);
   const uniqueHeadline = Array.from(new Set(headlineParts)).join(' • ');
@@ -97,9 +98,9 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     : /certificat|training.*achievement|licenses?/i.test(title) ? 'certifications'
     : /academic|education|degree|institution|university|college|graduation|field of study/i.test(title) ? 'academics'
     : /address|additional (?:cv )?information|personal|contact|phone|email|linkedin|nationality|marital|dependents?|passport|gender|birth|cnic|languages?|interests?|hobbies|references?/i.test(title) ? 'personal' : 'expertise';
-  const cvSections = readCvSections(draft).filter(section => section.fields.some(field => field.value.trim())).flatMap(section =>
+  const cvSections = readCvSections(draft).filter(section => section.fields.some(field => richTextToPlainText(field.value).trim())).flatMap(section =>
     /^additional (?:cv )?information$/i.test(section.title)
-      ? section.fields.filter(field => field.value.trim()).map(field => ({ ...section, id: `${section.id}-${field.id}`, title: field.label, fields: [field], flat: true }))
+      ? section.fields.filter(field => richTextToPlainText(field.value).trim()).map(field => ({ ...section, id: `${section.id}-${field.id}`, title: field.label, fields: [field], flat: true }))
       : [{ ...section, flat: false }]);
   const personalExtras = cvSections.filter(section => section.flat && cvGroup(section.title) === 'personal').flatMap(section => section.fields);
   for (const field of personalExtras) {
@@ -182,7 +183,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
         <div className="candidate-profile-name">
           <div className="candidate-profile-title-row">
             <h1>{name}</h1>
-            {!exportMode && <div className="candidate-profile-quick-actions">
+            {!exportMode && !hideActions && <div className="candidate-profile-quick-actions">
               <button type="button" title={downloading ? 'Preparing download...' : 'Download profile'} aria-label={downloading ? 'Preparing download' : 'Download profile'} disabled={downloading} onClick={() => void download()}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg>
               </button>

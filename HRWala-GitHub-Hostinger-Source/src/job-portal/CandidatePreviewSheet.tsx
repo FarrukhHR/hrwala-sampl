@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CandidateDirectoryRecord } from "./live-candidates";
 import EmployeeProfileDocument from "./EmployeeProfileDocument";
-import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import { employeeSummary } from "./employee-presentation";
 import "./employee-directory.css";
 
@@ -32,7 +31,7 @@ export default function CandidatePreviewSheet({ candidate, onClose }: { candidat
   async function download() {
     setBusy(true); setStatus("");
     try { const { profileDocumentPdf, saveDownload, safeDownloadName } = await import("./profile-downloads");
-      saveDownload(await profileDocumentPdf(<EmployeeProfileDocument candidate={candidate} />, ".employee-profile-document"), `${safeDownloadName(candidate.fullName)}-Profile.pdf`);
+      saveDownload(await profileDocumentPdf(<EmployeeProfileDocument candidate={candidate} exportMode />, ".employee-profile-document"), `${safeDownloadName(candidate.fullName)}-Profile.pdf`);
     } catch { setStatus("Download failed. Please try again."); } finally { setBusy(false); }
   }
   async function copy() {
@@ -58,7 +57,6 @@ export default function CandidatePreviewSheet({ candidate, onClose }: { candidat
       {thread && <a className="employee-inbox-link" href={`/employer-dashboard?tab=messages&conversation=${encodeURIComponent(thread)}`}>Open portal messages &rarr;</a>}
       {composer && <form className="employee-message-composer" onSubmit={event => { event.preventDefault(); void send(); }}><label htmlFor="employee-message">Message to {candidate.fullName}</label><textarea id="employee-message" value={message} onChange={event => setMessage(event.target.value)} maxLength={5000} required autoFocus placeholder="Introduce yourself and the opportunity..." /><button type="submit" disabled={busy || !message.trim()}>{busy ? "Sending..." : "Send Message"}</button></form>}
       <EmployeeProfileDocument candidate={candidate} />
-      {candidate.videoUrl && <section className="employee-profile-document"><h2>Profile video</h2><ProfileVideoPlayer src={candidate.videoUrl} label={`${candidate.fullName} profile video`} /></section>}
     </div>
   </div>, document.body);
 }

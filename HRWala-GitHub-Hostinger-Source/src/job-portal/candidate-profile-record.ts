@@ -1,0 +1,21 @@
+import type { CandidateDirectoryRecord } from './live-candidates';
+import type { CandidateProfileProps } from './CandidateProfile';
+
+/** Adapt only information already returned for this viewer; never use another account's cache. */
+export function candidateProfileFromRecord(candidate: CandidateDirectoryRecord): CandidateProfileProps {
+  return {
+    draft: {
+      fullName: candidate.fullName || '',
+      email: candidate.email || '', contact: candidate.contact || '',
+      city: candidate.city || '', country: candidate.country || '',
+      gender: candidate.gender || '', dob: candidate.dob || '', age: candidate.age || '',
+      cnic: candidate.cnic || '', maritalStatus: candidate.maritalStatus || '', dependents: candidate.dependents || '',
+      headline: candidate.headline === 'Candidate' ? '' : candidate.headline || '',
+    },
+    photoUrl: candidate.photoUrl || '', videoUrl: candidate.videoUrl,
+    academics: candidate.academics, certifications: candidate.certifications,
+    professions: candidate.professions, experiences: candidate.experiences,
+    expertise: candidate.expertise, skills: candidate.skills,
+    readOnly: true, hideActions: true,
+  };
+}
