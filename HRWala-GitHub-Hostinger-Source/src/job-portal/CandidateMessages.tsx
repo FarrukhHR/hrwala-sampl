@@ -1,3 +1,4 @@
+import { compactApplicationStatusCopy } from "./application-status-copy";
 import { loadDirectConversations } from "./direct-messages";
 import { readConversationCache, storeConversationCache } from "./conversation-cache";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -403,7 +404,7 @@ export default function CandidateMessages({
                           </div>
                         </>
                       ) : (
-                        <p>{message.applicationStatus ? message.body.replace(/^Application update:[^\n]*\n\n/, "") : message.body}</p>
+                        <p>{message.applicationStatus ? compactApplicationStatusCopy(message.body) : message.body}</p>
                       )}
                       <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                     </div>
