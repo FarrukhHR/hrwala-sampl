@@ -1195,8 +1195,8 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-experience .resp-editor-field{margin-top:18px}
 
 /* Keep the dashboard heading clear and prominent without a collapsible rail. */
-.candidate-dashboard .dashboard-sidebar-heading{display:flex;align-items:center;gap:9px;margin-bottom:14px;min-width:0}
-.candidate-dashboard .dashboard-sidebar-heading h1{margin:0;padding:0;font-size:clamp(24px,1.75vw,28px);font-weight:800;letter-spacing:-.8px;white-space:nowrap}
+.candidate-dashboard .dashboard-sidebar-heading{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:14px;min-width:0}
+.candidate-dashboard .dashboard-sidebar-heading h1{margin:0;padding:0;font-size:clamp(24px,1.75vw,28px);font-weight:800;letter-spacing:-.8px;text-align:center;white-space:nowrap}
 @media(min-width:801px){
  .candidate-dashboard .dashboard-shell{grid-template-columns:clamp(200px,16vw,230px) minmax(0,1fr)}
 }
