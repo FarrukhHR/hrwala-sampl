@@ -696,38 +696,38 @@
  .candidate-jobs .candidate-job-side.is-alert-side .candidate-job-action{flex:0 0 auto}
 }
 
-/* Refined job cards: balanced columns, quieter borders and clear metadata. */
-.candidate-jobs .candidate-job-list{gap:12px}
-.candidate-jobs .candidate-job-row{min-height:104px;padding:20px 22px;gap:18px;border:1px solid #b9cfee;border-radius:12px;background:#fff}
-.candidate-jobs .candidate-job-row.is-applied{grid-template-columns:52px minmax(0,1fr) 156px 166px}
-.candidate-jobs .candidate-job-row:hover{border-color:#0144ab;background:#fcfdff}
-.candidate-jobs :is(.candidate-job-logo,.candidate-job-initials){width:52px;height:52px;border:1px solid #e2eaf5;background:#f6f9ff}
-.candidate-jobs .candidate-job-logo{padding:3px;background:#fff}
-.candidate-jobs .candidate-job-main{gap:6px}
-.candidate-jobs .candidate-job-main h2{font-size:17px;font-weight:600;line-height:1.45;letter-spacing:-.15px}
-.candidate-jobs .candidate-job-company-line{gap:4px 7px}
-.candidate-jobs :is(.candidate-company-link,.candidate-job-company-text,.candidate-job-location){font-size:12px;line-height:1.5;color:#64758e}
-.candidate-jobs .candidate-job-meta-label{display:block;font-size:10.5px;font-weight:400;line-height:1.4;color:#7b899e}
-.candidate-jobs .candidate-job-applied-date{display:flex;flex-direction:column;gap:7px;width:auto;padding-left:20px;border-left:1px solid #edf1f7}
-.candidate-jobs .candidate-job-date-value{display:flex;align-items:center;gap:7px;color:#405674;font-size:12px;line-height:1.5}
-.candidate-jobs .candidate-job-date-value svg{color:#7a92b1;flex-shrink:0}
-.candidate-jobs .candidate-job-status-stack{gap:7px;align-items:flex-start;padding-left:16px}
-.candidate-jobs .candidate-job-status{font-size:13px;font-weight:600;gap:8px;line-height:1.5}
-.candidate-jobs .candidate-job-status-dot{width:7px;height:7px}
-@media(min-width:801px) and (max-width:1100px){
- .candidate-jobs .candidate-job-row.is-applied{grid-template-columns:44px minmax(0,1fr) 116px 126px;gap:12px;padding:17px}
- .candidate-jobs :is(.candidate-job-logo,.candidate-job-initials){width:44px;height:44px}
- .candidate-jobs .candidate-job-applied-date{padding-left:10px}
- .candidate-jobs .candidate-job-status-stack{padding-left:0}
- .candidate-jobs .candidate-job-main h2{font-size:16px}
+/* Quiet list presentation with one shared column header. */
+.candidate-jobs .candidate-job-list{gap:0;border-top:1px solid #e5e9ef}
+.candidate-jobs .candidate-job-list-heading{display:grid;grid-template-columns:40px minmax(0,1fr) 128px 112px;gap:16px;padding:0 12px 10px;color:#788391;font-size:11px;font-weight:400}
+.candidate-jobs .candidate-job-list-heading>span:first-child{grid-column:1/3}
+.candidate-jobs .candidate-job-row{min-height:88px;padding:18px 12px;gap:16px;border:0;border-bottom:1px solid #e5e9ef;border-radius:0;box-shadow:none;background:#fff;transform:none}
+.candidate-jobs .candidate-job-row.is-applied{grid-template-columns:40px minmax(0,1fr) 128px 112px}
+.candidate-jobs .candidate-job-row:hover{background:#f9fbfd;border-color:#e5e9ef;box-shadow:none;transform:none}
+.candidate-jobs :is(.candidate-job-logo,.candidate-job-initials){width:40px;height:40px;border-radius:7px;border:0;background:#f1f5fb;font-size:13px;font-weight:500}
+.candidate-jobs .candidate-job-logo{object-fit:contain;background:#fff}
+.candidate-jobs .candidate-job-logo-btn{border-radius:7px}
+.candidate-jobs .candidate-job-main{gap:4px}
+.candidate-jobs .candidate-job-main h2{font-size:15px;font-weight:600;line-height:1.5;letter-spacing:0;color:#171c24}
+.candidate-jobs :is(.candidate-company-link,.candidate-job-company-text,.candidate-job-location){font-size:12px;font-weight:400;line-height:1.5;color:#6a7687}
+.candidate-jobs .candidate-job-company-line{gap:3px 6px}
+.candidate-jobs .candidate-job-dot{color:#a4adb9}
+.candidate-jobs .candidate-job-applied-date{padding:0;margin:0;border:0;width:auto;color:#657082;font-size:12px;line-height:1.5}
+.candidate-jobs .candidate-job-status-stack{padding:0;border:0;gap:0;align-items:flex-start;justify-content:center}
+.candidate-jobs .candidate-job-status{font-size:12px;font-weight:500;line-height:1.5;gap:8px;padding:0;background:none}
+.candidate-jobs .candidate-job-status-dot{width:6px;height:6px}
+.candidate-jobs .candidate-job-action{font-size:12px;font-weight:500;min-height:32px;border-color:#d3ddeb}
+@media(max-width:1000px) and (min-width:801px){
+ .candidate-jobs .candidate-job-list-heading,.candidate-jobs .candidate-job-row.is-applied{grid-template-columns:36px minmax(0,1fr) 100px 100px;gap:12px}
+ .candidate-jobs :is(.candidate-job-logo,.candidate-job-initials){width:36px;height:36px}
 }
 @media(max-width:800px){
- .candidate-jobs .candidate-job-row,.candidate-jobs .candidate-job-row.is-applied{grid-template-columns:44px minmax(0,1fr);padding:16px;gap:12px;min-height:0}
- .candidate-jobs :is(.candidate-job-logo,.candidate-job-initials){width:44px;height:44px}
- .candidate-jobs .candidate-job-main h2{font-size:16px}
- .candidate-jobs .candidate-job-applied-date{grid-column:1/-1;grid-row:2;gap:5px;border-left:0;border-top:1px solid #edf1f7;padding:12px 0 0;width:100%}
- .candidate-jobs .candidate-job-status-stack{grid-column:2;grid-row:2;padding:12px 0 0;gap:5px;justify-self:end}
- .candidate-jobs .candidate-job-status{font-size:12px}
- .candidate-jobs .candidate-job-date-value{font-size:11px}
- .candidate-jobs .candidate-job-meta-label{font-size:10px}
+ .candidate-jobs .candidate-job-list-heading{display:none}
+ .candidate-jobs .candidate-job-row,.candidate-jobs .candidate-job-row.is-applied{grid-template-columns:36px minmax(0,1fr);gap:6px 12px;padding:16px 4px;min-height:0}
+ .candidate-jobs :is(.candidate-job-logo,.candidate-job-initials){width:36px;height:36px}
+ .candidate-jobs .candidate-job-main h2{font-size:14px}
+ .candidate-jobs .candidate-job-applied-date{grid-column:2;grid-row:2;font-size:11px;padding:0;margin:0;border:0;justify-self:start;width:auto}
+ .candidate-jobs .candidate-job-status-stack{grid-column:2;grid-row:3;justify-self:start;padding:0}
+ .candidate-jobs .candidate-job-status{font-size:11px}
+ .candidate-jobs .candidate-job-side{grid-column:2;border:0;padding-top:4px;gap:8px}
+ .candidate-jobs .candidate-job-side.is-alert-side{padding-top:4px;justify-content:space-between}
 }
