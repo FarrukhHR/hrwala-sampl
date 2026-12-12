@@ -7,6 +7,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 function compile(file) {
   let js=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   js=js.replace(/^import ["'].*\.css["'];?\s*$/gm,'');
+  const columns = ts.transpileModule(readFileSync(new URL('../src/job-portal/rich-text-year-columns.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+  js=js.replace('"./rich-text-year-columns"',JSON.stringify('data:text/javascript;base64,'+Buffer.from(columns).toString('base64')));
   for(const name of ['react/jsx-runtime','react']) js=js.replaceAll('"'+name+'"',JSON.stringify(import.meta.resolve(name)));
   return js;
 }

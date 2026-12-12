@@ -1,3 +1,4 @@
+import { alignRichTextYearColumns } from "./rich-text-year-columns";
 import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import "./responsibilities-editor.css";
 
@@ -204,8 +205,9 @@ export function normalizeResponsibilitiesHtml(raw: string): string {
   return sanitizeResponsibilitiesHtml(parts.join(""));
 }
 
-export function RichResponsibilities({ html, fallback = "Not provided" }: { html?: string; fallback?: string }) {
-  const normalized = normalizeResponsibilitiesHtml(html || "");
+export function RichResponsibilities({ html, fallback = "Not provided", alignYearColumns = false }: { html?: string; fallback?: string; alignYearColumns?: boolean }) {
+  const sanitized = normalizeResponsibilitiesHtml(html || "");
+  const normalized = alignYearColumns ? alignRichTextYearColumns(sanitized) : sanitized;
   if (!normalized) return <span>{fallback}</span>;
   return <div className="resp-rich-content" dangerouslySetInnerHTML={{ __html: normalized }} />;
 }

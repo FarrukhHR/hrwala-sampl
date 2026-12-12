@@ -593,3 +593,8 @@
   font-family:DashboardPoppins,sans-serif !important;
   font-size:12px !important;
 }
+
+/* Keep innovation title/year columns aligned after profile font normalization. */
+.candidate-profile-resume .candidate-cv-group-innovations .profile-year-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:0 18px;text-indent:0;white-space:normal;text-align:left}
+.candidate-profile-resume .candidate-cv-group-innovations .profile-year-columns>span{min-width:0;text-align:left;overflow-wrap:anywhere}
+@media(max-width:600px){.candidate-profile-resume .candidate-cv-group-innovations .profile-year-columns{grid-template-columns:minmax(0,1fr);gap:2px}}
