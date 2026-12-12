@@ -185,9 +185,6 @@
   min-width: 0;
   height: 100%;
 }
-.all-jobs-search .jp-search > input::placeholder {
-  font-size: 13px;
-}
 .all-jobs-search .jp-search > .jobs-primary {
   min-width: 0;
   height: 100%;
@@ -204,7 +201,7 @@
   box-shadow: none;
 }
 .all-jobs-search .jp-search .jp-city:has(.jp-city-input:focus-visible) {
-  box-shadow: inset 0 0 0 2px #0144ab;
+  box-shadow: none;
 }
 .all-jobs-search input {
   width: 100%;
