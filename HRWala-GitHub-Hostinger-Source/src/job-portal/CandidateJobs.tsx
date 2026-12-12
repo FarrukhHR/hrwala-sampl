@@ -249,6 +249,7 @@ export default function CandidateJobs() {
             applications.map((app) => {
               const meta = APPLICATION_STATUS_META[app.status];
               const jobDetail = app.jobSnapshot ? jobFromRecord(app.jobSnapshot) : jobById.get(app.jobId);
+              const deadline = jobById.get(app.jobId)?.record?.timeline || jobDetail?.record?.timeline;
               const companyLogo = logoMap[app.companyName.trim().toLowerCase()] || "";
               const fallback: AppliedCompanyFallback = {
                 companyName: app.companyName,
@@ -299,7 +300,10 @@ export default function CandidateJobs() {
 
                   </div>
 
-                  <p className="candidate-job-date candidate-job-applied-date" aria-label={`Applied on ${app.appliedDate}`}>{app.appliedDate}</p>
+                  <div className="candidate-job-date candidate-job-applied-date">
+                    <span aria-label={`Applied on ${app.appliedDate}`}>{app.appliedDate}</span>
+                    {deadline && <span className="candidate-job-deadline">Deadline: {formatJobDeadline(deadline)}</span>}
+                  </div>
                   <div className="candidate-job-status-stack" aria-label="Application status">
                     <span
                       className="candidate-job-status"
@@ -387,6 +391,7 @@ export default function CandidateJobs() {
                 </div>
 
                 <div className={`candidate-job-side ${tab === 2 ? "is-alert-side" : "is-saved-side"}`}>
+                  {job.record?.timeline && <p className="candidate-job-date candidate-job-deadline">Deadline: {formatJobDeadline(job.record.timeline)}</p>}
                   {tab === 2 ? (
                     <button
                       type="button"
@@ -396,17 +401,13 @@ export default function CandidateJobs() {
                     >
                       <span aria-hidden="true">&times;</span>
                     </button>
-                  ) : job.record?.timeline ? (
-                    <p className="candidate-job-date">
-                      Deadline {formatJobDeadline(job.record.timeline)}
-                    </p>
                   ) : null}
                   <button
                     type="button"
-                    className="candidate-job-action"
+                    className={`candidate-job-action${tab === 1 ? " is-apply-action" : ""}`}
                     onClick={() => setSelected(job)}
                   >
-                    View job
+                    {tab === 1 ? "Apply" : "View job"}
                   </button>
                 </div>
               </article>

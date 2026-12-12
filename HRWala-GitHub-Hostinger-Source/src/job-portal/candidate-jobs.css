@@ -369,6 +369,32 @@
   width: auto;
 }
 
+.candidate-job-side.is-saved-side {
+  min-width: 172px;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.candidate-job-side.is-saved-side .candidate-job-deadline {
+  width: 100%;
+  color: #64748b;
+  font-size: 12px;
+  text-align: right;
+}
+
+.candidate-job-side .candidate-job-action.is-apply-action {
+  min-width: 104px;
+  background: #0144ab;
+  border-color: #0144ab;
+  color: #fff;
+}
+
+.candidate-job-side .candidate-job-action.is-apply-action:hover,
+.candidate-job-side .candidate-job-action.is-apply-action:focus-visible {
+  background: #003780;
+  border-color: #003780;
+}
+
 .candidate-job-status {
   display: inline-flex;
   align-items: center;
@@ -602,6 +628,14 @@
     border-top: 0;
     padding-top: 0;
   }
+  .candidate-job-side.is-saved-side {
+    min-width: 0;
+    align-items: center;
+  }
+  .candidate-job-side.is-saved-side .candidate-job-deadline {
+    width: auto;
+    text-align: left;
+  }
   .candidate-job-side .candidate-job-action {
     justify-self: stretch;
     width: auto;
@@ -609,6 +643,9 @@
   }
   .candidate-job-side.is-alert-side .candidate-job-action {
     flex: 1;
+  }
+  .candidate-job-side.is-saved-side .candidate-job-action {
+    min-width: 104px;
   }
   .candidate-jobs-empty {
     min-height: 190px;
@@ -709,7 +746,10 @@
 .candidate-jobs :is(.candidate-company-link,.candidate-job-company-text,.candidate-job-location){font-size:12px;font-weight:400;line-height:1.5;color:#61738e}
 .candidate-jobs .candidate-job-company-line{gap:3px 5px}
 .candidate-jobs .candidate-job-dot{color:#9aa8bb}
-.candidate-jobs .candidate-job-applied-date{padding:0;margin:0;border:0;width:auto;color:#61738e;font-size:12px;line-height:1.5;justify-self:start}
+.candidate-jobs .candidate-job-applied-date{display:flex;flex-direction:column;gap:4px;padding:0;margin:0;border:0;width:auto;color:#61738e;font-size:12px;line-height:1.5;justify-self:start}
+.candidate-jobs .candidate-job-deadline{font-size:11px;line-height:1.5;color:#61738e;white-space:normal}
+.candidate-jobs .candidate-job-side.is-alert-side{flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:801px){.candidate-jobs .candidate-job-status-stack{justify-self:end;min-width:100px;margin-right:14px}}
 .candidate-jobs .candidate-job-status-stack{padding:0;border:0;gap:0;align-items:flex-start;justify-content:center}
 .candidate-jobs .candidate-job-status{font-size:13px;font-weight:600;line-height:1.5;gap:10px;padding:0;background:none}
 .candidate-jobs .candidate-job-status-dot{width:8px;height:8px}
