@@ -99,6 +99,12 @@ export function sanitizeResponsibilitiesHtml(raw: string): string {
     const decoration = original.style.textDecorationLine || original.style.textDecoration;
     if (/^(?:underline|line-through)(?: (?:underline|line-through))*$/.test(decoration)) clean.style.textDecorationLine = decoration;
     if (/^(left|right|center|justify)$/.test(original.style.textAlign)) clean.style.textAlign = original.style.textAlign;
+    const tabIndent = original.getAttribute("data-tab-indent");
+    if (/^(p|div|li|h[1-6])$/.test(tag) && tabIndent && /^\d{1,2}(?:\.\d{1,6})?$/.test(tabIndent) && Number(tabIndent) <= 64) {
+      clean.setAttribute("data-tab-indent", tabIndent);
+      clean.style.paddingLeft = `${tabIndent}em`;
+      clean.style.textIndent = `-${tabIndent}em`;
+    }
     if (/^[a-zA-Z0-9 ,"'-]+$/.test(original.style.fontFamily)) clean.style.fontFamily = original.style.fontFamily;
     const color = original.style.color;
     if (/^(?:#[a-f0-9]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(color)) clean.style.color = color;
@@ -116,6 +122,33 @@ export function sanitizeResponsibilitiesHtml(raw: string): string {
   const container = outDoc.createElement("div");
   Array.from(doc.body.childNodes).flatMap(sanitize).forEach(node => container.appendChild(node));
   return richTextToPlainText(container.innerHTML).trim() ? container.innerHTML : "";
+}
+
+/** Give wrapped lines the same starting position as leading eight-space tabs. */
+export function alignEditorTabParagraphs(editor: HTMLElement) {
+  for (const block of Array.from(editor.querySelectorAll<HTMLElement>('p,div,li,h1,h2,h3,h4,h5,h6'))) {
+    if (Array.from(block.children).some(child => /^(P|DIV|UL|OL|LI|H[1-6])$/.test(child.tagName))) continue;
+    const count = /^[ \u00a0]+/.exec(block.textContent || '')?.[0].length || 0;
+    if (count < 8) {
+      if (block.hasAttribute('data-tab-indent')) {
+        block.removeAttribute('data-tab-indent');
+        block.style.removeProperty('padding-left');
+        block.style.removeProperty('text-indent');
+      }
+      continue;
+    }
+    const probe = document.createElement('span');
+    probe.textContent = '\u00a0'.repeat(count);
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;pointer-events:none';
+    block.appendChild(probe);
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    const fontSize = parseFloat(window.getComputedStyle(block).fontSize) || 14;
+    const indent = Math.min(64, width ? width / fontSize : count * .25).toFixed(6).replace(/\.?0+$/, '');
+    block.setAttribute('data-tab-indent', indent);
+    block.style.paddingLeft = `${indent}em`;
+    block.style.textIndent = `-${indent}em`;
+  }
 }
 
 export function normalizeResponsibilitiesHtml(raw: string): string {
@@ -341,6 +374,7 @@ export default function ResponsibilitiesEditor({
   const emitChange = useCallback(() => {
     const el = editorRef.current;
     if (!el) return;
+    alignEditorTabParagraphs(el);
     const sanitized = sanitizeResponsibilitiesHtml(el.innerHTML);
     lastEmittedRef.current = sanitized;
     onChange(sanitized);
@@ -545,6 +579,11 @@ export default function ResponsibilitiesEditor({
     if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && el.contains(range.commonAncestorContainer)) {
       event.preventDefault();
       // Non-breaking spaces preserve the eight-space indent after save/render.
+      if (range.collapsed) {
+        const node = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer as Element : range.startContainer.parentElement;
+        const block = node?.closest('p,div,li,h1,h2,h3,h4,h5,h6');
+        if (!block || block === el) document.execCommand('formatBlock', false, 'p');
+      }
       if (!document.execCommand("insertHTML", false, "&nbsp;".repeat(8))) {
         range.deleteContents();
         const spaces = document.createTextNode("\u00a0".repeat(8));
@@ -581,6 +620,17 @@ export default function ResponsibilitiesEditor({
         event.preventDefault();
         unwrapListItemToLine(li, list);
         return;
+      }
+      if (!li) {
+        const node = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer as Element : range.startContainer.parentElement;
+        const block = node?.closest('p,div');
+        const spaces = block && block !== el ? /^[ \u00a0]+/.exec(block.textContent || '')?.[0].length || 0 : 0;
+        if (spaces >= 8 && document.execCommand('insertParagraph', false)) {
+          event.preventDefault();
+          document.execCommand('insertHTML', false, '&nbsp;'.repeat(spaces));
+          emitChange();
+          return;
+        }
       }
     }
   };

@@ -210,6 +210,13 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       </div>}
     </header>
     {downloadError && <p role="alert">{downloadError}</p>}
+    {(personalDetails.length > 0 || cvSections.some(section => !section.flat && cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
+      <h2>Personal Details</h2>
+      {personalDetails.length > 0 && <dl>
+        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{shown(value)}</dd></div>)}
+      </dl>}
+      {renderCvSections('personal')}
+    </section>}
 
     {cvSections.some(section => cvGroup(section.title) === 'executive') && <section className="candidate-profile-section" aria-label="Executive Profile"><h2>Executive Profile</h2>{renderCvSections('executive')}</section>}
     {cvSections.some(section => cvGroup(section.title) === 'innovations') && <section className="candidate-profile-section" aria-label="Creations & Innovations"><h2>Creations &amp; Innovations</h2>{renderCvSections('innovations')}</section>}
@@ -304,12 +311,5 @@ export default function CandidateProfile(props: CandidateProfileProps) {
 
     <ProfileAcademics rows={academics} extraContent={cvSections.some(section => cvGroup(section.title) === 'academics') ? renderCvSections('academics') : undefined} />
     <ProfileCertifications rows={certifications} extraContent={cvSections.some(section => cvGroup(section.title) === 'certifications') ? renderCvSections('certifications') : undefined} />
-    {(personalDetails.length > 0 || cvSections.some(section => !section.flat && cvGroup(section.title) === 'personal')) && <section className="candidate-profile-section candidate-profile-personal" aria-label="Personal Details">
-      <h2>Personal Details</h2>
-      {personalDetails.length > 0 && <dl>
-        {personalDetails.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{shown(value)}</dd></div>)}
-      </dl>}
-      {renderCvSections('personal')}
-    </section>}
   </section>;
 }
