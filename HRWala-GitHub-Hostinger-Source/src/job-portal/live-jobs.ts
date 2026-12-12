@@ -5,6 +5,10 @@ import type { Job } from "./jobs";
 import type { JobApplication, ApplicationStatus } from "./applications";
 
 export const JOBS_EVENT = "hrwala-jobs-updated";
+const excludedPublicJobIds = new Set([
+  "a5dfe0bc-c1ba-481c-8e18-a76eed355088",
+]);
+
 export function jobFromRecord(record: PostedJobRecord, featured = false): Job {
   return {
     id: record.id,
@@ -38,6 +42,7 @@ export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
     const { data, error } = await query;
     if (error) throw new Error("Jobs could not be loaded. Please try again.");
     for (const row of data || []) {
+      if (excludedPublicJobIds.has(row.id)) continue;
       const record = {
         ...row.payload,
         id: row.id,

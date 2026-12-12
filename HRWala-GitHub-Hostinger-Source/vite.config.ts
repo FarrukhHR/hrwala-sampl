@@ -732,6 +732,9 @@ function hrwalaSeoPrerender(): Plugin {
         routes.push({...base,fileName:`${mode}-employer.html`});
       }
       let liveJobs: any[] = [];
+      const excludedPublicJobIds = new Set([
+        "a5dfe0bc-c1ba-481c-8e18-a76eed355088",
+      ]);
       const apiUrl = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
       const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
       try {
@@ -739,7 +742,7 @@ function hrwalaSeoPrerender(): Plugin {
           const response=await fetch(`${apiUrl}/rest/v1/hrwala_jobs?select=*&status=eq.Open&order=created_at.desc,id&offset=${offset}&limit=500`,{headers:{apikey:apiKey},signal:AbortSignal.timeout(15000)});
           if(!response.ok) throw new Error(`Job API status ${response.status}`);
           const rows=await response.json() as any[];
-          liveJobs.push(...rows.filter(row=>!row.payload.timeline || row.payload.timeline >= new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())).map(row=>({...row.payload,id:row.id,postedAt:row.created_at,status:row.status})));
+          liveJobs.push(...rows.filter(row=>!excludedPublicJobIds.has(row.id) && (!row.payload.timeline || row.payload.timeline >= new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()))).map(row=>({...row.payload,id:row.id,postedAt:row.created_at,status:row.status})));
           if(rows.length<500)break;
         }
       } catch(error) { throw new Error(`Cannot generate a reliable jobs sitemap: ${error instanceof Error ? error.message : error}`); }

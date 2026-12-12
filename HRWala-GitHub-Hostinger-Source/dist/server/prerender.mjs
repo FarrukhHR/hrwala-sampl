@@ -1163,6 +1163,7 @@ function normalizePersonalDetails(draft) {
 }
 // src/job-portal/live-jobs.ts
 var JOBS_EVENT = "hrwala-jobs-updated";
+var excludedPublicJobIds = /* @__PURE__ */ new Set(["a5dfe0bc-c1ba-481c-8e18-a76eed355088"]);
 function jobFromRecord(record, featured = false) {
 	return {
 		id: record.id,
@@ -1187,6 +1188,7 @@ async function listPublicJobs(signal) {
 		const { data, error } = await query;
 		if (error) throw new Error("Jobs could not be loaded. Please try again.");
 		for (const row of data || []) {
+			if (excludedPublicJobIds.has(row.id)) continue;
 			const record = {
 				...row.payload,
 				id: row.id,
@@ -9515,6 +9517,7 @@ function PublicJobCard({ job, onOpen }) {
 			onClick: (event) => {
 				if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
 					event.preventDefault();
+					event.currentTarget.blur();
 					onOpen(job);
 				}
 			},
