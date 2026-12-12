@@ -244,7 +244,6 @@ export default function CandidateJobs() {
       <div className="candidate-jobs-content" key={tab}>
         {error && <p role="alert">{error}</p>}
 
-        {tab === 0 && applications.length > 0 && <div className="candidate-job-list-heading" aria-hidden="true"><span>Job</span><span>Applied on</span><span>Status</span></div>}
         <div className="candidate-job-list">
           {tab === 0 &&
             applications.map((app) => {
