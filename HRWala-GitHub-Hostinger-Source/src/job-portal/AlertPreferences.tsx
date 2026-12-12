@@ -76,12 +76,16 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
         aria-describedby="alert-preferences-description"
       >
         <header>
-          <h2 id="alert-preferences-title">Set job alert</h2>
+          <div className="job-alert-heading">
+            <svg className="job-alert-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" strokeLinejoin="round"/><path d="M10 21h4M12 2V1" strokeLinecap="round"/></svg>
+            <div><h2 id="alert-preferences-title">Set job alert</h2>
+              <p id="alert-preferences-description">Choose the roles and locations that interest you.</p>
+            </div>
+          </div>
           <button type="button" disabled={busy} onClick={onClose} aria-label="Close alert settings">
             &times;
           </button>
         </header>
-        <p id="alert-preferences-description">Get notified about jobs that match your preferences.</p>
         <form
           onSubmit={async (event) => {
             event.preventDefault();
