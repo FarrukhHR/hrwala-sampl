@@ -22,3 +22,5 @@ Approved on 12 December 2026. Keep this as the shared presentation for all candi
 - Do not manufacture experience, institutions, dates or achievements to fill this layout.
 - Public/readonly profiles receive only data already returned for that viewer. This presentation must not bypass account permissions or fetch private profile data.
 - Hide edit controls in readonly views; exclude interactive controls and video from PDF exports.
+
+Body text uses 12px across profile views and exports; preserve the existing heading hierarchy. Certification entry titles use normal weight. Credential columns remain aligned when completion year is missing.
