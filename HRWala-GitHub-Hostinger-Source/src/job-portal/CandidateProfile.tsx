@@ -73,6 +73,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   const headlineParts = [
     experiences[0]?.[0] || professions[0]?.[0] || draft.headline,
     ...professions.map(row => row[1]).filter(Boolean),
+    draft.sector,
   ].filter(Boolean);
   const uniqueHeadline = Array.from(new Set(headlineParts)).join(' • ');
   const phoneText = formatPhone(draft.contact || '');
@@ -266,8 +267,9 @@ export default function CandidateProfile(props: CandidateProfileProps) {
       {renderCvSections('core')}
     </section>}
 
-    {(populatedExperiences.length > 0 || cvSections.some(section => cvGroup(section.title) === 'experience')) && <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
+    {(populatedExperiences.length > 0 || draft.experienceYears?.trim() || cvSections.some(section => cvGroup(section.title) === 'experience')) && <section className="candidate-profile-section candidate-profile-experience" aria-label="Professional Experience">
       <h2>Professional Experience</h2>
+      {!populatedExperiences.length && draft.experienceYears?.trim() && <p className="candidate-resume-description"><strong>Total experience:</strong> {draft.experienceYears.trim()}</p>}
       {populatedExperiences.length ? populatedExperiences.map((row, index) => {
         const location = [row[7]?.trim(), row[2]?.trim()].filter(Boolean).join(' · ');
         const city = location ? ` (${location})` : '';
