@@ -1,0 +1,38 @@
+/* The city control owns its border and focus state, without a second input box. */
+.jp-search .jp-city{
+  display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;
+  padding:0 10px 0 12px;border:1px solid #c4d6ee;border-radius:9px;
+  background:#fff;box-shadow:none;color:#243c5c;
+  font-family:inherit;transition:border-color 150ms ease,box-shadow 150ms ease;
+}
+.jp-search .jp-city:focus-within{
+  border-color:#0144ab;box-shadow:0 0 0 2px #0144ab12;
+}
+.jp-search .jp-city input.jp-city-input{
+  flex:1;width:0;min-width:0;height:42px;min-height:0;margin:0;padding:0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  outline:none;outline-offset:0;color:#243c5c;font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;
+}
+.jp-search .jp-city input.jp-city-input:focus,
+.jp-search .jp-city input.jp-city-input:focus-visible{outline:none;box-shadow:none;background:transparent}
+.jp-search .jp-city input.jp-city-input::placeholder{color:#8a98ad;font-size:14px;opacity:1}
+.jp-search .jp-city .jp-city-icon{width:18px;height:21px;flex-shrink:0}
+.jp-search .jp-city button.jp-city-arrow{
+  display:grid;place-items:center;width:24px;min-width:24px;height:32px;
+  padding:0;margin:0;border:0;background:transparent;border-radius:4px;
+}
+.jp-search .jp-city button.jp-city-arrow:focus-visible{outline:2px solid #0144ab;outline-offset:1px}
+.jp-city .jp-city-menu{
+  left:0;top:calc(100% + 7px);width:100%;min-width:0;max-width:calc(100vw - 32px);
+  padding:5px;border:1px solid #cbdcf2;border-radius:9px;background:#fff;
+  box-shadow:0 8px 22px #193b7112;color:#263f60;
+}
+.jp-city .jp-city-listbox.jp-city-scroll{height:auto;max-height:230px;padding:0;scroll-padding:5px;scrollbar-color:#c4d4e9 transparent;scrollbar-width:thin}
+.jp-city .jp-city-listbox [role="option"]{
+  min-height:38px;padding:9px 12px;border-radius:5px;
+  color:#3c5576;font-size:13px;font-weight:400;line-height:1.5;
+}
+.jp-city .jp-city-listbox [role="option"]:hover,
+.jp-city .jp-city-listbox [role="option"].active{background:#eff5fd;color:#0144ab}
+.jp-city .jp-city-listbox [role="option"][aria-selected="true"]{background:#edf4ff;color:#0144ab;font-weight:600}
+.jp-city .jp-city-listbox .jp-remote{position:static;margin:0;border:0;border-radius:5px;background:transparent}

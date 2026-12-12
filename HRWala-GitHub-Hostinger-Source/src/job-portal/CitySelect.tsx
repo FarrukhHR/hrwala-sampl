@@ -1,6 +1,7 @@
 import { alphabeticalOptions, matchesOption } from "./option-search";
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { pakistanCities } from './pakistanCities';
+import './city-select.css';
 
 export default function CitySelect({
   value,

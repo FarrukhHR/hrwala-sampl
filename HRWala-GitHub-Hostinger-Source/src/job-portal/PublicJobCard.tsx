@@ -18,7 +18,13 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
       <a
         href={job.record ? jobPath(job.record) : `/jobs?q=${encodeURIComponent(job.title)}`}
         className="public-job-main"
-        onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) { event.preventDefault(); onOpen(job); } }}
+        onClick={event => {
+          if (!event.ctrlKey && !event.metaKey && !event.shiftKey && event.button === 0) {
+            event.preventDefault();
+            event.currentTarget.blur();
+            onOpen(job);
+          }
+        }}
         aria-label={`View ${job.title} at ${job.company}`}
       >
         <div className="public-job-head">
