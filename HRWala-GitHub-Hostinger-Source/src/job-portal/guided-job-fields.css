@@ -15,4 +15,4 @@
 @media(max-width:600px){.ejp-guided-stage{min-height:280px;margin:16px auto}.ejp-guided-stage h3{font-size:26px}.ejp-guided-actions{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){.ejp-guided-stage,.ejp-guided-completed,.ejp-completed-fields>.ejp-guided-completed:has([name="roleSpecs"]){animation:none}}
 
-.ejp-guided-actions .ejp-primary-btn,.ejp-guided-actions .ejp-guided-back{box-sizing:border-box;width:130px;min-width:130px;height:44px;min-height:44px;padding:10px 18px;border:1px solid #0144ab;font:700 14px/1.4 DashboardPoppins,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.ejp-guided-actions .ejp-primary-btn,.ejp-guided-actions .ejp-guided-back{box-sizing:border-box;width:130px;min-width:130px;height:44px;min-height:44px;padding:10px 18px;border:1px solid #0144ab;font:700 15px/1.4 DashboardPoppins,sans-serif;display:inline-flex;align-items:center;justify-content:center}
