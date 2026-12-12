@@ -6,7 +6,7 @@ import type { Job } from "./jobs";
 import { formatJobDeadline } from "./EmployerJobPost";
 import { readLocalSignedInRole, resolveUserRole } from "./auth-role";
 import { submitJobApplication } from "./submit-application";
-import { readCandidateCvs } from "./candidate-cv-storage";
+import { readCandidateCvChoices, resolveCandidateCv, type CandidateCvChoice } from "./candidate-cv-storage";
 import { supabase } from "../supabase";
 import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
 import "./public-jobs.css";
@@ -74,11 +74,12 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     [remainingVacancies, setRemainingVacancies] = useState(() =>
       Math.max(0, Number(record?.vacancies || 1) || 1),
     );
-  const [cvs, setCvs] = useState<File[]>([]),
-    [cv, setCv] = useState<File>(),
+  const [cvs, setCvs] = useState<CandidateCvChoice[]>([]),
+    [cv, setCv] = useState<CandidateCvChoice>(),
     [saved, setSaved] = useState(false),
     [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
   const [attachCv, setAttachCv] = useState(false);
+  const [cvLoading, setCvLoading] = useState(false);
   const content = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
@@ -148,8 +149,9 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   async function beginApply() {
     setMessage("");
     const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      data: { session },
+    } = await supabase.auth.getSession();
+    const user = session?.user;
     const employerActive =
       (user && resolveUserRole(user) === "employer") || readLocalSignedInRole() === "employer";
     if (employerActive) {
@@ -163,18 +165,20 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       window.location.assign("/login?intent=find");
       return;
     }
-    const files = await readCandidateCvs(user.email || "").catch(() => []);
-    setCvs(files);
-    setCv(files[0]);
-    setAttachCv(false);
-    setApplyOpen(true);
+    setCvs([]); setCv(undefined); setAttachCv(false); setApplyOpen(true); setCvLoading(true);
+    try {
+      const files = await readCandidateCvChoices(user.email || "");
+      setCvs(files); setCv(files[0]);
+    } catch { /* Profile-only applications remain available if CV storage is offline. */ }
+    finally { setCvLoading(false); }
   }
   async function send(kind: "profile" | "cv") {
     if (!record || busy) return;
     setBusy(true);
     setMessage("");
     try {
-      await submitJobApplication(record, kind, cv);
+      const attachment = kind === "cv" && cv ? await resolveCandidateCv(cv) : undefined;
+      await submitJobApplication(record, kind, attachment);
       setRemainingVacancies((current) => Math.max(0, current - 1));
       setSuccess(true);
       setMessage("Application sent successfully.");
@@ -435,7 +439,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         </svg>
                         <select
                           aria-label="Choose saved CV"
-                          disabled={busy}
+                          disabled={busy || cvLoading}
                           value={cvs.indexOf(cv!)}
                           onClick={() => {
                             if (!busy) setAttachCv(true);
@@ -445,7 +449,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                             setAttachCv(true);
                           }}
                         >
-                          {!cvs.length && <option value={-1}>No saved CVs</option>}
+                          {!cvs.length && <option value={-1}>{cvLoading ? "Loading saved CVs..." : "No saved CVs"}</option>}
                           {[...cvs.entries()]
                             .sort(([, a], [, b]) => compareOptionLabels(a.name, b.name))
                             .map(([i, file]) => (
@@ -469,12 +473,13 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         <input
                           type="file"
                           accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                          disabled={busy}
+                          disabled={busy || cvLoading}
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (file) {
-                              setCvs((files) => [...files, file]);
-                              setCv(file);
+                              const choice = { name: file.name, file };
+                              setCvs((files) => [...files, choice]);
+                              setCv(choice);
                               setAttachCv(true);
                             }
                           }}

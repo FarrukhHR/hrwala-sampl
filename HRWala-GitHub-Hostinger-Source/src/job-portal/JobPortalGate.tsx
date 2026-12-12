@@ -2,16 +2,16 @@ import PublicContentPage from "./PublicContentPage";
 import JobDetailPage from "./JobDetailPage";
 import { publicPages, cityPages } from "./public-content";
 import AllJobsPage from "./AllJobsPage";
-import AllCandidatesPage from "./AllCandidatesPage";
-import { useEffect, useState, type ReactNode } from "react";
+const AllCandidatesPage = lazy(() => import("./AllCandidatesPage"));
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
 import SelectProfilePage from "./SelectProfilePage";
-import PortalLoginPage from "./PortalLoginPage";
-import CandidateDashboard from "./CandidateDashboard";
-import EmployerDashboard from "./EmployerDashboard";
-import SupportAdminPage from "./SupportAdminPage";
+const PortalLoginPage = lazy(() => import("./PortalLoginPage"));
+const CandidateDashboard = lazy(() => import("./CandidateDashboard"));
+const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
+const SupportAdminPage = lazy(() => import("./SupportAdminPage"));
 import { supabase } from "../supabase";
 import { getVerifiedAuthUser } from "./auth-session";
 import { resolveUserRole } from "./auth-role";
@@ -217,6 +217,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   if (privatePage && access !== "allowed" && !hasRememberedVerifiedSession()) return null;
   return (
     <div className="hrwala-route" key={path}>
+      <Suspense fallback={<div role="status" style={{minHeight:"60vh",display:"grid",placeItems:"center",color:"#52647d",fontFamily:"DashboardPoppins, sans-serif",fontSize:14}}>Loading your page...</div>}>
       {publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
@@ -245,6 +246,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           </div>
         </main>
       )}
+      </Suspense>
       {employeePostNotice && (
         <div className="portal-role-dialog-backdrop" role="presentation" onClick={() => setEmployeePostNotice(false)}>
           <div className="portal-role-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-role-dialog-title" onClick={event => event.stopPropagation()}>

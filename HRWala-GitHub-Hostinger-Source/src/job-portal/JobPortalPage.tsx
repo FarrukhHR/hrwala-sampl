@@ -879,7 +879,8 @@ useLayoutEffect(() => {
 }, []);
   useEffect(()=>{
     const controller=new AbortController();
-    async function refresh(){setLoading(true);setLoadError('');try{const rows=await loadPublishedJobs(controller.signal);if(!controller.signal.aborted){setJobs(rows);setLive(true);}}catch(error){if(!controller.signal.aborted)setLoadError(error instanceof Error?error.message:'Unable to load jobs.');}finally{if(!controller.signal.aborted)setLoading(false);}}
+    let refreshing=false, queued=false, loaded=false;
+    async function refresh(){if(refreshing){queued=true;return;}refreshing=true;if(!loaded)setLoading(true);setLoadError('');try{const rows=await loadPublishedJobs(controller.signal);if(!controller.signal.aborted){setJobs(rows);setLive(true);loaded=true;}}catch(error){if(!controller.signal.aborted)setLoadError(error instanceof Error?error.message:'Unable to load jobs.');}finally{refreshing=false;if(!controller.signal.aborted){setLoading(false);if(queued){queued=false;void refresh();}}}}
     void refresh();
     const update=()=>{void refresh();};
     window.addEventListener(JOBS_EVENT,update);window.addEventListener('focus',update);

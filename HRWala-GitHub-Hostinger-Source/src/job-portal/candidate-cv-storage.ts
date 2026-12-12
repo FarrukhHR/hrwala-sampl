@@ -1,3 +1,4 @@
+import type { MediaRow } from "./account-media";
 import { mediaAccount,listMedia,uploadMedia,downloadMedia,deleteMedia,saveMedia } from "./account-media";
 const databaseName = 'hrwala-candidate-cvs';
 
@@ -82,4 +83,16 @@ export async function saveCandidateCvs(owner:string,files:File[]):Promise<void> 
  for(const row of rows) if(!row.deleted&&!keys.has(row.object_key)) await deleteMedia(row);
  await saveMedia({user_id:user.id,kind:'cv-index',object_key:'index',path:null,file_name:'',mime_type:'',byte_size:0,last_modified:0,deleted:false});
  await clearLocalCandidateCvs(owner).catch(()=>{});
+}
+
+export type CandidateCvChoice = { name: string; file?: File; media?: MediaRow };
+/** List names without downloading every CV; resolve only the chosen attachment. */
+export async function readCandidateCvChoices(owner: string): Promise<CandidateCvChoice[]> {
+  const { rows } = await cloudCvs(owner);
+  return rows.filter(row => !row.deleted).map(row => ({ name: row.file_name, media: row }));
+}
+export async function resolveCandidateCv(choice: CandidateCvChoice): Promise<File> {
+  if (choice.file) return choice.file;
+  if (choice.media) return downloadMedia(choice.media);
+  throw new Error('Choose a saved CV or upload a CV.');
 }

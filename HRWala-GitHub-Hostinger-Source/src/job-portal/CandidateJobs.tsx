@@ -78,15 +78,15 @@ export default function CandidateJobs() {
     async function syncApplications() {
       const request = ++version;
       try {
-        const [apps, { data: { user } }] = await Promise.all([
+        const [apps, { data: { session } }] = await Promise.all([
           loadRemoteApplications(),
-          supabase.auth.getUser(),
+          supabase.auth.getSession(),
         ]);
         if (!active || request !== version) return;
         setApplications(apps);
-        if (user) {
+        if (session?.user) {
           try {
-            setSaved(JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${user.id}`) || "[]"));
+            setSaved(JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${session.user.id}`) || "[]"));
           } catch {
             setSaved([]);
           }

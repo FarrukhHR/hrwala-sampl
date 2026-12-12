@@ -377,13 +377,12 @@ export default function EmployerDashboard() {
     };
     syncApps();
     syncSelfPhoto();
-    const unsub = subscribeApplications(() => {
-      syncApps();
-      syncSelfPhoto();
-    });
+    const unsub = subscribeApplications(syncApps);
+    window.addEventListener("hrwala-profile-updated", syncSelfPhoto);
     return () => {
       active = false;
       unsub();
+      window.removeEventListener("hrwala-profile-updated", syncSelfPhoto);
     };
   }, []);
 
@@ -419,11 +418,12 @@ export default function EmployerDashboard() {
   useEffect(() => {
     let active = true;
     let busy = false;
+    let migrated = false;
     async function sync() {
       if (busy) return;
       busy = true;
       try {
-        await migrateLocalJobs(readEmployerJobs());
+        if (!migrated) { await migrateLocalJobs(readEmployerJobs()); migrated = true; }
         const [jobs, apps] = await Promise.all([loadEmployerJobs(), loadRemoteApplications()]);
         if (active) {
           const currentIds = new Set(apps.map(app => app.id));

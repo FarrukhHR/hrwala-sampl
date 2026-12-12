@@ -16,8 +16,9 @@ export async function submitJobApplication(
   cv?: File,
 ): Promise<void> {
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user;
   if (!user) throw new Error("Please log in to your candidate account before applying.");
   if (resolveUserRole(user) === "employer")
     throw new Error("Please use a candidate account to apply for jobs.");
@@ -28,16 +29,13 @@ export async function submitJobApplication(
     throw new Error("Please complete your profile in My Portal before sending it.");
   if (kind === "cv" && !cv) throw new Error("Choose a CV to send.");
   const cvFormat = kind === "cv" && cv ? await applicationCvFormat(cv) : null;
-  const { data: existing, error: lookupError } = await supabase
-    .from("hrwala_job_applications")
-    .select("id")
-    .eq("job_id", job.id)
-    .eq("candidate_id", user.id)
-    .maybeSingle();
+  const [{ data: existing, error: lookupError }, photoUrl] = await Promise.all([
+    supabase.from("hrwala_job_applications").select("id").eq("job_id", job.id).eq("candidate_id", user.id).maybeSingle(),
+    loadSelfCandidatePhoto(),
+  ]);
   if (lookupError) throw new Error("Unable to check your application. Please try again.");
   if (existing) throw new Error("You have already applied for this job.");
   const id = crypto.randomUUID();
-  const photoUrl = await loadSelfCandidatePhoto();
   const snapshot = { ...self.snapshot, photoUrl };
   const application: JobApplication = {
     id,

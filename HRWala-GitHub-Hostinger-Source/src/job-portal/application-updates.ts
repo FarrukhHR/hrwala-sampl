@@ -1,3 +1,4 @@
+import { invalidateSharedReads } from "./shared-read";
 import { supabase } from '../supabase';
 
 const listeners = new Set<() => void>();
@@ -7,13 +8,14 @@ let stop: (() => void) | undefined;
 export function subscribeApplicationUpdates(listener: () => void): () => void {
   listeners.add(listener);
   if (!stop) {
-    const notify = () => { for (const update of [...listeners]) update(); };
+    const notify = () => { invalidateSharedReads("applications:"); for (const update of [...listeners]) update(); };
+    let subscribed = false;
     const channel = supabase.channel('hrwala-application-status-updates')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'hrwala_job_applications' }, notify)
-      .subscribe(status => { if (status === 'SUBSCRIBED') notify(); });
+      .subscribe(status => { if (status === 'SUBSCRIBED') { if (subscribed) notify(); subscribed = true; } });
     // Recover from missed events, sleeping tabs and interrupted connections.
     const refreshVisible = () => { if (!document.hidden) notify(); };
-    const timer = window.setInterval(refreshVisible, 5000);
+    const timer = window.setInterval(refreshVisible, 30000);
     window.addEventListener('online', refreshVisible);
     window.addEventListener('focus', refreshVisible);
     document.addEventListener('visibilitychange', refreshVisible);

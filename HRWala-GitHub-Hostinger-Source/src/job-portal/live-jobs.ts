@@ -1,3 +1,4 @@
+import { sharedRead, invalidateSharedReads } from "./shared-read";
 import { localToday } from "./personal-details";
 import { supabase } from "../supabase";
 import type { PostedJobRecord } from "./EmployerJobPost";
@@ -27,7 +28,7 @@ export function jobFromRecord(record: PostedJobRecord, featured = false): Job {
     record,
   };
 }
-export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
+async function fetchPublicJobs(): Promise<Job[]> {
   const rows: Job[] = [];
   // Range pages avoid the API's default 1000-row ceiling without limiting the listings page.
   for (let offset = 0; ; offset += 500) {
@@ -38,7 +39,7 @@ export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
       .order("created_at", { ascending: false })
       .order("id")
       .range(offset, offset + 499);
-    if (signal) query = query.abortSignal(signal);
+
     const { data, error } = await query;
     if (error) throw new Error("Jobs could not be loaded. Please try again.");
     for (const row of data || []) {
@@ -57,6 +58,17 @@ export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
   }
   return rows;
 }
+export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  const jobs = await sharedRead('public-jobs', fetchPublicJobs, 15000);
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  return jobs;
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener(JOBS_EVENT, () => invalidateSharedReads('public-jobs'));
+  window.addEventListener('hrwala-applications-updated', () => invalidateSharedReads('applications:'));
+}
+
 export class JobSessionExpiredError extends Error {
   constructor() {
     super("Your login session has expired. Sign in again to publish; your job draft is saved.");
@@ -107,9 +119,8 @@ export async function publishJob(job: PostedJobRecord): Promise<PostedJobRecord>
   return job;
 }
 export async function loadEmployerJobs(): Promise<PostedJobRecord[]> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user;
   if (!user) return [];
   const { data, error } = await supabase
     .from("hrwala_jobs")
@@ -134,6 +145,7 @@ export async function setPublishedJobStatus(id: string, status: "Open" | "Closed
   window.dispatchEvent(new CustomEvent(JOBS_EVENT));
 }
 export async function migrateLocalJobs(records: PostedJobRecord[]) {
+  if (!records.length) return;
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -146,26 +158,46 @@ export async function migrateLocalJobs(records: PostedJobRecord[]) {
   for (const record of records)
     if (!ids.has(record.id) && record.companyName === draft.companyName) await publishJob(record);
 }
+type ApplicationDatabaseRow = { id: string; job_id: string; status: ApplicationStatus; kind: 'profile' | 'cv'; cv_path?: string; payload: JobApplication };
+let applicationOwner = '';
+let applicationRequestVersion = 0;
+let applicationRows: JobApplication[] | undefined;
+function applicationFromRow(row: ApplicationDatabaseRow): JobApplication {
+  return { ...row.payload, id: row.id, jobId: row.job_id, status: row.status,
+    submissionKind: row.kind, cvPath: row.cv_path, candidateSource: 'self', remote: true };
+}
 export async function loadRemoteApplications(): Promise<JobApplication[]> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session?.user) return [];
-  const { data, error } = await supabase
-    .from("hrwala_job_applications")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (error) throw new Error("Applications could not be loaded.");
-  return (data || []).map((row) => ({
-    ...row.payload,
-    id: row.id,
-    jobId: row.job_id,
-    status: row.status,
-    submissionKind: row.kind,
-    cvPath: row.cv_path,
-    candidateSource: "self",
-    remote: true,
-  }));
+  const { data: { session } } = await supabase.auth.getSession();
+  const owner = session?.user.id || '';
+  if (owner !== applicationOwner) { applicationRows = undefined; applicationOwner = owner; }
+  if (!owner) return [];
+  return sharedRead('applications:' + owner, async () => {
+    const request = ++applicationRequestVersion;
+    const known = applicationRows;
+    const { data, error } = await supabase.from('hrwala_job_applications')
+      .select(known ? 'id,job_id,status,kind,cv_path' : '*')
+      .order('created_at', { ascending: false }).returns<ApplicationDatabaseRow[]>();
+    if (error) throw new Error('Applications could not be loaded.');
+    let rows: JobApplication[];
+    if (!known) rows = (data || []).map(applicationFromRow);
+    else {
+      const cached = new Map(known.map(app => [app.id, app]));
+      const missing = (data || []).filter(row => !cached.has(row.id)).map(row => row.id);
+      // Fetch full CV/profile payload only for newly added applications.
+      for (let offset = 0; offset < missing.length; offset += 100) {
+        const extra = await supabase.from('hrwala_job_applications').select('*').in('id', missing.slice(offset, offset + 100)).returns<ApplicationDatabaseRow[]>();
+        if (extra.error) throw new Error('Applications could not be loaded.');
+        for (const row of extra.data || []) cached.set(row.id, applicationFromRow(row));
+      }
+      rows = (data || []).flatMap(row => {
+        const app = cached.get(row.id);
+        return app ? [app.status === row.status && app.submissionKind === row.kind && app.cvPath === row.cv_path ? app : { ...app, status: row.status, submissionKind: row.kind, cvPath: row.cv_path }] : [];
+      });
+    }
+    if (known && rows.length === known.length && rows.every((row, index) => row === known[index])) rows = known;
+    if (applicationOwner === owner && request === applicationRequestVersion) applicationRows = rows;
+    return rows;
+  });
 }
 export async function setRemoteApplicationStatus(id: string, status: ApplicationStatus) {
   const { data, error } = await supabase

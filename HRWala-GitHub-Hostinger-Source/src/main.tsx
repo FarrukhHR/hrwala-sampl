@@ -1,7 +1,7 @@
 import { installInputAssistance } from "./job-portal/input-assistance";
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App'
+const App = React.lazy(() => import('./App'))
 import './index.css'
 import './mobile-top.css'
 import './job-portal/functional-controls.css'
@@ -61,7 +61,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <ContentProtection />
     <AuthSessionMonitor />
     <JobPortalGate>
-      <App />
+      <React.Suspense fallback={null}><App /></React.Suspense>
     </JobPortalGate>
   </React.StrictMode>,
 )
