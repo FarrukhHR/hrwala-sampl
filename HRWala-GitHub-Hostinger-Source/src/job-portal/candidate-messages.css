@@ -141,3 +141,7 @@
 .candidate-messages>.candidate-message-policy-bar a{font-size:inherit;font-weight:500;text-decoration:none}
 .candidate-messages>.candidate-message-policy-bar a:hover{text-decoration:underline}
 @media(max-width:800px){.candidate-messages>.candidate-message-policy-bar{font-size:10.5px;padding-inline:4px}}
+
+/* Use the lower inset for a taller conversation and a lower policy note. */
+:is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] .dashboard-content-transition{padding-bottom:10px}
+.candidate-messages>.candidate-message-policy-bar{padding-top:12px;padding-bottom:0}
