@@ -579,3 +579,11 @@
 .candidate-profile-resume .candidate-academic-detail p,
 .candidate-profile-resume .candidate-academic-qualification h3,
 .candidate-profile-resume .candidate-academic-qualification h3 :is(strong,span){font-size:12px !important}
+
+/* Compact innovations copy, including formatting carried over from the CV. */
+.candidate-profile-resume .candidate-cv-group-innovations :is(.candidate-cv-copy,.resp-rich-content,p,div,li,span,strong,td){
+ font-size:12px !important;line-height:1.4 !important;
+}
+.candidate-profile-resume .candidate-cv-group-innovations :is(ul,ol){row-gap:0;margin-top:0;margin-bottom:0}
+.candidate-profile-resume .candidate-cv-group-innovations :is(p,li){margin-top:0 !important;margin-bottom:0 !important}
+.candidate-profile-resume .candidate-cv-group-innovations .candidate-cv-copy p+p{margin-top:2px !important}
