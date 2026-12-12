@@ -185,6 +185,9 @@
   min-width: 0;
   height: 100%;
 }
+.all-jobs-search .jp-search > input::placeholder {
+  font-size: 13px;
+}
 .all-jobs-search .jp-search > .jobs-primary {
   min-width: 0;
   height: 100%;
