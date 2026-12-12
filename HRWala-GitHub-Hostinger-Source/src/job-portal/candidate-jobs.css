@@ -141,14 +141,15 @@
   color: #0144ab;
   font: 700 14px/1.2 DashboardPoppins, sans-serif;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  box-shadow: none;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .candidate-jobs-alert-settings:hover,
 .candidate-jobs-alert-settings:focus-visible {
   background: #0144ab;
   color: #fff;
-  box-shadow: 0 6px 16px rgba(1, 68, 171, 0.16);
+  box-shadow: none;
 }
 
 .candidate-jobs-alert-settings-icon {
