@@ -95,10 +95,6 @@
   .employer-dashboard .employer-profile-section>h2{font-size:30px}
 }
 @media(min-width:1101px){
-  .employer-dashboard .dashboard-sidebar h1{
-    margin:0 0 18px;
-    text-align:center;
-  }
   .employer-dashboard.is-company-summary .dashboard-content-transition{
     padding:20px 24px 22px;
   }
@@ -155,9 +151,6 @@
 }
 @media(max-width:520px){
   .employer-dashboard .employer-fields{grid-template-columns:minmax(0,1fr);gap:12px}
-}
-.employer-dashboard .dashboard-sidebar h1{
-  font-weight: 800;
 }
 
 /* Keep each upload card aligned with two complete rows of profile fields. */

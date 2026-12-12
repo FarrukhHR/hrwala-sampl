@@ -394,6 +394,7 @@ export default function EmployerJobPost({
       <section key="preview" className="employer-job-post is-preview" aria-label="Job Preview">
         <header className="ejp-preview-head">
           <h2>{draft.jobTitle}</h2>
+          {companyName.trim() && <p className="ejp-preview-company">{companyName.trim()}</p>}
           <p className="ejp-preview-meta">{metaLine}</p>
         </header>
 
@@ -417,7 +418,7 @@ export default function EmployerJobPost({
               <dd>{formatVacancies(draft.vacancies)}</dd>
             </div>
             <div className="ejp-detail-item">
-              <dt>Timeline</dt>
+              <dt>Application deadline</dt>
               <dd>{formatTimeline(draft.timeline)}</dd>
             </div>
           </dl>
@@ -427,7 +428,7 @@ export default function EmployerJobPost({
           <h3>Candidate requirements</h3>
           <dl className="ejp-detail-grid">
             <div className="ejp-detail-item">
-              <dt>Experience Years</dt>
+              <dt>Experience</dt>
               <dd>{draft.experienceYears || "Not specified"}</dd>
             </div>
             <div className="ejp-detail-item">

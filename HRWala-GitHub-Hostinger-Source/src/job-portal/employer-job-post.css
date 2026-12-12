@@ -157,3 +157,26 @@
 .ejp-clone-select .searchable-select>input{border-color:#c8d8ed;border-radius:10px;transition:border-color 160ms ease,background-color 160ms ease}
 .ejp-clone-select .searchable-select>input:hover{border-color:#0144ab;background:#f8faff}
 .ejp-clone-select .searchable-select>input:focus{border-color:#0144ab;outline:2px solid #e3edfc;outline-offset:1px}
+
+/* Match the profile's restrained typography and aligned section details. */
+.employer-job-post.is-preview{max-width:100%;min-width:0;color:#111}
+.is-preview .ejp-preview-head{padding:0 0 20px;border-color:#e1e6ed}
+.is-preview .ejp-preview-head h2{font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-.4px}
+.ejp-preview-company{margin:7px 0 0;color:#111;font:600 13px/1.5 DashboardPoppins,sans-serif}
+.is-preview .ejp-preview-meta{margin:5px 0 0;font-size:12px;line-height:1.55;color:#52647d}
+.is-preview .ejp-preview-section{padding:22px 0 24px;border-color:#e1e6ed}
+.is-preview .ejp-preview-section h3{margin:0 0 16px;font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.25px}
+.is-preview .ejp-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 32px}
+.is-preview .ejp-detail-item{padding:0;min-width:0}
+.is-preview .ejp-detail-item dt{margin:0 0 5px;font-size:12px;font-weight:700;line-height:1.45;color:#000;letter-spacing:0}
+.is-preview .ejp-detail-item dd{font-size:12px;line-height:1.65;color:#111}
+.is-preview .ejp-specs-copy,.is-preview .ejp-specs-copy *{font-size:12px!important;line-height:1.65}
+.is-preview .ejp-specs-copy{white-space:normal}
+.is-preview .ejp-specs-copy p{margin:0 0 8px}
+.is-preview .ejp-benefit-list{gap:6px 18px;margin:0}
+.is-preview .ejp-benefit-pill{padding:0;border:0;border-radius:0;background:transparent;color:#111;font-size:12px;font-weight:400;line-height:1.65}
+.is-preview .ejp-benefit-pill::before{content:'\2022';margin-right:7px;color:#52647d}
+.is-preview .ejp-preview-actions{padding:20px 0 0}
+.is-preview .ejp-preview-actions button{min-width:122px;min-height:42px;font-size:13px;font-weight:700;border-radius:8px}
+@media(max-width:1100px){.is-preview .ejp-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}}
+@media(max-width:560px){.is-preview .ejp-preview-head h2{font-size:25px}.is-preview .ejp-preview-section h3{font-size:20px}.is-preview .ejp-detail-grid{grid-template-columns:minmax(0,1fr);gap:14px}.is-preview .ejp-detail-span-2{grid-column:auto}.is-preview .ejp-preview-section{padding:20px 0}}

@@ -6,7 +6,7 @@ import path from 'node:path';
 const dir=path.resolve('tmp/pdfs');await mkdir(dir,{recursive:true});
 const chrome=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 assert.ok(chrome,'Chrome or Edge is required for this export integration check.');
-const fixture=`<!doctype html><html><head><meta charset="utf-8"></head><body><div id="fixture" style="width:1000px;max-width:100%;margin:auto"></div><script type="module">
+const fixture=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><script>window.addEventListener("error",e=>window.fixtureError=e.message);window.addEventListener("unhandledrejection",e=>window.fixtureError=String(e.reason));</script><div id="fixture" style="width:1000px;max-width:100%;margin:auto"></div><script type="module">
 import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>type=>type;window.__vite_plugin_react_preamble_installed__=true;
 const React=await import('react');const {createRoot}=await import('react-dom/client');const {flushSync}=await import('react-dom');const {default:JobPost}=await import('/src/job-portal/EmployerJobPost.tsx');
 const job={id:'clone-test',jobTitle:'HR Manager',companyName:'Example',country:'Pakistan',location:'Lahore',experienceYears:'3?5 years',education:'Bachelor degree',benefits:'Training',salaryRange:'PKR 50,000 / month',jobLevel:'Manager',certification:'',skills:'Hiring',technicalSkills:'HR',industry:'Recruitment',jobType:'Full-time',reportingTo:'Director',vacancies:'2',ageRange:'',maritalStatus:'',licenseRegistration:'',timeline:'2027-12-31',roleSpecs:'Manage HR operations',status:'Open',postedAt:new Date().toISOString()};
@@ -30,7 +30,7 @@ try{
  let id=0;const pending=new Map();socket.onmessage=event=>{const data=JSON.parse(event.data);if(data.id){pending.get(data.id)?.(data);pending.delete(data.id)}};
  const call=(method,params={})=>new Promise(resolve=>{const next=++id;pending.set(next,resolve);socket.send(JSON.stringify({id:next,method,params}))});
  const evaluate=async expression=>{const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.result?.exceptionDetails)throw Error(JSON.stringify(result.result.exceptionDetails));return result.result?.result?.value;};
- for(let i=0;i<240;i++){if(await evaluate('!!window.guidedLoaded'))break;await sleep(250);}
+ for(let i=0;i<480;i++){const error=await evaluate('window.fixtureError');assert.ok(!error,error);if(await evaluate('!!window.guidedLoaded'))break;await sleep(250);}
  assert.equal(await evaluate('!!window.guidedLoaded'),true,'Fixture did not load');
  assert.equal(await evaluate('document.querySelector("[name=jobTitle]").value'),'');
  assert.equal(await evaluate('document.querySelector("[name=cloneJob]").value'),'');
@@ -52,5 +52,11 @@ try{
  await evaluate('document.querySelector("[name=jobTitle]").focus()');await sleep(200);
  assert.equal(await evaluate('document.querySelector("[name=experienceYears]").value'),'Custom specialist experience');
  await writeFile(path.join(dir,'job-dropdowns.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
- console.log('PASS actual job form: Clone a Job dropdown, selection cloning, no modal, visible viewport dropdowns, custom typed values and Create label.');
+ await evaluate('document.querySelector(".ejp-form-card").requestSubmit()');await sleep(300);
+ assert.equal(await evaluate('!!document.querySelector(".is-preview")'),true);
+ assert.equal(await evaluate('document.querySelector(".ejp-preview-company").textContent'),'Example');
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejp-detail-item dd")).fontSize'),'12px');
+ await call('Emulation.setDeviceMetricsOverride',{width:480,height:900,deviceScaleFactor:1,mobile:true});await sleep(150);
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejp-detail-grid")).gridTemplateColumns.split(" ").length'),1);
+ console.log('PASS actual job form and preview: cloning, searchable custom values, Create, company heading, 12px details and mobile one-column layout.');
 }finally{socket?.close();browser?.kill();server.kill()}
