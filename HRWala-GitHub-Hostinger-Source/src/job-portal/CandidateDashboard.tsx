@@ -1,3 +1,4 @@
+import { syncProfileWhatsAppToAlerts } from "./alert-preferences";
 import { loadAlertRule } from "./alert-preferences";
 import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
 import CvSectionEditor from "./CvSectionEditor";
@@ -41,7 +42,7 @@ import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { resolveEmployerLogo } from "./live-employers";
 import { validateRoleEmailSync } from "./email-validation";
-import { profileCities, maritalStatusOptions, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
+import { profileCities, maritalStatusOptions, formatPhone, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails, formatWhatsAppNumber, isValidWhatsAppNumber } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
@@ -1203,6 +1204,7 @@ export default function CandidateDashboard() {
       if (!/^\d{4} \d{7}$/.test(formatPhone(draft.contact || ""))) {
         return "Please enter a valid 11-digit contact number.";
       }
+      if (!isValidWhatsAppNumber(draft.whatsapp || "")) return "Please enter a valid WhatsApp number with country code.";
       const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
       if (!emailCheck.ok) return emailCheck.message;
       if (!draft.city?.trim()) return "Please select Address 1.";
@@ -1286,7 +1288,10 @@ export default function CandidateDashboard() {
     }
     setSavedProfile(snapshot);
     setDraft(snapshot);
-    try { await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl); }
+    try {
+      await syncCandidateProfileToDirectory(snapshot, resolvedPhotoUrl);
+      if (step === 0 && snapshot.whatsapp !== savedProfile.whatsapp) await syncProfileWhatsAppToAlerts(snapshot.whatsapp || "");
+    }
     catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); setSaving(false); return; }
     setSaving(false);
     if (!isEditingProfile && step < steps.length - 1) {
@@ -1446,6 +1451,12 @@ export default function CandidateDashboard() {
         }}
       />
     </label>;
+    if (name === "whatsapp") return <label className="dashboard-field"><span>{label}</span>
+      <input name="whatsapp" type="tel" required inputMode="tel" maxLength={18}
+        value={draft.whatsapp || ""} placeholder="+923001234567" pattern="[+][1-9][0-9]{7,14}"
+        title="Enter a WhatsApp number with country code, e.g. +923001234567."
+        onChange={event => setDraft(current => ({ ...current, whatsapp: formatWhatsAppNumber(event.target.value) }))} />
+    </label>;
     const phone = name === "contact", cnic = name === "cnic", dob = name === "dob", age = name === "age";
     if (dob) return <label className="dashboard-field"><span>{label}</span>
       <ThemeDatePicker name={name} label={label} value={draft.dob || ""} min="1900-01-01" max={localToday()} required
@@ -1597,6 +1608,7 @@ export default function CandidateDashboard() {
                 <div className="dashboard-fields">
                   {input("fullName", "Full name", "text", "Enter your full name")}
                   {input("contact", "Contact #", "tel", "Enter your phone number")}
+                  {input("whatsapp", "WhatsApp number", "tel", "+923001234567")}
                   {input("email", "Email address", "email", "Enter your email address")}
                   <label className="dashboard-field"><span>Country</span><CountrySelect name="country" value={draft.country || ''} onChange={country => setDraft(current => ({ ...current, country }))} /></label>
                   {input("city", "Address 1", "text", "Select or type address 1")}

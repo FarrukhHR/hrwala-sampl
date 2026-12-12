@@ -1234,15 +1234,6 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-cv-details .dashboard-cv-field .resp-editor-field{margin-top:0;gap:0}
 .dashboard-cv-details .dashboard-cv-field .resp-editor-surface{min-height:130px}
 
-/* Equal outer gutters for the menu and these two content panels. */
-.candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) main.dashboard-shell{padding-inline:32px}
-@media(min-width:801px) and (max-width:1100px){
- .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) main.dashboard-shell{padding-inline:24px}
-}
-@media(max-width:800px){
- .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) main.dashboard-shell{padding-inline:16px}
-}
-
 /* Reserve a blank right rail equal to the left dashboard sidebar. */
 @media(min-width:801px){
  .candidate-dashboard:is([data-dashboard-section='communities'],[data-dashboard-section='connections']) main.dashboard-shell{

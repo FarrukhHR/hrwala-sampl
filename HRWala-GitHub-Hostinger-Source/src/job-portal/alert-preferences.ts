@@ -1,3 +1,4 @@
+import { formatWhatsAppNumber, isValidWhatsAppNumber } from "./personal-details";
 import { supabase } from "../supabase";
 import {
   defaultAlertRule,
@@ -16,7 +17,10 @@ export async function loadAlertRule(): Promise<AlertRule> {
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw new Error("Alert preferences could not be loaded. Please retry.");
-  return normalizeAlertRule(data?.rule);
+  const rule = normalizeAlertRule(data?.rule);
+  const { data: profile } = await supabase.from("hrwala_candidate_profiles").select("payload").eq("id", user.id).maybeSingle();
+  const number = String(profile?.payload?.whatsapp || "");
+  return isValidWhatsAppNumber(number) ? { ...rule, phone: formatWhatsAppNumber(number) } : rule;
 }
 export async function saveAlertRule(rule: AlertRule) {
   const {
@@ -39,4 +43,11 @@ export async function saveAlertRule(rule: AlertRule) {
     .upsert({ id: user.id, rule, updated_at: new Date().toISOString() });
   if (error) throw new Error("Alert preferences could not be saved. Please retry.");
   window.dispatchEvent(new Event("hrwala-alert-preferences-updated"));
+}
+
+/** Keep delivery's stored destination in sync without enabling WhatsApp alerts. */
+export async function syncProfileWhatsAppToAlerts(number: string) {
+  if (!isValidWhatsAppNumber(number)) throw new Error("Enter a valid WhatsApp number.");
+  const rule = await loadAlertRule();
+  await saveAlertRule({ ...rule, phone: formatWhatsAppNumber(number) });
 }

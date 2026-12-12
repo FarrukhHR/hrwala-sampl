@@ -42,6 +42,18 @@ export function normalizePersonalDetails(draft: Record<string, string>): Record<
   const maritalStatus = maritalStatusOptions.find(option => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
   const rawDependents = (draft.dependents || '').trim();
   const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
-  return { ...draft, gender, maritalStatus, dependents, contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
+  return { ...draft, gender, maritalStatus, dependents, ...(draft.whatsapp !== undefined ? { whatsapp: formatWhatsAppNumber(draft.whatsapp) } : {}), contact: formatPhone(draft.contact || ''), cnic: formatCNIC(draft.cnic || ''),
     dob: normalizeBirthDate(draft.dob || ''), age: ageFromBirthDate(draft.dob || '') };
+}
+
+/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
+export function formatWhatsAppNumber(value: string): string {
+  const raw = value.trim();
+  const digits = raw.replace(/\D/g, '').slice(0, 17);
+  if (/^03\d{9}$/.test(digits)) return '+92' + digits.slice(1);
+  if (raw.startsWith('00')) return '+' + digits.slice(2);
+  return raw.startsWith('+') ? '+' + digits.slice(0, 15) : digits;
+}
+export function isValidWhatsAppNumber(value: string): boolean {
+  return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
 }
