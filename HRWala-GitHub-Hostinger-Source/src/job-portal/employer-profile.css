@@ -107,3 +107,38 @@
   .employer-info-row dd{font-size:12.5px}
   .employer-overview-body p{font-size:12.5px;text-align:left}
 }
+
+/* Fill the company summary's dashboard row without fixing or clipping its content. */
+@media (min-width:801px) {
+  .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition {
+    align-self:stretch;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-panel.is-active {
+    display:flex;
+    flex:1 0 auto;
+    flex-direction:column;
+  }
+  .employer-dashboard.is-company-summary .employer-profile-view {
+    height:auto;
+    min-height:0;
+    flex:1 0 auto;
+    overflow:visible;
+  }
+  .employer-dashboard.is-company-summary .employer-cards-grid {
+    flex:1 0 auto;
+    padding-bottom:0;
+  }
+  .employer-dashboard.is-company-summary .employer-info-card {
+    height:auto;
+    padding:18px 18px 20px;
+  }
+  .employer-dashboard.is-company-summary .employer-info-row {
+    padding:14px 0;
+  }
+  .employer-dashboard.is-company-summary .employer-info-row.is-compact {
+    padding:11px 0;
+  }
+}

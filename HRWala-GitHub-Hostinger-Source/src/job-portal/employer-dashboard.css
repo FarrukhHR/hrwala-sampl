@@ -94,6 +94,18 @@
 @media(min-width:1101px){
   .employer-dashboard .employer-profile-section>h2{font-size:30px}
 }
+@media(min-width:1101px){
+  .employer-dashboard .dashboard-sidebar h1{
+    margin:0 0 18px;
+    text-align:center;
+  }
+  .employer-dashboard.is-company-summary .dashboard-content-transition{
+    padding:20px 24px 22px;
+  }
+  .employer-dashboard.is-company-summary .employer-profile-view{
+    width:100%;
+  }
+}
 @media(min-width:1101px) and (max-height:760px){
   .employer-dashboard .employer-profile-section>h2{margin-bottom:10px;font-size:28px}
   .employer-dashboard .employer-profile-form{padding:16px 20px}

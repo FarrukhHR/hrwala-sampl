@@ -169,6 +169,11 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
     grid-template-columns:clamp(200px,17vw,270px) minmax(0,1fr);
     gap:24px;margin:0 auto 24px;padding:24px;
   }
+  :is(.candidate-dashboard,.employer-dashboard) .dashboard-shell{
+    width:calc(100% - 48px);
+    max-width:1800px;
+    grid-template-columns:clamp(220px,17vw,270px) minmax(0,1fr);
+  }
   .dashboard-sidebar h1{margin:0 0 18px;font-size:32px}
   .dashboard-sidebar nav{gap:8px;padding:16px 10px}
   .dashboard-sidebar button{min-height:40px;font-size:16px;padding:9px 14px}
