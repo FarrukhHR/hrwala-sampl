@@ -787,3 +787,11 @@
 }
 
 .candidate-jobs .candidate-job-action.is-apply-action{font-weight:700}
+
+/* Center saved/alert deadlines within wide job cards. */
+@media(min-width:1101px){
+ .candidate-jobs :is(.is-saved,.is-alert) .candidate-job-list-deadline{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:28%;text-align:center}
+}
+@media(min-width:801px) and (max-width:1100px){
+ .candidate-jobs :is(.is-saved,.is-alert) .candidate-job-list-deadline{justify-self:center;text-align:center}
+}
