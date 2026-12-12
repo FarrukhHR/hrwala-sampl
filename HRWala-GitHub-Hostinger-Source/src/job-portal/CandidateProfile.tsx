@@ -120,7 +120,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
 
   function renderCvSections(group: string) {
     const isCredentialGroup = group === 'certifications' || group === 'academics';
-    return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className={`candidate-profile-cv-section candidate-cv-subsection${isCredentialGroup ? ' is-credential-subsection' : ''}`} key={section.id}>
+    return cvSections.filter(section => cvGroup(section.title) === group && !(section.flat && group === 'personal')).map(section => <div className={`candidate-profile-cv-section candidate-cv-subsection candidate-cv-group-${group}${isCredentialGroup ? ' is-credential-subsection' : ''}`} key={section.id}>
       {!isCredentialGroup && !section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && <h3 className="candidate-cv-subsection-title">{section.title}</h3>}
       {section.fields.filter(field => field.value.trim()).map(field => {
         if (isCredentialGroup) {

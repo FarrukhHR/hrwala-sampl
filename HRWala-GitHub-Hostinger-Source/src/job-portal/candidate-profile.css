@@ -555,3 +555,14 @@
   margin-bottom: 0 !important;
   line-height: 1.8 !important;
 }
+
+.candidate-profile-resume .candidate-cv-group-innovations,
+.candidate-profile-resume .candidate-cv-group-innovations :is(.candidate-cv-copy,.resp-rich-content),
+.candidate-profile-resume .candidate-cv-group-innovations :is(p,div,li,span,strong),
+.candidate-profile-resume .candidate-skillset-bullets,
+.candidate-profile-resume .candidate-skillset-bullets li,
+.candidate-profile-resume .candidate-skillset-meta,
+.candidate-profile-resume .candidate-skillset-meta :is(span,strong) {
+  font-size: 12px !important;
+  line-height: 1.8;
+}
