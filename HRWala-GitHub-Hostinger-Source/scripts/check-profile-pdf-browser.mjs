@@ -45,7 +45,7 @@ try{
  assert.ok(result,'PDF export timed out');assert.ok(!result.error,result.error);
  await writeFile(path.join(dir,'profile-layout.pdf'),Buffer.from(result.base64,'base64'));
  assert.ok(result.images.length>=4,'Fixture should exercise several pages');
- for(const image of result.images)assert.ok(image.height/image.width*186<=273.1,'Page content must fit A4 margins');
+ for(const image of result.images)assert.ok(image.height/image.width*186<=277.1,'Page content must fit A4 margins');
  await writeFile(path.join(dir,'profile-pages.json'),JSON.stringify(result.images));
  console.log('Actual browser PDF export passed: '+result.images.length+' A4 pages with consistent margins. Saved tmp/pdfs/profile-layout.pdf');
 }finally{socket?.close();browser?.kill();server.kill()}

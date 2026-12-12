@@ -15,7 +15,6 @@ import "./job-portal.css";
 import "./public-jobs.css";
 
 type Filters = {
-  country: string;
   role: string;
   experience: string;
   sector: string;
@@ -29,7 +28,6 @@ type Filters = {
   keywords: string;
 };
 const empty: Filters = {
-  country: "",
   role: "",
   experience: "",
   sector: "",
@@ -45,7 +43,6 @@ const empty: Filters = {
 
 export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
-  const [country, setCountry] = useState(params.get('country') || '');
   const [jobs, setJobs] = useState<Job[]>(initialJobs),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -97,7 +94,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         return (
           (relatedMatch(search.query, text) || expansions.some(term=>relatedMatch(term,text))) &&
           has(job.city, search.city) &&
-          matchesCountry(r?.country, country) && matchesCountry(r?.country, applied.country) &&
           has(job.role, applied.role) &&
           has(job.experience, applied.experience) &&
           has(job.sector, applied.sector) &&
@@ -114,7 +110,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             .every((t) => text.includes(t))
         );
       }),
-    [jobs, search, applied,expansions,country],
+    [jobs, search, applied,expansions],
   );
   useEffect(() => setVisible(24), [search, applied]);
   useEffect(() => {
@@ -139,7 +135,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
   }, [jobs]);
   const coreFields: [keyof Filters, string, (j: Job) => string][] = [
     ["role", "Role", (j) => j.role],
-    ["country", "Country", (j) => j.record?.country || ''],
     ["city", "City", (j) => j.city],
     ["sector", "Sector", (j) => j.sector],
     ["experience", "Experience Range", (j) => j.experience],
@@ -163,7 +158,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         skills: "Any skills",
       } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`;
     const opts =
-      key === "country" ? countries : key === "city"
+      key === "city"
         ? [
             ...(filters.city && ![...pakistanCities, "Remote"].includes(filters.city)
               ? [filters.city]
@@ -221,7 +216,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <CountrySelect value={country} onChange={setCountry} filter />
               <CitySelect value={city} onChange={setCity} />
               <button type="submit" className="jobs-primary">
                 Search jobs
@@ -239,7 +233,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             keywords={filters.keywords} activeCount={activeFilterCount}
             onKeywordsChange={value => setFilters(current => ({ ...current, keywords: value }))}
             onApply={() => setApplied({ ...filters })}
-            onClear={() => { setCountry(""); setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
+            onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
           <section className="all-jobs-results" aria-label="All jobs">
             <h2>
               All <span>Jobs</span>
@@ -282,5 +276,3 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     </div>
   );
 }
-import CountrySelect from "./CountrySelect";
-import { countries, matchesCountry } from "./countries";

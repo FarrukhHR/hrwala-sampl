@@ -1,5 +1,3 @@
-import CountrySelect from "./CountrySelect";
-import { matchesCountry } from "./countries";
 import {useEnhancedSearch} from "./useEnhancedSearch";
 import { supabase } from "../supabase";
 import { interestScore, recordInterest, loadInterests } from "./job-relevance";
@@ -810,7 +808,6 @@ useLayoutEffect(() => {
     };
   }, []);
   const [jobs,setJobs]=useState<Job[]>(initialJobs),[live,setLive]=useState(false),[loadError,setLoadError]=useState(''),[loading,setLoading]=useState(false);
-  const [country,setCountry]=useState('');
   const [query,setQuery]=useState(''),[city,setCity]=useState(''),[search,setSearch]=useState({query:'',city:''});
   const [tab,setTab]=useState('Role'),[browse,setBrowse]=useState<{tab:string;value:string}|null>(null),[searched,setSearched]=useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -890,7 +887,7 @@ useLayoutEffect(() => {
     return()=>{controller.abort();clearInterval(timer);window.removeEventListener(JOBS_EVENT,update);window.removeEventListener('focus',update);};
   },[]);
   const expansions=useEnhancedSearch(search.query);
-  const filtered=useMemo(()=>jobs.filter(job=>matchesCountry(job.record?.country,country) && (filterJobs([job],search.query,search.city,browse).length || expansions.some(term=>filterJobs([job],term,search.city,browse).length))),[jobs,search,browse,expansions,country]);
+  const filtered=useMemo(()=>jobs.filter(job=>(filterJobs([job],search.query,search.city,browse).length || expansions.some(term=>filterJobs([job],term,search.city,browse).length))),[jobs,search,browse,expansions]);
   const [interestOwner,setInterestOwner]=useState("");
   const [interestVersion,setInterestVersion]=useState(0);
   useEffect(()=>{void supabase.auth.getSession().then(({data:{session}})=>{setInterestOwner(session?.user.id||"");if(session?.user.id)void loadInterests(session.user.id);});const update=()=>setInterestVersion(value=>value+1);window.addEventListener("hrwala-interest-updated",update);return()=>window.removeEventListener("hrwala-interest-updated",update);},[]);
@@ -913,10 +910,10 @@ useLayoutEffect(() => {
     setSearch({query,city});setBrowse(null);setSearched(true);scrollResults()}
   function quickSearch(value:string){setQuery(value);setSearch({query:value,city:''});setCity('');setBrowse(null);setSearched(true);scrollResults()}
   function browseSearch(value:string){setQuery('');setCity('');setSearch({query:'',city:''});if(value==='Remote'){setSearch({query:'',city:'Remote'}) ;setBrowse(null)}else setBrowse({tab,value});setSearched(true);scrollResults()}
-  function reset(){setCountry('');setQuery('');setCity('');setSearch({query:'',city:''});setBrowse(null);setSearched(false)}
+  function reset(){setQuery('');setCity('');setSearch({query:'',city:''});setBrowse(null);setSearched(false)}
   async function newsletter(e:FormEvent){e.preventDefault();if(newsletterBusy)return;setNewsletterBusy(true);setNewsletterStatus('');try{await subscribe(email);setNewsletterStatus('Thank you for subscribing!');setEmail('')}catch(error){setNewsletterStatus(error instanceof Error?error.message:'Unable to subscribe. Please try again.')}finally{setNewsletterBusy(false)}}
   async function installApp(){const message=await install();if(message)setModal({kind:'info',title:'Install HRwala',message})}
-  function showAll(){history.pushState({},'',`/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}&country=${encodeURIComponent(country)}`);window.dispatchEvent(new PopStateEvent('popstate'));window.scrollTo(0,0);}
+  function showAll(){history.pushState({},'',`/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}`);window.dispatchEvent(new PopStateEvent('popstate'));window.scrollTo(0,0);}
   return <div
     className="jp-page"
     style={{ zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined }}
@@ -957,7 +954,7 @@ useLayoutEffect(() => {
 </span>{' '}
   Changes Everything.
 </p><p className="jp-hero-description">Connect with leading employers and employees across Pakistan.</p>
-        <form className="jp-search" onSubmit={runSearch}><input ref={queryInput} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="AI-ready search: title, skill or company" aria-label="Job title, skill or company"/><CountrySelect value={country} onChange={setCountry} filter/><CitySelect value={city} onChange={setCity}/><button className="jp-primary" type="submit">Search jobs</button></form>
+        <form className="jp-search" onSubmit={runSearch}><input ref={queryInput} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="AI-ready search: title, skill or company" aria-label="Job title, skill or company"/><CitySelect value={city} onChange={setCity}/><button className="jp-primary" type="submit">Search jobs</button></form>
         <p className="jp-popular">Popular: {['IT & Software','Banking','Sales','Remote'].map((value,i)=><span key={value}>{i>0&&<span aria-hidden="true"> · </span>}<button type="button" onClick={()=>value==='Remote'?(setCity('Remote'),setQuery(''),setSearch({query:'',city:'Remote'}),setBrowse(null),setSearched(true),scrollResults()):quickSearch(value==='IT & Software'?'Information Technology':value)}>{value}</button></span>)}</p>
         <div className="jp-hero-actions"><button type="button" className="jp-primary" onClick={()=>{queryInput.current?.focus();queryInput.current?.scrollIntoView({block:'center',behavior:'smooth'})}}>Find a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'contact',subject:'Post a Job — Employer inquiry'})}>Post a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'info',title:'Coming Soon',message:'This feature is coming soon.'})}>Freelancers</button><button
   type="button"

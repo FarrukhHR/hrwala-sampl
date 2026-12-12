@@ -1453,10 +1453,7 @@ function alphabeticalOptions(options, label) {
 // src/job-portal/countries.ts
 var codes = "AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
 var names = new Intl.DisplayNames(["en"], { type: "region" });
-var countries = [...new Set(codes.map((code) => names.of(code) || code)), "Other"];
-function matchesCountry(actual, selected) {
-	return !selected.trim() || (actual || "").trim().toLowerCase() === selected.trim().toLowerCase();
-}
+[...new Set(codes.map((code) => names.of(code) || code))];
 // src/job-portal/ResponsibilitiesEditor.tsx
 var HTML_TAG_RE = /<\/?(?:ul|ol|li|p|div|br|strong|b|span|em|i|u|s|blockquote|font|h[1-6])\b/i;
 function escapeHtml(text) {
@@ -9476,21 +9473,6 @@ function App() {
 		})
 	});
 }
-// src/job-portal/CountrySelect.tsx
-function CountrySelect({ value, onChange, name, filter = false, required = false }) {
-	return /* @__PURE__ */ jsx(SearchableSelect, {
-		name,
-		label: "Country",
-		value,
-		onChange,
-		options: countries,
-		placeholder: filter ? "Any country" : "Search country",
-		allowEmptyOption: filter ? "Any country" : void 0,
-		allowCustom: true,
-		required,
-		autoComplete: "country-name"
-	});
-}
 // src/job-portal/useEnhancedSearch.ts
 function useEnhancedSearch(query) {
 	const [result, setResult] = useState({
@@ -10920,7 +10902,6 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		};
 	}, []);
 	const [jobs, setJobs] = useState(initialJobs), [live, setLive] = useState(false), [loadError, setLoadError] = useState(""), [loading, setLoading] = useState(false);
-	const [country, setCountry] = useState("");
 	const [query, setQuery] = useState(""), [city, setCity] = useState(""), [search, setSearch] = useState({
 		query: "",
 		city: ""
@@ -11009,12 +10990,11 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		};
 	}, []);
 	const expansions = useEnhancedSearch(search.query);
-	const filtered = useMemo(() => jobs.filter((job) => matchesCountry(job.record?.country, country) && (filterJobs([job], search.query, search.city, browse).length || expansions.some((term) => filterJobs([job], term, search.city, browse).length))), [
+	const filtered = useMemo(() => jobs.filter((job) => filterJobs([job], search.query, search.city, browse).length || expansions.some((term) => filterJobs([job], term, search.city, browse).length)), [
 		jobs,
 		search,
 		browse,
-		expansions,
-		country
+		expansions
 	]);
 	const [interestOwner, setInterestOwner] = useState("");
 	const [interestVersion, setInterestVersion] = useState(0);
@@ -11095,7 +11075,6 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		scrollResults();
 	}
 	function reset() {
-		setCountry("");
 		setQuery("");
 		setCity("");
 		setSearch({
@@ -11129,7 +11108,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		});
 	}
 	function showAll() {
-		history.pushState({}, "", `/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}&country=${encodeURIComponent(country)}`);
+		history.pushState({}, "", `/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}`);
 		window.dispatchEvent(new PopStateEvent("popstate"));
 		window.scrollTo(0, 0);
 	}
@@ -11205,11 +11184,6 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										onChange: (e) => setQuery(e.target.value),
 										placeholder: "AI-ready search: title, skill or company",
 										"aria-label": "Job title, skill or company"
-									}),
-									/* @__PURE__ */ jsx(CountrySelect, {
-										value: country,
-										onChange: setCountry,
-										filter: true
 									}),
 									/* @__PURE__ */ jsx(CitySelect, {
 										value: city,
@@ -11846,7 +11820,6 @@ function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, on
 }
 // src/job-portal/AllJobsPage.tsx
 var empty = {
-	country: "",
 	role: "",
 	experience: "",
 	sector: "",
@@ -11861,7 +11834,6 @@ var empty = {
 };
 function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 	const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
-	const [country, setCountry] = useState(params.get("country") || "");
 	const [jobs, setJobs] = useState(initialJobs), [loading, setLoading] = useState(false), [error, setError] = useState(""), [selected, setSelected] = useState(null);
 	const [query, setQuery] = useState(params.get("q") || ""), [city, setCity] = useState(params.get("city") || initialCity), [search, setSearch] = useState({
 		query,
@@ -11908,13 +11880,12 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			r?.roleSpecs
 		].join(" ").toLowerCase();
 		const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
-		return (relatedMatch(search.query, text) || expansions.some((term) => relatedMatch(term, text))) && has(job.city, search.city) && matchesCountry(r?.country, country) && matchesCountry(r?.country, applied.country) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(r?.technicalSkills, applied.technical) && has(r?.skills, applied.skills) && has(r?.education, applied.education) && has(r?.certification, applied.certification) && has(r?.licenseRegistration, applied.license) && has(r?.ageRange, applied.age) && applied.keywords.toLowerCase().split(/\s+/).every((t) => text.includes(t));
+		return (relatedMatch(search.query, text) || expansions.some((term) => relatedMatch(term, text))) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(r?.technicalSkills, applied.technical) && has(r?.skills, applied.skills) && has(r?.education, applied.education) && has(r?.certification, applied.certification) && has(r?.licenseRegistration, applied.license) && has(r?.ageRange, applied.age) && applied.keywords.toLowerCase().split(/\s+/).every((t) => text.includes(t));
 	}), [
 		jobs,
 		search,
 		applied,
-		expansions,
-		country
+		expansions
 	]);
 	useEffect(() => setVisible(24), [search, applied]);
 	useEffect(() => {
@@ -11939,11 +11910,6 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			"role",
 			"Role",
 			(j) => j.role
-		],
-		[
-			"country",
-			"Country",
-			(j) => j.record?.country || ""
 		],
 		[
 			"city",
@@ -12002,7 +11968,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			technical: "Any tools",
 			skills: "Any skills"
 		}[key] || `Any ${label.toLowerCase()}`;
-		const opts = key === "country" ? countries : key === "city" ? [
+		const opts = key === "city" ? [
 			...filters.city && ![...pakistanCities, "Remote"].includes(filters.city) ? [filters.city] : [],
 			...pakistanCities,
 			"Remote"
@@ -12046,11 +12012,6 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 								value: query,
 								onChange: (e) => setQuery(e.target.value)
 							}),
-							/* @__PURE__ */ jsx(CountrySelect, {
-								value: country,
-								onChange: setCountry,
-								filter: true
-							}),
 							/* @__PURE__ */ jsx(CitySelect, {
 								value: city,
 								onChange: setCity
@@ -12079,7 +12040,6 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 						})),
 						onApply: () => setApplied({ ...filters }),
 						onClear: () => {
-							setCountry("");
 							setFilters(empty);
 							setApplied(empty);
 							setCity("");

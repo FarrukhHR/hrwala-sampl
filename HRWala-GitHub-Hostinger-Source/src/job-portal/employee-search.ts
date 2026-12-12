@@ -7,7 +7,6 @@ const plainCell = (v?: string) => (v || "").replace(/<[^>]+>/g, " ");
 export type EmployeeFilters = Record<
   | "role"
   | "city"
-  | "country"
   | "sector"
   | "experience"
   | "skills"
@@ -23,7 +22,6 @@ export type EmployeeFilters = Record<
 export const emptyEmployeeFilters: EmployeeFilters = {
   role: "",
   city: "",
-  country: "",
   sector: "",
   experience: "",
   skills: "",
@@ -459,7 +457,6 @@ export function matchesEmployee(
     has(c.city, city) &&
     roleTerms.every((word) => has(roles, word)) &&
     has(c.city, filter.city) &&
-    (!filter.country || (c.country || '').toLowerCase() === filter.country.trim().toLowerCase()) &&
     has(c.sector, filter.sector) &&
     (!filter.experience ||
       (/\d/.test(filter.experience)

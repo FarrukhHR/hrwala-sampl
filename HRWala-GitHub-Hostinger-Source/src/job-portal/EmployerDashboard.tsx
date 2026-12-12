@@ -807,7 +807,7 @@ export default function EmployerDashboard() {
       setNotice({ error: true, text: "Please select your city." });
       return;
     }
-    if (!/^[A-Z0-9]{7}(-[A-Z0-9])?$/.test(formattedNtn)) {
+    if (formattedNtn && !/^[A-Z0-9]{7}(-[A-Z0-9])?$/.test(formattedNtn)) {
       setNotice({ error: true, text: "Enter a 7-character NTN, optionally followed by a check character." });
       return;
     }
@@ -1053,7 +1053,7 @@ export default function EmployerDashboard() {
                     </label>
 
                     <label className="dashboard-field">
-                      <span>NTN - no.<span className="employer-required-mark" aria-hidden="true">*</span></span>
+                      <span>NTN - no.</span>
                       <input
                         type="text"
                         name="ntn"
@@ -1063,7 +1063,6 @@ export default function EmployerDashboard() {
                         title="Enter 7 letters or digits, optionally followed by a check character."
                         value={draft.ntn}
                         placeholder="XXXXXXX-X"
-                        required
                         {...formattedFieldHandlers("ntn", formatNTN)}
                       />
                     </label>

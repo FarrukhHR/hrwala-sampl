@@ -61,6 +61,10 @@ export default function DashboardNavIcon({ item }: { item: string }) {
           <path d="M17 14.5a5 5 0 0 1 4 4.5" />
         </svg>
       );
+    case "My Communities":
+      return <svg {...props}><circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M5 5a3 3 0 0 0 0 6M19 5a3 3 0 0 1 0 6M2 19v-2a5 5 0 0 1 3-4M22 19v-2a5 5 0 0 0-3-4"/></svg>;
+    case "My Connections":
+      return <svg {...props}><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M2 20v-2a5 5 0 0 1 8-4M22 20v-2a5 5 0 0 0-8-4M8 18h8m-3-3 3 3-3 3"/></svg>;
     case "Messages":
       return (
         <svg {...props}>

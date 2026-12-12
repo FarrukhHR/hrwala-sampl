@@ -51,7 +51,7 @@ export async function profileDocumentPdf(content: ReactNode, selector = ".candid
       onclone: (_document, element) => { protectedRows = profilePdfRegions(element); },
     });
     const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
-    const margin = 12, width = 210 - margin * 2, pageHeight = 297 - margin * 2;
+    const margin = 12, topMargin = 8, width = 210 - margin * 2, pageHeight = 297 - topMargin - margin;
     const ratio = canvas.width / exportWidth;
     const pagePixels = pageHeight / width * canvas.width;
     const pages = paginateProfile(canvas.height, pagePixels, protectedRows.map(row => ({ top: row.top * ratio, bottom: row.bottom * ratio })));
@@ -61,7 +61,7 @@ export async function profileDocumentPdf(content: ReactNode, selector = ".candid
       page.height = end - offset;
       page.getContext("2d")!.drawImage(canvas, 0, offset, canvas.width, page.height, 0, 0, page.width, page.height);
       if (index) pdf.addPage();
-      pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", margin, margin, width, page.height / page.width * width);
+      pdf.addImage(page.toDataURL("image/jpeg", 0.95), "JPEG", margin, topMargin, width, page.height / page.width * width);
     }
     return pdf.output("blob");
   } finally { root.unmount(); stage.remove(); }
