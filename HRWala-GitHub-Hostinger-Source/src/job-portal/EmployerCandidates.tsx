@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CandidateProfile from "./CandidateProfile";
+import { applicationProfileProps } from "./application-profile";
 import {
   APPLICATION_STATUSES,
   APPLICATION_STATUS_META,
@@ -519,36 +520,22 @@ export default function EmployerCandidates({
                     <div className="ecand-select-person">
                     <input className="ecand-row-checkbox" type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
                       checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />
-                    <button
-                      type="button"
-                      className="ecand-person-btn"
-                      onClick={() => openCandidateProfile(app)}
-                    >
-                      {photo ? (
-                        <img
-                          className="ecand-avatar"
-                          src={photo}
-                          alt={app.candidateName}
-                          width={72}
-                          height={72}
-                        />
-                      ) : (
-                        <span className="ecand-initials" aria-hidden="true">
-                          {initials}
-                        </span>
-                      )}
-                      <span className="ecand-person-text">
-                        <strong>{app.candidateName}</strong>
+                    <div className="ecand-person-details">
+                      <button type="button" className="ecand-avatar-button" aria-label={`Open ${app.candidateName} profile`} onClick={()=>openCandidateProfile(app)}>
+                        {photo ? <img className="ecand-avatar" src={photo} alt={app.candidateName} width={80} height={80}/> : <span className="ecand-initials" aria-hidden="true">{initials}</span>}
+                      </button>
+                      <div className="ecand-person-text">
+                        <div className="ecand-name-row">
+                          <button type="button" className="ecand-name-button" onClick={()=>openCandidateProfile(app)}><strong>{app.candidateName}</strong></button>
+                          <button type="button" className="ecand-download-icon ecand-person-download" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
+                        </div>
                         <small>{subtitle || "Candidate profile"}</small>
                         <span className="ecand-person-meta">
-                        <small className="ecand-submission-kind">{app.submissionKind === "cv" ? "CV" : "Profile"}</small>
-                        <small className={`ecand-new-badge${app.status === "Applied" ? " is-new" : ""}`}>
-                          {app.status === "Applied" ? "New" : "Seen"}
-                        </small>
+                          <small className="ecand-submission-kind">{app.submissionKind === "cv" ? "CV" : "Profile"}</small>
+                          <small className={`ecand-new-badge${app.status === "Applied" ? " is-new" : ""}`}>{app.status === "Applied" ? "New" : "Seen"}</small>
                         </span>
-                      </span>
-                    </button>
-                    <button type="button" className="ecand-download-icon ecand-person-download" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
+                      </div>
+                    </div>
                     </div>
 
                     <div className="ecand-applied-cell" data-label="Applied for">
@@ -860,17 +847,7 @@ export default function EmployerCandidates({
                 ) : null}
 
                 <div className="ecand-modal-body">
-                  <CandidateProfile
-                    readOnly
-                    draft={activeApplication.profile.draft}
-                    photoUrl={resolvePhoto(activeApplication)}
-                    academics={activeApplication.profile.academics}
-                    certifications={activeApplication.profile.certifications}
-                    professions={activeApplication.profile.professions}
-                    experiences={activeApplication.profile.experiences}
-                    expertise={activeApplication.profile.expertise}
-                    skills={activeApplication.profile.skills}
-                  />
+                  <CandidateProfile {...applicationProfileProps(activeApplication,resolvePhoto(activeApplication))} />
                 </div>
               </div>
             </div>,

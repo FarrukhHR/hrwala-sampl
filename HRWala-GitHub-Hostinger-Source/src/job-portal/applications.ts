@@ -74,6 +74,7 @@ export const APPLICATION_STATUS_META: Record<ApplicationStatus, ApplicationStatu
 export type CandidateProfileSnapshot = {
   draft: Record<string, string>;
   photoUrl: string;
+  videoUrl?: string;
   academics: string[][];
   certifications: string[][];
   professions: string[][];
@@ -112,7 +113,7 @@ export type JobApplication = {
 const STORAGE_KEY = "hrwala-applications";
 const CANDIDATE_DRAFT_KEY = "hrwala-candidate-draft";
 
-function formatProfileMonth(value: string) {
+export function formatProfileMonth(value: string) {
   if (!/^\d{4}-\d{2}$/.test(value)) return "";
   const [year, month] = value.split("-").map(Number);
   if (month < 1 || month > 12) return "";
@@ -123,7 +124,7 @@ function formatProfileMonth(value: string) {
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
-function experiencePeriod(from: string, to: string) {
+export function experiencePeriod(from: string, to: string) {
   if (!/^\d{4}-\d{2}$/.test(from) || !/^\d{4}-\d{2}$/.test(to) || to < from) return "";
   const [startYear, startMonth] = from.split("-").map(Number);
   const [endYear, endMonth] = to.split("-").map(Number);
@@ -201,7 +202,7 @@ export function buildSelfCandidateSnapshot(): {
         row.degree || "",
         row.fieldOfStudy || "",
         row.institution || "",
-        row.completionTo || row.completionFrom || row.completionYear || "",
+        row.completionYear || row.completionTo || row.completionFrom || "",
       ])
     : draft.degree || draft.fieldOfStudy || draft.institution
       ? [[draft.degree || "", draft.fieldOfStudy || "", draft.institution || "", draft.graduationYear || ""]]
@@ -212,7 +213,7 @@ export function buildSelfCandidateSnapshot(): {
     row.degree || "",
     row.fieldOfStudy || "",
     row.institution || "",
-    row.completionTo || row.completionFrom || row.completionYear || "",
+    row.completionYear || row.completionTo || row.completionFrom || "",
   ]);
 
   const profRaw = safeParseArray(draft.professionEntries);
@@ -235,6 +236,8 @@ export function buildSelfCandidateSnapshot(): {
           formatProfileMonth(row.from || ""),
           formatProfileMonth(row.to || ""),
           experiencePeriod(row.from || "", row.to || ""),
+          row.expertise || "",
+          row.country || "",
         ])
     : draft.role || draft.company
       ? [[draft.role || "", draft.company || "", "", "", "", ""]]

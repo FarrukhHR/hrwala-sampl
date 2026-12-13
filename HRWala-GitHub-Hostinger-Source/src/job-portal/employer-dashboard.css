@@ -212,3 +212,7 @@
  .employer-dashboard[data-dashboard-section='candidates'] .ecand-list{height:auto!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin}
  .employer-dashboard[data-dashboard-section='candidates'] .ecand-filters{height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box}
 }
+
+@media(min-width:1181px){
+ .employer-dashboard[data-dashboard-section='candidates'] .dashboard-sidebar{position:relative;top:0;align-self:start;height:fit-content}
+}

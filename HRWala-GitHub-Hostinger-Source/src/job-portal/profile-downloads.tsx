@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import CandidateProfile, { type CandidateProfileProps } from "./CandidateProfile";
 import type { JobApplication } from "./applications";
+import { applicationProfileProps } from "./application-profile";
 import { supabase } from "../supabase";
 import { paginateProfile, profilePdfRegions, type PdfRegion } from './profile-pdf-pagination';
 
@@ -78,7 +79,7 @@ export async function applicationFile(app: JobApplication, photoUrl = "", kind: 
     if (error || !data) throw new Error("Submitted CV could not be downloaded.");
     return data;
   }
-  return profilePdf({ ...app.profile, photoUrl: photoUrl || app.profile.photoUrl || app.avatarUrl || "", readOnly: true });
+  return profilePdf(applicationProfileProps(app,photoUrl));
 }
 
 export async function downloadApplications(apps: JobApplication[], photo: (app: JobApplication) => string, progress: (done: number) => void, forceZip = false) {
