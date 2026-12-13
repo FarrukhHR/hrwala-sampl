@@ -106,3 +106,16 @@
 @container(max-width:480px){.ejobs-status-wrap{width:108px}}
 
 .ejobs-status-wrap .ejobs-status-caret{width:15px;height:15px;flex-shrink:0}
+
+/* Gentle row feedback without clipping the status menu. */
+.employer-jobs .ejobs-row,
+.employer-jobs .ejobs-row:last-child{border-radius:16px;transition:background-color 220ms ease}
+.employer-jobs .ejobs-title-btn h3{transition:color 220ms ease}
+@media(hover:hover){
+ .employer-jobs .ejobs-row:hover{background-color:#f1f6fd}
+ .employer-jobs .ejobs-row:hover .ejobs-title-btn h3{color:#0144ab}
+ .employer-jobs .ejobs-title-btn:hover h3{text-decoration:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .employer-jobs .ejobs-row,.employer-jobs .ejobs-title-btn h3{transition:none}
+}
