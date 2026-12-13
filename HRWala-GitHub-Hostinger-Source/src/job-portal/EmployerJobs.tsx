@@ -24,6 +24,7 @@ export default function EmployerJobs({
   jobs,
   applications,
   candidateAccessEnabled = true,
+  fallbackCompanyName,
   onEditJob,
   onViewJob,
   onDeleteJob,
@@ -80,13 +81,13 @@ export default function EmployerJobs({
       </header>
 
       <div className="ejobs-table-wrap">
+        <div className="ejobs-applicants-heading" aria-hidden="true"><span>Applicants</span></div>
         <div className="ejobs-col-head" aria-hidden="true">
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>
           <span className="ejobs-col-count">Viewed</span>
-          <span className="ejobs-col-count">Applied</span>
           <span className="ejobs-col-count">New</span>
-          <span className="ejobs-col-action">Action</span>
+          <span className="ejobs-col-action">Status</span>
         </div>
 
         <div className="ejobs-list" ref={listRef}>
@@ -112,9 +113,7 @@ export default function EmployerJobs({
               const newCount = jobApps.length
                 ? jobApps.filter(app => app.status === "Applied").length
                 : (job.newApplicants ?? 0);
-              const appliedCount = jobApps.length
-                ? jobApps.length
-                : viewedCount + newCount;
+              const meta=[job.companyName || fallbackCompanyName,job.location,job.jobType].filter(Boolean).join(" \u00b7 ");
 
               return (
                 <article key={job.id} className="ejobs-row">
@@ -125,6 +124,7 @@ export default function EmployerJobs({
                       onClick={() => onViewJob(job)}
                     >
                       <h3>{job.jobTitle}</h3>
+                      {meta ? <p className="ejobs-meta">{meta}</p> : null}
                     </button>
                   </div>
 
@@ -140,17 +140,6 @@ export default function EmployerJobs({
                       onClick={() => onSelectJob(job)}
                     >
                       {viewedCount}
-                    </button>
-                  </div>
-
-                  <div className="ejobs-cell ejobs-cell-count" data-label="Applied">
-                    <button
-                      type="button"
-                      className="ejobs-count-btn"
-                      aria-label={`View ${appliedCount} applications for ${job.jobTitle}`}
-                      onClick={() => onSelectJob(job)}
-                    >
-                      {appliedCount}
                     </button>
                   </div>
 
@@ -180,12 +169,12 @@ export default function EmployerJobs({
                           });
                           setOpenMenuId(job.id);
                         }}>
-                        <span>{busyId===job.id ? "Deleting..." : "Action"}</span>
+                        <span>{busyId===job.id ? "Deleting..." : job.status}</span>
                         <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
                       </button>
                       {menuOpen ? createPortal(
                         <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`} style={{position:"fixed",top:actionMenuPosition.top,left:actionMenuPosition.left,width:actionMenuPosition.width}}>
-                          <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
+                          {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`} onClick={()=>{onChangeStatus(job.id,option);setOpenMenuId(null);}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
                           <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
                           <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
                             if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
