@@ -122,7 +122,8 @@ export default function EmployerJobs({
                     <button
                       type="button"
                       className="ejobs-title-btn"
-                      onClick={() => onViewJob(job)}
+                      onClick={() => onSelectJob(job)}
+                      aria-label={`Show all candidates for ${job.jobTitle}`}
                     >
                       <h3>{job.jobTitle}</h3>
                       {meta && <p className="ejobs-meta">{meta}</p>}

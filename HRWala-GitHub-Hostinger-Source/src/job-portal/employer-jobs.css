@@ -57,7 +57,7 @@
 .ejobs-head>h2{font-size:30px}
 .ejobs-col-head,.ejobs-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(125px,1.1fr) minmax(70px,.65fr) minmax(65px,.65fr) minmax(105px,.9fr);column-gap:18px;align-items:center}
 .ejobs-col-head{min-height:42px;padding:9px 14px;border:0;border-radius:7px;background:#0144ab;color:#fff;font:700 14px/1.5 DashboardPoppins,sans-serif}
-.ejobs-row{min-height:80px;margin:0 14px;padding:19px 0;border:0;border-bottom:1px solid #dce5f1;border-radius:0;background:#fff}
+.ejobs-row{min-height:80px;margin:0;padding:19px 6px;border:0;border-bottom:1px solid #dce5f1;border-radius:0;background:#fff}
 .ejobs-row:last-child{border-bottom:1px solid #dce5f1;border-radius:0}
 .ejobs-title-btn h3{font:700 19px/1.35 DashboardPoppins,sans-serif;color:#111}
 .ejobs-title-btn .ejobs-meta{margin:5px 0 0;font:400 12px/1.4 DashboardPoppins,sans-serif;color:#718098}
