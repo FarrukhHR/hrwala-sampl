@@ -36,6 +36,7 @@ export default function EmployerJobs({
   const [confirmDeleteId,setConfirmDeleteId]=useState<string|null>(null);
   const [busyId,setBusyId]=useState<string|null>(null);
   const [pendingAction,setPendingAction]=useState<"status"|"delete"|null>(null);
+  const [optimisticStatuses,setOptimisticStatuses]=useState<Record<string,"Open"|"Closed">>({});
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -98,7 +99,8 @@ export default function EmployerJobs({
             </div>
           ) : (
             jobs.map(job => {
-              const isOpen = job.status === "Open";
+              const status = optimisticStatuses[job.id] || job.status;
+              const isOpen = status === "Open";
               const menuOpen = openMenuId === job.id;
               const jobApps = applications.filter(
                 app =>
@@ -162,12 +164,12 @@ export default function EmployerJobs({
                           if(openMenuId===job.id){setOpenMenuId(null);return;}
                           setOpenMenuId(job.id);
                         }}>
-                        <span>{busyId===job.id ? (pendingAction==="delete" ? "Deleting..." : "Saving...") : job.status}</span>
-                        <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
+                        <span>{busyId===job.id && pendingAction==="delete" ? "Deleting..." : status}</span>
+                        <img src={statusCaretSrc} alt="" width={18} height={18} className="ejobs-status-caret" />
                       </button>
                       {menuOpen ? (
                         <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`}>
-                          {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`} disabled={busyId===job.id} onClick={async()=>{setBusyId(job.id);setPendingAction("status");try{await onChangeStatus(job.id,option);setOpenMenuId(null);}catch{/* Keep menu available to retry; dashboard shows the error. */}finally{setBusyId(null);setPendingAction(null);}}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
+                          {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={status===option} className={`ejobs-status-option${status===option?" is-selected":""}`} onClick={()=>{setOptimisticStatuses(current=>({...current,[job.id]:option}));setOpenMenuId(null);void Promise.resolve(onChangeStatus(job.id,option)).catch(()=>setOptimisticStatuses(current=>({...current,[job.id]:job.status})));}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
                           <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
                           <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
                             if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}

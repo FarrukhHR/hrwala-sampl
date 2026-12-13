@@ -35,7 +35,7 @@
 .ejobs-status-pill{min-width:84px;height:30px;padding:0 12px;border:1px solid #d6e2f2;background:#fff;color:#365577;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 12px/1 DashboardPoppins,sans-serif;cursor:pointer;box-shadow:none}
 .ejobs-status-pill.is-open{background:#edf7f1;color:#247347;border-color:#d6e7df}
 .ejobs-status-pill.is-closed{background:#edf0f4;color:#58677b}
-.ejobs-status-caret{width:12px;height:12px;transform:rotate(180deg);transition:transform .15s}
+.ejobs-status-caret{width:16px;height:16px;transform:rotate(180deg);transition:transform .15s}
 .ejobs-status-wrap.is-menu-open .ejobs-status-caret{transform:rotate(0)}
 .ejobs-status-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:1000;min-width:150px;padding:6px;border:1px solid #d5e1f0;border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(25,45,73,.18);display:flex;flex-direction:column;gap:3px}
 .ejobs-status-option{width:100%;min-height:34px;padding:8px 10px;border:0;border-radius:6px;background:transparent;display:flex;align-items:center;gap:8px;color:#192d49;font:600 12px/1.3 DashboardPoppins,sans-serif;text-align:left;cursor:pointer}
@@ -62,10 +62,10 @@
 .ejobs-title-btn h3{font:700 19px/1.35 DashboardPoppins,sans-serif;color:#111}
 .ejobs-title-btn .ejobs-meta{margin:5px 0 0;font:400 12px/1.4 DashboardPoppins,sans-serif;color:#718098}
 .ejobs-cell{font-size:14px}.ejobs-count-btn{font:500 14px/1.5 DashboardPoppins,sans-serif;color:#192d49}
-.ejobs-status-pill{min-width:86px;height:32px;padding:0 13px;border:0;border-radius:999px;font:600 13px/1 DashboardPoppins,sans-serif}
+.ejobs-status-pill{min-width:92px;height:34px;padding:0 13px;border:0;border-radius:999px;font:700 14px/1 DashboardPoppins,sans-serif}
 .ejobs-status-pill.is-open{background:#e5f4ec;color:#216540}.ejobs-status-pill.is-closed{background:#edf0f5;color:#536477}
 .employer-jobs .ejobs-action-cell{align-items:center}
-.ejobs-status-option{font-size:13px}
+.ejobs-status-option{font-size:14px}
 .ejobs-status-option.is-delete{color:#b42318;border-top:1px solid #e9eef6;margin-top:3px;border-radius:0}
 .ejobs-status-option.is-delete:hover{background:#fff1f0}
 @container(max-width:650px){
