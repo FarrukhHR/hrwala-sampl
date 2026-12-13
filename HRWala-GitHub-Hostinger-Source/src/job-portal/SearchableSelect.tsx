@@ -226,6 +226,10 @@ export default function SearchableSelect({
           }
         }}
         onBlur={() => {
+          if (selectionLabel) {
+            setQuery(labelForValue(value));
+            return;
+          }
           if (!allowCustom) {
             const matched = normalizedBase.find(
               (opt) =>
@@ -339,6 +343,7 @@ export default function SearchableSelect({
                         key="__empty__"
                         data-ss-idx={idx}
                         className={`${!value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
+                        onMouseDown={event => event.preventDefault()}
                         onClick={clearSelection}
                       >
                         {allowEmptyOption}
@@ -352,6 +357,7 @@ export default function SearchableSelect({
                       key={opt.value}
                       data-ss-idx={idx}
                       className={`${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
+                      onMouseDown={event => event.preventDefault()}
                       onClick={() => choose(opt)}
                     >
                       {renderOption ? renderOption(opt) : opt.label}

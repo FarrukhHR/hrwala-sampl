@@ -10,6 +10,15 @@ self.addEventListener('fetch',event=>{
    if(!['/','/job-portal','/job-portal/'].includes(url.pathname))return;
    event.respondWith(fetch(request).catch(()=>caches.match(OFFLINE)));return;
  }
- const staticFile=/\.(?:js|css|png|webp|svg|ttf|woff2)$/.test(url.pathname)&&(/^\/hrwala-job-portal\//.test(url.pathname)||/^\/hrwala-app\//.test(url.pathname)||/^\/assets\//.test(url.pathname));
- if(staticFile)event.respondWith(fetch(request).then(response=>{if(response.ok&&response.type!=='opaque'){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(async cache=>{await cache.put(request,copy);const keys=await cache.keys();if(keys.length>120)await Promise.all(keys.filter(key=>!key.url.endsWith('/offline.html')).slice(0,keys.length-120).map(key=>cache.delete(key)))}))}return response}).catch(()=>caches.match(request)));
+ const staticFile=/\.(?:js|mjs|css|png|webp|svg|ttf|woff2)$/.test(url.pathname)&&(/^\/hrwala-job-portal\//.test(url.pathname)||/^\/hrwala-app\//.test(url.pathname)||/^\/assets\//.test(url.pathname));
+ if(staticFile)event.respondWith((async()=>{
+  const immutable=/^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|ttf)$/.test(url.pathname);
+  const cached=await caches.match(request);
+  if(immutable&&cached)return cached;
+  try{const response=await fetch(request);
+   if(!response.ok&&cached)return cached;
+   if(response.ok&&response.type!=='opaque'){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(async cache=>{await cache.put(request,copy);const keys=await cache.keys();if(keys.length>120)await Promise.all(keys.filter(key=>!key.url.endsWith('/offline.html')).slice(0,keys.length-120).map(key=>cache.delete(key)))}));}
+   return response;
+  }catch(error){if(cached)return cached;throw error;}
+ })());
 });
