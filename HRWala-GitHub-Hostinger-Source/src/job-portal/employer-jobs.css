@@ -17,7 +17,7 @@
 .ejobs-col-count,.ejobs-col-status{text-align:center}
 .ejobs-col-action{text-align:center}
 .ejobs-list{flex:1;min-height:0;overflow-y:auto;padding:8px 0 24px}
-.ejobs-row{padding:18px;margin-bottom:10px;border:1px solid #e1e9f4;border-radius:12px;background:#fff;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.ejobs-row{min-height:88px;padding:24px 18px;margin-bottom:10px;border:1px solid #e1e9f4;border-radius:12px;background:#fff;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
 .ejobs-row:hover{border-color:#bdd1ee;background:#fbfdff}
 .ejobs-title-cell{min-width:0}
 .ejobs-title-btn{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
@@ -31,7 +31,7 @@
 .employer-jobs .ejobs-application-split{display:block;margin-top:3px;font:400 10px/1.5 DashboardPoppins,sans-serif;white-space:nowrap;color:#718098}
 .ejobs-status-cell{display:flex;justify-content:center}
 .ejobs-status-wrap{position:relative;display:inline-flex}
-.ejobs-status-pill{min-width:96px;height:34px;padding:0 12px;border:1px solid #d6e7df;background:#edf7f1;color:#247347;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 12px/1 DashboardPoppins,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(36,115,71,.06)}
+.ejobs-status-pill{min-width:96px;height:34px;padding:0 12px;border:1px solid #d6e2f2;background:#fff;color:#365577;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 12px/1 DashboardPoppins,sans-serif;cursor:pointer;box-shadow:none}
 .ejobs-status-pill.is-open{background:#edf7f1;color:#247347;border-color:#d6e7df}
 .ejobs-status-pill.is-closed{background:#edf0f4;color:#58677b}
 .ejobs-status-caret{width:16px;height:16px;transform:rotate(180deg);transition:transform .15s}

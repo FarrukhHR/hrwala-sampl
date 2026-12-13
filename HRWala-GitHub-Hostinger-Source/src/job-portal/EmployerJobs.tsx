@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
 import "./employer-jobs.css";
@@ -40,6 +41,7 @@ export default function EmployerJobs({
   useEffect(() => {
     if (!openMenuId) return;
     function handleOutside(event: PointerEvent) {
+      if (event.target instanceof Element && event.target.closest(".ejobs-status-menu")) return;
       if (event.target instanceof Node && !listRef.current?.contains(event.target)) {
         setOpenMenuId(null);
       }
@@ -181,18 +183,19 @@ export default function EmployerJobs({
                         <span>{busyId===job.id ? "Deleting..." : "Action"}</span>
                         <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
                       </button>
-                      {menuOpen ? <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`} style={{position:"fixed",top:actionMenuPosition.top,left:actionMenuPosition.left,width:actionMenuPosition.width}}>
-                        {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`} onClick={()=>{onChangeStatus(job.id,option);setOpenMenuId(null);}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
-                        <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
-                        <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
-                        <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
-                          if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
-                          setBusyId(job.id);
-                          try{await onDeleteJob(job.id);setOpenMenuId(null);}catch{/* Dashboard shows the error; leave this action available to retry. */}finally{setBusyId(null);setConfirmDeleteId(null);}
-                        }}>{confirmDeleteId===job.id ? "Confirm delete" : "Delete"}</button>
-
-                        {confirmDeleteId===job.id ? <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>setConfirmDeleteId(null)}>Cancel</button> : null}
-                      </div> : null}
+                      {menuOpen ? createPortal(
+                        <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`} style={{position:"fixed",top:actionMenuPosition.top,left:actionMenuPosition.left,width:actionMenuPosition.width}}>
+                          <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
+                          <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
+                          <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
+                            if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
+                            setBusyId(job.id);
+                            try{await onDeleteJob(job.id);setOpenMenuId(null);}catch{/* Dashboard shows the error; leave this action available to retry. */}finally{setBusyId(null);setConfirmDeleteId(null);}
+                          }}>{confirmDeleteId===job.id ? "Confirm delete" : "Delete"}</button>
+                          {confirmDeleteId===job.id ? <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>setConfirmDeleteId(null)}>Cancel</button> : null}
+                        </div>,
+                        document.body,
+                      ) : null}
                     </div>
                   </div>
                 </article>
