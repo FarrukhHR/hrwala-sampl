@@ -41,6 +41,8 @@ try{
  for(const width of [1440,768,390]){
   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await sleep(100);
   await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(50);
+  assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").textContent.trim()'),'Open');
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option"),b=>b.textContent.trim())'),['Open','Closed','Edit','Delete']);
   assert.equal(await evaluate('!!document.querySelector(".ejobs-status-wrap .ejobs-status-menu")'),true);
   assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().width-document.querySelector(".ejobs-status-pill").getBoundingClientRect().width)<2'));
   assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().top-document.querySelector(".ejobs-status-pill").getBoundingClientRect().bottom)<2'),'Menu detached');
@@ -49,7 +51,7 @@ try{
  }
  await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(50);
  await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option")).find(b=>b.textContent==="Closed").click()');await sleep(250);
- assert.equal(await evaluate('window.lastStatus'),'Closed');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").classList.contains("is-closed")'),true);
+ assert.equal(await evaluate('window.lastStatus'),'Closed');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").textContent.trim()'),'Closed');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").classList.contains("is-closed")'),true);
  await evaluate('window.rejectNext=true;document.querySelector(".ejobs-status-pill").click()');await sleep(50);
  await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option")).find(b=>b.textContent==="Open").click()');await sleep(250);
  assert.equal(await evaluate('!!document.querySelector(".ejobs-status-menu")'),true,'Failed save should allow retry');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").disabled'),false);

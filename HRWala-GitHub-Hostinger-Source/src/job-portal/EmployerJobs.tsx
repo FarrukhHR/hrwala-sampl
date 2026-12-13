@@ -162,13 +162,12 @@ export default function EmployerJobs({
                           if(openMenuId===job.id){setOpenMenuId(null);return;}
                           setOpenMenuId(job.id);
                         }}>
-                        <span>{busyId===job.id ? (pendingAction==="delete" ? "Deleting..." : "Saving...") : "Action"}</span>
+                        <span>{busyId===job.id ? (pendingAction==="delete" ? "Deleting..." : "Saving...") : job.status}</span>
                         <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
                       </button>
                       {menuOpen ? (
                         <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`}>
                           {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`} disabled={busyId===job.id} onClick={async()=>{setBusyId(job.id);setPendingAction("status");try{await onChangeStatus(job.id,option);setOpenMenuId(null);}catch{/* Keep menu available to retry; dashboard shows the error. */}finally{setBusyId(null);setPendingAction(null);}}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
-                          <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
                           <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
                           <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
                             if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
