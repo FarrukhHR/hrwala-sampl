@@ -86,3 +86,19 @@
  .ejobs-status-pill{min-width:76px;padding:0 9px;font-size:12px}
  .ejobs-cell{font-size:12px}
 }
+
+/* Keep actions anchored inside their own control; no detached body-level popover. */
+.ejobs-row:has(.is-menu-open){position:relative;z-index:30}
+.ejobs-status-wrap.is-menu-open{z-index:31}
+.ejobs-status-wrap.is-menu-open .ejobs-status-pill{border-radius:15px 15px 0 0;box-shadow:0 0 0 1px #d5e1f0}
+.ejobs-status-wrap .ejobs-status-menu.is-action-menu{position:absolute;top:100%;right:0;left:auto;min-width:150px;margin:0;padding:4px;border:1px solid #d5e1f0;border-radius:7px 0 7px 7px;background:#fff;box-shadow:0 5px 12px #192d4912;gap:0;font-family:DashboardPoppins,sans-serif}
+.ejobs-status-wrap .ejobs-status-option{min-height:32px;padding:7px 10px;font:500 12px/1.4 DashboardPoppins,sans-serif;border-radius:4px}
+.ejobs-status-wrap .ejobs-status-option.is-selected{color:#216540;background:#edf7f1}
+.ejobs-status-wrap .ejobs-status-option:hover{background:#eff5fd;color:#0144ab}
+.ejobs-status-wrap .ejobs-status-option.is-delete{color:#b42318}
+.ejobs-status-wrap .ejobs-status-option.is-delete:hover{background:#fff1f0}
+
+.ejobs-status-wrap{width:110px;max-width:100%}
+.ejobs-status-wrap .ejobs-status-pill{width:100%;min-width:0}
+.ejobs-status-wrap .ejobs-status-menu.is-action-menu{width:100%;min-width:100%;box-sizing:border-box;border-radius:0 0 8px 8px}
+@container(max-width:480px){.ejobs-status-wrap{width:96px}}

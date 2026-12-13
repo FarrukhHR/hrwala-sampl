@@ -688,9 +688,14 @@ export default function EmployerDashboard() {
   async function handleJobStatusChange(jobId: string, nextStatus: "Open" | "Closed") {
     try {
       await setPublishedJobStatus(jobId, nextStatus);
-      const next = postedJobs.map(job => job.id === jobId ? {...job, status:nextStatus} : job);
-      writeEmployerJobs(next); setPostedJobs(next);
-    } catch(error) { setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update job.'}); }
+      setPostedJobs(current=>{
+        const next=current.map(job=>job.id===jobId?{...job,status:nextStatus}:job);
+        writeEmployerJobs(next);return next;
+      });
+    } catch(error) {
+      setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update job.'});
+      throw error;
+    }
   }
 
   async function handleJobDelete(jobId:string) {
