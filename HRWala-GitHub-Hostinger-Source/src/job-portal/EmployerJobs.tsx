@@ -34,6 +34,7 @@ export default function EmployerJobs({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [confirmDeleteId,setConfirmDeleteId]=useState<string|null>(null);
   const [busyId,setBusyId]=useState<string|null>(null);
+  const [actionMenuPosition,setActionMenuPosition]=useState({top:0,left:0,width:150});
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -165,12 +166,24 @@ export default function EmployerJobs({
                   <div className="ejobs-action-cell">
                     <div className={`ejobs-status-wrap${menuOpen ? " is-menu-open" : ""}`}>
                       <button type="button" className={`ejobs-status-pill ${isOpen ? "is-open" : "is-closed"}`} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Action for ${job.jobTitle}`} disabled={busyId===job.id}
-                        onClick={()=>{setConfirmDeleteId(null);setOpenMenuId(current=>current===job.id?null:job.id);}}>
+                        onPointerDown={event=>event.stopPropagation()}
+                        onClick={event=>{
+                          setConfirmDeleteId(null);
+                          if(openMenuId===job.id){setOpenMenuId(null);return;}
+                          const rect=event.currentTarget.getBoundingClientRect();
+                          setActionMenuPosition({
+                            top:Math.min(rect.bottom+6,window.innerHeight-220),
+                            left:Math.max(8,Math.min(rect.right-150,window.innerWidth-158)),
+                            width:150,
+                          });
+                          setOpenMenuId(job.id);
+                        }}>
                         <span>{busyId===job.id ? "Deleting..." : "Action"}</span>
                         <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
                       </button>
-                      {menuOpen ? <div className="ejobs-status-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`}>
+                      {menuOpen ? <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`} style={{position:"fixed",top:actionMenuPosition.top,left:actionMenuPosition.left,width:actionMenuPosition.width}}>
                         {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`} onClick={()=>{onChangeStatus(job.id,option);setOpenMenuId(null);}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
+                        <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
                         <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
                         <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
                           if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
