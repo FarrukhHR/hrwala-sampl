@@ -19,16 +19,16 @@
 .ejobs-col-action{text-align:center}
 .ejobs-list{min-height:0;overflow:visible;padding:0}
 .ejobs-row{min-height:74px;padding:16px 20px;margin:0;border:0;border-bottom:1px solid #e8eef6;border-radius:0;background:#fff;transition:background-color .15s ease}
-.ejobs-row:hover{background:#f9fbfe}
+.ejobs-row:hover{background:#fff}
 .ejobs-title-cell{min-width:0}
 .ejobs-title-btn{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
 .ejobs-title-btn h3{margin:0;font:600 15px/1.5 DashboardPoppins,sans-serif;color:#111;overflow-wrap:anywhere}
-.ejobs-title-btn:hover h3{color:#0144ab}
+.ejobs-title-btn:hover h3{color:#111;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .ejobs-meta{margin:6px 0 0;font:400 12px/1.7 DashboardPoppins,sans-serif;color:#667992;overflow-wrap:anywhere}
 .ejobs-cell{font:400 13px/1.5 DashboardPoppins,sans-serif;color:#334966}
 .ejobs-cell-count{text-align:center}
 .ejobs-count-btn{padding:5px;border:0;border-radius:6px;background:transparent;font:500 14px/1.4 DashboardPoppins,sans-serif;color:#243d5d;cursor:pointer}
-.ejobs-count-btn:hover{background:#edf4ff}
+.ejobs-count-btn:hover{background:transparent;color:#0144ab;text-decoration:underline;text-underline-offset:3px}
 .employer-jobs .ejobs-application-split{display:block;margin-top:3px;font:400 10px/1.5 DashboardPoppins,sans-serif;white-space:nowrap;color:#718098}
 .ejobs-status-cell{display:flex;justify-content:center}
 .ejobs-status-wrap{position:relative;display:inline-flex}
@@ -52,37 +52,36 @@
 .ejobs-empty h3{margin:0 0 8px;font:600 18px/1.4 DashboardPoppins,sans-serif;color:#111}
 .ejobs-empty p{margin:0 0 22px;font:400 13px/1.6 DashboardPoppins,sans-serif;color:#667992}
 
-/* Reference layout: open rows, grouped applicant columns and compact status pills. */
+/* Title-only rows with aligned applicant totals and a blue table header. */
 .ejobs-table-wrap{border:0;border-radius:0;background:transparent}
-.ejobs-col-head,.ejobs-row,.ejobs-applicants-heading{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(115px,.85fr) minmax(60px,.5fr) minmax(60px,.5fr) minmax(110px,1.1fr);column-gap:16px;align-items:center}
-.ejobs-applicants-heading{min-height:20px;padding:0 14px;font:600 11px/1.5 DashboardPoppins,sans-serif;color:#282d34}
-.ejobs-applicants-heading>span{grid-column:3/5;text-align:center}
-.ejobs-col-head{min-height:38px;padding:9px 14px;border:0;border-radius:6px;background:#edf3fb;color:#282d34;font:600 11px/1.5 DashboardPoppins,sans-serif}
-.ejobs-row{min-height:76px;margin:0 14px;padding:15px 0;border:0;border-bottom:1px solid #e2e9f3;border-radius:0}
-.ejobs-row:last-child{border:0;border-radius:0}
-.ejobs-title-btn h3{font:700 14px/1.45 DashboardPoppins,sans-serif;color:#111}
-.ejobs-meta{margin:3px 0 0;font:400 11px/1.5 DashboardPoppins,sans-serif;color:#818181}
-.ejobs-cell{font-size:12px}.ejobs-count-btn{font:400 12px/1.5 DashboardPoppins,sans-serif;color:#192d49}
-.ejobs-status-pill{min-width:76px;height:27px;padding:0 12px;border:0;border-radius:999px;font:600 11px/1 DashboardPoppins,sans-serif}
+.ejobs-head>h2{font-size:30px}
+.ejobs-col-head,.ejobs-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(125px,1.1fr) minmax(70px,.65fr) minmax(65px,.65fr) minmax(105px,.9fr);column-gap:18px;align-items:center}
+.ejobs-col-head{min-height:46px;padding:11px 14px;border:0;border-radius:7px;background:#0144ab;color:#fff;font:700 13px/1.5 DashboardPoppins,sans-serif}
+.ejobs-row{min-height:80px;margin:0 14px;padding:19px 0;border:0;border-bottom:1px solid #dce5f1;border-radius:0;background:#fff}
+.ejobs-row:last-child{border-bottom:1px solid #dce5f1;border-radius:0}
+.ejobs-title-btn h3{font:700 17px/1.45 DashboardPoppins,sans-serif;color:#111}
+.ejobs-cell{font-size:14px}.ejobs-count-btn{font:500 14px/1.5 DashboardPoppins,sans-serif;color:#192d49}
+.ejobs-status-pill{min-width:86px;height:32px;padding:0 13px;border:0;border-radius:999px;font:600 13px/1 DashboardPoppins,sans-serif}
 .ejobs-status-pill.is-open{background:#e5f4ec;color:#216540}.ejobs-status-pill.is-closed{background:#edf0f5;color:#536477}
 .employer-jobs .ejobs-action-cell{align-items:center}
+.ejobs-status-option{font-size:13px}
 .ejobs-status-option.is-delete{color:#b42318;border-top:1px solid #e9eef6;margin-top:3px;border-radius:0}
 .ejobs-status-option.is-delete:hover{background:#fff1f0}
 @container(max-width:650px){
- .ejobs-col-head,.ejobs-applicants-heading{display:none}
+ .ejobs-col-head{display:none}
  .ejobs-list{display:flex;flex-direction:column}
  .ejobs-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin:0;padding:18px 4px}
  .ejobs-title-cell{grid-column:1/3;grid-row:1}
  .employer-jobs .ejobs-action-cell{grid-column:3;grid-row:1;align-self:start;align-items:flex-end}
  .ejobs-cell{grid-row:2;display:flex;flex-direction:column;gap:5px;text-align:left;padding-top:10px;border-top:1px solid #edf1f7}
- .ejobs-cell::before{content:attr(data-label);font:500 10px/1.4 DashboardPoppins,sans-serif;color:#718098}
+ .ejobs-cell::before{content:attr(data-label);font:600 12px/1.4 DashboardPoppins,sans-serif;color:#718098}
  .ejobs-count-btn{align-self:flex-start;padding:0}
- .ejobs-title-btn h3{font-size:13px}
+ .ejobs-title-btn h3{font-size:16px}
 }
 @container(max-width:480px){
- .ejobs-head{gap:16px;padding-bottom:18px}.ejobs-head>h2{font-size:24px}
+ .ejobs-head{gap:16px;padding-bottom:18px}.ejobs-head>h2{font-size:26px}
  .ejobs-head-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
- .employer-jobs .ejobs-search-btn,.employer-jobs .ejobs-post-btn{padding:0 8px;font-size:11px}
- .ejobs-meta{font-size:10px}.ejobs-status-pill{min-width:68px;padding:0 9px}
- .ejobs-cell{font-size:11px}
+ .employer-jobs .ejobs-search-btn,.employer-jobs .ejobs-post-btn{padding:0 8px;font-size:12px}
+ .ejobs-status-pill{min-width:76px;padding:0 9px;font-size:12px}
+ .ejobs-cell{font-size:12px}
 }

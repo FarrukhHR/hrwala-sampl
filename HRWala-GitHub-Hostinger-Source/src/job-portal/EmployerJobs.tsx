@@ -24,7 +24,6 @@ export default function EmployerJobs({
   jobs,
   applications,
   candidateAccessEnabled = true,
-  fallbackCompanyName,
   onEditJob,
   onViewJob,
   onDeleteJob,
@@ -81,13 +80,12 @@ export default function EmployerJobs({
       </header>
 
       <div className="ejobs-table-wrap">
-        <div className="ejobs-applicants-heading" aria-hidden="true"><span>Applicants</span></div>
         <div className="ejobs-col-head" aria-hidden="true">
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>
-          <span className="ejobs-col-count">Viewed</span>
+          <span className="ejobs-col-count">Applied</span>
           <span className="ejobs-col-count">New</span>
-          <span className="ejobs-col-action">Status</span>
+          <span className="ejobs-col-action">Action</span>
         </div>
 
         <div className="ejobs-list" ref={listRef}>
@@ -113,7 +111,7 @@ export default function EmployerJobs({
               const newCount = jobApps.length
                 ? jobApps.filter(app => app.status === "Applied").length
                 : (job.newApplicants ?? 0);
-              const meta=[job.companyName || fallbackCompanyName,job.location,job.jobType].filter(Boolean).join(" \u00b7 ");
+              const appliedCount=jobApps.length || viewedCount + newCount;
 
               return (
                 <article key={job.id} className="ejobs-row">
@@ -124,7 +122,6 @@ export default function EmployerJobs({
                       onClick={() => onViewJob(job)}
                     >
                       <h3>{job.jobTitle}</h3>
-                      {meta ? <p className="ejobs-meta">{meta}</p> : null}
                     </button>
                   </div>
 
@@ -132,14 +129,14 @@ export default function EmployerJobs({
                     <span>{formatJobDeadline(job.timeline)}</span>
                   </div>
 
-                  <div className="ejobs-cell ejobs-cell-count" data-label="Viewed">
+                  <div className="ejobs-cell ejobs-cell-count" data-label="Applied">
                     <button
                       type="button"
                       className="ejobs-count-btn"
-                      aria-label={`View ${viewedCount} reviewed applicants for ${job.jobTitle}`}
+                      aria-label={`View ${appliedCount} applications for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job)}
                     >
-                      {viewedCount}
+                      {appliedCount}
                     </button>
                   </div>
 
@@ -169,7 +166,7 @@ export default function EmployerJobs({
                           });
                           setOpenMenuId(job.id);
                         }}>
-                        <span>{busyId===job.id ? "Deleting..." : job.status}</span>
+                        <span>{busyId===job.id ? "Deleting..." : "Action"}</span>
                         <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
                       </button>
                       {menuOpen ? createPortal(
