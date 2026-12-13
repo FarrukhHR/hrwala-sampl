@@ -237,3 +237,31 @@
  .ecand-select-person{grid-column:1/-1;grid-row:1}
  .ecand-status-cell{grid-column:1/-1;grid-row:3;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
 }
+
+/* Candidate rows follow the Jobs list's blue header and soft rounded feedback. */
+.employer-candidates .ecand-col-head{height:42px;background:#0144ab;color:#fff;border-radius:7px;font:700 14px/1.5 DashboardPoppins,sans-serif}
+.employer-candidates .ecand-list{padding-top:8px;scrollbar-gutter:auto}
+.employer-candidates .ecand-row{min-height:80px;padding:18px 14px;border-bottom:1px solid #dce5f1;border-radius:16px;background:#fff;transition:background-color 220ms ease}
+.employer-candidates .ecand-row+.ecand-row{margin-top:4px}
+.employer-candidates .ecand-row.is-seen{background:#fff}
+.employer-candidates .ecand-person-text strong,.employer-candidates .ecand-row.is-seen .ecand-person-text strong{color:#111;font:700 17px/1.45 DashboardPoppins,sans-serif;transition:color 220ms ease}
+.employer-candidates .ecand-applied-btn{font-size:14px}
+.employer-candidates .ecand-status-cell{flex-direction:row;flex-wrap:wrap;gap:8px}
+.employer-candidates .ecand-status-pill{min-height:30px;font-size:12px;font-weight:600}
+.employer-candidates .ecand-download-icon{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid #d6e2f2;border-radius:50%;background:#f7faff;color:#0144ab;cursor:pointer;transition:background-color 180ms ease,border-color 180ms ease}
+.employer-candidates .ecand-download-icon:hover:not(:disabled){background:#e4eeff;border-color:#a9c3e8}
+.employer-candidates .ecand-download-icon:disabled{opacity:.5;cursor:wait}
+.employer-candidates .ecand-download-icon:focus-visible{outline:2px solid #0144ab;outline-offset:2px}
+@media(hover:hover){
+ .employer-candidates .ecand-row:hover{background:#f1f6fd}
+ .employer-candidates .ecand-row:hover .ecand-person-text strong{color:#0144ab}
+ .employer-candidates .ecand-person-btn:hover strong{text-decoration:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .employer-candidates .ecand-row,.employer-candidates .ecand-person-text strong,.employer-candidates .ecand-download-icon{transition:none}
+}
+@media(max-width:800px){
+ .employer-candidates .ecand-col-head{display:none}
+ .employer-candidates .ecand-person-text strong{font-size:16px}
+ .employer-candidates .ecand-status-cell{justify-content:flex-end}
+}

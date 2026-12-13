@@ -166,7 +166,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           >
             Discover
           </a>
-          <span className="site-header-coming" aria-label="Hotliers100, coming soon" title="Coming soon">Hotliers100</span>
+          <span className="site-header-coming" aria-label="Hoteliers100, coming soon" title="Coming soon">Hoteliers100</span>
         </nav>
       </div>
 
@@ -264,7 +264,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           >
             Discover
           </a>
-          <span className="site-header-coming" aria-label="Hotliers100, coming soon" title="Coming soon">Hotliers100</span>
+          <span className="site-header-coming" aria-label="Hoteliers100, coming soon" title="Coming soon">Hoteliers100</span>
         </nav>
       </div>
     </>
