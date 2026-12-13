@@ -529,8 +529,8 @@ export default function EmployerCandidates({
                           className="ecand-avatar"
                           src={photo}
                           alt={app.candidateName}
-                          width={64}
-                          height={64}
+                          width={72}
+                          height={72}
                         />
                       ) : (
                         <span className="ecand-initials" aria-hidden="true">
@@ -548,6 +548,7 @@ export default function EmployerCandidates({
                         </span>
                       </span>
                     </button>
+                    <button type="button" className="ecand-download-icon ecand-person-download" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
                     </div>
 
                     <div className="ecand-applied-cell" data-label="Applied for">
@@ -568,7 +569,6 @@ export default function EmployerCandidates({
                     </div>
 
                     <div className="ecand-status-cell">
-                      <button type="button" className="ecand-download-icon" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
                       {app.cvPath && <button type="button" className="ecand-download-icon" title="Download CV" aria-label={`Download ${app.candidateName} CV`} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplicationCv}=await import("./profile-downloads");await downloadApplicationCv(app);}catch(error){setDownloadStatus(error instanceof Error?error.message:"CV download failed.");}finally{setDownloadBusy(false);}}} disabled={downloadBusy}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>}
                       <StatusDropdown
                         status={app.status}
