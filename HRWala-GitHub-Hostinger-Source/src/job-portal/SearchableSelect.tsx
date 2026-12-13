@@ -150,7 +150,7 @@ export default function SearchableSelect({
 
   function choose(option: NormalizedOption) {
     onChange(option.value);
-    setQuery(option.label);
+    setQuery(selectionLabel ? selectionLabel(option.value) : option.label);
     setOpen(false);
     setActiveGroup(null);
     setSearching(false);
@@ -234,7 +234,7 @@ export default function SearchableSelect({
             );
             if (matched) {
               if (value !== matched.value) onChange(matched.value);
-              setQuery(matched.label);
+              setQuery(labelForValue(matched.value));
             } else {
               setQuery(labelForValue(value));
             }
@@ -243,6 +243,7 @@ export default function SearchableSelect({
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             setOpen(false);
+            if(selectionLabel)setQuery(labelForValue(value));
             setActiveGroup(null);
                     setSearching(false);
             setActiveIndex(-1);
@@ -280,10 +281,12 @@ export default function SearchableSelect({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (disabled) return;
-          if(selectionLabel){setQuery(open ? labelForValue(value) : "");setSearching(false);}else setSearching(Boolean(query.trim()));
+          const nextOpen=!open;
+          if(nextOpen) inputRef.current?.focus({preventScroll:true});
+          if(selectionLabel){setQuery(nextOpen ? "" : labelForValue(value));setSearching(false);}else setSearching(Boolean(query.trim()));
           setActiveGroup(null);
           setActiveIndex(-1);
-          setOpen((current) => !current);
+          setOpen(nextOpen);
         }}
       >
         <svg aria-hidden="true" viewBox="0 0 12 8">

@@ -12,3 +12,13 @@
 @media(max-width:520px){.international-phone-field{grid-template-columns:110px minmax(0,1fr)}.international-phone-field .international-phone-country .searchable-select>input,.international-phone-field input.international-phone-number{height:44px;font-size:14px}}
 
 .international-phone-field,.international-phone-field *{box-sizing:border-box}
+
+/* One outer border: match the regular dashboard field height, not height plus two borders. */
+.international-phone-field{height:41px}
+.international-phone-country>.searchable-select{height:100%}
+.international-phone-field .international-phone-country .searchable-select>input,
+.international-phone-field input.international-phone-number{height:100%!important}
+@media(min-width:801px){.candidate-dashboard .international-phone-field{height:clamp(34px,5.2vh,42px)}.candidate-dashboard .international-phone-field input{font-size:12px!important}}
+@media(max-width:800px){.international-phone-field{height:42px}.candidate-dashboard .international-phone-field input{font-size:12px!important}}
+.employer-dashboard .international-phone-field{height:41px}
+@media(min-width:1101px) and (max-height:760px){.employer-dashboard .international-phone-field{height:38px}}

@@ -6,10 +6,10 @@ import path from 'node:path';
 const dir=path.resolve('tmp/pdfs');await mkdir(dir,{recursive:true});
 const chrome=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 assert.ok(chrome,'Chrome or Edge is required for this export integration check.');
-const fixture=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="fixture" style="max-width:550px;margin:40px auto"></div><script type="module">
+const fixture=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="fixture" class="candidate-dashboard" style="max-width:550px;margin:40px auto"></div><script type="module">
 import RefreshRuntime from '/@react-refresh';RefreshRuntime.injectIntoGlobalHook(window);window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>type=>type;window.__vite_plugin_react_preamble_installed__=true;
 try{const React=await import('react');const {createRoot}=await import('react-dom/client');const {flushSync}=await import('react-dom');await import('/src/job-portal/candidate-dashboard.css');const {default:Phone}=await import('/src/job-portal/InternationalPhoneInput.tsx');
-function Fixture(){const [value,setValue]=React.useState('+92 323 4591047');const [country,setCountry]=React.useState('PK');return React.createElement('label',{className:'dashboard-field'},React.createElement('span',{},'Contact #'),React.createElement(Phone,{name:'contact',value,country,onChange:(value,country)=>{setValue(value);setCountry(country);}}),React.createElement('output',{id:'saved'},value));}
+function Fixture(){const [value,setValue]=React.useState('+92 323 4591047');const [country,setCountry]=React.useState('PK');return React.createElement('label',{className:'dashboard-field'},React.createElement('span',{},'Contact #'),React.createElement('input',{name:'comparisonField',value:'Name',readOnly:true}),React.createElement(Phone,{name:'contact',value,country,onChange:(value,country)=>{setValue(value);setCountry(country);}}),React.createElement('output',{id:'saved'},value));}
 flushSync(()=>createRoot(document.getElementById('fixture')).render(React.createElement(Fixture)));window.guidedLoaded=true;
 }catch(error){window.fixtureError=String(error.stack||error);}
 </script></body></html>`;
@@ -36,7 +36,19 @@ try{
  assert.equal(await evaluate('document.querySelector("[name=contact-country]").value'),'+92');
  assert.equal(await evaluate('getComputedStyle(document.querySelector("[name=contact]")).borderWidth'),'0px');
  assert.equal(await evaluate('document.querySelector(".international-phone-flag").complete && document.querySelector(".international-phone-flag").naturalWidth>0'),true);
+ const heights=await evaluate('({phone:document.querySelector(".international-phone-field").getBoundingClientRect().height,regular:document.querySelector("[name=comparisonField]").getBoundingClientRect().height})');
+ assert.equal(heights.phone,heights.regular);
  await evaluate('document.querySelector(".searchable-select-toggle").click()');await sleep(250);
+ assert.equal(await evaluate('document.activeElement.name'),'contact-country');
+ await call('Input.insertText',{text:'P'});await sleep(150);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".searchable-select-list button")).every(b=>b.textContent.trim().startsWith("P"))'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".searchable-select-list button")).some(b=>b.textContent.includes("Pakistan"))'),true);
+ await evaluate('Array.from(document.querySelectorAll(".searchable-select-list button")).find(b=>b.textContent.includes("Pakistan")).click()');await sleep(100);
+ assert.equal(await evaluate('document.querySelector("[name=contact-country]").value'),'+92');
+ await evaluate('document.querySelector(".searchable-select-toggle").click()');await sleep(100);
+ await call('Input.insertText',{text:'I'});await sleep(150);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".searchable-select-list button")).every(b=>b.textContent.trim().startsWith("I"))'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".searchable-select-list button")).some(b=>b.textContent.includes("India"))'),true);
  assert.equal(await evaluate('document.querySelector(".searchable-select-menu").getBoundingClientRect().width>=280'),true);
  await evaluate('document.querySelector("[name=contact-country]").focus();document.querySelector("[name=contact-country]").select()');await call('Input.insertText',{text:'44'});await sleep(150);
  assert.equal(await evaluate('Array.from(document.querySelectorAll(".searchable-select-list button")).some(b=>b.textContent.includes("United Kingdom"))'),true);
@@ -44,6 +56,7 @@ try{
  assert.equal(await evaluate('document.querySelector("[name=contact-country]").value'),'+44');
  assert.ok((await evaluate('document.querySelector(".international-phone-flag").src')).endsWith('/GB.svg'));
  await call('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});await sleep(150);
+ const mobileHeights=await evaluate('({phone:document.querySelector(".international-phone-field").getBoundingClientRect().height,regular:document.querySelector("[name=comparisonField]").getBoundingClientRect().height})');assert.equal(mobileHeights.phone,mobileHeights.regular);
  assert.equal(await evaluate('document.querySelector(".international-phone-field").scrollWidth<=document.querySelector(".international-phone-field").clientWidth'),true);
  await writeFile(path.join(dir,'international-phone.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
  console.log('PASS browser phone layout: SVG flag, separate calling code, single border, country/code search, country switching and mobile fit.');

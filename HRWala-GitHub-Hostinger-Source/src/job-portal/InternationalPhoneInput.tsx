@@ -99,7 +99,7 @@ export default function InternationalPhoneInput({
           selectionLabel={code=>`+${getCountryCallingCode(code as CountryCode)}`}
           renderOption={option=>{const code=(typeof option==='string'?option:option.value) as CountryCode;return <span className="international-phone-option"><img src={`/assets/country-flags/${code}.svg`} alt="" width="22" height="15" loading="lazy"/><span>{internationalCountryName(code)}</span><small>+{getCountryCallingCode(code)}</small></span>;}}
           placeholder="Country or code" allowCustom={false} portalMenu menuMinWidth={280}
-          disabled={disabled} onChange={code=>changeCountry(code as CountryCode)}/>
+          disabled={disabled} onChange={code=>{if(countries.includes(code as CountryCode))changeCountry(code as CountryCode);}}/>
       </div>
       <input
         className="international-phone-number"
