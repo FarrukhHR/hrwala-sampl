@@ -11,8 +11,9 @@
 .employer-jobs button:disabled,.employer-jobs [aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .employer-jobs :is(button,a):focus-visible{outline:2px solid #0144ab;outline-offset:3px}
 .ejobs-table-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
-.ejobs-col-head,.ejobs-row{display:grid;grid-template-columns:minmax(180px,1fr) 125px 80px 115px 100px 108px;gap:16px;align-items:center}
-.ejobs-col-head{padding:13px 18px;background:#f1f5fb;border:1px solid #dfe8f4;border-radius:10px;font:600 12px/1.4 DashboardPoppins,sans-serif;color:#526580}
+.ejobs-col-head,.ejobs-row{display:grid;grid-template-columns:minmax(180px,1fr) 125px 70px 70px 85px 92px 108px;gap:12px;align-items:center}
+.ejobs-col-head{padding:13px 18px;background:#0144ab;border:1px solid #0144ab;border-radius:10px;font:600 12px/1.4 DashboardPoppins,sans-serif;color:#fff}
+.ejobs-col-head .ejobs-col-count{text-align:center}
 .ejobs-col-count,.ejobs-col-status{text-align:center}
 .ejobs-col-action{text-align:center}
 .ejobs-list{flex:1;min-height:0;overflow-y:auto;padding:8px 0 24px}

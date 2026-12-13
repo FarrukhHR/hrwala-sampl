@@ -34,6 +34,7 @@ export default function EmployerJobs({
   onChangeStatus,
 }: Props) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [openStatusId, setOpenStatusId] = useState<string|null>(null);
   const [confirmDeleteId,setConfirmDeleteId]=useState<string|null>(null);
   const [busyId,setBusyId]=useState<string|null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -43,10 +44,14 @@ export default function EmployerJobs({
     function handleOutside(event: PointerEvent) {
       if (event.target instanceof Node && !listRef.current?.contains(event.target)) {
         setOpenMenuId(null);
+        setOpenStatusId(null);
       }
     }
     function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpenMenuId(null);
+      if (event.key === "Escape") {
+        setOpenMenuId(null);
+        setOpenStatusId(null);
+      }
     }
     document.addEventListener("pointerdown", handleOutside);
     document.addEventListener("keydown", handleEscape);
@@ -81,6 +86,7 @@ export default function EmployerJobs({
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>
           <span className="ejobs-col-count">Viewed</span>
+          <span className="ejobs-col-count">New</span>
           <span className="ejobs-col-count">Applied</span>
           <span className="ejobs-col-status">Status</span>
           <span className="ejobs-col-action">Action</span>
@@ -109,6 +115,9 @@ export default function EmployerJobs({
               const newCount = jobApps.length
                 ? jobApps.filter(app => app.status === "Applied").length
                 : (job.newApplicants ?? 0);
+              const appliedCount = jobApps.length
+                ? jobApps.length
+                : viewedCount + newCount;
               const meta = [
                 job.companyName || fallbackCompanyName || "Company",
                 job.industry,
@@ -146,29 +155,76 @@ export default function EmployerJobs({
                     </button>
                   </div>
 
+                  <div className="ejobs-cell ejobs-cell-count" data-label="New">
+                    <button
+                      type="button"
+                      className="ejobs-count-btn"
+                      aria-label={`View ${newCount} new applicants for ${job.jobTitle}`}
+                      onClick={() => onSelectJob(job)}
+                    >
+                      {newCount}
+                    </button>
+                  </div>
+
                   <div className="ejobs-cell ejobs-cell-count" data-label="Applied">
                     <button
                       type="button"
                       className="ejobs-count-btn"
-                      aria-label={`View ${jobApps.length} applications for ${job.jobTitle}`}
+                      aria-label={`View ${appliedCount} applications for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job)}
                     >
-                      {jobApps.length}
- <small className="ejobs-application-split">{newCount} new &middot; {viewedCount} reviewed</small>
+                      {appliedCount}
+                      <small className="ejobs-application-split">{newCount} new &middot; {viewedCount} old</small>
                     </button>
                   </div>
 
-                  <div className="ejobs-status-cell"><span className={`ejobs-status-label ${isOpen ? "is-open" : "is-closed"}`}><span className={`ejobs-dot ${isOpen ? "is-open" : "is-closed"}`} aria-hidden="true" />{job.status}</span></div>
+                  <div className="ejobs-status-cell">
+                    <div className={`ejobs-status-wrap${openStatusId === job.id ? " is-menu-open" : ""}`}>
+                      <button
+                        type="button"
+                        className={`ejobs-status-pill ${isOpen ? "is-open" : "is-closed"}`}
+                        aria-haspopup="menu"
+                        aria-expanded={openStatusId === job.id}
+                        aria-label={`Change status for ${job.jobTitle}, currently ${job.status}`}
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          setOpenStatusId(current => current === job.id ? null : job.id);
+                        }}
+                      >
+                        <span>{job.status}</span>
+                        <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
+                      </button>
+                      {openStatusId === job.id ? (
+                        <div className="ejobs-status-menu" role="menu" aria-label={`Status for ${job.jobTitle}`}>
+                          {(["Open","Closed"] as const).map(option => (
+                            <button
+                              key={option}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={job.status === option}
+                              className={`ejobs-status-option${job.status === option ? " is-selected" : ""}`}
+                              onClick={() => {
+                                onChangeStatus(job.id, option);
+                                setOpenStatusId(null);
+                              }}
+                            >
+                              <span className={`ejobs-dot ${option === "Open" ? "is-open" : "is-closed"}`} aria-hidden="true" />
+                              {option}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
                   <div className="ejobs-action-cell">
                     <div className={`ejobs-status-wrap${menuOpen ? " is-menu-open" : ""}`}>
                       <button type="button" className="ejobs-status-pill" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Action for ${job.jobTitle}`} disabled={busyId===job.id}
-                        onClick={()=>{setConfirmDeleteId(null);setOpenMenuId(current=>current===job.id?null:job.id);}}>
+                        onClick={()=>{setConfirmDeleteId(null);setOpenStatusId(null);setOpenMenuId(current=>current===job.id?null:job.id);}}>
                         <span>{busyId===job.id ? "Deleting..." : "Action"}</span>
                         <img src={statusCaretSrc} alt="" width={16} height={16} className="ejobs-status-caret" />
                       </button>
                       {menuOpen ? <div className="ejobs-status-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`}>
-                        {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`}
-                          onClick={()=>{onChangeStatus(job.id,option);setOpenMenuId(null);}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
+                        <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
                         <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
                           if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
                           setBusyId(job.id);
