@@ -1,7 +1,7 @@
 import { professionalCompanyOverview } from "./company-overview";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
-import { jobFromRecord, updatePublishedJob } from "./live-jobs";
+import { jobFromRecord, updatePublishedJob, deletePublishedJob } from "./live-jobs";
 import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
@@ -693,6 +693,17 @@ export default function EmployerDashboard() {
     } catch(error) { setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update job.'}); }
   }
 
+  async function handleJobDelete(jobId:string) {
+    try {
+      await deletePublishedJob(jobId);
+      setPostedJobs(current=>{const next=current.filter(job=>job.id!==jobId);writeEmployerJobs(next);return next;});
+      setNotice({error:false,text:"Job deleted."});
+    } catch(error) {
+      setNotice({error:true,text:error instanceof Error ? error.message : "Unable to delete this job."});
+      throw error;
+    }
+  }
+
   async function handleApplicationStatusChange(applicationId: string, nextStatus: ApplicationStatus) {
     try {
       await setRemoteApplicationStatus(applicationId, nextStatus);
@@ -1252,6 +1263,7 @@ export default function EmployerDashboard() {
               fallbackCompanyName={savedProfile.companyName}
               onEditJob={job=>{setEditJob(job);selectSection(1);}}
               onViewJob={setViewJob}
+              onDeleteJob={handleJobDelete}
               onPostJob={() => {setEditJob(null);setNewPostVersion(version=>version+1);selectSection(1);}}
               onSearchCandidates={() => {
                 if (!candidateAccessEnabled) {

@@ -12,11 +12,11 @@ const fixture=`<!doctype html><html><head><meta charset="utf-8"><meta name="view
 import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window);window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>type=>type;window.__vite_plugin_react_preamble_installed__=true;
 try{
 const React=await import('react');const {createRoot}=await import('react-dom/client');const {default:Jobs}=await import('/src/job-portal/EmployerJobs.tsx');
-await import('/src/job-portal/functional-controls.css');
-document.body.style.cssText='margin:0;padding:24px;font-family:Arial;background:#f0f5ff';
-document.querySelector('#fixture').style.cssText='background:white;padding:28px;border-radius:20px';
+await import('/src/job-portal/functional-controls.css');await import('/src/job-portal/candidate-dashboard.css');await import('/src/job-portal/employer-dashboard.css');
+document.head.insertAdjacentHTML('beforeend','<style>*{box-sizing:border-box}</style>');document.body.style.cssText='margin:0;padding:24px;font-family:Arial;background:#f0f5ff';
+document.body.innerHTML='<div class="employer-dashboard" data-dashboard-section="jobs"><main class="dashboard-shell"><aside class="dashboard-sidebar">My Dashboard</aside><div class="dashboard-content-transition"><div class="dashboard-content-panel is-active" id="fixture"></div></div></main></div>';document.querySelector('.employer-dashboard').style.containerType='inline-size';
 const job={id:'example',jobTitle:'Graphic Designer',companyName:'Management Consultant',industry:'Real Estate',country:'Pakistan',location:'Lahore',jobType:'Part-time',timeline:'2026-12-31',status:'Closed'};
-createRoot(document.getElementById('fixture')).render(React.createElement(Jobs,{jobs:[job],applications:[{jobId:'example',status:'Viewed'}],onPostJob(){},onEditJob(){},onViewJob(){},onSelectJob(){},onChangeStatus(){},onSearchCandidates(){}}));
+createRoot(document.getElementById('fixture')).render(React.createElement(Jobs,{jobs:[job],applications:[{jobId:'example',status:'Viewed'}],onPostJob(){},onEditJob(){window.didEdit=true},onDeleteJob:async()=>{window.didDelete=true},onViewJob(){window.didView=true},onSelectJob(){},onChangeStatus(){},onSearchCandidates(){}}));
 window.guidedLoaded=true;
 }catch(error){window.fixtureError=String(error.stack||error);}
 </script></body></html>`;
@@ -44,9 +44,16 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await sleep(150);
   assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false,'Overflow at '+width);
   assert.equal(await evaluate('document.querySelector(".ejobs-action-cell").getBoundingClientRect().right<=innerWidth'),true,'Actions clipped at '+width);
-  if(width===1440){const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(path.join(dir,'employer-jobs-desktop.png'),Buffer.from(shot.result.data,'base64'));}
+  if(width===1440){console.log(await evaluate('JSON.stringify({shell:document.querySelector(".dashboard-shell").getBoundingClientRect().toJSON(),panel:document.querySelector(".dashboard-content-transition").getBoundingClientRect().toJSON()})'));assert.equal(await evaluate('Math.abs(document.querySelector(".dashboard-content-transition").getBoundingClientRect().bottom-(document.querySelector(".dashboard-shell").getBoundingClientRect().bottom-24))<3'),true,'Jobs panel does not extend to shell bottom');const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(path.join(dir,'employer-jobs-desktop.png'),Buffer.from(shot.result.data,'base64'));}
  }
  await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(100);
  assert.equal(await evaluate('!!document.querySelector(".ejobs-status-menu")'),true);
- console.log('PASS Jobs Posted: no overflow at 1440, 1024, 768 and 390px; status dropdown opens.');
+ assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option"),b=>b.textContent.trim())'),['Open','Closed','Delete','Edit']);
+ assert.equal(await evaluate('document.querySelector(".ejobs-action-cell").textContent.includes("View job")'),false);
+ await evaluate('document.querySelector(".ejobs-title-btn").click()');await sleep(100);assert.equal(await evaluate('window.didView'),true);
+ await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option")).find(b=>b.textContent==="Edit").click()');await sleep(100);assert.equal(await evaluate('window.didEdit'),true);
+ await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(100);
+ await evaluate('document.querySelector(".is-delete").click()');await sleep(100);assert.equal(await evaluate('!!window.didDelete'),false);
+ await evaluate('document.querySelector(".is-delete").click()');await sleep(100);assert.equal(await evaluate('window.didDelete'),true);
+ console.log('PASS Jobs Posted: responsive widths, full-height panel, title preview, Action options, Edit and confirmed Delete callbacks.');
 }finally{socket?.close();browser?.kill();server.kill()}

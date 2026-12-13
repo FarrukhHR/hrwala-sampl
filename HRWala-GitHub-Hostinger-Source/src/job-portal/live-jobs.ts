@@ -128,7 +128,7 @@ export async function loadEmployerJobs(): Promise<PostedJobRecord[]> {
     .eq("employer_id", user.id)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Unable to load your posted jobs.");
-  return (data || []).map((row) => ({
+  return (data || []).filter(row=>!row.payload?.deletedAt).map((row) => ({
     ...row.payload,
     id: row.id,
     status: row.status,
@@ -144,14 +144,24 @@ export async function setPublishedJobStatus(id: string, status: "Open" | "Closed
   if (error || !data?.length) throw new Error("Unable to update this job. Please try again.");
   window.dispatchEvent(new CustomEvent(JOBS_EVENT));
 }
+export async function deletePublishedJob(id:string) {
+  const user=await requirePublishingUser();
+  // Archive rather than cascading away candidates' application and message history.
+  const {data:record,error:readError}=await supabase.from("hrwala_jobs").select("payload").eq("id",id).eq("employer_id",user.id).single();
+  if(readError || !record)throw new Error("Unable to delete this job. Please try again.");
+  const {data,error}=await supabase.from("hrwala_jobs").update({status:"Closed",payload:{...record.payload,status:"Closed",deletedAt:new Date().toISOString()}}).eq("id",id).eq("employer_id",user.id).select("id");
+  if(error || !data?.length)throw new Error("Unable to delete this job. Please try again.");
+  window.dispatchEvent(new CustomEvent(JOBS_EVENT));
+}
 export async function migrateLocalJobs(records: PostedJobRecord[]) {
   if (!records.length) return;
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return;
-  const existing = await loadEmployerJobs();
-  const ids = new Set(existing.map((j) => j.id));
+  const {data:existing,error:existingError}=await supabase.from("hrwala_jobs").select("id").eq("employer_id",user.id);
+  if(existingError)throw new Error("Unable to check previously published jobs.");
+  const ids = new Set((existing || []).map(j=>j.id));
   // Publish only records belonging to this employer's locally saved company.
   const draft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
   if (String(draft.email || "").toLowerCase() !== user.email?.toLowerCase()) return;

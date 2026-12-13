@@ -191,3 +191,10 @@
 .employer-dashboard .employer-upload-box > strong:not(.dashboard-photo-change) { font-size:13px;line-height:1.4; }
 .employer-dashboard .employer-upload-box > span:not(.dashboard-photo-status) { font-size:10px;line-height:1.45; }
 .employer-dashboard .employer-upload-box > small { font-size:9.5px;line-height:1.4; }
+
+/* Extend the jobs surface to the dashboard bottom without stretching individual jobs. */
+@media(min-width:801px){
+ .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{align-items:stretch!important;min-height:max(636px,calc(100dvh - 8.194444cqw - 24px))}
+ .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{align-self:stretch;min-height:0;padding-top:22px}
+ .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{min-height:0}
+}
