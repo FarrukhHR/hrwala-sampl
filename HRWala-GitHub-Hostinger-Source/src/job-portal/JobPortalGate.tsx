@@ -1,3 +1,5 @@
+import RouteErrorBoundary from "./RouteErrorBoundary";
+import RouteLoadingShell from "./RouteLoadingShell";
 import PublicContentPage from "./PublicContentPage";
 import JobDetailPage from "./JobDetailPage";
 import { publicPages, cityPages } from "./public-content";
@@ -44,6 +46,16 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery" || new URLSearchParams(window.location.search).get("type") === "recovery" ? "/reset-password" : window.location.pathname);
   const routePath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const [employeePostNotice, setEmployeePostNotice] = useState(false);
+  useEffect(()=>{
+    const warmAuth=(event:Event)=>{
+      const target=event.target instanceof Element ? event.target.closest('a,button') : null;
+      const href=target?.getAttribute('href') || '';
+      if (/^\/(?:login|signup|select-profile)(?:[/?#]|$)/.test(href) || /^(?:log in|login|sign in|sign up)$/i.test(target?.textContent?.trim() || '')) void import('./PortalLoginPage').catch(()=>{});
+    };
+    document.addEventListener('pointerover',warmAuth,{passive:true});document.addEventListener('focusin',warmAuth);document.addEventListener('touchstart',warmAuth,{passive:true});
+    return()=>{document.removeEventListener('pointerover',warmAuth);document.removeEventListener('focusin',warmAuth);document.removeEventListener('touchstart',warmAuth);};
+  },[]);
+
   useEffect(() => {
     if (legacyLoginPath(window.location.pathname)) {
       history.replaceState({}, "", `/login${window.location.search}${window.location.hash}`);
@@ -216,10 +228,11 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange(() => { window.setTimeout(() => { if (active) void check(); }, 0); });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [path, privatePage]);
-  if (privatePage && access !== "allowed" && !hasRememberedVerifiedSession()) return null;
+  if (privatePage && access !== "allowed" && !hasRememberedVerifiedSession()) return <RouteLoadingShell />;
   return (
     <div className="hrwala-route" key={path}>
-      <Suspense fallback={<div role="status" style={{minHeight:"60vh",display:"grid",placeItems:"center",color:"#52647d",fontFamily:"DashboardPoppins, sans-serif",fontSize:14}}>Loading your page...</div>}>
+      <RouteErrorBoundary>
+      <Suspense fallback={<RouteLoadingShell />}>
       {recoveryPath(path) ? <PasswordRecoveryPage key={path} mode={path.startsWith("/reset-password") ? "reset" : "request"} /> : publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
@@ -249,6 +262,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         </main>
       )}
       </Suspense>
+      </RouteErrorBoundary>
       {employeePostNotice && (
         <div className="portal-role-dialog-backdrop" role="presentation" onClick={() => setEmployeePostNotice(false)}>
           <div className="portal-role-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-role-dialog-title" onClick={event => event.stopPropagation()}>

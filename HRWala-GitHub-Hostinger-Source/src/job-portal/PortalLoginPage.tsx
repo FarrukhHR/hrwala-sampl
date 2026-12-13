@@ -14,10 +14,7 @@ import {
   type PortalRole,
 } from "./auth-role";
 import { saveCandidateCvs } from "./candidate-cv-storage";
-import { parseCvText, mergeCvDraft, type CvDraft } from "./cv-profile-parser";
-import { applyExecutiveProfile } from "./cv-executive-profile";
-import { extractCvSections } from "./cv-extra-sections";
-import { profileCities } from "./personal-details";
+import type { CvDraft } from "./cv-profile-parser";
 import { validateRoleEmail } from "./email-validation";
 import { validNewPassword, PASSWORD_REQUIREMENTS, passwordErrorMessage } from "./password-policy";
 import "./portal-login.css";
@@ -294,11 +291,16 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     }
     setCvFile(file);
     setCvReading(true);
-    setCvScanNotice("");
+    setCvScanNotice("Preparing CV reader...");
     try {
       const scan = async () => {
-        const { readCvText } = await import("./cv-text");
-        const text = await readCvText(file);
+        const [text, [{parseCvText},{applyExecutiveProfile},{extractCvSections},{profileCities}]] = await Promise.all([
+          import('./cv-text').then(({readCvText})=>readCvText(file,message=>{if(version===cvReadVersion.current)setCvScanNotice(message);})),
+          Promise.all([import('./cv-profile-parser'),import('./cv-executive-profile'),import('./cv-extra-sections'),import('./personal-details')])
+        ]);
+        if(version!==cvReadVersion.current) return {};
+        setCvScanNotice("Matching your profile fields...");
+        await new Promise(resolve=>window.setTimeout(resolve,0));
         if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
         const extracted = parseCvText(text, profileCities, true);
         const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
@@ -417,6 +419,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         if (cvFile) {
           try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
         }
+        const {mergeCvDraft} = await import('./cv-profile-parser');
         localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
           ...mergeCvDraft({ fullName, email }, cvAutofill.current, true),
           cvFetched: cvAutofill.current.cvFetched || "",
@@ -533,7 +536,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                         void handleCvChange(selected);
                       }}
                     />
-                    {cvReading ? <span className="portal-cv-scanning" role="status"><span className="portal-cv-scan-document" aria-hidden="true" /><strong>Scanning CV...</strong><small>Please wait. Slower connections may take longer.</small></span> : cvFile ? (
+                    {cvReading ? <span className="portal-cv-scanning" role="status"><span className="portal-cv-scan-document" aria-hidden="true" /><strong>Scanning CV...</strong><small>{cvScanNotice || "Preparing your CV..."}</small></span> : cvFile ? (
                       <>
                         {!cvError && <span className="portal-cv-upload-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
                         <strong>{cvError ? "CV scan incomplete" : "CV Uploaded"}</strong>
@@ -549,6 +552,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     )}
                   </label>
                 )}
+                {!employer && cvReading && <button type="button" className="portal-cv-retry" onClick={()=>{
+                  cvReadVersion.current++;cvAutofill.current={};setCvReading(false);setCvError(true);
+                  setCvScanNotice("Scan cancelled. Retry scanning or choose another CV.");
+                }}>Cancel scan</button>}
                 {!employer && cvFile && cvError && !cvReading && <button type="button" className="portal-cv-retry" disabled={busy} onClick={() => void handleCvChange(cvFile)}>Retry CV scanning</button>}
               </div>
 

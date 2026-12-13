@@ -16,7 +16,7 @@ ErrorDocument 404 /404.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' https://static.figma.com data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflare-dns.com https://dns.google https://challenges.cloudflare.com https://*.hcaptcha.com; frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://*.hcaptcha.com; media-src 'self' https: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' https://static.figma.com data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflare-dns.com https://dns.google https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; media-src 'self' https: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
@@ -85,4 +85,14 @@ ErrorDocument 404 /404.html
 
   # Return a real HTTP 404 for unknown / non-existent routes (prevent soft 404s)
   RewriteRule ^ - [R=404,L]
+</IfModule>
+
+# Compress document readers and application chunks on slow connections.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/javascript application/javascript text/css text/html text/plain application/json image/svg+xml
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "-[A-Za-z0-9_-]{8,}\.(js|mjs|css|woff2?|ttf)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>
