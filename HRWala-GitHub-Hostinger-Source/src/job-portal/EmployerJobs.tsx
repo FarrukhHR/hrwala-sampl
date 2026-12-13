@@ -74,13 +74,13 @@ export default function EmployerJobs({
       </header>
 
       <div className="ejobs-table-wrap">
-        <div className="ejobs-col-head" role="row">
+        <div className="ejobs-col-head" aria-hidden="true">
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>
           <span className="ejobs-col-count">Viewed</span>
           <span className="ejobs-col-count">Applied</span>
           <span className="ejobs-col-status">Status</span>
-          <span className="ejobs-col-action">Candidate Search</span>
+          <span className="ejobs-col-action">Actions</span>
         </div>
 
         <div className="ejobs-list" ref={listRef}>
@@ -153,7 +153,7 @@ export default function EmployerJobs({
                       onClick={() => onSelectJob(job)}
                     >
                       {jobApps.length}
- <small className="ejobs-application-split">{newCount} new &middot; {viewedCount} old</small>
+ <small className="ejobs-application-split">{newCount} new &middot; {viewedCount} reviewed</small>
                     </button>
                   </div>
 
@@ -202,8 +202,8 @@ export default function EmployerJobs({
                   </div>
 
                   <div className="ejobs-action-cell">
-<button type="button" className="ejobs-mini-action" onClick={()=>onViewJob(job)}>View job</button>
-<button type="button" className="ejobs-mini-action" onClick={()=>onEditJob(job)}>Edit job</button>
+<div className="ejobs-action-links"><button type="button" className="ejobs-mini-action" onClick={()=>onViewJob(job)}>View job</button>
+<button type="button" className="ejobs-mini-action" onClick={()=>onEditJob(job)}>Edit job</button></div>
                     <a
                       className="ejobs-search-employees"
                       href={searchHref}
@@ -242,7 +242,7 @@ export default function EmployerJobs({
                         <circle cx="11" cy="11" r="7" />
                         <path d="m20 20-3.5-3.5" />
                       </svg>
-                      <span>Search Candidate</span>
+                      <span>Find candidates</span>
                     </a>
                   </div>
                 </article>
