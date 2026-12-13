@@ -1,47 +1,14 @@
-.international-phone-field {
-  display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  align-items: stretch;
-  width: 100%;
-  min-width: 0;
-  border: 1px solid #bfcfe1;
-  border-radius: 8px;
-  background: #fff;
-  overflow: hidden;
-}
+.international-phone-field{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:stretch;width:100%;min-width:0;border:1px solid #bfcfe1;border-radius:8px;background:white;box-sizing:border-box}
+.international-phone-country{position:relative;min-width:0;border-right:1px solid #dfe7f2}
+.international-phone-flag{position:absolute;left:11px;top:50%;transform:translateY(-50%);z-index:2;width:24px;height:16px;object-fit:cover;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px #172b4d1a}
+.international-phone-field .international-phone-country .searchable-select>input{width:100%;height:46px;min-width:0;padding:0 26px 0 43px!important;border:0!important;border-radius:8px 0 0 8px;background:transparent!important;box-shadow:none!important;color:#20344e;font:500 13px/1.4 DashboardPoppins,sans-serif;outline:none!important;text-overflow:clip}
+.international-phone-field input.international-phone-number{width:100%;height:46px;min-width:0;padding:0 12px!important;border:0!important;border-radius:0 8px 8px 0;background:transparent;box-shadow:none!important;color:#20344e;font:400 13px/1.4 DashboardPoppins,sans-serif;outline:none!important;direction:ltr;text-align:left}
+.international-phone-country .searchable-select-toggle{right:2px;width:22px}
+.international-phone-field:focus-within{border-color:#0144ab;box-shadow:0 0 0 2px #0144ab12}
+.international-phone-option{display:flex;align-items:center;gap:10px;min-width:0;width:100%;font-size:13px}
+.international-phone-option img{flex-shrink:0;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #172b4d1a}
+.international-phone-option>span{flex:1;min-width:0;white-space:normal}
+.international-phone-option small{margin-left:auto;color:#52647d;font-size:12px;white-space:nowrap}
+@media(max-width:520px){.international-phone-field{grid-template-columns:110px minmax(0,1fr)}.international-phone-field .international-phone-country .searchable-select>input,.international-phone-field input.international-phone-number{height:44px;font-size:14px}}
 
-.international-phone-country,
-.international-phone-number {
-  height: 41px;
-  border: 0;
-  background: transparent;
-  color: #20344e;
-  font: 400 13px/1.45 DashboardPoppins, sans-serif;
-  outline: none;
-}
-
-.international-phone-country {
-  width: 108px;
-  min-width: 0;
-  padding: 0 26px 0 8px;
-  border-right: 1px solid #dfe7f2;
-  cursor: pointer;
-  text-overflow: ellipsis;
-}
-
-.international-phone-number {
-  width: 100%;
-  min-width: 0;
-  padding: 0 12px;
-}
-
-.international-phone-field:focus-within {
-  border-color: #0144ab;
-  box-shadow: 0 0 0 3px rgba(1, 68, 171, 0.12);
-}
-
-.international-phone-country:focus,
-.international-phone-number:focus {
-  outline: none;
-  box-shadow: none;
-}
+.international-phone-field,.international-phone-field *{box-sizing:border-box}

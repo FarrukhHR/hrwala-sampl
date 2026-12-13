@@ -1,15 +1,15 @@
 {
   "https://hrwala.net/": {
-    "hash": "0f817897abefc8f4861c0efa68398bcb2bbc63041bf0953047b9f4e0c91a9282",
-    "lastmod": "2026-12-12T19:20:16.032Z"
+    "hash": "524cf53aba2d6392c2531f8b92f90d78a4ab05190ebc1b40e779f9af7fdb4ed4",
+    "lastmod": "2026-12-13T08:20:35.816Z"
   },
   "https://hrwala.net/discover": {
     "hash": "9138df5156df98b3cf3f5d9624741e75cd17362fddd50e1f3fc4b2ccfa7e7520",
     "lastmod": "2026-12-10T17:35:26.058Z"
   },
   "https://hrwala.net/jobs": {
-    "hash": "ab21f7042a7ee23c7688442f049ab52b156ebada26f1094dc9b86c1d76865673",
-    "lastmod": "2026-12-12T19:20:16.033Z"
+    "hash": "47a7d8379cda801b5c785ccc1b634e136c88f03c1ffa4f311dec17655fd6583b",
+    "lastmod": "2026-12-13T08:20:35.824Z"
   },
   "https://hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -110,5 +110,9 @@
   "https://hrwala.net/jobs/waiter-peshawarbarracks-peshawar--749cc5b1-1e8a-4f37-ba3b-73599276cdae": {
     "hash": "2a5618db9376cf2e61176ecc1fc829993529cac5a2f226b6588ca96276290d31",
     "lastmod": "2026-12-12T13:36:30.480Z"
+  },
+  "https://hrwala.net/jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe": {
+    "hash": "da494c541ea71ef42fee353c963d058f74d9d0401140e4a3168f86929f495a2e",
+    "lastmod": "2026-12-13T08:20:35.825Z"
   }
 }

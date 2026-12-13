@@ -71,7 +71,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [loginEmail, setLoginEmail] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link") ? "" : readRememberedLogin(targetRole).email);
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [loginPassword, setLoginPassword] = useState("");
-  const [passwordFocused, setPasswordFocused] = useState(false);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvReading, setCvReading] = useState(false);
   const [cvScanNotice, setCvScanNotice] = useState("");
@@ -98,7 +97,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     setLoginEmail(new URLSearchParams(window.location.search).has("link") ? "" : remembered.email);
     setRememberMe(remembered.remember);
     setLoginPassword("");
-    setPasswordFocused(false);
   }, [targetRole]);
 
   useEffect(() => {
@@ -264,7 +262,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   function showAuthMode(nextMode: AuthMode) {
     setMessage("");
     setLoginPassword("");
-    setPasswordFocused(false);
     setCvFile(null);
     cvReadVersion.current += 1;
     cvAutofill.current = {};
@@ -510,6 +507,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     Email Address
                     <input
                       type="email"
+                      id="login-email"
                       name="email"
                       autoComplete="email"
                       placeholder={
@@ -645,12 +643,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 <span className="portal-login-password">
                   <input
                     type={showPassword ? "text" : "password"}
+                    id="login-password"
                     name="password"
                     aria-label="Password"
                     autoComplete={rememberMe ? "current-password" : "off"}
                     value={loginPassword}
-                    readOnly={!rememberMe && !passwordFocused}
-                    onFocus={() => setPasswordFocused(true)}
                     onChange={event => setLoginPassword(event.target.value)}
                     placeholder="Enter your password"
                     required
@@ -676,7 +673,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                       setRememberMe(nextChecked);
                       if (!nextChecked) {
                         setLoginPassword("");
-                        setPasswordFocused(false);
                       }
                       saveRememberedLogin(targetRole, loginEmail, nextChecked);
                     }}

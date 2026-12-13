@@ -4,6 +4,17 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
+// \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
+var __exportAll = (all, flags) => {
+	let target = Object.setPrototypeOf({}, null);
+	for (var name in all) __defProp(target, name, {
+		get: all[name],
+		enumerable: true
+	});
+	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+	return flags & 2 ? target : Object.preventExtensions(target);
+};
 // src/job-portal/prerender-data.ts
 function read(id) {
 	if (typeof document === "undefined") return null;
@@ -799,7 +810,28 @@ var pakistanCities = [
 	"Ziarat"
 ];
 // src/job-portal/personal-details.ts
+var personal_details_exports = /* @__PURE__ */ __exportAll({
+	ageFromBirthDate: () => ageFromBirthDate,
+	countryCodeForPhone: () => countryCodeForPhone,
+	displayBirthDate: () => displayBirthDate,
+	formatCNIC: () => formatCNIC,
+	formatInternationalPhone: () => formatInternationalPhone,
+	formatPhone: () => formatPhone,
+	formatWhatsAppNumber: () => formatWhatsAppNumber,
+	isValidWhatsAppNumber: () => isValidWhatsAppNumber,
+	localToday: () => localToday,
+	maritalStatusOptions: () => maritalStatusOptions,
+	normalizeBirthDate: () => normalizeBirthDate,
+	normalizePersonalDetails: () => normalizePersonalDetails,
+	profileCities: () => profileCities
+});
 var profileCities = pakistanCities;
+function formatPhone(value) {
+	let digits = value.replace(/\D/g, "");
+	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
+	digits = digits.slice(0, 11);
+	return digits.length > 4 ? digits.slice(0, 4) + " " + digits.slice(4) : digits;
+}
 function formatCNIC(value) {
 	const digits = value.replace(/\D/g, "").slice(0, 13);
 	return [
@@ -828,6 +860,10 @@ function ageFromBirthDate(value, today = localToday()) {
 	const [year, month, day] = dob.split("-").map(Number);
 	const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
 	return String(currentYear - year - (currentMonth < month || currentMonth === month && currentDay < day ? 1 : 0));
+}
+function displayBirthDate(value) {
+	const iso = normalizeBirthDate(value);
+	return iso ? iso.split("-").reverse().join("/") : "";
 }
 var maritalStatusOptions = [
 	"Single",
@@ -858,6 +894,20 @@ function normalizePersonalDetails(draft) {
 		dob: normalizeBirthDate(draft.dob || ""),
 		age: ageFromBirthDate(draft.dob || "")
 	};
+}
+/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
+function formatWhatsAppNumber(value) {
+	const raw = value.trim();
+	const digits = raw.replace(/\D/g, "").slice(0, 17);
+	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
+	if (raw.startsWith("00")) return "+" + digits.slice(2);
+	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
+}
+function isValidWhatsAppNumber(value) {
+	return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
+}
+function countryCodeForPhone(value, fallback = "PK") {
+	return parsePhoneNumberFromString(value)?.country || (/^[A-Z]{2}$/.test(fallback) ? fallback : "PK");
 }
 function formatInternationalPhone(value, fallback = "PK") {
 	if (!value?.trim()) return "";
@@ -12738,93 +12788,153 @@ async function finishLink() {
 	await accountAction("complete", { ticket: request.ticket });
 	sessionStorage.removeItem("hrwala-account-link");
 }
+// src/job-portal/captcha-loader.ts
+/** One in-flight provider script, shared by auth forms. Slow downloads are not abandoned at 15s. */
+function createCaptchaLoader(provider, timeoutMs = 6e4) {
+	let pending;
+	return function load() {
+		const api = window[provider];
+		if (typeof api?.render === "function") return Promise.resolve(api);
+		if (pending) return pending;
+		pending = new Promise((resolve, reject) => {
+			if (!["turnstile", "hcaptcha"].includes(provider)) {
+				reject(/* @__PURE__ */ new Error("Unsupported CAPTCHA provider"));
+				return;
+			}
+			const script = document.createElement("script");
+			script.src = provider === "hcaptcha" ? "https://js.hcaptcha.com/1/api.js?render=explicit" : "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+			script.async = true;
+			const timer = window.setTimeout(() => {
+				script.remove();
+				reject(/* @__PURE__ */ new Error("Verification connection timed out. Retry when your connection is available."));
+			}, timeoutMs);
+			script.onload = () => {
+				window.clearTimeout(timer);
+				const ready = window[provider];
+				if (typeof ready?.render === "function") resolve(ready);
+				else {
+					script.remove();
+					reject(/* @__PURE__ */ new Error("Verification did not initialize."));
+				}
+			};
+			script.onerror = () => {
+				window.clearTimeout(timer);
+				script.remove();
+				reject(/* @__PURE__ */ new Error("Verification could not connect."));
+			};
+			document.head.appendChild(script);
+		}).catch((error) => {
+			pending = void 0;
+			throw error;
+		});
+		return pending;
+	};
+}
 // src/job-portal/AuthCaptcha.tsx
 var provider = "turnstile";
 var sitekey = "0x4AAAAAAGhc_XkgBgKa9z0A";
 var captchaEnabled = Boolean(sitekey);
-var loading;
-function loadCaptcha() {
-	const existing = window[provider];
-	if (existing) return Promise.resolve(existing);
-	if (loading) return loading;
-	loading = new Promise((resolve, reject) => {
-		const script = document.createElement("script");
-		script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-		script.async = true;
-		const timeout = window.setTimeout(() => {
-			script.remove();
-			reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
-		}, 15e3);
-		script.onload = () => {
-			window.clearTimeout(timeout);
-			const api = window[provider];
-			if (api) resolve(api);
-			else {
-				script.remove();
-				reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
+var loadCaptcha = createCaptchaLoader(provider);
+function AuthCaptcha({ onToken }) {
+	const container = useRef(null), tokenCallback = useRef(onToken), retries = useRef(0);
+	tokenCallback.current = onToken;
+	const [failed, setFailed] = useState(false), [loading, setLoading] = useState(true), [slow, setSlow] = useState(false), [attempt, setAttempt] = useState(0);
+	useEffect(() => {
+		const online = () => {
+			retries.current = 0;
+			setAttempt((n) => n + 1);
+		};
+		window.addEventListener("online", online);
+		return () => window.removeEventListener("online", online);
+	}, []);
+	useEffect(() => {
+		let active = true, cleanup, retryTimer;
+		tokenCallback.current("");
+		setFailed(false);
+		setLoading(true);
+		setSlow(false);
+		const slowTimer = window.setTimeout(() => {
+			if (active) setSlow(true);
+		}, 12e3);
+		const failedConnection = () => {
+			if (!active) return;
+			setFailed(true);
+			setLoading(false);
+			if (retries.current < 2) {
+				retries.current++;
+				retryTimer = window.setTimeout(() => {
+					if (active) setAttempt((n) => n + 1);
+				}, 2e3 * retries.current);
 			}
 		};
-		script.onerror = () => {
-			window.clearTimeout(timeout);
-			script.remove();
-			reject(/* @__PURE__ */ new Error("CAPTCHA unavailable"));
-		};
-		document.head.appendChild(script);
-	}).catch((error) => {
-		loading = void 0;
-		throw error;
-	});
-	return loading;
-}
-function AuthCaptcha({ onToken }) {
-	const container = useRef(null);
-	const [failed, setFailed] = useState(false);
-	const [attempt, setAttempt] = useState(0);
-	useEffect(() => {
-		let active = true;
-		let cleanup;
-		onToken("");
-		setFailed(false);
 		loadCaptcha().then((api) => {
 			if (!active || !container.current) return;
 			const id = api.render(container.current, {
 				sitekey,
-				size: "normal",
+				size: "flexible",
 				theme: "light",
+				retry: "auto",
+				"retry-interval": 8e3,
+				"refresh-expired": "auto",
+				"refresh-timeout": "auto",
 				callback: (token) => {
 					if (active) {
+						window.clearTimeout(slowTimer);
 						setFailed(false);
-						onToken(token);
+						setLoading(false);
+						setSlow(false);
+						retries.current = 0;
+						tokenCallback.current(token);
 					}
 				},
 				"expired-callback": () => {
-					if (active) onToken("");
+					if (active) {
+						tokenCallback.current("");
+						setLoading(true);
+					}
+				},
+				"timeout-callback": () => {
+					if (active) {
+						tokenCallback.current("");
+						setSlow(true);
+					}
 				},
 				"error-callback": () => {
 					if (active) {
-						onToken("");
+						tokenCallback.current("");
 						setFailed(true);
+						setLoading(false);
 					}
 				}
 			});
 			cleanup = () => api.remove(id);
-		}).catch(() => {
-			if (active) setFailed(true);
-		});
+		}).catch(failedConnection);
 		return () => {
 			active = false;
+			window.clearTimeout(slowTimer);
+			window.clearTimeout(retryTimer);
 			cleanup?.();
 		};
-	}, [onToken, attempt]);
+	}, [attempt]);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "portal-auth-captcha",
-		children: [/* @__PURE__ */ jsx("div", { ref: container }), failed && /* @__PURE__ */ jsxs("p", {
+		children: [/* @__PURE__ */ jsx("div", { ref: container }), failed || slow ? /* @__PURE__ */ jsxs("p", {
 			role: "status",
-			children: ["Verification could not load. ", /* @__PURE__ */ jsx("button", {
-				type: "button",
-				onClick: () => setAttempt((n) => n + 1),
-				children: "Try again"
-			})]
+			children: [
+				navigator.onLine === false ? "You are offline. Verification will retry when you reconnect." : failed ? "Verification could not connect. Retrying is available." : "Verification is taking a little longer.",
+				" ",
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => {
+						retries.current = 0;
+						setAttempt((n) => n + 1);
+					},
+					children: "Retry verification"
+				})
+			]
+		}) : loading && /* @__PURE__ */ jsx("p", {
+			role: "status",
+			children: "Preparing security verification..."
 		})]
 	});
 }
@@ -12986,650 +13096,6 @@ function EmailVerification({ email, onVerified, onBack }) {
 		]
 	});
 }
-// src/job-portal/cv-profile-parser.ts
-var layouts = {
-	academics: [
-		"degree",
-		"fieldOfStudy",
-		"institution",
-		"completionYear"
-	],
-	certifications: [
-		"degree",
-		"fieldOfStudy",
-		"institution",
-		"completionYear"
-	],
-	experiences: [
-		"designation",
-		"organization",
-		"city",
-		"country",
-		"from",
-		"to"
-	],
-	expertiseEntries: ["responsibility", "details"],
-	skillEntries: [
-		"skill",
-		"tools",
-		"practiced",
-		"level"
-	],
-	professionEntries: [
-		"profession",
-		"sector",
-		"experience"
-	]
-};
-var headings = [
-	[/^(?:personal (?:details|information)|contact(?: details| information)?)$/i, "personal"],
-	[/^(?:education|academic(?:s| qualifications| background)?|qualifications|educational background|education and qualifications|academic details)$/i, "academics"],
-	[/^(?:(?:professional )?(?:certifications?|certificates?|licenses?|courses?|training)(?:\s*(?:,|&|and)\s*(?:certifications?|certificates?|licenses?|courses?|training|achievements?))*)$/i, "certifications"],
-	[/^(?:(?:professional|work|employment|career|relevant) (?:experience|history)|experience)$/i, "experiences"],
-	[/^(?:expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i, "expertiseEntries"],
-	[/^(?:(?:technical|professional|key|core|soft|hard) )?skills?(?: set)?$/i, "skillEntries"],
-	[/^(?:profession|professional details|industry)$/i, "professionEntries"],
-	[/^(?:summary|profile|objective|professional summary|career objective|about me)$/i, "summary"],
-	[/^(?:executive profile|core technology based competencies|core competencies|creations? (?:&|and) innovations?|experience (?:&|and) expertise|early career|certifications?, training (?:&|and) achievements|memberships?|additional information|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i, "ignore"],
-	[/^(?:references?|projects?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteering)$/i, "ignore"]
-];
-var aliases = {
-	personal: {
-		name: "fullName",
-		"full name": "fullName",
-		email: "email",
-		"email address": "email",
-		phone: "contact",
-		"phone number": "contact",
-		mobile: "contact",
-		"mobile no": "contact",
-		"mobile number": "contact",
-		telephone: "contact",
-		"tel": "contact",
-		contact: "contact",
-		"contact #": "contact",
-		"contact number": "contact",
-		city: "city",
-		location: "city",
-		"current city": "city",
-		gender: "gender",
-		dob: "dob",
-		"date of birth": "dob",
-		cnic: "cnic",
-		"marital status": "maritalStatus",
-		"number of dependents": "dependents",
-		"no of dependents": "dependents",
-		"no. of dependents": "dependents",
-		dependents: "dependents"
-	},
-	academics: {
-		degree: "degree",
-		qualification: "degree",
-		"field of study": "fieldOfStudy",
-		major: "fieldOfStudy",
-		institution: "institution",
-		university: "institution",
-		school: "institution",
-		"completion year": "completionYear",
-		"graduation year": "completionYear"
-	},
-	certifications: {
-		certification: "degree",
-		certificate: "degree",
-		course: "degree",
-		title: "degree",
-		"field of study": "fieldOfStudy",
-		specialization: "fieldOfStudy",
-		issuer: "institution",
-		provider: "institution",
-		"issued by": "institution",
-		institution: "institution",
-		"issuing organization": "institution",
-		year: "completionYear",
-		"completion year": "completionYear"
-	},
-	experiences: {
-		designation: "designation",
-		"job title": "designation",
-		position: "designation",
-		role: "designation",
-		organization: "organization",
-		organisation: "organization",
-		company: "organization",
-		employer: "organization",
-		city: "city",
-		location: "city",
-		from: "from",
-		start: "from",
-		"start date": "from",
-		to: "to",
-		end: "to",
-		"end date": "to"
-	},
-	expertiseEntries: {
-		responsibility: "responsibility",
-		responsibilities: "responsibility",
-		expertise: "responsibility",
-		details: "details",
-		description: "details"
-	},
-	skillEntries: {
-		skill: "skill",
-		tools: "tools",
-		"tools and technologies": "tools",
-		level: "level",
-		proficiency: "level",
-		practiced: "practiced",
-		"years practiced": "practiced",
-		duration: "practiced"
-	},
-	professionEntries: {
-		profession: "profession",
-		sector: "sector",
-		industry: "sector",
-		experience: "experience",
-		"experience years": "experience",
-		"years of experience": "experience"
-	}
-};
-function clean(line) {
-	return line.replace(/^[\s\u2022\u25cf\u25aa\u25e6*-]+/, "").replace(/\s+/g, " ").trim();
-}
-var institutionPattern = /\b(?:universit(?:y|ies)|colleges?|institutes?|institutions?|schools?|academ(?:y|ies)|boards?|polytechnics?)\b/i;
-function degreeSubject(degree) {
-	return (/\bin\s+(.+)$/i.exec(degree) || /^(?:B\.?S\.?C?|M\.?S\.?C?|BBA|MBA|PhD|ICS|ICom|F\.?Sc)\s*\(([^)]+)\)$/i.exec(degree) || /^(?:B\.?S\.?C?|M\.?S\.?C?|BBA|MBA|PhD)\s+(.+)$/i.exec(degree))?.[1].replace(/\)$/, "").trim() || "";
-}
-function month(value) {
-	value = value.trim().replace(/\./g, "").replace(/([A-Za-z])\s*[,/-]\s*(?=\d{4}$)/, "$1 ");
-	const reverse = /^(\d{1,2})[/-](\d{4})$/.exec(value);
-	if (reverse && +reverse[1] >= 1 && +reverse[1] <= 12) return `${reverse[2]}-${reverse[1].padStart(2, "0")}`;
-	const iso = /^(\d{4})[-/](\d{1,2})$/.exec(value);
-	if (iso && +iso[2] >= 1 && +iso[2] <= 12) return `${iso[1]}-${iso[2].padStart(2, "0")}`;
-	const named = /^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{4})$/i.exec(value.trim());
-	if (!named) return "";
-	const index = [
-		"jan",
-		"feb",
-		"mar",
-		"apr",
-		"may",
-		"jun",
-		"jul",
-		"aug",
-		"sep",
-		"oct",
-		"nov",
-		"dec"
-	].indexOf(named[1].slice(0, 3).toLowerCase());
-	return `${named[2]}-${String(index + 1).padStart(2, "0")}`;
-}
-var currentPattern = /\b(?:present|current|ongoing|pursuing|expected|till date|to date|now)\b/i;
-function completionYear(value) {
-	if (currentPattern.test(value)) return "";
-	return value.match(/\b(?:19|20)\d{2}\b/g)?.at(-1) || "";
-}
-var dateToken = "(?:[A-Za-z]{3,9}\\.?[\\s,/-]+\\d{4}|\\d{4}[-/]\\d{1,2}|\\d{1,2}[/-]\\d{4})";
-var experienceRange = new RegExp(`(${dateToken})\\s*(?:[-\\u2013\\u2014]|to)\\s*(${dateToken}|present|current|till date|to date|ongoing|now)`, "i");
-var dutyPattern = /^(?:managed|developed|led|responsible|created|worked|assisted|supported|built|tracked|introduced|set|implemented|designed|delivered|coordinated|maintained|handled|achieved|improved|reduced|increased|oversaw|supervised|trained|hr |hris|board|multi)\b/i;
-var roleWord = /\b(?:engineer|developer|manager|officer|executive|assistant|intern|analyst|accountant|designer|director|consultant|specialist|supervisor|teacher|lead|coordinator|recruiter|administrator|technician|nurse|chef|associate|head|president|ceo|cfo|coo)\b/i;
-var narrativePattern = /\b(?:responsible for|reporting to|reported to|reports to|worked with|working with|worked as|serving as|served as|collaborat\w*|liais\w*|ensur\w*|supporting|managing|including|which|where|duties|responsibilities)\b/i;
-function isRoleHeading(value) {
-	const title = value.replace(/^\d+[.)]\s*/, "").trim();
-	return roleWord.test(title) && title.length < 115 && title.split(/\s+/).length <= 12 && !dutyPattern.test(title.replace(/^HR\s+/i, "")) && !narrativePattern.test(title) && !/\b(?:I|we|our|was|were|have|has|had|the manager|the director)\b/i.test(title) && !/[.!?](?:\s|$)/.test(title) && !/\b(?:Ltd|Limited|Inc|Corporation|Pvt)\b/i.test(title);
-}
-function birthDate(value) {
-	let result = value.trim();
-	const numeric = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(result);
-	if (numeric) result = `${numeric[3]}-${numeric[2].padStart(2, "0")}-${numeric[1].padStart(2, "0")}`;
-	const named = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(result);
-	if (named) {
-		const ym = month(`${named[2]} ${named[3]}`);
-		if (ym) result = `${ym}-${named[1].padStart(2, "0")}`;
-	}
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(result)) return "";
-	const date = /* @__PURE__ */ new Date(`${result}T12:00:00Z`);
-	return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === result && result >= "1900-01-01" && date <= /* @__PURE__ */ new Date() ? result : "";
-}
-function valueFor(key, value) {
-	if (key === "from" || key === "to") return month(value);
-	if (key === "dob") return birthDate(value);
-	if (key === "gender") return /^(male|female|prefer not to say)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
-	if (key === "completionYear") return completionYear(value);
-	if (key === "level") return /^(beginner|intermediate|advanced|expert)$/i.test(value) ? value[0].toUpperCase() + value.slice(1).toLowerCase() : "";
-	return value;
-}
-function parseCvText(text, cities = [], includeAllSections = false) {
-	const result = {};
-	const rows = {};
-	let section = "personal";
-	let row = {};
-	let addressCount = 0;
-	function flush() {
-		if (layouts[section] && Object.values(row).some(Boolean)) {
-			(rows[section] ||= []).push(row);
-			if (includeAllSections && section === "experiences") (rows.expertiseEntries ||= []).push({
-				responsibility: row.responsibilities || "",
-				details: ""
-			});
-		}
-		row = {};
-	}
-	function assign(key, value) {
-		value = includeAllSections && key === "to" && /^(?:present|current|till date|ongoing)$/i.test(value.trim()) ? "Present" : valueFor(key, clean(value));
-		if (!value) return;
-		if (!layouts[section]) {
-			if (!result[key]) result[key] = value;
-			return;
-		}
-		if (row[key]) flush();
-		row[key] = value;
-	}
-	const rawLines = text.normalize("NFKC").replace(/\r/g, "").replace(/\t/g, " | ").replace(/\s*\|\s*(?=(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*\d*\s*:)/gi, "\n").split("\n").filter((line) => line.trim());
-	const lines = rawLines.map(clean);
-	for (let i = 0; i < lines.length; i++) {
-		const line = lines[i];
-		const colon = /^([^:]{2,45}):\s*(.*)$/.exec(line);
-		const heading = headings.find(([pattern]) => pattern.test((colon?.[1] || line).replace(/\s*[:|]$/, "").trim()));
-		if (section === "experiences" && row.designation && /^(?:key )?responsibilities$/i.test(colon?.[1] || line)) {
-			if (includeAllSections && colon?.[2]) row.responsibilities = [row.responsibilities, colon[2]].filter(Boolean).join("\n");
-			continue;
-		}
-		if (heading && (!colon || !colon[2] || [
-			"skillEntries",
-			"expertiseEntries",
-			"professionEntries"
-		].includes(heading[1]))) {
-			flush();
-			section = heading[1];
-			if (!colon?.[2]) continue;
-		}
-		const content = heading && colon?.[2] ? colon[2] : line;
-		if (section === "personal") {
-			const address = /^(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*(\d+)?\s*[:\-]\s*(.+)$/i.exec(content);
-			if (address) {
-				const number = address[1] ? Number(address[1]) : addressCount + 1;
-				addressCount = Math.max(addressCount, number);
-				const key = number === 1 ? "city" : `address${number}`;
-				if (number === 1 || !result[key]) result[key] = address[2].trim();
-				continue;
-			}
-		}
-		const bullet = /^\s*[\u2022\u25cf\u25aa\u25e6*\-]\s+/.test(rawLines[i]);
-		if (!includeAllSections && ![
-			"personal",
-			"academics",
-			"experiences"
-		].includes(section)) continue;
-		const label = /^([^:]{2,45}):\s*(.+)$/.exec(content);
-		const labelName = label?.[1].toLowerCase().replace(/\.$/, "").trim();
-		const key = labelName && (aliases[section]?.[labelName] || (/^country(?:\s*[12])?$/.test(labelName) && ["personal", "experiences"].includes(section) ? /2$/.test(labelName) ? "country2" : "country" : void 0) || (["academics", "certifications"].includes(section) && /^(?:graduated|completed|year of completion|year of graduation|passing year|year|dates?|duration)$/.test(labelName) ? "completionYear" : void 0) || (section === "academics" && /^(?:college|institute|school name|university name|college name)$/.test(labelName) ? "institution" : void 0) || (section === "experiences" && /^(?:company name|organization name)$/.test(labelName) ? "organization" : void 0));
-		if (key && label) {
-			assign(key, label[2]);
-			continue;
-		}
-		if (section === "personal") {
-			const email = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.exec(content)?.[0];
-			if (email) result.email ||= email;
-			const phone = /(?:\+92[\s-]?3\d{2}|03\d{2})[\s-]?\d{3}[\s-]?\d{4}\b/.exec(content)?.[0];
-			if (phone) result.contact ||= phone;
-			const cnic = /\b\d{5}-\d{7}-\d\b/.exec(content)?.[0];
-			if (cnic) result.cnic ||= cnic;
-			const locationParts = content.replace(/^(?:address|based in|location)\s*:?\s*/i, "").split(/[,|•]/).map((part) => part.trim().toLowerCase());
-			const city = cities.find((city) => locationParts.includes(city.toLowerCase()) || content.toLowerCase().endsWith(", " + city.toLowerCase() + ", pakistan"));
-			if (city) result.city ||= city;
-			if (i < 3 && /^[\p{L}][\p{L}.'-]*(?: [\p{L}][\p{L}.'-]*){1,4}$/u.test(content) && !/curriculum vitae|resume|cv|engineer|manager|developer|designer|accountant|officer/i.test(content)) result.fullName ||= content;
-			continue;
-		}
-		if (section === "skillEntries") for (const skill of content.split(/[,;|•]/).map(clean).filter(Boolean)) {
-			const level = /\s*\((Beginner|Intermediate|Advanced|Expert)\)$/i.exec(skill);
-			if (row.skill) flush();
-			row.skill = level ? skill.slice(0, level.index).trim() : skill;
-			if (level) row.level = valueFor("level", level[1]);
-		}
-		else if (section === "expertiseEntries") {
-			flush();
-			const parts = content.split(/:\s+/, 2);
-			row = {
-				responsibility: parts[0],
-				details: parts[1] || ""
-			};
-			flush();
-		} else if (section === "professionEntries") assign("profession", content);
-		else if (section === "certifications") {
-			const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
-			const year = completionYear(content);
-			const withoutYear = (value) => value.replace(/\s*[-,:(]?\s*\b(?:19|20)\d{2}\b\)?\s*$/, "").trim();
-			const title = withoutYear(parts[0]);
-			if (!title) {
-				if (row.degree && year) row.completionYear = year;
-				continue;
-			}
-			const provider = institutionPattern.test(title) || /^(?:issued by|issuer|provider|awarded by|coursera|udemy|linkedin learning|google|microsoft|cisco|aws|ahla|undp)\b/i.test(title);
-			if (row.degree && parts.length === 1 && (provider || !year && !bullet && /[,]/.test(title))) {
-				row.institution = [row.institution, title.replace(/^(?:issued|awarded) by\s*:?\s*/i, "")].filter(Boolean).join("; ");
-				if (year) row.completionYear = year;
-				continue;
-			}
-			if (row.degree) flush();
-			row.degree = title;
-			const details = parts.slice(1).map(withoutYear).filter(Boolean);
-			const providerIndex = details.findIndex((part) => institutionPattern.test(part) || /^(?:coursera|udemy|google|microsoft|cisco|aws|ahla|undp)\b/i.test(part));
-			if (providerIndex >= 0) row.institution = details.splice(providerIndex, 1)[0];
-			if (details.length) row.fieldOfStudy = details.join("; ");
-			if (year) row.completionYear = year;
-		} else if (section === "academics") {
-			const parts = content.split(/\s*[|;]\s*|\s+[\u2013\u2014]\s+/).map(clean).filter(Boolean);
-			const degreePattern = /\b(?:bachelor(?:s|'s)?|master(?:s|'s)?|ph\.?d|m\.?\s?phil|doctorate|b\.?s\.?c?|m\.?s\.?c?|bba|mba|b\.?com|m\.?com|b\.?a\.?|m\.?a\.?|b\.?ed|m\.?ed|f\.?sc|fa|ics|icom|d\.?a\.?e|mbbs|bds|intermediate|matric(?:ulation)?|a[- ]levels?|o[- ]levels?|diploma|hssc|ssc)\b/i;
-			const institution = institutionPattern;
-			const degreePart = parts.find((part) => degreePattern.test(part) && !institution.test(part));
-			if (degreePart) {
-				if (row.degree) flush();
-				row.degree = degreePart.replace(/^\(?\b(?:19|20)\d{2}(?:\s*[-\u2013\u2014]\s*(?:19|20)\d{2})?\)?\s*[-:,]?\s*/, "").replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
-				const field = degreeSubject(row.degree);
-				if (field) row.fieldOfStudy = field;
-			}
-			const school = parts.find((part) => institution.test(part) && (!degreePart || part !== degreePart));
-			if (school) {
-				if (row.institution && row.degree && !degreePart) flush();
-				row.institution = school.replace(/\s*\(?\b(?:19|20)\d{2}.*$/, "").trim();
-			}
-			const subject = degreePart && parts.find((part) => part !== degreePart && part !== school && !institution.test(part) && !/\b\d{4}\b|^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(part));
-			if (subject && !row.fieldOfStudy) row.fieldOfStudy = subject;
-			if (row.degree && !row.fieldOfStudy && !school && !degreePart && !/\d{4}|^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content) && content.length < 80) row.fieldOfStudy = content;
-			if (/\b(?:19|20)\d{2}\b/.test(content) && !/^(?:gpa|cgpa|grade|marks|percentage)\b/i.test(content)) row.completionYear = completionYear(content);
-		} else if (section === "experiences") {
-			const headerText = content.replace(experienceRange, "").replace(/^[|,\s\u2013\u2014()\[\]-]+|[|,\s\u2013\u2014()\[\]-]+$/g, "");
-			const at = /^(.+?)\s+(?:at|@)\s+(.+)$/i.exec(headerText);
-			const parts = headerText.split(/\s*\|\s*|\s+[\u2013\u2014]\s+/);
-			const title = isRoleHeading(at?.[1] || parts[0]);
-			if (includeAllSections && row.designation && !title && (bullet || dutyPattern.test(content) || narrativePattern.test(content))) {
-				row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
-				continue;
-			}
-			const date = !narrativePattern.test(content) && experienceRange.exec(content);
-			if (date) {
-				if (row.from) flush();
-				row.from = month(date[1]);
-				row.to = includeAllSections && currentPattern.test(date[2]) ? "Present" : month(date[2]);
-				const prefix = [content.slice(0, date.index), content.slice(date.index + date[0].length)].map((value) => value.replace(/^[|,\s\u2013\u2014()\[\]-]+|[|,\s\u2013\u2014()\[\]-]+$/g, "")).filter(Boolean).join(" | ");
-				if (prefix) {
-					const header = prefix.split(/\s*(?:\||\bat\b|@)\s*/i);
-					if (!row.designation) row.designation = header[0];
-					else if (!row.organization && header[0] !== row.designation) row.organization = header[0];
-					if (header[1]) row.organization = header[1];
-					if (header[2]) row.city = header[2];
-				}
-				continue;
-			}
-			const knownCity = cities.find((city) => city.toLowerCase() === content.replace(/,?\s*Pakistan$/i, "").toLowerCase());
-			if (knownCity) {
-				row.city = knownCity;
-				continue;
-			}
-			if (title) {
-				if (row.designation) flush();
-				row.designation = at?.[1] || parts[0];
-				if (at?.[2] || parts[1]) row.organization = at?.[2] || parts[1];
-				if (parts[2]) row.city = parts[2];
-			} else if (includeAllSections && row.designation && (row.organization || row.from)) row.responsibilities = [row.responsibilities, content].filter(Boolean).join("\n");
-			else if (row.designation && !row.organization && content.length < 100 && !/^(?:managed|developed|led|responsible|created|worked|assisted|supported)\b/i.test(content) && !/\b\d{4}\b/.test(content)) row.organization = content;
-		}
-	}
-	flush();
-	for (const [sectionKey, entries] of Object.entries(rows)) {
-		const fields = layouts[sectionKey];
-		if (!fields || !includeAllSections && !["academics", "experiences"].includes(sectionKey)) continue;
-		const normalized = entries.map((entry) => Object.fromEntries(fields.filter((key) => key !== "country" || entry.country).map((key) => [key, entry[key] || ""])));
-		const unique = normalized.filter((entry, i) => normalized.findIndex((other) => JSON.stringify(entry) === JSON.stringify(other)) === i);
-		if (unique.length) result[sectionKey] = JSON.stringify(unique);
-	}
-	return result;
-}
-/** Fill only blank fields; never replace an edited row or another account's data. */
-function mergeCvDraft(existing, extracted, includeAllSections = false) {
-	const merged = { ...existing };
-	for (const [key, value] of Object.entries(extracted)) {
-		if (!value.trim() || !(includeAllSections ? [
-			"fullName",
-			"contact",
-			"country",
-			"country2",
-			"city",
-			"address2",
-			"gender",
-			"dob",
-			"cnic",
-			"academics",
-			"experiences",
-			"certifications",
-			"skillEntries",
-			"expertiseEntries",
-			"cvSections"
-		] : [
-			"fullName",
-			"contact",
-			"country",
-			"country2",
-			"city",
-			"address2",
-			"gender",
-			"dob",
-			"cnic",
-			"academics",
-			"experiences"
-		]).includes(key)) continue;
-		let blank = !merged[key]?.trim();
-		if (layouts[key] && !blank) try {
-			const rows = JSON.parse(merged[key]);
-			blank = Array.isArray(rows) && rows.every((row) => row && typeof row === "object" && Object.values(row).every((v) => !v));
-		} catch {}
-		if (blank) merged[key] = value;
-	}
-	return merged;
-}
-// src/job-portal/cv-executive-profile.ts
-/** Extract a short factual draft after the entire CV has been parsed.
-* Never invent tenure, industries, results, or a promise about the next role.
-* Sparse CVs can yield fewer lines: factual accuracy takes priority.
-*/
-function buildExecutiveProfile(text, draft, sections) {
-	function rows(key) {
-		try {
-			const value = JSON.parse(draft[key] || "[]");
-			return Array.isArray(value) ? value : [];
-		} catch {
-			return [];
-		}
-	}
-	const clean = (value) => value.replace(/^[\s•●▪◦*\-]+/, "").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/([(\[])\s+/g, "$1").replace(/\s+([)\]])/g, "$1").trim();
-	const personal = /\b(?:@|cnic|passport|date of birth|marital|address|phone|contact number|nationality)\b/i;
-	const vague = /\b(?:hard[- ]working|team player|go[- ]getter|self[- ]motivated|results[- ]driven|passionate|dynamic individual)\b/i;
-	const headingLine = /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me|core(?: technology based)? competencies|areas of expertise|creations?\s*(?:&|and)\s*innovations?|(?:professional|work|employment)?\s*experience|early career|education|academics?|certifications?(?:,\s*training\s*(?:&|and)\s*achievements)?|skills?(?:\s*set)?|personal details|languages?|references?)$/i;
-	const fieldLine = /^(?:name|full name|email|phone|mobile|contact|cnic|passport|address(?:\s*[12])?|dob|date of birth|gender|marital|nationality)\s*:/i;
-	const bulletLine = /^\s*(?:[•●▪◦*\-]|\d+[.)])\s+/;
-	const endsSentence = /[.!?]["')\]]*$/;
-	const danglingEnding = /(?:[,;:\-–—]|\b(?:in|of|at|to|for|with|and|or|the|a|an|across|from|by|as|into|onto|on|proven|including|such|their|our|his|her))\s*$/i;
-	const unwrapLines = (raw) => {
-		const blocks = [];
-		for (const rawLine of raw.replace(/\r/g, "").split("\n")) {
-			const trimmed = rawLine.trim();
-			if (!trimmed) {
-				if (blocks.length && blocks[blocks.length - 1] !== "") blocks.push("");
-				continue;
-			}
-			if (bulletLine.test(trimmed) || headingLine.test(trimmed.replace(/[:|]+$/, "")) || fieldLine.test(trimmed)) {
-				blocks.push(trimmed);
-				continue;
-			}
-			const prev = blocks[blocks.length - 1];
-			if (!(prev === void 0 || prev === "" || headingLine.test(prev.replace(/[:|]+$/, "")) || fieldLine.test(prev)) && !endsSentence.test(prev)) {
-				if (/[a-zA-Z]-$/.test(prev) && /^[a-z]/.test(trimmed)) blocks[blocks.length - 1] = `${prev.slice(0, -1)}${trimmed}`;
-				else blocks[blocks.length - 1] = `${prev} ${trimmed}`;
-			} else blocks.push(trimmed);
-		}
-		return blocks.filter(Boolean);
-	};
-	const splitSentences = (block) => {
-		const out = [];
-		let current = "";
-		for (const part of block.split(/(?<=[.!?])\s+(?=[A-Z])/)) if (!current) current = part;
-		else if (/(?:org|e\.g|i\.e|vs|etc|dr|mr|ms|mrs|inc|ltd|pvt|co)\.$/i.test(current.trim())) current = `${current} ${part}`;
-		else {
-			out.push(current);
-			current = part;
-		}
-		if (current) out.push(current);
-		return out;
-	};
-	const isIncompleteFragment = (value) => {
-		if (!value) return true;
-		if (endsSentence.test(value)) return false;
-		return danglingEnding.test(value);
-	};
-	const ensurePunctuation = (value) => /[.!?]["')\]]*$/.test(value) ? value : `${value}.`;
-	const sentences = (value) => unwrapLines(value).flatMap((block) => headingLine.test(block.replace(/[:|]+$/, "")) ? [] : splitSentences(block)).map(clean).filter((line) => line && !personal.test(line) && !vague.test(line) && !isIncompleteFragment(line));
-	const summary = sections.filter((section) => /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me)$/i.test(section.title)).flatMap((section) => section.fields.map((field) => field.value)).join("\n");
-	const all = sentences(text);
-	const intro = sentences(summary);
-	const jobs = rows("experiences").filter((row) => row.designation?.trim()).sort((a, b) => (b.from || "").localeCompare(a.from || ""));
-	const identity = jobs.find((row) => row.to === "Present") || jobs[0];
-	const skills = rows("skillEntries").map((row) => row.skill?.trim()).filter(Boolean);
-	const competencies = sections.filter((section) => /competenc|areas of expertise/i.test(section.title)).flatMap((section) => section.fields.flatMap((field) => field.value.split(/\n|\|/).map(clean))).filter((value) => value && value.split(/\s+/).length <= 8 && !personal.test(value) && !vague.test(value));
-	const strengths = [.../* @__PURE__ */ new Set([...skills, ...competencies])].slice(0, 4);
-	const skillsLine = strengths.length ? `Key skills: ${strengths.join("; ")}.` : "";
-	const reservedWords = skillsLine ? skillsLine.split(/\s+/).length : 0;
-	const lines = [];
-	const wordCount = (items) => items.join(" ").split(/\s+/).filter(Boolean).length;
-	const add = (value, { prefix = "", reserveForSkills = true } = {}) => {
-		if (!value) return false;
-		const body = ensurePunctuation(clean(value));
-		if (!body || body.split(/\s+/).length > 45 || personal.test(body) || vague.test(body)) return false;
-		const candidate = prefix ? `${prefix}${body}` : body;
-		const maxWords = reserveForSkills ? 100 - reservedWords : 100;
-		if (wordCount([...lines, candidate]) > maxWords) return false;
-		const normalized = clean(candidate).toLowerCase();
-		if (lines.some((line) => clean(line).toLowerCase() === normalized)) return false;
-		lines.push(candidate);
-		return true;
-	};
-	if (identity) add(`${identity.designation}${identity.organization ? ` at ${identity.organization}` : ""}.`);
-	const expSentence = intro.find((line) => /\b\d+(?:\.\d+)?\+?\s+years?(?:\s+of)?\s+(?:national|international|professional|industry|work|experience)|\b\d+\+?\s+years? of .*experience/i.test(line));
-	if (expSentence) add(expSentence);
-	const contribSentence = intro.find((line) => /\b(?:bring|offer|help|speciali[sz]|expertise|combines?|building|deliver)\b/i.test(line));
-	if (contribSentence) add(contribSentence);
-	for (const sentence of intro) {
-		if (lines.length >= 3) break;
-		add(sentence);
-	}
-	const achievements = all.filter((line) => /\b(?:increased|reduced|raised|cut|improved|grew|saved|generated|achieved|launched|built|led|introduced)\b/i.test(line) && /\b\d[\d,.]*\s*(?:%|percent|million|billion|employees|people|staff|teams?|projects?|customers|users)\b|\d[\d,.]*%/i.test(line));
-	let addedAchievements = 0;
-	for (const achievement of achievements) {
-		if (addedAchievements >= 2 || lines.length >= (skillsLine ? 5 : 6)) break;
-		if (add(achievement, { prefix: "• " })) addedAchievements++;
-	}
-	for (const sentence of intro) {
-		if (lines.length >= (skillsLine ? 5 : 6)) break;
-		add(sentence);
-	}
-	if (skillsLine) add(skillsLine, { reserveForSkills: false });
-	return lines.slice(0, 6).join("\n");
-}
-function applyExecutiveProfile(text, draft, sections) {
-	const value = buildExecutiveProfile(text, draft, sections);
-	if (!value) return sections;
-	const isSummary = (title) => /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me)$/i.test(title);
-	const id = sections.find((section) => isSummary(section.title))?.id || "cv-executive-profile";
-	return [{
-		id,
-		title: "Executive Profile",
-		fields: [{
-			id: `${id}-summary`,
-			label: "Details",
-			value,
-			multiline: true
-		}]
-	}, ...sections.filter((section) => !isSummary(section.title))];
-}
-// src/job-portal/cv-extra-sections.ts
-/** Preserve additional, explicitly headed CV content as editable fields. Never infer facts. */
-function extractCvSections(text) {
-	const sections = [];
-	let active;
-	let standard = true;
-	const existing = /^(?:personal (?:details|information)|contact(?: details| information)?|education|academics?|academic qualifications|qualifications|educational background|education and qualifications|academic details|certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training|(?:professional|work|employment|career|relevant) (?:experience|history)|experience|(?:technical|professional|key|core|soft|hard)?\s*skills?(?: set)?|expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i;
-	const extra = /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me|core technology based competencies|core competencies|creations? (?:&|and) innovations?|projects?(?: and achievements)?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteer(?:ing| experience)?|references?|early career|experience (?:&|and) expertise|certifications?, training (?:&|and) achievements|memberships?|additional information|personal projects|research|leadership|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i;
-	const knownLabels = /^(?:country(?:\s*[12])?|name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|marital status|(?:number|no\.?) of dependents|dependents|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|provider|issued by|issuing organization|year)$/i;
-	const newSection = (title) => {
-		const found = sections.find((section) => section.title.toLowerCase() === title.toLowerCase());
-		if (found) return found;
-		const section = {
-			id: `cv-section-${sections.length + 1}`,
-			title,
-			fields: []
-		};
-		sections.push(section);
-		return section;
-	};
-	const lines = text.normalize("NFKC").replace(/\r/g, "").replace(/\s*\|\s*(?=(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*\d*\s*:)/gi, "\n").split("\n");
-	let addressCount = 0;
-	for (const [index, raw] of lines.entries()) {
-		const line = raw.trim();
-		if (!line || /^page \d+(?: of \d+)?$/i.test(line)) continue;
-		const address = /^(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*(\d+)?\s*[:\-]\s*(.+)$/i.exec(line);
-		if (address) {
-			const number = address[1] ? Number(address[1]) : addressCount + 1;
-			addressCount = Math.max(addressCount, number);
-			if (number > 2) {
-				const addresses = newSection("Additional Addresses");
-				addresses.fields.push({
-					id: `${addresses.id}-field-${addresses.fields.length + 1}`,
-					label: `Address ${number}`,
-					value: address[2].trim(),
-					multiline: address[2].length > 100
-				});
-			}
-			continue;
-		}
-		const clean = line.replace(/[:|]$/, "").trim();
-		if (existing.test(clean) || /^(?:(?:professional )?(?:certifications?|certificates?|licenses?|courses?|training)(?:\s*(?:,|&|and)\s*(?:certifications?|certificates?|licenses?|courses?|training|achievements?))*)$/i.test(clean)) {
-			active = void 0;
-			standard = true;
-			continue;
-		}
-		const separatedTitle = clean.length < 65 && /^(?:[A-Z][a-zA-Z]*|[&/])(?: (?:[A-Z][a-zA-Z]*|and|of|in|the|[&/])){1,7}$/.test(clean) && index > 2 && !lines[index - 1]?.trim() && !lines[index + 1]?.trim();
-		if (extra.test(clean) || separatedTitle || clean.length < 65 && /^[A-Z][A-Z &/,-]{3,}$/.test(clean) && !/^(?:CV|RESUME|CURRICULUM VITAE)$/.test(clean)) {
-			active = newSection(clean);
-			standard = false;
-			continue;
-		}
-		const labelled = /^(?:https?:|www\.)/i.test(line) ? null : /^([^:]{2,50}):\s*(.+)$/.exec(line);
-		if (standard) {
-			if (!labelled || knownLabels.test(labelled[1])) continue;
-			active = newSection("Additional CV Information");
-		}
-		if (!active) continue;
-		if (labelled) active.fields.push({
-			id: `${active.id}-field-${active.fields.length + 1}`,
-			label: labelled[1].trim(),
-			value: /^(yes|no)$/i.test(labelled[2]) ? labelled[2][0].toUpperCase() + labelled[2].slice(1).toLowerCase() : labelled[2].trim(),
-			multiline: labelled[2].length > 100,
-			.../^(yes|no)$/i.test(labelled[2]) ? { options: ["Yes", "No"] } : {}
-		});
-		else {
-			const previous = active.fields[active.fields.length - 1];
-			if (previous?.label === "Details") {
-				previous.value += "\n" + line;
-				previous.multiline = true;
-			} else active.fields.push({
-				id: `${active.id}-field-${active.fields.length + 1}`,
-				label: "Details",
-				value: line,
-				multiline: true
-			});
-		}
-	}
-	return sections.filter((section) => section.fields.length);
-}
 // src/job-portal/password-policy.ts
 var PASSWORD_REQUIREMENTS = "Use at least 6 characters with an uppercase letter, a lowercase letter, a number and a symbol.";
 function validNewPassword(password) {
@@ -13681,7 +13147,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const [loginEmail, setLoginEmail] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link") ? "" : readRememberedLogin(targetRole).email);
 	const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
 	const [loginPassword, setLoginPassword] = useState("");
-	const [passwordFocused, setPasswordFocused] = useState(false);
 	const [cvFile, setCvFile] = useState(null);
 	const [cvReading, setCvReading] = useState(false);
 	const [cvScanNotice, setCvScanNotice] = useState("");
@@ -13711,7 +13176,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		setLoginEmail(new URLSearchParams(window.location.search).has("link") ? "" : remembered.email);
 		setRememberMe(remembered.remember);
 		setLoginPassword("");
-		setPasswordFocused(false);
 	}, [targetRole]);
 	useEffect(() => {
 		const pendingError = consumePendingAuthError();
@@ -13850,7 +13314,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	function showAuthMode(nextMode) {
 		setMessage("");
 		setLoginPassword("");
-		setPasswordFocused(false);
 		setCvFile(null);
 		cvReadVersion.current += 1;
 		cvAutofill.current = {};
@@ -13879,11 +13342,20 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		}
 		setCvFile(file);
 		setCvReading(true);
-		setCvScanNotice("");
+		setCvScanNotice("Preparing CV reader...");
 		try {
 			const scan = async () => {
-				const { readCvText } = await import("./assets/cv-text-Cqf_WCjP.js");
-				const text = await readCvText(file);
+				const [text, [{ parseCvText }, { applyExecutiveProfile }, { extractCvSections }, { profileCities }]] = await Promise.all([import("./assets/cv-text-CquULilc.js").then(({ readCvText }) => readCvText(file, (message) => {
+					if (version === cvReadVersion.current) setCvScanNotice(message);
+				})), Promise.all([
+					import("./assets/cv-profile-parser-xEyTTJH7.js"),
+					import("./assets/cv-executive-profile-Dbyt3zEQ.js"),
+					import("./assets/cv-extra-sections-D24-STuV.js"),
+					Promise.resolve().then(() => personal_details_exports)
+				])]);
+				if (version !== cvReadVersion.current) return {};
+				setCvScanNotice("Matching your profile fields...");
+				await new Promise((resolve) => window.setTimeout(resolve, 0));
 				if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
 				const extracted = parseCvText(text, profileCities, true);
 				const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
@@ -13983,6 +13455,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				if (cvFile) try {
 					await saveCandidateCvs(email, [cvFile]);
 				} catch {}
+				const { mergeCvDraft } = await import("./assets/cv-profile-parser-xEyTTJH7.js");
 				localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
 					...mergeCvDraft({
 						fullName,
@@ -14070,6 +13543,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 											className: "portal-login-field",
 											children: ["Email Address", /* @__PURE__ */ jsx("input", {
 												type: "email",
+												id: "login-email",
 												name: "email",
 												autoComplete: "email",
 												placeholder: "Enter your email (e.g. name@gmail.com)",
@@ -14099,7 +13573,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 													"aria-hidden": "true"
 												}),
 												/* @__PURE__ */ jsx("strong", { children: "Scanning CV..." }),
-												/* @__PURE__ */ jsx("small", { children: "Please wait. Slower connections may take longer." })
+												/* @__PURE__ */ jsx("small", { children: cvScanNotice || "Preparing your CV..." })
 											]
 										}) : cvFile ? /* @__PURE__ */ jsxs(Fragment, { children: [
 											!cvError && /* @__PURE__ */ jsx("span", {
@@ -14142,6 +13616,18 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 											})] }),
 											/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
 										] })]
+									}),
+									!employer && cvReading && /* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "portal-cv-retry",
+										onClick: () => {
+											cvReadVersion.current++;
+											cvAutofill.current = {};
+											setCvReading(false);
+											setCvError(true);
+											setCvScanNotice("Scan cancelled. Retry scanning or choose another CV.");
+										},
+										children: "Cancel scan"
 									}),
 									!employer && cvFile && cvError && !cvReading && /* @__PURE__ */ jsx("button", {
 										type: "button",
@@ -14266,12 +13752,11 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									className: "portal-login-password",
 									children: [/* @__PURE__ */ jsx("input", {
 										type: showPassword ? "text" : "password",
+										id: "login-password",
 										name: "password",
 										"aria-label": "Password",
 										autoComplete: rememberMe ? "current-password" : "off",
 										value: loginPassword,
-										readOnly: !rememberMe && !passwordFocused,
-										onFocus: () => setPasswordFocused(true),
 										onChange: (event) => setLoginPassword(event.target.value),
 										placeholder: "Enter your password",
 										required: true
@@ -14293,10 +13778,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 									onChange: (event) => {
 										const nextChecked = event.target.checked;
 										setRememberMe(nextChecked);
-										if (!nextChecked) {
-											setLoginPassword("");
-											setPasswordFocused(false);
-										}
+										if (!nextChecked) setLoginPassword("");
 										saveRememberedLogin(targetRole, loginEmail, nextChecked);
 									}
 								}), "Remember me"] }), /* @__PURE__ */ jsx("button", {

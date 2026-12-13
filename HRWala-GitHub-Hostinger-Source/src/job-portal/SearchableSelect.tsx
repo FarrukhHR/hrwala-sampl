@@ -39,6 +39,9 @@ export default function SearchableSelect({
   autoComplete = "off",
   grouped,
   portalMenu = false,
+  selectionLabel,
+  renderOption,
+  menuMinWidth = 0,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -58,13 +61,16 @@ export default function SearchableSelect({
   autoComplete?: string;
   grouped?: SearchableGroupConfig;
   portalMenu?: boolean;
+  selectionLabel?: (value:string)=>string;
+  renderOption?: (option: SearchableOption)=>ReactNode;
+  menuMinWidth?: number;
 }) {
   const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
 
   const labelForValue = (val: string) => {
     if (!val) return "";
     const match = normalizedBase.find((opt) => opt.value === val);
-    return match ? match.label : val;
+    return selectionLabel ? selectionLabel(val) : match ? match.label : val;
   };
 
   const [open, setOpen] = useState(false);
@@ -83,12 +89,12 @@ export default function SearchableSelect({
       const rect=root.current?.getBoundingClientRect();if(!rect)return;
       const below=window.innerHeight-rect.bottom-14;
       const maxHeight=Math.min(230, Math.max(100,below>=150 ? below : rect.top-14));
-      const width=Math.min(rect.width,window.innerWidth-16);
+      const width=Math.min(Math.max(rect.width,menuMinWidth),window.innerWidth-16);
       setMenuPosition({left:Math.max(8,Math.min(rect.left,window.innerWidth-width-8)),top:below>=150?rect.bottom+6:Math.max(8,rect.top-maxHeight-6),width,maxHeight});
     };
     reposition();window.addEventListener('resize',reposition);window.addEventListener('scroll',reposition,true);
     return ()=>{window.removeEventListener('resize',reposition);window.removeEventListener('scroll',reposition,true);};
-  },[open,portalMenu]);
+  },[open,portalMenu,menuMinWidth]);
   const renderMenu = (menu:ReactNode) => portalMenu && typeof document !== 'undefined' ? createPortal(menu,document.body) : menu;
 
   useEffect(() => {
@@ -123,7 +129,7 @@ export default function SearchableSelect({
   const trimmedQuery = query.trim();
   const filtered = useMemo(() => {
     if (!searching || !trimmedQuery) return source;
-    return source.filter(opt => matchesOption(opt.label, trimmedQuery));
+    return source.filter(opt => matchesOption(opt.label, trimmedQuery) || Boolean(selectionLabel && /^\+?\d+$/.test(trimmedQuery) && selectionLabel(opt.value).replace(/^\+/, "").startsWith(trimmedQuery.replace(/^\+/, ""))));
   }, [searching, trimmedQuery, source]);
 
   const showEmptyOption =
@@ -194,7 +200,7 @@ export default function SearchableSelect({
         onFocus={() => {
           if (disabled) return;
           setOpen(true);
-          setSearching(Boolean(query.trim()));
+          if(selectionLabel){setQuery("");setSearching(false);}else setSearching(Boolean(query.trim()));
           setActiveIndex(-1);
         }}
         onChange={(event) => {
@@ -274,7 +280,7 @@ export default function SearchableSelect({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (disabled) return;
-                setSearching(Boolean(query.trim()));
+          if(selectionLabel){setQuery(open ? labelForValue(value) : "");setSearching(false);}else setSearching(Boolean(query.trim()));
           setActiveGroup(null);
           setActiveIndex(-1);
           setOpen((current) => !current);
@@ -345,7 +351,7 @@ export default function SearchableSelect({
                       className={`${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
                       onClick={() => choose(opt)}
                     >
-                      {opt.label}
+                      {renderOption ? renderOption(opt) : opt.label}
                     </button>
                   );
                 })}
