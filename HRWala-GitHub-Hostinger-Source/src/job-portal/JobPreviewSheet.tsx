@@ -248,6 +248,11 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           <section className="job-summary">
             <div>
               <h1 id="job-preview-title">{job.title}</h1>
+              {(job.company || job.city) && <p className="job-summary-identity">
+                {job.company && <span className="job-summary-company">{job.company}</span>}
+                {job.company && job.city && <span className="job-summary-separator" aria-hidden="true">&middot;</span>}
+                {job.city && <span>{job.city}</span>}
+              </p>}
 
             </div>
             <div className="job-summary-action">

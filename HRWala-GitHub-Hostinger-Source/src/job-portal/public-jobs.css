@@ -2239,3 +2239,7 @@
 .job-preview-sheet .job-details dl>div.job-detail-wide{grid-column:1/-1;border-top:1px solid #cbd9e9;padding-top:14px}
 .job-preview-sheet .job-details dd{line-height:1.5;overflow-wrap:anywhere}
 .job-preview-sheet .job-details-heading{flex-wrap:wrap}
+
+.job-preview-sheet .job-summary .job-summary-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0;color:#526780;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.job-preview-sheet .job-summary-company{font-weight:600;color:#263e5a}
+.job-preview-sheet .job-summary-separator{color:#7c91ab}
