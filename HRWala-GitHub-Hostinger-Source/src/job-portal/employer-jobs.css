@@ -109,7 +109,7 @@
 
 /* Gentle row feedback without clipping the status menu. */
 .employer-jobs .ejobs-row,
-.employer-jobs .ejobs-row:last-child{border-radius:16px;transition:background-color 220ms ease}
+.employer-jobs .ejobs-row:last-child{border-radius:7px;transition:background-color 220ms ease}
 .employer-jobs .ejobs-title-btn h3{transition:color 220ms ease}
 @media(hover:hover){
  .employer-jobs .ejobs-row:hover{background-color:#f1f6fd}
