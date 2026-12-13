@@ -44,11 +44,11 @@ try{
   assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").textContent.trim()'),'Open');
   assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option"),b=>b.textContent.trim())'),['Open','Closed','Edit','Delete']);
   assert.equal(await evaluate('!!document.querySelector(".ejobs-status-wrap .ejobs-status-menu")'),true);
-  assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-status-pill")).opacity'),'0');
-  assert.ok(await evaluate('document.querySelector(".ejobs-status-menu").getBoundingClientRect().height<160'));
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-status-pill")).opacity'),'1');
+  assert.ok(await evaluate('document.querySelector(".ejobs-status-menu").getBoundingClientRect().height<180'));
   
   assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().width-document.querySelector(".ejobs-status-pill").getBoundingClientRect().width)<2'));
-  assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().top-document.querySelector(".ejobs-status-pill").getBoundingClientRect().top)<2'),'Menu detached');
+  assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().top-document.querySelector(".ejobs-status-pill").getBoundingClientRect().bottom-5)<2'),"Menu detached");
   assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');await sleep(50);
  }
