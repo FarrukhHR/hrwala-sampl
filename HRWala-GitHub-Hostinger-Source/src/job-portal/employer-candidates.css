@@ -266,3 +266,16 @@
  .employer-candidates .ecand-person-text strong{font-size:16px}
  .employer-candidates .ecand-status-cell{justify-content:flex-end}
 }
+
+/* Reserve a checkbox slot so hover never overlaps or shifts the portrait. */
+.employer-candidates .ecand-select-person{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:12px;padding-left:0;align-items:center}
+.employer-candidates .ecand-row-checkbox{position:static;left:auto;top:auto;transform:none;z-index:auto;width:18px;height:18px;margin:0;opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.employer-candidates .ecand-row:hover .ecand-row-checkbox,
+.employer-candidates .ecand-row:focus-within .ecand-row-checkbox,
+.employer-candidates .ecand-row-checkbox:checked{opacity:1;pointer-events:auto}
+.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:64px;height:64px;flex:0 0 64px;border-radius:50%;object-fit:cover}
+.employer-candidates .ecand-selection-footer{padding-top:12px;border-top:1px solid #e1e9f4}
+.employer-candidates .ecand-selection-footer .ecand-download-toolbar{margin:0;gap:8px;font-size:11px}
+.employer-candidates .ecand-selection-footer .ecand-download-toolbar button{padding:7px 10px;font-size:11px}
+@media(hover:none){.employer-candidates .ecand-row-checkbox{opacity:1;pointer-events:auto}}
+@media(max-width:800px){.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:56px;height:56px;flex-basis:56px}}

@@ -190,21 +190,31 @@ function StatusDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuPosition,setMenuPosition]=useState({top:0,left:0});
   const meta = APPLICATION_STATUS_META[status];
 
   useEffect(() => {
     if (!open) return;
     function handleOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !wrapRef.current?.contains(event.target)) {
+      if (event.target instanceof Node && !wrapRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
         setOpen(false);
       }
     }
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
+    function handleMove(event: Event) {
+      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return;
+      setOpen(false);
+    }
+    window.addEventListener("scroll",handleMove,true);
+    window.addEventListener("resize",handleMove);
     document.addEventListener("pointerdown", handleOutside);
     document.addEventListener("keydown", handleEscape);
     return () => {
+      window.removeEventListener("scroll",handleMove,true);
+      window.removeEventListener("resize",handleMove);
       document.removeEventListener("pointerdown", handleOutside);
       document.removeEventListener("keydown", handleEscape);
     };
@@ -219,7 +229,12 @@ function StatusDropdown({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Change application status for ${candidateName}, currently ${meta.label}`}
-        onClick={() => setOpen(current => !current)}
+        onClick={event => {
+          const rect=event.currentTarget.getBoundingClientRect();
+          const height=APPLICATION_STATUSES.length*34+12;
+          setMenuPosition({left:Math.max(8,Math.min(rect.right-160,window.innerWidth-168)),top:Math.max(8,rect.bottom+6+height>window.innerHeight?rect.top-height-6:rect.bottom+6)});
+          setOpen(current=>!current);
+        }}
       >
         <span>{meta.label}</span>
         {meta.caretSrc ? (
@@ -250,8 +265,8 @@ function StatusDropdown({
         )}
       </button>
 
-      {open ? (
-        <div className="ecand-status-menu" role="menu">
+      {open ? createPortal(
+        <div ref={menuRef} className="ecand-status-menu" role="menu" style={{position:"fixed",top:menuPosition.top,left:menuPosition.left,right:"auto",width:160,zIndex:1600,fontFamily:"DashboardPoppins,sans-serif"}}>
           {APPLICATION_STATUSES.map(option => {
             const optionMeta = APPLICATION_STATUS_META[option];
             return (
@@ -275,7 +290,7 @@ function StatusDropdown({
               </button>
             );
           })}
-        </div>
+        </div>,document.body
       ) : null}
     </div>
   );
@@ -473,21 +488,6 @@ export default function EmployerCandidates({
             </div>
           </header>
 
-          <div className="ecand-download-toolbar">
-            <>
-            <label><input type="checkbox" disabled={downloadBusy || !filteredApplications.length}
-              checked={filteredApplications.length > 0 && filteredApplications.every(app => selectedIds.includes(app.id))}
-              onChange={event => setSelectedIds(current => event.target.checked
-                ? Array.from(new Set([...current, ...filteredApplications.map(app => app.id)]))
-                : current.filter(id => !filteredApplications.some(app => app.id === id)))} /> Select all shown</label>
-            <span>{applications.filter(app => selectedIds.includes(app.id)).length} selected</span>
-            <button type="button" disabled={downloadBusy || !selectedIds.some(id => applications.some(app => app.id === id))} onClick={() => void downloadSelected()}>
-              {downloadBusy ? "Preparing downloads..." : "Download"}
-            </button>
-            <button type="button" disabled={downloadBusy || !selectedIds.length} onClick={() => setSelectedIds([])}>Clear selection</button>
-            </>
-          </div>
-          {downloadStatus && <p className="ecand-download-status" role="status">{downloadStatus}</p>}
 
           <div className="ecand-col-head" role="row">
             <span>Candidate</span>
@@ -529,8 +529,8 @@ export default function EmployerCandidates({
                           className="ecand-avatar"
                           src={photo}
                           alt={app.candidateName}
-                          width={44}
-                          height={44}
+                          width={64}
+                          height={64}
                         />
                       ) : (
                         <span className="ecand-initials" aria-hidden="true">
@@ -581,6 +581,24 @@ export default function EmployerCandidates({
               })
             )}
           </div>
+          {(selectedIds.length > 0 || downloadStatus) && <div className="ecand-selection-footer">
+          {selectedIds.length > 0 && <div className="ecand-download-toolbar">
+            <>
+            <label><input type="checkbox" disabled={downloadBusy || !filteredApplications.length}
+              checked={filteredApplications.length > 0 && filteredApplications.every(app => selectedIds.includes(app.id))}
+              onChange={event => setSelectedIds(current => event.target.checked
+                ? Array.from(new Set([...current, ...filteredApplications.map(app => app.id)]))
+                : current.filter(id => !filteredApplications.some(app => app.id === id)))} /> Select all shown</label>
+            <span>{applications.filter(app => selectedIds.includes(app.id)).length} selected</span>
+            <button type="button" disabled={downloadBusy || !selectedIds.some(id => applications.some(app => app.id === id))} onClick={() => void downloadSelected()}>
+              {downloadBusy ? "Preparing downloads..." : "Download"}
+            </button>
+            <button type="button" disabled={downloadBusy || !selectedIds.length} onClick={() => setSelectedIds([])}>Clear selection</button>
+            </>
+          </div>}
+          {downloadStatus && <p className="ecand-download-status" role="status">{downloadStatus}</p>}
+
+          </div>}
         </div>
 
         <aside className="ecand-filters" aria-label="ATS Filters">

@@ -199,3 +199,16 @@
  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{min-height:0;display:flex;flex-direction:column}
  .employer-dashboard[data-dashboard-section='jobs'] .employer-jobs{height:auto;flex:1;min-height:0}
 }
+
+/* Only applicant rows scroll; the section heading, columns and ATS panel stay put. */
+@media(min-width:1181px){
+ .employer-dashboard[data-dashboard-section='candidates'] main.dashboard-shell{height:calc(100dvh - 8.194444cqw - 24px)!important;min-height:0;align-items:stretch!important;overflow:hidden!important}
+ .employer-dashboard[data-dashboard-section='candidates'] .dashboard-content-transition{height:100%!important;min-height:0;overflow:hidden!important;box-sizing:border-box}
+ .employer-dashboard[data-dashboard-section='candidates'] .dashboard-content-panel.is-active{height:100%!important;min-height:0;overflow:hidden!important}
+ .employer-dashboard[data-dashboard-section='candidates'] .employer-candidates{height:100%!important;min-height:0;overflow:hidden!important}
+ .employer-dashboard[data-dashboard-section='candidates'] .employer-candidates-layout{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+ .employer-dashboard[data-dashboard-section='candidates'] .ecand-main{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;overflow:hidden}
+ .employer-dashboard[data-dashboard-section='candidates'] .ecand-col-head{margin-bottom:0}
+ .employer-dashboard[data-dashboard-section='candidates'] .ecand-list{height:auto!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin}
+ .employer-dashboard[data-dashboard-section='candidates'] .ecand-filters{height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box}
+}
