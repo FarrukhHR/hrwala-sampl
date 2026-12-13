@@ -67,7 +67,13 @@ export async function submitJobApplication(
     const { error } = await supabase.storage
       .from("hrwala-application-cvs")
       .upload(cvPath, cv, { contentType: cvFormat.contentType, upsert: false });
-    if (error) throw new Error("Your CV could not be uploaded. Please try again.");
+    if (error) {
+      const detail = error.message?.trim();
+      if (/mime|type|bucket|size|limit/i.test(detail || "")) {
+        throw new Error("The CV storage rejected this file. Please upload a valid PDF or Word CV up to 4 MB.");
+      }
+      throw new Error(detail ? `Your CV could not be uploaded: ${detail}` : "Your CV could not be uploaded. Please try again.");
+    }
   }
   const { error } = await supabase
     .from("hrwala_job_applications")
