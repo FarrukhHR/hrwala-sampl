@@ -3,7 +3,6 @@ import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
 import "./employer-jobs.css";
 import { jobTypeLabel } from "./job-format";
-import { employeeSearchHref } from "./employee-search";
 
 type Props = {
   jobs: PostedJobRecord[];
@@ -115,8 +114,6 @@ export default function EmployerJobs({
                 .filter(Boolean)
                 .join(" · ");
 
-              const searchHref = employeeSearchHref(job);
-
               return (
                 <article key={job.id} className="ejobs-row">
                   <div className="ejobs-title-cell">
@@ -204,46 +201,6 @@ export default function EmployerJobs({
                   <div className="ejobs-action-cell">
 <div className="ejobs-action-links"><button type="button" className="ejobs-mini-action" onClick={()=>onViewJob(job)}>View job</button>
 <button type="button" className="ejobs-mini-action" onClick={()=>onEditJob(job)}>Edit job</button></div>
-                    <a
-                      className="ejobs-search-employees"
-                      href={searchHref}
-                      aria-disabled={!candidateAccessEnabled}
-                      aria-label={`Search candidate for ${job.jobTitle}`}
-                      onClick={(event) => {
-                        if (!candidateAccessEnabled) {
-                          event.preventDefault();
-                          return;
-                        }
-                        if (
-                          event.defaultPrevented ||
-                          event.button !== 0 ||
-                          event.metaKey ||
-                          event.ctrlKey ||
-                          event.shiftKey ||
-                          event.altKey
-                        ) {
-                          return;
-                        }
-                        event.preventDefault();
-                        history.pushState({}, "", searchHref);
-                        window.dispatchEvent(new PopStateEvent("popstate"));
-                        window.scrollTo({ top: 0, behavior: "auto" });
-                      }}
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        aria-hidden="true"
-                      >
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-3.5-3.5" />
-                      </svg>
-                      <span>Find candidates</span>
-                    </a>
                   </div>
                 </article>
               );
