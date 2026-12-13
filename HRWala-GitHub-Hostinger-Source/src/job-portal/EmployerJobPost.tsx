@@ -57,7 +57,7 @@ type Props = {
 const STORAGE_KEY = "hrwala-employer-jobs";
 
 export function formatJobDeadline(isoDate: string) {
-  const clean = isoDate.trim();
+  const clean = (isoDate || "").trim();
   if (!clean) return "Not specified";
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
   if (!match) return clean;
@@ -235,7 +235,12 @@ function mergeBenefits(current: string, incoming: string) {
   return items.join(', ');
 }
 
-function trimDraft(draft: JobPostDraft): JobPostDraft {
+function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
+  // Stored jobs can predate newer fields; never call string helpers on missing data.
+  const draft=Object.fromEntries(Object.entries(emptyJobDraft).map(([key,fallback])=>{
+    const value=rawDraft[key as keyof JobPostDraft];
+    return [key,typeof value==="string"?value:typeof value==="number"?String(value):fallback];
+  })) as JobPostDraft;
   return {
     jobTitle: draft.jobTitle.trim(),
     experienceYears: draft.experienceYears.trim(),
@@ -277,14 +282,14 @@ export default function EmployerJobPost({
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
   // New posts never restore another post or an earlier clone automatically.
-  const [draft, setDraft] = useState<JobPostDraft>(() => ({ ...emptyJobDraft }));
+  const [draft, setDraft] = useState<JobPostDraft>(() => trimDraft(editJob || emptyJobDraft));
   const [benefitInput, setBenefitInput] = useState('');
   const benefits = parseBenefits(draft.benefits);
-  function useJob(job: PostedJobRecord) {
+  function applyJob(job: PostedJobRecord) {
     setGuidedComplete(true);setGuidedReady(true);
     const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setCloneSource(job.id);setStep("form");
   }
-  useEffect(()=>{if(editJob)useJob(editJob);},[editJob?.id]);
+  useEffect(()=>{if(editJob)applyJob(editJob);},[editJob?.id]);
 
   function addBenefits(value: string) {
     setDraft(current => ({ ...current, benefits: mergeBenefits(current.benefits, value) }));
@@ -354,8 +359,8 @@ export default function EmployerJobPost({
       postedAt: editJob?.postedAt || new Date().toISOString(),
       companyName: companyName.trim() || "HRwala Employer",
       status: editJob?.status || "Open",
-      viewedApplicants: 0,
-      newApplicants: 0,
+      viewedApplicants: editJob?.viewedApplicants ?? 0,
+      newApplicants: editJob?.newApplicants ?? 0,
     };
     await onJobPosted(record);
     sessionStorage.removeItem(draftKey);
@@ -499,7 +504,7 @@ export default function EmployerJobPost({
             Back
           </button>
           <button type="button" className="ejp-primary-btn" onClick={() => void handlePost()} disabled={posting}>
-            {posting ? "Publishing..." : "Post"}
+            {posting ? (editJob ? "Saving..." : "Publishing...") : (editJob ? "Update job" : "Post")}
           </button>
         </div>
       </section>
@@ -547,7 +552,7 @@ export default function EmployerJobPost({
           <SearchableSelect name="cloneJob" label="Clone a Job" value={cloneSource}
             options={jobs.map(job=>({value:job.id,label:`${job.jobTitle}${job.location ? ` - ${job.location}` : ''} - ${job.status}`}))}
             placeholder="Clone a Job" allowCustom={false} portalMenu
-            disabled={!jobs.length} onChange={id=>{const job=jobs.find(item=>item.id===id);if(job)useJob(job);}} />
+            disabled={!jobs.length} onChange={id=>{const job=jobs.find(item=>item.id===id);if(job)applyJob(job);}} />
           {!jobs.length && <small>No jobs available to clone</small>}
         </div>}
       </div>
@@ -845,7 +850,7 @@ export default function EmployerJobPost({
 
         {guidedReady && <div className="ejp-form-actions">
           <button type="submit" className="ejp-primary-btn">
-            Create
+            {editJob ? "Review changes" : "Create"}
           </button>
         </div>}
       </form>

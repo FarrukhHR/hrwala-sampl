@@ -1266,7 +1266,7 @@ export default function EmployerDashboard() {
               applications={applications}
               candidateAccessEnabled={candidateAccessEnabled}
               fallbackCompanyName={savedProfile.companyName}
-              onEditJob={job=>{setEditJob(job);selectSection(1);}}
+              onEditJob={job=>{setNotice(null);setEditJob(job);selectSection(1);window.scrollTo({top:0,behavior:"auto"});}}
               onViewJob={setViewJob}
               onDeleteJob={handleJobDelete}
               onPostJob={() => {setEditJob(null);setNewPostVersion(version=>version+1);selectSection(1);}}
