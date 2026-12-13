@@ -59,7 +59,8 @@
 .ejobs-col-head{min-height:42px;padding:9px 14px;border:0;border-radius:7px;background:#0144ab;color:#fff;font:700 14px/1.5 DashboardPoppins,sans-serif}
 .ejobs-row{min-height:80px;margin:0 14px;padding:19px 0;border:0;border-bottom:1px solid #dce5f1;border-radius:0;background:#fff}
 .ejobs-row:last-child{border-bottom:1px solid #dce5f1;border-radius:0}
-.ejobs-title-btn h3{font:700 17px/1.45 DashboardPoppins,sans-serif;color:#111}
+.ejobs-title-btn h3{font:700 19px/1.35 DashboardPoppins,sans-serif;color:#111}
+.ejobs-title-btn .ejobs-meta{margin:5px 0 0;font:400 12px/1.4 DashboardPoppins,sans-serif;color:#718098}
 .ejobs-cell{font-size:14px}.ejobs-count-btn{font:500 14px/1.5 DashboardPoppins,sans-serif;color:#192d49}
 .ejobs-status-pill{min-width:86px;height:32px;padding:0 13px;border:0;border-radius:999px;font:600 13px/1 DashboardPoppins,sans-serif}
 .ejobs-status-pill.is-open{background:#e5f4ec;color:#216540}.ejobs-status-pill.is-closed{background:#edf0f5;color:#536477}

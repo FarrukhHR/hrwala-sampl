@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
+import { jobTypeLabel, jobWorkMode } from "./job-format";
 import "./employer-jobs.css";
 
 type Props = {
@@ -112,6 +113,8 @@ export default function EmployerJobs({
                 ? jobApps.filter(app => app.status === "Applied").length
                 : (job.newApplicants ?? 0);
               const appliedCount=jobApps.length || viewedCount + newCount;
+              const workMode = jobWorkMode(job.jobType, job.location);
+              const meta = [jobTypeLabel(job.jobType), workMode].filter(Boolean).join(" · ");
 
               return (
                 <article key={job.id} className="ejobs-row">
@@ -122,6 +125,7 @@ export default function EmployerJobs({
                       onClick={() => onViewJob(job)}
                     >
                       <h3>{job.jobTitle}</h3>
+                      {meta && <p className="ejobs-meta">{meta}</p>}
                     </button>
                   </div>
 
@@ -172,6 +176,7 @@ export default function EmployerJobs({
                       {menuOpen ? createPortal(
                         <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`} style={{position:"fixed",top:actionMenuPosition.top,left:actionMenuPosition.left,width:actionMenuPosition.width}}>
                           {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={job.status===option} className={`ejobs-status-option${job.status===option?" is-selected":""}`} onClick={()=>{onChangeStatus(job.id,option);setOpenMenuId(null);}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
+                          <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onViewJob(job);}}>View job</button>
                           <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
                           <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
                             if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
