@@ -44,6 +44,8 @@ try{
   assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").textContent.trim()'),'Open');
   assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option"),b=>b.textContent.trim())'),['Open','Closed','Edit','Delete']);
   assert.equal(await evaluate('!!document.querySelector(".ejobs-status-wrap .ejobs-status-menu")'),true);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-status-menu")).backgroundColor'),await evaluate('getComputedStyle(document.querySelector(".ejobs-status-pill")).backgroundColor'));
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-status-menu")).boxShadow'),'none');
   assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().width-document.querySelector(".ejobs-status-pill").getBoundingClientRect().width)<2'));
   assert.ok(await evaluate('Math.abs(document.querySelector(".ejobs-status-menu").getBoundingClientRect().top-document.querySelector(".ejobs-status-pill").getBoundingClientRect().bottom)<2'),'Menu detached');
   assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
@@ -54,7 +56,7 @@ try{
  assert.equal(await evaluate('window.lastStatus'),'Closed');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").textContent.trim()'),'Closed');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").classList.contains("is-closed")'),true);
  await evaluate('window.rejectNext=true;document.querySelector(".ejobs-status-pill").click()');await sleep(50);
  await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option")).find(b=>b.textContent==="Open").click()');await sleep(250);
- assert.equal(await evaluate('!!document.querySelector(".ejobs-status-menu")'),true,'Failed save should allow retry');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").disabled'),false);
+ assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").textContent.trim()'),'Closed','Failed optimistic save should restore prior status');assert.equal(await evaluate('document.querySelector(".ejobs-status-pill").disabled'),false);await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(50);
  await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option")).find(b=>b.textContent==="Open").click()');await sleep(250);assert.equal(await evaluate('window.lastStatus'),'Open');
  await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(50);await evaluate('Array.from(document.querySelectorAll(".ejobs-status-option")).find(b=>b.textContent==="Edit").click()');assert.equal(await evaluate('window.didEdit'),true);
  await evaluate('document.querySelector(".ejobs-status-pill").click()');await sleep(50);await evaluate('document.querySelector(".is-delete").click()');await sleep(50);assert.equal(await evaluate('!!window.didDelete'),false);await evaluate('document.querySelector(".is-delete").click()');await sleep(100);assert.equal(await evaluate('window.didDelete'),true);
