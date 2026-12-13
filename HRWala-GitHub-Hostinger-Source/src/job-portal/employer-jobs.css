@@ -11,7 +11,7 @@
 .employer-jobs button:disabled,.employer-jobs [aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .employer-jobs :is(button,a):focus-visible{outline:2px solid #0144ab;outline-offset:3px}
 .ejobs-table-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
-.ejobs-col-head,.ejobs-row{display:grid;grid-template-columns:minmax(180px,1fr) 125px 70px 70px 85px 92px 108px;gap:12px;align-items:center}
+.ejobs-col-head,.ejobs-row{display:grid;grid-template-columns:minmax(180px,1fr) 150px 110px 110px 100px 108px;gap:12px;align-items:center}
 .ejobs-col-head{padding:13px 18px;background:#0144ab;border:1px solid #0144ab;border-radius:10px;font:600 12px/1.4 DashboardPoppins,sans-serif;color:#fff}
 .ejobs-col-head .ejobs-col-count{text-align:center}
 .ejobs-col-count,.ejobs-col-status{text-align:center}
@@ -31,9 +31,9 @@
 .employer-jobs .ejobs-application-split{display:block;margin-top:3px;font:400 10px/1.5 DashboardPoppins,sans-serif;white-space:nowrap;color:#718098}
 .ejobs-status-cell{display:flex;justify-content:center}
 .ejobs-status-wrap{position:relative;display:inline-flex}
-.ejobs-status-pill{min-width:96px;height:36px;padding:0 10px;border:1px solid #c8daf5;background:#f4f8ff;color:#0144ab;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1 DashboardPoppins,sans-serif;cursor:pointer}
-.ejobs-status-pill.is-open{background:#edf8f1;color:#247347;border-color:#d4ebdc}
-.ejobs-status-pill.is-closed{background:#f3f5f8;color:#58677b;border-color:#e3e8ef}
+.ejobs-status-pill{min-width:88px;height:30px;padding:0 13px;border:1px solid transparent;background:#edf0f4;color:#58677b;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1 DashboardPoppins,sans-serif;cursor:pointer}
+.ejobs-status-pill.is-open{background:#e5f4eb;color:#216540}
+.ejobs-status-pill.is-closed{background:#edf0f4;color:#58677b}
 .ejobs-status-caret{width:16px;height:16px;transform:rotate(180deg);transition:transform .15s}
 .ejobs-status-wrap.is-menu-open .ejobs-status-caret{transform:rotate(0)}
 .ejobs-status-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:124px;padding:5px;border:1px solid #d5e1f0;border-radius:8px;background:#fff;box-shadow:0 6px 20px #192d491a;display:flex;flex-direction:column;gap:2px}
@@ -53,8 +53,8 @@
 @container(max-width:950px){
  .ejobs-col-head{display:none}
  .ejobs-list{display:flex;flex-direction:column;gap:16px;overflow:visible}
- .ejobs-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;border:1px solid #dce6f3;border-radius:10px;padding:20px}
- .ejobs-title-cell{grid-column:1/3}
+ .ejobs-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px;border:1px solid #dce6f3;border-radius:10px;padding:20px}
+ .ejobs-title-cell{grid-column:1/4}
  .ejobs-status-cell{grid-column:3;grid-row:1;justify-content:flex-end;align-self:start}
  .ejobs-cell{display:flex;flex-direction:column;gap:5px;text-align:left;border-top:1px solid #e9eef6;padding-top:12px}
  .ejobs-cell::before{content:attr(data-label);font:500 11px/1.4 DashboardPoppins,sans-serif;color:#718098}
@@ -77,9 +77,17 @@
 .ejobs-status-option.is-delete{color:#b42318;border-top:1px solid #e9eef6;margin-top:3px;border-radius:0}
 .ejobs-status-option.is-delete:hover{background:#fff1f0}
 @container(max-width:950px){
- .ejobs-title-cell{grid-column:1/3}
+ .ejobs-title-cell{grid-column:1/4}
  .ejobs-status-cell{grid-column:1/3;grid-row:2;justify-content:flex-start}
- .employer-jobs .ejobs-action-cell{grid-column:3;grid-row:1/3;border:0;padding:0;align-self:start;justify-content:flex-end}
- .ejobs-cell{grid-row:3}
+ .employer-jobs .ejobs-action-cell{grid-column:4;grid-row:1;border:0;padding:0;align-self:start;justify-content:flex-end}
+ .ejobs-cell{grid-row:2}
  .ejobs-status-menu{min-width:140px}
+}
+
+@container(max-width:480px){
+ .ejobs-cell{font-size:11px}.ejobs-cell::before{font-size:10px}.ejobs-count-btn{font-size:14px}
+ .ejobs-cell-deadline{grid-column:1/3;grid-row:2}
+ .ejobs-cell[data-label="Viewed"]{grid-column:3;grid-row:2}
+ .ejobs-cell[data-label="Applied"]{grid-column:1/3;grid-row:3}
+ .ejobs-cell[data-label="New"]{grid-column:3/5;grid-row:3}
 }
