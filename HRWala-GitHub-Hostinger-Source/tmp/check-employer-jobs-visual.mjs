@@ -36,7 +36,7 @@ try{
   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await sleep(150);
   assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false,'Overflow at '+width);
   assert.equal(await evaluate('document.querySelector(".ejobs-action-cell").getBoundingClientRect().right<=innerWidth'),true,'Actions clipped at '+width);
-  if(width===1440){assert.ok(await evaluate('document.querySelector(".ejobs-row").getBoundingClientRect().height<85'));assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-row")).display'),'grid');const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(path.join(dir,'employer-jobs-refined.png'),Buffer.from(shot.result.data,'base64'));}
+  if(width===1440){assert.ok(await evaluate('document.querySelector(".ejobs-row").getBoundingClientRect().height<85'));assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-row")).display'),'grid');assert.equal(await evaluate('getComputedStyle(document.querySelector(".ejobs-row")).paddingLeft'),'14px');await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:400,y:215});await sleep(300);const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(path.join(dir,'employer-jobs-refined.png'),Buffer.from(shot.result.data,'base64'));}
  }
  console.log('PASS layout: title-only rows, blue header, compact rows and no horizontal overflow at 1440, 1024, 768 and 390px.');
 }finally{socket?.close();browser?.kill();server.closeAllConnections();server.close()}
