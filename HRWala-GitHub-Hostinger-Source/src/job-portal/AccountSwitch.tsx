@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { switchLinkedAccount } from "./account-controls";
+import "./account-switch.css";
 export default function AccountSwitch({ role }: { role: "candidate" | "employer" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
-    <section className="account-switch">
+    <section className="account-switch" aria-busy={busy}>
       <div>
         <h3>Switch account</h3>
         <p>Link a separate email once, then switch between your accounts.</p>
@@ -32,7 +33,7 @@ export default function AccountSwitch({ role }: { role: "candidate" | "employer"
           </button>
         ))}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="account-switch-error" role="alert">{error}</p>}
       {busy &&
         createPortal(
           <div className="account-switch-overlay" role="status">

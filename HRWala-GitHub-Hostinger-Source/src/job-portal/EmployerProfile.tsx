@@ -117,8 +117,12 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
           )}
         </div>
         <div className="employer-identity-text">
-          <h1><span>{name}</span>{hasNtn && <span className="employer-ntn-badge" role="img" aria-label="NTN provided" title="NTN provided">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 1.5 2.7 1.7 3.2.1 1.5 2.8 2.6 1.8-.5 3.1.5 3.1-2.6 1.8-1.5 2.8-3.2.1L12 22.5l-2.7-1.7-3.2-.1-1.5-2.8L2 16.1l.5-3.1L2 9.9l2.6-1.8 1.5-2.8 3.2-.1L12 1.5Z" fill="currentColor"/><path d="m7.5 12 3 3 6-6" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <h1><span>{name}</span>{hasNtn && <span className="employer-ntn-badge" role="img" aria-label="NTN verified" title="NTN verified">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.25" fill="#1685ed"/>
+              <circle cx="12" cy="12" r="9.25" stroke="#fff" strokeWidth="1.25"/>
+              <path d="m7.3 12.2 3.05 3.05 6.35-6.5" stroke="#fff" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
           </span>}</h1>
           <p>{subtitle}</p>
         </div>

@@ -41,9 +41,9 @@
   text-align:left;cursor:pointer
 }
 .ecand-person-btn:hover strong{color:#0144ab;text-decoration:underline;text-underline-offset:3px}
-.ecand-avatar{width:44px;height:44px;border-radius:22px;object-fit:cover;flex-shrink:0;display:block}
+.ecand-avatar{width:56px;height:56px;border-radius:28px;object-fit:cover;flex-shrink:0;display:block}
 .ecand-initials{
-  width:44px;height:44px;border-radius:22px;flex-shrink:0;display:grid;place-items:center;
+  width:56px;height:56px;border-radius:28px;flex-shrink:0;display:grid;place-items:center;
   background:#e0ebfa;color:#203550;font: 800 16px/1 DashboardPoppins,sans-serif
 }
 .ecand-person-text{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -229,7 +229,8 @@
 .ecand-download-toolbar button:disabled{opacity:.5;cursor:default}
 .ecand-download-toolbar button:first-of-type{background:#0144ab;color:white}
 .ecand-download-status{margin:0 0 12px;color:#40526a;font-size:12px}
-.ecand-select-person{display:flex;align-items:center;gap:10px;min-width:0}
+.ecand-select-person{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding-left:10px}
+.ecand-row-checkbox{position:absolute;left:-1px;top:50%;z-index:3;width:18px;height:18px;margin:0;transform:translateY(-50%);flex-shrink:0;accent-color:#0144ab;cursor:pointer;background:#fff;border-radius:4px}
 .ecand-select-person>input,.ecand-download-toolbar input{width:17px;height:17px;flex-shrink:0;accent-color:#0144ab;cursor:pointer}
 .ecand-select-person .ecand-person-btn{flex:1}
 @media(max-width:800px){.ecand-select-person{grid-column:1/-1}}

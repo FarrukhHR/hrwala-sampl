@@ -290,7 +290,6 @@ export default function EmployerCandidates({
   onChangeStatus,
 }: Props) {
   const [filters, setFilters] = useState<AtsFilters>(emptyFilters);
-  const [multiple, setMultiple] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState("");
@@ -475,8 +474,7 @@ export default function EmployerCandidates({
           </header>
 
           <div className="ecand-download-toolbar">
-            <label><input type="checkbox" checked={multiple} onChange={event=>{setMultiple(event.target.checked);setSelectedIds([]);}} /> Select multiple</label>
-            {multiple && <>
+            <>
             <label><input type="checkbox" disabled={downloadBusy || !filteredApplications.length}
               checked={filteredApplications.length > 0 && filteredApplications.every(app => selectedIds.includes(app.id))}
               onChange={event => setSelectedIds(current => event.target.checked
@@ -487,7 +485,7 @@ export default function EmployerCandidates({
               {downloadBusy ? "Preparing downloads..." : "Download"}
             </button>
             <button type="button" disabled={downloadBusy || !selectedIds.length} onClick={() => setSelectedIds([])}>Clear selection</button>
-            </>}
+            </>
           </div>
           {downloadStatus && <p className="ecand-download-status" role="status">{downloadStatus}</p>}
 
@@ -519,8 +517,8 @@ export default function EmployerCandidates({
                 return (
                   <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}`}>
                     <div className="ecand-select-person">
-                    {multiple && <input type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
-                      checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />}
+                    <input className="ecand-row-checkbox" type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
+                      checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />
                     <button
                       type="button"
                       className="ecand-person-btn"

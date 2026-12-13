@@ -1,0 +1,18 @@
+/* Use the same heading, spacing and row alignment as other Account settings. */
+:is(.employer-settings,.candidate-settings) .account-switch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 24px;margin:14px 0 0;padding:20px 0 10px;border:0;border-radius:0;background:transparent;font-family:DashboardPoppins,sans-serif}
+:is(.employer-settings,.candidate-settings) .account-switch h3{margin:0;color:#000;font:800 20px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.4px}
+:is(.employer-settings,.candidate-settings) .account-switch p{margin:6px 0 0;font:400 13px/1.5 DashboardPoppins,sans-serif;color:#757575}
+:is(.employer-settings,.candidate-settings) .account-role-toggle{display:inline-flex;align-items:stretch;gap:4px;padding:4px;border:1px solid #dce6f3;border-radius:9px;background:#f1f5fc;justify-self:end}
+:is(.employer-settings,.candidate-settings) .account-role-toggle button{min-width:108px;min-height:36px;padding:8px 15px;border:0;border-radius:6px;background:transparent;color:#526780;font:600 13px/1.4 DashboardPoppins,sans-serif;cursor:pointer;transition:background-color 160ms ease,color 160ms ease}
+:is(.employer-settings,.candidate-settings) .account-role-toggle button:hover:not(:disabled){background:#e1ebfa;color:#0144ab}
+:is(.employer-settings,.candidate-settings) .account-role-toggle button[aria-pressed="true"]{background:#0144ab;color:#fff;opacity:1;cursor:default}
+:is(.employer-settings,.candidate-settings) .account-role-toggle button:disabled:not([aria-pressed="true"]){opacity:.55;cursor:wait}
+:is(.employer-settings,.candidate-settings) .account-role-toggle button:focus-visible{outline:2px solid #0144ab;outline-offset:2px}
+:is(.employer-settings,.candidate-settings) .account-switch .account-switch-error{grid-column:1/-1;margin:0;color:#b42318}
+@media(max-width:800px){
+ :is(.employer-settings,.candidate-settings) .account-switch{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px;padding:18px 0 6px}
+ :is(.employer-settings,.candidate-settings) .account-switch h3{font-size:16px;letter-spacing:-.2px}
+ :is(.employer-settings,.candidate-settings) .account-role-toggle{justify-self:start;max-width:100%}
+ :is(.employer-settings,.candidate-settings) .account-role-toggle button{min-width:100px}
+}
+@media(prefers-reduced-motion:reduce){:is(.employer-settings,.candidate-settings) .account-role-toggle button{transition:none}}
