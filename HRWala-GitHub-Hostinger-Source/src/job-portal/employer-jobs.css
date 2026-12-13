@@ -87,24 +87,20 @@
  .ejobs-cell{font-size:12px}
 }
 
-/* The button and expanded options share one status-coloured surface. */
+/* Compact select: the option list opens at the control, without a repeated header. */
 .ejobs-row:has(.is-menu-open){position:relative;z-index:30}
-.ejobs-status-wrap{width:120px;max-width:100%;--action-bg:#edf0f5;--action-ink:#536477;--action-border:#dce3ec;--action-hover:#e1e7ef}
-.ejobs-status-wrap:has(>.is-open){--action-bg:#e5f4ec;--action-ink:#216540;--action-border:#cfe6d9;--action-hover:#d5ebdf}
+.ejobs-status-wrap{width:116px;max-width:100%}
 .ejobs-status-wrap.is-menu-open{z-index:31}
-.ejobs-status-wrap .ejobs-status-pill{width:100%;min-width:0;background:var(--action-bg);color:var(--action-ink);border:1px solid transparent;box-shadow:none;box-sizing:border-box}
-.ejobs-status-wrap.is-menu-open .ejobs-status-pill{border-color:var(--action-border);border-bottom-color:transparent;border-radius:12px 12px 0 0;box-shadow:none}
-.ejobs-status-wrap .ejobs-status-menu.is-action-menu{position:absolute;top:calc(100% - 1px);right:0;left:auto;width:100%;min-width:100%;box-sizing:border-box;margin:0;padding:5px 5px 6px;border:1px solid var(--action-border);border-top:0;border-radius:0 0 12px 12px;background:var(--action-bg);color:var(--action-ink);box-shadow:none;gap:0;font-family:DashboardPoppins,sans-serif}
-.ejobs-status-wrap .ejobs-status-option{min-height:34px;padding:8px 9px;font:500 12px/1.4 DashboardPoppins,sans-serif;border-radius:7px;background:transparent;color:var(--action-ink)}
-.ejobs-status-wrap .ejobs-status-option.is-selected{font-weight:600;background:var(--action-hover);color:var(--action-ink)}
-.ejobs-status-wrap .ejobs-status-option:hover{background:var(--action-hover);color:var(--action-ink)}
-.ejobs-status-wrap .ejobs-status-option.is-delete{color:#b42318;border-top:0;margin-top:0;border-radius:6px}
-.ejobs-status-wrap .ejobs-status-option.is-delete:hover{background:var(--action-hover)}
-
-.ejobs-status-wrap .ejobs-status-option{transition:background-color 120ms ease;color:var(--action-ink);gap:8px}
-.ejobs-status-wrap .ejobs-status-option.is-selected::after{content:"";width:5px;height:9px;margin-left:auto;margin-right:3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.ejobs-status-wrap .ejobs-status-option[role="menuitem"]{padding-left:24px}
-.ejobs-status-wrap .ejobs-status-option[role="menuitemradio"]+[role="menuitem"]{border-top:1px solid var(--action-border);border-radius:0;margin-top:5px;padding-top:10px}
+.ejobs-status-wrap .ejobs-status-pill{width:100%;height:32px;min-width:0;border:0;box-shadow:none;box-sizing:border-box}
+.ejobs-status-wrap.is-menu-open .ejobs-status-pill{opacity:0}
+.ejobs-status-wrap .ejobs-status-menu.is-action-menu{position:absolute;top:0;right:0;left:auto;width:100%;min-width:100%;box-sizing:border-box;margin:0;padding:4px;border:1px solid #d4e0ee;border-radius:8px;background:#fff;color:#263e5a;box-shadow:0 4px 12px #19334d14;gap:0;font-family:DashboardPoppins,sans-serif}
+.ejobs-status-wrap .ejobs-status-option{min-height:30px;padding:6px 8px;font:500 12px/1.4 DashboardPoppins,sans-serif;border-radius:4px;background:transparent;color:#344861;gap:7px;transition:background-color 120ms ease}
+.ejobs-status-wrap .ejobs-status-option.is-selected{font-weight:600;background:#eef4fc;color:#0144ab}
+.ejobs-status-wrap .ejobs-status-option:hover{background:#eef4fc;color:#0144ab}
+.ejobs-status-wrap .ejobs-status-option.is-selected::after{content:"";width:4px;height:7px;margin-left:auto;margin-right:2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.ejobs-status-wrap .ejobs-status-option[role="menuitem"]{padding-left:22px}
+.ejobs-status-wrap .ejobs-status-option[role="menuitemradio"]+[role="menuitem"]{border-top:1px solid #e3eaf3;border-radius:0;margin-top:4px;padding-top:8px}
+.ejobs-status-wrap .ejobs-status-option.is-delete{color:#b42318;border-top:0;margin-top:0;border-radius:4px}
+.ejobs-status-wrap .ejobs-status-option.is-delete:hover{background:#fff1f0}
 .ejobs-status-wrap .ejobs-status-option:focus-visible{outline:2px solid #0144ab;outline-offset:-2px}
-.ejobs-status-wrap .ejobs-status-pill{height:34px}
 @container(max-width:480px){.ejobs-status-wrap{width:108px}}
