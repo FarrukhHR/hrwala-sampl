@@ -303,3 +303,14 @@
  .employer-candidates .ecand-avatar-button,.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:64px;height:64px;flex-basis:64px}
  .ecand-modal-body{padding:0}
 }
+
+/* Selecting one candidate enables row selection while names still open profiles. */
+.employer-candidates.is-selecting .ecand-row-checkbox{opacity:1;pointer-events:auto}
+.employer-candidates.is-selecting .ecand-row{cursor:pointer}
+.employer-candidates .ecand-row.is-selected{background:#edf4ff}
+.employer-candidates .ecand-person-text strong,.employer-candidates .ecand-row.is-seen .ecand-person-text strong{font-size:18px}
+.employer-candidates .ecand-avatar-button,.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:72px;height:72px;flex-basis:72px}
+@media(max-width:800px){
+ .employer-candidates .ecand-person-text strong,.employer-candidates .ecand-row.is-seen .ecand-person-text strong{font-size:17px}
+ .employer-candidates .ecand-avatar-button,.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:56px;height:56px;flex-basis:56px}
+}

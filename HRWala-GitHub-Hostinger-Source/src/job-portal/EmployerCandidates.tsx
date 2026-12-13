@@ -425,6 +425,11 @@ export default function EmployerCandidates({
   }
 
 
+  function toggleCandidate(id:string) {
+    if(downloadBusy)return;
+    setSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
+  }
+
   function openCandidateProfile(app: JobApplication) {
     if (app.status === "Applied") {
       onChangeStatus(app.id, "Viewed");
@@ -465,7 +470,7 @@ export default function EmployerCandidates({
   }
 
   return (
-    <section className="employer-candidates" aria-label="Candidates">
+    <section className={`employer-candidates${selectedIds.length ? " is-selecting" : ""}`} aria-label="Candidates">
       <div className="employer-candidates-layout">
         <div className="ecand-main">
           <header className="ecand-head">
@@ -516,18 +521,26 @@ export default function EmployerCandidates({
                 const subtitle = [app.candidateCity, app.candidateHeadline].filter(Boolean).join(" · ");
 
                 return (
-                  <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}`}>
+                  <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}${selectedIds.includes(app.id) ? " is-selected" : ""}`}
+                    tabIndex={selectedIds.length>0 ? 0 : undefined}
+                    aria-label={`${app.candidateName}, ${app.jobTitle}`}
+                    onClick={event=>{
+                      if(!selectedIds.length || downloadBusy)return;
+                      if(event.target instanceof Element && event.target.closest('button,input,a,select,textarea,[role="menu"]'))return;
+                      toggleCandidate(app.id);
+                    }}
+                    onKeyDown={event=>{if(event.target===event.currentTarget && selectedIds.length>0 && (event.key===" " || event.key==="Enter")){event.preventDefault();toggleCandidate(app.id);}}}>
                     <div className="ecand-select-person">
                     <input className="ecand-row-checkbox" type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
                       checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />
                     <div className="ecand-person-details">
-                      <button type="button" className="ecand-avatar-button" aria-label={`Open ${app.candidateName} profile`} onClick={()=>openCandidateProfile(app)}>
-                        {photo ? <img className="ecand-avatar" src={photo} alt={app.candidateName} width={80} height={80}/> : <span className="ecand-initials" aria-hidden="true">{initials}</span>}
+                      <button type="button" className="ecand-avatar-button" aria-label={selectedIds.length ? `Select ${app.candidateName}` : `Open ${app.candidateName} profile`} onClick={()=>selectedIds.length ? toggleCandidate(app.id) : openCandidateProfile(app)}>
+                        {photo ? <img className="ecand-avatar" src={photo} alt={app.candidateName} width={72} height={72}/> : <span className="ecand-initials" aria-hidden="true">{initials}</span>}
                       </button>
                       <div className="ecand-person-text">
                         <div className="ecand-name-row">
                           <button type="button" className="ecand-name-button" onClick={()=>openCandidateProfile(app)}><strong>{app.candidateName}</strong></button>
-                          <button type="button" className="ecand-download-icon ecand-person-download" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
+
                         </div>
                         <small>{subtitle || "Candidate profile"}</small>
                         <span className="ecand-person-meta">
@@ -543,7 +556,7 @@ export default function EmployerCandidates({
                         type="button"
                         className="ecand-applied-btn"
                         title={`Filter candidates who applied for ${app.jobTitle}`}
-                        onClick={() =>
+                        onClick={() => selectedIds.length ? toggleCandidate(app.id) :
                           onSelectJobFilter({
                             jobId: app.jobId,
                             jobTitle: app.jobTitle,
@@ -556,6 +569,7 @@ export default function EmployerCandidates({
                     </div>
 
                     <div className="ecand-status-cell">
+                      <button type="button" className="ecand-download-icon" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
                       {app.cvPath && <button type="button" className="ecand-download-icon" title="Download CV" aria-label={`Download ${app.candidateName} CV`} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplicationCv}=await import("./profile-downloads");await downloadApplicationCv(app);}catch(error){setDownloadStatus(error instanceof Error?error.message:"CV download failed.");}finally{setDownloadBusy(false);}}} disabled={downloadBusy}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>}
                       <StatusDropdown
                         status={app.status}

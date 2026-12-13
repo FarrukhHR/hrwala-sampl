@@ -62,7 +62,7 @@
 .ejobs-title-btn h3{font:700 19px/1.35 DashboardPoppins,sans-serif;color:#111}
 .ejobs-title-btn .ejobs-meta{margin:5px 0 0;font:400 12px/1.4 DashboardPoppins,sans-serif;color:#718098}
 .ejobs-cell{font-size:14px}.ejobs-count-btn{font:500 14px/1.5 DashboardPoppins,sans-serif;color:#192d49}
-.ejobs-status-pill{min-width:92px;height:34px;padding:0 13px;border:0;border-radius:999px;font:700 14px/1 DashboardPoppins,sans-serif}
+.ejobs-status-pill{min-width:78px;height:34px;padding:0 10px;border:0;border-radius:999px;font:700 14px/1 DashboardPoppins,sans-serif}
 .ejobs-status-pill.is-open{background:#e5f4ec;color:#216540}.ejobs-status-pill.is-closed{background:#edf0f5;color:#536477}
 .employer-jobs .ejobs-action-cell{align-items:center}
 .ejobs-status-option{font-size:14px}
