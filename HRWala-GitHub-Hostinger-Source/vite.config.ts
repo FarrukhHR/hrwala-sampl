@@ -1,3 +1,4 @@
+import { retainBuildAssets } from "./scripts/retain-build-assets.ts";
 import { fetchBuildJobs } from "./scripts/fetch-build-jobs.mjs";
 import { organizationSchema, serviceSchema, hrServiceSchema } from "./src/job-portal/business-schema.ts";
 import { resolveRouteSeo } from "./src/job-portal/seo.ts";
@@ -33,6 +34,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [
+      retainBuildAssets(),
 react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),

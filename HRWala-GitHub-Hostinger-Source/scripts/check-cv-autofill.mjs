@@ -126,7 +126,7 @@ for (const name of ["DOMMatrix", "ImageData", "Path2D"]) globalThis[name] ||= ca
 Uint8Array.prototype.toHex ||= function () { return Buffer.from(this).toString("hex"); };
 const readerSource = readFileSync(new URL("../src/job-portal/cv-text.ts", import.meta.url), "utf8");
 let readerJs = ts.transpileModule(readerSource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-readerJs = readerJs.replace('import("pdfjs-dist")', `import(${JSON.stringify(import.meta.resolve("pdfjs-dist"))})`)
+readerJs = readerJs.replace('import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";', `const pdfWorkerUrl=${JSON.stringify(import.meta.resolve("pdfjs-dist/legacy/build/pdf.worker.min.mjs"))};`).replace('import("pdfjs-dist/legacy/build/pdf.mjs")', `import(${JSON.stringify(import.meta.resolve("pdfjs-dist/legacy/build/pdf.mjs"))})`)
   .replace('import("fflate")', `import(${JSON.stringify(import.meta.resolve("fflate"))})`)
   .replace('import("pdfjs-dist/build/pdf.worker.min.mjs?url")', `Promise.resolve({ default: ${JSON.stringify(import.meta.resolve("pdfjs-dist/build/pdf.worker.min.mjs"))} })`);
 const { readCvText } = await import(`data:text/javascript;base64,${Buffer.from(readerJs).toString("base64")}`);

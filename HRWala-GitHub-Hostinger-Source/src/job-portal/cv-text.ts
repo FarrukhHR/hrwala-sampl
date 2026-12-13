@@ -1,3 +1,32 @@
+import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
+const workerDownloads=new Map<string,Promise<Blob>>();
+async function preparePdfWorker(url:string,onProgress?:(message:string)=>void):Promise<string> {
+ if(typeof window==='undefined'||typeof Worker==='undefined')return url;
+ onProgress?.('Loading PDF reader...');
+ // Vite's dev worker transform must run in its own HTTP module context, not a Blob.
+ if(import.meta.env?.DEV)return url+(url.includes('?')?'&':'?')+'worker_file&type=module';
+ let download=workerDownloads.get(url);
+ if(!download){
+  download=(async()=>{
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     const response=await fetch(url,{cache:'force-cache'});
+     if(response.status===404 || response.headers.get('content-type')?.includes('text/html'))throw Object.assign(new Error('The PDF reader was updated. Refresh this page once and select your CV again.'),{name:'CvReaderUpdateError'});
+     if(!response.ok)throw new Error('The PDF reader could not connect. Please retry scanning.');
+     if(!response.body)return await response.blob();
+     const reader=response.body.getReader(),parts:BlobPart[]=[];let loaded=0;
+     for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value.slice().buffer as ArrayBuffer);loaded+=value.byteLength;onProgress?.(`Loading PDF reader... ${Math.round(loaded/1024)} KB`);}
+     return new Blob(parts,{type:'text/javascript'});
+    }catch(error){if((error as Error).name==='CvReaderUpdateError'||attempt===1)throw error;onProgress?.('Reconnecting PDF reader...');}
+   }
+   throw new Error('The PDF reader could not load. Retry scanning.');
+  })().catch(error=>{workerDownloads.delete(url);throw error;});
+  workerDownloads.set(url,download);
+ }
+ onProgress?.('Loading PDF reader...');
+ return URL.createObjectURL(await download);
+}
+
 /** Read documents locally. CV contents are not sent to a third-party service. */
 export async function readCvText(file: File, onProgress?: (message:string)=>void): Promise<string> {
   if (/\.docx$/i.test(file.name)) {
@@ -29,12 +58,18 @@ export async function readCvText(file: File, onProgress?: (message:string)=>void
   }
   if (/\.pdf$/i.test(file.name)) {
     onProgress?.("Preparing PDF reader...");
-    const [pdfjs, {default:workerUrl}] = await Promise.all([import("pdfjs-dist"),import("pdfjs-dist/build/pdf.worker.min.mjs?url")]);
+    const [pdfjs, workerUrl] = await Promise.all([import("pdfjs-dist/legacy/build/pdf.mjs"),preparePdfWorker(pdfWorkerUrl,onProgress)]);
     onProgress?.("Opening your PDF...");
     pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()),useSystemFonts:true });
+    const port=workerUrl.startsWith('blob:') ? new Worker(workerUrl,{type:'module'}) : undefined;
+    const worker=port ? new pdfjs.PDFWorker({port} as unknown as ConstructorParameters<typeof pdfjs.PDFWorker>[0]) : undefined;
+    const workerFailure=port ? new Promise<never>((_resolve,reject)=>{
+      port.addEventListener('error',()=>reject(new Error('The PDF reader could not start on this device. Retry scanning or upload a DOCX CV.')),{once:true});
+      port.addEventListener('messageerror',()=>reject(new Error('The PDF reader connection was interrupted. Please retry scanning.')),{once:true});
+    }) : undefined;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()),useSystemFonts:true,...(worker?{worker}:{}) });
     try {
-      const doc = await task.promise;
+      const doc = await (workerFailure ? Promise.race([task.promise,workerFailure]) : task.promise);
       if (doc.numPages > 30) throw new Error("Scanning supports CVs up to 30 pages. Please upload a shorter CV.");
       const pages: string[] = [];
       for (let n = 1; n <= doc.numPages; n++) {
@@ -60,7 +95,7 @@ export async function readCvText(file: File, onProgress?: (message:string)=>void
       const text = pages.join("\n");
       if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
       return text;
-    } finally { await task.destroy(); }
+    } finally { try{await task.destroy();}finally{worker?.destroy();port?.terminate();if(workerUrl.startsWith("blob:"))URL.revokeObjectURL(workerUrl);} }
   }
   throw new Error("Please upload a text-based PDF or DOCX CV; convert older DOC files to DOCX or PDF first.");
 }

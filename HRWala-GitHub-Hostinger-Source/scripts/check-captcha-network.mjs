@@ -18,3 +18,6 @@ assert.ok(signup.includes('cvAutofill.current.cvFetched !== "true"'));
 assert.ok(!/^import .*\{.*parseCvText.*from/m.test(signup),'Parser must not block loading login');
 assert.ok(!readFileSync('src/job-portal/JobPortalGate.tsx','utf8').includes('Loading your page...'));
 console.log('PASS slow-network CAPTCHA: shared script, >15 second load, failed-load recovery, bounded timeout; scan-required signup and lightweight login imports preserved.');
+
+assert.ok(!signup.includes('>Cancel scan</button>'));
+assert.ok(signup.includes('import { readCvText } from \"./cv-text\"'));

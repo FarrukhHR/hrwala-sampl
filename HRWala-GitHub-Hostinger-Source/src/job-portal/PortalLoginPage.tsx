@@ -1,3 +1,4 @@
+import { readCvText } from "./cv-text";
 import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import EmailVerification from "./EmailVerification";
@@ -292,7 +293,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     try {
       const scan = async () => {
         const [text, [{parseCvText},{applyExecutiveProfile},{extractCvSections},{profileCities}]] = await Promise.all([
-          import('./cv-text').then(({readCvText})=>readCvText(file,message=>{if(version===cvReadVersion.current)setCvScanNotice(message);})),
+          readCvText(file,message=>{if(version===cvReadVersion.current)setCvScanNotice(message);}),
           Promise.all([import('./cv-profile-parser'),import('./cv-executive-profile'),import('./cv-extra-sections'),import('./personal-details')])
         ]);
         if(version!==cvReadVersion.current) return {};
@@ -316,7 +317,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         cvAutofill.current = {};
         setCvError(true);
         setCvScanNotice("Scan incomplete. Retry scanning or choose another readable CV.");
-        setMessage(error instanceof Error ? error.message : "Unable to scan this CV. Please retry or choose another file.");
+        setMessage(error instanceof Error && /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|module script/i.test(error.message) ? "The website was updated while this page was open. Refresh the page once, then select your CV again." : error instanceof Error ? error.message : "Unable to scan this CV. Please retry or choose another file.");
       }
     } finally {
       if (version === cvReadVersion.current) setCvReading(false);
@@ -550,10 +551,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     )}
                   </label>
                 )}
-                {!employer && cvReading && <button type="button" className="portal-cv-retry" onClick={()=>{
-                  cvReadVersion.current++;cvAutofill.current={};setCvReading(false);setCvError(true);
-                  setCvScanNotice("Scan cancelled. Retry scanning or choose another CV.");
-                }}>Cancel scan</button>}
                 {!employer && cvFile && cvError && !cvReading && <button type="button" className="portal-cv-retry" disabled={busy} onClick={() => void handleCvChange(cvFile)}>Retry CV scanning</button>}
               </div>
 
