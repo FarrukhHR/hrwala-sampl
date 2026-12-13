@@ -1,4 +1,4 @@
-# HRWala password recovery deployment
+# HRWala password recovery deployme
 
 The application implements Forgot password -> reset email -> branded New Password page -> Next -> login. Candidate and employer Settings reset links use the same page.
 

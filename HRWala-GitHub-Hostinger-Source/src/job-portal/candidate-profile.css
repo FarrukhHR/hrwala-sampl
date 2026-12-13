@@ -605,3 +605,10 @@
 .candidate-profile-resume .candidate-cv-group-innovations .profile-year-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:0 18px;text-indent:0;white-space:normal;text-align:left}
 .candidate-profile-resume .candidate-cv-group-innovations .profile-year-columns>span{min-width:0;text-align:left;overflow-wrap:anywhere}
 @media(max-width:600px){.candidate-profile-resume .candidate-cv-group-innovations .profile-year-columns{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* Shared Executive Profile paragraph alignment for profiles and exports. */
+.candidate-profile-resume .candidate-profile-section[aria-label="Executive Profile"] :is(.candidate-cv-copy,.resp-rich-content,p){
+  text-align:justify !important;
+  text-align-last:start;
+  text-justify:inter-word;
+}
