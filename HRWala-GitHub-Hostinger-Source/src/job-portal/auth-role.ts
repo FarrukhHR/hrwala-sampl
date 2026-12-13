@@ -146,20 +146,24 @@ export async function verifyDashboardSessionRole(
   // check whether a legacy profile row exists before allowing dashboard access.
   if (!user.user_metadata?.portal_role && "id" in user && typeof (user as { id?: string }).id === "string") {
     const userId = (user as { id: string }).id;
+    let profileLookupFailed = false;
     try {
-      const [{ data: candidateRow }, { data: employerRow }] = await Promise.all([
+      const [{ data: candidateRow, error: candidateError }, { data: employerRow, error: employerError }] = await Promise.all([
         supabase.from("hrwala_candidate_profiles").select("id").eq("id", userId).maybeSingle(),
         supabase.from("hrwala_employer_profiles").select("id").eq("id", userId).maybeSingle(),
       ]);
+      if (candidateError || employerError) {
+        profileLookupFailed = true;
+      } else
       if (employerRow?.id) existingRole = "employer";
       else if (candidateRow?.id) existingRole = "candidate";
       else existingRole = null;
     } catch {
-      // If profile lookup fails due to network, do not treat an unverified OAuth user as registered
-      existingRole = null;
+      // Network/temporary database failures must not log the user out.
+      profileLookupFailed = true;
     }
 
-    if (!existingRole) {
+    if (!profileLookupFailed && !existingRole) {
       try {
         await supabase.auth.signOut({ scope: "local" });
       } catch {

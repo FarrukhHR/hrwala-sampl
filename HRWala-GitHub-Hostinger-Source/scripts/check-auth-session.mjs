@@ -8,9 +8,10 @@ const records = new Map();
 const storage = { get length() { return records.size; }, key: i => [...records.keys()][i] || null, getItem: key => records.get(key) || null, setItem: (key,value) => records.set(key,value), removeItem: key => records.delete(key) };
 const key = "sb-test-auth-token";
 const session = { access_token: "mock-token", expires_at: Date.now()/1000+3600, user: { id: "old-id", email: "old@example.com" } };
-let result, logoutFails = false, signouts = 0, events = [], route = "/employer-dashboard", requests = 0;
+let result, refreshResult={data:{user:null},error:{code:"fetch_failed",message:"Network unavailable"}}, logoutFails = false, signouts = 0, events = [], route = "/employer-dashboard", requests = 0;
 const supabase = { auth: {
   getUser: async () => { requests++; return result; },
+  refreshSession: async () => refreshResult,
   signOut: async () => { signouts++; if (logoutFails) throw new Error("Expired session"); return { error: null }; },
 } };
 const exports = {};
@@ -45,6 +46,18 @@ assert.deepEqual(JSON.parse(records.get("hrwala-account-roles")),{"other@example
 assert.ok(JSON.parse(records.get("hrwala-remember-login")).candidate);
 seed();
 result={ data:{user:null},error:{code:"fetch_failed",message:"Network unavailable"} };
+await exports.getVerifiedAuthUser();
+assert.ok(records.has(key));
+assert.equal(events.includes("hrwala-account-deleted"),false);
+seed();
+result={ data:{user:null},error:{code:"refresh_token_already_used",message:"Token has already been used"} };
+refreshResult={data:{user:session.user,session:{access_token:"refreshed-token"}},error:null};
+await exports.getVerifiedAuthUser();
+assert.ok(records.has(key));
+assert.equal(events.includes("hrwala-account-deleted"),false);
+seed();
+result={ data:{user:null},error:{code:"bad_jwt",message:"Invalid JWT"} };
+refreshResult={data:{user:null},error:{code:"fetch_failed",message:"Network unavailable"}};
 await exports.getVerifiedAuthUser();
 assert.ok(records.has(key));
 assert.equal(events.includes("hrwala-account-deleted"),false);

@@ -52,9 +52,30 @@ export function getVerifiedAuthUser(): Promise<User | null> {
       cached?.access_token && Number(cached.expires_at) > Date.now() / 1000 ? cached.access_token : undefined,
     );
     if (data.user && !error) return data.user;
-    const code = error?.code || "";
+    let code = error?.code || "";
     const deleted = code === "user_not_found" || /user (?:from .* )?(?:does not exist|not found)|user.*has been deleted/i.test(error?.message || "");
-    const invalid = deleted || ["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt"].includes(code);
+    const transient = ["refresh_token_already_used", "bad_jwt", "invalid_grant"].includes(code);
+    if (transient && cached?.access_token) {
+      try {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.data.user && !refreshed.error) return refreshed.data.user;
+        if (refreshed.error) {
+          const refreshedCode = refreshed.error.code || "";
+          if (refreshedCode === "user_not_found" || /user.*(?:does not exist|not found|has been deleted)/i.test(refreshed.error.message || "")) {
+            code = "user_not_found";
+          }
+          if (["session_not_found", "refresh_token_not_found"].includes(refreshedCode)) {
+            code = refreshedCode;
+          }
+          if (!["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt", "invalid_grant"].includes(refreshedCode)) {
+            return null;
+          }
+        }
+      } catch {
+        return null;
+      }
+    }
+    const invalid = deleted || ["session_not_found", "refresh_token_not_found"].includes(code);
     const current = cachedSession();
     // An older request must never clear a newly signed-in account.
     const sameSession = !current || current.access_token === cached?.access_token;
