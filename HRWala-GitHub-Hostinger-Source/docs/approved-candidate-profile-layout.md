@@ -1,6 +1,6 @@
 # Approved candidate profile layout
 
-Approved on 12 December 2026. Keep this as the shared presentation for all candidate accounts, while preserving each candidate's own information.
+Reconfirmed against the owner's complete screenshot reference on 13 December 2026. Layout version: `approved-2026-12-13`. Keep this as the shared presentation for all candidate accounts, while preserving each candidate's own information.
 
 ## Canonical renderer
 
@@ -24,3 +24,26 @@ Approved on 12 December 2026. Keep this as the shared presentation for all candi
 - Hide edit controls in readonly views; exclude interactive controls and video from PDF exports.
 
 Body text uses 12px across profile views and exports; preserve the existing heading hierarchy. Certification entry titles use normal weight. Credential columns remain aligned when completion year is missing.
+
+
+## Locked reference: 13 December 2026
+
+Use the entire screenshot-approved format for every newly created and previously saved candidate profile. This is a presentation contract, not a template containing one person's biography. The shared root exposes `data-profile-layout="approved-2026-12-13"` so every viewing/export path can be identified and regression checked. Do not introduce per-account layout versions or a new-account-only opt-in.
+
+Populated section order is fixed:
+1. Header: circular portrait; bold black name with compact download/edit icons; professional identity; actionable contact/email; Address 1 and Address 2 on the same row when space permits. Optional video at the right.
+2. Executive Profile: 12px justified paragraph, last line aligned to the start.
+3. Creations & Innovations: separate main section; preserve aligned title/year-description columns and compact bullets.
+4. Skill Set: two-column bullets on desktop, followed by supplied Skills Level, Years Practiced and Companies metadata.
+5. Core Competencies.
+6. Professional Experience: bold role, company/location below; dates and duration right aligned; description beneath; light entry separators. Early Career belongs within this section when supplied.
+7. Areas of Expertise: one main heading; supplied bold subsection headings and their bullets/content beneath.
+8. Academics: qualification/field, institution and right-aligned year; keep column alignment for missing years.
+9. Certifications: regular-weight certificate names, accompanying details and right-aligned years.
+10. Personal Details: last; bold labels above regular values in the existing responsive three-column grid. Preserve zero dependents.
+
+Keep black Poppins typography, existing larger main headings, smaller bold subheadings, compact 12px body text, thin light-gray dividers and the approved section spacing. Keep mobile reflow and PDF page-break handling. No fake sections, placeholder text, repeated person-specific facts or empty headings should be added to make sparse profiles look full.
+
+Existing records adopt this shared template when rendered after deployment; no profile payload rewrite or database migration is required. Other profiles retain their own existing information and permissions. Readonly views omit editing controls; PDFs omit video and interactive controls while retaining the approved document formatting.
+
+Verification: `node scripts/check-common-profile-layout.mjs` checks the shared version, section order, sparse/full/legacy account data and canonical consumers. TypeScript checks cover all consumers. Visual or PDF output should be compared to this approved reference before future layout changes.

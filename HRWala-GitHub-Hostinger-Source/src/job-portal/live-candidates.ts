@@ -11,6 +11,10 @@ export type CandidateDirectoryRecord = {
   contact: string;
   city: string;
   country?: string;
+  address2?: string;
+  country2?: string;
+  contactCountry?: string;
+  cvSections?: string;
   gender: string;
   maritalStatus?: string;
   dependents?: string;
@@ -50,7 +54,7 @@ export function readCachedEmployeeDirectory(): CandidateDirectoryRecord[] {
 export function cacheEmployeeDirectory(records: CandidateDirectoryRecord[]) {
   try {
     // Cache public cards only; account-specific contact/identity details are refreshed online.
-    const cards = records.map(row => ({ ...row, email: "", contact: "", dob: "", cnic: "" }));
+    const cards = records.map(row => ({ ...row, email: "", contact: "", dob: "", cnic: "", address2: "", country2: "", cvSections: undefined }));
     sessionStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), records: cards }));
   } catch { /* Browsing continues normally if the tab's cache is full. */ }
 }
@@ -130,6 +134,10 @@ export function buildCandidateRecord(
     contact: formatInternationalPhone(String(payload.contact || "").trim(), String(payload.contactCountry || payload.country || "PK")),
     city: String(payload.city || "").trim(),
     country: String(payload.country || "").trim(),
+    address2: String(payload.address2 || "").trim(),
+    country2: String(payload.country2 || "").trim(),
+    contactCountry: String(payload.contactCountry || "").trim(),
+    cvSections: typeof payload.cvSections === "string" ? payload.cvSections : Array.isArray(payload.cvSections) ? JSON.stringify(payload.cvSections) : undefined,
     gender: String(payload.gender || "").trim(),
     maritalStatus: String(payload.maritalStatus || "").trim() || undefined,
     dependents: String(payload.dependents || "").trim() || undefined,

@@ -8,6 +8,8 @@ import CvProfileContent from './CvProfileContent';
 import ProfileAcademics, { ProfileCredentialEntry, formatYearLabel } from './ProfileAcademics';
 
 type Row = string[];
+export const CANDIDATE_PROFILE_LAYOUT_VERSION = 'approved-2026-12-13';
+
 export type CandidateProfileProps = {
   draft: Record<string, string>;
   photoUrl: string;
@@ -176,7 +178,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     </div>);
   }
 
-  return <section className="candidate-profile-card candidate-profile-resume" aria-label="Profile" data-node-id="709:1119">
+  return <section className="candidate-profile-card candidate-profile-resume" aria-label="Profile" data-profile-layout={CANDIDATE_PROFILE_LAYOUT_VERSION} data-node-id="709:1119">
     <header className="candidate-profile-identity">
       <div className="candidate-profile-person">
         {photoUrl ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> :
