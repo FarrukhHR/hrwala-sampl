@@ -192,9 +192,10 @@
 .employer-dashboard .employer-upload-box > span:not(.dashboard-photo-status) { font-size:10px;line-height:1.45; }
 .employer-dashboard .employer-upload-box > small { font-size:9.5px;line-height:1.4; }
 
-/* Extend the jobs surface to the dashboard bottom without stretching individual jobs. */
+/* Jobs uses the same natural shell height and bottom inset as Candidates. */
 @media(min-width:801px){
- .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{align-items:stretch!important;min-height:max(636px,calc(100dvh - 8.194444cqw - 24px))}
- .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{align-self:stretch;min-height:0;padding-top:22px}
- .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{min-height:0}
+ .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{align-items:stretch!important;min-height:0;grid-template-rows:auto}
+ .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{align-self:stretch;min-height:540px;padding-top:22px}
+ .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{min-height:0;display:flex;flex-direction:column}
+ .employer-dashboard[data-dashboard-section='jobs'] .employer-jobs{height:auto;flex:1;min-height:0}
 }
