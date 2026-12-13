@@ -248,14 +248,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           <section className="job-summary">
             <div>
               <h1 id="job-preview-title">{job.title}</h1>
-              <p>
-                {job.company} · {job.city}
-              </p>
-              <div className="job-tags">
-                <span>{jobTypeLabel(job.type)}</span>
-                <span>{job.remote ? "Remote" : jobWorkMode(job.type, job.city)}</span>
-                {job.experience && <span className="job-experience-tag">{formatExperienceLabel(job.experience)}</span>}
-              </div>
+
             </div>
             <div className="job-summary-action">
               <strong>{salaryLabel(record?.salaryRange) || "Salary not disclosed"}</strong>
@@ -284,11 +277,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   {saved ? "Saved" : "Save job"}
                 </button>
               </div>
-              {isEmployer && (
-                <p className="job-employer-note">
-                  Signed in as Employer — only candidate accounts can apply for jobs.
-                </p>
-              )}
+
             </div>
           </section>
           <div className="job-preview-columns">
@@ -334,6 +323,13 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
               </div>
               <dl>
                 {[
+                  ...[
+                    ["Company",job.company],
+                    ["Location",job.city],
+                    ["Job type",jobTypeLabel(job.type)],
+                    ["Work mode",job.remote ? "Remote" : jobWorkMode(job.type,job.city)],
+                    ["Experience",job.experience?.replace(/^experience\s*:\s*/i,"")],
+                  ].filter(([,value])=>Boolean(value)),
                   ["Department", job.role],
                   ["Industry", job.sector],
                   ["Job level", record?.jobLevel],
@@ -341,7 +337,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   ["Reports to", record?.reportingTo || "Not specified"],
                   ...(record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : []),
                 ].map(([label, value]) => (
-                  <div key={label}>
+                  <div key={label} className={label === "Reports to" ? "job-detail-wide" : undefined}>
                     <dt>{label}</dt>
                     <dd>{value || "Not specified"}</dd>
                   </div>

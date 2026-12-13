@@ -2232,3 +2232,10 @@
 .all-jobs-search form>.dashboard-searchable-select{min-width:0}
 @media(max-width:800px){.all-jobs-search form:has(>.dashboard-searchable-select){grid-template-columns:repeat(2,minmax(0,1fr))}.all-jobs-search form>input:first-child{grid-column:1/-1}}
 @media(max-width:520px){.all-jobs-search form:has(>.dashboard-searchable-select){grid-template-columns:minmax(0,1fr)}}
+
+/* Preview metadata lives in the details panel rather than below the title. */
+.job-preview-sheet .job-details dl{gap:16px 20px}
+.job-preview-sheet .job-details dl>div:last-child{grid-column:auto;border-top:0;padding-top:0}
+.job-preview-sheet .job-details dl>div.job-detail-wide{grid-column:1/-1;border-top:1px solid #cbd9e9;padding-top:14px}
+.job-preview-sheet .job-details dd{line-height:1.5;overflow-wrap:anywhere}
+.job-preview-sheet .job-details-heading{flex-wrap:wrap}
