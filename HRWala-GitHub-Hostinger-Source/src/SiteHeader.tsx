@@ -38,6 +38,11 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           return;
         }
 
+        if(user.app_metadata?.hrwala_platform_admin===true && await checkPlatformAdmin()) {
+          if(isCurrent()){setIsAuthenticated(true);setAccountRoute('/admin-dashboard');setProfileImage('');}
+          return;
+        }
+
         const role =
           resolveUserRole(user) ||
           (storedRole === "employer" || window.location.pathname.startsWith("/employer-dashboard")

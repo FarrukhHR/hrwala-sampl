@@ -14,3 +14,13 @@ const request=(body,origin='https://hrwala.net')=>handler(new Request('https://e
 assert.equal((await request({action:'users'})).status,401);user={id:'00000000-0000-0000-0000-000000000001',email:'test@example.test',email_confirmed_at:'2026-01-01'};assert.equal((await request({action:'users'})).status,403);assert.equal(rpcCalls,0);allowed=true;assert.equal((await request({action:'users',role:'employer'})).status,200);assert.equal(rpcCalls,1);assert.equal((await request({action:'users'},'https://other.test')).status,403);assert.equal((await request({action:'detail',target:'not-an-id'})).status,400);user.banned_until='2099-01-01';assert.equal((await request({action:'users'})).status,401);
 const sql=fs.readFileSync('supabase/migrations/20261214_platform_admin.sql','utf8');for(const name of ['hrwala_admin_user_page','hrwala_admin_save_profile','hrwala_grant_platform_admin','hrwala_admin_end_session'])assert.match(sql,new RegExp('revoke all on function public\\.'+name+'[\\s\\S]*?from public,anon,authenticated'));
 console.log('PASS admin authorization: unauthenticated, non-admin, foreign origin, invalid target and banned account rejected; service route allowed; workspace caches isolated.');
+
+let apiError={context:new Response(JSON.stringify({code:'NOT_FOUND',message:'Requested function was not found'}),{status:404})};
+globalThis.__adminApiMock={functions:{invoke:async()=>({data:null,error:apiError})}};
+const apiSource=fs.readFileSync('src/job-portal/admin-api.ts','utf8').replace(/import .*?;\r?\n/,'const supabase=globalThis.__adminApiMock;\n');
+const api=await load(apiSource);
+await assert.rejects(()=>api.adminRequest('users'),/not deployed/);
+apiError={context:new Response('{}',{status:401})};await assert.rejects(()=>api.adminRequest('users'),/Sign out/);
+apiError={context:new Response('{}',{status:403})};await assert.rejects(()=>api.adminRequest('users'),/does not have access/);
+apiError={};await assert.rejects(()=>api.adminRequest('users'),/must be deployed/);
+console.log('PASS admin error diagnostics: missing function, expired login, unauthorized account and connection failure.');

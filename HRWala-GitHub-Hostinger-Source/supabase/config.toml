@@ -1,0 +1,5 @@
+# This handler verifies the user JWT with auth.getUser and checks the
+# server-managed administrator allowlist before every privileged action.
+[functions.admin-control]
+verify_jwt = false
+entrypoint = "./functions/admin-control/index.ts"

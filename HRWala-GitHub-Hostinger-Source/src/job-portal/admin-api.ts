@@ -12,7 +12,15 @@ export async function checkPlatformAdmin(){
 }
 export async function adminRequest<T>(action:string,extra:Record<string,unknown>={}):Promise<T>{
  const {data,error}=await supabase.functions.invoke('admin-control',{body:{action,...extra},signal:AbortSignal.timeout(30000)});
- if(error){let message='The admin service could not be reached. Please retry.';try{const body=await error.context?.json();if(body?.error)message=body.error;}catch{}throw new Error(message);}
+ if(error){
+  const response=error.context instanceof Response?error.context:null;
+  let message='Cannot connect to the admin service. The admin-control Edge Function must be deployed to this Supabase project. Check the deployment, then retry.';
+  if(response?.status===404)message='The admin-control Edge Function is not deployed. Deploy it to this Supabase project, then retry.';
+  else if(response?.status===401)message='Your admin session could not be verified. Sign out, then sign in again.';
+  else if(response?.status===403)message='This account does not have access to the admin service.';
+  try{const body=await response?.json();if(body?.error)message=body.error;else if(body?.code==='NOT_FOUND')message='The admin-control Edge Function is not deployed. Deploy it to this Supabase project, then retry.';}catch{}
+  throw new Error(message);
+ }
  if(data?.error)throw new Error(data.error);return data as T;
 }
 export async function redirectPlatformAdmin(user:{email?:string;app_metadata?:Record<string,unknown>}|null){
