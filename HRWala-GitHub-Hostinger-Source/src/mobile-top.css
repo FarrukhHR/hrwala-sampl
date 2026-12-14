@@ -2191,3 +2191,109 @@
 #home.design-page .hussain-team-card.new-team-abdul{left:770px!important;top:13990px!important}
 #home.design-page .hussain-team-card.new-team-tanzeela{left:20px!important;top:14650px!important}
 }
+
+/* Keep mobile team portraits and copy inside evenly spaced cards. */
+@media(max-width:767px){
+#home.design-page [data-node-id="437:13860"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="442:14171"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13861"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13862"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13863"]{display:none!important}
+#home.design-page [data-node-id="437:13867"]{left:447.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:13857"]{transform:translate(-699.95px,1240.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13882"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="442:14119"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13883"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13884"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13885"]{display:none!important}
+#home.design-page [data-node-id="437:13889"]{left:755.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:13879"]{transform:translate(-609.75px,1240.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13904"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="442:14122"]{left:1063.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13905"]{left:1063.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13906"]{left:1063.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13907"]{display:none!important}
+#home.design-page [data-node-id="437:13911"]{left:1063.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:13901"]{transform:translate(-1839.55px,1900.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13926"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="442:14162"]{left:139.29000000000002px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="442:14125"]{left:139.29000000000002px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13929"]{display:none!important}
+#home.design-page [data-node-id="437:13933"]{left:139.29000000000002px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="442:14149"]{left:139.29000000000002px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13923"]{transform:translate(529.3135px,1208.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13937"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="437:13938"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13939"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13940"]{display:none!important}
+#home.design-page [data-node-id="442:14128"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13944"]{left:447.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:13934"]{transform:translate(-699.95px,1868.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13948"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="437:13949"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13950"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13951"]{display:none!important}
+#home.design-page [data-node-id="442:14131"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13955"]{left:755.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:13945"]{transform:translate(-609.75px,1868.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13959"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="437:13960"]{left:1063.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13961"]{left:1063.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13962"]{display:none!important}
+#home.design-page [data-node-id="442:14134"]{left:1063.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:13966"]{left:1063.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:13956"]{transform:translate(-1839.55px,2528.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="442:14073"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="442:14168"]{left:139.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="442:14075"]{left:139.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="442:14137"]{left:139.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="442:14076"]{display:none!important}
+#home.design-page [data-node-id="442:14080"]{left:139.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="442:14070"]{transform:translate(529.85px,1864.1500px) scale(1.85)!important}
+#home.design-page [data-node-id="437:14014"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="437:14015"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:14016"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:14017"]{display:none!important}
+#home.design-page [data-node-id="442:14140"]{left:447.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:14021"]{left:447.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:14011"]{transform:translate(-699.95px,2524.1500px) scale(1.85)!important}
+#home.design-page [data-node-id="437:14025"]{width:320px!important;height:350px!important}
+#home.design-page [data-node-id="437:14026"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:14027"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:14028"]{display:none!important}
+#home.design-page [data-node-id="442:14143"]{left:755.0px!important;width:280px!important;max-width:280px!important;white-space:normal!important;text-align:left!important;translate:0 -50%!important}
+#home.design-page [data-node-id="437:14032"]{left:755.0px!important;width:280px!important;height:137px!important}
+#home.design-page [data-node-id="437:14022"]{transform:translate(-609.75px,2524.1500px) scale(1.85)!important}
+#home.design-page .hussain-team-card{width:320px!important;height:350px!important}
+#home.design-page .hussain-team-card:not(.new-team-card){left:90px!important}
+#home.design-page .hussain-team-card.new-team-abdul{left:750px!important}
+#home.design-page .hussain-team-card.new-team-tanzeela{left:90px!important}
+#home.design-page .hussain-team-card .hussain-card-lines{display:none!important}
+#home.design-page .hussain-team-card .hussain-card-photo{left:20px!important;width:280px!important;height:137px!important}
+#home.design-page .hussain-team-card :is(h3,.hussain-card-role,.hussain-card-description){left:20px!important;width:280px!important;white-space:normal!important;text-align:left!important}
+
+#home.design-page [data-node-id="442:14171"]{top:5338.5px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:13861"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14119"]{top:5345.0px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:13883"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14122"]{top:5327.0px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:13905"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14125"]{top:5712.5px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="442:14149"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="437:13938"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14128"]{top:5704.0px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:13949"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14131"]{top:5710.5px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:13960"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14134"]{top:5719.0px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="442:14168"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14137"]{top:6063.0px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:14015"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14140"]{top:6080.0px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page [data-node-id="437:14026"]{font-size:22px!important;letter-spacing:-.5px!important}
+#home.design-page [data-node-id="442:14143"]{top:6071.5px!important;height:auto!important;translate:none!important;font-size:15px!important;line-height:1.4!important}
+#home.design-page .hussain-team-card .hussain-card-description{font-size:15px!important;line-height:1.4!important}
+#home.design-page .hussain-team-card h3{font-size:22px!important}
+#home.design-page .hussain-team-card .hussain-card-photo{object-fit:contain!important;background:#a0a5ab}
+#home.design-page .team-zoom-shell>div:last-child img{object-fit:contain!important}
+}
