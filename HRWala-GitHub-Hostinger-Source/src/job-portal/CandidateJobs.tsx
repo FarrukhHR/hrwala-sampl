@@ -11,6 +11,7 @@ import {
 import { jobFromRecord, listPublicJobs, loadRemoteApplications } from "./live-jobs";
 import {
   listEmployerProfiles,
+  loadAppliedCompanyProfile,
   type AppliedCompanyFallback,
 } from "./live-employers";
 import type { Job } from "./jobs";
@@ -48,6 +49,7 @@ export default function CandidateJobs() {
   const [jobs, setJobs] = useState<Job[]>(readPrerenderJobs);
   const [saved, setSaved] = useState<Job[]>([]);
   const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [appliedLogoMap, setAppliedLogoMap] = useState<Record<string, string>>({});
   const [logoMap, setLogoMap] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Job | null>(null);
   const [cleared, setCleared] = useState(false);
@@ -136,6 +138,40 @@ export default function CandidateJobs() {
       window.removeEventListener("focus", reload);
     };
   }, []);
+
+  // Job IDs identify the actual employer even when its display name changes.
+  useEffect(() => {
+    let active = true;
+    let version = 0;
+    async function refreshAppliedLogos() {
+      const request = ++version;
+      const ids = [...new Set(applications.map(app => app.jobId).filter(Boolean))];
+      const results = await Promise.allSettled(ids.map(async id => {
+        const company = await loadAppliedCompanyProfile(id);
+        return [id, company.logoUrl] as const;
+      }));
+      if (!active || request !== version) return;
+      setAppliedLogoMap(current => {
+        const next = { ...current };
+        results.forEach(result => {
+          if (result.status === "fulfilled") {
+            const [id, logo] = result.value;
+            if (logo) next[id] = logo;
+            else delete next[id];
+          }
+        });
+        return next;
+      });
+    }
+    void refreshAppliedLogos();
+    window.addEventListener("focus", refreshAppliedLogos);
+    window.addEventListener("hrwala-profile-updated", refreshAppliedLogos);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshAppliedLogos);
+      window.removeEventListener("hrwala-profile-updated", refreshAppliedLogos);
+    };
+  }, [applications]);
 
   const jobById = useMemo(() => {
     const map = new Map<string, Job>();
@@ -260,7 +296,7 @@ export default function CandidateJobs() {
               const meta = APPLICATION_STATUS_META[app.status];
               const jobDetail = app.jobSnapshot ? jobFromRecord(app.jobSnapshot) : jobById.get(app.jobId);
               const deadline = jobById.get(app.jobId)?.record?.timeline || jobDetail?.record?.timeline;
-              const companyLogo = logoMap[app.companyName.trim().toLowerCase()] || "";
+              const companyLogo = appliedLogoMap[app.jobId] || logoMap[app.companyName.trim().toLowerCase()] || "";
               const fallback: AppliedCompanyFallback = {
                 companyName: app.companyName,
                 city: app.jobLocation,

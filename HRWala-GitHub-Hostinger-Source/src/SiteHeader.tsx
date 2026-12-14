@@ -190,6 +190,13 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         />
       </a>
 
+      {!isAuthenticated && (
+        <nav className="site-header-account-links" aria-label="Account type">
+          <a href="/login?intent=find">Employee</a>
+          <a href="/login?intent=post">Employer</a>
+        </nav>
+      )}
+
       {isAuthenticated && accountRoute ? (
         <a
           href={accountRoute || "/select-profile"}
@@ -270,6 +277,12 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           >
             Discover
           </a>
+          {!isAuthenticated && (
+            <>
+              <a href="/login?intent=find" onClick={() => setMenuOpen(false)}>Employee</a>
+              <a href="/login?intent=post" onClick={() => setMenuOpen(false)}>Employer</a>
+            </>
+          )}
           <span className="site-header-coming" aria-label="Hoteliers100, coming soon" title="Coming soon">Hoteliers100</span>
         </nav>
       </div>

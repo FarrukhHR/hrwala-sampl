@@ -2194,17 +2194,17 @@
 
 /* Mobile team spacing only; preserve the original card artwork and type. */
 @media(max-width:767px){
-#home.design-page [data-node-id="437:13857"]{transform:translate(-699.95px,1240.2000px) scale(1.85)!important}
-#home.design-page [data-node-id="437:13879"]{transform:translate(-609.75px,1240.2000px) scale(1.85)!important}
-#home.design-page [data-node-id="437:13901"]{transform:translate(-1839.55px,1900.2000px) scale(1.85)!important}
-#home.design-page [data-node-id="437:13923"]{transform:translate(529.3135px,1208.3000px) scale(1.85)!important}
-#home.design-page [data-node-id="437:13934"]{transform:translate(-699.95px,1868.3000px) scale(1.85)!important}
-#home.design-page [data-node-id="437:13945"]{transform:translate(-609.75px,1868.3000px) scale(1.85)!important}
-#home.design-page [data-node-id="437:13956"]{transform:translate(-1839.55px,2528.3000px) scale(1.85)!important}
-#home.design-page [data-node-id="442:14070"]{transform:translate(529.85px,1864.1500px) scale(1.85)!important}
-#home.design-page [data-node-id="437:14011"]{transform:translate(-699.95px,2524.1500px) scale(1.85)!important}
-#home.design-page [data-node-id="437:14022"]{transform:translate(-609.75px,2524.1500px) scale(1.85)!important}
-#home.design-page .hussain-team-card:not(.new-team-card){left:90px!important}
-#home.design-page .hussain-team-card.new-team-abdul{left:750px!important}
-#home.design-page .hussain-team-card.new-team-tanzeela{left:90px!important}
+#home.design-page [data-node-id="437:13857"]{transform:translate(-656.9000px,1240.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13879"]{transform:translate(-566.7000px,1240.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13901"]{transform:translate(-1796.5000px,1900.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13923"]{transform:translate(572.3635px,1208.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13934"]{transform:translate(-656.9000px,1868.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13945"]{transform:translate(-566.7000px,1868.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13956"]{transform:translate(-1796.5000px,2528.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="442:14070"]{transform:translate(572.9000px,1864.1500px) scale(1.85)!important}
+#home.design-page [data-node-id="437:14011"]{transform:translate(-656.9000px,2524.1500px) scale(1.85)!important}
+#home.design-page [data-node-id="437:14022"]{transform:translate(-566.7000px,2524.1500px) scale(1.85)!important}
+#home.design-page .hussain-team-card:not(.new-team-card){left:133.05px!important}
+#home.design-page .hussain-team-card.new-team-abdul{left:793.05px!important}
+#home.design-page .hussain-team-card.new-team-tanzeela{left:133.05px!important}
 }
