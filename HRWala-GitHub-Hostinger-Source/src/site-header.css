@@ -22,3 +22,22 @@
 .site-header-account-links a:last-of-type{color:#0144ab!important}
 .site-header-account-links a:first-of-type:hover,.site-header-account-links a:first-of-type:focus-visible{color:#b47d00!important}
 .site-header-account-links a:last-of-type:hover,.site-header-account-links a:last-of-type:focus-visible{color:#003584!important}
+
+/* One header size and scroll behavior across public and account pages. */
+@media(min-width:768px){
+ .candidate-dashboard .dashboard-shared-header,.employer-dashboard .dashboard-shared-header{height:106px!important}
+ .jp-page .jp-shared-header{height:106px!important}
+}
+:is(.candidate-dashboard,.employer-dashboard) .dashboard-shared-header,
+.portal-shared-header,
+.jp-page .jp-shared-header{
+ position:sticky!important;
+ top:0;
+ z-index:1000;
+ background:#fff;
+}
+@media(max-width:767px){
+ :is(.candidate-dashboard,.employer-dashboard) .dashboard-shared-header,
+ .portal-shared-header,
+ .jp-page .jp-shared-header{height:190px!important}
+}
