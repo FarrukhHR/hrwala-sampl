@@ -1,7 +1,7 @@
 /* The city control owns its border and focus state, without a second input box. */
 .jp-search .jp-city{
   display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;
-  padding:0 10px 0 12px;border:0;border-left:1px solid #c4d6ee;border-radius:0;
+  padding:0 10px 0 12px;border:0;border-left:1px solid #ccd3dd;border-radius:0;
   background:#fff;box-shadow:none;color:#243c5c;
   font-family:inherit;transition:border-color 150ms ease,box-shadow 150ms ease;
 }
