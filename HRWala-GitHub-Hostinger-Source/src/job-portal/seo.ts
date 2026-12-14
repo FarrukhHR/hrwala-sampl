@@ -73,7 +73,7 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
   if (/^\/jobs\/[^/]+$/.test(clean)) return {title:"Job Details | HRwala.net",description:"View this job and its application requirements on HRwala.net.",robots:"noindex, follow",canonical:`${SITE_ORIGIN}${clean}`};
   if (clean === "/" || clean === "/job-portal") {
     return {
-      title: "Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad | HRwala",
+      title: "HRwala: Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad",
       ogTitle: "HRwala.net — Jobs in Pakistan",
       description:
         "Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.",

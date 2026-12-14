@@ -1,6 +1,6 @@
 export const organizationSchema = {
   "@context": "https://schema.org", "@type": "Organization",
-  "@id": "https://www.hrwala.net/#organization", name: "HRwala.net", url: "https://www.hrwala.net/",
+  "@id": "https://www.hrwala.net/#organization", name: "HRwala.net", alternateName: "HRwala", url: "https://www.hrwala.net/",
   logo: "https://www.hrwala.net/hrwala-app/icon-512.png", email: "hello@hrwala.net",
   telephone: "+92-305-5243737", areaServed: "PK",
   address: { "@type": "PostalAddress", streetAddress: "9B-Commerical, Bahria Town", addressLocality: "Lahore", addressRegion: "Punjab", addressCountry: "PK" },
