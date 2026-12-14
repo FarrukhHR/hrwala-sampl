@@ -816,6 +816,16 @@
   .portal-login-page .portal-login-switch button{margin-left:5px;font-size:12px;line-height:1.6}
   .portal-login-page .portal-login-message{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 }
+@media(max-width:600px){
+  .portal-login-page .portal-signup-form .portal-signup-contact{gap:0;margin:0}
+  .portal-login-page .portal-signup-form .portal-signup-fields{display:flex;flex-direction:column;gap:0}
+  .portal-login-page .portal-signup-form .portal-login-field{gap:4px;margin-bottom:8px}
+  .portal-login-page .portal-signup-form .portal-cv-upload{min-height:82px;margin:0 0 8px}
+  .portal-login-page .portal-signup-form .portal-login-password input{height:42px}
+  .portal-login-page .portal-signup-form .portal-signup-terms{margin:0 0 10px}
+  .portal-login-page .portal-signup-form .portal-login-submit{height:46px;margin-top:0}
+  .portal-login-page .portal-signup-form .portal-login-switch{margin-top:10px}
+}
 @media(max-width:360px){
   .portal-login-page .portal-login-content{padding:22px 10px;gap:16px}
   .portal-login-page .portal-login-form{padding:20px 14px}
