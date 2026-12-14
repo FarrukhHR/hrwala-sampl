@@ -1113,7 +1113,7 @@ useEffect(() => {
       <div aria-hidden className="absolute bg-white inset-0 pointer-events-none" />
       <h1 className="sr-only">About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1>
       <article
-  className="hussain-team-card absolute left-[1043px] top-[5467px]"
+  className="hussain-team-card absolute left-[1043px] top-[5841px]"
   aria-label="Hussain Raza"
 >
 

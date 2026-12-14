@@ -1210,12 +1210,12 @@ html {
 
 #home .hussain-team-card.new-team-abdul {
   left: 119px;
-  top: 5832px;
+  top: 6206px;
 }
 
 #home .hussain-team-card.new-team-tanzeela {
   left: 427px;
-  top: 5832px;
+  top: 6206px;
 }
 
 /* Remove the first executive card and compact the top team row leftward. */
@@ -1223,22 +1223,13 @@ html {
   display: none !important;
 }
 #home [data-node-id="437:13857"] {
-  transform: translate(-308px, -374px);
+  transform: translateX(-308px);
 }
 #home [data-node-id="437:13879"] {
-  transform: translate(-308px, -374px);
+  transform: translateX(-308px);
 }
 #home [data-node-id="437:13901"] {
-  transform: translate(-308px, -374px);
-}
-#home [data-node-id="437:13923"],
-#home [data-node-id="442:14070"],
-#home [data-node-id="437:13934"],
-#home [data-node-id="437:14011"],
-#home [data-node-id="437:13945"],
-#home [data-node-id="437:14022"],
-#home [data-node-id="437:13956"] {
-  transform: translateY(-374px);
+  transform: translateX(-308px);
 }
 
 #home .hussain-team-card.new-team-card .hussain-card-photo {
