@@ -613,29 +613,35 @@
   text-justify:inter-word;
 }
 
-/* Phone layout: give contact details their own full-width row. */
+/* Phone layout: sequential identity details with compact profile sections. */
 @media screen and (max-width:600px){
  .candidate-profile-card.candidate-profile-resume{padding:18px 16px;border-radius:16px}
  .candidate-profile-resume .candidate-profile-identity{grid-template-columns:minmax(0,1fr);gap:16px;padding:0 0 18px;margin:0 0 18px}
- .candidate-profile-resume .candidate-profile-person{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:4px 12px}
+ .candidate-profile-resume .candidate-profile-person{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
  .candidate-profile-resume .candidate-profile-photo,.candidate-profile-resume .candidate-profile-initials{width:68px;height:68px;grid-column:1;grid-row:1 / span 2}
- .candidate-profile-resume .candidate-profile-name{display:contents}
- .candidate-profile-resume .candidate-profile-title-row{grid-column:2;gap:7px;margin:0;align-items:center}
+ .candidate-profile-resume .candidate-profile-name{display:block;width:100%;min-width:0}
+ .candidate-profile-resume .candidate-profile-title-row{grid-column:2;gap:7px;margin:0 0 7px;align-items:center}
  .candidate-profile-resume .candidate-profile-title-row h1{font-size:22px;line-height:1.2;letter-spacing:-.3px;overflow-wrap:anywhere}
  .candidate-profile-resume .candidate-profile-quick-actions{gap:6px;flex-wrap:wrap}
  .candidate-profile-resume .candidate-profile-quick-actions button{width:32px;height:32px}
  .candidate-profile-resume .candidate-profile-quick-actions svg{width:17px;height:17px}
- .candidate-profile-resume .candidate-profile-headline-tags{grid-column:2;margin:0;font-size:12px;line-height:1.5}
- .candidate-profile-resume .candidate-profile-contact{grid-column:1 / -1;min-width:0;margin-top:10px}
+ .candidate-profile-resume .candidate-profile-headline-tags{grid-column:2;margin:0 0 6px;font-size:12px;line-height:1.5}
+ .candidate-profile-resume .candidate-profile-contact{grid-column:1 / -1;min-width:0;margin-top:0}
  .candidate-profile-resume .candidate-profile-contact p.candidate-profile-contact-line{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
  .candidate-profile-resume .candidate-profile-contact-item{white-space:normal}
  .candidate-profile-resume .candidate-profile-contact-separator{display:none}
  .candidate-profile-resume .candidate-profile-contact a{overflow-wrap:anywhere;word-break:normal}
- .candidate-profile-resume .candidate-profile-header-video{width:100%;max-width:260px;margin:0;justify-self:start}
+ .candidate-profile-resume .candidate-profile-header-video{width:100%;max-width:210px;margin:0;justify-self:start}
  .candidate-profile-resume .candidate-profile-section{padding:0 0 16px;margin-bottom:18px}
  .candidate-profile-resume .candidate-profile-section h2{font-size:19px;line-height:1.35;margin-bottom:10px;padding-bottom:8px}
  .candidate-profile-resume .candidate-skillset-meta{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
  .candidate-profile-resume .candidate-skillset-meta>span{padding:0;margin:0}
  .candidate-profile-resume .candidate-skillset-meta>span::before{display:none}
+ .candidate-profile-resume .candidate-skillset-dot{display:none}
+ .candidate-profile-resume .candidate-profile-address-line{flex-direction:column;align-items:flex-start}
+ .candidate-profile-resume .candidate-profile-section{background:none}
+ .candidate-profile-resume .candidate-profile-section h2{border-bottom:1px solid #e1e7ef}
+ .candidate-profile-resume .candidate-resume-job-heading{gap:4px}
+ .candidate-profile-resume .candidate-profile-personal dl{gap:12px 16px}
  .candidate-profile-resume .candidate-profile-section[aria-label="Executive Profile"] :is(.candidate-cv-copy,.resp-rich-content,p){text-align:left !important}
 }

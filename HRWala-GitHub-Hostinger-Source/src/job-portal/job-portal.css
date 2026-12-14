@@ -85,7 +85,7 @@
 .jp-job-panel>h2{margin:0 8px 25px}
 .jp-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
 .jp-job-card{position:relative;min-width:0;min-height:96px;background:#fff;border-radius:11px;border:1px solid #72aaff;padding:11px 15px 10px;overflow:hidden;isolation:isolate;box-shadow:0 0 2px #0002}
-.jp-job-card h3{font-size:16px;font-weight: 800;line-height:1.45;letter-spacing:-.3px;position:relative;z-index:1}
+.jp-job-card h3{font-size:16px;font-weight:800;line-height:1.45;letter-spacing:-.3px;position:relative;z-index:1;color:#111}
 .jp-job-card h3 button{display:block;text-align:left;line-height:1.45}
 .jp-job-card h3 button:hover{text-decoration:underline;text-underline-offset:3px}
 .jp-job-card>p{font-size:11px;font-weight:400;line-height:1.45;color:var(--jp-gray);margin-top:6px}

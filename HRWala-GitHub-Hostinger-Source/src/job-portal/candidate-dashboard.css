@@ -1284,6 +1284,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 @media screen and (max-width:600px){
  .candidate-dashboard .dashboard-sidebar-heading{justify-content:flex-start;margin-bottom:12px}
  .candidate-dashboard .dashboard-sidebar-heading h1{font-size:23px;text-align:left;letter-spacing:-.5px}
- .candidate-dashboard .dashboard-menu-current{min-height:46px;padding:10px 14px;border-radius:12px}
+ .candidate-dashboard .dashboard-mobile-navigation summary{height:42px;min-height:42px;padding:8px 40px;border-radius:10px}
+ .candidate-dashboard .dashboard-menu-current{min-height:0;padding:0;border-radius:0}
  .candidate-dashboard .dashboard-menu-current strong{font-size:15px}
 }
