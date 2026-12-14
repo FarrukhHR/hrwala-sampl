@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
+    "check:admin": "tsc -p supabase/functions/admin-control/tsconfig.json && node scripts/check-platform-admin.mjs",
     "check:cv": "node scripts/check-cv-autofill.mjs",
     "check:security": "node scripts/check-server-security.mjs && node scripts/check-support-security.mjs",
     "preview": "vite preview",
