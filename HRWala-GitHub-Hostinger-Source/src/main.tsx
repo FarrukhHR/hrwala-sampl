@@ -1,3 +1,4 @@
+import "./job-portal/admin-workspace";
 import { installInputAssistance } from "./job-portal/input-assistance";
 import React from 'react'
 import ReactDOM from 'react-dom/client'

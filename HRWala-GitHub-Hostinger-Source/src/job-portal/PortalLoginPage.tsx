@@ -1,3 +1,4 @@
+import {redirectPlatformAdmin} from './admin-api';
 import { readCvText } from "./cv-text";
 import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -107,8 +108,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
     let active = true;
-    void supabase.auth.getUser().then(({ data }) => {
+    void supabase.auth.getUser().then(async ({ data }) => {
       if (!active || !data.user || !data.user.email_confirmed_at) return;
+      if (await redirectPlatformAdmin(data.user)) return;
       const metaRole = data.user.user_metadata?.portal_role;
       if (metaRole !== "candidate" && metaRole !== "employer") {
         return;
@@ -184,7 +186,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     setBusy(true);
     setMessage("");
     try {
-      const emailCheck = await validateRoleEmail(email, targetRole);
+      const emailCheck = email.trim().toLowerCase() === "adminhrwala@gmail.com" ? {ok:true as const} : await validateRoleEmail(email, targetRole);
       if (!emailCheck.ok) {
         setBusy(false);
         setMessage(emailCheck.message);
@@ -206,6 +208,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         return;
       }
 
+      if (await redirectPlatformAdmin(data.user)) return;
       const existingRole = resolveUserRole(data.user);
       if (existingRole && existingRole !== targetRole) {
         await supabase.auth.signOut();

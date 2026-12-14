@@ -14,6 +14,8 @@ const PasswordRecoveryPage = lazy(() => import("./PasswordRecoveryPage"));
 const PortalLoginPage = lazy(() => import("./PortalLoginPage"));
 const CandidateDashboard = lazy(() => import("./CandidateDashboard"));
 const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
+const AdminDashboard = lazy(() => import("./AdminDashboard"));
+const AdminSession = lazy(() => import("./AdminSession"));
 const SupportAdminPage = lazy(() => import("./SupportAdminPage"));
 import { supabase } from "../supabase";
 import { getVerifiedAuthUser } from "./auth-session";
@@ -195,7 +197,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         signupPath(routePath) || recoveryPath(routePath) ||
         dashboardPath(routePath) ||
         employerDashboardPath(routePath) ||
-        supportAdminPath(routePath) ||
+        supportAdminPath(routePath) || /^\/admin-(dashboard|session)\/?$/.test(routePath) ||
         legacyLoginPath(routePath),
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
@@ -239,7 +241,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         <PortalLoginPage />
       ) : signupPath(path) ? (
         <PortalLoginPage initialMode="signup" />
-      ) : supportAdminPath(routePath) ? (
+      ) : /^\/admin-dashboard\/?$/.test(routePath) ? (<AdminDashboard />) : /^\/admin-session\/?$/.test(routePath) ? (<AdminSession />) : supportAdminPath(routePath) ? (
         <SupportAdminPage />
       ) : employerDashboardPath(path) ? (
         <EmployerDashboard />

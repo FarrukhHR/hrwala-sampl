@@ -153,6 +153,7 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
     };
   }
 
+  if (clean === "/admin-dashboard" || clean === "/admin-session") return {title:"Admin Dashboard | HRwala.net",description:"HRWala administrator workspace.",robots:"noindex, nofollow",canonical:`${SITE_ORIGIN}${clean}`};
   if (clean === "/support-admin") {
     return {
       title: "Support Desk | HRwala.net",

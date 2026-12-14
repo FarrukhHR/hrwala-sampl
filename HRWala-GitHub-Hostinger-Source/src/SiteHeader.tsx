@@ -1,3 +1,4 @@
+import {checkPlatformAdmin} from './job-portal/admin-api';
 import "./site-header.css";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
@@ -11,7 +12,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [profileImage, setProfileImage] = useState("");
   const [imageReady, setImageReady] = useState(false);
-  const [accountRoute, setAccountRoute] = useState<"/dashboard" | "/employer-dashboard" | "">("");
+  const [accountRoute, setAccountRoute] = useState<"/dashboard" | "/employer-dashboard" | "/admin-dashboard" | "">("");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -131,7 +132,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         const user = session?.user;
     const storedRole = localStorage.getItem("hrwala-portal-role");
     const role = user ? resolveUserRole(user) || (storedRole === "employer" ? "employer" : "candidate") : null;
-    const target = role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
+    const target = user?.app_metadata?.hrwala_platform_admin===true && await checkPlatformAdmin() ? "/admin-dashboard" : role === "employer" ? "/employer-dashboard" : role === "candidate" ? "/dashboard" : "/select-profile";
     setMenuOpen(false);
     if (window.location.pathname !== target) {
       history.pushState({}, "", target);
