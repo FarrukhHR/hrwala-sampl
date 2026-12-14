@@ -1671,7 +1671,7 @@
 /* Keep job titles black throughout the portal card variants. */
 .jp-job-card h3,.jp-job-card h3 button{color:#000}
 
-@media(min-width:601px){.jp-search{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 150px}.jp-search>input{font-size:14px}}
+@media(min-width:601px){.jp-search{grid-template-columns:minmax(0,1.8fr) minmax(0,1.2fr) 150px}.jp-search>input{font-size:14px}}
 
 /* Five featured people per set after removing the duplicate. */
 .jp-employee-track{width:250%;animation-duration:24s}
