@@ -38,3 +38,7 @@
 .jp-city .jp-city-listbox .jp-remote{position:static;margin:0;border:0;border-radius:5px;background:transparent}
 
 @media(max-width:600px){.jp-search .jp-city{border:0;border-top:1px solid #c4d6ee;padding:6px 10px 0 12px;border-radius:0}.jp-search .jp-city:focus-within{border-top-color:#0144ab}}
+
+/* Divider-only city field: avoid inherited full-control hover and focus rings. */
+.jp-page .jp-search .jp-city:is(:hover,:focus,:focus-within){border-top:0;border-right:0;border-bottom:0;border-left:1px solid #ccd3dd;border-radius:0;outline:0;box-shadow:none}
+@media(max-width:600px){.jp-page .jp-search .jp-city:is(:hover,:focus,:focus-within){border:0;border-top:1px solid #c4d6ee}}
