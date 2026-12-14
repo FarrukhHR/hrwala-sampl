@@ -192,8 +192,9 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
       {!isAuthenticated && (
         <nav className="site-header-account-links" aria-label="Account type">
-          <a href="/login?intent=find">Employee</a>
-          <a href="/login?intent=post">Employer</a>
+          <a href="/login?intent=find">Employees</a>
+          <span aria-hidden="true">/</span>
+          <a href="/login?intent=post">Employers</a>
         </nav>
       )}
 
@@ -279,8 +280,8 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           </a>
           {!isAuthenticated && (
             <>
-              <a href="/login?intent=find" onClick={() => setMenuOpen(false)}>Employee</a>
-              <a href="/login?intent=post" onClick={() => setMenuOpen(false)}>Employer</a>
+              <a href="/login?intent=find" onClick={() => setMenuOpen(false)}>Employees</a>
+              <a href="/login?intent=post" onClick={() => setMenuOpen(false)}>Employers</a>
             </>
           )}
           <span className="site-header-coming" aria-label="Hoteliers100, coming soon" title="Coming soon">Hoteliers100</span>

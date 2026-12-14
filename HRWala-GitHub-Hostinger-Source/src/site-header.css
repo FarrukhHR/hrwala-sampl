@@ -1,6 +1,7 @@
 .site-header-nav > .design-header-link{font-size:15.5px}
-.site-header-account-links{position:absolute;left:1268.56px;top:58.56px;width:max-content;transform:translate(-100%,-50%);display:flex;align-items:center;gap:24px;z-index:5}
-.site-header-account-links a{font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:15.5px;font-weight:500;line-height:1.4;color:#232323;text-decoration:none;transition:color 180ms ease}
+.site-header-account-links{position:absolute;left:1268.56px;top:58.56px;width:max-content;transform:translate(-100%,-50%);display:flex;align-items:center;gap:8px;z-index:5}
+.site-header-account-links a{font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:13px;font-weight:500;line-height:1.4;color:#232323;text-decoration:none;transition:color 180ms ease}
+.site-header-account-links span{font-size:13px;font-weight:500;color:#7d8da3}
 .site-header-account-links a:hover{color:#0144ab}
 .site-header-account-links a:focus-visible{outline:2px solid #0144ab;outline-offset:4px;border-radius:3px}
 .site-header-coming{display:inline-block;color:#0144ab;font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:15.5px;font-weight:500;line-height:1.4;white-space:nowrap;cursor:default;animation:site-header-coming-blink 1s ease-in-out infinite}
