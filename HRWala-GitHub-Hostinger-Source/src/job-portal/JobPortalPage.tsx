@@ -21,9 +21,8 @@ const featuredEmployees = [
   ["Amaan", "Amaan.mp4", "Creative Designer Professional with 6+ years of experience managing international projects, creative teams, client relationships, technical production, and cross-functional delivery operations."],
   ["Ayesha Tariq", "Ayesha Tariq.mp4", "HR professional with experience in recruitment, onboarding, HRIS, employee records, administration and people management across retail, hospitality, events and technology sectors."],
   ["Chef Zaheer", "Chef Zaheer.mp4", "Executive Chef with 24+ years leading luxury hotel, resort, and Michelin-starred culinary operations worldwide, driving revenue growth, cost control, and world-class guest experience."],
-  ["Fatma Tariq", "Fatma Tariq.mp4", "Fashion marketing and merchandising graduate with social content experience at LAAM, blending trend insight, data skills, and a self-taught artist’s creative eye."],
+  ["Fatma Tariq", "Fatma Tariq.mp4", "Fashion marketing and merchandising graduate with social content experience at LAAM, blending trend insight, data skills, and a self-taught artistâ€™s creative eye."],
   ["Imaan Rao", "Imaan Rao.mp4", "Investment and real estate professional with UAE experience, specializing in strategic advisory, property consultancy, media marketing, client relations, and bilingual communication, seeking new opportunities."],
-  ["Musician Zahid Shah", "Amaan.mp4", "Musician, Poianist, Vocalist, Hotel Lobbies, Music Nights, Events."],
 ];
 const areaCities = [
   'Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad',
@@ -743,7 +742,7 @@ type ModalState={kind:'job';job:Job}|{kind:'contact';subject:string}|{kind:'info
 function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const before=document.activeElement as HTMLElement|null;ref.current?.showModal();const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;before?.focus({ preventScroll: true })}},[]);
-  return createPortal(<dialog ref={ref} className="jp-modal" aria-labelledby="jp-modal-title" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><button type="button" className="jp-close" aria-label="Close dialog" onClick={onClose}>×</button><h2 id="jp-modal-title">{title}</h2>{children}</dialog>,document.body);
+  return createPortal(<dialog ref={ref} className="jp-modal" aria-labelledby="jp-modal-title" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><button type="button" className="jp-close" aria-label="Close dialog" onClick={onClose}>Ã—</button><h2 id="jp-modal-title">{title}</h2>{children}</dialog>,document.body);
 }
 function InquiryForm({subject}:{subject:string}){
   const [busy,setBusy]=useState(false),[status,setStatus]=useState(''),[success,setSuccess]=useState(false);
@@ -753,7 +752,7 @@ function InquiryForm({subject}:{subject:string}){
     <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
     <label>Phone number<input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>
     <label>Message<textarea name="message" required maxLength={5000} rows={4}/></label>
-    <button className="jp-primary" disabled={busy||success}>{busy?'Submitting…':success?'Submitted':'Send inquiry'}</button><p role="status" className="jp-status">{status}</p>
+    <button className="jp-primary" disabled={busy||success}>{busy?'Submittingâ€¦':success?'Submitted':'Send inquiry'}</button><p role="status" className="jp-status">{status}</p>
   </form></>;
 }
 export default function JobPortalPage({ initialJobs = readPrerenderJobs() }: { initialJobs?: Job[] } = {}){
@@ -956,8 +955,8 @@ useLayoutEffect(() => {
   Changes Everything.
 </p><p className="jp-hero-description">Connect with leading employers and employees across Pakistan.</p>
         <form className="jp-search" onSubmit={runSearch}><input ref={queryInput} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="AI-ready search: title, skill or company" aria-label="Job title, skill or company"/><CitySelect value={city} onChange={setCity}/><button className="jp-primary" type="submit">Search jobs</button></form>
-        <p className="jp-popular">Popular: {['IT & Software','Banking','Sales','Remote'].map((value,i)=><span key={value}>{i>0&&<span aria-hidden="true"> · </span>}<button type="button" onClick={()=>value==='Remote'?(setCity('Remote'),setQuery(''),setSearch({query:'',city:'Remote'}),setBrowse(null),setSearched(true),scrollResults()):quickSearch(value==='IT & Software'?'Information Technology':value)}>{value}</button></span>)}</p>
-        <div className="jp-hero-actions"><button type="button" className="jp-primary" onClick={()=>{queryInput.current?.focus();queryInput.current?.scrollIntoView({block:'center',behavior:'smooth'})}}>Find a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'contact',subject:'Post a Job — Employer inquiry'})}>Post a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'info',title:'Coming Soon',message:'This feature is coming soon.'})}>Freelancers</button><button
+        <p className="jp-popular">Popular: {['IT & Software','Banking','Sales','Remote'].map((value,i)=><span key={value}>{i>0&&<span aria-hidden="true"> Â· </span>}<button type="button" onClick={()=>value==='Remote'?(setCity('Remote'),setQuery(''),setSearch({query:'',city:'Remote'}),setBrowse(null),setSearched(true),scrollResults()):quickSearch(value==='IT & Software'?'Information Technology':value)}>{value}</button></span>)}</p>
+        <div className="jp-hero-actions"><button type="button" className="jp-primary" onClick={()=>{queryInput.current?.focus();queryInput.current?.scrollIntoView({block:'center',behavior:'smooth'})}}>Find a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'contact',subject:'Post a Job â€” Employer inquiry'})}>Post a Job</button><button type="button" className="jp-primary" onClick={()=>setModal({kind:'info',title:'Coming Soon',message:'This feature is coming soon.'})}>Freelancers</button><button
   type="button"
   className="jp-app-button"
   onClick={installApp}
@@ -1075,9 +1074,9 @@ useLayoutEffect(() => {
   </div>
 </section>
       <section className="jp-results" id="jp-job-results" ref={results} aria-label="Job opportunities" tabIndex={-1} data-filtered={searched}>
-        <div className="jp-result-status" role="status">{loadError || (searched?`${filtered.length} matching ${filtered.length===1?'job':'jobs'}${search.city?` · ${search.city}`:''}${browse?` · ${browse.value}`:''}`:'')}{searched&&<button type="button" onClick={reset}>Clear filters</button>}</div>
+        <div className="jp-result-status" role="status">{loadError || (searched?`${filtered.length} matching ${filtered.length===1?'job':'jobs'}${search.city?` Â· ${search.city}`:''}${browse?` Â· ${browse.value}`:''}`:'')}{searched&&<button type="button" onClick={reset}>Clear filters</button>}</div>
         {filtered.length===0&&!loading&&<div className="jp-empty"><h2>{loadError?'Jobs unavailable':'No matching jobs'}</h2><p>{loadError?'Please try again later.':'Try another title, city or category. New employer postings will appear here.'}</p><button type="button" className="jp-primary" onClick={reset}>Show all jobs</button></div>}
-        <div className="jp-job-panels"><section className="jp-job-panel" aria-label="Top jobs" id="jp-top-jobs"><h2><span>Top</span> Jobs</h2><div className="jp-job-grid">{topJobs.map(job=><PublicJobCard key={job.id} job={job} onOpen={j=>setModal({kind:'job',job:j})}/>)}</div><button type="button" className="jp-view-all" onClick={showAll}>View all →</button></section></div>
+        <div className="jp-job-panels"><section className="jp-job-panel" aria-label="Top jobs" id="jp-top-jobs"><h2><span>Top</span> Jobs</h2><div className="jp-job-grid">{topJobs.map(job=><PublicJobCard key={job.id} job={job} onOpen={j=>setModal({kind:'job',job:j})}/>)}</div><button type="button" className="jp-view-all" onClick={showAll}>View all â†’</button></section></div>
       </section>
 
       <section className="jp-employees" aria-labelledby="featured-employees-title">
@@ -1185,7 +1184,7 @@ const description = videoFile
             required
           />
           <button disabled={newsletterBusy}>
-            {newsletterBusy ? 'Sending…' : 'Subscribe'}
+            {newsletterBusy ? 'Sendingâ€¦' : 'Subscribe'}
           </button>
         </form>
         <p className="jp-newsletter-status" role="status">{newsletterStatus}</p>
@@ -1207,7 +1206,7 @@ const description = videoFile
           <li>hrwala.net does not guarantee jobs, hiring.</li>
           <li>I may withdraw consent and delete data anytime.</li>
           <li>Data may be stored on servers outside Pakistan.</li>
-          <li>hrwala.net isn’t liable for third-party conduct or misuse.</li>
+          <li>hrwala.net isnâ€™t liable for third-party conduct or misuse.</li>
         </ol>
       </section>
     </div>
@@ -1298,7 +1297,7 @@ const description = videoFile
   </div>
 
   <p className="jp-copyright">
-    © 2015 HRwala.net. All rights reserved.
+    Â© 2015 HRwala.net. All rights reserved.
   </p>
 </footer>
     {modal?.kind==='job'&&<JobPreviewSheet job={modal.job} onClose={()=>setModal(null)}/>}

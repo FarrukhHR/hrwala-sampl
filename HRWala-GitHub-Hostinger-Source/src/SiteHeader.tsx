@@ -280,8 +280,6 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           </a>
           {!isAuthenticated && (
             <>
-              <a href="/login?intent=find" onClick={() => setMenuOpen(false)}>For Employees</a>
-              <a href="/login?intent=post" onClick={() => setMenuOpen(false)}>For Employers</a>
             </>
           )}
           <span className="site-header-coming" aria-label="Hoteliers100, coming soon" title="Coming soon">Hoteliers100</span>
