@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ProfileVideoPlayer from "./ProfileVideoPlayer";
 import { supabase } from "./supabase";
-import SiteHeader from "./SiteHeader";
 import VideoPopup from "./VideoPopup";
 
 const assetPathPrefix = "/assets";
@@ -2167,9 +2166,6 @@ useEffect(() => {
         platform. We empower professionals to advance their careers and support organizations in
         building stronger, more capable teams.
       </p>
-      <div className="discover-header-wrapper">
-  <SiteHeader />
-</div>
       <a
         href="#home"
         aria-label="HRWala home"
@@ -5161,7 +5157,6 @@ useEffect(() => {
           />
         </div>
       </div>
-      <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_3.765px_3.765px_0px_rgba(0,0,0,0.25)]" />
     </div>
   );
 }

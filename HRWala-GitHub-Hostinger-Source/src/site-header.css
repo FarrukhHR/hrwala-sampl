@@ -24,6 +24,20 @@
 .site-header-account-links a:last-of-type:hover,.site-header-account-links a:last-of-type:focus-visible{color:#003584!important}
 
 /* One header size and scroll behavior across public and account pages. */
+.discover-fixed-header-canvas{
+ position:fixed;
+ top:0;
+ left:50%;
+ width:1440px;
+ height:87px;
+ min-height:0;
+ overflow:visible;
+ z-index:1000;
+ background:#fff;
+ box-shadow:none;
+ transform-origin:top left;
+}
+@media(max-width:767px){.discover-fixed-header-canvas{height:190px}}
 @media(min-width:768px){
  .candidate-dashboard .dashboard-shared-header,.employer-dashboard .dashboard-shared-header{height:106px!important}
  .jp-page .jp-shared-header{height:106px!important}

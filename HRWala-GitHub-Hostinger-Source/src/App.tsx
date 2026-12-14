@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import DesignPage from "./DesignPage";
+import SiteHeader from "./SiteHeader";
 
 
 const DESIGN_WIDTH = 1440;
@@ -66,10 +67,15 @@ export default function App() {
 }, []);
 
   return (
+    <>
     <main className="design-viewport" style={{ height: (mobile ? 7330 + MOBILE_EXTRA : 7587.06) * scale }} aria-label="HRwala landing page">
       <div ref={canvas} className="design-canvas" style={{ transform: `scale(${scale}) translateX(-50%)` }}>
         <DesignPage className="design-page" />
       </div>
     </main>
+    <div className="design-page discover-fixed-header-canvas" style={{ transform: `scale(${scale}) translateX(-50%)` }}>
+      <SiteHeader />
+    </div>
+    </>
   );
 }
