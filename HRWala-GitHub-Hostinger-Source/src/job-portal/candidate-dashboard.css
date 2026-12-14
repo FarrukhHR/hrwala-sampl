@@ -1279,3 +1279,11 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   font-size:28px;
  }
 }
+
+/* Compact phone navigation leaves more room for the profile. */
+@media screen and (max-width:600px){
+ .candidate-dashboard .dashboard-sidebar-heading{justify-content:flex-start;margin-bottom:12px}
+ .candidate-dashboard .dashboard-sidebar-heading h1{font-size:23px;text-align:left;letter-spacing:-.5px}
+ .candidate-dashboard .dashboard-menu-current{min-height:46px;padding:10px 14px;border-radius:12px}
+ .candidate-dashboard .dashboard-menu-current strong{font-size:15px}
+}
