@@ -72,4 +72,4 @@ await exports.default({ initialMode: "login", initialIntent: "find" }).login(eve
 assert.equal(signouts, 0);
 assert.equal(destination,"/employer-dashboard");
 assert.equal(records.get("hrwala-portal-role"),"employer");
-console.log("Auth registration checks passed: stale role cache cannot block signup/login; new signup resets deleted-account draft; server duplicates and role mismatches remain blocked.");
+console.log("Auth registration checks passed: stale role cache cannot block signup/login; new signup resets deleted-account draft; server duplicates stay blocked and role mismatches route to the correct dashboard without logout.");

@@ -13,7 +13,7 @@ export default function AuthReturnHandler(){
    if(busy||!active||!['/','/job-portal','/discover'].includes(location.pathname)||(!returnedAtLoad&&!readOAuthIntent()))return;
    const hash=new URLSearchParams(location.hash.slice(1));const query=new URLSearchParams(location.search);
    if(hash.get('type')==='recovery'||query.get('type')==='recovery')return;
-   const authError=hash.get('error_description')||query.get('error_description');
+   const authError=hash.get('error_description')||query.get('error_description')||((hash.has('error')||query.has('error'))?'Sign-in could not be completed. Please retry.':'');
    if(authError){setPendingAuthError(authError);history.replaceState({},'','/login');window.dispatchEvent(new PopStateEvent('popstate'));return;}
    busy=true;
    try{
