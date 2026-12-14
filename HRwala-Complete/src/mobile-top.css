@@ -270,7 +270,7 @@
 
   .design-page :is([data-node-id="413:596"], [aria-label="Find Your Dream Job"]) { left: 130px !important; width: 490px !important; height: 78px !important; border-radius: 18px; }
   .design-page :is([data-node-id="413:603"], [aria-label="Start Hiring"]) { left: 130px !important; width: 330px !important; height: 78px !important; border-radius: 18px; }
-  .design-page [data-node-id="413:597"] { left: 375px; width: 490px !important; height: auto !important; font-size: 34px !important; }
+  .design-page [data-node-id="413:597"] { left: 375px; width: 490px !important; height: auto !important; font-size: 36px !important; }
   .design-page [data-node-id="413:604"] { left: 295px; width: 330px !important; height: auto !important; font-size: 34px !important; }
 }
 

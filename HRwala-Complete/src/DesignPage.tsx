@@ -1338,7 +1338,7 @@ useEffect(() => {
               data-node-id="413:596"
             />
             <div
-              className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[13.176px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]"
+              className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Bold'] h-[24.481px] justify-center leading-[0] left-[calc(50%-536.41px)] not-italic text-[15px] text-center text-white top-[calc(50%-1742.76px)] tracking-[-0.2635px] w-[157.176px]"
               data-node-id="413:597"
             >
               <p className="leading-[normal]">Find Your Dream Job</p>

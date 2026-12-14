@@ -102,7 +102,7 @@ function PartnerLogo({ logo, duplicate }: { logo: string; duplicate: boolean }) 
     <img src={logo} alt="" aria-hidden="true" draggable="false" />
   );
 }
-const imgFormalPortraitOnGray1 = `${assetPathPrefix}/58341.png`;
+const imgFormalPortraitOnGray1 = `${assetPathPrefix}/Young executive in charcoal navy.png`;
 const imgStraightOnPortraitInCharcoalSuit = `${assetPathPrefix}/Straight-on portrait in charcoal suit.png`;
 const imgCompleteHrCertificateWithBlueGoldBorders1 = `${assetPathPrefix}/362ad.png`;
 const imgCertifiedHrBusinessPartnerCertificate2 = `${assetPathPrefix}/02481.png`;
