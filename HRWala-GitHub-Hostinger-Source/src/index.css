@@ -1218,6 +1218,20 @@ html {
   top: 6206px;
 }
 
+/* Remove the first executive card and compact the top team row leftward. */
+#home [data-node-id="437:13757"] {
+  display: none !important;
+}
+#home [data-node-id="437:13857"] {
+  transform: translateX(-308px);
+}
+#home [data-node-id="437:13879"] {
+  transform: translateX(-308px);
+}
+#home [data-node-id="437:13901"] {
+  transform: translateX(-308px);
+}
+
 #home .hussain-team-card.new-team-card .hussain-card-photo {
   object-position: center top;
 }
