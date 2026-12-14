@@ -69,7 +69,7 @@ export function jobSchema(job: PostedJobRecord) {
           },
         }
       : {}),
-    url: `https://hrwala.net${jobPath(job)}`,
+    url: `https://www.hrwala.net${jobPath(job)}`,
     identifier: { "@type": "PropertyValue", name: job.companyName, value: job.id },
   };
 }

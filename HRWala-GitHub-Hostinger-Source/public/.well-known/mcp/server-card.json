@@ -9,10 +9,10 @@
   },
   "name": "hrwala-public",
   "description": "Read-only public site information. No access to accounts, CVs, candidates or applications.",
-  "documentationUrl": "https://hrwala.net/llms.txt",
+  "documentationUrl": "https://www.hrwala.net/llms.txt",
   "transport": {
     "type": "streamable-http",
-    "endpoint": "https://hrwala.net/mcp"
+    "endpoint": "https://www.hrwala.net/mcp"
   },
   "capabilities": {
     "resources": {

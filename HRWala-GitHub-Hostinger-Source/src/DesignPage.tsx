@@ -228,7 +228,7 @@ function HeroCarousel() {
         className="hero-carousel-cta"
         type="button"
         onClick={() =>
-          window.location.assign("https://hrwala.net/job-portal")
+          window.location.assign("https://www.hrwala.net/job-portal")
         }
       >
         Job Portal
@@ -1188,10 +1188,10 @@ useEffect(() => {
           Digital Marketing Strategist with 3+ years of experience in growth and brand campaigns. CEO of Hoverizon Tech Solutions, driving HRwala’s digital presence and outreach.
         </p>
       </article>
-      <button className="design-action-button" style={{ left: 82.29, top: 1605.65, width: 157.176, height: 39.529 }} type="button" aria-label="Explore Job Portal" onClick={() => window.location.assign("https://hrwala.net/job-portal")} />
-      <button className="design-action-button" style={{ left: 105, top: 1902, width: 157.176, height: 39.529 }} type="button" aria-label="Find Your Dream Job" onClick={() => window.location.assign("https://hrwala.net/job-portal")} />
-      <button className="design-action-button" style={{ left: 824, top: 1902, width: 138, height: 39.529 }} type="button" aria-label="Start Hiring" onClick={() => window.location.assign("https://hrwala.net/login")} />
-      <button className="design-action-button" style={{ left: 89.76, top: 3273.59, width: 193.613, height: 45.176 }} type="button" aria-label="Explore the Platform" onClick={() => window.location.assign("https://hrwala.net/login")} />
+      <button className="design-action-button" style={{ left: 82.29, top: 1605.65, width: 157.176, height: 39.529 }} type="button" aria-label="Explore Job Portal" onClick={() => window.location.assign("https://www.hrwala.net/job-portal")} />
+      <button className="design-action-button" style={{ left: 105, top: 1902, width: 157.176, height: 39.529 }} type="button" aria-label="Find Your Dream Job" onClick={() => window.location.assign("https://www.hrwala.net/job-portal")} />
+      <button className="design-action-button" style={{ left: 824, top: 1902, width: 138, height: 39.529 }} type="button" aria-label="Start Hiring" onClick={() => window.location.assign("https://www.hrwala.net/login")} />
+      <button className="design-action-button" style={{ left: 89.76, top: 3273.59, width: 193.613, height: 45.176 }} type="button" aria-label="Explore the Platform" onClick={() => window.location.assign("https://www.hrwala.net/login")} />
       <div
         className="absolute h-[756px] left-[26.06px] top-[1252.71px] w-[1386px]"
         data-node-id="207:31"
@@ -2206,7 +2206,7 @@ useEffect(() => {
         <a href="#home" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7538.29px] tracking-[-0.2259px] design-footer-link" data-node-id="299:22">
           Discover
         </a>
-        <a href="https://hrwala.net/job-portal" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7566.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:23">
+        <a href="https://www.hrwala.net/job-portal" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7566.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:23">
           Job Portal
         </a>
         <a href="#software" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7593.82px] tracking-[-0.2259px] design-footer-link" data-node-id="299:24">

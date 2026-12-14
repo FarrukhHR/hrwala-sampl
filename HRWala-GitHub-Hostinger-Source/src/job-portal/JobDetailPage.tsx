@@ -64,7 +64,7 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
         ?.setAttribute("content", description);
     document
       .querySelector('link[rel="canonical"]')
-      ?.setAttribute("href", `https://hrwala.net${jobPath(job)}`);
+      ?.setAttribute("href", `https://www.hrwala.net${jobPath(job)}`);
     document.querySelector('meta[name="robots"]')?.setAttribute("content", "index, follow");
     const script = document.createElement("script");
     script.type = "application/ld+json";

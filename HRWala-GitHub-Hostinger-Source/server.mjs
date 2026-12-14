@@ -49,7 +49,7 @@ function serialize(data) { return JSON.stringify(data).replace(/</g,"\\u003c"); 
 function replaceRoot(html, body) { return html.replace(/<div id="root"[^>]*>[\s\S]*<\/div>/,()=>`<div id="root" data-prerender="true">${body}</div>`); }
 function rewriteJob(html, job) {
  const title=`${job.jobTitle} at ${job.companyName} | HRwala`;
- const canonical=`https://hrwala.net${jobPath(job)}`;
+ const canonical=`https://www.hrwala.net${jobPath(job)}`;
  const description=`${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
  html=html.replace(/<title>.*?<\/title>/s,()=>`<title>${escape(title)}</title>`)
  .replace(/<link rel="canonical"[^>]*>/,()=>`<link rel="canonical" href="${canonical}">`)
@@ -97,7 +97,7 @@ export const server = http.createServer(async (req, res) => {
   };
   try {
     if ((req.url || "").length > 8192) { send(414, "URI too long", "text/plain"); return; }
-    const url = new URL(req.url, "https://hrwala.net");
+    const url = new URL(req.url, "https://www.hrwala.net");
     let decodedPath;
     try { decodedPath = decodeURIComponent(url.pathname); }
     catch { send(400, "Bad request", "text/plain"); return; }
@@ -119,20 +119,20 @@ export const server = http.createServer(async (req, res) => {
       send(405, "Method not allowed", "text/plain");
       return;
     }
+    const canonicalPath = /^\/job-portal\/?$/.test(url.pathname) ? "/" : /^\/job-portal\/login\/?$/.test(url.pathname) ? "/login" : url.pathname;
     if (
-      req.headers.host?.split(":")[0] === "www.hrwala.net" ||
-      url.pathname === "/job-portal" ||
-      url.pathname === "/job-portal/" ||
+      req.headers.host?.split(":")[0]?.toLowerCase() === "hrwala.net" ||
+      canonicalPath !== url.pathname ||
       req.headers["x-forwarded-proto"] === "http"
     ) {
       res.writeHead(301, {
-        Location: `https://hrwala.net${url.pathname.startsWith("/job-portal") ? "/" : url.pathname}${url.search}`,
+        Location: `https://www.hrwala.net${canonicalPath}${url.search}`,
       });
       res.end();
       return;
     }
     if (url.pathname === "/job-portal/login") {
-      res.writeHead(301, { Location: `https://hrwala.net/login${url.search}` });
+      res.writeHead(301, { Location: `https://www.hrwala.net/login${url.search}` });
       res.end();
       return;
     }
@@ -167,7 +167,7 @@ export const server = http.createServer(async (req, res) => {
       for (const listing of ["/", "/jobs"]) if (latest && latest > dates[listing]) dates[listing] = latest;
       send(
         200,
-        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://hrwala.net${escape(p)}</loc><lastmod>${escape(dates[p])}</lastmod></url>`).join("")}</urlset>`,
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://www.hrwala.net${escape(p)}</loc><lastmod>${escape(dates[p])}</lastmod></url>`).join("")}</urlset>`,
         mime[".xml"],
       );
       return;

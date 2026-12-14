@@ -35,7 +35,7 @@ try {
   assert.equal(cardResponse.status, 200);
   assert.equal(cardResponse.headers.get('access-control-allow-origin'), '*');
   const card = await cardResponse.json();
-  assert.equal(card.transport.endpoint, 'https://hrwala.net/mcp');
+  assert.equal(card.transport.endpoint, 'https://www.hrwala.net/mcp');
   const init = await call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
   assert.deepEqual(init.data.result.capabilities, card.capabilities);
   const list = await call('resources/list');

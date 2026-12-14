@@ -469,7 +469,7 @@ function figmaLinkedPackageSourcemaps(): Plugin {
 }
 
 function hrwalaSeoPrerender(): Plugin {
-  const siteOrigin = 'https://hrwala.net'
+  const siteOrigin = 'https://www.hrwala.net'
   const ogImage = `${siteOrigin}/og-image.png`
 
   const faqs = [

@@ -38,7 +38,7 @@ try {
   assert.equal((await send("/signup", "HEAD")).body, "");
   const redirected = await send("/signup", "GET", { "x-forwarded-proto": "http" });
   assert.equal(redirected.status, 301);
-  assert.equal(redirected.headers.location, "https://hrwala.net/signup");
+  assert.equal(redirected.headers.location, "https://www.hrwala.net/signup");
   const worker = readdirSync(new URL("../dist/assets", import.meta.url)).find(name => /^pdf\.worker.*\.js$/.test(name) && readFileSync(new URL(`../dist/assets/${name}`, import.meta.url)).length > 100000);
   assert.ok(worker);
   assert.equal((await send(`/assets/${worker}`, "HEAD")).headers["content-type"], "text/javascript; charset=utf-8");

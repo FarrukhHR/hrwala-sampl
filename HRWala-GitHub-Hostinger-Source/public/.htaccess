@@ -33,16 +33,16 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteBase /
 
-  # Force HTTPS and redirect www to canonical non-www domain
+  # Force HTTPS and redirect the bare domain to canonical www domain
   RewriteCond %{HTTPS} !=on [OR]
-  RewriteCond %{HTTP_HOST} ^www\.hrwala\.net$ [NC]
-  RewriteRule ^(.*)$ https://hrwala.net/$1 [R=301,L]
+  RewriteCond %{HTTP_HOST} ^hrwala\.net$ [NC]
+  RewriteRule ^(.*)$ https://www.hrwala.net/$1 [R=301,L]
 
   # Redirect duplicate /job-portal URL to canonical homepage /
-  RewriteRule ^job-portal/?$ https://hrwala.net/ [R=301,L,QSA]
+  RewriteRule ^job-portal/?$ https://www.hrwala.net/ [R=301,L,QSA]
 
   # Redirect legacy login URL
-  RewriteRule ^job-portal/login/?$ https://hrwala.net/login [R=301,L,QSA]
+  RewriteRule ^job-portal/login/?$ https://www.hrwala.net/login [R=301,L,QSA]
 
   # Keep the generated Node renderer internal.
   RewriteRule ^server(?:/|$) - [R=404,L,NC]

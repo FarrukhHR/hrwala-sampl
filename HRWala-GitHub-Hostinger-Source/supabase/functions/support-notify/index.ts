@@ -254,7 +254,7 @@ Deno.serve(async (req) => {
         throw error;
       }
     }
-    const siteOrigin = (Deno.env.get("SITE_ORIGIN") || "https://hrwala.net").replace(/\/$/, "");
+    const siteOrigin = (Deno.env.get("SITE_ORIGIN") || "https://www.hrwala.net").replace(/\/$/, "");
     const supportInbox = Deno.env.get("SUPPORT_NOTIFY_EMAIL") || "hello@hrwala.net";
 
     if (payload.event === "admin_reply") {

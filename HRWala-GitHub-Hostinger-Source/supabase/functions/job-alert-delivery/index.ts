@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
                     company: job.companyName,
                     location: job.location,
                     salary: job.salaryRange,
-                    url: `https://hrwala.net/jobs?job=${encodeURIComponent(String(row.id))}`,
+                    url: `https://www.hrwala.net/jobs?job=${encodeURIComponent(String(row.id))}`,
                   },
                 }),
                 signal: AbortSignal.timeout(15000),

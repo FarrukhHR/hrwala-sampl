@@ -4,7 +4,7 @@ const admin = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
-const origins = new Set(["https://hrwala.net", "http://localhost:8443", "http://localhost:5173"]);
+const origins = new Set(["https://hrwala.net", "https://www.hrwala.net", "http://localhost:8443", "http://localhost:5173"]);
 const hash = async (value: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))))
     .map((n) => n.toString(16).padStart(2, "0"))

@@ -43,7 +43,7 @@ export async function deliverStatusEmails(admin: SupabaseClient, endpoint?: stri
             text: event.body,
             status: event.status,
             applicationId: event.application_id,
-            url: "https://hrwala.net/dashboard?tab=messages",
+            url: "https://www.hrwala.net/dashboard?tab=messages",
           }),
           signal: AbortSignal.timeout(15000),
         });

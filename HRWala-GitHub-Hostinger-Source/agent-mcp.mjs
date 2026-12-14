@@ -1,5 +1,5 @@
 export const protocolVersion = "2025-06-18";
-export const resource = { uri: "https://hrwala.net/llms.txt", name: "HRwala public information", mimeType: "text/plain" };
+export const resource = { uri: "https://www.hrwala.net/llms.txt", name: "HRwala public information", mimeType: "text/plain" };
 export async function rpc(message, read) {
   if (!message || typeof message !== "object" || Array.isArray(message) || message.jsonrpc !== "2.0" || typeof message.method !== "string") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid request" } };
   if (!("id" in message)) return null;
@@ -15,7 +15,7 @@ export async function rpc(message, read) {
 }
 export async function handleMcp(req, res, read) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  if (req.headers.origin && req.headers.origin !== "https://hrwala.net") { res.writeHead(403); res.end(); return; }
+  if (req.headers.origin && !["https://hrwala.net","https://www.hrwala.net"].includes(req.headers.origin)) { res.writeHead(403); res.end(); return; }
   if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Accept, MCP-Protocol-Version" }); res.end(); return; }
   if (req.method !== "POST") { res.writeHead(405, { Allow: "POST, OPTIONS" }); res.end(); return; }
   if (!req.headers["content-type"]?.includes("application/json")) { res.writeHead(415); res.end(); return; }
