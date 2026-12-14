@@ -124,6 +124,7 @@ export async function verifyDashboardSessionRole(
   expectedRole: PortalRole,
 ): Promise<{ ok: true } | { ok: false; redirectTo: string }> {
   let existingRole = resolveUserRole(user);
+  let roleClaimed=false;
 
   // If this session came from Google OAuth without a registered HRwala role,
   // check whether a legacy profile row exists before allowing dashboard access.
@@ -157,7 +158,7 @@ export async function verifyDashboardSessionRole(
         if(!emailCheck.ok){setPendingAuthError(emailCheck.message);return {ok:false,redirectTo:'/select-profile'};}
         const {error}=await supabase.auth.updateUser({data:{portal_role:intent.role}});
         if(error){setPendingAuthError('Account setup could not be completed. Please retry.');return {ok:false,redirectTo:'/login?intent='+(intent.role==='employer'?'post':'find')};}
-        existingRole=intent.role;clearOAuthIntent();
+        existingRole=intent.role;roleClaimed=true;clearOAuthIntent();
       }else return {ok:false,redirectTo:'/select-profile'};
     }
   }
@@ -167,7 +168,7 @@ export async function verifyDashboardSessionRole(
     return {ok:false,redirectTo:existingRole==='employer'?'/employer-dashboard':'/dashboard'};
   }
 
-  if (!user.user_metadata?.portal_role && existingRole) {
+  if (!roleClaimed && !user.user_metadata?.portal_role && existingRole) {
     try {
       await supabase.auth.updateUser({ data: { portal_role: existingRole } });
     } catch {

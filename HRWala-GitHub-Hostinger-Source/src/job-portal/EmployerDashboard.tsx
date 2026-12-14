@@ -1,3 +1,4 @@
+import {getVerifiedAuthUser,hasStoredAuthSession} from "./auth-session";
 import { professionalCompanyOverview } from "./company-overview";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
@@ -285,9 +286,8 @@ export default function EmployerDashboard() {
   useEffect(() => {
     let active = true;
     const stored = readEmployerDraft();
-    void supabase.auth.getUser().then(async ({ data, error }) => {
+    void getVerifiedAuthUser().then(async user => {
       if (!active) return;
-      const user = !error ? data.user : null;
       if (user) {
         const verification = await verifyDashboardSessionRole(user, "employer");
         if (!active) return;
@@ -334,7 +334,7 @@ export default function EmployerDashboard() {
         }
         return;
       }
-      if (error && (!error.status || error.status >= 500)) return;
+      if (hasStoredAuthSession()) return;
       history.replaceState({}, "", "/login?intent=post");
       window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
     });

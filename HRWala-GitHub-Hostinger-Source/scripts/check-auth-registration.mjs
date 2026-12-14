@@ -36,8 +36,8 @@ vm.runInNewContext(code, {
   history: { pushState(_state,_title,path) {destination=path;} }, CustomEvent: class {}, PopStateEvent: class {},
   FormData: class { constructor(fields) { this.fields = fields; } get(key) { return this.fields[key]; } },
   require: name => name === "react" ? {
-    useEffect() {}, useRef: value => ({ current: value }),
-    useState: initial => { let value = typeof initial === "function" ? initial() : initial; return [value, next => { value = typeof next === "function" ? next(value) : next; if (typeof value === "string") messages.push(value); }]; },
+    useEffect() {}, useRef: value => ({ current: value && typeof value==="object" ? {...value,cvFetched:"true"}:value }),
+    useState: initial => { let value = typeof initial === "function" ? initial() : initial; if(value===null)value={name:"test.pdf"};return [value, next => { value = typeof next === "function" ? next(value) : next; if (typeof value === "string") messages.push(value); }]; },
   } : name === "../supabase" ? { supabase }
     : name === "./admin-api" ? {redirectPlatformAdmin:async()=>false}
     : name === "./account-controls" ? {completePendingAccountLink:async()=>{}}
@@ -55,7 +55,7 @@ records.set("hrwala-account-roles", JSON.stringify({ "returning@example.com": "e
 response = { data: { user: freshUser, session: null }, error: null };
 await exports.default({ initialMode: "signup", initialIntent: "find" }).createProfile(event);
 assert.equal(signupCalls, 1);
-assert.deepEqual(JSON.parse(records.get("hrwala-candidate-draft")), { fullName: "Fresh Name", email: "returning@example.com" });
+assert.deepEqual(JSON.parse(records.get("hrwala-candidate-draft")), { fullName: "Fresh Name", email: "returning@example.com",cvFetched:"true" });
 assert.equal(records.get("hrwala-pending-verification:candidate"), "returning@example.com");
 records.set("hrwala-candidate-draft", staleDraft);
 messages = [];

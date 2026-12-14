@@ -1,3 +1,4 @@
+import {getVerifiedAuthUser} from "./auth-session";
 import {saveOAuthIntent,clearOAuthIntent} from "./auth-intent";
 import {redirectPlatformAdmin} from './admin-api';
 import { readCvText } from "./cv-text";
@@ -109,7 +110,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
     let active = true;
-    void supabase.auth.getUser().then(async ({ data }) => {
+    void getVerifiedAuthUser().then(async user => {
+      const data={user};
       if (!active || !data.user || !data.user.email_confirmed_at) return;
       if (await redirectPlatformAdmin(data.user)) return;
       const metaRole = data.user.user_metadata?.portal_role;

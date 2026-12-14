@@ -1,3 +1,4 @@
+import {getVerifiedAuthUser,hasStoredAuthSession} from "./auth-session";
 import { syncProfileWhatsAppToAlerts } from "./alert-preferences";
 import { loadAlertRule } from "./alert-preferences";
 import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
@@ -1001,9 +1002,8 @@ export default function CandidateDashboard() {
   }, []);
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(async ({ data, error }) => {
+    void getVerifiedAuthUser().then(async user => {
       if (!active) return;
-      const user = !error ? data.user : null;
       if (user) {
         const verification = await verifyDashboardSessionRole(user, "candidate");
         if (!active) return;
@@ -1066,7 +1066,7 @@ export default function CandidateDashboard() {
         }
         return;
       }
-      if (error && (!error.status || error.status >= 500)) return;
+      if (hasStoredAuthSession()) return;
       history.replaceState({}, "", "/login?intent=find");
       window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
     });
