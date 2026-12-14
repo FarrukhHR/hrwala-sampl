@@ -168,13 +168,13 @@ export async function migrateLocalJobs(records: PostedJobRecord[]) {
   for (const record of records)
     if (!ids.has(record.id) && record.companyName === draft.companyName) await publishJob(record);
 }
-type ApplicationDatabaseRow = { id: string; job_id: string; status: ApplicationStatus; kind: 'profile' | 'cv'; cv_path?: string; payload: JobApplication };
+type ApplicationDatabaseRow = { candidate_id?: string; id: string; job_id: string; status: ApplicationStatus; kind: 'profile' | 'cv'; cv_path?: string; payload: JobApplication };
 let applicationOwner = '';
 let applicationRequestVersion = 0;
 let applicationRows: JobApplication[] | undefined;
 function applicationFromRow(row: ApplicationDatabaseRow): JobApplication {
   return { ...row.payload, id: row.id, jobId: row.job_id, status: row.status,
-    submissionKind: row.kind, cvPath: row.cv_path, candidateSource: 'self', remote: true };
+    submissionKind: row.kind, cvPath: row.cv_path, candidateId:row.candidate_id, candidateSource: 'self', remote: true };
 }
 export async function loadRemoteApplications(): Promise<JobApplication[]> {
   const { data: { session } } = await supabase.auth.getSession();

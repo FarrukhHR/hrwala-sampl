@@ -1,3 +1,4 @@
+import {downloadProfile} from "./profile-downloads";
 import { useState, type ReactNode } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
 import './candidate-profile.css';
@@ -21,6 +22,7 @@ export type CandidateProfileProps = {
   expertise: Row[];
   skills: Row[];
   onEdit?: () => void;
+  headerActions?: ReactNode;
   readOnly?: boolean;
   exportMode?: boolean;
   hideActions?: boolean;
@@ -57,14 +59,13 @@ function ProfileCertifications({ rows, extraContent }: { rows: Row[]; extraConte
 }
 
 export default function CandidateProfile(props: CandidateProfileProps) {
-  const { draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, readOnly = false, exportMode = false, hideActions = false } = props;
+  const { draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, headerActions, readOnly = false, exportMode = false, hideActions = false } = props;
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   async function download() {
     setDownloading(true);
     setDownloadError("");
     try {
-      const { downloadProfile } = await import("./profile-downloads");
       await downloadProfile(props);
     } catch (error) {
       setDownloadError(error instanceof Error ? error.message : "Profile download failed. Please try again.");
@@ -190,6 +191,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
               <button type="button" title={downloading ? 'Preparing download...' : 'Download profile'} aria-label={downloading ? 'Preparing download' : 'Download profile'} disabled={downloading} onClick={() => void download()}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg>
               </button>
+              {headerActions}
               {!readOnly && onEdit && <button type="button" title="Edit profile" aria-label="Edit profile" onClick={onEdit}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7a2.1 2.1 0 0 0-5-5L4 14z" /></svg>
               </button>}

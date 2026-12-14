@@ -26,6 +26,12 @@ export function profilePdf(props: CandidateProfileProps): Promise<Blob> {
   return profileDocumentPdf(<CandidateProfile {...props} onEdit={undefined} exportMode />);
 }
 
+async function settleExportAsset(promise:Promise<unknown>,milliseconds=8000){
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ try{await Promise.race([promise.catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,milliseconds);})]);}
+ finally{if(timer)clearTimeout(timer);}
+}
+
 export async function profileDocumentPdf(content: ReactNode, selector = ".candidate-profile-card"): Promise<Blob> {
   const [{ default: capture }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
   const stage = document.createElement("div");
@@ -42,11 +48,12 @@ export async function profileDocumentPdf(content: ReactNode, selector = ".candid
     if (!profile) throw new Error('The profile could not be prepared for download. Please try again.');
     // Export a document, without the on-screen card's decorative frame.
     Object.assign(profile.style, { border: "0", borderRadius: "0", boxShadow: "none", padding: "0" });
-    await document.fonts.ready;
-    await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => typeof image.decode === "function" ? image.decode().catch(() => {}) : Promise.resolve()));
+    await settleExportAsset(document.fonts.ready);
+    await Promise.all(Array.from(stage.querySelectorAll("img")).map(image => typeof image.decode === "function" ? settleExportAsset(image.decode()) : Promise.resolve()));
     let protectedRows: PdfRegion[] = [];
     const canvas = await capture(stage, {
-      scale: Math.min(2, 30000 / Math.max(1, stage.scrollHeight)),
+      scale: Math.min(2, 16384 / Math.max(1, stage.scrollHeight), Math.sqrt(16_000_000 / (exportWidth * Math.max(1,stage.scrollHeight)))),
+      imageTimeout:8000,
       useCORS: true, backgroundColor: "#ffffff", windowWidth: 1600, windowHeight: 1000,
       logging: false,
       onclone: (_document, element) => { protectedRows = profilePdfRegions(element); },

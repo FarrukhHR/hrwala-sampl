@@ -91,6 +91,7 @@ export type JobApplication = {
   jobSnapshot?: PostedJobRecord;
   submissionKind?: "profile" | "cv";
   cvPath?: string;
+  candidateId?: string;
   remote?: boolean;
   id: string;
   jobId: string;

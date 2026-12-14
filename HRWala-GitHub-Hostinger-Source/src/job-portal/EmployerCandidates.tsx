@@ -1,6 +1,8 @@
+import {downloadApplications,downloadApplicationCv} from "./profile-downloads";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CandidateProfile from "./CandidateProfile";
+import {loadApplicationVideo} from "./application-video";
 import { applicationProfileProps } from "./application-profile";
 import {
   APPLICATION_STATUSES,
@@ -311,6 +313,8 @@ export default function EmployerCandidates({
   const [downloadStatus, setDownloadStatus] = useState("");
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   const [messageOpen, setMessageOpen] = useState(false);
+  const [profileVideo,setProfileVideo]=useState<{id:string;url?:string;error?:string}|null>(null);
+  const [videoRetry,setVideoRetry]=useState(0);
   const [messageText, setMessageText] = useState("");
   const [messageBusy, setMessageBusy] = useState(false);
   const [messageStatus, setMessageStatus] = useState("");
@@ -320,6 +324,13 @@ export default function EmployerCandidates({
     () => applications.find(app => app.id === activeProfileId) || null,
     [applications, activeProfileId],
   );
+
+  useEffect(()=>{
+    if(!activeApplication)return;
+    let active=true;const app=activeApplication;setProfileVideo(null);
+    void loadApplicationVideo(app).then(url=>{if(active)setProfileVideo({id:app.id,url});}).catch(error=>{if(active)setProfileVideo({id:app.id,error:error instanceof Error?error.message:'Video unavailable.'});});
+    return()=>{active=false;};
+  },[activeApplication?.id,videoRetry]);
 
   useEffect(() => {
     setMessageOpen(false);
@@ -417,7 +428,6 @@ export default function EmployerCandidates({
     setDownloadBusy(true);
     setDownloadStatus(`Preparing 0 of ${selected.length}...`);
     try {
-      const { downloadApplications } = await import("./profile-downloads");
       const failures = await downloadApplications(selected, resolvePhoto, count => setDownloadStatus(`Preparing ${count} of ${selected.length}...`), true);
       setDownloadStatus(failures ? `Downloaded ${selected.length - failures} files. ${failures} failed; see DOWNLOAD_ERRORS.txt in the ZIP.` : `Downloaded ${selected.length} files.`);
     } catch (error) { setDownloadStatus(error instanceof Error ? error.message : "Download failed. Please try again."); }
@@ -569,8 +579,8 @@ export default function EmployerCandidates({
                     </div>
 
                     <div className="ecand-status-cell">
-                      <button type="button" className="ecand-download-icon" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
-                      {app.cvPath && <button type="button" className="ecand-download-icon" title="Download CV" aria-label={`Download ${app.candidateName} CV`} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplicationCv}=await import("./profile-downloads");await downloadApplicationCv(app);}catch(error){setDownloadStatus(error instanceof Error?error.message:"CV download failed.");}finally{setDownloadBusy(false);}}} disabled={downloadBusy}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>}
+                      <button type="button" className="ecand-download-icon" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
+                      {app.cvPath && <button type="button" className="ecand-download-icon" title="Download CV" aria-label={`Download ${app.candidateName} CV`} onClick={async()=>{setDownloadBusy(true);try{await downloadApplicationCv(app);}catch(error){setDownloadStatus(error instanceof Error?error.message:"CV download failed.");}finally{setDownloadBusy(false);}}} disabled={downloadBusy}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>}
                       <StatusDropdown
                         status={app.status}
                         candidateName={app.candidateName}
@@ -785,37 +795,7 @@ export default function EmployerCandidates({
               }}
             >
               <div className="ecand-modal-dialog">
-                <header className="ecand-modal-header">
-                  <div className="ecand-modal-meta">
-                    <span className="ecand-modal-applied">
-                      Applied for: <strong>{activeApplication.jobTitle}</strong>
-                    </span>
-                    <StatusDropdown
-                      status={activeApplication.status}
-                      candidateName={activeApplication.candidateName}
-                      onSelect={nextStatus => onChangeStatus(activeApplication.id, nextStatus)}
-                    />
-                    <button
-                      type="button"
-                      className="ecand-message-btn"
-                      onClick={() => {
-                        setMessageOpen(current => !current);
-                        setMessageStatus("");
-                      }}
-                    >
-                      Message Candidate
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    className="ecand-modal-close"
-                    aria-label="Close candidate profile"
-                    onClick={() => setActiveProfileId(null)}
-                  >
-                    <span aria-hidden="true">&times;</span>
-                    <span>Close</span>
-                  </button>
-                </header>
+                <button type="button" className="ecand-modal-close" aria-label="Close candidate profile" onClick={()=>setActiveProfileId(null)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                 {downloadStatus && <p role="status" className="ecand-download-status">{downloadStatus}</p>}
 
                 {messageOpen ? (
@@ -861,7 +841,10 @@ export default function EmployerCandidates({
                 ) : null}
 
                 <div className="ecand-modal-body">
-                  <CandidateProfile {...applicationProfileProps(activeApplication,resolvePhoto(activeApplication))} />
+                  <CandidateProfile {...applicationProfileProps(activeApplication,resolvePhoto(activeApplication))}
+                    videoUrl={profileVideo?.id===activeApplication.id?profileVideo.url:applicationProfileProps(activeApplication).videoUrl}
+                    headerActions={<><StatusDropdown status={activeApplication.status} candidateName={activeApplication.candidateName} onSelect={nextStatus=>onChangeStatus(activeApplication.id,nextStatus)}/><button type="button" title="Message candidate" aria-label="Message candidate" aria-expanded={messageOpen} onClick={()=>{setMessageOpen(current=>!current);setMessageStatus('');}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z"/></svg></button></>}/>
+                  {profileVideo?.id===activeApplication.id&&profileVideo.error&&<p className="ecand-video-error" role="status">{profileVideo.error} <button type="button" onClick={()=>setVideoRetry(value=>value+1)}>Retry video</button></p>}
                 </div>
               </div>
             </div>,
