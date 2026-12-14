@@ -111,7 +111,6 @@ export default function CandidateJobs() {
   }, []);
 
   useEffect(() => {
-    if (tab === 0) return;
     let active = true;
     async function loadOptionalJobData() {
       const [rows, employers] = await Promise.all([
@@ -127,11 +126,16 @@ export default function CandidateJobs() {
       }
       setLogoMap(logos);
     }
+    const reload = () => void loadOptionalJobData();
     void loadOptionalJobData();
+    window.addEventListener("hrwala-profile-updated", reload);
+    window.addEventListener("focus", reload);
     return () => {
       active = false;
+      window.removeEventListener("hrwala-profile-updated", reload);
+      window.removeEventListener("focus", reload);
     };
-  }, [tab]);
+  }, []);
 
   const jobById = useMemo(() => {
     const map = new Map<string, Job>();
