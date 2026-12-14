@@ -17,7 +17,7 @@
 
 .site-header-account-links{flex-direction:column;gap:6px;align-items:center}
 .site-header-account-links span{display:none}
-.site-header-account-links a{font-weight:600}
+.site-header-account-links a{font-weight:700}
 .site-header-account-links a:first-of-type{color:#e3a000!important}
 .site-header-account-links a:last-of-type{color:#0144ab!important}
 .site-header-account-links a:first-of-type:hover,.site-header-account-links a:first-of-type:focus-visible{color:#b47d00!important}
