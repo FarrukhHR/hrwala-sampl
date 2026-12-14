@@ -1,7 +1,7 @@
 import {Component,type ReactNode} from 'react';
-import RouteLoadingShell from './RouteLoadingShell';
-export default class RouteErrorBoundary extends Component<{children:ReactNode},{failed:boolean}> {
+export default class RouteErrorBoundary extends Component<{children:ReactNode;onFailure:(error:unknown)=>void;fallback?:ReactNode},{failed:boolean}>{
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed ? <RouteLoadingShell failed/> : this.props.children;}
+ componentDidCatch(error:unknown){this.props.onFailure(error);}
+ render(){return this.state.failed?this.props.fallback??null:this.props.children;}
 }

@@ -1,22 +1,24 @@
+import {lazyRoute} from "./lazy-route";
+import {previousWorkingRoute,rememberWorkingRoute,safeRouteTarget} from "./route-recovery";
 import RouteErrorBoundary from "./RouteErrorBoundary";
 import RouteLoadingShell from "./RouteLoadingShell";
 import PublicContentPage from "./PublicContentPage";
 import JobDetailPage from "./JobDetailPage";
 import { publicPages, cityPages } from "./public-content";
 import AllJobsPage from "./AllJobsPage";
-const AllCandidatesPage = lazy(() => import("./AllCandidatesPage"));
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+const AllCandidatesPage = lazyRoute(() => import("./AllCandidatesPage"));
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { registerPortalPwa } from "./pwa";
 import "./site-overflow.css";
 import JobPortalPage from "./JobPortalPage";
 import SelectProfilePage from "./SelectProfilePage";
-const PasswordRecoveryPage = lazy(() => import("./PasswordRecoveryPage"));
-const PortalLoginPage = lazy(() => import("./PortalLoginPage"));
-const CandidateDashboard = lazy(() => import("./CandidateDashboard"));
-const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
-const AdminDashboard = lazy(() => import("./AdminDashboard"));
-const AdminSession = lazy(() => import("./AdminSession"));
-const SupportAdminPage = lazy(() => import("./SupportAdminPage"));
+const PasswordRecoveryPage = lazyRoute(() => import("./PasswordRecoveryPage"));
+const PortalLoginPage = lazyRoute(() => import("./PortalLoginPage"));
+const CandidateDashboard = lazyRoute(() => import("./CandidateDashboard"));
+const EmployerDashboard = lazyRoute(() => import("./EmployerDashboard"));
+const AdminDashboard = lazyRoute(() => import("./AdminDashboard"));
+const AdminSession = lazyRoute(() => import("./AdminSession"));
+const SupportAdminPage = lazyRoute(() => import("./SupportAdminPage"));
 import { supabase, authStorageKey } from "../supabase";
 import { hasStoredAuthSession, getVerifiedAuthUser } from "./auth-session";
 import { resolveUserRole } from "./auth-role";
@@ -42,11 +44,13 @@ function hasRememberedVerifiedSession() {
       Number(session.expires_at) > Date.now() / 1000);
   } catch { return false; }
 }
+function RouteReady(){useEffect(()=>{rememberWorkingRoute();},[]);return null;}
 /** Wrap the existing <App /> once in main.tsx. Other routes keep the existing app. */
 export default function JobPortalGate({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery" || new URLSearchParams(window.location.search).get("type") === "recovery" ? "/reset-password" : window.location.pathname);
   const routePath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const [employeePostNotice, setEmployeePostNotice] = useState(false);
+  const [recoveryTarget,setRecoveryTarget]=useState("");
   useEffect(()=>{
     const warmAuth=(event:Event)=>{
       const target=event.target instanceof Element ? event.target.closest('a,button') : null;
@@ -241,7 +245,13 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   if (privatePage && access !== "allowed" && !hasRememberedVerifiedSession()) return <RouteLoadingShell />;
   return (
     <div className="hrwala-route" key={path}>
-      <RouteErrorBoundary>
+      <RouteErrorBoundary key={path} fallback={<JobPortalPage/>} onFailure={()=>{
+        const failed=safeRouteTarget(location.pathname+location.search);
+        const previous=previousWorkingRoute(failed);
+        setRecoveryTarget(failed);
+        history.replaceState({},'',previous);setPath(new URL(previous,location.origin).pathname);
+        window.setTimeout(()=>window.dispatchEvent(new PopStateEvent('popstate')),0);
+      }}>
       <Suspense fallback={<RouteLoadingShell />}>
       {recoveryPath(path) ? <PasswordRecoveryPage key={path} mode={path.startsWith("/reset-password") ? "reset" : "request"} /> : publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
@@ -271,8 +281,10 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           </div>
         </main>
       )}
+      <RouteReady key={path}/>
       </Suspense>
       </RouteErrorBoundary>
+      {recoveryTarget&&<aside className="route-recovery-notice" role="status"><span>This section could not load. Please retry.</span><button type="button" onClick={()=>location.assign(recoveryTarget)}>Retry</button><button type="button" aria-label="Dismiss notification" onClick={()=>setRecoveryTarget("")}>&times;</button></aside>}
       {employeePostNotice && (
         <div className="portal-role-dialog-backdrop" role="presentation" onClick={() => setEmployeePostNotice(false)}>
           <div className="portal-role-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-role-dialog-title" onClick={event => event.stopPropagation()}>

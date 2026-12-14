@@ -1,8 +1,9 @@
 import "./job-portal/admin-workspace";
+import {lazyRoute} from "./job-portal/lazy-route";
 import { installInputAssistance } from "./job-portal/input-assistance";
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-const App = React.lazy(() => import('./App'))
+const App = lazyRoute(() => import('./App'))
 import './index.css'
 import './mobile-top.css'
 import './job-portal/functional-controls.css'
