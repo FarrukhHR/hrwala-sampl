@@ -17,8 +17,8 @@ const EmployerDashboard = lazy(() => import("./EmployerDashboard"));
 const AdminDashboard = lazy(() => import("./AdminDashboard"));
 const AdminSession = lazy(() => import("./AdminSession"));
 const SupportAdminPage = lazy(() => import("./SupportAdminPage"));
-import { supabase } from "../supabase";
-import { getVerifiedAuthUser } from "./auth-session";
+import { supabase, authStorageKey } from "../supabase";
+import { hasStoredAuthSession, getVerifiedAuthUser } from "./auth-session";
 import { resolveUserRole } from "./auth-role";
 import { applyRouteSeo } from "./seo";
 import { flushSync } from "react-dom";
@@ -37,8 +37,7 @@ const supportAdminPath = (path: string) => /^\/support-admin\/?$/.test(path);
 const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 function hasRememberedVerifiedSession() {
   try {
-    const project = new URL(import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co").hostname.split(".")[0];
-    const session = JSON.parse(localStorage.getItem(`sb-${project}-auth-token`) || "null");
+    const session = JSON.parse(localStorage.getItem(authStorageKey) || "null");
     return !!(session?.access_token && session.user?.id && session.user.email_confirmed_at &&
       Number(session.expires_at) > Date.now() / 1000);
   } catch { return false; }
@@ -202,15 +201,23 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     );
     return () => document.documentElement.classList.remove("hrwala-portal-active");
   }, [routePath]);
+  const [authProblem,setAuthProblem]=useState(false);
+  const [authRetry,setAuthRetry]=useState(0);
   const privatePage = employerDashboardPath(path) || dashboardPath(path) || candidatesPath(routePath);
   const [access, setAccess] = useState<"checking" | "allowed" | "denied">(() => hasRememberedVerifiedSession() ? "allowed" : "checking");
   useEffect(() => {
     let active = true;
     if (!privatePage) return;
+    let retryTimer:ReturnType<typeof setTimeout>|undefined;
     const check = async () => {
       const user = await getVerifiedAuthUser();
       if (!active) return;
-      if (user?.email_confirmed_at) { setAccess("allowed"); return; }
+      if (user?.email_confirmed_at) { setAuthProblem(false);setAccess("allowed"); return; }
+      if(!user&&hasStoredAuthSession()){
+        setAuthProblem(true);
+        retryTimer=setTimeout(()=>{if(active)void check();},10000);
+        return;
+      }
       setAccess("denied");
       if (dashboardPath(path) || employerDashboardPath(path)) {
         try {
@@ -228,8 +235,9 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     };
     void check();
     const { data } = supabase.auth.onAuthStateChange(() => { window.setTimeout(() => { if (active) void check(); }, 0); });
-    return () => { active = false; data.subscription.unsubscribe(); };
-  }, [path, privatePage]);
+    return () => { active = false;if(retryTimer)clearTimeout(retryTimer);data.subscription.unsubscribe(); };
+  }, [path, privatePage, authRetry]);
+  if(privatePage&&authProblem&&access!=="allowed"&&!hasRememberedVerifiedSession())return <main className="auth-session-retry" role="status"><p>Your session is saved, but verification could not connect. Please retry.</p><button type="button" onClick={()=>{setAuthProblem(false);setAuthRetry(value=>value+1);}}>Retry connection</button></main>;
   if (privatePage && access !== "allowed" && !hasRememberedVerifiedSession()) return <RouteLoadingShell />;
   return (
     <div className="hrwala-route" key={path}>

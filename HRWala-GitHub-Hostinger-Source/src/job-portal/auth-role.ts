@@ -1,3 +1,4 @@
+import {readOAuthIntent,clearOAuthIntent} from "./auth-intent";
 import { supabase } from "../supabase";
 import { validateRoleEmailSync } from "./email-validation";
 
@@ -122,24 +123,6 @@ export async function verifyDashboardSessionRole(
   user: NonNullable<MinimalUser>,
   expectedRole: PortalRole,
 ): Promise<{ ok: true } | { ok: false; redirectTo: string }> {
-  if (user.email) {
-    const emailCheck = validateRoleEmailSync(user.email, expectedRole);
-    if (!emailCheck.ok) {
-      try {
-        await supabase.auth.signOut();
-      } catch {
-        // Proceed with cleanup even if network fails
-      }
-      localStorage.removeItem("hrwala-portal-role");
-      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      setPendingAuthError(emailCheck.message);
-      return {
-        ok: false,
-        redirectTo: expectedRole === "employer" ? "/login?intent=post" : "/login?intent=find",
-      };
-    }
-  }
-
   let existingRole = resolveUserRole(user);
 
   // If this session came from Google OAuth without a registered HRwala role,
@@ -163,35 +146,25 @@ export async function verifyDashboardSessionRole(
       profileLookupFailed = true;
     }
 
-    if (!profileLookupFailed && !existingRole) {
-      try {
-        await supabase.auth.signOut({ scope: "local" });
-      } catch {
-        // Proceed with cleanup even if signOut fails
-      }
-      localStorage.removeItem("hrwala-portal-role");
-      window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      setPendingAuthError("Account doesn't exist. Please sign up first.");
-      return {
-        ok: false,
-        redirectTo: expectedRole === "employer" ? "/login?intent=post" : "/login?intent=find",
-      };
+    if(profileLookupFailed){
+      setPendingAuthError('Your account could not be verified right now. Please retry.');
+      return {ok:false,redirectTo:expectedRole==='employer'?'/login?intent=post':'/login?intent=find'};
+    }
+    if(!existingRole){
+      const intent=readOAuthIntent();
+      if(intent){
+        const emailCheck=validateRoleEmailSync(user.email||'',intent.role);
+        if(!emailCheck.ok){setPendingAuthError(emailCheck.message);return {ok:false,redirectTo:'/select-profile'};}
+        const {error}=await supabase.auth.updateUser({data:{portal_role:intent.role}});
+        if(error){setPendingAuthError('Account setup could not be completed. Please retry.');return {ok:false,redirectTo:'/login?intent='+(intent.role==='employer'?'post':'find')};}
+        existingRole=intent.role;clearOAuthIntent();
+      }else return {ok:false,redirectTo:'/select-profile'};
     }
   }
 
   if (existingRole && existingRole !== expectedRole) {
-    try {
-      await supabase.auth.signOut();
-    } catch {
-      // Proceed with cleanup even if network fails
-    }
-    localStorage.removeItem("hrwala-portal-role");
-    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-    setPendingAuthError(getOppositeRoleError(existingRole, expectedRole));
-    return {
-      ok: false,
-      redirectTo: expectedRole === "employer" ? "/login?intent=post" : "/login?intent=find",
-    };
+    clearOAuthIntent();
+    return {ok:false,redirectTo:existingRole==='employer'?'/employer-dashboard':'/dashboard'};
   }
 
   if (!user.user_metadata?.portal_role && existingRole) {
@@ -202,6 +175,7 @@ export async function verifyDashboardSessionRole(
     }
   }
 
+  clearOAuthIntent();
   if (user.email) {
     registerAccountRole(user.email, expectedRole);
   }

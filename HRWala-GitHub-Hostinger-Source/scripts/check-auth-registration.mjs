@@ -15,7 +15,7 @@ source = source.slice(0, render.getStart(ast)) + "return { createProfile, login 
 const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 const records = new Map();
 const storage = { getItem: key => records.get(key) || null, setItem: (key, value) => records.set(key, value), removeItem: key => records.delete(key) };
-let signupCalls = 0, loginCalls = 0, signouts = 0, messages = [], response;
+let signupCalls = 0, loginCalls = 0, signouts = 0, messages = [], response, destination="";
 const freshUser = { email: "returning@example.com", user_metadata: { portal_role: "candidate", full_name: "Fresh Name" }, identities: [{ id: "new-user" }], email_confirmed_at: null };
 const supabase = { auth: {
   signUp: async () => { signupCalls++; return response; },
@@ -33,12 +33,14 @@ const exports = {};
 vm.runInNewContext(code, {
   exports, localStorage: storage, sessionStorage: storage, URLSearchParams,
   window: { location: { search: "", origin: "https://example.test" }, dispatchEvent() {}, scrollTo() {} },
-  history: { pushState() {} }, CustomEvent: class {}, PopStateEvent: class {},
+  history: { pushState(_state,_title,path) {destination=path;} }, CustomEvent: class {}, PopStateEvent: class {},
   FormData: class { constructor(fields) { this.fields = fields; } get(key) { return this.fields[key]; } },
   require: name => name === "react" ? {
     useEffect() {}, useRef: value => ({ current: value }),
     useState: initial => { let value = typeof initial === "function" ? initial() : initial; return [value, next => { value = typeof next === "function" ? next(value) : next; if (typeof value === "string") messages.push(value); }]; },
   } : name === "../supabase" ? { supabase }
+    : name === "./admin-api" ? {redirectPlatformAdmin:async()=>false}
+    : name === "./account-controls" ? {completePendingAccountLink:async()=>{}}
     : name === "./auth-role" ? authRoles
     : name === "./AuthCaptcha" ? { captchaEnabled: false }
     : name === "./email-validation" ? { validateRoleEmail: async () => ({ ok: true }) }
@@ -67,6 +69,7 @@ assert.equal(loginCalls, 1);
 assert.equal(signouts, 0);
 response = { data: { user: { ...freshUser, user_metadata: { portal_role: "employer" } } }, error: null };
 await exports.default({ initialMode: "login", initialIntent: "find" }).login(event);
-assert.equal(signouts, 1);
-assert.ok(messages.includes("Wrong account role"));
+assert.equal(signouts, 0);
+assert.equal(destination,"/employer-dashboard");
+assert.equal(records.get("hrwala-portal-role"),"employer");
 console.log("Auth registration checks passed: stale role cache cannot block signup/login; new signup resets deleted-account draft; server duplicates and role mismatches remain blocked.");

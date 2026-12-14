@@ -42,15 +42,24 @@ export async function signOutCurrentAccount() {
   }
 }
 
-let pending: Promise<User | null> | undefined;
+const pendingVerifications=new Map<string,Promise<User|null>>();
+/** A UI continuity hint only; backend access still requires a verified session/RLS. */
+export function hasStoredAuthSession():boolean {
+ const session=cachedSession();
+ return Boolean(session?.access_token&&session.user?.id);
+}
 /** A stored JWT is only a hint. Check that its Auth user still exists. */
 export function getVerifiedAuthUser(): Promise<User | null> {
-  if (pending) return pending;
-  pending = (async () => {
-    const cached = cachedSession();
+  const cached=cachedSession();
+  const key=cached?.access_token||'no-session';
+  const existing=pendingVerifications.get(key);
+  if(existing)return existing;
+  const pending = (async () => {
     const { data, error } = await supabase.auth.getUser(
       cached?.access_token && Number(cached.expires_at) > Date.now() / 1000 ? cached.access_token : undefined,
     );
+    const latest=cachedSession();
+    if(latest?.access_token&&latest.access_token!==cached?.access_token)return getVerifiedAuthUser();
     if (data.user && !error) return data.user;
     let code = error?.code || "";
     const deleted = code === "user_not_found" || /user (?:from .* )?(?:does not exist|not found)|user.*has been deleted/i.test(error?.message || "");
@@ -98,7 +107,8 @@ export function getVerifiedAuthUser(): Promise<User | null> {
       }
     }
     return null; // Network failures do not erase sessions or claim account deletion.
-  })().catch(() => null).finally(() => { pending = undefined; });
+  })().catch(() => null).finally(() => {if(pendingVerifications.get(key)===pending)pendingVerifications.delete(key);});
+  pendingVerifications.set(key,pending);
   return pending;
 }
 

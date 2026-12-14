@@ -1,3 +1,4 @@
+import {saveOAuthIntent,clearOAuthIntent} from "./auth-intent";
 import {redirectPlatformAdmin} from './admin-api';
 import { readCvText } from "./cv-text";
 import { completePendingAccountLink } from "./account-controls";
@@ -139,8 +140,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
 
-  function syncDraftOnAuth(resolvedEmail: string, fullName: string, userCompanyName = "") {
-    if (employer) {
+  function syncDraftOnAuth(resolvedEmail: string, fullName: string, userCompanyName = "", role:PortalRole=targetRole) {
+    if (role==="employer") {
       localStorage.setItem("hrwala-portal-role", "employer");
       const existing = readStoredDraft("hrwala-employer-draft");
       const sameAccount =
@@ -211,11 +212,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       if (await redirectPlatformAdmin(data.user)) return;
       const existingRole = resolveUserRole(data.user);
       if (existingRole && existingRole !== targetRole) {
-        await supabase.auth.signOut();
-        localStorage.removeItem("hrwala-portal-role");
-        window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-        setBusy(false);
-        setMessage(getOppositeRoleError(existingRole, targetRole));
+        const name=String(data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||'');
+        registerAccountRole(data.user?.email||email,existingRole);
+        saveRememberedLogin(existingRole,email,rememberMe);
+        syncDraftOnAuth(data.user?.email||email,name,String(data.user?.user_metadata?.company_name||''),existingRole);
         return;
       }
 
@@ -248,6 +248,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     setBusy(true);
     setMessage("");
     localStorage.setItem("hrwala-portal-role", targetRole);
+    saveOAuthIntent(targetRole);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -258,6 +259,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       },
     });
     if (error) {
+      clearOAuthIntent();
       setMessage(error.message);
       setBusy(false);
     }

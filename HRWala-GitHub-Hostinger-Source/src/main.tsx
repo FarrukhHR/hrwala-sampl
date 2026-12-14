@@ -9,6 +9,7 @@ import './job-portal/functional-controls.css'
 import './job-portal/international-phone.css'
 import JobPortalGate from'./job-portal/JobPortalGate';
 import AuthSessionMonitor from './job-portal/AuthSessionMonitor';
+import AuthReturnHandler from './job-portal/AuthReturnHandler';
 import { installNotificationSoundPrimer } from './job-portal/notifications';
 
 installNotificationSoundPrimer();
@@ -61,6 +62,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <PrerenderHandoff />
     <ContentProtection />
+    <AuthReturnHandler />
     <AuthSessionMonitor />
     <JobPortalGate>
       <React.Suspense fallback={null}><App /></React.Suspense>

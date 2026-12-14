@@ -4,3 +4,5 @@
 .account-deleted-dialog p{margin:0 0 22px;color:#64748b;font-size:14px;line-height:1.65}
 .account-deleted-dialog button{width:100%;min-height:44px;border:0;border-radius:8px;background:#0144ab;color:#fff;font:600 15px DashboardPoppins,sans-serif;cursor:pointer}
 .account-deleted-dialog button:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
+
+.auth-session-retry{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:#526780;font:400 15px DashboardPoppins,sans-serif}.auth-session-retry button{background:#0144ab;color:white;border:0;border-radius:9px;padding:12px 20px;font:600 14px DashboardPoppins,sans-serif;cursor:pointer}
