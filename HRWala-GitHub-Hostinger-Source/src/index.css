@@ -1232,6 +1232,20 @@ html {
   transform: translateX(-308px);
 }
 
+/* Fill the removed member's slot by moving each following card one slot back. */
+@media (min-width:768px) {
+  #home [data-node-id="437:13923"]{transform:translate(923.71px,-374px)}
+  #home [data-node-id="437:13934"],
+  #home [data-node-id="437:13945"],
+  #home [data-node-id="437:13956"],
+  #home [data-node-id="437:14011"],
+  #home [data-node-id="437:14022"]{transform:translateX(-308px)}
+  #home [data-node-id="442:14070"]{transform:translate(924px,-359px)}
+  #home .hussain-team-card:not(.new-team-card){left:735px}
+  #home .hussain-team-card.new-team-abdul{left:1043px;top:5841px}
+  #home .hussain-team-card.new-team-tanzeela{left:119px;top:6206px}
+}
+
 #home .hussain-team-card.new-team-card .hussain-card-photo {
   object-position: center top;
 }

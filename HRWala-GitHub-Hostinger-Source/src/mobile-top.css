@@ -270,7 +270,7 @@
 
   .design-page :is([data-node-id="413:596"], [aria-label="Find Your Dream Job"]) { left: 130px !important; width: 490px !important; height: 78px !important; border-radius: 18px; }
   .design-page :is([data-node-id="413:603"], [aria-label="Start Hiring"]) { left: 130px !important; width: 330px !important; height: 78px !important; border-radius: 18px; }
-  .design-page [data-node-id="413:597"] { left: 375px; width: 490px !important; height: auto !important; font-size: 34px !important; }
+  .design-page [data-node-id="413:597"] { left: 375px; width: 490px !important; height: auto !important; font-size: 36px !important; }
   .design-page [data-node-id="413:604"] { left: 295px; width: 330px !important; height: auto !important; font-size: 34px !important; }
 }
 
@@ -1423,7 +1423,7 @@
 @media(max-width:767px){
 #home.design-page [data-node-id="69:3"]{top:945px!important;}
 #home.design-page [data-node-id="109:6"]{top:2750px!important;}
-#home.design-page [data-node-id="413:597"]{top:4349px!important;}
+#home.design-page [data-node-id="413:597"]{top:4349px!important;font-size:36px!important;}
 #home.design-page [data-node-id="413:604"]{top:4959px!important;}
 #home.design-page [data-node-id="188:20"]{top:6322px!important;}
 #home.design-page [data-node-id="278:9"]{top:calc(50% + 2895.35px)!important;}
@@ -2174,4 +2174,20 @@
   grid-template-columns: repeat(3, 30px);
   column-gap: 14px;
   row-gap: 6px;
+}
+/* Compact team slots after the removed executive, retaining the two-column layout. */
+@media(max-width:767px){
+#home.design-page [data-node-id="437:13857"]{transform:translate(-769.9500px,1240.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13879"]{transform:translate(-589.7500px,1240.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13901"]{transform:translate(-1909.5500px,1900.2000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13923"]{transform:translate(549.3135px,1208.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13934"]{transform:translate(-769.9500px,1868.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13945"]{transform:translate(-589.7500px,1868.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="437:13956"]{transform:translate(-1909.5500px,2528.3000px) scale(1.85)!important}
+#home.design-page [data-node-id="442:14070"]{transform:translate(549.8500px,1864.1500px) scale(1.85)!important}
+#home.design-page [data-node-id="437:14011"]{transform:translate(-769.9500px,2524.1500px) scale(1.85)!important}
+#home.design-page [data-node-id="437:14022"]{transform:translate(-589.7500px,2524.1500px) scale(1.85)!important}
+#home.design-page .hussain-team-card:not(.new-team-card){left:20px!important;top:13990px!important}
+#home.design-page .hussain-team-card.new-team-abdul{left:770px!important;top:13990px!important}
+#home.design-page .hussain-team-card.new-team-tanzeela{left:20px!important;top:14650px!important}
 }
