@@ -13,6 +13,7 @@ export default function EmailVerification({
   onBack: () => void;
 }) {
   const [token, setToken] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
@@ -111,11 +112,27 @@ export default function EmailVerification({
       setBusy(false);
     }
   }
+  async function copyCode() {
+    if (!token.trim()) { setCopyMessage("Enter the code first"); return; }
+    try {
+      await navigator.clipboard.writeText(token.trim());
+      setCopyMessage("Code copied");
+    } catch {
+      const field = document.getElementById("email-verification-code") as HTMLInputElement | null;
+      field?.select();
+      setCopyMessage("Select and copy your code");
+    }
+    window.setTimeout(() => setCopyMessage(""), 2200);
+  }
   return (
     <section
       className="portal-login-form portal-verification"
       aria-labelledby="verify-email-heading"
     >
+      <div className="portal-verification-brand">
+        <img src="/assets/portal-account/signup-logo.png" alt="HRwala.net" />
+        <span>Email verification</span>
+      </div>
       <h2 id="verify-email-heading">Verify your email</h2>
       <p>
         Enter the verification code sent to <strong>{email}</strong>, or use the confirmation link
@@ -123,6 +140,7 @@ export default function EmailVerification({
       </p>
       <form onSubmit={verify}>
         <label htmlFor="email-verification-code">Verification code</label>
+        <div className="portal-otp-entry">
         <input
           id="email-verification-code"
           className="portal-otp-input"
@@ -136,6 +154,11 @@ export default function EmailVerification({
           onChange={(e) => setToken(e.target.value.replace(/\D/g, ""))}
           placeholder="Enter your code"
         />
+        <button className="portal-otp-copy" type="button" onClick={() => void copyCode()} aria-label="Copy verification code" title="Copy code">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        </div>
+        {copyMessage && <p className="portal-otp-copy-status" role="status">{copyMessage}</p>}
         <button className="portal-login-submit" type="submit" disabled={busy}>
           {busy ? "Please wait..." : "Verify email"}
         </button>

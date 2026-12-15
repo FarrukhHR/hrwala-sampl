@@ -832,10 +832,18 @@
 }
 
 .portal-verification { color: #173352; padding: 28px; }
+.portal-verification-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto 20px}
+.portal-verification-brand img{display:block;width:176px;height:auto;object-fit:contain}
+.portal-verification-brand span{padding:5px 12px;border-radius:999px;background:#fff5d9;color:#9a6800;font:700 11px/1.4 PortalPoppins,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .portal-verification p { line-height: 1.6; overflow-wrap: anywhere; margin: 16px 0; }
 .portal-verification form { display: grid; gap: 14px; }
 .portal-verification h2 { color: #0144ab; font-size: clamp(24px, 4vw, 32px); font-weight: 800; }
-.portal-otp-input { width: 100%; min-height: 52px; border: 1px solid #bccfe8; border-radius: 12px; padding: 12px 16px; font-size: 20px; color: #173352; }
+.portal-otp-entry{position:relative;display:flex;align-items:center;width:100%}
+.portal-otp-input { width: 100%; min-height: 52px; border: 1px solid #bccfe8; border-radius: 12px; padding: 12px 54px 12px 16px; font-size: 20px; color: #173352;letter-spacing:.16em;background:#f8fbff }
+.portal-otp-copy{position:absolute;right:8px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #d5e4f7;border-radius:9px;background:#fff;color:#0144ab;cursor:pointer}
+.portal-otp-copy:hover{background:#eef5ff}
+.portal-otp-copy svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.portal-verification .portal-otp-copy-status{margin:-8px 0 0;color:#16834c;font-size:12px;text-align:right}
 .portal-verification form button { min-height: 50px; border-radius: 12px; background: #0144ab; color: white; font-weight: 700; font-size: 14px; }
 .portal-verification-link { display: block; margin: 16px auto 0; color: #0144ab; cursor: pointer; }
 .portal-verification button:disabled { opacity: .55; cursor: not-allowed; }
