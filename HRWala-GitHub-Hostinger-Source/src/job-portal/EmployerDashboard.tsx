@@ -49,6 +49,7 @@ import {
 import { formatInternationalPhone, countryCodeForPhone, profileCities } from "./personal-details";
 import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
 import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile, normalizeSquareImage } from "./profile-photo";
+import SquareImageEditor from "./SquareImageEditor";
 import { loadOwnEmployerProfile, syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
@@ -222,6 +223,7 @@ export default function EmployerDashboard() {
   const [profileLoadError, setProfileLoadError] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
+  const [logoEditorOpen, setLogoEditorOpen] = useState(false);
   const [bannerUrl, setBannerUrl] = useState("");
   const [logoBusy, setLogoBusy] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
@@ -1309,6 +1311,7 @@ export default function EmployerDashboard() {
 
                   <div className="employer-side-column">
                     <div className="employer-uploads">
+                      <div className="dashboard-photo-control">
                       <label className={`dashboard-upload employer-upload-box${logoUrl ? " has-photo" : ""}`}>
                         <input
                           type="file"
@@ -1334,10 +1337,21 @@ export default function EmployerDashboard() {
                             <img src={`${assets}employer-logo-upload.svg`} alt="" width="18" height="17" />
                             <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}<span className="employer-required-mark" aria-hidden="true">*</span></strong>
                             <span>Required · Max upload size: 4 MB</span>
-                            <small>Square image (1:1), e.g. 500 × 500 px</small>
+                            <small>Image is automatically cropped to a square</small>
                           </>
                         )}
                       </label>
+                      {logoUrl && <button type="button" className="dashboard-photo-edit" onClick={() => setLogoEditorOpen(true)}>Edit crop</button>}
+                      {logoEditorOpen && logoUrl && <SquareImageEditor
+                        src={logoUrl}
+                        name="company-logo"
+                        onClose={() => setLogoEditorOpen(false)}
+                        onSave={async file => {
+                          setLogoUrl(await profilePhotoUrl(file));
+                          setPendingLogoFile(file);
+                        }}
+                      />}
+                      </div>
 
                       <button
                         type="button"

@@ -47,6 +47,7 @@ import { profileCities, maritalStatusOptions, formatCNIC, localToday, ageFromBir
 import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
 import { countryCodeForPhone } from "./personal-details";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile, normalizeSquareImage } from "./profile-photo";
+import SquareImageEditor from "./SquareImageEditor";
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
 
@@ -784,6 +785,7 @@ export default function CandidateDashboard() {
   const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
   const [photoNotice, setPhotoNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
   const [jobsUnread, setJobsUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
@@ -1643,6 +1645,7 @@ export default function CandidateDashboard() {
                 </div>
 
                 <div className="dashboard-uploads">
+                  <div className="dashboard-photo-control">
                   <label className={`dashboard-upload${photoUrl ? " has-photo" : ""}`}>
                     <input type="file" name="profilePicture" accept="image/*" disabled={photoBusy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void uploadProfilePhoto(file); }} />
                     {photoUrl ? <>
@@ -1657,6 +1660,20 @@ export default function CandidateDashboard() {
                       <span>Required · Max upload size: 4 MB</span>
                     </>}
                   </label>
+                  {photoUrl && <button type="button" className="dashboard-photo-edit" onClick={() => setPhotoEditorOpen(true)}>Edit crop</button>}
+                  {photoEditorOpen && photoUrl && <SquareImageEditor
+                    src={photoUrl}
+                    name="profile-picture"
+                    onClose={() => setPhotoEditorOpen(false)}
+                    onSave={async file => {
+                      const nextUrl = await profilePhotoUrl(file);
+                      setPhotoUrl(nextUrl);
+                      setPendingPhotoFile(file);
+                      if (draft.profileComplete === "true") await syncCandidateProfileToDirectory(draft, nextUrl);
+                      setPhotoNotice("");
+                    }}
+                  />}
+                  </div>
                   <label className={`dashboard-upload${videoUrl ? " is-uploaded" : ""}`}>
                     {videoUrl && <button type="button" className="dashboard-video-remove" aria-label="Remove uploaded video"
                       title="Remove video" disabled={videoBusy} onClick={event => {
