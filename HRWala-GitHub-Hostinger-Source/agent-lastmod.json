@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "715441bac7da8ce5c70f32e4d54fa42ca7368be2a7581a7d868c2228844802b5",
-    "lastmod": "2026-12-15T16:44:20.959Z"
+    "hash": "40afe803846bc1c46956d68c71108e816c52cb28d3c2799cd71a0e5820aebaa3",
+    "lastmod": "2026-12-15T17:16:46.795Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "0bc5c4350e8d8a64e6127926323971b813f9fc9d76fa384ea8b7a579506a763e",
-    "lastmod": "2026-12-15T16:44:20.962Z"
+    "hash": "aa212013bb3657dce2c57c6a57e2eac42118dc513973823af33a67fa3be821a9",
+    "lastmod": "2026-12-15T17:16:46.796Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -178,5 +178,45 @@
   "https://www.hrwala.net/jobs-in-remote": {
     "hash": "e5258f2188d2008cd647019f11c2ada5662ffe7790b0c2de82257a75c5bf4a61",
     "lastmod": "2026-12-15T16:44:20.967Z"
+  },
+  "https://www.hrwala.net/jobs/mall-manager-as-fabric-store-sargodha--1a342305-c551-4c99-b8a0-e6e4ff1cefa3": {
+    "hash": "6687b056397bbc970c96b0ee3547b25f4eff5bc7d2a052b193f579d05439cad6",
+    "lastmod": "2026-12-15T17:16:46.796Z"
+  },
+  "https://www.hrwala.net/jobs/ecommerce-operations-manager-talentbridge-consulting-karachi--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6": {
+    "hash": "a4e0bf7838f81b78368468ff7b358b59ea2033a3d4d422d170129038195a8403",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541": {
+    "hash": "e7bf1bff911520f1e38e2c96b87666ec99e03ac557e8123567562cb5f7e87b2d",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/handy-man-peshawarbarracks-peshawar--9c2838c2-0a48-4839-9f4d-602dbf73291a": {
+    "hash": "582502e5a4d50f757feff83682667a092e0cd6251b399da5e8f60d88614562ef",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe": {
+    "hash": "4afa108f12ebfcb5eab8fa2e6e36385c72f47e20cb5b51fd1ee5016b6d944748",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b": {
+    "hash": "48b253f6598002c1453cefdf2a00febd6ca99c9c0a9ffa948aa9a5d7540ca89a",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c": {
+    "hash": "943150980a954960d6d4382c442940d8ab94e30ac458cb154dd49f11f6a3a6e4",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0": {
+    "hash": "b3d182c170be704c9520aae2d8e5689cedeff9a4dc09cd88ea8ca5fed2127d82",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448": {
+    "hash": "0ff8a19cabddb5bc7259cc7db3a3121fe1527bf452b3a999fa8b03f30bc7e101",
+    "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f": {
+    "hash": "165ab28f4ff57c840f516c812ca5d4e31d1e3fc5b592a0d34cfcb4aaebb1bc7b",
+    "lastmod": "2026-12-15T17:16:46.797Z"
   }
 }
