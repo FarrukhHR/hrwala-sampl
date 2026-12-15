@@ -4,7 +4,6 @@ import {redirectPlatformAdmin} from './admin-api';
 import { readCvText } from "./cv-text";
 import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import EmailVerification from "./EmailVerification";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import SiteHeader from "../SiteHeader";
 import { supabase } from "../supabase";
@@ -86,16 +85,6 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
   const signupInFlight = useRef(false);
-  const pendingKey = `hrwala-pending-verification:${targetRole}`;
-  const [verificationEmail, setVerificationEmail] = useState(() => {
-    try { return sessionStorage.getItem(pendingKey) || ""; } catch { return ""; }
-  });
-  function awaitVerification(email: string) {
-    sessionStorage.setItem(pendingKey, email);
-    setVerificationEmail(email); setMessage("");
-  }
-
-
   useEffect(() => {
     const remembered = readRememberedLogin(targetRole);
     setLoginEmail(new URLSearchParams(window.location.search).has("link") ? "" : remembered.email);
@@ -206,7 +195,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
       if (error) {
         setBusy(false);
-        if (error.code === "email_not_confirmed") { awaitVerification(email); return; }
+        if (error.code === "email_not_confirmed") { setMessage("Email verification is temporarily disabled for new signups. This account still needs confirmation in Supabase before it can sign in."); return; }
         if (error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) {
           setMessage("Account doesn't exist or password is incorrect. Please sign up first if you are new.");
           return;
@@ -439,7 +428,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         localStorage.setItem("hrwala-employer-draft", JSON.stringify({ companyName, email, accountEmail: email.toLowerCase() }));
       }
       if (!data.session || !data.user?.email_confirmed_at) {
-        awaitVerification(email);
+        setMessage("OTP entry is disabled for now, but account creation is still waiting for Supabase email confirmation. In Supabase, open Authentication → Sign In / Providers → Email and turn off Confirm email, then new accounts can go straight to Create Profile.");
         return;
       }
       syncDraftOnAuth(email, employer ? companyName : fullName, companyName);
@@ -487,12 +476,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
               : "Bring what you’ve learned to a role that challenges you to grow."}
           </p>
 
-          {verificationEmail ? <EmailVerification email={verificationEmail} onBack={() => {
-            sessionStorage.removeItem(pendingKey); setVerificationEmail("");
-          }} onVerified={user => {
-            sessionStorage.removeItem(pendingKey);
-            syncDraftOnAuth(user.email || verificationEmail, String(user.user_metadata?.full_name || ""), String(user.user_metadata?.company_name || ""));
-          }} /> : signup ? (
+          {signup ? (
             <form
               className={`portal-login-form portal-signup-form${employer ? " is-employer" : ""}`}
               onSubmit={event => void createProfile(event)}
