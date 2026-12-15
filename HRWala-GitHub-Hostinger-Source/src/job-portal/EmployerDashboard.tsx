@@ -6,7 +6,7 @@ import { jobFromRecord, updatePublishedJob, deletePublishedJob } from "./live-jo
 import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
-import { supabase } from "../supabase";
+import { supabase, authStorageKey } from "../supabase";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
 import {
@@ -129,6 +129,8 @@ type EmployerDraft = {
   contactCountry?: string;
   whatsappCountry?: string;
   email: string;
+  accountEmail?: string;
+  bannerUrl?: string;
   city: string;
   ntn: string;
   sector: string;
@@ -170,6 +172,18 @@ function readEmployerDraft(): EmployerDraft {
   }
 }
 
+function hasCurrentEmployerProfileCache(draft: EmployerDraft): boolean {
+  if (draft.profileComplete !== "true") return false;
+  const owner = (draft.accountEmail || draft.email || "").trim().toLowerCase();
+  if (!owner) return false;
+  try {
+    const session = JSON.parse(localStorage.getItem(authStorageKey) || "null");
+    return Boolean(session?.user?.email && session.user.email.toLowerCase() === owner);
+  } catch {
+    return false;
+  }
+}
+
 function sectionFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
   if (!tab || tab === "dashboard") return 0;
@@ -201,9 +215,11 @@ export default function EmployerDashboard() {
   });
   const [showProfile, setShowProfile] = useState(
     () =>
-      initialDraft.profileComplete === "true" &&
+      hasCurrentEmployerProfileCache(initialDraft) &&
       sessionStorage.getItem("hrwala-employer-profile-mode") !== "edit",
   );
+  const [profileReady, setProfileReady] = useState(() => hasCurrentEmployerProfileCache(initialDraft));
+  const [profileLoadError, setProfileLoadError] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [bannerUrl, setBannerUrl] = useState("");
@@ -291,6 +307,29 @@ export default function EmployerDashboard() {
 
   useEffect(() => {
     let active = true;
+    // Fast initial preview from local IndexedDB when this device already has the current user's cache.
+    if (hasCurrentEmployerProfileCache(initialDraft)) {
+      const ownerKeys = Array.from(
+        new Set([initialDraft.email, initialDraft.accountEmail].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+      );
+      void (async () => {
+        for (const email of ownerKeys) {
+          const logo = await loadProfilePhoto(`employer-logo:${email}`).catch(() => undefined);
+          if (logo && active) {
+            const url = await profilePhotoUrl(logo).catch(() => "");
+            if (url && active) { setLogoUrl(prev => prev || url); break; }
+          }
+        }
+        for (const email of ownerKeys) {
+          const banner = await loadProfilePhoto(`employer-banner:${email}`).catch(() => undefined);
+          if (banner && active) {
+            const url = await profilePhotoUrl(banner).catch(() => "");
+            if (url && active) { setBannerUrl(prev => prev || url); break; }
+          }
+        }
+      })();
+    }
+
     const stored = readEmployerDraft();
     void getVerifiedAuthUser().then(async user => {
       if (!active) return;
@@ -302,41 +341,146 @@ export default function EmployerDashboard() {
           window.setTimeout(() => window.dispatchEvent(new PopStateEvent("popstate")), 0);
           return;
         }
-        const remote = await loadOwnEmployerProfile(user.id).catch(() => null);
-        if (!active) return;
-        const meta = user.user_metadata as Record<string, unknown> | undefined;
-        const remotePayload = remote?.payload || {};
-        const useRemote =
-          remotePayload.profileComplete === "true" ||
-          (Boolean(remotePayload.companyName) && !stored.companyName);
-        const source: EmployerDraft = useRemote ? { ...stored, ...remotePayload } : stored;
-        const nextDraft: EmployerDraft = {
-          ...source,
-          whatsapp: formatInternationalPhone(source.whatsapp || "", source.whatsappCountry || source.country || "PK"),
-          companyName:
-            source.companyName ||
-            (typeof meta?.company_name === "string" ? meta.company_name : "") ||
-            (typeof meta?.full_name === "string" ? meta.full_name : "") ||
-            (typeof meta?.name === "string" ? meta.name : ""),
-          email: user.email || source.email || "",
-        };
-        const ownerEmail = (nextDraft.email || "default").toLowerCase();
-        if (remote?.logo_data?.startsWith("data:image/")) {
-          const logoFile = dataUrlToFile(remote.logo_data, "employer-logo");
-          if (logoFile) void storeProfilePhoto(`employer-logo:${ownerEmail}`, logoFile).catch(() => {});
-          setLogoUrl(remote.logo_data);
-        }
-        if (typeof remotePayload.bannerUrl === "string" && remotePayload.bannerUrl.startsWith("data:image/")) {
-          const bannerFile = dataUrlToFile(remotePayload.bannerUrl, "employer-banner");
-          if (bannerFile) void storeProfilePhoto(`employer-banner:${ownerEmail}`, bannerFile).catch(() => {});
-          setBannerUrl(remotePayload.bannerUrl);
-        }
-        localStorage.setItem("hrwala-portal-role", "employer");
-        localStorage.setItem("hrwala-employer-draft", JSON.stringify(nextDraft));
-        setSavedProfile(nextDraft);
-        setDraft(nextDraft);
-        if (nextDraft.profileComplete === "true" && sessionStorage.getItem("hrwala-employer-profile-mode") !== "edit") {
-          setShowProfile(true);
+        const authEmail = (user.email || "").trim().toLowerCase();
+        const storedOwner = (stored.accountEmail || stored.email || "").trim().toLowerCase();
+        const ownStored: Partial<EmployerDraft> =
+          storedOwner && storedOwner === authEmail ? stored : {};
+        try {
+
+          const remote = await loadOwnEmployerProfile(user.id);
+          if (!active) return;
+          const meta = user.user_metadata as Record<string, unknown> | undefined;
+          const remotePayload = remote?.payload || {};
+          const hasRemote = Object.keys(remotePayload).length > 0;
+          const rawSource: EmployerDraft = hasRemote
+            ? {
+                ...emptyDraft,
+                ...ownStored,
+                ...remotePayload,
+                profileComplete:
+                  String(remotePayload.profileComplete || "") === "true"
+                    ? "true"
+                    : ownStored.profileComplete === "true"
+                      ? "true"
+                      : "",
+              }
+            : { ...emptyDraft, ...ownStored };
+
+          const resolvedEmail = (
+            (hasRemote && remotePayload.email) ||
+            ownStored.email ||
+            user.email ||
+            ""
+          ).trim();
+
+          const nextDraft: EmployerDraft = {
+            ...rawSource,
+            contact: formatInternationalPhone(
+              rawSource.contact || "",
+              rawSource.contactCountry || rawSource.country || "PK",
+            ),
+            whatsapp: formatInternationalPhone(
+              rawSource.whatsapp || "",
+              rawSource.whatsappCountry || rawSource.country || "PK",
+            ),
+            ntn: formatNTN(rawSource.ntn || ""),
+            companyName:
+              rawSource.companyName ||
+              (typeof meta?.company_name === "string" ? meta.company_name : "") ||
+              (typeof meta?.full_name === "string" ? meta.full_name : "") ||
+              (typeof meta?.name === "string" ? meta.name : ""),
+            email: resolvedEmail,
+            accountEmail: authEmail || rawSource.accountEmail || "",
+          };
+
+          const cacheEmails = Array.from(
+            new Set([nextDraft.email, authEmail].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+          );
+
+          let resolvedLogo = remote?.logo_data || "";
+          if (resolvedLogo.startsWith("data:image/")) {
+            const logoFile = dataUrlToFile(resolvedLogo, "employer-logo");
+            if (logoFile) {
+              await Promise.all(
+                cacheEmails.map(email => storeProfilePhoto(`employer-logo:${email}`, logoFile).catch(() => {})),
+              );
+            }
+          } else if (!resolvedLogo) {
+            for (const email of cacheEmails) {
+              const localLogo = await loadProfilePhoto(`employer-logo:${email}`).catch(() => undefined);
+              if (localLogo) {
+                resolvedLogo = await profilePhotoUrl(localLogo).catch(() => "");
+                if (resolvedLogo) break;
+              }
+            }
+          }
+
+          let resolvedBanner = typeof remotePayload.bannerUrl === "string" ? remotePayload.bannerUrl : nextDraft.bannerUrl || "";
+          if (resolvedBanner.startsWith("data:image/")) {
+            const bannerFile = dataUrlToFile(resolvedBanner, "employer-banner");
+            if (bannerFile) {
+              await Promise.all(
+                cacheEmails.map(email => storeProfilePhoto(`employer-banner:${email}`, bannerFile).catch(() => {})),
+              );
+            }
+          } else if (!resolvedBanner) {
+            for (const email of cacheEmails) {
+              const localBanner = await loadProfilePhoto(`employer-banner:${email}`).catch(() => undefined);
+              if (localBanner) {
+                resolvedBanner = await profilePhotoUrl(localBanner).catch(() => "");
+                if (resolvedBanner) break;
+              }
+            }
+          }
+          if (!active) return;
+
+          const draftToStore: EmployerDraft = {
+            ...nextDraft,
+            ...(resolvedBanner ? { bannerUrl: resolvedBanner } : {}),
+          };
+
+          localStorage.setItem("hrwala-portal-role", "employer");
+          try {
+            localStorage.setItem("hrwala-employer-draft", JSON.stringify(draftToStore));
+          } catch {
+            // Keep clean in-memory state if localStorage quota is full due to banner dataUrl
+            try {
+              const { bannerUrl: _omitBanner, ...lightDraft } = draftToStore;
+              localStorage.setItem("hrwala-employer-draft", JSON.stringify(lightDraft));
+            } catch {}
+          }
+
+          setLogoUrl(resolvedLogo);
+          setBannerUrl(resolvedBanner);
+          setSavedProfile(draftToStore);
+          setDraft(draftToStore);
+          const complete = draftToStore.profileComplete === "true";
+          sessionStorage.removeItem("hrwala-employer-profile-mode");
+          setShowProfile(complete);
+          setProfileLoadError("");
+          setProfileReady(true);
+
+          const needsCloudBackfill =
+            complete &&
+            (String(remotePayload.profileComplete || "") !== "true" ||
+              (!remote?.logo_data && Boolean(resolvedLogo)) ||
+              (!remotePayload.bannerUrl && Boolean(resolvedBanner)));
+          if (needsCloudBackfill) {
+            void syncEmployerProfile(draftToStore, resolvedLogo, resolvedBanner).catch(() => {});
+          }
+          window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+        } catch (error) {
+          if (!active) return;
+          if (ownStored.profileComplete === "true") {
+            setProfileReady(true);
+            setShowProfile(true);
+          } else {
+            const msg =
+              error instanceof Error && !/failed to fetch/i.test(error.message)
+                ? error.message
+                : "Unable to load your company profile right now. Please check your connection and try again.";
+            setProfileLoadError(msg);
+          }
         }
         return;
       }
@@ -348,37 +492,6 @@ export default function EmployerDashboard() {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    let active = true;
-    const ownerEmail = (draft.email || "default").toLowerCase();
-    setLogoUrl("");
-    setBannerUrl("");
-    void loadProfilePhoto(`employer-logo:${ownerEmail}`)
-      .then(photo => (photo ? profilePhotoUrl(photo) : ""))
-      .then(url => {
-        if (active) {
-          setLogoUrl(url);
-          if (url && savedProfile.profileComplete === "true") {
-            void syncEmployerProfile(savedProfile, url).catch(() => {});
-          }
-        }
-      })
-      .catch(() => {
-        if (active) setLogoUrl("");
-      });
-    void loadProfilePhoto(`employer-banner:${ownerEmail}`)
-      .then(photo => (photo ? profilePhotoUrl(photo) : ""))
-      .then(url => {
-        if (active) setBannerUrl(url);
-      })
-      .catch(() => {
-        if (active) setBannerUrl("");
-      });
-    return () => {
-      active = false;
-    };
-  }, [draft.email, savedProfile]);
 
   useEffect(() => {
     let active = true;
@@ -800,11 +913,18 @@ export default function EmployerDashboard() {
         setPendingLogoFile(file);
         return;
       }
-      const ownerKey = `employer-${kind}:${(draft.email || "default").toLowerCase()}`;
-      await storeProfilePhoto(ownerKey, file);
-      setPreview(await profilePhotoUrl(file));
+      const cacheEmails = Array.from(
+        new Set([draft.email, draft.accountEmail, "default"].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+      );
+      await Promise.all(
+        cacheEmails.map(email => storeProfilePhoto(`employer-${kind}:${email}`, file).catch(() => {})),
+      );
+      const nextPreviewUrl = await profilePhotoUrl(file);
+      setPreview(nextPreviewUrl);
       if (savedProfile.profileComplete === "true") {
-        await syncEmployerProfile(savedProfile, logoUrl);
+        const updatedProfile = { ...savedProfile, bannerUrl: nextPreviewUrl };
+        await syncEmployerProfile(updatedProfile, logoUrl, nextPreviewUrl);
+        setSavedProfile(updatedProfile);
       }
     } catch {
       setNotice({ error: true, text: `Your company ${kind} could not be saved. Please try again.` });
@@ -889,25 +1009,37 @@ export default function EmployerDashboard() {
     try {
       if (pendingLogoFile) {
         setLogoBusy(true);
-        const ownerKey = `employer-logo:${(snapshot.email || "default").toLowerCase()}`;
-        await storeProfilePhoto(ownerKey, pendingLogoFile);
+        const logoEmails = Array.from(
+          new Set([snapshot.email, snapshot.accountEmail, "default"].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+        );
+        await Promise.all(
+          logoEmails.map(email => storeProfilePhoto(`employer-logo:${email}`, pendingLogoFile).catch(() => {})),
+        );
         resolvedLogoUrl = await profilePhotoUrl(pendingLogoFile);
         setLogoUrl(resolvedLogoUrl);
         setPendingLogoFile(null);
       }
+      await syncEmployerProfile(snapshot, resolvedLogoUrl, bannerUrl);
       localStorage.setItem("hrwala-portal-role", "employer");
-      localStorage.setItem("hrwala-employer-draft", JSON.stringify(snapshot));
-      await syncEmployerProfile(snapshot, resolvedLogoUrl);
+      try {
+        const { bannerUrl: _omitBanner, ...lightSnapshot } = snapshot;
+        localStorage.setItem("hrwala-employer-draft", JSON.stringify(lightSnapshot));
+      } catch {
+        // Cloud save already succeeded above; localStorage caching is optional.
+      }
       setSavedProfile(snapshot);
       setDraft(snapshot);
       sessionStorage.removeItem("hrwala-employer-profile-mode");
       setShowProfile(true);
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
+    } catch (error) {
       setNotice({
         error: true,
-        text: "Your changes could not be saved. Please free up browser storage and try again.",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Your company profile could not be saved online. Please check your connection and try again.",
       });
     } finally {
       setLogoBusy(false);
@@ -1012,7 +1144,20 @@ export default function EmployerDashboard() {
             aria-hidden={activeSection !== 0}
             inert={activeSection !== 0}
           >
-            {showProfile ? (
+            {!profileReady ? (
+              <section className="dashboard-profile" aria-busy={!profileLoadError}>
+                {profileLoadError ? (
+                  <p role="alert">{profileLoadError}</p>
+                ) : (
+                  <div className="profile-loading-placeholder" aria-label="Company Profile" />
+                )}
+                {profileLoadError && (
+                  <button type="button" onClick={() => window.location.reload()}>
+                    Try again
+                  </button>
+                )}
+              </section>
+            ) : showProfile ? (
               <EmployerProfile
                 profile={savedProfile}
                 logoUrl={logoUrl}

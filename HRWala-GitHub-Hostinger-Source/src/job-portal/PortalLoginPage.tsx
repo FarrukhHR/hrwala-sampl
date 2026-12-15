@@ -146,13 +146,17 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     if (role==="employer") {
       localStorage.setItem("hrwala-portal-role", "employer");
       const existing = readStoredDraft("hrwala-employer-draft");
-      const sameAccount =
-        typeof existing.email === "string" &&
-        existing.email.toLowerCase() === resolvedEmail.toLowerCase();
+      const existingOwner = String(existing.accountEmail || existing.email || "").toLowerCase();
+      const sameAccount = Boolean(existingOwner) && existingOwner === resolvedEmail.toLowerCase();
       const companyName = (sameAccount && existing.companyName) || userCompanyName || fullName;
       localStorage.setItem(
         "hrwala-employer-draft",
-        JSON.stringify({ ...(sameAccount ? existing : {}), companyName, email: resolvedEmail }),
+        JSON.stringify({
+          ...(sameAccount ? existing : {}),
+          companyName,
+          email: (sameAccount && existing.email) || resolvedEmail,
+          accountEmail: resolvedEmail.toLowerCase(),
+        }),
       );
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
       history.pushState({}, "", readPostLoginRedirect("employer", true) || employerDestination);
@@ -221,8 +225,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         return;
       }
 
-      if (!existingRole && data.user) {
-        await supabase.auth.updateUser({ data: { portal_role: targetRole } }).catch(() => {});
+      const resolvedRole = existingRole || targetRole;
+      if (data.user && !data.user.user_metadata?.portal_role) {
+        await supabase.auth.updateUser({ data: { portal_role: resolvedRole } }).catch(() => {});
       }
 
       await completePendingAccountLink();
@@ -431,7 +436,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
           fullName, email,
         }));
       } else {
-        localStorage.setItem("hrwala-employer-draft", JSON.stringify({ companyName, email }));
+        localStorage.setItem("hrwala-employer-draft", JSON.stringify({ companyName, email, accountEmail: email.toLowerCase() }));
       }
       if (!data.session || !data.user?.email_confirmed_at) {
         awaitVerification(email);
