@@ -313,7 +313,7 @@
 }
 
 .jp-city:has(.jp-city-input:focus-visible) {
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: none;
 }
 

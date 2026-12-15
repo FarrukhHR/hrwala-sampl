@@ -207,8 +207,11 @@
   background: transparent;
   box-shadow: none;
 }
+.all-jobs-search .jp-search .jp-city:is(:hover, :focus, :focus-within),
 .all-jobs-search .jp-search .jp-city:has(.jp-city-input:focus-visible) {
+  border-radius: 0;
   box-shadow: none;
+  outline: none;
 }
 .all-jobs-search input {
   width: 100%;

@@ -5,8 +5,10 @@
   background:#fff;box-shadow:none;color:#243c5c;
   font-family:inherit;transition:border-color 150ms ease,box-shadow 150ms ease;
 }
-.jp-search .jp-city:focus-within{
-  border-left-color:#0144ab;box-shadow:none;
+.jp-search .jp-city:is(:hover,:focus,:focus-within),
+.jp-search .jp-city:has(.jp-city-input:focus-visible){
+  border-top:0;border-right:0;border-bottom:0;border-left:1px solid #ccd3dd;
+  border-radius:0;outline:0;box-shadow:none;
 }
 .jp-search .jp-city input.jp-city-input{
   flex:1;width:0;min-width:0;height:42px;min-height:0;margin:0;padding:0;
@@ -19,7 +21,7 @@
 .jp-search .jp-city .jp-city-icon{width:18px;height:21px;flex-shrink:0}
 .jp-search .jp-city button.jp-city-arrow{
   display:grid;place-items:center;width:24px;min-width:24px;height:32px;
-  padding:0;margin:0;border:0;background:transparent;border-radius:4px;
+  padding:0;margin:0;border:0;background:transparent;border-radius:4px;cursor:pointer;
 }
 .jp-search .jp-city button.jp-city-arrow:focus-visible{outline:2px solid #0144ab;outline-offset:1px}
 .jp-city .jp-city-menu{
@@ -37,8 +39,9 @@
 .jp-city .jp-city-listbox [role="option"][aria-selected="true"]{background:#edf4ff;color:#0144ab;font-weight:600}
 .jp-city .jp-city-listbox .jp-remote{position:static;margin:0;border:0;border-radius:5px;background:transparent}
 
-@media(max-width:600px){.jp-search .jp-city{border:0;border-top:1px solid #c4d6ee;padding:6px 10px 0 12px;border-radius:0}.jp-search .jp-city:focus-within{border-top-color:#0144ab}}
+@media(max-width:600px){.jp-search .jp-city{border:0;border-top:1px solid #c4d6ee;padding:6px 10px 0 12px;border-radius:0}.jp-search .jp-city:is(:hover,:focus,:focus-within),.jp-search .jp-city:has(.jp-city-input:focus-visible){border:0;border-top:1px solid #c4d6ee;border-radius:0}}
 
-/* Divider-only city field: avoid inherited full-control hover and focus rings. */
-.jp-page .jp-search .jp-city:is(:hover,:focus,:focus-within){border-top:0;border-right:0;border-bottom:0;border-left:1px solid #ccd3dd;border-radius:0;outline:0;box-shadow:none}
-@media(max-width:600px){.jp-page .jp-search .jp-city:is(:hover,:focus,:focus-within){border:0;border-top:1px solid #c4d6ee}}
+/* Divider-only city field: avoid inherited full-control hover and focus rings across all pages. */
+:is(.jp-page,.all-jobs-page) .jp-search .jp-city:is(:hover,:focus,:focus-within),
+:is(.jp-page,.all-jobs-page) .jp-search .jp-city:has(.jp-city-input:focus-visible){border-top:0;border-right:0;border-bottom:0;border-left:1px solid #ccd3dd;border-radius:0;outline:0;box-shadow:none}
+@media(max-width:600px){:is(.jp-page,.all-jobs-page) .jp-search .jp-city:is(:hover,:focus,:focus-within),:is(.jp-page,.all-jobs-page) .jp-search .jp-city:has(.jp-city-input:focus-visible){border:0;border-top:1px solid #c4d6ee;border-radius:0}}

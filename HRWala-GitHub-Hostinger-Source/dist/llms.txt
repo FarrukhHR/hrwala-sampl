@@ -12,15 +12,15 @@ HR consulting, HR software, recruitment support and professional certifications 
 
 ## Key pages
 
-- [Job portal](https://hrwala.net/)
-- [Current jobs](https://hrwala.net/jobs)
-- [HR services and FAQs](https://hrwala.net/discover)
-- [About](https://hrwala.net/about)
-- [Contact](https://hrwala.net/contact)
-- [Career guides](https://hrwala.net/blog)
-- [Privacy](https://hrwala.net/privacy-policy)
-- [Terms](https://hrwala.net/terms)
-- [Sitemap](https://hrwala.net/sitemap.xml)
+- [Job portal](https://www.hrwala.net/)
+- [Current jobs](https://www.hrwala.net/jobs)
+- [HR services and FAQs](https://www.hrwala.net/discover)
+- [About](https://www.hrwala.net/about)
+- [Contact](https://www.hrwala.net/contact)
+- [Career guides](https://www.hrwala.net/blog)
+- [Privacy](https://www.hrwala.net/privacy-policy)
+- [Terms](https://www.hrwala.net/terms)
+- [Sitemap](https://www.hrwala.net/sitemap.xml)
 
 ## Contact
 
@@ -36,8 +36,8 @@ Email: hello@hrwala.net. Phone: +92 305 5243737.
 
 ## Agent resources
 
-- [Markdown homepage](https://hrwala.net/index.md)
-- [Content use signals](https://hrwala.net/robots.txt)
-- [MCP server card](https://hrwala.net/.well-known/mcp/server-card.json)
+- [Markdown homepage](https://www.hrwala.net/index.md)
+- [Content use signals](https://www.hrwala.net/robots.txt)
+- [MCP server card](https://www.hrwala.net/.well-known/mcp/server-card.json)
 
 Use the current job pages for vacancy availability, requirements and deadlines. Do not infer unpublished business details, candidate information, fees or credentials.

@@ -63,7 +63,7 @@ function jobSchema(job) {
 				unitText: "MONTH"
 			}
 		} } : {},
-		url: `https://hrwala.net${jobPath(job)}`,
+		url: `https://www.hrwala.net${jobPath(job)}`,
 		identifier: {
 			"@type": "PropertyValue",
 			name: job.companyName,

@@ -3,7 +3,7 @@
 header('Access-Control-Allow-Origin: *');
 header('Cache-Control: no-store');
 header('Content-Type: application/json');
-if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== 'https://hrwala.net') { http_response_code(403); exit; }
+if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'], ['https://hrwala.net', 'https://www.hrwala.net'], true)) { http_response_code(403); exit; }
 $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'OPTIONS') {
     header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -19,7 +19,7 @@ $error = null;
 if (json_last_error() !== JSON_ERROR_NONE) { $error = ['code'=>-32700, 'message'=>'Parse error']; }
 elseif (!is_object($message) || ($message->jsonrpc ?? '') !== '2.0' || !is_string($message->method ?? null)) { $error = ['code'=>-32600, 'message'=>'Invalid request']; }
 elseif (!property_exists($message, 'id')) { http_response_code(202); exit; }
-$resource = ['uri'=>'https://hrwala.net/llms.txt', 'name'=>'HRwala public information', 'mimeType'=>'text/plain'];
+$resource = ['uri'=>'https://www.hrwala.net/llms.txt', 'name'=>'HRwala public information', 'mimeType'=>'text/plain'];
 $result = new stdClass();
 if (!$error) {
     switch ($message->method) {
