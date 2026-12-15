@@ -8,7 +8,7 @@ import {
   subscribeApplications,
   type JobApplication,
 } from "./applications";
-import { jobFromRecord, listPublicJobs, loadRemoteApplications } from "./live-jobs";
+import { jobFromRecord, listPublicJobs, loadRemoteApplications, JOBS_EVENT } from "./live-jobs";
 import {
   listEmployerProfiles,
   loadAppliedCompanyProfile,
@@ -103,11 +103,13 @@ export default function CandidateJobs() {
     };
     const unsub = subscribeApplications(update);
     window.addEventListener("hrwala-saved-jobs-updated", update);
+    window.addEventListener(JOBS_EVENT, update);
     window.addEventListener("focus", update);
     return () => {
       active = false;
       unsub();
       window.removeEventListener("hrwala-saved-jobs-updated", update);
+      window.removeEventListener(JOBS_EVENT, update);
       window.removeEventListener("focus", update);
     };
   }, []);
@@ -130,11 +132,18 @@ export default function CandidateJobs() {
     }
     const reload = () => void loadOptionalJobData();
     void loadOptionalJobData();
+    const jobsChannel = supabase
+      .channel(`hrwala-candidate-jobs-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "hrwala_jobs" }, reload)
+      .subscribe();
     window.addEventListener("hrwala-profile-updated", reload);
+    window.addEventListener(JOBS_EVENT, reload);
     window.addEventListener("focus", reload);
     return () => {
       active = false;
+      void supabase.removeChannel(jobsChannel);
       window.removeEventListener("hrwala-profile-updated", reload);
+      window.removeEventListener(JOBS_EVENT, reload);
       window.removeEventListener("focus", reload);
     };
   }, []);

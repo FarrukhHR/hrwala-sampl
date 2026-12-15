@@ -48,7 +48,7 @@ import {
 } from "./messages";
 import { formatInternationalPhone, countryCodeForPhone, profileCities } from "./personal-details";
 import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
-import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile } from "./profile-photo";
+import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile, normalizeSquareImage } from "./profile-photo";
 import { loadOwnEmployerProfile, syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
@@ -595,12 +595,23 @@ export default function EmployerDashboard() {
         () => void sync(),
       )
       .subscribe();
+    const employerJobsChannel = supabase
+      .channel(`hrwala-employer-jobs-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "hrwala_jobs" },
+        () => void sync(),
+      )
+      .subscribe();
     window.addEventListener('focus', refresh);
+    window.addEventListener('hrwala-jobs-updated', refresh);
     return () => {
       active = false;
       clearInterval(interval);
       void supabase.removeChannel(applicationsChannel);
+      void supabase.removeChannel(employerJobsChannel);
       window.removeEventListener('focus', refresh);
+      window.removeEventListener('hrwala-jobs-updated', refresh);
     };
   }, [savedProfile.email]);
 
@@ -896,21 +907,10 @@ export default function EmployerDashboard() {
     const setPreview = kind === "logo" ? setLogoUrl : setBannerUrl;
     setBusy(true);
     try {
-      const imageUrl = URL.createObjectURL(file);
-      const image = new Image();
-      try {
-        image.src = imageUrl;
-        await image.decode();
-      } finally {
-        URL.revokeObjectURL(imageUrl);
-      }
-      if (kind === "logo" && image.naturalWidth !== image.naturalHeight) {
-        setNotice({ error: true, text: `Please upload a square company profile picture (1:1), for example 500 × 500 px. Your image is ${image.naturalWidth} × ${image.naturalHeight} px. Maximum file size: 4 MB.` });
-        return;
-      }
       if (kind === "logo") {
-        setLogoUrl(await profilePhotoUrl(file));
-        setPendingLogoFile(file);
+        const squareFile = await normalizeSquareImage(file);
+        setLogoUrl(await profilePhotoUrl(squareFile));
+        setPendingLogoFile(squareFile);
         return;
       }
       const cacheEmails = Array.from(

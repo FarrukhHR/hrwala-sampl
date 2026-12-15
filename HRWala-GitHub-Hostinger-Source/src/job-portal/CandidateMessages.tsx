@@ -24,6 +24,15 @@ type Props = {
   active?: boolean;
 };
 
+type Conversation = {
+  key: string;
+  application: JobApplication;
+  applicationIds: string[];
+  replyApplicationId: string;
+  messages: PortalMessage[];
+  latest: PortalMessage;
+};
+
 function formatMessageTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -195,35 +204,47 @@ export default function CandidateMessages({
     return () => data.subscription.unsubscribe();
   }, [userId]);
 
-  const conversations = useMemo(
-    () =>
-      applications
-        .map(application => {
-          const thread = messages.filter(message => message.applicationId === application.id);
-          return {
-            application,
-            messages: thread,
-            latest: thread[thread.length - 1],
-          };
-        })
-        .filter(conversation => conversation.messages.length > 0)
-        .sort(
-          (a, b) =>
-            new Date(b.latest?.createdAt || 0).getTime() -
-            new Date(a.latest?.createdAt || 0).getTime(),
-        ),
-    [applications, messages],
-  );
+  const conversations = useMemo<Conversation[]>(() => {
+    const groups = new Map<string, { application: JobApplication; applicationIds: Set<string>; messages: PortalMessage[] }>();
+    for (const application of applications) {
+      const thread = messages.filter(message => message.applicationId === application.id);
+      if (!thread.length) continue;
+      const otherParty = thread.find(message => message.senderId !== userId)?.senderId;
+      const identity = mode === "candidate"
+        ? otherParty || (application.companyName.trim() ? `company:${application.companyName.trim().toLowerCase()}` : application.id)
+        : application.candidateId || (application.candidateEmail.trim() ? `email:${application.candidateEmail.trim().toLowerCase()}` : application.id);
+      const key = `${mode}:${identity}`;
+      const current = groups.get(key) || { application, applicationIds: new Set<string>(), messages: [] };
+      current.applicationIds.add(application.id);
+      current.messages.push(...thread);
+      groups.set(key, current);
+    }
+    return [...groups.entries()].map(([key, group]) => {
+      const ordered = group.messages.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+      const latest = ordered[ordered.length - 1];
+      const latestApplication = applications.find(application => application.id === latest.applicationId) || group.application;
+      return {
+        key,
+        application: latestApplication,
+        applicationIds: [...group.applicationIds],
+        replyApplicationId: latest.applicationId,
+        messages: ordered,
+        latest,
+      };
+    }).sort((a, b) => b.latest.createdAt.localeCompare(a.latest.createdAt));
+  }, [applications, messages, mode, userId]);
 
   useEffect(() => {
     if (loading) return;
-    if (selectedApplicationId && conversations.some(item => item.application.id === selectedApplicationId)) {
+    const selectedConversation = conversations.find(item => item.key === selectedApplicationId || item.applicationIds.includes(selectedApplicationId || ""));
+    if (selectedConversation) {
+      if (selectedConversation.key !== selectedApplicationId) setSelectedApplicationId(selectedConversation.key);
       return;
     }
-    setSelectedApplicationId(conversations[0]?.application.id || null);
+    setSelectedApplicationId(conversations[0]?.key || null);
   }, [conversations, selectedApplicationId, loading]);
 
-  const selected = conversations.find(item => item.application.id === selectedApplicationId) || null;
+  const selected = conversations.find(item => item.key === selectedApplicationId || item.applicationIds.includes(selectedApplicationId || "")) || null;
   const [readMessages, setReadMessages] = useState<Record<string, string>>(() => {
     try {
       return JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}") as Record<string, string>;
@@ -234,9 +255,9 @@ export default function CandidateMessages({
 
   useEffect(() => {
     if (!active || !selected?.latest || !userId) return;
-    const readAt = readMessages[selected.application.id] || "";
+    const readAt = readMessages[selected.key] || "";
     if (selected.latest.senderId === userId || selected.latest.createdAt <= readAt) return;
-    const next = { ...readMessages, [selected.application.id]: selected.latest.createdAt };
+    const next = { ...readMessages, [selected.key]: selected.latest.createdAt };
     localStorage.setItem("hrwala-read-messages", JSON.stringify(next));
     setReadMessages(next);
     window.dispatchEvent(new CustomEvent("hrwala-messages-read"));
@@ -253,7 +274,7 @@ export default function CandidateMessages({
     setSending(true);
     setError("");
     try {
-      const created = await sendMessage(selected.application.id, reply);
+      const created = await sendMessage(selected.replyApplicationId, reply);
       setMessages(current => [...current.filter(item => item.id !== created.id), created]);
       setReply("");
     } catch (reason) {
@@ -315,18 +336,18 @@ export default function CandidateMessages({
       ) : (
         <div className="candidate-messages-workspace">
           <div className="candidate-message-list" aria-label="Conversations">
-            {conversations.map(({ application, latest }) => {
+            {conversations.map(({ key, application, latest }) => {
               const unread =
                 !!latest &&
                 latest.senderId !== userId &&
-                latest.createdAt > (readMessages[application.id] || "");
+                latest.createdAt > (readMessages[key] || "");
               const latestPolicy = latest ? evaluateMessagePolicy(latest.body) : null;
               return (
               <button
                 type="button"
-                className={`candidate-message-row${selectedApplicationId === application.id ? " is-open" : ""}${unread ? " is-unread" : ""}`}
-                key={application.id}
-                onClick={() => setSelectedApplicationId(application.id)}
+                className={`candidate-message-row${selectedApplicationId === key ? " is-open" : ""}${unread ? " is-unread" : ""}`}
+                key={key}
+                onClick={() => setSelectedApplicationId(key)}
               >
                 <span className="candidate-message-row-main">
                   {renderAvatar(

@@ -191,6 +191,8 @@
   padding-right: 65px;
   border-color: #cbd7e7;
 }
+.portal-login-password input.has-login-error{border:1.5px solid #d92d20!important;box-shadow:0 0 0 3px rgba(217,45,32,.12)}
+.portal-login-password input.has-login-error:focus{border-color:#d92d20!important;outline-color:#d92d20}
 
 .portal-login-password button {
   position: absolute;

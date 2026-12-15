@@ -46,7 +46,7 @@ import { validateRoleEmailSync } from "./email-validation";
 import { profileCities, maritalStatusOptions, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
 import { countryCodeForPhone } from "./personal-details";
-import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
+import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile, normalizeSquareImage } from "./profile-photo";
 
 import { loadProfileVideo, storeProfileVideo, removeProfileVideo } from "./profile-video";
 
@@ -1242,17 +1242,17 @@ export default function CandidateDashboard() {
     firstIncompleteStep++;
   }
 
-  async function updateStep(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function updateStep(event?: FormEvent<HTMLFormElement>, options: { allowIncomplete?: boolean; navigateTo?: number } = {}) {
+    event?.preventDefault();
     if (saving) return;
-    const stepError = validateStepData(step);
+    const stepError = options.allowIncomplete ? null : validateStepData(step);
     if (stepError) {
       if (step === 0 && !photoUrl) setPhotoNotice(stepError);
       else setSaveNotice(stepError);
       return;
     }
 
-    if (isEditingProfile || step === steps.length - 1) {
+    if (!options.allowIncomplete && (isEditingProfile || step === steps.length - 1)) {
       for (let i = 0; i < steps.length; i++) {
         const missing = validateStepData(i);
         if (missing) {
@@ -1270,7 +1270,6 @@ export default function CandidateDashboard() {
       academics: JSON.stringify(academics), certifications: JSON.stringify(certifications), experiences: JSON.stringify(experiences),
       expertiseEntries: JSON.stringify(expertiseEntries), skillEntries: JSON.stringify(skillEntries), professionEntries: JSON.stringify(professionEntries) });
     let resolvedPhotoUrl = photoUrl;
-    const isFinalStep = isEditingProfile || step === steps.length - 1;
     setSaving(true);
     try {
       if (pendingPhotoFile && snapshot.email) {
@@ -1296,8 +1295,8 @@ export default function CandidateDashboard() {
     }
     catch (error) { setSaveNotice(error instanceof Error ? error.message : "Unable to save your profile online. Please try again."); setSaving(false); return; }
     setSaving(false);
-    if (!isEditingProfile && step < steps.length - 1) {
-      const nextStep = step + 1;
+    if (options.navigateTo !== undefined || (!isEditingProfile && step < steps.length - 1)) {
+      const nextStep = options.navigateTo ?? step + 1;
       setSaveNotice("");
       setStep(nextStep);
       sessionStorage.setItem("hrwala-onboarding-step", String(nextStep));
@@ -1338,9 +1337,10 @@ export default function CandidateDashboard() {
     if (!draft.email) { setPhotoNotice("Enter your email address before uploading a picture."); return; }
     setPhotoBusy(true);
     try {
-      const nextUrl = await profilePhotoUrl(file);
+      const squareFile = await normalizeSquareImage(file);
+      const nextUrl = await profilePhotoUrl(squareFile);
       setPhotoUrl(nextUrl);
-      setPendingPhotoFile(file);
+      setPendingPhotoFile(squareFile);
       if (draft.profileComplete === "true") {
         void syncCandidateProfileToDirectory(draft, nextUrl).catch(() => setPhotoNotice("Your picture could not be synced online. Please try again."));
       }
@@ -1381,10 +1381,14 @@ export default function CandidateDashboard() {
     } finally { setVideoOperation(null); }
   }
 
-  function selectStep(index: number) {
+  async function selectStep(index: number) {
     if (index < 0 || index >= steps.length) return;
     if (!isProfileComplete && index > firstIncompleteStep) {
       setSaveNotice("Please complete all required fields in the current step before continuing.");
+      return;
+    }
+    if (index === step + 1) {
+      await updateStep(undefined, { allowIncomplete: true, navigateTo: index });
       return;
     }
     setSaveNotice("");

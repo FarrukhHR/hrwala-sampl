@@ -2,7 +2,6 @@ import { loadApplicationEmailPreference,saveApplicationEmailPreference } from ".
 import { loadAlertRule,saveAlertRule } from "./alert-preferences";
 import AccountSwitch from "./AccountSwitch";
 import { deleteCurrentAccount } from "./account-controls";
-import AlertChannels from "./AlertChannels";
 import MessagingPreferences from "./MessagingPreferences";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -178,7 +177,6 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         </label>
       ))}
     </section>
-    <AlertChannels />
       <MessagingPreferences
       conversationNotifications={settings.conversationNotifications}
       notificationSound={settings.notificationSound}

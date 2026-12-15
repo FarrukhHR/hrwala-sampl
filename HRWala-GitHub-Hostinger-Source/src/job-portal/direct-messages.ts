@@ -19,6 +19,7 @@ export async function loadDirectConversations(): Promise<JobApplication[]> {
     id: `direct:${row.id}`, jobId: "", jobTitle: "Direct conversation", jobCategory: "", companyName: row.company_name,
     jobLocation: "", appliedDate: "", appliedAt: row.created_at, status: "Viewed", candidateSource: "self", candidateName: row.candidate_name,
     candidateEmail: "", candidateCity: "", candidateHeadline: "", avatarUrl: row.photo_url,
+    candidateId: row.candidate_id, employerId: row.employer_id,
     profile: { draft: { fullName: row.candidate_name }, photoUrl: row.photo_url, academics: [], certifications: [], professions: [], experiences: [], expertise: [], skills: [], sector: "", experienceYears: 0, educationLevel: "", license: "" },
   }));
 }

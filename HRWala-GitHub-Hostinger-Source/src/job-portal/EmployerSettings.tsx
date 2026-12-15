@@ -1,6 +1,5 @@
 import AccountSwitch from "./AccountSwitch";
 import { deleteCurrentAccount } from "./account-controls";
-import AlertChannels from "./AlertChannels";
 import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -309,7 +308,6 @@ export default function EmployerSettings({
         </div>
       </section>
 
-      <AlertChannels />
       <MessagingPreferences
         conversationNotifications={settings.conversationNotifications}
         notificationSound={settings.notificationSound}

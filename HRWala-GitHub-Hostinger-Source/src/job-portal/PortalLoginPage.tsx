@@ -74,6 +74,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   const [loginEmail, setLoginEmail] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link") ? "" : readRememberedLogin(targetRole).email);
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [loginPassword, setLoginPassword] = useState("");
+  const [loginErrorKind, setLoginErrorKind] = useState<"missing-account" | "wrong-password" | "" > ("");
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvReading, setCvReading] = useState(false);
   const [cvScanNotice, setCvScanNotice] = useState("");
@@ -195,9 +196,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
       if (error) {
         setBusy(false);
+        setLoginErrorKind("");
         if (error.code === "email_not_confirmed") { setMessage("Email verification is temporarily disabled for new signups. This account still needs confirmation in Supabase before it can sign in."); return; }
         if (error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) {
-          setMessage("Account doesn't exist or password is incorrect. Please sign up first if you are new.");
+          setMessage("Wrong password");
+          setLoginErrorKind("wrong-password");
           return;
         }
         setMessage(passwordErrorMessage(error));
@@ -624,7 +627,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   name="email"
                   autoComplete="email"
                   value={loginEmail}
-                  onChange={event => setLoginEmail(event.target.value)}
+                  onChange={event => { setLoginEmail(event.target.value); if (loginErrorKind === "missing-account") { setLoginErrorKind(""); setMessage(""); } }}
                   placeholder={
                     "Enter your email (e.g. name@gmail.com)"
                   }
@@ -639,9 +642,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     id="login-password"
                     name="password"
                     aria-label="Password"
+                    aria-invalid={loginErrorKind === "wrong-password"}
+                    className={loginErrorKind === "wrong-password" ? "has-login-error" : undefined}
                     autoComplete={rememberMe ? "current-password" : "off"}
                     value={loginPassword}
-                    onChange={event => setLoginPassword(event.target.value)}
+                    onChange={event => { setLoginPassword(event.target.value); if (loginErrorKind) { setLoginErrorKind(""); setMessage(""); } }}
                     placeholder="Enter your password"
                     required
                   />
