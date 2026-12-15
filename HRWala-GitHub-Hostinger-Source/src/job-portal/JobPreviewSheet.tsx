@@ -9,6 +9,7 @@ import { submitJobApplication } from "./submit-application";
 import { readCandidateCvChoices, resolveCandidateCv, type CandidateCvChoice } from "./candidate-cv-storage";
 import { supabase } from "../supabase";
 import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
+import { jobPath } from "./job-seo";
 import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 import ApplicationCelebration from "./ApplicationCelebration";
@@ -80,6 +81,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     [isEmployer, setIsEmployer] = useState(() => readLocalSignedInRole() === "employer");
   const [attachCv, setAttachCv] = useState(false);
   const [cvLoading, setCvLoading] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
   const content = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
@@ -88,6 +90,22 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     if (busy) return;
     setClosing(true);
     closeTimer.current = window.setTimeout(onClose, 230);
+  }
+  async function shareJob() {
+    const url = new URL(job.record ? jobPath(job.record) : `/jobs/${encodeURIComponent(job.id)}`, window.location.origin).toString();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: job.title, text: `Job opening: ${job.title}`, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShareMessage("Job link copied");
+      window.setTimeout(() => setShareMessage(""), 2500);
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setShareMessage("Could not share job link");
+      window.setTimeout(() => setShareMessage(""), 2500);
+    }
   }
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -247,7 +265,14 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           </button>
           <section className="job-summary">
             <div>
-              <h1 id="job-preview-title">{job.title}</h1>
+              <div className="job-preview-title-row"><h1 id="job-preview-title">{job.title}</h1>
+                <div className="job-preview-share-wrap">
+                  <button type="button" className="job-preview-share" onClick={() => void shareJob()} aria-label={`Share ${job.title}`} title="Share this job">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
+                  </button>
+                  {shareMessage && <span role="status">{shareMessage}</span>}
+                </div>
+              </div>
               {(job.company || job.city) && <p className="job-summary-identity">
                 {job.company && <span className="job-summary-company">{job.company}</span>}
                 {job.company && job.city && <span className="job-summary-separator" aria-hidden="true">&middot;</span>}
