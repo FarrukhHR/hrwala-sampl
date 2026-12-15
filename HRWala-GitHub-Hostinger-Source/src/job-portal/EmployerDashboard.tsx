@@ -67,6 +67,8 @@ const sidebarItems = [
   "Account",
   "Feedback",
   "Help",
+  "My Communities",
+  "My Connections",
 ] as const;
 
 const sectionKeys = [
@@ -79,6 +81,8 @@ const sectionKeys = [
   "privacy",
   "feedback",
   "help",
+  "communities",
+  "connections",
 ] as const;
 
 const sectorOptions = [
@@ -170,6 +174,8 @@ function sectionFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
   if (!tab || tab === "dashboard") return 0;
   if (tab === "help") return 8;
+  if (tab === "communities") return 9;
+  if (tab === "connections") return 10;
   if (tab === "feedback") return 7;
   if (tab === "privacy") return 6;
   if (tab === "settings") return 5;
@@ -1355,6 +1361,14 @@ export default function EmployerDashboard() {
               onUnreadChange={setHelpUnread}
             />
           </div>
+          {[9, 10].map(index => (
+            <div key={index} className={`dashboard-content-panel${activeSection === index ? " is-active" : ""}`} aria-hidden={activeSection !== index} inert={activeSection !== index}>
+              <section className="dashboard-profile dashboard-network-section">
+                <h2>{sidebarItems[index]}</h2>
+                <div className="dashboard-network-empty"><DashboardNavIcon item={sidebarItems[index]} /><p>{index === 9 ? "Your communities will appear here." : "Your connections will appear here."}</p></div>
+              </section>
+            </div>
+          ))}
         </div>
       </main>
       {viewJob && <JobPreviewSheet job={jobFromRecord(viewJob)} onClose={()=>setViewJob(null)} />}
