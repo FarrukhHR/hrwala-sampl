@@ -215,7 +215,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     );
   };
   return (
-    <div className="all-jobs-page">
+    <div className="all-jobs-page jobs-scroll-layout">
       <PublicPageHeader />
       <main className="all-jobs-main">
         <section className="all-jobs-search">

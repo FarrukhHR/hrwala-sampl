@@ -548,6 +548,16 @@
   cursor: pointer;
 }
 .job-back img{display:block;width:16px;height:16px;flex:none}
+@media(min-width:961px){
+  .jobs-scroll-layout{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .jobs-scroll-layout > .public-page-header{flex:none;position:relative;top:auto}
+  .jobs-scroll-layout > .all-jobs-main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:16px}
+  .jobs-scroll-layout .all-jobs-search{flex:none}
+  .jobs-scroll-layout .all-jobs-body{flex:1;min-height:0;overflow:hidden;align-items:stretch}
+  .jobs-scroll-layout .jobs-filters{position:relative;top:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .jobs-scroll-layout .all-jobs-results{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;padding-bottom:16px}
+  .jobs-scroll-layout .all-jobs-results > h2{position:sticky;top:0;z-index:5;background:#fff;padding-bottom:16px;margin-bottom:0}
+}
 .job-back:focus{outline:none;box-shadow:none}
 .job-back:focus-visible{text-decoration:underline;text-underline-offset:4px}
 .job-preview-title-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
