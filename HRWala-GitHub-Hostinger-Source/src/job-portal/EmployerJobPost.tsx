@@ -421,6 +421,7 @@ export default function EmployerJobPost({
 }: Props) {
   const [guidedReady,setGuidedReady] = useState(!!editJob);
   const [guidedComplete,setGuidedComplete] = useState(!!editJob);
+  const [formResetNonce, setFormResetNonce] = useState(0);
   const [cloneSource, setCloneSource] = useState("");
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
@@ -514,13 +515,24 @@ export default function EmployerJobPost({
     finally { setPosting(false); }
   }
 
-  function handlePostAnother() {
-    setCloneSource("");setGuidedComplete(false);setGuidedReady(false);
+  function handleClearForm() {
+    sessionStorage.removeItem(draftKey);
+    setCloneSource("");
+    setGuidedComplete(false);
+    setGuidedReady(false);
     setDraft(emptyJobDraft);
-    setBenefitInput('');
-    setSalaryMinimum(''); setSalaryMaximum('');
+    setBenefitInput("");
+    setSalaryMinimum("");
+    setSalaryMaximum("");
+    setPostError("");
+    setNeedsLogin(false);
+    setFormResetNonce(current => current + 1);
     setStep("form");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handlePostAnother() {
+    handleClearForm();
   }
 
   function handleViewAllJobs() {
@@ -528,6 +540,7 @@ export default function EmployerJobPost({
     setDraft(emptyJobDraft);
     setBenefitInput('');
     setSalaryMinimum(''); setSalaryMaximum('');
+    setFormResetNonce(current => current + 1);
     setStep("form");
     onViewAllJobs();
   }
@@ -699,8 +712,8 @@ export default function EmployerJobPost({
           {!jobs.length && <small>No jobs available to clone</small>}
         </div>}
       </div>
-      <form className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
-        <GuidedJobFields complete={guidedComplete} onReady={setGuidedReady}>
+      <form key={formResetNonce} className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
+        <GuidedJobFields key={formResetNonce} complete={guidedComplete} onReady={setGuidedReady}>
           <label className="ejp-field">
             <span>Job Title</span>
             <input
@@ -1008,6 +1021,9 @@ export default function EmployerJobPost({
         </GuidedJobFields>
 
         {guidedReady && <div className="ejp-form-actions">
+          <button type="button" className="ejp-outline-btn" onClick={handleClearForm}>
+            Clear
+          </button>
           <button type="submit" className="ejp-primary-btn">
             {editJob ? "Review changes" : "Create"}
           </button>

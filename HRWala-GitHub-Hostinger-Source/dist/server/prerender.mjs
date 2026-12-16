@@ -1477,7 +1477,7 @@ function jobFromRecord(record, featured = false) {
 		role: record.jobTitle,
 		type: record.jobType,
 		experience: record.experienceYears,
-		remote: record.location === "Remote",
+		remote: record.workMode === "Remote" || record.location === "Remote",
 		description: record.roleSpecs,
 		record
 	};
@@ -3562,7 +3562,7 @@ function JobPreviewSheet({ job, onClose }) {
 										["Company", job.company],
 										["Location", job.city],
 										["Job type", jobTypeLabel(job.type)],
-										["Work mode", job.remote ? "Remote" : jobWorkMode(job.type, job.city)],
+										["Work mode", record?.workMode || (job.remote ? "Remote" : jobWorkMode(job.type, job.city))],
 										["Experience", job.experience?.replace(/^experience\s*:\s*/i, "")]
 									].filter(([, value]) => Boolean(value)),
 									["Department", job.role],
@@ -10256,7 +10256,7 @@ function useEnhancedSearch(query) {
 function PublicJobCard({ job, onOpen }) {
 	const [shareStatus, setShareStatus] = useState("");
 	const jobMode = jobTypeLabel(job.type);
-	const workMode = jobWorkMode(job.type, job.city);
+	const workMode = job.record?.workMode || jobWorkMode(job.type, job.city);
 	async function shareJob(event) {
 		event.preventDefault();
 		event.stopPropagation();

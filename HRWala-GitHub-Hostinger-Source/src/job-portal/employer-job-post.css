@@ -66,7 +66,8 @@
   display:block;margin-top:6px;text-align:right;font:500 11px/1 DashboardPoppins,sans-serif;
   color:#576780;pointer-events:none
 }
-.ejp-form-actions{display:flex;justify-content:flex-end;margin-top:24px}
+.ejp-form-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
+.ejp-form-actions button{min-width:122px;min-height:42px;font-size:13px;font-weight:700;border-radius:8px}
 .ejp-primary-btn{
   min-width:122px;min-height:42px;padding:9px 22px;border:0;border-radius:8px;
   background:#0144ab;color:#fff;font: 800 16px/1.35 DashboardPoppins,sans-serif;cursor:pointer;
@@ -138,8 +139,7 @@
 @media(max-width:560px){
   .ejp-grid,.ejp-detail-grid{grid-template-columns:minmax(0,1fr)}
   .ejp-span-2,.ejp-detail-span-2{grid-column:auto}
-  .ejp-form-actions .ejp-primary-btn{width:100%}
-  .ejp-preview-actions button{flex:1}
+  .ejp-form-actions button,.ejp-preview-actions button{flex:1}
   .ejp-success-actions{flex-direction:column}
   .ejp-success-actions button{width:100%}
 }
