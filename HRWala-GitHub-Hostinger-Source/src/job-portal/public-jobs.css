@@ -109,10 +109,10 @@
   object-fit: contain;
   z-index: 3;
 }
-.public-job-share{position:absolute;right:12px;bottom:47px;z-index:4;display:grid;width:31px;height:31px;place-items:center;padding:0;border:1px solid #d2e1f5;border-radius:50%;background:#f5f9ff;color:#064bb2;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
-.public-job-share:hover{transform:translateY(-1px);border-color:#064bb2;background:#e5efff}
+.public-job-share{position:absolute;right:12px;bottom:47px;z-index:4;display:grid;width:32px;height:32px;place-items:center;padding:0;border:1px solid #064bb2;border-radius:50%;background:#064bb2;color:#fff;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+.public-job-share:hover{transform:translateY(-1px);border-color:#003b91;background:#003b91}
 .public-job-share:focus-visible{outline:3px solid #f6ac04;outline-offset:2px}
-.public-job-share svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.public-job-share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .public-job-share-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .public-job-share-status:not(:empty){right:10px;bottom:83px;width:auto;height:auto;margin:0;padding:5px 9px;overflow:visible;clip:auto;border:1px solid #d2e1f5;border-radius:8px;background:#fff;color:#064bb2;font-size:10px;line-height:1.2;box-shadow:0 3px 12px #1234}
 .public-job-card.is-featured {

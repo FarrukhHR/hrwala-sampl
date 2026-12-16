@@ -13,10 +13,21 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
     event.stopPropagation();
     const url = new URL(`/jobs?job=${encodeURIComponent(job.id)}`, window.location.origin).toString();
     try {
-      if (navigator.share) {
+      if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
         await navigator.share({ title: job.title, text: `Job opening: ${job.title}`, url });
       } else {
-        await navigator.clipboard.writeText(url);
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+        else {
+          const temporary = document.createElement("textarea");
+          temporary.value = url;
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) throw new Error("Copy unavailable");
+        }
         setShareStatus("Link copied");
         window.setTimeout(() => setShareStatus(""), 2200);
       }
