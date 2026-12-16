@@ -19,6 +19,10 @@ export default function GuidedJobFields({children,complete,onReady}:{children:Re
     return ()=>window.clearTimeout(id);
   },[index,ready]);
   function next() {
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && (active.dataset.tagEntry || active.name === 'benefitEntry') && active.value.trim()) {
+      active.blur();
+    }
     const controls=stage.current?.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input,select,textarea');
     for(const control of controls || []) if(!control.reportValidity()) return;
     if(stage.current?.querySelector('[aria-invalid="true"]')) return;

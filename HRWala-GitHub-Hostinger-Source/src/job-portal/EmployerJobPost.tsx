@@ -3,6 +3,7 @@ import { countries as countryOptions } from "./countries";
 import { monthlySalary } from "./job-format";
 import ResponsibilitiesEditor, { RichResponsibilities } from "./ResponsibilitiesEditor";
 import ThemeDatePicker from "./ThemeDatePicker";
+import { flushSync } from "react-dom";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
 import SearchableSelect from "./SearchableSelect";
@@ -259,11 +260,13 @@ function CommaTagInput({
   function commit(raw = entry) {
     const trimmed = raw.trim();
     if (!trimmed) {
-      setEntry("");
+      flushSync(() => setEntry(""));
       return;
     }
-    onChange(mergeBenefits(value, trimmed));
-    setEntry("");
+    flushSync(() => {
+      onChange(mergeBenefits(value, trimmed));
+      setEntry("");
+    });
   }
 
   return (
