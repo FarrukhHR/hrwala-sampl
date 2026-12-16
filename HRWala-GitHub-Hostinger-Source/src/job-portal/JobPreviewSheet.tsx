@@ -90,31 +90,27 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     setClosing(true);
     closeTimer.current = window.setTimeout(onClose, 230);
   }
-  async function shareJob() {
+  async function copyJobLink() {
     const url = new URL(`/jobs?job=${encodeURIComponent(job.id)}`, window.location.origin).toString();
     try {
-      if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        await navigator.share({ title: job.title, text: `Job opening: ${job.title}`, url });
-      } else {
-        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
-        else {
-          const temporary = document.createElement("textarea");
-          temporary.value = url;
-          temporary.style.position = "fixed";
-          temporary.style.opacity = "0";
-          document.body.appendChild(temporary);
-          temporary.select();
-          const copied = document.execCommand("copy");
-          temporary.remove();
-          if (!copied) throw new Error("Copy unavailable");
-        }
-        setShareMessage("Job link copied");
-        window.setTimeout(() => setShareMessage(""), 2500);
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+      else {
+        const temporary = document.createElement("textarea");
+        temporary.value = url;
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand("copy");
+        temporary.remove();
+        if (!copied) throw new Error("Copy unavailable");
       }
+      setShareMessage("Link copied");
+      window.setTimeout(() => setShareMessage(""), 2000);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
-      setShareMessage("Could not share job link");
-      window.setTimeout(() => setShareMessage(""), 2500);
+      setShareMessage("Could not copy link");
+      window.setTimeout(() => setShareMessage(""), 2000);
     }
   }
   useEffect(() => {
@@ -275,17 +271,14 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           </button>
           <section className="job-summary">
             <div>
-              <div className="job-preview-title-row"><h1 id="job-preview-title">{job.title}</h1>
-                <div className="job-preview-share-wrap">
-                  <button type="button" className="job-preview-share" onClick={() => void shareJob()} aria-label={`Share ${job.title}`} title="Share this job">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
-                  </button>
-                  {shareMessage && <span role="status">{shareMessage}</span>}
-                </div>
-              </div>
-              <button type="button" className="job-preview-share-cta" onClick={() => void shareJob()}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
-                Share this job
+              <div className="job-preview-title-row"><h1 id="job-preview-title">{job.title}</h1></div>
+              <button type="button" className={`job-preview-share-cta${shareMessage ? " is-copied" : ""}`} onClick={() => void copyJobLink()} aria-live="polite">
+                {shareMessage === "Link copied" ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
+                )}
+                {shareMessage || "Share this job"}
               </button>
               {(job.company || job.city) && <p className="job-summary-identity">
                 {job.company && <span className="job-summary-company">{job.company}</span>}
