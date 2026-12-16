@@ -272,7 +272,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           <section className="job-summary">
             <div>
               <div className="job-preview-title-row"><h1 id="job-preview-title">{job.title}</h1></div>
-              <button type="button" className={`job-preview-share-cta${shareMessage ? " is-copied" : ""}`} onClick={() => void copyJobLink()} aria-live="polite">
+              <button type="button" className={`job-preview-share-cta${shareMessage === "Link copied" ? " is-copied" : shareMessage ? " has-error" : ""}`} onClick={() => void copyJobLink()} aria-live="polite">
                 {shareMessage === "Link copied" ? (
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
                 ) : (
