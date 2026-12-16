@@ -272,11 +272,10 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           <section className="job-summary">
             <div>
               <div className="job-preview-title-row"><h1 id="job-preview-title">{job.title}</h1></div>
-              <button type="button" className={`job-preview-share-cta${shareMessage === "Link copied" ? " is-copied" : shareMessage ? " has-error" : ""}`} onClick={() => void copyJobLink()}>
+              <button type="button" className={`${shareMessage === "Link copied" ? "jobs-primary" : "jobs-save"} job-share-action`} onClick={() => void copyJobLink()}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
-                Share this job
+                {shareMessage === "Link copied" ? "Link Copied" : "Share this job"}
               </button>
-              <span className={`job-preview-share-toast${shareMessage ? " is-visible" : ""}${shareMessage === "Link copied" ? " is-success" : " is-error"}`} role="status" aria-live="polite">{shareMessage}</span>
               {(job.company || job.city) && <p className="job-summary-identity">
                 {job.company && <span className="job-summary-company">{job.company}</span>}
                 {job.company && job.city && <span className="job-summary-separator" aria-hidden="true">&middot;</span>}

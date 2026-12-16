@@ -2273,3 +2273,8 @@
 .job-preview-sheet .job-summary .job-summary-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0;color:#526780;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .job-preview-sheet .job-summary-company{font-weight:600;color:#263e5a}
 .job-preview-sheet .job-summary-separator{color:#7c91ab}
+/* Share feedback belongs to the viewport, outside transformed job cards. */
+.public-job-share-status{top:auto;bottom:calc(32px + env(safe-area-inset-bottom));font:500 14px/1.4 HRwalaPoppins,DashboardPoppins,sans-serif;border-radius:8px;padding:12px 20px;box-shadow:0 4px 18px rgba(20,39,68,.12)}
+.public-job-share-status.is-visible{animation:none}
+.job-share-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-width:168px;box-shadow:none}
+.job-share-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
