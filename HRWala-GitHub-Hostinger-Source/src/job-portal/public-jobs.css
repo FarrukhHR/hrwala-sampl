@@ -2320,3 +2320,13 @@
   .jobs-scroll-layout .public-job-main{min-width:0}
   .jobs-scroll-layout .public-job-head h3{overflow-wrap:anywhere}
 }
+@media(min-width:961px){
+  .jobs-scroll-layout{height:auto;min-height:100dvh;display:block;overflow:visible}
+  .jobs-scroll-layout > .public-page-header{position:sticky;top:0;z-index:30;background:#fff}
+  .jobs-scroll-layout > .all-jobs-main{display:block;min-height:0;overflow:visible}
+  .jobs-scroll-layout .all-jobs-search{position:sticky;top:106px;z-index:20}
+  .jobs-scroll-layout .all-jobs-body{display:grid;min-height:0;overflow:visible;align-items:start}
+  .jobs-scroll-layout .jobs-filters{position:sticky;top:calc(106px + 186px + 20px);max-height:calc(100dvh - 332px);overflow-y:auto}
+  .jobs-scroll-layout .all-jobs-results{min-height:0;overflow:visible;scrollbar-gutter:auto;padding-right:0}
+  .jobs-scroll-layout .all-jobs-results > h2{position:static;padding-bottom:0;margin-bottom:16px}
+}

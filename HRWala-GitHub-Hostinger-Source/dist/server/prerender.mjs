@@ -605,16 +605,16 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			"aria-label": "Account type",
 			children: [
 				/* @__PURE__ */ jsx("a", {
-					href: "/login?intent=find",
-					children: "For Employees"
+					href: "/signup?intent=post",
+					children: "For Employers"
 				}),
 				/* @__PURE__ */ jsx("span", {
 					"aria-hidden": "true",
 					children: "/"
 				}),
 				/* @__PURE__ */ jsx("a", {
-					href: "/login?intent=post",
-					children: "For Employers"
+					href: "/signup?intent=find",
+					children: "For Employees"
 				})
 			]
 		}),
@@ -12627,7 +12627,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		})] }, key);
 	};
 	return /* @__PURE__ */ jsxs("div", {
-		className: "all-jobs-page",
+		className: "all-jobs-page jobs-scroll-layout",
 		children: [
 			/* @__PURE__ */ jsx(PublicPageHeader, {}),
 			/* @__PURE__ */ jsxs("main", {
