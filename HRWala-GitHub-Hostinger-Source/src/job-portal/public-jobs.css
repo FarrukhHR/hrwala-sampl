@@ -2270,11 +2270,22 @@
 .job-preview-sheet .job-details dd{line-height:1.5;overflow-wrap:anywhere}
 .job-preview-sheet .job-details-heading{flex-wrap:wrap}
 
-.job-preview-sheet .job-summary .job-summary-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0;color:#526780;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.job-preview-sheet .job-summary .job-summary-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:6px 0 0;color:#526780;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
 .job-preview-sheet .job-summary-company{font-weight:600;color:#263e5a}
 .job-preview-sheet .job-summary-separator{color:#7c91ab}
 /* Share feedback belongs to the viewport, outside transformed job cards. */
 .public-job-share-status{top:auto;bottom:calc(32px + env(safe-area-inset-bottom));font:500 14px/1.4 HRwalaPoppins,DashboardPoppins,sans-serif;border-radius:8px;padding:12px 20px;box-shadow:0 4px 18px rgba(20,39,68,.12)}
 .public-job-share-status.is-visible{animation:none}
-.job-share-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-width:168px;box-shadow:none}
-.job-share-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.job-share-row{position:relative;display:inline-flex;align-items:center;gap:10px;margin-top:14px}
+.job-copy-link-btn{display:inline-flex;align-items:center;justify-content:center;min-width:132px;min-height:42px;padding:10px 20px;border:1px solid #0144ab;border-radius:8px;background:#0144ab;color:#fff;font:700 14px/1.4 HRwalaPoppins,DashboardPoppins,sans-serif;font-synthesis-weight:none;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+.job-copy-link-btn:hover{background:#003781;border-color:#003781}
+.job-copy-link-btn.is-copied{background:#f6ac04;border-color:#f6ac04;color:#fff}
+.job-copy-link-btn.is-copied:hover{background:#e09b00;border-color:#e09b00}
+.job-copy-link-btn:focus-visible,.job-share-icon-btn:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
+.job-share-icon-btn{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #c7d9f2;border-radius:9px;background:#fff;color:#0144ab;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.job-share-icon-btn:hover{background:#f2f7ff;border-color:#0144ab;transform:translateY(-1px)}
+.job-share-icon-btn:active{transform:translateY(0) scale(.97)}
+.job-share-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.job-share-apps-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:170px;padding:6px;border:1px solid #cbdcf2;border-radius:10px;background:#fff;box-shadow:0 10px 26px rgba(15,23,42,.14);display:flex;flex-direction:column;gap:2px}
+.job-share-apps-menu a{display:block;padding:8px 12px;border-radius:7px;color:#20344e;font:600 13px/1.35 HRwalaPoppins,DashboardPoppins,sans-serif;text-decoration:none;transition:background-color .15s ease,color .15s ease}
+.job-share-apps-menu a:hover{background:#eef5ff;color:#0144ab}

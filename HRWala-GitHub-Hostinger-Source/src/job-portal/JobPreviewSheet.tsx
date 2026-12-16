@@ -81,7 +81,10 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   const [attachCv, setAttachCv] = useState(false);
   const [cvLoading, setCvLoading] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [shareAppsOpen, setShareAppsOpen] = useState(false);
   const content = useRef<HTMLDivElement>(null);
+  const shareWrap = useRef<HTMLDivElement>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
   const sheet = useRef<HTMLDivElement>(null),
     apply = useRef<HTMLDivElement>(null),
     closeTimer = useRef<number | undefined>(undefined);
@@ -90,8 +93,12 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     setClosing(true);
     closeTimer.current = window.setTimeout(onClose, 230);
   }
+  function getJobShareUrl() {
+    return new URL(`/jobs?job=${encodeURIComponent(job.id)}`, window.location.origin).toString();
+  }
   async function copyJobLink() {
-    const url = new URL(`/jobs?job=${encodeURIComponent(job.id)}`, window.location.origin).toString();
+    const url = getJobShareUrl();
+    setShareAppsOpen(false);
     try {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
       else {
@@ -105,13 +112,29 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
         temporary.remove();
         if (!copied) throw new Error("Copy unavailable");
       }
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
       setShareMessage("Link copied");
-      window.setTimeout(() => setShareMessage(""), 2000);
+      copyTimer.current = window.setTimeout(() => setShareMessage(""), 2400);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
       setShareMessage("Could not copy link");
-      window.setTimeout(() => setShareMessage(""), 2000);
+      copyTimer.current = window.setTimeout(() => setShareMessage(""), 2400);
     }
+  }
+  async function openShareApps() {
+    const url = getJobShareUrl();
+    const shareTitle = job.company ? `${job.title} — ${job.company}` : job.title;
+    const shareText = `Job opening on HRwala: ${job.title}${job.company ? ` at ${job.company}` : ""}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+    setShareAppsOpen(current => !current);
   }
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -165,7 +188,31 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
       previous?.focus({ preventScroll: true });
     };
   }, [applyOpen, busy, companyOpen, success]);
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(closeTimer.current);
+    window.clearTimeout(copyTimer.current);
+  }, []);
+  useEffect(() => {
+    if (!shareAppsOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && !shareWrap.current?.contains(e.target)) {
+        setShareAppsOpen(false);
+      }
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        e.preventDefault();
+        setShareAppsOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onEscape, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onEscape, true);
+    };
+  }, [shareAppsOpen]);
   useEffect(() => {
     if (applyOpen) apply.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, [applyOpen]);
@@ -272,16 +319,53 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
           <section className="job-summary">
             <div>
               <div className="job-preview-title-row"><h1 id="job-preview-title">{job.title}</h1></div>
-              <button type="button" className={`${shareMessage === "Link copied" ? "jobs-primary" : "jobs-save"} job-share-action`} onClick={() => void copyJobLink()}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
-                {shareMessage === "Link copied" ? "Link Copied" : "Share this job"}
-              </button>
               {(job.company || job.city) && <p className="job-summary-identity">
                 {job.company && <span className="job-summary-company">{job.company}</span>}
                 {job.company && job.city && <span className="job-summary-separator" aria-hidden="true">&middot;</span>}
                 {job.city && <span>{job.city}</span>}
               </p>}
-
+              <div
+                className="job-share-row"
+                ref={shareWrap}
+                onBlur={e => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setShareAppsOpen(false);
+                  }
+                }}
+              >
+                <button
+                  type="button"
+                  className={`job-copy-link-btn${shareMessage === "Link copied" ? " is-copied" : ""}`}
+                  onClick={() => void copyJobLink()}
+                >
+                  {shareMessage === "Link copied" ? "Link copied" : "Copy Link"}
+                </button>
+                <button
+                  type="button"
+                  className="job-share-icon-btn"
+                  onClick={() => void openShareApps()}
+                  aria-label={`Share ${job.title}`}
+                  title="Share this job"
+                  aria-expanded={shareAppsOpen || undefined}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
+                </button>
+                {shareAppsOpen && (() => {
+                  const shareUrl = typeof window !== "undefined" ? getJobShareUrl() : "";
+                  const shareText = `Job opening on HRwala: ${job.title}${job.company ? ` at ${job.company}` : ""}`;
+                  const encUrl = encodeURIComponent(shareUrl);
+                  const encText = encodeURIComponent(`${shareText} ${shareUrl}`);
+                  return (
+                    <div className="job-share-apps-menu" role="menu" aria-label="Share job via">
+                      <a role="menuitem" href={`https://wa.me/?text=${encText}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareAppsOpen(false)}>WhatsApp</a>
+                      <a role="menuitem" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareAppsOpen(false)}>LinkedIn</a>
+                      <a role="menuitem" href={`https://www.facebook.com/sharer/sharer.php?u=${encUrl}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareAppsOpen(false)}>Facebook</a>
+                      <a role="menuitem" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encUrl}`} target="_blank" rel="noopener noreferrer" onClick={() => setShareAppsOpen(false)}>X (Twitter)</a>
+                      <a role="menuitem" href={`mailto:?subject=${encodeURIComponent(job.title)}&body=${encText}`} onClick={() => setShareAppsOpen(false)}>Email</a>
+                    </div>
+                  );
+                })()}
+              </div>
             </div>
             <div className="job-summary-action">
               <strong>{salaryLabel(record?.salaryRange) || "Salary not disclosed"}</strong>
