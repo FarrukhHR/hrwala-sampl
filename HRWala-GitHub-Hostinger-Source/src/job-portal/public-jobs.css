@@ -2334,3 +2334,7 @@
   .jobs-scroll-layout .all-jobs-search{top:clamp(106px,7.36vw,145px)}
   .jobs-scroll-layout .jobs-filters{position:relative;top:auto;max-height:none;overflow:visible}
 }
+@media(min-width:961px){
+  .jobs-scroll-layout .all-jobs-search{position:relative;top:auto;z-index:auto}
+  .jobs-scroll-layout .jobs-filters{position:sticky;top:clamp(106px,7.36vw,145px);max-height:calc(100dvh - clamp(106px,7.36vw,145px) - 28px);overflow-y:auto;overscroll-behavior:contain}
+}
