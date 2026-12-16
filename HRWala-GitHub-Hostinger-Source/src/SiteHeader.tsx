@@ -1,4 +1,6 @@
 import {checkPlatformAdmin} from './job-portal/admin-api';
+import { signOutCurrentAccount } from './job-portal/auth-session';
+import { createPortal } from 'react-dom';
 import "./site-header.css";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
@@ -8,12 +10,16 @@ import { supabase } from "./supabase";
 
 export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [pathname, setPathname] = useState(() => typeof window === "undefined" ? "/" : window.location.pathname);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [profileImage, setProfileImage] = useState("");
   const [imageReady, setImageReady] = useState(false);
   const [accountRoute, setAccountRoute] = useState<"/dashboard" | "/employer-dashboard" | "/admin-dashboard" | "">("");
   const menuRef = useRef<HTMLDivElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
   useEffect(() => {
@@ -130,6 +136,29 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
   const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
 
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) setAccountMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setAccountMenuOpen(false); };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', escape); };
+  }, [accountMenuOpen]);
+
+  async function confirmAccountSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    await signOutCurrentAccount();
+    setConfirmSignOut(false);
+    setAccountMenuOpen(false);
+    setSigningOut(false);
+    history.pushState({}, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   async function openAccount(event: MouseEvent<HTMLAnchorElement>) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
@@ -239,6 +268,20 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           </span>
         </a>
       )}
+
+      {isAuthenticated && accountRoute && <div className="site-header-account-menu" ref={accountMenuRef}>
+        <button type="button" className="site-header-account-toggle" aria-label="Account options" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(open => !open)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
+        </button>
+        {accountMenuOpen && <div className="site-header-account-dropdown"><button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true); }}>Sign out</button></div>}
+      </div>}
+      {confirmSignOut && createPortal(<div className="site-signout-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !signingOut) setConfirmSignOut(false); }}>
+        <section className="site-signout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="site-signout-title" aria-describedby="site-signout-description">
+          <h2 id="site-signout-title">Confirm Sign Out</h2>
+          <p id="site-signout-description">You will be signed out of your HRwala account. You can sign in again at any time.</p>
+          <div className="site-signout-actions"><button type="button" onClick={() => setConfirmSignOut(false)} disabled={signingOut}>Cancel</button><button type="button" onClick={() => void confirmAccountSignOut()} disabled={signingOut}>{signingOut ? 'Signing out...' : 'Confirm Sign Out'}</button></div>
+        </section>
+      </div>, document.body)}
 
       <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>
         <button

@@ -16,6 +16,23 @@
 }
 
 .site-header-account-links{flex-direction:column;gap:6px;align-items:center}
+.site-header-account-menu{position:absolute;left:1360px;top:40px;z-index:1100}
+.site-header-account-toggle{display:grid;place-items:center;width:32px;height:32px;border:0;background:transparent;color:#0144ab;cursor:pointer;border-radius:8px}
+.site-header-account-toggle:hover,.site-header-account-toggle[aria-expanded=true]{background:#e7f1ff}
+.site-header-account-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.site-header-account-dropdown{position:absolute;right:0;top:38px;width:146px;padding:6px;background:#fff;border:1px solid #d5e3f6;border-radius:10px;box-shadow:0 10px 24px rgba(18,49,92,.15)}
+.site-header-account-dropdown button{width:100%;padding:10px 12px;text-align:left;border:0;border-radius:7px;background:#fff;color:#18304e;font:600 14px HRwalaPoppins,PortalPoppins,sans-serif;cursor:pointer}
+.site-header-account-dropdown button:hover{background:#e7f1ff;color:#0144ab}
+.site-signout-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(10,28,57,.48)}
+.site-signout-dialog{box-sizing:border-box;width:min(100%,430px);padding:28px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(10,28,57,.22);font-family:HRwalaPoppins,PortalPoppins,sans-serif}
+.site-signout-dialog h2{margin:0 0 10px;color:#101928;font-size:24px;font-weight:700}
+.site-signout-dialog p{margin:0;color:#526780;font-size:14px;line-height:1.6}
+.site-signout-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
+.site-signout-actions button{min-height:42px;padding:0 16px;border:1px solid #d5e3f6;border-radius:9px;background:#fff;color:#0144ab;font:600 13px HRwalaPoppins,PortalPoppins,sans-serif;cursor:pointer}
+.site-signout-actions button:last-child{border-color:#0144ab;background:#0144ab;color:#fff}
+.site-signout-actions button:hover:not(:disabled){filter:brightness(.94)}
+.site-signout-actions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:767px){.site-header-account-menu{left:1344px;top:46px}.site-header-account-toggle{width:42px;height:42px}.site-header-account-toggle svg{width:23px;height:23px}}
 .site-header-account-links span{display:none}
 .site-header-account-links a{font-weight:700}
 .site-header-account-links a:first-of-type{color:#e3a000!important}
