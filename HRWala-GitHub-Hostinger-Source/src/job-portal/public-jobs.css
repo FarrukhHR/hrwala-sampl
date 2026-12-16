@@ -2301,3 +2301,22 @@
 .job-share-apps-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:170px;padding:6px;border:1px solid #cbdcf2;border-radius:10px;background:#fff;box-shadow:0 10px 26px rgba(15,23,42,.14);display:flex;flex-direction:column;gap:2px}
 .job-share-apps-menu a{display:block;padding:8px 12px;border-radius:7px;color:#20344e;font:600 13px/1.35 HRwalaPoppins,DashboardPoppins,sans-serif;text-decoration:none;transition:background-color .15s ease,color .15s ease}
 .job-share-apps-menu a:hover{background:#eef5ff;color:#0144ab}
+/* Compact desktop ATS panel and left-aligned three-column results. */
+@media(min-width:961px){
+  .jobs-scroll-layout .all-jobs-body{grid-template-columns:300px minmax(0,960px);gap:24px;justify-content:start}
+  .jobs-scroll-layout .jobs-filters{align-self:start;max-height:100%;border-radius:16px}
+  .jobs-scroll-layout .jobs-filters-head{padding:14px 16px 12px}
+  .jobs-scroll-layout .jobs-filters-head h2{font-size:23px}
+  .jobs-scroll-layout .jobs-filters-body{padding:12px 14px}
+  .jobs-scroll-layout .jobs-filter-group + .jobs-filter-group{margin-top:10px;padding-top:10px}
+  .jobs-scroll-layout .jobs-filter-group-title{font-size:10px;margin-bottom:7px}
+  .jobs-scroll-layout .jobs-filter-fields{gap:8px}
+  .jobs-scroll-layout .jobs-filter-fields label,.jobs-scroll-layout .jobs-keywords{font-size:11px;gap:4px}
+  .jobs-scroll-layout .jobs-filter-fields select,.jobs-scroll-layout .jobs-filter-fields input,.jobs-scroll-layout .jobs-keywords input{height:34px;font-size:12px;padding-left:9px}
+  .jobs-scroll-layout .jobs-filter-fields .dashboard-searchable-select > button{min-height:34px;height:34px;font-size:12px;padding:6px 9px}
+  .jobs-scroll-layout .jobs-filter-actions{padding:10px 14px;gap:8px}
+  .jobs-scroll-layout .jobs-filter-actions > button{height:36px;padding:0 10px;font-size:12px}
+  .jobs-scroll-layout .all-jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .jobs-scroll-layout .public-job-main{min-width:0}
+  .jobs-scroll-layout .public-job-head h3{overflow-wrap:anywhere}
+}
