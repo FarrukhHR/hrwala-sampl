@@ -742,6 +742,7 @@ type ModalState={kind:'job';job:Job}|{kind:'contact';subject:string}|{kind:'info
 function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{const before=document.activeElement as HTMLElement|null;ref.current?.showModal();const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;before?.focus({ preventScroll: true })}},[]);
+  if (typeof document === 'undefined') return null;
   return createPortal(<dialog ref={ref} className="jp-modal" aria-labelledby="jp-modal-title" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><button type="button" className="jp-close" aria-label="Close dialog" onClick={onClose}>Ãƒâ€”</button><h2 id="jp-modal-title">{title}</h2>{children}</dialog>,document.body);
 }
 function InquiryForm({subject}:{subject:string}){
