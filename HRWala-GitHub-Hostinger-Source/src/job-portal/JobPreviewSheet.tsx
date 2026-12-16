@@ -453,6 +453,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   ["Age range", record?.ageRange || "Open to all ages"],
                   ["Reports to", record?.reportingTo || "Not specified"],
                   ...(record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : []),
+                  ...(record?.customFields || []).filter(field => field.name && field.value).map(field => [field.name, field.value]),
                 ].map(([label, value]) => (
                   <div key={label} className={label === "Reports to" ? "job-detail-wide" : undefined}>
                     <dt>{label}</dt>

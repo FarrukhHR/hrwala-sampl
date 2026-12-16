@@ -26,6 +26,7 @@ export type JobPostDraft = {
   industry: string;
   jobType: string;
   workMode: string;
+  customFields: { name: string; value: string }[];
   reportingTo: string;
   vacancies: string;
   ageRange: string;
@@ -43,6 +44,12 @@ export type PostedJobRecord = JobPostDraft & {
   viewedApplicants?: number;
   newApplicants?: number;
 };
+
+export function customFieldCategory(name: string): "compensation" | "requirements" | "details" {
+  if (/salary|pay|bonus|benefit|allowance|insurance|compensation|stipend/i.test(name)) return "compensation";
+  if (/skill|experience|education|degree|certificate|qualification|license|eligib|requirement|language/i.test(name)) return "requirements";
+  return "details";
+}
 
 type Props = {
   ownerEmail: string;
@@ -101,6 +108,7 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     industry: str("industry"),
     jobType: jobTypeLabel(str("jobType")),
     workMode: str("workMode") || (str("jobType").toLowerCase().includes("remote") ? "Remote" : str("jobType").toLowerCase().includes("hybrid") ? "Hybrid" : "On-site"),
+    customFields: Array.isArray(item.customFields) ? item.customFields.filter((field): field is {name:string;value:string} => typeof field?.name === "string" && typeof field?.value === "string").map(field => ({name:field.name,value:field.value})) : [],
     reportingTo: str("reportingTo"),
     vacancies: str("vacancies"),
     ageRange: str("ageRange"),
@@ -152,6 +160,7 @@ const emptyJobDraft: JobPostDraft = {
   industry: "",
   jobType: "",
   workMode: "On-site",
+  customFields: [],
   reportingTo: "",
   vacancies: "",
   ageRange: "",
@@ -383,6 +392,7 @@ function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
     const value=rawDraft[key as keyof JobPostDraft];
     return [key,typeof value==="string"?value:typeof value==="number"?String(value):fallback];
   })) as JobPostDraft;
+  draft.customFields = Array.isArray(rawDraft.customFields) ? rawDraft.customFields.filter(field => field && typeof field.name === "string" && typeof field.value === "string").map(field => ({name:field.name.trim(),value:field.value.trim()})).filter(field => field.name || field.value) : [];
   return {
     jobTitle: draft.jobTitle.trim(),
     experienceYears: draft.experienceYears.trim(),
@@ -398,6 +408,7 @@ function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
     industry: draft.industry.trim(),
     jobType: draft.jobType.trim(),
     workMode: draft.workMode.trim(),
+    customFields: draft.customFields,
     reportingTo: draft.reportingTo.trim(),
     vacancies: draft.vacancies.trim(),
     ageRange: draft.ageRange.trim(),
@@ -582,6 +593,7 @@ export default function EmployerJobPost({
               <dt>Application deadline</dt>
               <dd>{formatTimeline(draft.timeline)}</dd>
             </div>
+            {draft.customFields.filter(field => field.name && field.value && customFieldCategory(field.name)==="details").map(field => <div className="ejp-detail-item" key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>)}
           </dl>
         </section>
 
@@ -619,6 +631,7 @@ export default function EmployerJobPost({
               <dd>{draft.ageRange || "Open to all ages"}</dd>
             </div>
             {draft.maritalStatus && <div className="ejp-detail-item"><dt>Marital Status</dt><dd>{draft.maritalStatus}</dd></div>}
+            {draft.customFields.filter(field => field.name && field.value && customFieldCategory(field.name)==="requirements").map(field => <div className="ejp-detail-item" key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>)}
           </dl>
         </section>
 
@@ -629,6 +642,7 @@ export default function EmployerJobPost({
               <dt>Salary Range</dt>
               <dd>{draft.salaryRange || "Not specified"}</dd>
             </div>
+            {draft.customFields.filter(field => field.name && field.value && customFieldCategory(field.name)==="compensation").map(field => <div className="ejp-detail-item" key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>)}
             <div className="ejp-detail-item ejp-detail-span-2">
               <dt>Benefits</dt>
               <dd>
@@ -713,7 +727,15 @@ export default function EmployerJobPost({
         </div>}
       </div>
       <form key={formResetNonce} className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
-        <GuidedJobFields key={formResetNonce} complete={guidedComplete} onReady={setGuidedReady}>
+        <GuidedJobFields key={formResetNonce} complete={guidedComplete} onReady={setGuidedReady} after={
+          <div className="ejp-custom-field-slot">
+            {!draft.customFields.length ? <button type="button" className="ejp-add-custom-field" onClick={() => updateField("customFields", [{name:"",value:""}])}>+ Add custom field</button> : <>
+              <label className="ejp-field"><span>Custom field name</span><input type="text" maxLength={60} placeholder="Enter field name" value={draft.customFields[0].name} onChange={event => updateField("customFields", [{...draft.customFields[0],name:event.target.value}])} /></label>
+              {draft.customFields[0].name.trim() && <label className="ejp-field"><span>{draft.customFields[0].name.trim()}</span><input type="text" maxLength={500} placeholder={`Enter ${draft.customFields[0].name.trim().toLowerCase()}`} value={draft.customFields[0].value} onChange={event => updateField("customFields", [{...draft.customFields[0],value:event.target.value}])} /></label>}
+              <button type="button" className="ejp-remove-custom-field" onClick={() => updateField("customFields", [])}>Remove custom field</button>
+            </>}
+          </div>
+        }>
           <label className="ejp-field">
             <span>Job Title</span>
             <input

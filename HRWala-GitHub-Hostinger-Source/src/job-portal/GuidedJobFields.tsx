@@ -6,7 +6,7 @@ function fieldTitle(node: ReactNode): string {
   if (node.props.label) return node.props.label;
   return Children.toArray(node.props.children).map(fieldTitle).find(Boolean) || '';
 }
-export default function GuidedJobFields({children,complete,onReady}:{children:ReactNode;complete:boolean;onReady:(ready:boolean)=>void}) {
+export default function GuidedJobFields({children,complete,onReady,after}:{children:ReactNode;complete:boolean;onReady:(ready:boolean)=>void;after?:ReactNode}) {
   const fields = Children.toArray(children).filter(isValidElement) as ReactElement<{className?:string;children?:ReactNode}>[];
   const last = fields.length - 1;
   const [index,setIndex] = useState(complete ? last : 0);
@@ -30,7 +30,7 @@ export default function GuidedJobFields({children,complete,onReady}:{children:Re
   }
   const completed = ready ? fields : fields.slice(0,index);
   return <>
-    {completed.length>0 && <div className="ejp-grid ejp-completed-fields">{completed.map((field,i)=><div key={i} className={`ejp-guided-completed ${field.props.className?.includes('ejp-span-full')?'ejp-span-full':field.props.className?.includes('ejp-span-2')?'ejp-span-2':''}`}>{field}</div>)}</div>}
+    {completed.length>0 && <div className="ejp-grid ejp-completed-fields">{completed.map((field,i)=><>{ready && i===last && after}{<div key={i} className={`ejp-guided-completed ${field.props.className?.includes('ejp-span-full')?'ejp-span-full':field.props.className?.includes('ejp-span-2')?'ejp-span-2':''}`}>{field}</div>}</>)}</div>}
     {!ready && <div className="ejp-guided-stage" ref={stage} key={index} onKeyDown={event=>{if(event.key==='Enter' && event.target instanceof HTMLInputElement && event.target.name!=='benefitEntry' && (!event.target.dataset.tagEntry || !event.target.value.trim()) && event.target.getAttribute('role')!=='combobox' && !event.target.closest('.searchable-select') && !event.target.closest('.theme-date-picker')){event.preventDefault();next();}}}>
       <p className="ejp-guided-progress">Step {index+1} of {last}</p>
       <h3>{index===0?'Enter Job Title':`Enter ${fieldTitle(fields[index])}`}</h3>

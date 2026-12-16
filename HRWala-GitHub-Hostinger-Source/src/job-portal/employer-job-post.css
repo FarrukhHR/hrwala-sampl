@@ -21,6 +21,10 @@
 .ejp-span-2{grid-column:span 2}
 .ejp-span-full{grid-column:1/-1}
 .ejp-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ejp-custom-field-slot{display:flex;flex-direction:column;gap:9px;min-width:0;align-self:start}
+.ejp-add-custom-field{min-height:48px;padding:0 16px;border:1px dashed #a9c4e8;border-radius:9px;background:#f7faff;color:#0144ab;font:600 14px DashboardPoppins,sans-serif;text-align:left;cursor:pointer}
+.ejp-add-custom-field:hover{border-color:#0144ab;background:#eaf3ff}
+.ejp-remove-custom-field{align-self:flex-start;padding:0;border:0;background:transparent;color:#b42318;font:500 12px DashboardPoppins,sans-serif;cursor:pointer}
 .ejp-field>span,.ejp-field>legend{font: 800 14px/1.35 DashboardPoppins,sans-serif;color:#101928}
 .ejp-salary-field{margin:0;padding:0;border:0}
 .ejp-salary-field>legend{margin-bottom:6px;padding:0}
