@@ -2330,3 +2330,7 @@
   .jobs-scroll-layout .all-jobs-results{min-height:0;overflow:visible;scrollbar-gutter:auto;padding-right:0}
   .jobs-scroll-layout .all-jobs-results > h2{position:static;padding-bottom:0;margin-bottom:16px}
 }
+@media(min-width:961px){
+  .jobs-scroll-layout .all-jobs-search{top:clamp(106px,7.36vw,145px)}
+  .jobs-scroll-layout .jobs-filters{position:relative;top:auto;max-height:none;overflow:visible}
+}
