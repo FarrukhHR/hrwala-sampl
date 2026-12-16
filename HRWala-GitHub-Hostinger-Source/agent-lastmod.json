@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "715441bac7da8ce5c70f32e4d54fa42ca7368be2a7581a7d868c2228844802b5",
-    "lastmod": "2026-12-15T17:40:11.115Z"
+    "hash": "e516d4ecf16d62071862bfa22832b57c7982014234b8000cc7c7a8254d653810",
+    "lastmod": "2026-12-16T11:59:28.536Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "0bc5c4350e8d8a64e6127926323971b813f9fc9d76fa384ea8b7a579506a763e",
-    "lastmod": "2026-12-15T17:40:11.115Z"
+    "hash": "44468f812cc43846d6dc2fb2215fe16a85d065d3dcc082d5a2c71af97f7fc5b3",
+    "lastmod": "2026-12-16T11:59:28.539Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -218,5 +218,9 @@
   "https://www.hrwala.net/jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f": {
     "hash": "165ab28f4ff57c840f516c812ca5d4e31d1e3fc5b592a0d34cfcb4aaebb1bc7b",
     "lastmod": "2026-12-15T17:16:46.797Z"
+  },
+  "https://www.hrwala.net/jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5": {
+    "hash": "bdaaf46ed91444471044c8b1c8e8294e9e6771731f83771ecf12d3cd59e2de47",
+    "lastmod": "2026-12-16T11:59:28.539Z"
   }
 }
