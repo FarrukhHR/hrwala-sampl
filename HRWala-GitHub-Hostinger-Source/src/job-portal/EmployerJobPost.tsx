@@ -3,7 +3,7 @@ import { countries as countryOptions } from "./countries";
 import { monthlySalary } from "./job-format";
 import ResponsibilitiesEditor, { RichResponsibilities } from "./ResponsibilitiesEditor";
 import ThemeDatePicker from "./ThemeDatePicker";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import "./employer-job-post.css";
 import SearchableSelect from "./SearchableSelect";
 import { JobSessionExpiredError } from "./live-jobs";
@@ -233,6 +233,142 @@ function mergeBenefits(current: string, incoming: string) {
     if (!items.some(existing => existing.toLowerCase() === item.toLowerCase())) items.push(item);
   }
   return items.join(', ');
+}
+
+function CommaTagInput({
+  name,
+  label,
+  value,
+  placeholder,
+  addMorePlaceholder = "Add another...",
+  required = false,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  value: string;
+  placeholder: string;
+  addMorePlaceholder?: string;
+  required?: boolean;
+  onChange: (next: string) => void;
+}) {
+  const items = parseBenefits(value);
+  const [entry, setEntry] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function commit(raw = entry) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      setEntry("");
+      return;
+    }
+    onChange(mergeBenefits(value, trimmed));
+    setEntry("");
+  }
+
+  return (
+    <div
+      className="ejp-benefits-input"
+      onClick={() => inputRef.current?.focus()}
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(".ejp-benefit-tag-remove"));
+        const target = event.target;
+        if (target === inputRef.current) {
+          if (event.key !== "ArrowLeft" || inputRef.current.selectionStart !== 0 || inputRef.current.selectionEnd !== 0 || !buttons.length) return;
+          event.preventDefault();
+          buttons[buttons.length - 1].focus();
+        } else {
+          const index = buttons.indexOf(target as HTMLElement);
+          if (index < 0) return;
+          event.preventDefault();
+          const next = event.key === "ArrowLeft" ? index - 1 : index + 1;
+          if (next >= buttons.length) inputRef.current?.focus();
+          else buttons[Math.max(0, next)].focus();
+        }
+      }}
+    >
+      {items.map(item => (
+        <span className="ejp-benefit-tag" key={item}>
+          <span>{item}</span>
+          <span
+            role="button"
+            className="ejp-benefit-tag-remove"
+            tabIndex={0}
+            aria-label={`Remove ${item}`}
+            onMouseDown={event => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onClick={event => {
+              event.preventDefault();
+              event.stopPropagation();
+              onChange(items.filter(existing => existing !== item).join(", "));
+              inputRef.current?.focus();
+            }}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " " || event.key === "Backspace" || event.key === "Delete") {
+                event.preventDefault();
+                event.stopPropagation();
+                onChange(items.filter(existing => existing !== item).join(", "));
+                inputRef.current?.focus();
+              }
+            }}
+          >×</span>
+        </span>
+      ))}
+      <input
+        ref={inputRef}
+        type="text"
+        name={`${name}Entry`}
+        data-tag-entry="true"
+        aria-label={label}
+        required={required && items.length === 0 && !entry.trim()}
+        value={entry}
+        placeholder={items.length ? addMorePlaceholder : placeholder}
+        onChange={event => {
+          const next = event.target.value;
+          if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(next)) {
+            commit(next);
+          } else if (!(event.nativeEvent as InputEvent).isComposing && next.includes(",")) {
+            const parts = next.split(",");
+            const tail = parts.pop() ?? "";
+            onChange(mergeBenefits(value, parts.join(",")));
+            setEntry(tail.trimStart());
+          } else {
+            setEntry(next);
+          }
+        }}
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === ",") {
+            event.preventDefault();
+            event.stopPropagation();
+            commit(entry);
+            return;
+          }
+          if (event.key === "Enter" && entry.trim()) {
+            event.preventDefault();
+            event.stopPropagation();
+            commit(entry);
+            return;
+          }
+          if (
+            event.key === "Backspace" &&
+            items.length > 0 &&
+            (!entry || (event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0))
+          ) {
+            event.preventDefault();
+            onChange(items.slice(0, -1).join(", "));
+          }
+        }}
+        onBlur={() => {
+          if (entry.trim()) commit(entry);
+        }}
+      />
+      <input type="hidden" name={name} value={value} />
+    </div>
+  );
 }
 
 function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
@@ -691,39 +827,42 @@ export default function EmployerJobPost({
             />
           </label>
 
-          <label className="ejp-field">
+          <div className="ejp-field" data-guided-title="Certification">
             <span>Certification</span>
-            <input
-              type="text"
+            <CommaTagInput
               name="certification"
+              label="Certification"
               value={draft.certification}
-              placeholder="Certifications"
-              onChange={event => updateField("certification", event.target.value)}
+              placeholder="Certifications, separated by commas"
+              addMorePlaceholder="Add another certification"
+              onChange={value => updateField("certification", value)}
             />
-          </label>
+          </div>
 
-          <label className="ejp-field">
+          <div className="ejp-field" data-guided-title="Skills">
             <span>Skills</span>
-            <input
-              type="text"
+            <CommaTagInput
               name="skills"
+              label="Skills"
               value={draft.skills}
               placeholder="Skills, separated by commas"
+              addMorePlaceholder="Add another skill"
               required
-              onChange={event => updateField("skills", event.target.value)}
+              onChange={value => updateField("skills", value)}
             />
-          </label>
+          </div>
 
-          <label className="ejp-field">
+          <div className="ejp-field" data-guided-title="Expertise">
             <span>Expertise</span>
-            <input
-              type="text"
+            <CommaTagInput
               name="technicalSkills"
+              label="Expertise"
               value={draft.technicalSkills}
               placeholder="Expertise, separated by commas"
-              onChange={event => updateField("technicalSkills", event.target.value)}
+              addMorePlaceholder="Add another expertise"
+              onChange={value => updateField("technicalSkills", value)}
             />
-          </label>
+          </div>
 
           <label className="ejp-field">
             <span>Country</span>
