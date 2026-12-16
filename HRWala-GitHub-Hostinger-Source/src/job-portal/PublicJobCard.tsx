@@ -78,7 +78,7 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
       <button type="button" className="public-job-share" onClick={shareJob} aria-label={`Share ${job.title}`} title="Share this job">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
       </button>
-      <span className="public-job-share-status" aria-live="polite">{shareStatus}</span>
+      <span className={`public-job-share-status${shareStatus ? " is-visible" : ""}`} role="status" aria-live="polite">{shareStatus}</span>
     </article>
   );
 }
