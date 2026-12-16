@@ -9,7 +9,6 @@ import { submitJobApplication } from "./submit-application";
 import { readCandidateCvChoices, resolveCandidateCv, type CandidateCvChoice } from "./candidate-cv-storage";
 import { supabase } from "../supabase";
 import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
-import { jobPath } from "./job-seo";
 import "./public-jobs.css";
 import AppliedCompanyProfile from "./AppliedCompanyProfile";
 import ApplicationCelebration from "./ApplicationCelebration";
@@ -92,7 +91,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     closeTimer.current = window.setTimeout(onClose, 230);
   }
   async function shareJob() {
-    const url = new URL(job.record ? jobPath(job.record) : `/jobs/${encodeURIComponent(job.id)}`, window.location.origin).toString();
+    const url = new URL(`/jobs?job=${encodeURIComponent(job.id)}`, window.location.origin).toString();
     try {
       if (navigator.share) {
         await navigator.share({ title: job.title, text: `Job opening: ${job.title}`, url });
@@ -273,6 +272,10 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   {shareMessage && <span role="status">{shareMessage}</span>}
                 </div>
               </div>
+              <button type="button" className="job-preview-share-cta" onClick={() => void shareJob()}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
+                Share this job
+              </button>
               {(job.company || job.city) && <p className="job-summary-identity">
                 {job.company && <span className="job-summary-company">{job.company}</span>}
                 {job.company && job.city && <span className="job-summary-separator" aria-hidden="true">&middot;</span>}

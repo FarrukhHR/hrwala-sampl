@@ -129,10 +129,31 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     const id = params.get("job") || sessionStorage.getItem("hrwala-return-job");
     const job = jobs.find((j) => j.id === id);
     if (job) {
+      const index = filtered.findIndex(item => item.id === job.id);
+      if (index >= 0) setVisible(current => Math.max(current, index + 1));
       setSelected(job);
       sessionStorage.removeItem("hrwala-return-job");
     }
-  }, [jobs]);
+  }, [jobs, filtered]);
+  useEffect(() => {
+    if (!selected || new URLSearchParams(window.location.search).get("job") !== selected.id) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(`[data-job-id="${CSS.escape(selected.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [selected, visible]);
+  function openJob(job: Job) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("job", job.id);
+    history.pushState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    setSelected(job);
+  }
+  function closeJob() {
+    setSelected(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("job");
+    history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }
   const coreFields: [keyof Filters, string, (j: Job) => string][] = [
     ["role", "Role", (j) => j.role],
     ["city", "City", (j) => j.city],
@@ -249,7 +270,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             )}
             <div className="all-jobs-grid">
               {filtered.slice(0, visible).map((job) => (
-                <PublicJobCard key={job.id} job={job} onOpen={setSelected} />
+                <PublicJobCard key={job.id} job={job} onOpen={openJob} />
               ))}
             </div>
             {!loading && !error && !filtered.length && (
@@ -272,7 +293,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           </section>
         </div>
       </main>
-      {selected && <JobPreviewSheet job={selected} onClose={() => setSelected(null)} />}
+      {selected && <JobPreviewSheet job={selected} onClose={closeJob} />}
     </div>
   );
 }
