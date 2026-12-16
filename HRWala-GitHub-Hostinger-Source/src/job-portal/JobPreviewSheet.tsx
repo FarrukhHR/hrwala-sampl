@@ -444,7 +444,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                     ["Company",job.company],
                     ["Location",job.city],
                     ["Job type",jobTypeLabel(job.type)],
-                    ["Work mode",job.remote ? "Remote" : jobWorkMode(job.type,job.city)],
+                    ["Work mode",record?.workMode || (job.remote ? "Remote" : jobWorkMode(job.type,job.city))],
                     ["Experience",job.experience?.replace(/^experience\s*:\s*/i,"")],
                   ].filter(([,value])=>Boolean(value)),
                   ["Department", job.role],

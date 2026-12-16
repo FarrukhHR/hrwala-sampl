@@ -113,7 +113,7 @@ export default function EmployerJobs({
                 ? jobApps.filter(app => app.status === "Applied").length
                 : (job.newApplicants ?? 0);
               const appliedCount=jobApps.length || viewedCount + newCount;
-              const workMode = jobWorkMode(job.jobType, job.location);
+              const workMode = job.workMode || jobWorkMode(job.jobType, job.location);
               const meta = [jobTypeLabel(job.jobType), workMode].filter(Boolean).join(" · ");
 
               return (

@@ -7,7 +7,7 @@ import "./public-jobs.css";
 export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job: Job) => void }) {
   const [shareStatus, setShareStatus] = useState("");
   const jobMode = jobTypeLabel(job.type);
-  const workMode = jobWorkMode(job.type, job.city);
+  const workMode = job.record?.workMode || jobWorkMode(job.type, job.city);
 
   async function shareJob(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();

@@ -25,6 +25,7 @@ export type JobPostDraft = {
   location: string;
   industry: string;
   jobType: string;
+  workMode: string;
   reportingTo: string;
   vacancies: string;
   ageRange: string;
@@ -99,6 +100,7 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     location: str("location"),
     industry: str("industry"),
     jobType: jobTypeLabel(str("jobType")),
+    workMode: str("workMode") || (str("jobType").toLowerCase().includes("remote") ? "Remote" : str("jobType").toLowerCase().includes("hybrid") ? "Hybrid" : "On-site"),
     reportingTo: str("reportingTo"),
     vacancies: str("vacancies"),
     ageRange: str("ageRange"),
@@ -149,6 +151,7 @@ const emptyJobDraft: JobPostDraft = {
   location: "",
   industry: "",
   jobType: "",
+  workMode: "On-site",
   reportingTo: "",
   vacancies: "",
   ageRange: "",
@@ -394,6 +397,7 @@ function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
     location: draft.location.trim(),
     industry: draft.industry.trim(),
     jobType: draft.jobType.trim(),
+    workMode: draft.workMode.trim(),
     reportingTo: draft.reportingTo.trim(),
     vacancies: draft.vacancies.trim(),
     ageRange: draft.ageRange.trim(),
@@ -928,6 +932,19 @@ export default function EmployerJobPost({
               required
               customLabel="job type"
               onChange={value => updateField("jobType", value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Work Mode</span>
+            <SearchableSelect portalMenu
+              name="workMode"
+              label="Work Mode"
+              value={draft.workMode}
+              options={["On-site", "Hybrid", "Remote"]}
+              placeholder="Select work mode"
+              required
+              onChange={value => updateField("workMode", value)}
             />
           </label>
 

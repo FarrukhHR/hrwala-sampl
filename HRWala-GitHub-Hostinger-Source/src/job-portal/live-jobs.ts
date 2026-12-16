@@ -23,7 +23,7 @@ export function jobFromRecord(record: PostedJobRecord, featured = false): Job {
     role: record.jobTitle,
     type: record.jobType,
     experience: record.experienceYears,
-    remote: record.location === "Remote",
+    remote: record.workMode === "Remote" || record.location === "Remote",
     description: record.roleSpecs,
     record,
   };
