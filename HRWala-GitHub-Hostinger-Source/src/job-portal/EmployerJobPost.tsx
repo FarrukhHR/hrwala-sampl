@@ -51,6 +51,22 @@ export function customFieldCategory(name: string): "compensation" | "requirement
   return "details";
 }
 
+function normalizeCustomFieldName(name: string): string {
+  const corrections: Record<string, string> = {
+    experiance: "Experience", expirience: "Experience", requirment: "Requirement",
+    requirments: "Requirements", benifit: "Benefit", benifits: "Benefits",
+    qualifcation: "Qualification", qualifactions: "Qualifications",
+    certifcation: "Certification", certifcate: "Certificate",
+    salery: "Salary", langauge: "Language", availibility: "Availability",
+    responsiblities: "Responsibilities", insurence: "Insurance",
+  };
+  const acronyms = new Set(["hr", "it", "cv", "seo", "ats", "url", "id"]);
+  return name.trim().replace(/\s+/g, " ").split(" ").map(word => {
+    const key = word.toLowerCase();
+    return corrections[key] || (acronyms.has(key) ? key.toUpperCase() : key.charAt(0).toUpperCase() + key.slice(1));
+  }).join(" ");
+}
+
 type Props = {
   ownerEmail: string;
   editJob?: PostedJobRecord | null;
@@ -392,7 +408,7 @@ function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
     const value=rawDraft[key as keyof JobPostDraft];
     return [key,typeof value==="string"?value:typeof value==="number"?String(value):fallback];
   })) as JobPostDraft;
-  draft.customFields = Array.isArray(rawDraft.customFields) ? rawDraft.customFields.filter(field => field && typeof field.name === "string" && typeof field.value === "string").map(field => ({name:field.name.trim(),value:field.value.trim()})).filter(field => field.name || field.value) : [];
+  draft.customFields = Array.isArray(rawDraft.customFields) ? rawDraft.customFields.filter(field => field && typeof field.name === "string" && typeof field.value === "string").map(field => ({name:normalizeCustomFieldName(field.name),value:field.value.trim()})).filter(field => field.name || field.value) : [];
   return {
     jobTitle: draft.jobTitle.trim(),
     experienceYears: draft.experienceYears.trim(),
@@ -730,7 +746,7 @@ export default function EmployerJobPost({
         <GuidedJobFields key={formResetNonce} complete={guidedComplete} onReady={setGuidedReady} after={
           <div className="ejp-custom-field-slot">
             {!draft.customFields.length ? <button type="button" className="ejp-add-custom-field" onClick={() => updateField("customFields", [{name:"",value:""}])}>+ Add custom field</button> : <>
-              <label className="ejp-field"><span>Custom field name</span><input type="text" maxLength={60} placeholder="Enter field name" value={draft.customFields[0].name} onChange={event => updateField("customFields", [{...draft.customFields[0],name:event.target.value}])} /></label>
+              <label className="ejp-field"><span>Custom field name</span><input type="text" maxLength={60} spellCheck autoCapitalize="words" placeholder="Enter field name" value={draft.customFields[0].name} onChange={event => updateField("customFields", [{...draft.customFields[0],name:event.target.value}])} onBlur={() => updateField("customFields", [{...draft.customFields[0],name:normalizeCustomFieldName(draft.customFields[0].name)}])} /></label>
               {draft.customFields[0].name.trim() && <label className="ejp-field"><span>{draft.customFields[0].name.trim()}</span><input type="text" maxLength={500} placeholder={`Enter ${draft.customFields[0].name.trim().toLowerCase()}`} value={draft.customFields[0].value} onChange={event => updateField("customFields", [{...draft.customFields[0],value:event.target.value}])} /></label>}
               <button type="button" className="ejp-remove-custom-field" onClick={() => updateField("customFields", [])}>Remove custom field</button>
             </>}
