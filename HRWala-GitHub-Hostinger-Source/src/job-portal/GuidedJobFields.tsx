@@ -1,4 +1,4 @@
-import { Children, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import './guided-job-fields.css';
 function fieldTitle(node: ReactNode): string {
   if (typeof node === 'string') return node;
@@ -30,7 +30,7 @@ export default function GuidedJobFields({children,complete,onReady,after}:{child
   }
   const completed = ready ? fields : fields.slice(0,index);
   return <>
-    {completed.length>0 && <div className="ejp-grid ejp-completed-fields">{completed.map((field,i)=><>{ready && i===last && after}{<div key={i} className={`ejp-guided-completed ${field.props.className?.includes('ejp-span-full')?'ejp-span-full':field.props.className?.includes('ejp-span-2')?'ejp-span-2':''}`}>{field}</div>}</>)}</div>}
+    {completed.length>0 && <div className="ejp-grid ejp-completed-fields">{completed.map((field,i)=><Fragment key={i}>{ready && i===last && after}<div className={`ejp-guided-completed ${field.props.className?.includes('ejp-span-full')?'ejp-span-full':field.props.className?.includes('ejp-span-2')?'ejp-span-2':''}`}>{field}</div></Fragment>)}</div>}
     {!ready && <div className="ejp-guided-stage" ref={stage} key={index} onKeyDown={event=>{if(event.key==='Enter' && event.target instanceof HTMLInputElement && event.target.name!=='benefitEntry' && (!event.target.dataset.tagEntry || !event.target.value.trim()) && event.target.getAttribute('role')!=='combobox' && !event.target.closest('.searchable-select') && !event.target.closest('.theme-date-picker')){event.preventDefault();next();}}}>
       <p className="ejp-guided-progress">Step {index+1} of {last}</p>
       <h3>{index===0?'Enter Job Title':`Enter ${fieldTitle(fields[index])}`}</h3>

@@ -51,20 +51,147 @@ export function customFieldCategory(name: string): "compensation" | "requirement
   return "details";
 }
 
-function normalizeCustomFieldName(name: string): string {
+const COMMON_FIELD_WORDS = [
+  "Allowance", "Allowances", "Availability", "Background", "Benefit", "Benefits", "Bonus",
+  "Category", "Certificate", "Certificates", "Certification", "Certifications", "Clearance",
+  "Commission", "Communication", "Company", "Compensation", "Contract", "Country", "Currency",
+  "Days", "Deadline", "Degree", "Department", "Dependents", "Designation", "Detail", "Details",
+  "Division", "Document", "Documents", "Driving", "Duration", "Duty", "Education", "Eligibility",
+  "Email", "Employee", "Employment", "End", "English", "Environment", "Equipment", "Evaluation",
+  "Experience", "Expertise", "Facility", "Facilities", "Field", "Flexible", "Fuel", "Gender",
+  "Grade", "Graduate", "Health", "Holiday", "Holidays", "Hours", "Housing", "Incentive",
+  "Incentives", "Industry", "Information", "Insurance", "Internship", "Interview", "Joining",
+  "Knowledge", "Language", "Languages", "Leave", "Leaves", "Level", "License", "Location",
+  "Management", "Manager", "Mandatory", "Marital", "Maximum", "Medical", "Minimum", "Mobile",
+  "Mobility", "Mode", "Month", "Monthly", "Nationality", "Night", "Notice", "Number", "Office",
+  "Overtime", "Package", "Passport", "Pay", "Payment", "Pension", "Performance", "Period",
+  "Permanent", "Permission", "Permit", "Phone", "Placement", "Policy", "Portfolio", "Position",
+  "Preference", "Preferred", "Probation", "Process", "Project", "Province", "Qualification",
+  "Qualifications", "Quota", "Range", "Rate", "Reference", "References", "Region", "Registration",
+  "Relocation", "Remote", "Renewal", "Report", "Reporting", "Requirement", "Requirements",
+  "Residence", "Residency", "Responsibilities", "Responsibility", "Retirement", "Role", "Rotation",
+  "Salary", "Schedule", "Screening", "Season", "Section", "Sector", "Security", "Seniority",
+  "Service", "Shift", "Shifts", "Site", "Skill", "Skills", "Software", "Special", "Specialization",
+  "Specification", "Specifications", "Sponsorship", "Standard", "Start", "State", "Status",
+  "Stipend", "Structure", "Subject", "Summary", "Supervisor", "Support", "System", "Target",
+  "Targets", "Tax", "Team", "Technical", "Technology", "Temporary", "Tenure", "Term", "Terms",
+  "Territory", "Test", "Testing", "Time", "Timeline", "Timing", "Timings", "Title", "Tool",
+  "Tools", "Total", "Track", "Training", "Transfer", "Transport", "Transportation", "Travel",
+  "Trial", "Type", "Uniform", "Unit", "University", "Urdu", "Vacancies", "Vacancy", "Vehicle",
+  "Verification", "Visa", "Weekend", "Weekends", "Weekly", "Weight", "Welfare", "Work", "Working",
+  "Workplace", "Year", "Yearly", "Years",
+] as const;
+
+function editDistance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost,
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function autoCorrectFieldWord(rawWord: string): string {
   const corrections: Record<string, string> = {
-    experiance: "Experience", expirience: "Experience", requirment: "Requirement",
-    requirments: "Requirements", benifit: "Benefit", benifits: "Benefits",
-    qualifcation: "Qualification", qualifactions: "Qualifications",
-    certifcation: "Certification", certifcate: "Certificate",
-    salery: "Salary", langauge: "Language", availibility: "Availability",
-    responsiblities: "Responsibilities", insurence: "Insurance",
+    experiance: "Experience", expirience: "Experience", expereince: "Experience", exprience: "Experience",
+    requirment: "Requirement", requirments: "Requirements", requiremnt: "Requirement", requiremnts: "Requirements",
+    benifit: "Benefit", benifits: "Benefits", beneifts: "Benefits",
+    qualifcation: "Qualification", qualifcations: "Qualifications", qualifactions: "Qualifications",
+    certifcation: "Certification", certifcations: "Certifications", certifcate: "Certificate",
+    salery: "Salary", sallary: "Salary",
+    langauge: "Language", langauges: "Languages", languge: "Language",
+    availibility: "Availability", avalability: "Availability", availablity: "Availability",
+    responsiblities: "Responsibilities", responsiblity: "Responsibility",
+    insurence: "Insurance", insuarance: "Insurance",
+    allownce: "Allowance", allowence: "Allowance", alowance: "Allowance",
+    accomodation: "Accommodation", acommodation: "Accommodation",
+    commision: "Commission", comission: "Commission",
+    departmant: "Department", deparment: "Department",
+    desgination: "Designation", designaton: "Designation",
+    educaton: "Education", eduction: "Education",
+    eligibilty: "Eligibility", eligiblity: "Eligibility",
+    employement: "Employment",
+    enviroment: "Environment",
+    interveiw: "Interview",
+    locaton: "Location", loaction: "Location",
+    managment: "Management", mananger: "Manager",
+    maritial: "Marital", martital: "Marital",
+    nationalty: "Nationality", nationlity: "Nationality",
+    notic: "Notice", notcie: "Notice",
+    overitme: "Overtime",
+    permenant: "Permanent", permanant: "Permanent",
+    prefrence: "Preference", prefered: "Preferred",
+    probaton: "Probation", porbation: "Probation",
+    referance: "Reference", refrence: "Reference",
+    relocaton: "Relocation",
+    reportng: "Reporting",
+    residency: "Residency",
+    scedule: "Schedule", shedule: "Schedule",
+    seniorty: "Seniority",
+    shfit: "Shift", shfits: "Shifts",
+    spcialization: "Specialization", specializaton: "Specialization",
+    stipnd: "Stipend",
+    superviser: "Supervisor",
+    tecnical: "Technical", techincal: "Technical",
+    timimg: "Timing", timimgs: "Timings", timming: "Timing", timmings: "Timings",
+    traning: "Training", trainning: "Training",
+    transporation: "Transportation", tranport: "Transport",
+    travell: "Travel",
+    vacency: "Vacancy", vacencies: "Vacancies",
+    vehical: "Vehicle",
   };
-  const acronyms = new Set(["hr", "it", "cv", "seo", "ats", "url", "id"]);
-  return name.trim().replace(/\s+/g, " ").split(" ").map(word => {
-    const key = word.toLowerCase();
-    return corrections[key] || (acronyms.has(key) ? key.toUpperCase() : key.charAt(0).toUpperCase() + key.slice(1));
-  }).join(" ");
+  const acronyms = new Set(["hr", "it", "cv", "seo", "ats", "url", "id", "cnic", "ntn", "pkr", "usd", "kpi", "noc"]);
+  const smallWords = new Set(["of", "to", "in", "on", "at", "by", "for", "or", "and", "per"]);
+  const key = rawWord.toLowerCase();
+  if (corrections[key]) return corrections[key];
+  if (acronyms.has(key)) return key.toUpperCase();
+  if (smallWords.has(key)) return key;
+
+  const exact = COMMON_FIELD_WORDS.find(candidate => candidate.toLowerCase() === key);
+  if (exact) return exact;
+
+  if (key.length >= 4 && /^[a-z]+$/.test(key)) {
+    const maxDist = key.length >= 7 ? 2 : 1;
+    let bestWord = "";
+    let bestDist = maxDist + 1;
+    for (const candidate of COMMON_FIELD_WORDS) {
+      const target = candidate.toLowerCase();
+      if (target[0] !== key[0]) continue;
+      const dist = editDistance(key, target);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestWord = candidate;
+        if (dist === 1) break;
+      }
+    }
+    if (bestWord) return bestWord;
+  }
+
+  return key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+function normalizeCustomFieldName(name: string): string {
+  const cleaned = name.trim().replace(/\s+/g, " ");
+  if (!cleaned) return "";
+  return cleaned
+    .split(" ")
+    .map((word, idx) => {
+      const corrected = autoCorrectFieldWord(word);
+      return idx === 0 ? corrected.charAt(0).toUpperCase() + corrected.slice(1) : corrected;
+    })
+    .join(" ");
 }
 
 type Props = {
@@ -454,6 +581,47 @@ export default function EmployerJobPost({
   const draftKey = `hrwala-job-draft:${ownerEmail.toLowerCase()}`;
   // New posts never restore another post or an earlier clone automatically.
   const [draft, setDraft] = useState<JobPostDraft>(() => trimDraft(editJob || emptyJobDraft));
+  const [addingCustomField, setAddingCustomField] = useState(false);
+  const [customFieldNameDraft, setCustomFieldNameDraft] = useState("");
+  const customNameInputRef = useRef<HTMLInputElement>(null);
+  const [focusCustomIndex, setFocusCustomIndex] = useState<number | null>(null);
+  const customValueRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    if (addingCustomField) {
+      customNameInputRef.current?.focus();
+    }
+  }, [addingCustomField]);
+
+  useEffect(() => {
+    if (focusCustomIndex !== null) {
+      customValueRefs.current[focusCustomIndex]?.focus();
+      setFocusCustomIndex(null);
+    }
+  }, [focusCustomIndex, draft.customFields.length]);
+
+  function commitCustomFieldName(rawName = customFieldNameDraft) {
+    const normalized = normalizeCustomFieldName(rawName);
+    if (!normalized) {
+      setAddingCustomField(false);
+      setCustomFieldNameDraft("");
+      return;
+    }
+    setDraft(current => {
+      const existingIdx = current.customFields.findIndex(
+        item => item.name.toLowerCase() === normalized.toLowerCase(),
+      );
+      if (existingIdx >= 0) {
+        setFocusCustomIndex(existingIdx);
+        return current;
+      }
+      const next = [...current.customFields, { name: normalized, value: "" }];
+      setFocusCustomIndex(next.length - 1);
+      return { ...current, customFields: next };
+    });
+    setCustomFieldNameDraft("");
+    setAddingCustomField(false);
+  }
   const [benefitInput, setBenefitInput] = useState('');
   const benefits = parseBenefits(draft.benefits);
   function applyJob(job: PostedJobRecord) {
@@ -549,6 +717,8 @@ export default function EmployerJobPost({
     setGuidedReady(false);
     setDraft(emptyJobDraft);
     setBenefitInput("");
+    setAddingCustomField(false);
+    setCustomFieldNameDraft("");
     setSalaryMinimum("");
     setSalaryMaximum("");
     setPostError("");
@@ -744,13 +914,85 @@ export default function EmployerJobPost({
       </div>
       <form key={formResetNonce} className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
         <GuidedJobFields key={formResetNonce} complete={guidedComplete} onReady={setGuidedReady} after={
-          <div className="ejp-custom-field-slot">
-            {!draft.customFields.length ? <button type="button" className="ejp-add-custom-field" onClick={() => updateField("customFields", [{name:"",value:""}])}>+ Add custom field</button> : <>
-              <label className="ejp-field"><span>Custom field name</span><input type="text" maxLength={60} spellCheck autoCapitalize="words" placeholder="Enter field name" value={draft.customFields[0].name} onChange={event => updateField("customFields", [{...draft.customFields[0],name:event.target.value}])} onBlur={() => updateField("customFields", [{...draft.customFields[0],name:normalizeCustomFieldName(draft.customFields[0].name)}])} /></label>
-              {draft.customFields[0].name.trim() && <label className="ejp-field"><span>{draft.customFields[0].name.trim()}</span><input type="text" maxLength={500} placeholder={`Enter ${draft.customFields[0].name.trim().toLowerCase()}`} value={draft.customFields[0].value} onChange={event => updateField("customFields", [{...draft.customFields[0],value:event.target.value}])} /></label>}
-              <button type="button" className="ejp-remove-custom-field" onClick={() => updateField("customFields", [])}>Remove custom field</button>
-            </>}
-          </div>
+          <>
+            {draft.customFields.map((field, customIdx) => field.name.trim() ? (
+              <div className="ejp-field ejp-custom-field-item" key={`${field.name}-${customIdx}`}>
+                <div className="ejp-custom-field-head">
+                  <label className="ejp-custom-field-label" htmlFor={`ejp-custom-val-${customIdx}`}>{field.name}</label>
+                  <button
+                    type="button"
+                    className="ejp-remove-custom-field"
+                    aria-label={`Remove ${field.name}`}
+                    title={`Remove ${field.name}`}
+                    onClick={() => updateField("customFields", draft.customFields.filter((_, idx) => idx !== customIdx))}
+                  >×</button>
+                </div>
+                <input
+                  id={`ejp-custom-val-${customIdx}`}
+                  ref={el => { customValueRefs.current[customIdx] = el; }}
+                  type="text"
+                  maxLength={500}
+                  spellCheck
+                  autoCorrect="on"
+                  placeholder={`Enter ${field.name.toLowerCase()}`}
+                  value={field.value}
+                  onChange={event => updateField(
+                    "customFields",
+                    draft.customFields.map((item, idx) => idx === customIdx ? { ...item, value: event.target.value } : item),
+                  )}
+                />
+              </div>
+            ) : null)}
+            <div className={`ejp-custom-field-slot${addingCustomField ? " is-naming" : ""}`} key={`slot-${draft.customFields.length}-${addingCustomField ? "input" : "btn"}`}>
+              {!addingCustomField ? (
+                <button
+                  type="button"
+                  className="ejp-add-custom-field"
+                  onClick={() => {
+                    setCustomFieldNameDraft("");
+                    setAddingCustomField(true);
+                  }}
+                >
+                  Add custom field
+                </button>
+              ) : (
+                <input
+                  ref={customNameInputRef}
+                  type="text"
+                  className="ejp-custom-name-input"
+                  maxLength={60}
+                  spellCheck
+                  autoCorrect="on"
+                  autoCapitalize="words"
+                  aria-label="Enter custom field name"
+                  placeholder="Enter custom field name"
+                  value={customFieldNameDraft}
+                  onChange={event => setCustomFieldNameDraft(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.nativeEvent.isComposing) return;
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      if (customFieldNameDraft.trim()) {
+                        commitCustomFieldName(customFieldNameDraft);
+                      }
+                    } else if (event.key === "Escape") {
+                      event.preventDefault();
+                      setCustomFieldNameDraft("");
+                      setAddingCustomField(false);
+                    }
+                  }}
+                  onBlur={() => {
+                    if (customFieldNameDraft.trim()) {
+                      commitCustomFieldName(customFieldNameDraft);
+                    } else {
+                      setAddingCustomField(false);
+                    }
+                  }}
+                />
+              )}
+            </div>
+          </>
         }>
           <label className="ejp-field">
             <span>Job Title</span>

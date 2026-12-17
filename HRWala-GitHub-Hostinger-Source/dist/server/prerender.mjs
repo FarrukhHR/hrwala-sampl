@@ -3570,7 +3570,8 @@ function JobPreviewSheet({ job, onClose }) {
 									["Job level", record?.jobLevel],
 									["Age range", record?.ageRange || "Open to all ages"],
 									["Reports to", record?.reportingTo || "Not specified"],
-									...record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : []
+									...record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : [],
+									...(record?.customFields || []).filter((field) => field.name && field.value).map((field) => [field.name, field.value])
 								].map(([label, value]) => /* @__PURE__ */ jsxs("div", {
 									className: label === "Reports to" ? "job-detail-wide" : void 0,
 									children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: value || "Not specified" })]
