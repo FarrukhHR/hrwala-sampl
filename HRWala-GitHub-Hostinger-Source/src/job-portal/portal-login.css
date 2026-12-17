@@ -450,6 +450,14 @@
   line-height: 16px;
   white-space: nowrap;
 }
+.portal-cv-upload strong .portal-cv-required{
+  display:inline;
+  margin:0;
+  color:#d92d20;
+  font-size:inherit;
+  line-height:inherit;
+  vertical-align:baseline;
+}
 
 .portal-signup-form.is-employer .portal-signup-contact {
   display: block;
