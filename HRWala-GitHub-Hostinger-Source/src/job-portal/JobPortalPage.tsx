@@ -1331,7 +1331,7 @@ const description = videoFile
   </div>
 
   <p className="jp-copyright">
-    © 2015 HRwala.net. All rights reserved.
+    © {new Date().getFullYear()} HRwala.net. All rights reserved.
   </p>
 </footer>
     {modal?.kind==='job'&&<JobPreviewSheet job={modal.job} onClose={()=>setModal(null)}/>}
