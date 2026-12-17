@@ -1,11 +1,131 @@
 import { sharedRead, invalidateSharedReads } from "./shared-read";
 import { localToday } from "./personal-details";
-import { supabase } from "../supabase";
+import { supabase, authStorageKey } from "../supabase";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import type { Job } from "./jobs";
 import type { JobApplication, ApplicationStatus } from "./applications";
 
 export const JOBS_EVENT = "hrwala-jobs-updated";
+const PUBLIC_JOBS_CACHE_KEY = "hrwala-public-jobs-cache-v1";
+const EMPLOYER_JOBS_CACHE_PREFIX = "hrwala-employer-jobs-cache-v1:";
+const REMOTE_APPS_CACHE_PREFIX = "hrwala-remote-apps-cache-v1:";
+
+function readStoredSessionUser(): { id: string; email: string } | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(authStorageKey) || "null");
+    const id = typeof parsed?.user?.id === "string" ? parsed.user.id : "";
+    if (!id) return null;
+    const email = typeof parsed?.user?.email === "string" ? parsed.user.email : "";
+    return { id, email };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveCurrentUser(): Promise<{ id: string; email: string } | null> {
+  const stored = readStoredSessionUser();
+  if (stored) return stored;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user?.id) {
+      return { id: session.user.id, email: session.user.email || "" };
+    }
+  } catch {
+    // Fall back cleanly when offline
+  }
+  return null;
+}
+
+export function readCachedPublicJobs(): Job[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PUBLIC_JOBS_CACHE_KEY) || "null");
+    if (!parsed || !Array.isArray(parsed.jobs)) return [];
+    return parsed.jobs.filter((job: Job) => job && typeof job.id === "string" && typeof job.title === "string");
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedPublicJobs(jobs: Job[]) {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(PUBLIC_JOBS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), jobs }));
+  } catch {
+    // Ignore storage quota limits
+  }
+}
+
+export function readCachedEmployerJobs(): PostedJobRecord[] {
+  const user = readStoredSessionUser();
+  if (!user || typeof localStorage === "undefined") return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(EMPLOYER_JOBS_CACHE_PREFIX + user.id) || "null");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((job: PostedJobRecord) => job && typeof job.id === "string" && typeof job.jobTitle === "string");
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedEmployerJobs(userId: string, jobs: PostedJobRecord[]) {
+  if (!userId || typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(EMPLOYER_JOBS_CACHE_PREFIX + userId, JSON.stringify(jobs));
+  } catch {
+    // Ignore storage quota limits
+  }
+}
+
+function stripLargeMediaFromApp(app: JobApplication): JobApplication {
+  const cleanAvatar = app.avatarUrl && app.avatarUrl.startsWith("data:") && app.avatarUrl.length > 40000 ? "" : app.avatarUrl;
+  const cleanProfilePhoto =
+    app.profile?.photoUrl && app.profile.photoUrl.startsWith("data:") && app.profile.photoUrl.length > 40000
+      ? ""
+      : app.profile?.photoUrl || "";
+  return {
+    ...app,
+    ...(cleanAvatar !== undefined ? { avatarUrl: cleanAvatar } : {}),
+    profile: app.profile
+      ? {
+          ...app.profile,
+          photoUrl: cleanProfilePhoto,
+          videoUrl: undefined,
+        }
+      : app.profile,
+  };
+}
+
+export function readCachedRemoteApplications(): JobApplication[] {
+  const user = readStoredSessionUser();
+  if (!user || typeof localStorage === "undefined") return [];
+  if (applicationOwner === user.id && applicationRows) return applicationRows;
+  try {
+    const raw =
+      sessionStorage.getItem(REMOTE_APPS_CACHE_PREFIX + user.id) ||
+      localStorage.getItem(REMOTE_APPS_CACHE_PREFIX + user.id);
+    const parsed = JSON.parse(raw || "null");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((app: JobApplication) => app && typeof app.id === "string" && typeof app.jobId === "string");
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedRemoteApplications(userId: string, apps: JobApplication[]) {
+  if (!userId || typeof localStorage === "undefined") return;
+  try {
+    sessionStorage.setItem(REMOTE_APPS_CACHE_PREFIX + userId, JSON.stringify(apps));
+  } catch {
+    // Ignore sessionStorage quota limits
+  }
+  try {
+    localStorage.setItem(REMOTE_APPS_CACHE_PREFIX + userId, JSON.stringify(apps.slice(0, 250).map(stripLargeMediaFromApp)));
+  } catch {
+    // Ignore localStorage quota limits
+  }
+}
 const excludedPublicJobIds = new Set([
   "a5dfe0bc-c1ba-481c-8e18-a76eed355088",
 ]);
@@ -56,6 +176,7 @@ async function fetchPublicJobs(): Promise<Job[]> {
     }
     if (!data || data.length < 500) break;
   }
+  writeCachedPublicJobs(rows);
   return rows;
 }
 export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
@@ -65,7 +186,10 @@ export async function listPublicJobs(signal?: AbortSignal): Promise<Job[]> {
   return jobs;
 }
 if (typeof window !== 'undefined') {
-  window.addEventListener(JOBS_EVENT, () => invalidateSharedReads('public-jobs'));
+  window.addEventListener(JOBS_EVENT, () => {
+    invalidateSharedReads('public-jobs');
+    invalidateSharedReads('employer-jobs:');
+  });
   window.addEventListener('hrwala-applications-updated', () => invalidateSharedReads('applications:'));
 }
 
@@ -119,21 +243,24 @@ export async function publishJob(job: PostedJobRecord): Promise<PostedJobRecord>
   return job;
 }
 export async function loadEmployerJobs(): Promise<PostedJobRecord[]> {
-  const { data: { session } } = await supabase.auth.getSession();
-  const user = session?.user;
+  const user = await resolveCurrentUser();
   if (!user) return [];
-  const { data, error } = await supabase
-    .from("hrwala_jobs")
-    .select("*")
-    .eq("employer_id", user.id)
-    .order("created_at", { ascending: false });
-  if (error) throw new Error("Unable to load your posted jobs.");
-  return (data || []).filter(row=>!row.payload?.deletedAt).map((row) => ({
-    ...row.payload,
-    id: row.id,
-    status: row.status,
-    postedAt: row.created_at,
-  }));
+  return sharedRead('employer-jobs:' + user.id, async () => {
+    const { data, error } = await supabase
+      .from("hrwala_jobs")
+      .select("*")
+      .eq("employer_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error("Unable to load your posted jobs.");
+    const jobs: PostedJobRecord[] = (data || []).filter(row=>!row.payload?.deletedAt).map((row) => ({
+      ...row.payload,
+      id: row.id,
+      status: row.status,
+      postedAt: row.created_at,
+    }));
+    writeCachedEmployerJobs(user.id, jobs);
+    return jobs;
+  }, 5000);
 }
 export async function setPublishedJobStatus(id: string, status: "Open" | "Closed") {
   const { data, error } = await supabase
@@ -155,16 +282,15 @@ export async function deletePublishedJob(id:string) {
 }
 export async function migrateLocalJobs(records: PostedJobRecord[]) {
   if (!records.length) return;
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await resolveCurrentUser();
   if (!user) return;
   const {data:existing,error:existingError}=await supabase.from("hrwala_jobs").select("id").eq("employer_id",user.id);
   if(existingError)throw new Error("Unable to check previously published jobs.");
   const ids = new Set((existing || []).map(j=>j.id));
   // Publish only records belonging to this employer's locally saved company.
   const draft = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
-  if (String(draft.email || "").toLowerCase() !== user.email?.toLowerCase()) return;
+  const ownerEmail = String(draft.accountEmail || draft.email || "").toLowerCase();
+  if (!ownerEmail || ownerEmail !== user.email.toLowerCase()) return;
   for (const record of records)
     if (!ids.has(record.id) && record.companyName === draft.companyName) await publishJob(record);
 }
@@ -177,8 +303,8 @@ function applicationFromRow(row: ApplicationDatabaseRow): JobApplication {
     submissionKind: row.kind, cvPath: row.cv_path, candidateId:row.candidate_id, candidateSource: 'self', remote: true };
 }
 export async function loadRemoteApplications(): Promise<JobApplication[]> {
-  const { data: { session } } = await supabase.auth.getSession();
-  const owner = session?.user.id || '';
+  const user = await resolveCurrentUser();
+  const owner = user?.id || '';
   if (owner !== applicationOwner) { applicationRows = undefined; applicationOwner = owner; }
   if (!owner) return [];
   return sharedRead('applications:' + owner, async () => {
@@ -206,6 +332,7 @@ export async function loadRemoteApplications(): Promise<JobApplication[]> {
     }
     if (known && rows.length === known.length && rows.every((row, index) => row === known[index])) rows = known;
     if (applicationOwner === owner && request === applicationRequestVersion) applicationRows = rows;
+    writeCachedRemoteApplications(owner, rows);
     return rows;
   });
 }

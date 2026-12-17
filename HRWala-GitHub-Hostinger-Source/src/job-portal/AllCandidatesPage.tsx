@@ -17,7 +17,8 @@ import {
 import "./job-portal.css";
 import "./public-jobs.css";
 import { supabase } from "../supabase";
-import { loadEmployerJobs } from "./live-jobs";
+import { hasStoredAuthSession } from "./auth-session";
+import { loadEmployerJobs, readCachedEmployerJobs } from "./live-jobs";
 
 import {
   emptyEmployeeFilters as empty,
@@ -32,12 +33,16 @@ import {
 
 
 export default function AllCandidatesPage() {
-  const [candidateAccess, setCandidateAccess] = useState<"checking" | "allowed" | "disabled">("checking");
+  const [candidateAccess, setCandidateAccess] = useState<"checking" | "allowed" | "disabled">(() =>
+    hasStoredAuthSession() && readCachedEmployerJobs().length > 0 ? "allowed" : "checking",
+  );
   const params = new URLSearchParams(window.location.search);
   const initialRelated = readJobMatchSpec(params);
   const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(readCachedEmployeeDirectory);
+  const hasCandidatesRef = useRef(candidates.length > 0);
+  hasCandidatesRef.current = candidates.length > 0;
   const request = useRef<AbortController | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => candidates.length === 0);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<CandidateDirectoryRecord | null>(null);
   const [jobMatch, setJobMatch] = useState<JobMatchSpec | null>(() => initialRelated);
@@ -55,41 +60,56 @@ export default function AllCandidatesPage() {
   useEffect(() => {
     let active = true;
     async function checkAccess() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const cachedJobs = readCachedEmployerJobs();
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (active) {
+          setCandidateAccess(hasStoredAuthSession() && cachedJobs.length > 0 ? "allowed" : "disabled");
+        }
+        return;
+      }
+      const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       if (!active) return;
-      if (!user) {
+      if (!session?.user && !hasStoredAuthSession()) {
         setCandidateAccess("disabled");
         return;
       }
       try {
         const jobs = await loadEmployerJobs();
-        setCandidateAccess(jobs.length > 0 ? "allowed" : "disabled");
+        if (active) setCandidateAccess(jobs.length > 0 ? "allowed" : "disabled");
       } catch {
-        setCandidateAccess("disabled");
+        if (active) setCandidateAccess(cachedJobs.length > 0 ? "allowed" : "disabled");
       }
     }
     void checkAccess();
+    const onOnline = () => void checkAccess();
+    window.addEventListener("online", onOnline);
     return () => {
       active = false;
+      window.removeEventListener("online", onOnline);
     };
   }, []);
 
   async function refresh() {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setLoading(false);
+      return;
+    }
     if (request.current && !request.current.signal.aborted) return;
     const controller = new AbortController();
     request.current = controller;
     const signal = controller.signal;
-    setError("");
-    setLoading(true);
+    if (!hasCandidatesRef.current) setError("");
+    if (!hasCandidatesRef.current) setLoading(true);
     try {
       const records = await listCandidateDirectory(signal, rows => { if (!signal.aborted) setCandidates(rows); });
       if (!signal.aborted) {
         setCandidates(records);
-        setSelected(current => current ? records.find(record => record.id === current.id) || null : null);
+        setSelected(current => current ? records.find(record => record.id === current.id) || current : null);
+        setError("");
         cacheEmployeeDirectory(records);
       }
     } catch (e) {
-      if (!signal?.aborted) {
+      if (!signal?.aborted && !hasCandidatesRef.current) {
         setError(e instanceof Error ? e.message : "Unable to load candidates.");
       }
     } finally {
@@ -102,17 +122,19 @@ export default function AllCandidatesPage() {
     if (candidateAccess !== "allowed") return;
     void refresh();
     const update = () => {
-      void refresh();
+      if (navigator.onLine !== false) void refresh();
     };
+    window.addEventListener("online", update);
     window.addEventListener(CANDIDATES_EVENT, update);
     window.addEventListener("hrwala-profile-updated", update);
     window.addEventListener("focus", update);
     const interval = setInterval(() => {
-      if (!document.hidden) update();
+      if (!document.hidden && navigator.onLine !== false) update();
     }, 15000);
     return () => {
       request.current?.abort();
       clearInterval(interval);
+      window.removeEventListener("online", update);
       window.removeEventListener(CANDIDATES_EVENT, update);
       window.removeEventListener("hrwala-profile-updated", update);
       window.removeEventListener("focus", update);

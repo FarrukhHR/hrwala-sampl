@@ -1,8 +1,8 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@supabase/supabase-js";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { renderToString } from "react-dom/server";
 // \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
@@ -15,21 +15,316 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// src/job-portal/prerender-data.ts
-function read(id) {
-	if (typeof document === "undefined") return null;
-	try {
-		return JSON.parse(document.getElementById(id)?.textContent || "null");
-	} catch {
-		return null;
+// src/job-portal/shared-read.ts
+var reads = /* @__PURE__ */ new Map();
+/** Deduplicate concurrent reads; only public callers opt into short-lived caching. */
+function sharedRead(key, load, maxAge = 0) {
+	const current = reads.get(key);
+	if (current && (current.pending || current.expires > Date.now())) return current.promise;
+	const entry = {
+		promise: Promise.resolve(),
+		expires: 0,
+		pending: true
+	};
+	entry.promise = Promise.resolve().then(load).then((value) => {
+		entry.pending = false;
+		entry.expires = Date.now() + maxAge;
+		if (!maxAge && reads.get(key) === entry) reads.delete(key);
+		return value;
+	}, (error) => {
+		if (reads.get(key) === entry) reads.delete(key);
+		throw error;
+	});
+	reads.set(key, entry);
+	return entry.promise;
+}
+function invalidateSharedReads(prefix) {
+	for (const key of reads.keys()) if (key.startsWith(prefix)) reads.delete(key);
+}
+// src/job-portal/pakistan-cities.ts
+var pakistanCities = [
+	"Abbottabad",
+	"Astore",
+	"Attock",
+	"Awaran",
+	"Badin",
+	"Bagh",
+	"Bahawalnagar",
+	"Bahawalpur",
+	"Bajaur",
+	"Bannu",
+	"Barkhan",
+	"Battagram",
+	"Bhakkar",
+	"Bhimber",
+	"Buner",
+	"Central Dir",
+	"Chagai",
+	"Chakwal",
+	"Chaman",
+	"Charsadda",
+	"Chiniot",
+	"Dadu",
+	"Darel",
+	"Dera Bugti",
+	"Dera Ghazi Khan",
+	"Dera Ismail Khan",
+	"Diamer",
+	"Duki",
+	"Faisalabad",
+	"Ghanche",
+	"Ghizer",
+	"Ghotki",
+	"Gilgit",
+	"Gujranwala",
+	"Gujrat",
+	"Gupis-Yasin",
+	"Gwadar",
+	"Hafizabad",
+	"Hangu",
+	"Haripur",
+	"Harnai",
+	"Hattian Bala",
+	"Haveli",
+	"Hub",
+	"Hunza",
+	"Hyderabad",
+	"Islamabad",
+	"Jacobabad",
+	"Jaffarabad",
+	"Jamshoro",
+	"Jhal Magsi",
+	"Jhang",
+	"Jhelum",
+	"Kachhi",
+	"Kalat",
+	"Karachi Central",
+	"Karachi East",
+	"Karachi South",
+	"Karachi West",
+	"Karak",
+	"Kashmore",
+	"Kasur",
+	"Keamari",
+	"Kech",
+	"Khairpur",
+	"Khanewal",
+	"Kharan",
+	"Kharmang",
+	"Khushab",
+	"Khuzdar",
+	"Khyber",
+	"Killa Abdullah",
+	"Killa Saifullah",
+	"Kohat",
+	"Kohlu",
+	"Kolai-Palas",
+	"Korangi",
+	"Kot Addu",
+	"Kotli",
+	"Kurram",
+	"Lahore",
+	"Lakki Marwat",
+	"Larkana",
+	"Lasbela",
+	"Layyah",
+	"Lehri",
+	"Lodhran",
+	"Loralai",
+	"Lower Chitral",
+	"Lower Dir",
+	"Lower Kohistan",
+	"Lower South Waziristan",
+	"Malakand",
+	"Malir",
+	"Mandi Bahauddin",
+	"Mansehra",
+	"Mardan",
+	"Mastung",
+	"Matiari",
+	"Mianwali",
+	"Mirpur",
+	"Mirpur Khas",
+	"Mohmand",
+	"Multan",
+	"Murree",
+	"Musakhel",
+	"Muzaffarabad",
+	"Muzaffargarh",
+	"Nagar",
+	"Nankana Sahib",
+	"Narowal",
+	"Nasirabad",
+	"Naushahro Feroze",
+	"Neelum",
+	"North Waziristan",
+	"Nowshera",
+	"Nushki",
+	"Okara",
+	"Orakzai",
+	"Pakpattan",
+	"Panjgur",
+	"Peshawar",
+	"Pishin",
+	"Poonch",
+	"Qambar Shahdadkot",
+	"Quetta",
+	"Rahim Yar Khan",
+	"Rajanpur",
+	"Rawalpindi",
+	"Roundu",
+	"Sahiwal",
+	"Sanghar",
+	"Sargodha",
+	"Shaheed Benazirabad",
+	"Shangla",
+	"Sheikhupura",
+	"Sherani",
+	"Shigar",
+	"Shikarpur",
+	"Sialkot",
+	"Sibi",
+	"Skardu",
+	"Sohbatpur",
+	"Sudhnoti",
+	"Sujawal",
+	"Sukkur",
+	"Surab",
+	"Swabi",
+	"Swat",
+	"Talagang",
+	"Tando Allahyar",
+	"Tando Muhammad Khan",
+	"Tangir",
+	"Tank",
+	"Taunsa",
+	"Tharparkar",
+	"Thatta",
+	"Toba Tek Singh",
+	"Torghar",
+	"Umerkot",
+	"Upper Chitral",
+	"Upper Dir",
+	"Upper Kohistan",
+	"Upper South Waziristan",
+	"Usta Muhammad",
+	"Vehari",
+	"Washuk",
+	"Wazirabad",
+	"Zhob",
+	"Ziarat"
+];
+// src/job-portal/personal-details.ts
+var personal_details_exports = /* @__PURE__ */ __exportAll({
+	ageFromBirthDate: () => ageFromBirthDate,
+	countryCodeForPhone: () => countryCodeForPhone,
+	displayBirthDate: () => displayBirthDate,
+	formatCNIC: () => formatCNIC,
+	formatInternationalPhone: () => formatInternationalPhone,
+	formatPhone: () => formatPhone,
+	formatWhatsAppNumber: () => formatWhatsAppNumber,
+	isValidWhatsAppNumber: () => isValidWhatsAppNumber,
+	localToday: () => localToday,
+	maritalStatusOptions: () => maritalStatusOptions,
+	normalizeBirthDate: () => normalizeBirthDate,
+	normalizePersonalDetails: () => normalizePersonalDetails,
+	profileCities: () => profileCities
+});
+var profileCities = pakistanCities;
+function formatPhone(value) {
+	let digits = value.replace(/\D/g, "");
+	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
+	digits = digits.slice(0, 11);
+	return digits.length > 4 ? digits.slice(0, 4) + " " + digits.slice(4) : digits;
+}
+function formatCNIC(value) {
+	const digits = value.replace(/\D/g, "").slice(0, 13);
+	return [
+		digits.slice(0, 5),
+		digits.slice(5, 12),
+		digits.slice(12)
+	].filter(Boolean).join("-");
+}
+function localToday() {
+	const now = /* @__PURE__ */ new Date();
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+function normalizeBirthDate(value) {
+	let iso = value;
+	const legacy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+	if (legacy) iso = `${legacy[3]}-${legacy[2].padStart(2, "0")}-${legacy[1].padStart(2, "0")}`;
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+	const [year, month, day] = iso.split("-").map(Number);
+	const date = new Date(year, month - 1, day);
+	if (year < 1900 || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+	return iso;
+}
+function ageFromBirthDate(value, today = localToday()) {
+	const dob = normalizeBirthDate(value);
+	if (!dob || dob > today) return "";
+	const [year, month, day] = dob.split("-").map(Number);
+	const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
+	return String(currentYear - year - (currentMonth < month || currentMonth === month && currentDay < day ? 1 : 0));
+}
+function displayBirthDate(value) {
+	const iso = normalizeBirthDate(value);
+	return iso ? iso.split("-").reverse().join("/") : "";
+}
+var maritalStatusOptions = [
+	"Single",
+	"Married",
+	"Divorced",
+	"Widowed",
+	"Separated",
+	"Prefer not to say"
+];
+function normalizePersonalDetails(draft) {
+	const gender = [
+		"Male",
+		"Female",
+		"Prefer not to say"
+	].find((option) => option.toLowerCase() === (draft.gender || "").trim().toLowerCase()) || (draft.gender || "").trim();
+	const rawMarital = (draft.maritalStatus || "").trim();
+	const maritalStatus = maritalStatusOptions.find((option) => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
+	const rawDependents = (draft.dependents || "").trim();
+	const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
+	return {
+		...draft,
+		gender,
+		maritalStatus,
+		dependents,
+		...draft.whatsapp !== void 0 ? { whatsapp: formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || "PK") } : {},
+		contact: formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK"),
+		cnic: formatCNIC(draft.cnic || ""),
+		dob: normalizeBirthDate(draft.dob || ""),
+		age: ageFromBirthDate(draft.dob || "")
+	};
+}
+/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
+function formatWhatsAppNumber(value) {
+	const raw = value.trim();
+	const digits = raw.replace(/\D/g, "").slice(0, 17);
+	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
+	if (raw.startsWith("00")) return "+" + digits.slice(2);
+	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
+}
+function isValidWhatsAppNumber(value) {
+	return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
+}
+function countryCodeForPhone(value, fallback = "PK") {
+	return parsePhoneNumberFromString(value)?.country || (/^[A-Z]{2}$/.test(fallback) ? fallback : "PK");
+}
+function formatInternationalPhone(value, fallback = "PK") {
+	if (!value?.trim()) return "";
+	const raw = value.trim();
+	const fallbackCountry = /^[A-Z]{2}$/.test(fallback) ? fallback : "PK";
+	if (!raw.startsWith("+") && !raw.startsWith("00")) {
+		const localParsed = parsePhoneNumberFromString(raw, fallbackCountry);
+		if (localParsed?.isValid()) return localParsed.formatInternational();
 	}
-}
-function readPrerenderJobs() {
-	const data = read("hrwala-public-jobs");
-	return Array.isArray(data) ? data : [];
-}
-function readPrerenderJob() {
-	return read("hrwala-public-job");
+	const normalized = raw.startsWith("+") ? raw : raw.startsWith("00") ? `+${raw.replace(/\D/g, "").slice(2)}` : `+${getCountryCallingCode(fallbackCountry)}${raw.replace(/\D/g, "").replace(/^0+/, "")}`;
+	const parsed = parsePhoneNumberFromString(normalized);
+	return parsed ? parsed.formatInternational() : normalized;
 }
 // src/job-portal/admin-workspace.ts
 /** Runs before any auth/dashboard module. User workspace caches never touch admin storage. */
@@ -93,12 +388,118 @@ if (adminWorkspaceNonce) {
 // src/supabase.tsx
 var url$1 = "https://tuoefnaaroqhguyuwson.supabase.co";
 var authStorageKey = `sb-${new URL(url$1).hostname.split(".")[0]}-auth-token${adminWorkspaceNonce ? `:workspace:${adminWorkspaceNonce}` : ""}`;
-var supabase = createClient(url$1, "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_", { auth: {
-	storageKey: authStorageKey,
-	persistSession: true,
-	autoRefreshToken: true,
-	detectSessionInUrl: true
-} });
+var key$3 = "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
+var noOpLock = async (_name, _acquireTimeout, fn) => fn();
+function fetchWithTimeout(input, init) {
+	if (init?.signal) return fetch(input, init);
+	const urlStr = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+	const timeoutMs = /\/storage\/v1\/object\//i.test(urlStr) && init?.method && init.method.toUpperCase() !== "GET" ? 6e4 : 12e3;
+	return fetch(input, {
+		...init,
+		signal: AbortSignal.timeout(timeoutMs)
+	});
+}
+var supabase = createClient(url$1, key$3, {
+	auth: {
+		storageKey: authStorageKey,
+		persistSession: true,
+		autoRefreshToken: true,
+		detectSessionInUrl: true,
+		lock: noOpLock
+	},
+	global: { fetch: fetchWithTimeout }
+});
+// src/job-portal/live-jobs.ts
+var JOBS_EVENT = "hrwala-jobs-updated";
+var PUBLIC_JOBS_CACHE_KEY = "hrwala-public-jobs-cache-v1";
+function readCachedPublicJobs() {
+	if (typeof localStorage === "undefined") return [];
+	try {
+		const parsed = JSON.parse(localStorage.getItem(PUBLIC_JOBS_CACHE_KEY) || "null");
+		if (!parsed || !Array.isArray(parsed.jobs)) return [];
+		return parsed.jobs.filter((job) => job && typeof job.id === "string" && typeof job.title === "string");
+	} catch {
+		return [];
+	}
+}
+function writeCachedPublicJobs(jobs) {
+	if (typeof localStorage === "undefined") return;
+	try {
+		localStorage.setItem(PUBLIC_JOBS_CACHE_KEY, JSON.stringify({
+			savedAt: Date.now(),
+			jobs
+		}));
+	} catch {}
+}
+var excludedPublicJobIds = /* @__PURE__ */ new Set(["a5dfe0bc-c1ba-481c-8e18-a76eed355088"]);
+function jobFromRecord(record, featured = false) {
+	return {
+		id: record.id,
+		title: record.jobTitle,
+		company: record.companyName,
+		city: record.country ? `${record.country}${record.location ? ` · ${record.location}` : ""}` : record.location,
+		featured,
+		sector: record.industry,
+		role: record.jobTitle,
+		type: record.jobType,
+		experience: record.experienceYears,
+		remote: record.workMode === "Remote" || record.location === "Remote",
+		description: record.roleSpecs,
+		record
+	};
+}
+async function fetchPublicJobs() {
+	const rows = [];
+	for (let offset = 0;; offset += 500) {
+		const { data, error } = await supabase.from("hrwala_jobs").select("*").eq("status", "Open").order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
+		if (error) throw new Error("Jobs could not be loaded. Please try again.");
+		for (const row of data || []) {
+			if (excludedPublicJobIds.has(row.id)) continue;
+			const record = {
+				...row.payload,
+				id: row.id,
+				status: row.status,
+				appliedAt: row.created_at,
+				postedAt: row.created_at
+			};
+			if (record.timeline && record.timeline < localToday()) continue;
+			rows.push(jobFromRecord(record, row.featured));
+		}
+		if (!data || data.length < 500) break;
+	}
+	writeCachedPublicJobs(rows);
+	return rows;
+}
+async function listPublicJobs(signal) {
+	if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+	const jobs = await sharedRead("public-jobs", fetchPublicJobs, 15e3);
+	if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+	return jobs;
+}
+if (typeof window !== "undefined") {
+	window.addEventListener(JOBS_EVENT, () => {
+		invalidateSharedReads("public-jobs");
+		invalidateSharedReads("employer-jobs:");
+	});
+	window.addEventListener("hrwala-applications-updated", () => invalidateSharedReads("applications:"));
+}
+// src/job-portal/prerender-data.ts
+function read(id) {
+	if (typeof document === "undefined") return null;
+	try {
+		return JSON.parse(document.getElementById(id)?.textContent || "null");
+	} catch {
+		return null;
+	}
+}
+function readPrerenderJobs() {
+	const data = read("hrwala-public-jobs");
+	if (Array.isArray(data) && data.length > 0) return data;
+	return readCachedPublicJobs();
+}
+function readPrerenderJob() {
+	return read("hrwala-public-job");
+}
 // src/job-portal/admin-api.ts
 async function checkPlatformAdmin() {
 	const { data, error } = await supabase.rpc("is_hrwala_platform_admin");
@@ -1151,367 +1552,6 @@ function PublicPageHeader() {
 			})
 		})
 	});
-}
-// src/job-portal/shared-read.ts
-var reads = /* @__PURE__ */ new Map();
-/** Deduplicate concurrent reads; only public callers opt into short-lived caching. */
-function sharedRead(key, load, maxAge = 0) {
-	const current = reads.get(key);
-	if (current && (current.pending || current.expires > Date.now())) return current.promise;
-	const entry = {
-		promise: Promise.resolve(),
-		expires: 0,
-		pending: true
-	};
-	entry.promise = Promise.resolve().then(load).then((value) => {
-		entry.pending = false;
-		entry.expires = Date.now() + maxAge;
-		if (!maxAge && reads.get(key) === entry) reads.delete(key);
-		return value;
-	}, (error) => {
-		if (reads.get(key) === entry) reads.delete(key);
-		throw error;
-	});
-	reads.set(key, entry);
-	return entry.promise;
-}
-function invalidateSharedReads(prefix) {
-	for (const key of reads.keys()) if (key.startsWith(prefix)) reads.delete(key);
-}
-// src/job-portal/pakistan-cities.ts
-var pakistanCities = [
-	"Abbottabad",
-	"Astore",
-	"Attock",
-	"Awaran",
-	"Badin",
-	"Bagh",
-	"Bahawalnagar",
-	"Bahawalpur",
-	"Bajaur",
-	"Bannu",
-	"Barkhan",
-	"Battagram",
-	"Bhakkar",
-	"Bhimber",
-	"Buner",
-	"Central Dir",
-	"Chagai",
-	"Chakwal",
-	"Chaman",
-	"Charsadda",
-	"Chiniot",
-	"Dadu",
-	"Darel",
-	"Dera Bugti",
-	"Dera Ghazi Khan",
-	"Dera Ismail Khan",
-	"Diamer",
-	"Duki",
-	"Faisalabad",
-	"Ghanche",
-	"Ghizer",
-	"Ghotki",
-	"Gilgit",
-	"Gujranwala",
-	"Gujrat",
-	"Gupis-Yasin",
-	"Gwadar",
-	"Hafizabad",
-	"Hangu",
-	"Haripur",
-	"Harnai",
-	"Hattian Bala",
-	"Haveli",
-	"Hub",
-	"Hunza",
-	"Hyderabad",
-	"Islamabad",
-	"Jacobabad",
-	"Jaffarabad",
-	"Jamshoro",
-	"Jhal Magsi",
-	"Jhang",
-	"Jhelum",
-	"Kachhi",
-	"Kalat",
-	"Karachi Central",
-	"Karachi East",
-	"Karachi South",
-	"Karachi West",
-	"Karak",
-	"Kashmore",
-	"Kasur",
-	"Keamari",
-	"Kech",
-	"Khairpur",
-	"Khanewal",
-	"Kharan",
-	"Kharmang",
-	"Khushab",
-	"Khuzdar",
-	"Khyber",
-	"Killa Abdullah",
-	"Killa Saifullah",
-	"Kohat",
-	"Kohlu",
-	"Kolai-Palas",
-	"Korangi",
-	"Kot Addu",
-	"Kotli",
-	"Kurram",
-	"Lahore",
-	"Lakki Marwat",
-	"Larkana",
-	"Lasbela",
-	"Layyah",
-	"Lehri",
-	"Lodhran",
-	"Loralai",
-	"Lower Chitral",
-	"Lower Dir",
-	"Lower Kohistan",
-	"Lower South Waziristan",
-	"Malakand",
-	"Malir",
-	"Mandi Bahauddin",
-	"Mansehra",
-	"Mardan",
-	"Mastung",
-	"Matiari",
-	"Mianwali",
-	"Mirpur",
-	"Mirpur Khas",
-	"Mohmand",
-	"Multan",
-	"Murree",
-	"Musakhel",
-	"Muzaffarabad",
-	"Muzaffargarh",
-	"Nagar",
-	"Nankana Sahib",
-	"Narowal",
-	"Nasirabad",
-	"Naushahro Feroze",
-	"Neelum",
-	"North Waziristan",
-	"Nowshera",
-	"Nushki",
-	"Okara",
-	"Orakzai",
-	"Pakpattan",
-	"Panjgur",
-	"Peshawar",
-	"Pishin",
-	"Poonch",
-	"Qambar Shahdadkot",
-	"Quetta",
-	"Rahim Yar Khan",
-	"Rajanpur",
-	"Rawalpindi",
-	"Roundu",
-	"Sahiwal",
-	"Sanghar",
-	"Sargodha",
-	"Shaheed Benazirabad",
-	"Shangla",
-	"Sheikhupura",
-	"Sherani",
-	"Shigar",
-	"Shikarpur",
-	"Sialkot",
-	"Sibi",
-	"Skardu",
-	"Sohbatpur",
-	"Sudhnoti",
-	"Sujawal",
-	"Sukkur",
-	"Surab",
-	"Swabi",
-	"Swat",
-	"Talagang",
-	"Tando Allahyar",
-	"Tando Muhammad Khan",
-	"Tangir",
-	"Tank",
-	"Taunsa",
-	"Tharparkar",
-	"Thatta",
-	"Toba Tek Singh",
-	"Torghar",
-	"Umerkot",
-	"Upper Chitral",
-	"Upper Dir",
-	"Upper Kohistan",
-	"Upper South Waziristan",
-	"Usta Muhammad",
-	"Vehari",
-	"Washuk",
-	"Wazirabad",
-	"Zhob",
-	"Ziarat"
-];
-// src/job-portal/personal-details.ts
-var personal_details_exports = /* @__PURE__ */ __exportAll({
-	ageFromBirthDate: () => ageFromBirthDate,
-	countryCodeForPhone: () => countryCodeForPhone,
-	displayBirthDate: () => displayBirthDate,
-	formatCNIC: () => formatCNIC,
-	formatInternationalPhone: () => formatInternationalPhone,
-	formatPhone: () => formatPhone,
-	formatWhatsAppNumber: () => formatWhatsAppNumber,
-	isValidWhatsAppNumber: () => isValidWhatsAppNumber,
-	localToday: () => localToday,
-	maritalStatusOptions: () => maritalStatusOptions,
-	normalizeBirthDate: () => normalizeBirthDate,
-	normalizePersonalDetails: () => normalizePersonalDetails,
-	profileCities: () => profileCities
-});
-var profileCities = pakistanCities;
-function formatPhone(value) {
-	let digits = value.replace(/\D/g, "");
-	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
-	digits = digits.slice(0, 11);
-	return digits.length > 4 ? digits.slice(0, 4) + " " + digits.slice(4) : digits;
-}
-function formatCNIC(value) {
-	const digits = value.replace(/\D/g, "").slice(0, 13);
-	return [
-		digits.slice(0, 5),
-		digits.slice(5, 12),
-		digits.slice(12)
-	].filter(Boolean).join("-");
-}
-function localToday() {
-	const now = /* @__PURE__ */ new Date();
-	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-function normalizeBirthDate(value) {
-	let iso = value;
-	const legacy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
-	if (legacy) iso = `${legacy[3]}-${legacy[2].padStart(2, "0")}-${legacy[1].padStart(2, "0")}`;
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
-	const [year, month, day] = iso.split("-").map(Number);
-	const date = new Date(year, month - 1, day);
-	if (year < 1900 || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
-	return iso;
-}
-function ageFromBirthDate(value, today = localToday()) {
-	const dob = normalizeBirthDate(value);
-	if (!dob || dob > today) return "";
-	const [year, month, day] = dob.split("-").map(Number);
-	const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
-	return String(currentYear - year - (currentMonth < month || currentMonth === month && currentDay < day ? 1 : 0));
-}
-function displayBirthDate(value) {
-	const iso = normalizeBirthDate(value);
-	return iso ? iso.split("-").reverse().join("/") : "";
-}
-var maritalStatusOptions = [
-	"Single",
-	"Married",
-	"Divorced",
-	"Widowed",
-	"Separated",
-	"Prefer not to say"
-];
-function normalizePersonalDetails(draft) {
-	const gender = [
-		"Male",
-		"Female",
-		"Prefer not to say"
-	].find((option) => option.toLowerCase() === (draft.gender || "").trim().toLowerCase()) || (draft.gender || "").trim();
-	const rawMarital = (draft.maritalStatus || "").trim();
-	const maritalStatus = maritalStatusOptions.find((option) => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
-	const rawDependents = (draft.dependents || "").trim();
-	const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
-	return {
-		...draft,
-		gender,
-		maritalStatus,
-		dependents,
-		...draft.whatsapp !== void 0 ? { whatsapp: formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || "PK") } : {},
-		contact: formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK"),
-		cnic: formatCNIC(draft.cnic || ""),
-		dob: normalizeBirthDate(draft.dob || ""),
-		age: ageFromBirthDate(draft.dob || "")
-	};
-}
-/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
-function formatWhatsAppNumber(value) {
-	const raw = value.trim();
-	const digits = raw.replace(/\D/g, "").slice(0, 17);
-	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
-	if (raw.startsWith("00")) return "+" + digits.slice(2);
-	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
-}
-function isValidWhatsAppNumber(value) {
-	return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
-}
-function countryCodeForPhone(value, fallback = "PK") {
-	return parsePhoneNumberFromString(value)?.country || (/^[A-Z]{2}$/.test(fallback) ? fallback : "PK");
-}
-function formatInternationalPhone(value, fallback = "PK") {
-	if (!value?.trim()) return "";
-	const raw = value.trim();
-	const fallbackCountry = /^[A-Z]{2}$/.test(fallback) ? fallback : "PK";
-	if (!raw.startsWith("+") && !raw.startsWith("00")) {
-		const localParsed = parsePhoneNumberFromString(raw, fallbackCountry);
-		if (localParsed?.isValid()) return localParsed.formatInternational();
-	}
-	const normalized = raw.startsWith("+") ? raw : raw.startsWith("00") ? `+${raw.replace(/\D/g, "").slice(2)}` : `+${getCountryCallingCode(fallbackCountry)}${raw.replace(/\D/g, "").replace(/^0+/, "")}`;
-	const parsed = parsePhoneNumberFromString(normalized);
-	return parsed ? parsed.formatInternational() : normalized;
-}
-// src/job-portal/live-jobs.ts
-var JOBS_EVENT = "hrwala-jobs-updated";
-var excludedPublicJobIds = /* @__PURE__ */ new Set(["a5dfe0bc-c1ba-481c-8e18-a76eed355088"]);
-function jobFromRecord(record, featured = false) {
-	return {
-		id: record.id,
-		title: record.jobTitle,
-		company: record.companyName,
-		city: record.country ? `${record.country}${record.location ? ` · ${record.location}` : ""}` : record.location,
-		featured,
-		sector: record.industry,
-		role: record.jobTitle,
-		type: record.jobType,
-		experience: record.experienceYears,
-		remote: record.workMode === "Remote" || record.location === "Remote",
-		description: record.roleSpecs,
-		record
-	};
-}
-async function fetchPublicJobs() {
-	const rows = [];
-	for (let offset = 0;; offset += 500) {
-		const { data, error } = await supabase.from("hrwala_jobs").select("*").eq("status", "Open").order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
-		if (error) throw new Error("Jobs could not be loaded. Please try again.");
-		for (const row of data || []) {
-			if (excludedPublicJobIds.has(row.id)) continue;
-			const record = {
-				...row.payload,
-				id: row.id,
-				status: row.status,
-				appliedAt: row.created_at,
-				postedAt: row.created_at
-			};
-			if (record.timeline && record.timeline < localToday()) continue;
-			rows.push(jobFromRecord(record, row.featured));
-		}
-		if (!data || data.length < 500) break;
-	}
-	return rows;
-}
-async function listPublicJobs(signal) {
-	if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-	const jobs = await sharedRead("public-jobs", fetchPublicJobs, 15e3);
-	if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-	return jobs;
-}
-if (typeof window !== "undefined") {
-	window.addEventListener(JOBS_EVENT, () => invalidateSharedReads("public-jobs"));
-	window.addEventListener("hrwala-applications-updated", () => invalidateSharedReads("applications:"));
 }
 // src/job-portal/job-format.ts
 function salaryLabel(value) {
@@ -10319,6 +10359,27 @@ function PublicJobCard({ job, onOpen }) {
 						className: "public-job-salary",
 						children: salaryLabel(job.record?.salaryRange) || "Salary not disclosed"
 					}),
+					job.record && /* @__PURE__ */ jsxs("div", {
+						className: "public-job-extra",
+						"aria-label": "More job information",
+						children: [
+							job.record.experienceYears && /* @__PURE__ */ jsxs("span", { children: [
+								/* @__PURE__ */ jsx("b", { children: "Experience:" }),
+								" ",
+								job.record.experienceYears
+							] }),
+							job.record.education && /* @__PURE__ */ jsxs("span", { children: [
+								/* @__PURE__ */ jsx("b", { children: "Education:" }),
+								" ",
+								job.record.education
+							] }),
+							job.record.timeline && /* @__PURE__ */ jsxs("span", { children: [
+								/* @__PURE__ */ jsx("b", { children: "Apply by:" }),
+								" ",
+								formatJobDeadline(job.record.timeline)
+							] })
+						]
+					}),
 					/* @__PURE__ */ jsx("div", {
 						className: "public-job-meta",
 						children: /* @__PURE__ */ jsxs("div", {
@@ -11781,12 +11842,13 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	}, []);
 	useEffect(() => {
 		const controller = new AbortController();
-		let refreshing = false, queued = false, loaded = false;
+		let refreshing = false, queued = false, loaded = initialJobs.length > 0;
 		async function refresh() {
 			if (refreshing) {
 				queued = true;
 				return;
 			}
+			if (typeof navigator !== "undefined" && navigator.onLine === false) return;
 			refreshing = true;
 			if (!loaded) setLoading(true);
 			setLoadError("");
@@ -11796,9 +11858,10 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 					setJobs(rows);
 					setLive(true);
 					loaded = true;
+					setLoadError("");
 				}
 			} catch (error) {
-				if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : "Unable to load jobs.");
+				if (!controller.signal.aborted && !loaded) setLoadError(error instanceof Error ? error.message : "Unable to load jobs.");
 			} finally {
 				refreshing = false;
 				if (!controller.signal.aborted) {
@@ -11812,16 +11875,18 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		}
 		refresh();
 		const update = () => {
-			refresh();
+			if (navigator.onLine !== false) refresh();
 		};
+		window.addEventListener("online", update);
 		window.addEventListener(JOBS_EVENT, update);
 		window.addEventListener("focus", update);
 		const timer = window.setInterval(() => {
-			if (!document.hidden) update();
+			if (!document.hidden && navigator.onLine !== false) update();
 		}, 3e4);
 		return () => {
 			controller.abort();
 			clearInterval(timer);
+			window.removeEventListener("online", update);
 			window.removeEventListener(JOBS_EVENT, update);
 			window.removeEventListener("focus", update);
 		};
@@ -12672,17 +12737,24 @@ var empty = {
 function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 	const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 	const [jobs, setJobs] = useState(initialJobs), [loading, setLoading] = useState(false), [error, setError] = useState(""), [selected, setSelected] = useState(null);
+	const hasJobsRef = useRef(jobs.length > 0);
+	hasJobsRef.current = jobs.length > 0;
 	const [query, setQuery] = useState(params.get("q") || ""), [city, setCity] = useState(params.get("city") || initialCity), [search, setSearch] = useState({
 		query,
 		city
 	});
 	const [filters, setFilters] = useState(empty), [applied, setApplied] = useState(empty), [visible, setVisible] = useState(24);
 	async function refresh(signal) {
-		setError("");
+		if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+		if (!hasJobsRef.current) setError("");
 		try {
-			setJobs(await listPublicJobs(signal));
+			const nextJobs = await listPublicJobs(signal);
+			if (!signal?.aborted) {
+				setJobs(nextJobs);
+				setError("");
+			}
 		} catch (e) {
-			if (!signal?.aborted) setError(e instanceof Error ? e.message : "Unable to load jobs.");
+			if (!signal?.aborted && !hasJobsRef.current) setError(e instanceof Error ? e.message : "Unable to load jobs.");
 		} finally {
 			if (!signal?.aborted) setLoading(false);
 		}
@@ -12691,16 +12763,18 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		const controller = new AbortController();
 		refresh(controller.signal);
 		const update = () => {
-			refresh();
+			if (navigator.onLine !== false) refresh();
 		};
+		window.addEventListener("online", update);
 		window.addEventListener(JOBS_EVENT, update);
 		window.addEventListener("focus", update);
 		const interval = setInterval(() => {
-			if (!document.hidden) update();
+			if (!document.hidden && navigator.onLine !== false) update();
 		}, 3e4);
 		return () => {
 			controller.abort();
 			clearInterval(interval);
+			window.removeEventListener("online", update);
 			window.removeEventListener(JOBS_EVENT, update);
 			window.removeEventListener("focus", update);
 		};

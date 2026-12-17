@@ -879,13 +879,46 @@ useLayoutEffect(() => {
 }, []);
   useEffect(()=>{
     const controller=new AbortController();
-    let refreshing=false, queued=false, loaded=false;
-    async function refresh(){if(refreshing){queued=true;return;}refreshing=true;if(!loaded)setLoading(true);setLoadError('');try{const rows=await loadPublishedJobs(controller.signal);if(!controller.signal.aborted){setJobs(rows);setLive(true);loaded=true;}}catch(error){if(!controller.signal.aborted)setLoadError(error instanceof Error?error.message:'Unable to load jobs.');}finally{refreshing=false;if(!controller.signal.aborted){setLoading(false);if(queued){queued=false;void refresh();}}}}
+    let refreshing=false, queued=false, loaded=initialJobs.length>0;
+    async function refresh(){
+      if(refreshing){queued=true;return;}
+      if(typeof navigator!=='undefined' && navigator.onLine===false) return;
+      refreshing=true;
+      if(!loaded)setLoading(true);
+      setLoadError('');
+      try{
+        const rows=await loadPublishedJobs(controller.signal);
+        if(!controller.signal.aborted){
+          setJobs(rows);
+          setLive(true);
+          loaded=true;
+          setLoadError('');
+        }
+      }catch(error){
+        if(!controller.signal.aborted && !loaded){
+          setLoadError(error instanceof Error?error.message:'Unable to load jobs.');
+        }
+      }finally{
+        refreshing=false;
+        if(!controller.signal.aborted){
+          setLoading(false);
+          if(queued){queued=false;void refresh();}
+        }
+      }
+    }
     void refresh();
-    const update=()=>{void refresh();};
-    window.addEventListener(JOBS_EVENT,update);window.addEventListener('focus',update);
-    const timer=window.setInterval(()=>{if(!document.hidden)update();},30000);
-    return()=>{controller.abort();clearInterval(timer);window.removeEventListener(JOBS_EVENT,update);window.removeEventListener('focus',update);};
+    const update=()=>{if(navigator.onLine!==false) void refresh();};
+    window.addEventListener('online',update);
+    window.addEventListener(JOBS_EVENT,update);
+    window.addEventListener('focus',update);
+    const timer=window.setInterval(()=>{if(!document.hidden && navigator.onLine!==false)update();},30000);
+    return()=>{
+      controller.abort();
+      clearInterval(timer);
+      window.removeEventListener('online',update);
+      window.removeEventListener(JOBS_EVENT,update);
+      window.removeEventListener('focus',update);
+    };
   },[]);
   const expansions=useEnhancedSearch(search.query);
   const filtered=useMemo(()=>jobs.filter(job=>(filterJobs([job],search.query,search.city,browse).length || expansions.some(term=>filterJobs([job],term,search.city,browse).length))),[jobs,search,browse,expansions]);

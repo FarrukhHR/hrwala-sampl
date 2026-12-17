@@ -2,7 +2,7 @@ import {getVerifiedAuthUser,hasStoredAuthSession} from "./auth-session";
 import { professionalCompanyOverview } from "./company-overview";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
-import { jobFromRecord, updatePublishedJob, deletePublishedJob } from "./live-jobs";
+import { jobFromRecord, updatePublishedJob, deletePublishedJob, readCachedEmployerJobs, readCachedRemoteApplications } from "./live-jobs";
 import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
@@ -235,15 +235,23 @@ export default function EmployerDashboard() {
   const [editJob, setEditJob] = useState<PostedJobRecord | null>(null);
   const [newPostVersion, setNewPostVersion] = useState(0);
   const [viewJob, setViewJob] = useState<PostedJobRecord | null>(null);
-  const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => readEmployerJobs());
-  const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [postedJobs, setPostedJobs] = useState<PostedJobRecord[]>(() => {
+    const cached = readCachedEmployerJobs();
+    if (cached.length > 0) return cached;
+    if (!hasCurrentEmployerProfileCache(initialDraft)) return [];
+    const company = initialDraft.companyName.trim().toLowerCase();
+    if (!company) return [];
+    return readEmployerJobs().filter(job => job.companyName.trim().toLowerCase() === company);
+  });
+  const [jobsLoading, setJobsLoading] = useState(() => readCachedEmployerJobs().length === 0);
+  const [applications, setApplications] = useState<JobApplication[]>(() => readCachedRemoteApplications());
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
   const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
-  const [remoteAppsReady, setRemoteAppsReady] = useState(false);
+  const [remoteAppsReady, setRemoteAppsReady] = useState(() => readCachedRemoteApplications().length > 0);
 
   useEffect(()=>{document.querySelector(".dashboard-content-transition")?.scrollTo({top:0,behavior:"auto"});},[activeSection]);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
@@ -499,6 +507,7 @@ export default function EmployerDashboard() {
     let active = true;
     let version = 0;
     const syncApps = () => {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       const request = ++version;
       if (active) void loadRemoteApplications().then(apps => { if(active && request === version) setApplications(apps); }).catch(() => {});
     };
@@ -553,42 +562,56 @@ export default function EmployerDashboard() {
     let migrated = false;
     async function sync() {
       if (busy) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (active) setJobsLoading(false);
+        return;
+      }
       busy = true;
       try {
-        if (!migrated) { await migrateLocalJobs(readEmployerJobs()); migrated = true; }
-        const [jobs, apps] = await Promise.all([loadEmployerJobs(), loadRemoteApplications()]);
-        if (active) {
-          const currentIds = new Set(apps.map(app => app.id));
-          const previousIds = knownApplicationIds.current;
-          const newest = previousIds
-            ? apps.find(app => !previousIds.has(app.id) && app.status === "Applied")
-            : null;
-          if (newest && notificationEnabled("employer", "applications")) {
-            void playNotificationSound("employer", "applications");
-            setMessageToast({
-              id: newest.id,
-              senderName: newest.candidateName,
-              photoUrl: newest.avatarUrl || newest.profile?.photoUrl,
-              action: "applied for your job",
-              targetSection: 3,
-            });
-          }
-          if (!knownApplicationIds.current) {
-            knownApplicationIds.current = new Set(currentIds);
-          } else {
-            for (const id of currentIds) knownApplicationIds.current.add(id);
-          }
-          setPostedJobs(jobs);
-          setApplications(apps);
-          setRemoteAppsReady(true);
+        if (!migrated) {
+          migrated = true;
+          void migrateLocalJobs(readEmployerJobs()).catch(() => {});
         }
-      } catch(error) {
-        if(active) setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to sync jobs.'});
+        const [jobsResult, appsResult] = await Promise.allSettled([loadEmployerJobs(), loadRemoteApplications()]);
+        if (active) {
+          if (jobsResult.status === "fulfilled") {
+            setPostedJobs(jobsResult.value);
+          }
+          if (appsResult.status === "fulfilled") {
+            const apps = appsResult.value;
+            const currentIds = new Set(apps.map(app => app.id));
+            const previousIds = knownApplicationIds.current;
+            const newest = previousIds
+              ? apps.find(app => !previousIds.has(app.id) && app.status === "Applied")
+              : null;
+            if (newest && notificationEnabled("employer", "applications")) {
+              void playNotificationSound("employer", "applications");
+              setMessageToast({
+                id: newest.id,
+                senderName: newest.candidateName,
+                photoUrl: newest.avatarUrl || newest.profile?.photoUrl,
+                action: "applied for your job",
+                targetSection: 3,
+              });
+            }
+            if (!knownApplicationIds.current) {
+              knownApplicationIds.current = new Set(currentIds);
+            } else {
+              for (const id of currentIds) knownApplicationIds.current.add(id);
+            }
+            setApplications(apps);
+            setRemoteAppsReady(true);
+          }
+          setJobsLoading(false);
+        }
+      } catch {
+        // Keep currently loaded jobs & candidates intact during transient network interruptions.
+        if (active) setJobsLoading(false);
       } finally { busy = false; }
     }
     void sync();
-    const interval = window.setInterval(() => { if (!document.hidden) void sync(); }, 30000);
-    const refresh = () => { void sync(); };
+    const interval = window.setInterval(() => { if (!document.hidden && navigator.onLine !== false) void sync(); }, 30000);
+    const refresh = () => { if (navigator.onLine !== false) void sync(); };
     const applicationsChannel = supabase
       .channel(`hrwala-employer-applications-${crypto.randomUUID()}`)
       .on(
@@ -605,6 +628,7 @@ export default function EmployerDashboard() {
         () => void sync(),
       )
       .subscribe();
+    window.addEventListener('online', refresh);
     window.addEventListener('focus', refresh);
     window.addEventListener('hrwala-jobs-updated', refresh);
     return () => {
@@ -612,6 +636,7 @@ export default function EmployerDashboard() {
       clearInterval(interval);
       void supabase.removeChannel(applicationsChannel);
       void supabase.removeChannel(employerJobsChannel);
+      window.removeEventListener('online', refresh);
       window.removeEventListener('focus', refresh);
       window.removeEventListener('hrwala-jobs-updated', refresh);
     };
@@ -1429,6 +1454,7 @@ export default function EmployerDashboard() {
           >
             <EmployerJobs
               jobs={postedJobs}
+              loading={jobsLoading}
               applications={applications}
               candidateAccessEnabled={candidateAccessEnabled}
               fallbackCompanyName={savedProfile.companyName}

@@ -2,13 +2,13 @@ import AlertPreferences from "./AlertPreferences";
 import {loadAlertRule,defaultAlertRule,type AlertRule} from "./alert-preferences";
 import {matchesAlert} from "../../supabase/functions/_shared/job-matching";
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "../supabase";
+import { supabase, authStorageKey } from "../supabase";
 import {
   APPLICATION_STATUS_META,
   subscribeApplications,
   type JobApplication,
 } from "./applications";
-import { jobFromRecord, listPublicJobs, loadRemoteApplications, JOBS_EVENT } from "./live-jobs";
+import { jobFromRecord, listPublicJobs, loadRemoteApplications, readCachedRemoteApplications, JOBS_EVENT } from "./live-jobs";
 import {
   listEmployerProfiles,
   loadAppliedCompanyProfile,
@@ -47,8 +47,15 @@ export default function CandidateJobs() {
   });
   const [tab, setTab] = useState(0);
   const [jobs, setJobs] = useState<Job[]>(readPrerenderJobs);
-  const [saved, setSaved] = useState<Job[]>([]);
-  const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [saved, setSaved] = useState<Job[]>(() => {
+    try {
+      const uid = JSON.parse(localStorage.getItem(authStorageKey) || "null")?.user?.id;
+      return uid ? JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${uid}`) || "[]") : [];
+    } catch {
+      return [];
+    }
+  });
+  const [applications, setApplications] = useState<JobApplication[]>(readCachedRemoteApplications);
   const [appliedLogoMap, setAppliedLogoMap] = useState<Record<string, string>>({});
   const [logoMap, setLogoMap] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Job | null>(null);
@@ -78,6 +85,7 @@ export default function CandidateJobs() {
     let active = true;
     let version = 0;
     async function syncApplications() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       const request = ++version;
       try {
         const [apps, { data: { session } }] = await Promise.all([
@@ -99,15 +107,17 @@ export default function CandidateJobs() {
     }
     void syncApplications();
     const update = () => {
-      void syncApplications();
+      if (navigator.onLine !== false) void syncApplications();
     };
     const unsub = subscribeApplications(update);
+    window.addEventListener("online", update);
     window.addEventListener("hrwala-saved-jobs-updated", update);
     window.addEventListener(JOBS_EVENT, update);
     window.addEventListener("focus", update);
     return () => {
       active = false;
       unsub();
+      window.removeEventListener("online", update);
       window.removeEventListener("hrwala-saved-jobs-updated", update);
       window.removeEventListener(JOBS_EVENT, update);
       window.removeEventListener("focus", update);
@@ -117,31 +127,38 @@ export default function CandidateJobs() {
   useEffect(() => {
     let active = true;
     async function loadOptionalJobData() {
-      const [rows, employers] = await Promise.all([
-        listPublicJobs().catch(() => jobs),
-        listEmployerProfiles().catch(() => []),
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      const [rowsResult, employersResult] = await Promise.allSettled([
+        listPublicJobs(),
+        listEmployerProfiles(),
       ]);
       if (!active) return;
-      setJobs(rows);
-      const logos: Record<string, string> = {};
-      for (const emp of employers) {
-        const key = emp.companyName.trim().toLowerCase();
-        if (key && emp.logoUrl) logos[key] = emp.logoUrl;
+      if (rowsResult.status === "fulfilled") {
+        setJobs(rowsResult.value);
       }
-      setLogoMap(logos);
+      if (employersResult.status === "fulfilled" && employersResult.value.length > 0) {
+        const logos: Record<string, string> = {};
+        for (const emp of employersResult.value) {
+          const key = emp.companyName.trim().toLowerCase();
+          if (key && emp.logoUrl) logos[key] = emp.logoUrl;
+        }
+        setLogoMap(logos);
+      }
     }
-    const reload = () => void loadOptionalJobData();
+    const reload = () => { if (navigator.onLine !== false) void loadOptionalJobData(); };
     void loadOptionalJobData();
     const jobsChannel = supabase
       .channel(`hrwala-candidate-jobs-${crypto.randomUUID()}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "hrwala_jobs" }, reload)
       .subscribe();
+    window.addEventListener("online", reload);
     window.addEventListener("hrwala-profile-updated", reload);
     window.addEventListener(JOBS_EVENT, reload);
     window.addEventListener("focus", reload);
     return () => {
       active = false;
       void supabase.removeChannel(jobsChannel);
+      window.removeEventListener("online", reload);
       window.removeEventListener("hrwala-profile-updated", reload);
       window.removeEventListener(JOBS_EVENT, reload);
       window.removeEventListener("focus", reload);

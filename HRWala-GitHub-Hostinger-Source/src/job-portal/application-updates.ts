@@ -14,7 +14,7 @@ export function subscribeApplicationUpdates(listener: () => void): () => void {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'hrwala_job_applications' }, notify)
       .subscribe(status => { if (status === 'SUBSCRIBED') { if (subscribed) notify(); subscribed = true; } });
     // Recover from missed events, sleeping tabs and interrupted connections.
-    const refreshVisible = () => { if (!document.hidden) notify(); };
+    const refreshVisible = () => { if (!document.hidden && navigator.onLine !== false) notify(); };
     const timer = window.setInterval(refreshVisible, 30000);
     window.addEventListener('online', refreshVisible);
     window.addEventListener('focus', refreshVisible);

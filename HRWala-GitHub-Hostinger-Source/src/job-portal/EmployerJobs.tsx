@@ -6,6 +6,7 @@ import "./employer-jobs.css";
 
 type Props = {
   jobs: PostedJobRecord[];
+  loading?: boolean;
   applications: JobApplication[];
   candidateAccessEnabled?: boolean;
   fallbackCompanyName?: string;
@@ -22,6 +23,7 @@ const statusCaretSrc = "/assets/portal-account/employer-status-caret.svg";
 
 export default function EmployerJobs({
   jobs,
+  loading = false,
   applications,
   candidateAccessEnabled = true,
   onEditJob,
@@ -90,6 +92,12 @@ export default function EmployerJobs({
 
         <div className="ejobs-list" ref={listRef}>
           {jobs.length === 0 ? (
+            loading ? (
+              <div className="ejobs-empty" role="status" aria-live="polite">
+                <h3>Loading your jobs...</h3>
+                <p>Fetching your published job listings and applicants.</p>
+              </div>
+            ) : (
             <div className="ejobs-empty">
               <h3>No jobs posted yet</h3>
               <p>Jobs you publish from Job Post will appear here automatically.</p>
@@ -97,6 +105,7 @@ export default function EmployerJobs({
                 Post a job
               </button>
             </div>
+            )
           ) : (
             jobs.map(job => {
               const status = optimisticStatuses[job.id] || job.status;

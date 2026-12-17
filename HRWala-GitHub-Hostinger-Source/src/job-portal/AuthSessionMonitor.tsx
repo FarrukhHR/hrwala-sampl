@@ -10,8 +10,9 @@ export default function AuthSessionMonitor() {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const notify = () => setDeleted(true);
-    const check = () => { if (!document.hidden) {void getVerifiedAuthUser().catch(() => {});if(sessionStorage.getItem("hrwala-account-link"))void completePendingAccountLink().catch(error=>setLinkError(error.message));} };
+    const check = () => { if (!document.hidden && navigator.onLine !== false) {void getVerifiedAuthUser().catch(() => {});if(sessionStorage.getItem("hrwala-account-link"))void completePendingAccountLink().catch(error=>setLinkError(error.message));} };
     window.addEventListener(ACCOUNT_DELETED_EVENT, notify);
+    window.addEventListener("online", check);
     window.addEventListener("focus", check);
     window.addEventListener("popstate", check);
     document.addEventListener("visibilitychange", check);
@@ -22,6 +23,7 @@ export default function AuthSessionMonitor() {
     check();
     return () => {
       window.removeEventListener(ACCOUNT_DELETED_EVENT, notify);
+      window.removeEventListener("online", check);
       window.removeEventListener("focus", check);
       window.removeEventListener("popstate", check);
       document.removeEventListener("visibilitychange", check);

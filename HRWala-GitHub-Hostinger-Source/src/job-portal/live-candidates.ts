@@ -44,8 +44,13 @@ const DIRECTORY_CACHE_KEY = "hrwala-employee-cards-v1";
 
 export function readCachedEmployeeDirectory(): CandidateDirectoryRecord[] {
   try {
-    const cached = JSON.parse(sessionStorage.getItem(DIRECTORY_CACHE_KEY) || "null");
-    if (!cached || Date.now() - cached.savedAt > 10 * 60 * 1000 || !Array.isArray(cached.records)) return [];
+    const raw =
+      sessionStorage.getItem(DIRECTORY_CACHE_KEY) ||
+      localStorage.getItem(DIRECTORY_CACHE_KEY);
+    const cached = JSON.parse(raw || "null");
+    if (!cached || !Array.isArray(cached.records)) return [];
+    const online = typeof navigator === "undefined" || navigator.onLine !== false;
+    if (online && Date.now() - cached.savedAt > 60 * 60 * 1000) return [];
     return cached.records.filter((row: CandidateDirectoryRecord) => row && typeof row.id === "string" && typeof row.fullName === "string"
       && [row.academics, row.certifications, row.professions, row.experiences, row.expertise, row.skills].every(Array.isArray));
   } catch { return []; }
@@ -55,7 +60,17 @@ export function cacheEmployeeDirectory(records: CandidateDirectoryRecord[]) {
   try {
     // Cache public cards only; account-specific contact/identity details are refreshed online.
     const cards = records.map(row => ({ ...row, email: "", contact: "", dob: "", cnic: "", address2: "", country2: "", cvSections: undefined }));
-    sessionStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), records: cards }));
+    const serialized = JSON.stringify({ savedAt: Date.now(), records: cards });
+    sessionStorage.setItem(DIRECTORY_CACHE_KEY, serialized);
+    try {
+      const compactCards = cards.slice(0, 200).map(row => ({
+        ...row,
+        photoUrl: row.photoUrl && row.photoUrl.startsWith("data:") && row.photoUrl.length > 35000 ? "" : row.photoUrl,
+      }));
+      localStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), records: compactCards }));
+    } catch {
+      // Ignore localStorage quota limits
+    }
   } catch { /* Browsing continues normally if the tab's cache is full. */ }
 }
 

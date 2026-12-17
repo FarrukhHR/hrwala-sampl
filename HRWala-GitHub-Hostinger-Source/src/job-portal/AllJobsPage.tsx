@@ -2,7 +2,7 @@ import {useEnhancedSearch} from "./useEnhancedSearch";
 import { relatedMatch, recordInterest } from "./job-relevance";
 import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import PublicJobCard from "./PublicJobCard";
 import JobPreviewSheet from "./JobPreviewSheet";
@@ -47,6 +47,8 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Job | null>(null);
+  const hasJobsRef = useRef(jobs.length > 0);
+  hasJobsRef.current = jobs.length > 0;
   const [query, setQuery] = useState(params.get("q") || ""),
     [city, setCity] = useState(params.get("city") || initialCity),
     [search, setSearch] = useState({ query, city });
@@ -54,11 +56,18 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     [applied, setApplied] = useState<Filters>(empty),
     [visible, setVisible] = useState(24);
   async function refresh(signal?: AbortSignal) {
-    setError("");
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    if (!hasJobsRef.current) setError("");
     try {
-      setJobs(await listPublicJobs(signal));
+      const nextJobs = await listPublicJobs(signal);
+      if (!signal?.aborted) {
+        setJobs(nextJobs);
+        setError("");
+      }
     } catch (e) {
-      if (!signal?.aborted) setError(e instanceof Error ? e.message : "Unable to load jobs.");
+      if (!signal?.aborted && !hasJobsRef.current) {
+        setError(e instanceof Error ? e.message : "Unable to load jobs.");
+      }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
@@ -67,16 +76,18 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     const controller = new AbortController();
     void refresh(controller.signal);
     const update = () => {
-      void refresh();
+      if (navigator.onLine !== false) void refresh();
     };
+    window.addEventListener("online", update);
     window.addEventListener(JOBS_EVENT, update);
     window.addEventListener("focus", update);
     const interval = setInterval(() => {
-      if (!document.hidden) update();
+      if (!document.hidden && navigator.onLine !== false) update();
     }, 30000);
     return () => {
       controller.abort();
       clearInterval(interval);
+      window.removeEventListener("online", update);
       window.removeEventListener(JOBS_EVENT, update);
       window.removeEventListener("focus", update);
     };
