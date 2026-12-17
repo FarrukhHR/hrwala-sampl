@@ -54,12 +54,12 @@
 .ejp-benefit-tag>button:hover,.ejp-benefit-tag-remove:hover{background:rgba(1,68,171,.12)}
 .ejp-benefit-tag-remove:focus-visible{outline:2px solid #f6ac04;outline-offset:1px}
 .ejp-benefit-help{font:400 11px/1.5 DashboardPoppins,sans-serif;color:#576780}
-.ejp-field input,.ejp-field select{
+.ejp-field input,.ejp-field select:not(.resp-toolbar-size){
   min-width:0;width:100%;height:42px;padding:0 14px;border:1px solid #bfcfe1;border-radius:8px;
   background:#fff;color:#20344e;font:400 13px/1.4 DashboardPoppins,sans-serif;
   transition:border-color 160ms ease,box-shadow 160ms ease
 }
-.ejp-field select{
+.ejp-field select:not(.resp-toolbar-size){
   padding-right:36px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%2320344e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 15px center;background-size:9px 6px;
@@ -146,8 +146,8 @@
   .ejp-detail-item dt{font-size:13.5px}
   .ejp-detail-item dd,.ejp-specs-copy{font-size:14px}
   .ejp-grid{gap:14px}
-  .ejp-field input,.ejp-field select,.ejp-textarea-wrap textarea{font-size:16px}
-  .ejp-field input,.ejp-field select{height:44px}
+  .ejp-field input,.ejp-field select:not(.resp-toolbar-size),.ejp-textarea-wrap textarea{font-size:16px}
+  .ejp-field input,.ejp-field select:not(.resp-toolbar-size){height:44px}
   .employer-job-post.is-success{min-height:360px;padding:8px 0}
   .ejp-success-card{padding:28px 18px}
   .ejp-success-card h2{font-size:21px}
