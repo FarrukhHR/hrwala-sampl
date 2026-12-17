@@ -2352,3 +2352,9 @@
 .jobs-scroll-layout .public-job-extra{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;color:#526780;font:400 12px/1.5 HRwalaPoppins,DashboardPoppins,sans-serif}
 .jobs-scroll-layout .public-job-extra b{color:#20344e;font-weight:600}
 @media(max-width:960px){.jobs-scroll-layout .public-job-extra{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;color:#526780;font-size:11px}.jobs-scroll-layout .public-job-extra b{color:#20344e}}
+/* Keep the public ATS panel as compact as the dashboard filter panel. */
+@media(min-width:961px){
+  .jobs-scroll-layout .all-jobs-body{grid-template-columns:342px minmax(0,1fr);max-width:1356px;gap:24px}
+  .jobs-scroll-layout .jobs-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jobs-scroll-layout .jobs-filters{max-height:none;overflow:visible}
+}

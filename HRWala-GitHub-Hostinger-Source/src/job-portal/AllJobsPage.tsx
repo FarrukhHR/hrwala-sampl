@@ -19,27 +19,30 @@ type Filters = {
   experience: string;
   sector: string;
   city: string;
-  technical: string;
-  skills: string;
-  education: string;
-  certification: string;
-  license: string;
-  age: string;
-  keywords: string;
+  salary: string;
+  jobType: string;
 };
 const empty: Filters = {
   role: "",
   experience: "",
   sector: "",
   city: "",
-  technical: "",
-  skills: "",
-  education: "",
-  certification: "",
-  license: "",
-  age: "",
-  keywords: "",
+  salary: "",
+  jobType: "",
 };
+
+const salaryBands = ["Under PKR 50,000", "PKR 50,000–100,000", "PKR 100,000–200,000", "PKR 200,000+"];
+function matchesSalary(range: string | undefined, band: string) {
+  if (!band) return true;
+  const amounts = (range || "").match(/[\d,]+/g)?.map(value => Number(value.replace(/,/g, ""))) || [];
+  if (!amounts.length) return false;
+  const minimum = amounts[0];
+  const maximum = amounts[1] ?? minimum;
+  if (band === salaryBands[0]) return minimum < 50000;
+  if (band === salaryBands[1]) return maximum >= 50000 && minimum <= 100000;
+  if (band === salaryBands[2]) return maximum >= 100000 && minimum <= 200000;
+  return maximum >= 200000;
+}
 
 export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
@@ -109,16 +112,8 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           has(job.experience, applied.experience) &&
           has(job.sector, applied.sector) &&
           has(job.city, applied.city) &&
-          has(r?.technicalSkills, applied.technical) &&
-          has(r?.skills, applied.skills) &&
-          has(r?.education, applied.education) &&
-          has(r?.certification, applied.certification) &&
-          has(r?.licenseRegistration, applied.license) &&
-          has(r?.ageRange, applied.age) &&
-          applied.keywords
-            .toLowerCase()
-            .split(/\s+/)
-            .every((t) => text.includes(t))
+          has(job.type, applied.jobType) &&
+          matchesSalary(r?.salaryRange, applied.salary)
         );
       }),
     [jobs, search, applied,expansions],
@@ -165,32 +160,23 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     url.searchParams.delete("job");
     history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   }
-  const coreFields: [keyof Filters, string, (j: Job) => string][] = [
+  const filterFields: [keyof Filters, string, (j: Job) => string][] = [
     ["role", "Role", (j) => j.role],
-    ["city", "City", (j) => j.city],
     ["sector", "Sector", (j) => j.sector],
-    ["experience", "Experience Range", (j) => j.experience],
-  ];
-  const qualificationFields: [keyof Filters, string, (j: Job) => string][] = [
-    ["technical", "Technical Skills", (j) => j.record?.technicalSkills || ""],
-    ["skills", "General Skills", (j) => j.record?.skills || ""],
-    ["education", "Minimum Education", (j) => j.record?.education || ""],
-    ["certification", "Certification", (j) => j.record?.certification || ""],
-    ["license", "License & Registration", (j) => j.record?.licenseRegistration || ""],
-    ["age", "Age Range", (j) => j.record?.ageRange || ""],
+    ["city", "City", (j) => j.city],
+    ["experience", "Experience", (j) => j.experience],
+    ["salary", "Salary", (j) => j.record?.salaryRange || ""],
+    ["jobType", "Job Type", (j) => j.type],
   ];
   const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
   const renderFilterSelect = ([key, label, get]: [keyof Filters, string, (j: Job) => string]) => {
     const emptyLabel =
       ({
         experience: "Any experience",
-        education: "Any education",
-        license: "Any license",
-        technical: "Any tools",
-        skills: "Any skills",
+        jobType: "Any job type",
       } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`;
     const opts =
-      key === "city"
+      key === "salary" ? salaryBands : key === "city"
         ? [
             ...(filters.city && ![...pakistanCities, "Remote"].includes(filters.city)
               ? [filters.city]
@@ -261,9 +247,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           />
         </section>
         <div className="all-jobs-body">
-          <AtsFilters coreFields={coreFields.map(renderFilterSelect)} qualificationFields={qualificationFields.map(renderFilterSelect)}
-            keywords={filters.keywords} activeCount={activeFilterCount}
-            onKeywordsChange={value => setFilters(current => ({ ...current, keywords: value }))}
+          <AtsFilters fields={filterFields.map(renderFilterSelect)} activeCount={activeFilterCount}
             onApply={() => setApplied({ ...filters })}
             onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
           <section className="all-jobs-results" aria-label="All jobs">
