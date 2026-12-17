@@ -215,5 +215,5 @@
 }
 
 @media(min-width:1181px){
- .employer-dashboard[data-dashboard-section='candidates'] .dashboard-sidebar{position:relative;top:0;align-self:start;height:fit-content}
+ .employer-dashboard[data-dashboard-section='candidates'] .dashboard-sidebar{position:relative;top:0;margin-top:max(0px,calc(8.194444vw - 7.361111cqw - 8px));align-self:start;height:fit-content}
 }

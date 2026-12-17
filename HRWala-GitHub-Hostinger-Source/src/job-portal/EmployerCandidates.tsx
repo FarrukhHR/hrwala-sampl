@@ -20,6 +20,7 @@ export type JobFilterSelection = {
   jobId?: string;
   jobTitle: string;
   jobCategory?: string;
+  newOnly?: boolean;
 };
 
 type Props = {
@@ -122,9 +123,8 @@ function matchesAtsFilters(
   selectedJob: JobFilterSelection | null,
 ) {
   if (selectedJob) {
-    const idMatch = selectedJob.jobId && app.jobId === selectedJob.jobId;
-    const titleMatch = app.jobTitle.trim().toLowerCase() === selectedJob.jobTitle.trim().toLowerCase();
-    if (!idMatch && !titleMatch) return false;
+    if (selectedJob.jobId ? app.jobId !== selectedJob.jobId : app.jobTitle.trim().toLowerCase() !== selectedJob.jobTitle.trim().toLowerCase()) return false;
+    if (selectedJob.newOnly && app.status !== "Applied") return false;
   }
 
   const q = (val: string) => val.trim().toLowerCase();
@@ -485,7 +485,7 @@ export default function EmployerCandidates({
         <div className="ecand-main">
           <header className="ecand-head">
             <div className="ecand-head-text">
-              <h2>{selectedJob ? selectedJob.jobTitle : "All Candidates"}</h2>
+              <h2>{selectedJob ? `${selectedJob.jobTitle}${selectedJob.newOnly ? " · New applicants" : ""}` : "All Candidates"}</h2>
               {selectedJob ? (
                 <div className="ecand-job-filter-bar">
                   <span className="ecand-job-category-badge">

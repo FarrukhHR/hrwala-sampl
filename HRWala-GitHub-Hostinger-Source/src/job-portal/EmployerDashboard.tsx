@@ -848,11 +848,12 @@ export default function EmployerDashboard() {
     } catch(error) { setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update application.'}); }
   }
 
-  function openJobCandidates(job: PostedJobRecord) {
+  function openJobCandidates(job: PostedJobRecord, newOnly = false) {
     setSelectedJobFilter({
       jobId: job.id,
       jobTitle: job.jobTitle,
       jobCategory: job.industry,
+      newOnly,
     });
     if (activeSection !== 3) {
       const url = new URL(window.location.href);

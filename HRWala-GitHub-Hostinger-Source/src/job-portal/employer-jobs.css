@@ -20,6 +20,7 @@
 .ejobs-list{min-height:0;overflow:visible;padding:0}
 .ejobs-row{min-height:74px;padding:16px 20px;margin:0;border:0;border-bottom:1px solid #e8eef6;border-radius:0;background:#fff;transition:background-color .15s ease}
 .ejobs-row:hover{background:#fff}
+.ejobs-row{cursor:pointer}
 .ejobs-title-cell{min-width:0}
 .ejobs-title-btn{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
 .ejobs-title-btn h3{margin:0;font:600 15px/1.5 DashboardPoppins,sans-serif;color:#111;overflow-wrap:anywhere}

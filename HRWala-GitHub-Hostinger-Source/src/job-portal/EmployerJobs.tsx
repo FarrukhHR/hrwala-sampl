@@ -14,7 +14,7 @@ type Props = {
   onViewJob: (job:PostedJobRecord)=>void;
   onDeleteJob: (jobId:string)=>Promise<void>;
   onSearchCandidates: () => void;
-  onSelectJob: (job: PostedJobRecord) => void;
+  onSelectJob: (job: PostedJobRecord, newOnly?: boolean) => void;
   onChangeStatus: (jobId: string, nextStatus: "Open" | "Closed") => Promise<void> | void;
 };
 
@@ -117,13 +117,13 @@ export default function EmployerJobs({
               const meta = [jobTypeLabel(job.jobType), workMode].filter(Boolean).join(" · ");
 
               return (
-                <article key={job.id} className="ejobs-row">
+                <article key={job.id} className="ejobs-row" onClick={event => { if (!(event.target as HTMLElement).closest('button,a')) onViewJob(job); }}>
                   <div className="ejobs-title-cell">
                     <button
                       type="button"
                       className="ejobs-title-btn"
-                      onClick={() => onSelectJob(job)}
-                      aria-label={`Show all candidates for ${job.jobTitle}`}
+                      onClick={() => onViewJob(job)}
+                      aria-label={`View job ${job.jobTitle}`}
                     >
                       <h3>{job.jobTitle}</h3>
                       {meta && <p className="ejobs-meta">{meta}</p>}
@@ -139,7 +139,7 @@ export default function EmployerJobs({
                       type="button"
                       className="ejobs-count-btn"
                       aria-label={`View ${appliedCount} applications for ${job.jobTitle}`}
-                      onClick={() => onSelectJob(job)}
+                      onClick={() => onSelectJob(job, false)}
                     >
                       {appliedCount}
                     </button>
@@ -150,7 +150,7 @@ export default function EmployerJobs({
                       type="button"
                       className="ejobs-count-btn"
                       aria-label={`View ${newCount} new applicants for ${job.jobTitle}`}
-                      onClick={() => onSelectJob(job)}
+                      onClick={() => onSelectJob(job, true)}
                     >
                       {newCount}
                     </button>
