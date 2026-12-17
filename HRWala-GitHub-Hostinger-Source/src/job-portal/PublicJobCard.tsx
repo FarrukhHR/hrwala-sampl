@@ -2,6 +2,7 @@ import { jobPath } from "./job-seo";
 import { createPortal } from "react-dom";
 import type { Job } from "./jobs";
 import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
+import { formatJobDeadline } from "./EmployerJobPost";
 import { useState, type MouseEvent } from "react";
 import "./public-jobs.css";
 export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job: Job) => void }) {
@@ -65,6 +66,11 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
           <p>{job.company}</p>
         </div>
         <strong className="public-job-salary">{salaryLabel(job.record?.salaryRange) || "Salary not disclosed"}</strong>
+        {job.record && <div className="public-job-extra" aria-label="More job information">
+          {job.record.experienceYears && <span><b>Experience:</b> {job.record.experienceYears}</span>}
+          {job.record.education && <span><b>Education:</b> {job.record.education}</span>}
+          {job.record.timeline && <span><b>Apply by:</b> {formatJobDeadline(job.record.timeline)}</span>}
+        </div>}
         <div className="public-job-meta">
           <div className="public-job-chips">
             <span className="public-job-location">

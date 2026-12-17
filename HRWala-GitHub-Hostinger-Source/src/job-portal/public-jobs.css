@@ -2338,3 +2338,17 @@
   .jobs-scroll-layout .all-jobs-search{position:relative;top:auto;z-index:auto}
   .jobs-scroll-layout .jobs-filters{position:sticky;top:clamp(106px,7.36vw,145px);max-height:calc(100dvh - clamp(106px,7.36vw,145px) - 28px);overflow-y:auto;overscroll-behavior:contain}
 }
+@media(min-width:961px){
+  .jobs-scroll-layout .all-jobs-body{grid-template-columns:minmax(300px,min(33vw,500px)) minmax(0,min(53vw,790px));gap:24px;justify-content:start}
+  .jobs-scroll-layout .jobs-filter-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .jobs-scroll-layout .all-jobs-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .jobs-scroll-layout .public-job-card a.public-job-main{padding:20px 22px 18px}
+  .jobs-scroll-layout .public-job-head h3{font-size:20px}
+  .jobs-scroll-layout .public-job-head p{font-size:14px}
+  .jobs-scroll-layout .public-job-main .public-job-salary{font-size:14px}
+  .jobs-scroll-layout .public-job-share{bottom:48px}
+}
+.public-job-extra{display:none}
+.jobs-scroll-layout .public-job-extra{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;color:#526780;font:400 12px/1.5 HRwalaPoppins,DashboardPoppins,sans-serif}
+.jobs-scroll-layout .public-job-extra b{color:#20344e;font-weight:600}
+@media(max-width:960px){.jobs-scroll-layout .public-job-extra{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;color:#526780;font-size:11px}.jobs-scroll-layout .public-job-extra b{color:#20344e}}
