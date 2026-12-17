@@ -7,8 +7,8 @@
 .jp-page{width:100%;max-width:1440px;margin:0 auto;background:#fff;isolation:isolate}
 .jp-page *,.jp-modal *,.jp-modal{box-sizing:border-box}
 .jp-page h1,.jp-page h2,.jp-page h3,.jp-page p,.jp-modal p{margin:0}
-.jp-page button,.jp-page input,.jp-modal button,.jp-modal input,.jp-modal textarea{font:inherit;letter-spacing:inherit}
-.jp-page button,.jp-modal button{cursor:pointer;border:0;background:none;color:inherit;padding:0;text-transform:none}
+.jp-page button:not(.site-header-account-toggle):not(.site-header-account-dropdown button),.jp-page input,.jp-modal button,.jp-modal input,.jp-modal textarea{font:inherit;letter-spacing:inherit}
+.jp-page button:not(.site-header-account-toggle):not(.site-header-account-dropdown button),.jp-modal button{cursor:pointer;border:0;background:none;color:inherit;padding:0;text-transform:none}
 .jp-page a{color:inherit;text-decoration:none}
 .jp-page button:disabled,.jp-modal button:disabled{cursor:wait;opacity:.65}
 .jp-page button:focus-visible,.jp-page a:focus-visible,.jp-page input:focus-visible,.jp-modal :focus-visible{outline:3px solid var(--jp-gold);outline-offset:4px}

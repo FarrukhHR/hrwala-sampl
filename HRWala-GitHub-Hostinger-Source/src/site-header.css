@@ -16,16 +16,16 @@
 }
 
 .site-header-account-links{flex-direction:column;gap:6px;align-items:center}
-.site-header-account-menu{position:absolute;left:1358px;top:42.56px;z-index:1100}
-.site-header-account-toggle{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:#111;cursor:pointer;transition:color .2s ease,transform .2s ease}
-.site-header-account-toggle:hover,.site-header-account-toggle:focus-visible,.site-header-account-toggle[aria-expanded=true]{background:transparent;color:#0144ab}
+.site-header-account-menu{position:absolute;left:1358px;top:42.56px;z-index:1100;box-sizing:border-box}
+.design-page .site-header-account-toggle,.site-header-account-toggle{box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:0;border:0;background:transparent;color:#111;cursor:pointer;transition:color .2s ease,transform .2s ease}
+.design-page .site-header-account-toggle:hover,.design-page .site-header-account-toggle:focus-visible,.design-page .site-header-account-toggle[aria-expanded=true],.site-header-account-toggle:hover,.site-header-account-toggle:focus-visible,.site-header-account-toggle[aria-expanded=true]{background:transparent;color:#0144ab}
 .site-header-account-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
-.site-header-account-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.site-header-account-toggle svg{transition:transform .2s ease}
-.site-header-account-dropdown{position:absolute;right:0;top:52px;width:132px;padding:4px;background:#fff;border:1px solid #d5e3f6;border-radius:10px;box-shadow:0 8px 20px rgba(18,49,92,.13);animation:site-account-dropdown-in .18s ease-out both}
-.site-header-account-dropdown button{width:100%;padding:9px 11px;text-align:left;border:0;border-radius:7px;background:#fff;color:#18304e;font:600 13px HRwalaPoppins,PortalPoppins,sans-serif;cursor:pointer}
+.site-header-account-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.design-page .site-header-account-dropdown,.site-header-account-dropdown{box-sizing:border-box;position:absolute;right:0;top:52px;width:132px;padding:4px;background:#fff;border:1px solid #d5e3f6;border-radius:10px;box-shadow:0 8px 20px rgba(18,49,92,.13);animation:site-account-dropdown-in .18s ease-out both}
+.design-page .site-header-account-dropdown button,.site-header-account-dropdown button{box-sizing:border-box;display:block;width:100%;margin:0;padding:9px 11px;text-align:left;border:0;border-radius:7px;background:#fff;color:#18304e;font:600 13px/1.45 HRwalaPoppins,PortalPoppins,DashboardPoppins,Poppins,sans-serif;letter-spacing:normal;text-transform:none;cursor:pointer;transition:background-color .15s ease,color .15s ease}
 @keyframes site-account-dropdown-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
-.site-header-account-dropdown button:hover{background:#e7f1ff;color:#0144ab}
+.design-page .site-header-account-dropdown button:hover,.site-header-account-dropdown button:hover{background:#e7f1ff;color:#0144ab}
+.design-page .site-header-account-dropdown button:focus-visible,.site-header-account-dropdown button:focus-visible{outline:2px solid #0b57d0;outline-offset:1px;background:#e7f1ff;color:#0144ab}
 .site-signout-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(10,28,57,.48)}
 .site-signout-dialog{box-sizing:border-box;width:min(100%,430px);padding:28px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(10,28,57,.22);font-family:HRwalaPoppins,PortalPoppins,sans-serif}
 .site-signout-dialog h2{margin:0 0 10px;color:#101928;font-size:24px;font-weight:700}
