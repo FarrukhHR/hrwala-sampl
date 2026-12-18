@@ -109,7 +109,7 @@ export default function EmployerJobs({
     <section ref={sectionRef} className="employer-jobs" aria-label="Jobs Posted">
       <div ref={fixedTopRef} className="ejobs-fixed-top">
       <header className="ejobs-head">
-        <h2>Jobs Posted</h2>
+        <h2>Jobs Posted <span className="ejobs-total">Total: {jobs.length}</span></h2>
         <div className="ejobs-head-actions">
           <button
             type="button"

@@ -329,6 +329,7 @@
 
 .ecand-modal-body .candidate-profile-quick-actions .ecand-status-pill{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:18px;font-size:12px}
 .ecand-col-download{text-align:center}
+.ecand-total{display:inline-block;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:7px;background:#edf4ff;color:#0144ab;font:600 12px/1.4 DashboardPoppins,sans-serif;letter-spacing:0;white-space:nowrap}
 @media(min-width:801px){
  .employer-candidates .ecand-col-head,.employer-candidates .ecand-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(100px,1fr) 46px 46px 112px;column-gap:12px;align-items:center;padding-left:14px;padding-right:14px}
  .employer-candidates .ecand-status-cell{display:contents}

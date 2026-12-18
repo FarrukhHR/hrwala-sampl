@@ -140,3 +140,4 @@
 .employer-jobs .ejobs-list{padding-top:8px}
 .employer-jobs .ejobs-row{margin:0;padding:18px 14px;box-sizing:border-box}
 .employer-jobs .ejobs-row+.ejobs-row{margin-top:4px}
+.ejobs-total{display:inline-block;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:7px;background:#edf4ff;color:#0144ab;font:600 12px/1.4 DashboardPoppins,sans-serif;letter-spacing:0;white-space:nowrap}

@@ -511,7 +511,7 @@ export default function EmployerCandidates({
         <div className="ecand-main">
           <header className="ecand-head">
             <div className="ecand-head-text">
-              <h2>{selectedJob ? `${selectedJob.jobTitle}${selectedJob.newOnly ? " · New applicants" : ""}` : "All Candidates"}</h2>
+              <h2>{selectedJob ? `${selectedJob.jobTitle}${selectedJob.newOnly ? " · New applicants" : ""}` : "All Candidates"} <span className="ecand-total">{filteredApplications.length === applications.length ? `Total: ${applications.length}` : `${filteredApplications.length} of ${applications.length}`}</span></h2>
               {selectedJob ? (
                 <div className="ecand-job-filter-bar">
                   <span className="ecand-job-category-badge">
