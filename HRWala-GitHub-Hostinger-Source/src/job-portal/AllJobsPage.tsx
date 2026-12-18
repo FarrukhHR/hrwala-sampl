@@ -112,14 +112,14 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     () =>
       jobs.filter((job) => {
         const r = job.record;
-        const text = [job.title, job.company, job.city, r?.skills, r?.technicalSkills, r?.roleSpecs]
+        const text = [job.title, job.company, r?.skills, r?.technicalSkills]
           .join(" ")
           .toLowerCase();
         const has = (source: string | undefined, value: string) =>
           (source || "").toLowerCase().includes(value.toLowerCase());
         return (
           (!search.query.trim() || normalizeSearch(search.query).split(/\s+/).every(term =>
-            normalizeSearch(text).split(/\s+/).some(word => term.length === 1 ? word === term : word.startsWith(term)))) &&
+            normalizeSearch(text).split(/\s+/).some(word => word.startsWith(term)))) &&
           has(job.city, search.city) &&
           has(job.role, applied.role) &&
           has(job.experience, applied.experience) &&
