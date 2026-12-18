@@ -111,22 +111,18 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const filtered = useMemo(
     () => {
-      const terms = normalizeSearch(search.query).split(/\s+/).filter(Boolean);
+      const queryText = normalizeSearch(search.query);
+      const alphabetQuery = /^[\p{L}]$/u.test(queryText);
       const matches = (value: string) => {
-        const words = normalizeSearch(value).split(/\s+/);
-        return terms.every(term => words.some(word => word.startsWith(term)));
+        const text = normalizeSearch(value);
+        if (!queryText) return true;
+        if (alphabetQuery) return text.startsWith(queryText);
+        return text.startsWith(queryText) || text.includes(` ${queryText}`);
       };
-      const titleResults = terms.length ? jobs.filter(job => matches(job.title)) : jobs;
-      const companyResults = titleResults.length ? titleResults : jobs.filter(job => matches(job.company));
-      // Department abbreviations must describe the advertised role/company,
-      // not incidental terms in a hidden skills list.
-      const departmentQuery = /\bf\s*(?:&|and|\/)\s*b\b/i.test(search.query);
-      const candidates = companyResults.length || departmentQuery ? companyResults : jobs.filter(job => matches([job.record?.skills, job.record?.technicalSkills].join(" ")));
+      const titleResults = jobs.filter(job => matches(job.title));
+      const candidates = alphabetQuery || titleResults.length ? titleResults : jobs.filter(job => matches(job.company));
       return candidates.filter((job) => {
         const r = job.record;
-        const text = [job.title, job.company, r?.skills, r?.technicalSkills]
-          .join(" ")
-          .toLowerCase();
         const has = (source: string | undefined, value: string) =>
           (source || "").toLowerCase().includes(value.toLowerCase());
         return (
