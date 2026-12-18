@@ -137,6 +137,6 @@
 }
 
 /* Match the header's inner inset while giving the hover surface breathing room. */
-.employer-jobs .ejobs-list{padding-top:0}
-.employer-jobs .ejobs-row{min-height:64px;margin:0;padding:10px 14px;box-sizing:border-box}
-.employer-jobs .ejobs-row+.ejobs-row{margin-top:0}
+.employer-jobs .ejobs-list{padding-top:8px}
+.employer-jobs .ejobs-row{margin:0;padding:18px 14px;box-sizing:border-box}
+.employer-jobs .ejobs-row+.ejobs-row{margin-top:4px}
