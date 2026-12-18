@@ -604,7 +604,7 @@ export default function EmployerDashboard() {
             setApplications(apps);
             setRemoteAppsReady(true);
           } else {
-            setApplicationsError(appsResult.reason instanceof Error ? appsResult.reason.message : "Candidates could not be loaded. Please retry.");
+            setApplicationsError(applicationsRef.current.length ? "" : "Candidates could not be loaded. Please try again.");
           }
           setJobsLoading(false);
         }
@@ -1171,7 +1171,7 @@ export default function EmployerDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
-          {(activeSection === 2 || activeSection === 3) && applicationsError && <div className="employer-applications-error" role="alert"><p>{applicationsError}</p><button type="button" onClick={() => { setApplicationsError(""); void loadRemoteApplications().then(apps => { setApplications(apps); setRemoteAppsReady(true); }).catch(error => setApplicationsError(error instanceof Error ? error.message : "Candidates could not be loaded.")); }}>Retry loading candidates</button></div>}
+          {(activeSection === 2 || activeSection === 3) && !applications.length && applicationsError && <div className="employer-applications-error" role="alert"><p>{applicationsError}</p><button type="button" onClick={() => { setApplicationsError(""); void loadRemoteApplications().then(apps => { setApplications(apps); setRemoteAppsReady(true); }).catch(() => setApplicationsError(applicationsRef.current.length ? "" : "Candidates could not be loaded. Please try again.")); }}>Retry loading candidates</button></div>}
           <div
             className={`dashboard-content-panel${activeSection === 0 ? " is-active" : ""}`}
             aria-hidden={activeSection !== 0}
