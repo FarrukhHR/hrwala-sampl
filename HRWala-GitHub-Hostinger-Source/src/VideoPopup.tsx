@@ -11,6 +11,7 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const previewRef = useRef<HTMLVideoElement>(null);
+  const previewStartedRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -20,14 +21,13 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
     if (!video) return;
 
     if (!("IntersectionObserver" in window)) {
-      if (!open) void video.play().catch(() => {});
       return () => video.pause();
     }
 
     const observer = new IntersectionObserver(([entry]) => {
       if (open || !entry.isIntersecting) {
         video.pause();
-      } else {
+      } else if (previewStartedRef.current) {
         void video.play().catch(() => {});
       }
     }, { threshold: 0.25 });
@@ -74,7 +74,6 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
         <video
           ref={previewRef}
           src={src}
-          autoPlay
           muted
           loop
           playsInline
@@ -92,6 +91,7 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
           aria-haspopup="dialog"
           onClick={() => {
             setFailed(false);
+            previewStartedRef.current = false;
             setOpen(true);
           }}
         >
