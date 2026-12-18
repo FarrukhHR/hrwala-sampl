@@ -107,10 +107,22 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
   }, []);
   const normalizeSearch = (value: string) => value.toLowerCase()
     .replace(/\bf\s*(?:&|and|\/)\s*b\b/g, "food beverage")
+    .replace(/\bfood\s+(?:and\s+)?beverages?\b/g, "food beverage")
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const filtered = useMemo(
-    () =>
-      jobs.filter((job) => {
+    () => {
+      const terms = normalizeSearch(search.query).split(/\s+/).filter(Boolean);
+      const matches = (value: string) => {
+        const words = normalizeSearch(value).split(/\s+/);
+        return terms.every(term => words.some(word => word.startsWith(term)));
+      };
+      const titleResults = terms.length ? jobs.filter(job => matches(job.title)) : jobs;
+      const companyResults = titleResults.length ? titleResults : jobs.filter(job => matches(job.company));
+      // Department abbreviations must describe the advertised role/company,
+      // not incidental terms in a hidden skills list.
+      const departmentQuery = /\bf\s*(?:&|and|\/)\s*b\b/i.test(search.query);
+      const candidates = companyResults.length || departmentQuery ? companyResults : jobs.filter(job => matches([job.record?.skills, job.record?.technicalSkills].join(" ")));
+      return candidates.filter((job) => {
         const r = job.record;
         const text = [job.title, job.company, r?.skills, r?.technicalSkills]
           .join(" ")
@@ -118,8 +130,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         const has = (source: string | undefined, value: string) =>
           (source || "").toLowerCase().includes(value.toLowerCase());
         return (
-          (!search.query.trim() || normalizeSearch(search.query).split(/\s+/).every(term =>
-            normalizeSearch(text).split(/\s+/).some(word => word.startsWith(term)))) &&
           has(job.city, search.city) &&
           has(job.role, applied.role) &&
           has(job.experience, applied.experience) &&
@@ -128,7 +138,8 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           has(job.type, applied.jobType) &&
           matchesSalary(r?.salaryRange, applied.salary)
         );
-      }),
+      });
+    },
     [jobs, search, applied],
   );
   useEffect(() => setVisible(24), [search, applied]);
