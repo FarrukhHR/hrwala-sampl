@@ -328,3 +328,14 @@
 @media(max-width:800px){.ecand-modal-backdrop{padding:12px}.ecand-modal-dialog{max-height:94dvh}.ecand-modal-body>.candidate-profile-card{padding-top:34px}}
 
 .ecand-modal-body .candidate-profile-quick-actions .ecand-status-pill{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:18px;font-size:12px}
+.ecand-col-download{text-align:center}
+@media(min-width:801px){
+ .employer-candidates .ecand-col-head,.employer-candidates .ecand-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(100px,1fr) 46px 46px 112px;column-gap:12px;align-items:center;padding-left:14px;padding-right:14px}
+ .employer-candidates .ecand-status-cell{display:contents}
+ .employer-candidates .ecand-profile-download-cell{grid-column:3;display:flex;justify-content:center;align-items:center}
+ .employer-candidates .ecand-cv-download-cell{grid-column:4;display:flex;justify-content:center;align-items:center;min-height:32px}
+ .employer-candidates .ecand-status-cell>:last-child{grid-column:5;justify-self:center;width:100%;min-width:0}
+ .employer-candidates .ecand-status-pill{width:100%;justify-content:center}
+ .employer-candidates .ecand-col-head{scrollbar-gutter:stable;overflow-y:auto}
+}
+@media(max-width:800px){.ecand-cv-download-cell:empty{display:none}}
