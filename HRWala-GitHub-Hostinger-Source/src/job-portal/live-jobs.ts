@@ -318,7 +318,8 @@ export async function loadRemoteApplications(): Promise<JobApplication[]> {
       const result = await supabase.from('hrwala_job_applications')
         .select(known ? 'id,job_id,status,kind,cv_path' : '*')
         .order('created_at', { ascending: false }).order('id')
-        .range(offset, offset + 24).returns<ApplicationDatabaseRow[]>();
+        .range(offset, offset + 24)
+        .abortSignal(AbortSignal.timeout(60000)).returns<ApplicationDatabaseRow[]>();
       if (result.error) throw new Error(`Applications could not be loaded: ${result.error.message}`);
       data.push(...(result.data || []));
       if ((result.data?.length || 0) < 25) break;
@@ -330,7 +331,7 @@ export async function loadRemoteApplications(): Promise<JobApplication[]> {
       const missing = (data || []).filter(row => !cached.has(row.id)).map(row => row.id);
       // Fetch full CV/profile payload only for newly added applications.
       for (let offset = 0; offset < missing.length; offset += 100) {
-        const extra = await supabase.from('hrwala_job_applications').select('*').in('id', missing.slice(offset, offset + 100)).returns<ApplicationDatabaseRow[]>();
+        const extra = await supabase.from('hrwala_job_applications').select('*').in('id', missing.slice(offset, offset + 100)).abortSignal(AbortSignal.timeout(60000)).returns<ApplicationDatabaseRow[]>();
         if (extra.error) throw new Error('Applications could not be loaded.');
         for (const row of extra.data || []) cached.set(row.id, applicationFromRow(row));
       }

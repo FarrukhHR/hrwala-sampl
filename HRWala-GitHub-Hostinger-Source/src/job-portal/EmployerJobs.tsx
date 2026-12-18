@@ -152,7 +152,7 @@ export default function EmployerJobs({
                       aria-label={`View ${appliedCount} applications for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job, false)}
                     >
-                      {applicationsReady ? appliedCount : "—"}
+                      {appliedCount}
                     </button>
                   </div>
 
@@ -163,7 +163,7 @@ export default function EmployerJobs({
                       aria-label={`View ${newCount} new applicants for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job, true)}
                     >
-                      {applicationsReady ? newCount : "—"}
+                      {newCount}
                     </button>
                   </div>
 
