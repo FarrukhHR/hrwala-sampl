@@ -141,8 +141,13 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     const root = document.getElementById("root");
     const wasInert = root?.inert;
     if (root) root.inert = true;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Lock the viewport, not body: body overflow creates a new scroll
+    // ancestor and makes the listing's sticky panels jump off screen.
+    const viewport = document.documentElement;
+    const overflow = viewport.style.overflow;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    viewport.style.overflow = "hidden";
     sheet.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (success && e.key === "Tab") { e.preventDefault(); return; }
@@ -183,7 +188,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     document.addEventListener("keydown", key);
     return () => {
       document.removeEventListener("keydown", key);
-      document.body.style.overflow = overflow;
+      viewport.style.overflow = overflow;
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
       if (root) root.inert = !!wasInert;
       previous?.focus({ preventScroll: true });
     };
