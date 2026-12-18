@@ -5,7 +5,7 @@ export async function fetchBuildJobs(apiUrl, apiKey, {fetcher = fetch, timeoutMs
     let rows;
     for (let attempt = 0; attempt < attempts; attempt++) {
       try {
-        const response = await fetcher(`${apiUrl}/rest/v1/hrwala_jobs?select=id,payload,created_at,status&status=eq.Open&order=created_at.desc,id&offset=${offset}&limit=500`, {headers:{apikey:apiKey}, signal:AbortSignal.timeout(timeoutMs)});
+        const response = await fetcher(`${apiUrl}/rest/v1/hrwala_jobs?select=*&status=eq.Open&order=created_at.desc,id&offset=${offset}&limit=500`, {headers:{apikey:apiKey}, signal:AbortSignal.timeout(timeoutMs)});
         if (!response.ok) throw new Error(`Job API status ${response.status}`);
         rows = await response.json();
         if (!Array.isArray(rows)) throw new Error('Invalid jobs response');

@@ -3,6 +3,7 @@ ErrorDocument 404 /404.html
 <IfModule mod_mime.c>
   AddType text/javascript .js .mjs
   AddType text/markdown .md
+  AddDefaultCharset UTF-8
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -18,7 +19,7 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' https://static.figma.com data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflare-dns.com https://dns.google https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; media-src 'self' https: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
 
 <FilesMatch "(^\.(?!well-known)|\.map$)">
@@ -43,6 +44,9 @@ ErrorDocument 404 /404.html
 
   # Redirect legacy login URL
   RewriteRule ^job-portal/login/?$ https://www.hrwala.net/login [R=301,L,QSA]
+
+  # Redirect old city links to the clean landing pages.
+  RewriteRule ^jobs-in-([a-z-]+)/?$ https://www.hrwala.net/jobs/$1 [R=301,L,NC]
 
   # Keep the generated Node renderer internal.
   RewriteRule ^server(?:/|$) - [R=404,L,NC]

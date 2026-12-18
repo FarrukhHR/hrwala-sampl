@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "715441bac7da8ce5c70f32e4d54fa42ca7368be2a7581a7d868c2228844802b5",
-    "lastmod": "2026-12-17T07:36:37.763Z"
+    "hash": "f7ca1df788e006fa80c8baf1ddc5d1e390f192ec2d5d747cf155a7306d15cb6a",
+    "lastmod": "2026-12-18T05:55:30.434Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "0bc5c4350e8d8a64e6127926323971b813f9fc9d76fa384ea8b7a579506a763e",
-    "lastmod": "2026-12-17T07:36:37.764Z"
+    "hash": "0d4f2fbb515557c10cc63d891edaf1ba3c65661394f11b0846be28cbc0186abc",
+    "lastmod": "2026-12-18T05:55:30.435Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -180,51 +180,307 @@
     "lastmod": "2026-12-15T16:44:20.967Z"
   },
   "https://www.hrwala.net/jobs/mall-manager-as-fabric-store-sargodha--1a342305-c551-4c99-b8a0-e6e4ff1cefa3": {
-    "hash": "6687b056397bbc970c96b0ee3547b25f4eff5bc7d2a052b193f579d05439cad6",
-    "lastmod": "2026-12-15T17:16:46.796Z"
+    "hash": "1978d17bb5001ce4d291ae06ebecf21bd7fe54cf56a256826825637a0647292a",
+    "lastmod": "2026-12-17T18:41:02.864Z"
   },
   "https://www.hrwala.net/jobs/ecommerce-operations-manager-talentbridge-consulting-karachi--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6": {
-    "hash": "a4e0bf7838f81b78368468ff7b358b59ea2033a3d4d422d170129038195a8403",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "88decbb3b07245da7116ffe1def78365632befa390ccc5b4e1a94b4c79380d64",
+    "lastmod": "2026-12-17T18:41:02.864Z"
   },
   "https://www.hrwala.net/jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541": {
-    "hash": "e7bf1bff911520f1e38e2c96b87666ec99e03ac557e8123567562cb5f7e87b2d",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "fb086f7786f315e8c6516d259ac8774d30c671ff25a11810d66de94b7f8f18a9",
+    "lastmod": "2026-12-17T18:41:02.865Z"
   },
   "https://www.hrwala.net/jobs/handy-man-peshawarbarracks-peshawar--9c2838c2-0a48-4839-9f4d-602dbf73291a": {
-    "hash": "582502e5a4d50f757feff83682667a092e0cd6251b399da5e8f60d88614562ef",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "f78e59fc191257001c73744c907db7176cfda6e3875030247cdcbefaee1e6e0b",
+    "lastmod": "2026-12-17T18:41:02.865Z"
   },
   "https://www.hrwala.net/jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe": {
-    "hash": "4afa108f12ebfcb5eab8fa2e6e36385c72f47e20cb5b51fd1ee5016b6d944748",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "453add8ae8718246d5415a0a263bc8e350f6652d4f8318d84e6825fa6eb51faa",
+    "lastmod": "2026-12-17T18:41:02.865Z"
   },
   "https://www.hrwala.net/jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b": {
-    "hash": "48b253f6598002c1453cefdf2a00febd6ca99c9c0a9ffa948aa9a5d7540ca89a",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "935f7011535bc0e33925bb72fbe901296179153542355609e7458a2399ed338c",
+    "lastmod": "2026-12-17T18:26:40.634Z"
   },
   "https://www.hrwala.net/jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c": {
-    "hash": "943150980a954960d6d4382c442940d8ab94e30ac458cb154dd49f11f6a3a6e4",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "bf50eca4a29e62bb3b441845e45b43f2c452d30b4a48abf2016229700908bc31",
+    "lastmod": "2026-12-17T18:26:40.634Z"
   },
   "https://www.hrwala.net/jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0": {
-    "hash": "b3d182c170be704c9520aae2d8e5689cedeff9a4dc09cd88ea8ca5fed2127d82",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "8c2c8635e2015b413cb36a578a28e544381a03aad35a7b877171e62eaafb1691",
+    "lastmod": "2026-12-17T18:26:40.634Z"
   },
   "https://www.hrwala.net/jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448": {
-    "hash": "0ff8a19cabddb5bc7259cc7db3a3121fe1527bf452b3a999fa8b03f30bc7e101",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "fd9b5662205773d30666178e4eed48fd3ef10f923f8d9f91930106a0080e4bbf",
+    "lastmod": "2026-12-17T18:26:40.634Z"
   },
   "https://www.hrwala.net/jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f": {
-    "hash": "165ab28f4ff57c840f516c812ca5d4e31d1e3fc5b592a0d34cfcb4aaebb1bc7b",
-    "lastmod": "2026-12-15T17:16:46.797Z"
+    "hash": "caff4788630608ca986464fcbd5935f07014b99ce79df53b11d0640ab9bb7898",
+    "lastmod": "2026-12-17T18:26:40.634Z"
   },
   "https://www.hrwala.net/jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5": {
-    "hash": "bdaaf46ed91444471044c8b1c8e8294e9e6771731f83771ecf12d3cd59e2de47",
-    "lastmod": "2026-12-16T11:59:28.539Z"
+    "hash": "5638852c57fb1ed42df2e0967894f2691d547443ce440df1e8abc135c9f5824e",
+    "lastmod": "2026-12-17T18:41:02.864Z"
   },
   "https://www.hrwala.net/jobs/sales-executive-elaan-marketing-islamabad--b511a7d9-d421-4859-b995-128cdc642648": {
-    "hash": "ecb2a79f93de42bf836a385c84de89f8d63a25039bfbc3f3144bd9a987484f7d",
-    "lastmod": "2026-12-16T18:17:23.128Z"
+    "hash": "f5fe13ede35a6bc33ab7382d7a83b06ee4d08d02850dc206b5d4e4aa3bfed8b5",
+    "lastmod": "2026-12-17T18:41:02.864Z"
+  },
+  "https://www.hrwala.net/jobs/lahore": {
+    "hash": "00afe4145690a2d1bf630567ae81888c5f12984cd54c29abf2afc50c6967fc02",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/karachi": {
+    "hash": "001daa9b0b6354fab9864c325966ddfbee0149be653a61068e525b87f34bde48",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/islamabad": {
+    "hash": "0d11e34cd3d81e626856b7525b4dfb6f60dc55cebfa4dec7ec8899c5ec2680d7",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/rawalpindi": {
+    "hash": "69de82bf637ac27306f0523860280b59e93e5182b5c01bc5df09e45e6aff10ee",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/faisalabad": {
+    "hash": "8eedca1d83dcda0af1a6d749b929d33b17324e60e927c92540581b8769c77f49",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/multan": {
+    "hash": "4d63db6533df9009a637528d5e8cb7f6d6a450d1ae3734423c4d5b4ca84fa694",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/peshawar": {
+    "hash": "409d3547f066d6c2f99bddd17d300bf6cfcff3ccfe6441d28d5bfafd870e5dba",
+    "lastmod": "2026-12-17T18:26:40.630Z"
+  },
+  "https://www.hrwala.net/jobs/quetta": {
+    "hash": "3956a64f590efd9d2e87ca82c268e543991772a2c312b0b473b2da404b693f4d",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/hyderabad": {
+    "hash": "21f7acdff6e9515bbc60806c6df5a948cd1b88ae1d2c5bb3e9e2839cb78356d7",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/hunza": {
+    "hash": "95b0d70486975eb80d186319bceb8754205595b09c52bfbb516bfade1ede6c0a",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/gilgit": {
+    "hash": "41f68d032e8c73fcb498c47ddae9682ceb6860e0950c673c2f6f6eebf8899844",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/skardu": {
+    "hash": "6f178676b68d53e55a61ebedefb7bfecfac36e28c98d5ee28353766e47afc82c",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/muzaffarabad": {
+    "hash": "41d9ffdabad5d19f71b4d5abf8bfc485d14e0ec1097f050111e175f7cbc3243a",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/sukkur": {
+    "hash": "58882e605688258c9f85b0e311b4970e05675426bcd0e712a20c1b3a6c7478ec",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/saudi-arabia": {
+    "hash": "8275926a000645fad77efaf643386bdde23e6f1d41c034398a0177a94611e157",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/bahrain": {
+    "hash": "c9a0339658be271b552070c426f9a7913cb98befb94a4febf9f6b8b77611bd4c",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/qatar": {
+    "hash": "b932b89d5d84e7aa587fef615e0c2622aae460af74a69a58c26a5bf00300d1d8",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/uae": {
+    "hash": "a115d2dbe7a4b2bc902fab8b047c53d2535e5cec437676982f2d1199b9999cec",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/malaysia": {
+    "hash": "b53a4c6e8680bcb5b1b1a7be198ee0fc374c94bb54c6d91afc78d32512e0ce51",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/afghanistan": {
+    "hash": "d4203fb4a312c4ce71556720f80a64abfe4b0b2588ce006f75dd95a131e5b68f",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/remote": {
+    "hash": "67850ba8bcba4e3addcf62e7777129e0b5db06f57a4f99083711c79253ffbe19",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/it": {
+    "hash": "bdede9a73e0189f3f418d20b6d1fcd6d7529c96bf64a461aad55a4d9c7c05980",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/hospitality": {
+    "hash": "1cff22d69066d9c550f532eca37b3277ce0efd004c7d4b5790a30aa8f27d9a7f",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/banking": {
+    "hash": "e9a52be7acf65faa54dddd89d5ab6def0743c3521b6f8d7bdfc7851981ee5202",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/sales": {
+    "hash": "c9ccd57859f04879bfb778bd28df6dd8cbafa813434e7f0fce072f023ec14052",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/real-estate": {
+    "hash": "ea777d56b8706596e66f6765dab24d1e135db1d506bf899289a38a497e4954e7",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/healthcare": {
+    "hash": "dabff118f6d4d4fbdfc73fb752dbc39de58afee11f59ca1f234f78a0c5afd5b8",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/accounting": {
+    "hash": "e0c6444562eaca4c06764f53cae1e00e1d3085d8751aab5b0d65c35f96923d37",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/retail": {
+    "hash": "177d02e3e420b9df29f7b60be5f4d48a6c8f4aa522819948c94ff74ecedf76e9",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/business-development": {
+    "hash": "1f90a9f13580b2caf2ee7f3fec9486d5a60c90947a228f7293c33fdfb44c4f61",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/manufacturing": {
+    "hash": "da1cf43e34ce44cf0a01b2b4a0a3f8ea2f12f423d83006ff53ac57c96678abac",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/recruitment": {
+    "hash": "d93da56635c7083f2a5489f7784744988744cecd4a2fafd62a457b91cbaccdec",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/services": {
+    "hash": "8e64e58dd961b57370fbdb35348bc587aac3a5dfbab03e6e980ea4d6ef73cfff",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/education": {
+    "hash": "55835edf34fcdd7d9b247ce742b315e3bae2c18e4f8b816006c9c09627d744ed",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/insurance": {
+    "hash": "35f781059df6fc007ee8b6f92723e2db8d6de7af481f252bdf6c8957608d3c09",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/n-g-o": {
+    "hash": "b6d9d15ec2c315c3f68d88b9373dbd79bc0589dfc51614808543afaec0331312",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/travel": {
+    "hash": "c59144c2b188b6efa16967a6266c2a7a7aa371dd79491a4800498c8154e7c4c9",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/call-center": {
+    "hash": "b8f2b736f23023723ed41cfddf25c214a72b9ccec3c4c56501082a40eb28cee4",
+    "lastmod": "2026-12-17T18:26:40.631Z"
+  },
+  "https://www.hrwala.net/jobs/construction": {
+    "hash": "a8034fbcdbe063cd08094c38fdc49cbd7c49af552be52ff4747f8d0c65b1a34a",
+    "lastmod": "2026-12-17T18:26:40.632Z"
+  },
+  "https://www.hrwala.net/jobs/bpo": {
+    "hash": "30bbcc1c9b2d22d24feadecfa2b92f9cfaf96cebee341ba9952ec4323074cb0b",
+    "lastmod": "2026-12-17T18:26:40.632Z"
+  },
+  "https://www.hrwala.net/jobs/consultants": {
+    "hash": "61a3c17c5b052f6b93770832d65b24b26197f3b22b01478a2021506a730a34dc",
+    "lastmod": "2026-12-17T18:26:40.632Z"
+  },
+  "https://www.hrwala.net/jobs/electronics": {
+    "hash": "5578d3e39c01f36144165ddb55eb97b1603ee9aaa0ab88a1b377addc6ed69e9c",
+    "lastmod": "2026-12-17T18:26:40.632Z"
+  },
+  "https://www.hrwala.net/jobs/manager-sales-b2b-b2c-corporate-magnus-mall-top-city-islamabad--d8b537aa-00fe-4bb1-a662-77b83af40616": {
+    "hash": "e48512325c1fa8606ee03c2e49c80ed1a2cfc7279318ae0bf54c1c90350c21cb",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/gm-real-estate-magnus-mall-top-city-lahore--57354bad-a549-4c90-bc29-c68ae148633e": {
+    "hash": "be62c1b2932470b67a2a7617792fa1f678131eb305fa118b215e606cb4ecab08",
+    "lastmod": "2026-12-17T18:26:40.632Z"
+  },
+  "https://www.hrwala.net/jobs/tandoorchi-faletties-residences-top-city-islamabad-islamabad--4aa60a18-0003-4fd7-aa9c-049274dbde12": {
+    "hash": "c5d8884f6ef4991c411cd70e5a5a6779aff35a7dbdfd78e483ff0dd06995548c",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/r-m-engineer-faletties-residences-top-city-islamabad-islamabad--c9bbd311-e452-4b05-bb9b-da0279e82d2e": {
+    "hash": "2c07ecf4c17eec0a2e48ca6329c81808c7df0bc41cc84aedb82024cc43575185",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/restaurant-manager-faletties-residences-top-city-islamabad-islamabad--a056ebd9-8d91-47fc-8e38-1771aeb9faa5": {
+    "hash": "3e63b702b33c112c9c87deae37bba1608ad4a9f50bedb6e167d801d3d617c1af",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/guest-service-officer-faletties-residences-top-city-islamabad-islamabad--0408c04c-31b6-4d56-8d57-f081c75ca5be": {
+    "hash": "53f8c39335ecfb52e13b7fde90df63cc33b317be091f3494bfc047c328727e3d",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/duty-manager-faletties-residences-top-city-islamabad-islamabad--a9eeefe3-4cf5-40fa-b656-bc46a4922055": {
+    "hash": "54eb1de98c2e952722a5ab0526039e38bcaa6e9aee98f6adcd6a6d3353bebec5",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/ai-automation-specialist-scaleup-connect-karachi-central--299378d5-96f0-4e7d-9480-6a23b16a00ca": {
+    "hash": "fda82dca5e523a08abf8ef725684a84972df04d4e199b873f8ae73c01f882521",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599": {
+    "hash": "eb8892089068ba6e77dd8d466647c2cbf8ee1b066824d73f236c4b6a84fe4df9",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/restaurant-cashier-howdy-group-pakistan-lahore--37b730ff-2808-47ab-8e7a-91d4d236d642": {
+    "hash": "e7d8fe2bfacc2073529171af69d9a5a1e15081b261dce35f2210d4acf18a5453",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/chief-financial-officer-howdy-group-pakistan-lahore--e55bc993-4f25-4943-bcf3-1ddb1fc56612": {
+    "hash": "5c99411b52dd14b72371114c75dad946a44dccf718bc9b3c8911047f13926fcd",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/head-of-marketing-howdy-group-pakistan-lahore--65acaaa9-0da3-486a-9a0c-1c2cee1f75fa": {
+    "hash": "d4582c8a9078ac4489bb54661973c28189f0c1acb46590e5bb0f517a001e67f2",
+    "lastmod": "2026-12-17T18:41:02.863Z"
+  },
+  "https://www.hrwala.net/jobs/catering-manager-howdy-group-pakistan-lahore--8e7fb12a-ed03-4e3f-8447-fb0a5271d03d": {
+    "hash": "0e700c2dbccadc94c78bfaf4527caf440fb9d1840628fdde4ae4827e22c8e999",
+    "lastmod": "2026-12-17T18:41:02.864Z"
+  },
+  "https://www.hrwala.net/jobs/operations-manager-howdy-group-pakistan-faisalabad--53eef91b-f965-4c33-a35d-81922fb19d0e": {
+    "hash": "a9b970e5b09d47382fdcffb3180c0cf6fc4f8ebf4463c9d8889f04d61c69b88f",
+    "lastmod": "2026-12-17T18:41:02.864Z"
+  },
+  "https://www.hrwala.net/jobs/chief-security-officer-khoj-resorts-allana-hub--ff8b8929-2a0a-4ef2-99f7-725b77edf585": {
+    "hash": "470d12968f2d6652be9b930474b34438179c10ba6225d5cbf0bdd290a5475907",
+    "lastmod": "2026-12-17T18:41:02.864Z"
+  },
+  "https://www.hrwala.net/jobs/sales-executive-magnus-mall-top-city-islamabad--c1a03279-b01a-4fc7-8e26-d1958f1116af": {
+    "hash": "0458356454f6b228c8996519fa8dd76dad38b09363d28f9858103652e7451f07",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/assistant-manager-sales-b2b-b2c-magnus-mall-top-city-islamabad--4d05b8a5-7a35-4c99-a524-c7eb04a58cd3": {
+    "hash": "f1fdf6060f6455e659f7ba317b8819e969a4489b345e1f3d26060d3e6bafc82f",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e": {
+    "hash": "be76b82233191fd46ac348ae7a27fd5335a02f27589f42a57732a0b2dbc3a857",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/assistant-manager-business-development-magnus-mall-top-city-islamabad--83330c55-7fa9-4bbc-aa52-407abbbca72e": {
+    "hash": "1cf44021ec3bf2466b83f228cb05e82a7cfebfd145e4ca6490618888ff9c5210",
+    "lastmod": "2026-12-17T18:41:02.861Z"
+  },
+  "https://www.hrwala.net/jobs/manager-business-development-magnus-mall-top-city-islamabad--d369cd65-f5e7-4cc1-b3e6-9e11f448d80c": {
+    "hash": "c75efcac92afc1ddf35999523c8a703f67b581cd24c1c629afcc15049474fa18",
+    "lastmod": "2026-12-17T18:41:02.862Z"
+  },
+  "https://www.hrwala.net/jobs/hotel-sunway-murree-hotel-sunway-murree-murree--2180956a-bfc3-42ff-bee5-63dd10393fb9": {
+    "hash": "92979ca5007ecd5b55ed0ec8db99f87740f662b48d0c94f8e28ba185cdfc69e8",
+    "lastmod": "2026-12-18T05:55:30.437Z"
+  },
+  "https://www.hrwala.net/jobs/executive-secretary-magnus-mall-top-city-islamabad--1ec0e852-5d28-418e-8d86-08569128d994": {
+    "hash": "6ef3768c5698f7da58cce07e8c9c32fa14b5f1add7a739d2c1d7cb56b487862d",
+    "lastmod": "2026-12-18T05:55:30.437Z"
   }
 }

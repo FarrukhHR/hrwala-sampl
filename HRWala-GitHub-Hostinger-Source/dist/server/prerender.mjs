@@ -435,7 +435,7 @@ var excludedPublicJobIds = /* @__PURE__ */ new Set(["a5dfe0bc-c1ba-481c-8e18-a76
 function jobFromRecord(record, featured = false) {
 	return {
 		id: record.id,
-		title: record.jobTitle,
+		title: record.jobTitle.replace(/\bR&M Engineeer\b/gi, "R&M Engineer").replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist"),
 		company: record.companyName,
 		city: record.country ? `${record.country}${record.location ? ` · ${record.location}` : ""}` : record.location,
 		featured,
@@ -1567,9 +1567,12 @@ function jobWorkMode(jobType, location) {
 	return "On-site";
 }
 // src/job-portal/job-seo.ts
+function cleanJobTitle(title) {
+	return title.replace(/\bR&M Engineeer\b/gi, "R&M Engineer").replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist");
+}
 function jobPath(job) {
 	return `/jobs/${[
-		job.jobTitle,
+		cleanJobTitle(job.jobTitle),
 		job.companyName,
 		job.location
 	].join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150)}--${encodeURIComponent(job.id)}`;
@@ -1582,6 +1585,13 @@ function jobIdFromPath(path) {
 	}
 }
 function jobSchema(job) {
+	const html = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+	const description = [
+		job.roleSpecs && (/<[a-z][^>]*>/i.test(job.roleSpecs) ? job.roleSpecs : `<p>${html(job.roleSpecs)}</p>`),
+		job.experienceYears && `<p>Experience: ${html(job.experienceYears)}</p>`,
+		job.education && `<p>Education: ${html(job.education)}</p>`,
+		job.skills && `<p>Skills: ${html(job.skills)}</p>`
+	].filter(Boolean).join("");
 	const salary = job.salaryRange?.replace(/,/g, "").match(/\d+(?:\.\d+)?/g)?.map(Number);
 	const type = {
 		"Full-time": "FULL_TIME",
@@ -1594,10 +1604,10 @@ function jobSchema(job) {
 	return {
 		"@context": "https://schema.org",
 		"@type": "JobPosting",
-		title: job.jobTitle,
-		description: job.roleSpecs,
+		title: cleanJobTitle(job.jobTitle),
+		description,
 		datePosted: job.postedAt,
-		...job.timeline ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
+		.../^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "") ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
 		hiringOrganization: {
 			"@type": "Organization",
 			name: job.companyName
@@ -1613,7 +1623,7 @@ function jobSchema(job) {
 			address: {
 				"@type": "PostalAddress",
 				addressLocality: job.location || void 0,
-				addressCountry: job.country || "Pakistan"
+				addressCountry: !job.country || job.country.toLowerCase() === "pakistan" ? "PK" : job.country
 			}
 		} },
 		...type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {},
@@ -3906,8 +3916,8 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 	}, [path]);
 	useEffect(() => {
 		if (!job) return;
-		document.title = `${job.jobTitle} at ${job.companyName} | HRwala`;
-		const description = `${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
+		document.title = `${cleanJobTitle(job.jobTitle)} at ${job.companyName} | HRwala`;
+		const description = `${cleanJobTitle(job.jobTitle)} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
 		document.querySelector("meta[name=\"description\"]")?.setAttribute("content", description);
 		for (const property of ["og:title", "twitter:title"]) document.querySelector(`meta[property="${property}"],meta[name="${property}"]`)?.setAttribute("content", document.title);
 		for (const property of ["og:description", "twitter:description"]) document.querySelector(`meta[property="${property}"],meta[name="${property}"]`)?.setAttribute("content", description);
@@ -3935,7 +3945,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 					role: "alert",
 					children: "Unable to load this job. Please try again."
 				}) : !job ? /* @__PURE__ */ jsxs("article", { children: [/* @__PURE__ */ jsx("h1", { children: "Job unavailable" }), /* @__PURE__ */ jsx("p", { children: "This job is closed, expired or no longer available." })] }) : /* @__PURE__ */ jsxs("article", { children: [
-					/* @__PURE__ */ jsx("h1", { children: job.jobTitle }),
+					/* @__PURE__ */ jsx("h1", { children: cleanJobTitle(job.jobTitle) }),
 					/* @__PURE__ */ jsxs("p", { children: [
 						job.companyName,
 						" | ",
@@ -3975,6 +3985,312 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 				onClose: () => setApply(false)
 			})
 		]
+	});
+}
+// src/job-portal/public-content.ts
+var publicPages = [
+	{
+		path: "/about",
+		title: "About HRwala",
+		description: "HRwala connects candidates and employers in Pakistan with recruitment tools and HR services.",
+		sections: [{
+			heading: "People, careers and workplaces",
+			text: "HRwala.net brings job search, employer hiring tools and HR services together. Candidates can build a profile, upload a CV and apply for opportunities. Employers can post jobs, review applications and communicate with applicants."
+		}, {
+			heading: "Explore our services",
+			text: "Visit Discover for HR software, recruitment support, certifications and our team. For questions about an opportunity, contact the employer through your application conversation."
+		}]
+	},
+	{
+		path: "/contact",
+		title: "Contact HRwala",
+		description: "Contact the HRwala team for account help, recruitment and HR service enquiries.",
+		sections: [{
+			heading: "Talk to our team",
+			text: "Visit 9B-Commerical, Bahria Town, Lahore. Email hello@hrwala.net or contact +92 305 5243737 for account support, employer enquiries and HR services. Include the job title or a description of the problem. Never send passwords or verification codes."
+		}, {
+			heading: "Job and account concerns",
+			text: "If a vacancy appears misleading or a message asks for payment or sensitive information, report the job and employer name to hello@hrwala.net. Avoid sending identity documents until you have checked who is requesting them."
+		}]
+	},
+	{
+		path: "/privacy-policy",
+		title: "Privacy Policy",
+		description: "How HRwala uses account, profile, CV and application information.",
+		sections: [
+			{
+				heading: "Information you provide",
+				text: "HRwala processes the email address and account details you enter, profile information, photos, uploaded CVs, employer profiles, job posts, applications and messages. Provide only information needed for your job search or hiring activity."
+			},
+			{
+				heading: "How information is used and shared",
+				text: "Information supports account access, email verification, profiles, job publishing, applications and conversations. When you send your profile or CV to an employer, that employer receives the submitted information. Your selected profile visibility and contact settings control the options available in your account. Hosting, authentication and storage providers process data to operate these features."
+			},
+			{
+				heading: "Your choices",
+				text: "You can edit profile information and privacy preferences in your dashboard. Use Account & Privacy to manage your account, or email hello@hrwala.net about access, correction or deletion. Records may need to be retained to resolve disputes or meet applicable obligations. Do not share your password or email verification code."
+			},
+			{
+				heading: "Messaging Safety & Restricted Contact Sharing",
+				text: "To protect candidates and employers from off-platform spam, harassment, identity theft, and fake recruitment fees, HRwala automatically checks job-application messages for restricted personal details. Sharing or requesting phone numbers, WhatsApp numbers, personal email addresses, external social or chat links, CNIC numbers, OTP or verification codes, and fee or wallet transfers is automatically masked and blurred for both parties with a policy violation notice. Keep recruitment communication inside your HRwala Messages tab."
+			},
+			{
+				heading: "Browser storage and questions",
+				text: "The site uses browser storage for login sessions, remembered preferences and drafts. Clearing browser storage can remove locally saved drafts and uploads. Contact hello@hrwala.net with privacy questions. This policy should be reviewed whenever data collection or third-party integrations change."
+			}
+		]
+	},
+	{
+		path: "/terms",
+		title: "Terms & Conditions",
+		description: "Terms and policies for using HRwala job search, hiring and messaging features.",
+		sections: [
+			{
+				heading: "Using HRwala",
+				text: "Use an email address you control and provide accurate information. Keep your account credentials private. Use the platform for lawful job search, recruitment and professional communication."
+			},
+			{
+				heading: "Messaging & Anti-Off-Platform Contact Policy",
+				text: "Employers and employees must communicate through HRwala Messages during application screening. Sharing or requesting WhatsApp numbers, personal phone numbers, personal email addresses, external chat or social media handles, CNIC numbers, account passwords, OTP verification codes, or job/registration fees inside conversations is strictly against HRwala policies. Messages that violate this rule are automatically blurred on both sides and flagged with a policy violation warning. Repeated attempts to bypass platform policies may result in messaging restrictions or account suspension."
+			},
+			{
+				heading: "Jobs, applications and communication",
+				text: "Employers are responsible for the accuracy of their vacancies and hiring communications. Candidates are responsible for the information they submit. Do not post misleading jobs, impersonate others, distribute harmful files, send spam or request verification codes. Review opportunities independently; a listing does not guarantee employment."
+			},
+			{
+				heading: "Platform access",
+				text: "Features can change as the service develops. Report suspected abuse or account issues to hello@hrwala.net. HRwala may restrict misuse of the platform. These terms do not replace any employment agreement between a candidate and an employer."
+			}
+		]
+	},
+	{
+		path: "/blog",
+		title: "Career Guides",
+		description: "Practical CV and interview guides for job seekers in Pakistan.",
+		sections: [{
+			heading: "Build your next opportunity",
+			text: "Read our practical guides to writing a clear CV and preparing for an interview. Start with a job description, identify the employer's requirements and present relevant evidence from your own work."
+		}]
+	},
+	{
+		path: "/blog/write-a-cv-pakistan",
+		title: "How to Write a Clear CV for Jobs in Pakistan",
+		description: "A practical guide to CV structure, skills, experience and a readable job application.",
+		sections: [
+			{
+				heading: "Start with the essentials",
+				text: "Add your name, a working email, phone number and city. Include a short summary tailored to the role. Avoid unnecessary identity numbers, financial details and unrelated personal information."
+			},
+			{
+				heading: "Show relevant experience",
+				text: "List your most recent role first. Include the employer, designation and dates, then describe what you did and the result. Use numbers only when you can support them. For an early-career application, include projects, internships or volunteering that show the required skills."
+			},
+			{
+				heading: "Make education and skills easy to scan",
+				text: "State your qualification, institution and completion year accurately. Group relevant skills together and describe tools you have actually used. Check spelling and dates, use consistent headings and export a readable PDF."
+			},
+			{
+				heading: "Tailor each application",
+				text: "Compare your CV with the job requirements. Put the most relevant evidence near the top, use an informative file name and check the final PDF on a phone before sending it. On HRwala, choose Send CV when you want the employer to receive your uploaded document."
+			}
+		]
+	},
+	{
+		path: "/blog/prepare-for-job-interview",
+		title: "How to Prepare for a Job Interview",
+		description: "Prepare examples, questions and practical arrangements before your next interview.",
+		sections: [
+			{
+				heading: "Understand the opportunity",
+				text: "Read the job description and research the employer using its official channels. Write down the main responsibilities and prepare a short explanation of how your experience matches them."
+			},
+			{
+				heading: "Prepare specific examples",
+				text: "Choose examples of a problem you solved, teamwork and a skill relevant to the role. Explain the situation, your responsibility, the action you took and what happened. Be honest about what you learned and what you would improve."
+			},
+			{
+				heading: "Plan the conversation",
+				text: "Prepare questions about the work, team, expectations and hiring process. For an online interview, test your audio, connection and camera. For an in-person interview, confirm the location and time in advance."
+			},
+			{
+				heading: "Follow up professionally",
+				text: "Confirm agreed next steps and respond clearly to requests. Keep a record of the role and the people you spoke with. Do not pay an unknown recruiter or share private codes in response to an interview invitation."
+			}
+		]
+	}
+];
+var cityPages = [
+	"Lahore",
+	"Karachi",
+	"Islamabad",
+	"Rawalpindi",
+	"Faisalabad",
+	"Multan",
+	"Peshawar",
+	"Quetta",
+	"Hyderabad",
+	"Hunza",
+	"Gilgit",
+	"Skardu",
+	"Muzaffarabad",
+	"Sukkur",
+	"Saudi Arabia",
+	"Bahrain",
+	"Qatar",
+	"UAE",
+	"Malaysia",
+	"Afghanistan",
+	"Remote"
+].map((city) => ({
+	path: `/jobs/${city.toLowerCase().replace(/\s+/g, "-")}`,
+	city,
+	title: city === "Remote" ? "Remote Jobs in Pakistan" : `Jobs in ${city}`
+}));
+var sectorPages = [
+	{
+		slug: "it",
+		sector: "Information Technology",
+		title: "IT Jobs"
+	},
+	{
+		slug: "hospitality",
+		sector: "Hospitality",
+		title: "Hospitality Jobs"
+	},
+	{
+		slug: "banking",
+		sector: "Banking",
+		title: "Banking Jobs"
+	},
+	{
+		slug: "sales",
+		sector: "Sales",
+		title: "Sales Jobs"
+	},
+	{
+		slug: "real-estate",
+		sector: "Real Estate",
+		title: "Real Estate Jobs"
+	},
+	{
+		slug: "healthcare",
+		sector: "Healthcare",
+		title: "Healthcare Jobs"
+	},
+	{
+		slug: "accounting",
+		sector: "Accounting",
+		title: "Accounting Jobs"
+	},
+	{
+		slug: "retail",
+		sector: "Retail",
+		title: "Retail Jobs"
+	},
+	...[
+		"Business Development",
+		"Manufacturing",
+		"Recruitment",
+		"Services",
+		"Education",
+		"Insurance",
+		"N.G.O.",
+		"Travel",
+		"Call Center",
+		"Construction",
+		"BPO",
+		"Consultants",
+		"Electronics"
+	].map((sector) => ({
+		slug: sector.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+		sector,
+		title: `${sector} Jobs`
+	}))
+].map((page) => ({
+	...page,
+	path: `/jobs/${page.slug}`
+}));
+// src/job-portal/JobLandingPage.tsx
+function JobLandingPage({ path, initialJobs = readPrerenderJobs() }) {
+	const city = cityPages.find((page) => page.path === path);
+	const sector = sectorPages.find((page) => page.path === path);
+	const [jobs, setJobs] = useState(initialJobs);
+	useEffect(() => {
+		const controller = new AbortController();
+		listPublicJobs(controller.signal).then(setJobs).catch(() => {});
+		return () => controller.abort();
+	}, []);
+	const matching = useMemo(() => jobs.filter((job) => {
+		if (city) return city.city === "Remote" ? Boolean(job.remote) : [job.city, job.record?.country || ""].some((value) => value.toLowerCase().includes(city.city.toLowerCase()));
+		if (sector) return [
+			job.sector,
+			job.role,
+			job.title
+		].some((value) => value.toLowerCase().includes(sector.sector.toLowerCase()) || sector.slug === "it" && /\b(it|software|technology)\b/i.test(value));
+		return false;
+	}), [
+		jobs,
+		city,
+		sector
+	]);
+	const title = city?.title || sector?.title || "Jobs";
+	return /* @__PURE__ */ jsxs("div", {
+		className: "job-portal-page",
+		children: [/* @__PURE__ */ jsx(PublicPageHeader, {}), /* @__PURE__ */ jsxs("main", {
+			className: "public-content-page",
+			children: [
+				/* @__PURE__ */ jsxs("nav", {
+					"aria-label": "Breadcrumb",
+					children: [
+						/* @__PURE__ */ jsx("a", {
+							href: "/",
+							children: "Home"
+						}),
+						" / ",
+						/* @__PURE__ */ jsx("a", {
+							href: "/jobs",
+							children: "Jobs"
+						}),
+						" / ",
+						title
+					]
+				}),
+				/* @__PURE__ */ jsxs("article", { children: [
+					/* @__PURE__ */ jsx("h1", { children: title }),
+					/* @__PURE__ */ jsxs("p", { children: [
+						"Explore current ",
+						title.toLowerCase(),
+						" on HRwala.net. Compare each role's requirements, salary and deadline before applying."
+					] }),
+					/* @__PURE__ */ jsx("h2", { children: "Open positions" }),
+					matching.length ? /* @__PURE__ */ jsx("ul", { children: matching.map((job) => /* @__PURE__ */ jsxs("li", { children: [
+						/* @__PURE__ */ jsx("a", {
+							href: job.record ? jobPath(job.record) : "/jobs",
+							children: cleanJobTitle(job.title)
+						}),
+						" at ",
+						job.company,
+						" — ",
+						job.city
+					] }, job.id)) }) : /* @__PURE__ */ jsxs("p", { children: [
+						"No open positions here right now. ",
+						/* @__PURE__ */ jsx("a", {
+							href: "/jobs",
+							children: "Browse all jobs"
+						}),
+						"."
+					] })
+				] }),
+				/* @__PURE__ */ jsx("nav", {
+					className: "public-content-links",
+					"aria-label": "Browse more jobs",
+					children: [...cityPages.slice(0, 5), ...sectorPages].filter((page) => page.path !== path).map((page) => /* @__PURE__ */ jsx("a", {
+						href: page.path,
+						children: page.title
+					}, page.path))
+				})
+			]
+		})]
 	});
 }
 // src/ProfileVideoPlayer.tsx
@@ -6535,9 +6851,13 @@ function Desktop1({ className }) {
 				}), /* @__PURE__ */ jsx("div", {
 					className: "-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Medium'] justify-center leading-[0] left-[calc(50%-12.06px)] not-italic text-[12.235px] text-center text-white top-[7678.18px] tracking-[-0.2447px] w-[258.824px]",
 					"data-node-id": "299:19",
-					children: /* @__PURE__ */ jsx("p", {
+					children: /* @__PURE__ */ jsxs("p", {
 						className: "leading-[19.765px]",
-						children: "© 2015 HRwala.net. All rights reserved."
+						children: [
+							"© ",
+							(/* @__PURE__ */ new Date()).getFullYear(),
+							" HRwala.net. All rights reserved."
+						]
 					})
 				})]
 			}),
@@ -10844,7 +11164,7 @@ var featuredEmployees = [
 	[
 		"Fatma Tariq",
 		"Fatma Tariq.mp4",
-		"Fashion marketing and merchandising graduate with social content experience at LAAM, blending trend insight, data skills, and a self-taught artistÃ¢â‚¬â„¢s creative eye."
+		"Fashion marketing and merchandising graduate with social content experience at LAAM, blending trend insight, data skills, and a self-taught artist's creative eye."
 	],
 	[
 		"Imaan Rao",
@@ -11665,7 +11985,7 @@ function Modal({ title, onClose, children }) {
 				className: "jp-close",
 				"aria-label": "Close dialog",
 				onClick: onClose,
-				children: "Ãƒâ€”"
+				children: "×"
 			}),
 			/* @__PURE__ */ jsx("h2", {
 				id: "jp-modal-title",
@@ -11734,7 +12054,7 @@ function InquiryForm({ subject }) {
 			/* @__PURE__ */ jsx("button", {
 				className: "jp-primary",
 				disabled: busy || success,
-				children: busy ? "SubmittingÃ¢â‚¬Â¦" : success ? "Submitted" : "Send inquiry"
+				children: busy ? "Submitting…" : success ? "Submitted" : "Send inquiry"
 			}),
 			/* @__PURE__ */ jsx("p", {
 				role: "status",
@@ -11745,6 +12065,18 @@ function InquiryForm({ subject }) {
 	})] });
 }
 function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
+	const featuredTrack = useRef(null);
+	useEffect(() => {
+		const track = featuredTrack.current;
+		const original = track?.querySelector(".jp-employee-set");
+		if (!track || !original || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const clone = original.cloneNode(true);
+		clone.setAttribute("aria-hidden", "true");
+		clone.setAttribute("inert", "");
+		clone.querySelectorAll("a, button, [tabindex]").forEach((element) => element.tabIndex = -1);
+		track.appendChild(clone);
+		return () => clone.remove();
+	}, []);
 	const [heroIndex, setHeroIndex] = useState(0);
 	const [heroLeaving, setHeroLeaving] = useState(false);
 	const wordMeasure = useRef(null);
@@ -12137,7 +12469,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										className: "jp-primary",
 										onClick: () => setModal({
 											kind: "contact",
-											subject: "Post a Job Ã¢â‚¬â€ Employer inquiry"
+											subject: "Post a Job — Employer inquiry"
 										}),
 										children: "Post a Job"
 									}),
@@ -12294,7 +12626,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						/* @__PURE__ */ jsxs("div", {
 							className: "jp-result-status",
 							role: "status",
-							children: [loadError || (searched ? `${filtered.length} matching ${filtered.length === 1 ? "job" : "jobs"}${search.city ? ` Ã‚· ${search.city}` : ""}${browse ? ` Ã‚· ${browse.value}` : ""}` : ""), searched && /* @__PURE__ */ jsx("button", {
+							children: [loadError || (searched ? `${filtered.length} matching ${filtered.length === 1 ? "job" : "jobs"}${search.city ? ` · ${search.city}` : ""}${browse ? ` · ${browse.value}` : ""}` : ""), searched && /* @__PURE__ */ jsx("button", {
 								type: "button",
 								onClick: reset,
 								children: "Clear filters"
@@ -12355,9 +12687,9 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						"aria-label": `Featured employees row ${row + 1}`,
 						children: /* @__PURE__ */ jsx("div", {
 							className: "jp-employee-track",
-							children: [0, 1].map((copy) => /* @__PURE__ */ jsx("div", {
+							ref: featuredTrack,
+							children: /* @__PURE__ */ jsx("div", {
 								className: "jp-employee-set",
-								"aria-hidden": copy === 1,
 								children: featuredEmployees.slice(row * 6, row * 6 + 6).map((employee) => {
 									const [name, roleOrVideo, imageOrDescription, oldDescription] = employee;
 									const videoFile = typeof roleOrVideo === "string" && roleOrVideo.toLowerCase().endsWith(".mp4") ? roleOrVideo : void 0;
@@ -12371,7 +12703,6 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 												href: "https://www.linkedin.com/in/hussain-raza-508611336",
 												target: "_blank",
 												rel: "noopener noreferrer",
-												tabIndex: copy === 1 ? -1 : void 0,
 												"aria-label": "Hussain Raza ki LinkedIn profile"
 											}),
 											/* @__PURE__ */ jsxs("div", {
@@ -12403,7 +12734,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										]
 									}, name);
 								})
-							}, copy))
+							})
 						})
 					}, row))]
 				})
@@ -12446,7 +12777,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 												required: true
 											}), /* @__PURE__ */ jsx("button", {
 												disabled: newsletterBusy,
-												children: newsletterBusy ? "SendingÃ¢â‚¬Â¦" : "Subscribe"
+												children: newsletterBusy ? "Sending…" : "Subscribe"
 											})]
 										}),
 										/* @__PURE__ */ jsx("p", {
@@ -12464,7 +12795,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 											id: "jp-disclaimer-title",
 											children: "Disclaimer"
 										}),
-										/* @__PURE__ */ jsx("p", { children: "By signing-in / Loging-in and checking the empty box, to the following:" }),
+										/* @__PURE__ */ jsx("p", { children: "By signing in / logging in and checking the box, you agree to the following:" }),
 										/* @__PURE__ */ jsxs("ol", { children: [
 											/* @__PURE__ */ jsx("li", { children: "I voluntarily share my CV, photo, contact details." }),
 											/* @__PURE__ */ jsx("li", { children: "My 30-second video may be publicly displayed." }),
@@ -12475,7 +12806,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 											/* @__PURE__ */ jsx("li", { children: "hrwala.net does not guarantee jobs, hiring." }),
 											/* @__PURE__ */ jsx("li", { children: "I may withdraw consent and delete data anytime." }),
 											/* @__PURE__ */ jsx("li", { children: "Data may be stored on servers outside Pakistan." }),
-											/* @__PURE__ */ jsx("li", { children: "hrwala.net isnÃ¢â‚¬â„¢t liable for third-party conduct or misuse." })
+											/* @__PURE__ */ jsx("li", { children: "hrwala.net isn't liable for third-party conduct or misuse." })
 										] })
 									]
 								})
@@ -12506,27 +12837,15 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						}),
 						/* @__PURE__ */ jsxs("div", {
 							className: "jp-footer-links",
-							children: [/* @__PURE__ */ jsx("h3", { children: "City" }), areaCities.map((c) => /* @__PURE__ */ jsxs("button", {
-								type: "button",
-								onClick: () => {
-									setCity(c);
-									setQuery("");
-									setSearch({
-										query: "",
-										city: c
-									});
-									setBrowse(null);
-									setSearched(true);
-									scrollResults();
-								},
+							children: [/* @__PURE__ */ jsx("h3", { children: "City" }), areaCities.map((c) => /* @__PURE__ */ jsxs("a", {
+								href: cityPages.find((page) => page.city === c)?.path || "/jobs",
 								children: ["Jobs in ", c]
 							}, c))]
 						}),
 						/* @__PURE__ */ jsxs("div", {
 							className: "jp-footer-links",
-							children: [/* @__PURE__ */ jsx("h3", { children: "Sector" }), sectors.slice(0, 14).map((s) => /* @__PURE__ */ jsxs("button", {
-								type: "button",
-								onClick: () => quickSearch(s),
+							children: [/* @__PURE__ */ jsx("h3", { children: "Sector" }), sectors.slice(0, 14).map((s) => /* @__PURE__ */ jsxs("a", {
+								href: sectorPages.find((page) => page.sector === s)?.path || "/jobs",
 								children: [s === "Information Technology" ? "IT" : s, " Jobs"]
 							}, s))]
 						}),
@@ -12636,9 +12955,13 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 							}, country))]
 						})
 					]
-				}), /* @__PURE__ */ jsx("p", {
+				}), /* @__PURE__ */ jsxs("p", {
 					className: "jp-copyright",
-					children: "© 2015 HRwala.net. All rights reserved."
+					children: [
+						"© ",
+						(/* @__PURE__ */ new Date()).getFullYear(),
+						" HRwala.net. All rights reserved."
+					]
 				})]
 			}),
 			modal?.kind === "job" && /* @__PURE__ */ jsx(JobPreviewSheet, {
@@ -12654,7 +12977,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	});
 }
 // src/job-portal/AtsFilters.tsx
-function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, onKeywordsChange, onApply, onClear }) {
+function AtsFilters({ fields, coreFields, qualificationFields, keywords = "", activeCount, onKeywordsChange, onApply, onClear }) {
 	return /* @__PURE__ */ jsxs("aside", {
 		className: "jobs-filters",
 		"aria-label": "ATS Filters",
@@ -12669,9 +12992,12 @@ function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, on
 				event.preventDefault();
 				onApply();
 			},
-			children: [/* @__PURE__ */ jsxs("div", {
+			children: [/* @__PURE__ */ jsx("div", {
 				className: "jobs-filters-body",
-				children: [
+				children: fields ? /* @__PURE__ */ jsx("div", {
+					className: "jobs-filter-fields",
+					children: fields
+				}) : /* @__PURE__ */ jsxs(Fragment, { children: [
 					/* @__PURE__ */ jsxs("div", {
 						className: "jobs-filter-group",
 						children: [/* @__PURE__ */ jsx("p", {
@@ -12700,11 +13026,11 @@ function AtsFilters({ coreFields, qualificationFields, keywords, activeCount, on
 								className: keywords.trim() ? "is-active" : void 0,
 								value: keywords,
 								placeholder: "e.g. Figma, React, Sales...",
-								onChange: (event) => onKeywordsChange(event.target.value)
+								onChange: (event) => onKeywordsChange?.(event.target.value)
 							})]
 						})
 					})
-				]
+				] })
 			}), /* @__PURE__ */ jsxs("div", {
 				className: "jobs-filter-actions",
 				children: [/* @__PURE__ */ jsx("button", {
@@ -12726,14 +13052,26 @@ var empty = {
 	experience: "",
 	sector: "",
 	city: "",
-	technical: "",
-	skills: "",
-	education: "",
-	certification: "",
-	license: "",
-	age: "",
-	keywords: ""
+	salary: "",
+	jobType: ""
 };
+var salaryBands = [
+	"Under PKR 50,000",
+	"PKR 50,000–100,000",
+	"PKR 100,000–200,000",
+	"PKR 200,000+"
+];
+function matchesSalary(range, band) {
+	if (!band) return true;
+	const amounts = (range || "").match(/[\d,]+/g)?.map((value) => Number(value.replace(/,/g, ""))) || [];
+	if (!amounts.length) return false;
+	const minimum = amounts[0];
+	const maximum = amounts[1] ?? minimum;
+	if (band === salaryBands[0]) return minimum < 5e4;
+	if (band === salaryBands[1]) return maximum >= 5e4 && minimum <= 1e5;
+	if (band === salaryBands[2]) return maximum >= 1e5 && minimum <= 2e5;
+	return maximum >= 2e5;
+}
 function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 	const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 	const [jobs, setJobs] = useState(initialJobs), [loading, setLoading] = useState(false), [error, setError] = useState(""), [selected, setSelected] = useState(null);
@@ -12791,7 +13129,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			r?.roleSpecs
 		].join(" ").toLowerCase();
 		const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
-		return (relatedMatch(search.query, text) || expansions.some((term) => relatedMatch(term, text))) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(r?.technicalSkills, applied.technical) && has(r?.skills, applied.skills) && has(r?.education, applied.education) && has(r?.certification, applied.certification) && has(r?.licenseRegistration, applied.license) && has(r?.ageRange, applied.age) && applied.keywords.toLowerCase().split(/\s+/).every((t) => text.includes(t));
+		return (relatedMatch(search.query, text) || expansions.some((term) => relatedMatch(term, text))) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(job.type, applied.jobType) && matchesSalary(r?.salaryRange, applied.salary);
 	}), [
 		jobs,
 		search,
@@ -12840,16 +13178,11 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		url.searchParams.delete("job");
 		history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
 	}
-	const coreFields = [
+	const filterFields = [
 		[
 			"role",
 			"Role",
 			(j) => j.role
-		],
-		[
-			"city",
-			"City",
-			(j) => j.city
 		],
 		[
 			"sector",
@@ -12857,53 +13190,33 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			(j) => j.sector
 		],
 		[
+			"city",
+			"City",
+			(j) => j.city
+		],
+		[
 			"experience",
-			"Experience Range",
+			"Experience",
 			(j) => j.experience
-		]
-	];
-	const qualificationFields = [
-		[
-			"technical",
-			"Technical Skills",
-			(j) => j.record?.technicalSkills || ""
 		],
 		[
-			"skills",
-			"General Skills",
-			(j) => j.record?.skills || ""
+			"salary",
+			"Salary",
+			(j) => j.record?.salaryRange || ""
 		],
 		[
-			"education",
-			"Minimum Education",
-			(j) => j.record?.education || ""
-		],
-		[
-			"certification",
-			"Certification",
-			(j) => j.record?.certification || ""
-		],
-		[
-			"license",
-			"License & Registration",
-			(j) => j.record?.licenseRegistration || ""
-		],
-		[
-			"age",
-			"Age Range",
-			(j) => j.record?.ageRange || ""
+			"jobType",
+			"Job Type",
+			(j) => j.type
 		]
 	];
 	const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
 	const renderFilterSelect = ([key, label, get]) => {
 		const emptyLabel = {
 			experience: "Any experience",
-			education: "Any education",
-			license: "Any license",
-			technical: "Any tools",
-			skills: "Any skills"
+			jobType: "Any job type"
 		}[key] || `Any ${label.toLowerCase()}`;
-		const opts = key === "city" ? [
+		const opts = key === "salary" ? salaryBands : key === "city" ? [
 			...filters.city && ![...pakistanCities, "Remote"].includes(filters.city) ? [filters.city] : [],
 			...pakistanCities,
 			"Remote"
@@ -12965,14 +13278,8 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "all-jobs-body",
 					children: [/* @__PURE__ */ jsx(AtsFilters, {
-						coreFields: coreFields.map(renderFilterSelect),
-						qualificationFields: qualificationFields.map(renderFilterSelect),
-						keywords: filters.keywords,
+						fields: filterFields.map(renderFilterSelect),
 						activeCount: activeFilterCount,
-						onKeywordsChange: (value) => setFilters((current) => ({
-							...current,
-							keywords: value
-						})),
 						onApply: () => setApplied({ ...filters }),
 						onClear: () => {
 							setFilters(empty);
@@ -14517,150 +14824,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		})]
 	});
 }
-// src/job-portal/public-content.ts
-var publicPages = [
-	{
-		path: "/about",
-		title: "About HRwala",
-		description: "HRwala connects candidates and employers in Pakistan with recruitment tools and HR services.",
-		sections: [{
-			heading: "People, careers and workplaces",
-			text: "HRwala.net brings job search, employer hiring tools and HR services together. Candidates can build a profile, upload a CV and apply for opportunities. Employers can post jobs, review applications and communicate with applicants."
-		}, {
-			heading: "Explore our services",
-			text: "Visit Discover for HR software, recruitment support, certifications and our team. For questions about an opportunity, contact the employer through your application conversation."
-		}]
-	},
-	{
-		path: "/contact",
-		title: "Contact HRwala",
-		description: "Contact the HRwala team for account help, recruitment and HR service enquiries.",
-		sections: [{
-			heading: "Talk to our team",
-			text: "Visit 9B-Commerical, Bahria Town, Lahore. Email hello@hrwala.net or contact +92 305 5243737 for account support, employer enquiries and HR services. Include the job title or a description of the problem. Never send passwords or verification codes."
-		}, {
-			heading: "Job and account concerns",
-			text: "If a vacancy appears misleading or a message asks for payment or sensitive information, report the job and employer name to hello@hrwala.net. Avoid sending identity documents until you have checked who is requesting them."
-		}]
-	},
-	{
-		path: "/privacy-policy",
-		title: "Privacy Policy",
-		description: "How HRwala uses account, profile, CV and application information.",
-		sections: [
-			{
-				heading: "Information you provide",
-				text: "HRwala processes the email address and account details you enter, profile information, photos, uploaded CVs, employer profiles, job posts, applications and messages. Provide only information needed for your job search or hiring activity."
-			},
-			{
-				heading: "How information is used and shared",
-				text: "Information supports account access, email verification, profiles, job publishing, applications and conversations. When you send your profile or CV to an employer, that employer receives the submitted information. Your selected profile visibility and contact settings control the options available in your account. Hosting, authentication and storage providers process data to operate these features."
-			},
-			{
-				heading: "Your choices",
-				text: "You can edit profile information and privacy preferences in your dashboard. Use Account & Privacy to manage your account, or email hello@hrwala.net about access, correction or deletion. Records may need to be retained to resolve disputes or meet applicable obligations. Do not share your password or email verification code."
-			},
-			{
-				heading: "Messaging Safety & Restricted Contact Sharing",
-				text: "To protect candidates and employers from off-platform spam, harassment, identity theft, and fake recruitment fees, HRwala automatically checks job-application messages for restricted personal details. Sharing or requesting phone numbers, WhatsApp numbers, personal email addresses, external social or chat links, CNIC numbers, OTP or verification codes, and fee or wallet transfers is automatically masked and blurred for both parties with a policy violation notice. Keep recruitment communication inside your HRwala Messages tab."
-			},
-			{
-				heading: "Browser storage and questions",
-				text: "The site uses browser storage for login sessions, remembered preferences and drafts. Clearing browser storage can remove locally saved drafts and uploads. Contact hello@hrwala.net with privacy questions. This policy should be reviewed whenever data collection or third-party integrations change."
-			}
-		]
-	},
-	{
-		path: "/terms",
-		title: "Terms & Conditions",
-		description: "Terms and policies for using HRwala job search, hiring and messaging features.",
-		sections: [
-			{
-				heading: "Using HRwala",
-				text: "Use an email address you control and provide accurate information. Keep your account credentials private. Use the platform for lawful job search, recruitment and professional communication."
-			},
-			{
-				heading: "Messaging & Anti-Off-Platform Contact Policy",
-				text: "Employers and employees must communicate through HRwala Messages during application screening. Sharing or requesting WhatsApp numbers, personal phone numbers, personal email addresses, external chat or social media handles, CNIC numbers, account passwords, OTP verification codes, or job/registration fees inside conversations is strictly against HRwala policies. Messages that violate this rule are automatically blurred on both sides and flagged with a policy violation warning. Repeated attempts to bypass platform policies may result in messaging restrictions or account suspension."
-			},
-			{
-				heading: "Jobs, applications and communication",
-				text: "Employers are responsible for the accuracy of their vacancies and hiring communications. Candidates are responsible for the information they submit. Do not post misleading jobs, impersonate others, distribute harmful files, send spam or request verification codes. Review opportunities independently; a listing does not guarantee employment."
-			},
-			{
-				heading: "Platform access",
-				text: "Features can change as the service develops. Report suspected abuse or account issues to hello@hrwala.net. HRwala may restrict misuse of the platform. These terms do not replace any employment agreement between a candidate and an employer."
-			}
-		]
-	},
-	{
-		path: "/blog",
-		title: "Career Guides",
-		description: "Practical CV and interview guides for job seekers in Pakistan.",
-		sections: [{
-			heading: "Build your next opportunity",
-			text: "Read our practical guides to writing a clear CV and preparing for an interview. Start with a job description, identify the employer's requirements and present relevant evidence from your own work."
-		}]
-	},
-	{
-		path: "/blog/write-a-cv-pakistan",
-		title: "How to Write a Clear CV for Jobs in Pakistan",
-		description: "A practical guide to CV structure, skills, experience and a readable job application.",
-		sections: [
-			{
-				heading: "Start with the essentials",
-				text: "Add your name, a working email, phone number and city. Include a short summary tailored to the role. Avoid unnecessary identity numbers, financial details and unrelated personal information."
-			},
-			{
-				heading: "Show relevant experience",
-				text: "List your most recent role first. Include the employer, designation and dates, then describe what you did and the result. Use numbers only when you can support them. For an early-career application, include projects, internships or volunteering that show the required skills."
-			},
-			{
-				heading: "Make education and skills easy to scan",
-				text: "State your qualification, institution and completion year accurately. Group relevant skills together and describe tools you have actually used. Check spelling and dates, use consistent headings and export a readable PDF."
-			},
-			{
-				heading: "Tailor each application",
-				text: "Compare your CV with the job requirements. Put the most relevant evidence near the top, use an informative file name and check the final PDF on a phone before sending it. On HRwala, choose Send CV when you want the employer to receive your uploaded document."
-			}
-		]
-	},
-	{
-		path: "/blog/prepare-for-job-interview",
-		title: "How to Prepare for a Job Interview",
-		description: "Prepare examples, questions and practical arrangements before your next interview.",
-		sections: [
-			{
-				heading: "Understand the opportunity",
-				text: "Read the job description and research the employer using its official channels. Write down the main responsibilities and prepare a short explanation of how your experience matches them."
-			},
-			{
-				heading: "Prepare specific examples",
-				text: "Choose examples of a problem you solved, teamwork and a skill relevant to the role. Explain the situation, your responsibility, the action you took and what happened. Be honest about what you learned and what you would improve."
-			},
-			{
-				heading: "Plan the conversation",
-				text: "Prepare questions about the work, team, expectations and hiring process. For an online interview, test your audio, connection and camera. For an in-person interview, confirm the location and time in advance."
-			},
-			{
-				heading: "Follow up professionally",
-				text: "Confirm agreed next steps and respond clearly to requests. Keep a record of the role and the people you spoke with. Do not pay an unknown recruiter or share private codes in response to an interview invitation."
-			}
-		]
-	}
-];
-var cityPages = [
-	"Lahore",
-	"Karachi",
-	"Islamabad",
-	"Rawalpindi",
-	"Faisalabad",
-	"Remote"
-].map((city) => ({
-	path: `/jobs-in-${city.toLowerCase()}`,
-	city,
-	title: city === "Remote" ? "Remote Jobs in Pakistan" : `Jobs in ${city}`
-}));
 // src/job-portal/PublicContentPage.tsx
 function PublicContentPage({ path }) {
 	const page = publicPages.find((p) => p.path === path);
@@ -14722,6 +14885,10 @@ function PublicContentPage({ path }) {
 // src/prerender.tsx
 function renderPublicRoute(path, jobs = [], job = null, intent = "find") {
 	if (path === "/") return renderToString(/* @__PURE__ */ jsx(JobPortalPage, { initialJobs: jobs }));
+	if ([...cityPages, ...sectorPages].some((page) => page.path === path)) return renderToString(/* @__PURE__ */ jsx(JobLandingPage, {
+		path,
+		initialJobs: jobs
+	}));
 	if (path.startsWith("/jobs/")) return renderToString(/* @__PURE__ */ jsx(JobDetailPage, {
 		path,
 		initialJob: job
@@ -14735,11 +14902,6 @@ function renderPublicRoute(path, jobs = [], job = null, intent = "find") {
 		initialIntent: intent
 	}));
 	if (publicPages.some((page) => page.path === path)) return renderToString(/* @__PURE__ */ jsx(PublicContentPage, { path }));
-	const city = cityPages.find((page) => page.path === path);
-	if (city) return renderToString(/* @__PURE__ */ jsx(AllJobsPage, {
-		initialCity: city.city,
-		initialJobs: jobs
-	}));
 	if (path === "/dashboard" || path === "/employer-dashboard") return renderToString(/* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(PublicPageHeader, {}), /* @__PURE__ */ jsx("main", {
 		"aria-busy": "true",
 		style: {

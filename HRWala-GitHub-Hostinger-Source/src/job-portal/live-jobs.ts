@@ -133,7 +133,7 @@ const excludedPublicJobIds = new Set([
 export function jobFromRecord(record: PostedJobRecord, featured = false): Job {
   return {
     id: record.id,
-    title: record.jobTitle,
+    title: record.jobTitle.replace(/\bR&M Engineeer\b/gi, "R&M Engineer").replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist"),
     company: record.companyName,
     city: record.country
       ? `${record.country}${record.location ? ` · ${record.location}` : ""}`

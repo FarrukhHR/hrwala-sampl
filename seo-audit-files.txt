@@ -1,0 +1,197 @@
+ M agent-lastmod.json
+ M dist/.htaccess
+ M dist/about.html
+ M dist/assets/.build-assets.json
+ D dist/assets/AdminDashboard-CRi6kiox.js
+ D dist/assets/AdminDashboard-Df-R_1FW.js
+ D dist/assets/AdminSession-BkCrJ79E.js
+ D dist/assets/AdminSession-DORoYQ8f.js
+ D dist/assets/AllCandidatesPage-BWbpHWkO.js
+ D dist/assets/AllCandidatesPage-Bo5t3llP.js
+ D dist/assets/App-B9xlnTat.js
+ D dist/assets/App-BAHj4_82.js
+ D dist/assets/AuthCaptcha-B7FdVPH0.js
+ D dist/assets/AuthCaptcha-BYqDNThO.js
+ D dist/assets/CandidateDashboard-BAnIU1Ao.js
+ D dist/assets/CandidateDashboard-BqfykMdD.js
+ D dist/assets/EmployerDashboard-28-X9lkR.js
+ D dist/assets/EmployerDashboard-CmVVdGYe.js
+ D dist/assets/PasswordRecoveryPage-CFKZHeNr.js
+ D dist/assets/PasswordRecoveryPage-D8C5BHyl.js
+ D dist/assets/PortalLoginPage-D-1HOVYU.js
+ D dist/assets/PortalLoginPage-gu9Jy38t.js
+ D dist/assets/ProfileVideoPlayer-BsgHpwfJ.js
+ D dist/assets/ProfileVideoPlayer-Cfvd-vsW.js
+ D dist/assets/SquareImageEditor-B9CGHlnw.js
+ D dist/assets/SquareImageEditor-CG8Jq75_.js
+ D dist/assets/SupportAdminPage-BPNdWW6y.js
+ D dist/assets/SupportAdminPage-CZv2HDDc.js
+ D dist/assets/candidate-dashboard-DYUOO_cQ.js
+ D dist/assets/candidate-dashboard-DaN59HWC.js
+ D dist/assets/cv-extra-sections-GHMZI52o.js
+ D dist/assets/cv-extra-sections-x4q_3WOe.js
+ D dist/assets/dashboard-support-Bni_Cmuj.js
+ D dist/assets/dashboard-support-CSEb0iXb.js
+ D dist/assets/direct-messages-B52iUgdp.js
+ D dist/assets/direct-messages-BNto_qaA.js
+ D dist/assets/html2canvas-BTXOn8pf.js
+ D dist/assets/html2canvas-CHtv1T1D.js
+ D dist/assets/index-C7mk492e.js
+ D dist/assets/index-CWHtOE8S.js
+ D dist/assets/index-ChjsgSBE.css
+ D dist/assets/index-D3e2Hfyi.css
+ D dist/assets/index.es-DCULnXgJ.js
+ D dist/assets/index.es-Ds_DdR_C.js
+ D dist/assets/jspdf.es.min-BfRtgTug.js
+ D dist/assets/jspdf.es.min-DulgbTvU.js
+ D dist/assets/live-candidates-CTZQMKlS.js
+ D dist/assets/live-candidates-DNRCtDaD.js
+ D dist/assets/portal-login-BjzogeZt.css
+ D dist/assets/portal-login-CYVrKxYy.js
+ M dist/blog.html
+ M dist/blog/index.html
+ M dist/blog/prepare-for-job-interview.html
+ M dist/blog/write-a-cv-pakistan.html
+ M dist/candidates.html
+ M dist/contact.html
+ M dist/dashboard.html
+ M dist/discover.html
+ M dist/employer-dashboard.html
+ M dist/index.html
+ M dist/job-detail.html
+ M dist/job-seo.mjs
+ D dist/jobs-in-faisalabad.html
+ D dist/jobs-in-islamabad.html
+ D dist/jobs-in-karachi.html
+ D dist/jobs-in-lahore.html
+ D dist/jobs-in-rawalpindi.html
+ D dist/jobs-in-remote.html
+ M dist/jobs.html
+ M dist/jobs/index.html
+ M dist/login-employer.html
+ M dist/login.html
+ M dist/page-lastmod.json
+ M dist/privacy-policy.html
+ M dist/public-pages.json
+ M dist/select-profile.html
+ M dist/server/prerender.mjs
+ M dist/signup-employer.html
+ M dist/signup.html
+ M dist/sitemap.xml
+ M dist/support-admin.html
+ M dist/terms.html
+ M index.html
+ M public/.htaccess
+ M public/sitemap.xml
+ M scripts/fetch-build-jobs.d.mts
+ M scripts/fetch-build-jobs.mjs
+ M server.mjs
+ M src/job-portal/JobDetailPage.tsx
+ M src/job-portal/JobPortalGate.tsx
+ M src/job-portal/JobPortalPage.tsx
+ M src/job-portal/job-seo.ts
+ M src/job-portal/live-jobs.ts
+ M src/job-portal/public-content.ts
+ M src/job-portal/seo.ts
+ M src/prerender.tsx
+ M vite.config.ts
+?? dist/assets/AdminDashboard-D_naUfhg.js
+?? dist/assets/AdminSession-C02RiDBq.js
+?? dist/assets/AllCandidatesPage-p3-vh27E.js
+?? dist/assets/App-BPrURrur.js
+?? dist/assets/AuthCaptcha-iv-KVz5z.js
+?? dist/assets/CandidateDashboard-C9JCQcXU.js
+?? dist/assets/EmployerDashboard-D_vJHGwU.js
+?? dist/assets/PasswordRecoveryPage-Dm_TzX63.js
+?? dist/assets/PortalLoginPage-B_CC04f6.js
+?? dist/assets/ProfileVideoPlayer-B4gwF_kz.js
+?? dist/assets/SquareImageEditor-DkMSu8MF.js
+?? dist/assets/SupportAdminPage-BzKgkm7P.js
+?? dist/assets/candidate-dashboard-Z9VaJKPT.js
+?? dist/assets/cv-extra-sections-CudWEstB.js
+?? dist/assets/dashboard-support-Dy7S2oif.js
+?? dist/assets/direct-messages-KejFX6SK.js
+?? dist/assets/html2canvas-Qe1oh9Dd.js
+?? dist/assets/index-CceuICSx.css
+?? dist/assets/index-DVvFCWxS.js
+?? dist/assets/index.es-0EAHdzRE.js
+?? dist/assets/jspdf.es.min-DMTqWtjs.js
+?? dist/assets/live-candidates-DoLz-HcC.js
+?? dist/jobs/accounting.html
+?? dist/jobs/afghanistan.html
+?? dist/jobs/ai-automation-specialist-scaleup-connect-karachi-central--299378d5-96f0-4e7d-9480-6a23b16a00ca.html
+?? dist/jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448.html
+?? dist/jobs/assistant-manager-business-development-magnus-mall-top-city-islamabad--83330c55-7fa9-4bbc-aa52-407abbbca72e.html
+?? dist/jobs/assistant-manager-sales-b2b-b2c-magnus-mall-top-city-islamabad--4d05b8a5-7a35-4c99-a524-c7eb04a58cd3.html
+?? dist/jobs/bahrain.html
+?? dist/jobs/banking.html
+?? dist/jobs/bpo.html
+?? dist/jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599.html
+?? dist/jobs/business-development.html
+?? dist/jobs/call-center.html
+?? dist/jobs/catering-manager-howdy-group-pakistan-lahore--8e7fb12a-ed03-4e3f-8447-fb0a5271d03d.html
+?? dist/jobs/chief-financial-officer-howdy-group-pakistan-lahore--e55bc993-4f25-4943-bcf3-1ddb1fc56612.html
+?? dist/jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f.html
+?? dist/jobs/chief-security-officer-khoj-resorts-allana-hub--ff8b8929-2a0a-4ef2-99f7-725b77edf585.html
+?? dist/jobs/construction.html
+?? dist/jobs/consultants.html
+?? dist/jobs/duty-manager-faletties-residences-top-city-islamabad-islamabad--a9eeefe3-4cf5-40fa-b656-bc46a4922055.html
+?? dist/jobs/ecommerce-operations-manager-talentbridge-consulting-karachi--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6.html
+?? dist/jobs/education.html
+?? dist/jobs/electronics.html
+?? dist/jobs/executive-secretary-magnus-mall-top-city-islamabad--1ec0e852-5d28-418e-8d86-08569128d994.html
+?? dist/jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5.html
+?? dist/jobs/faisalabad.html
+?? dist/jobs/gilgit.html
+?? dist/jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e.html
+?? dist/jobs/guest-service-officer-faletties-residences-top-city-islamabad-islamabad--0408c04c-31b6-4d56-8d57-f081c75ca5be.html
+?? dist/jobs/head-of-marketing-howdy-group-pakistan-lahore--65acaaa9-0da3-486a-9a0c-1c2cee1f75fa.html
+?? dist/jobs/healthcare.html
+?? dist/jobs/hospitality.html
+?? dist/jobs/hotel-sunway-murree-hotel-sunway-murree-murree--2180956a-bfc3-42ff-bee5-63dd10393fb9.html
+?? dist/jobs/hunza.html
+?? dist/jobs/hyderabad.html
+?? dist/jobs/insurance.html
+?? dist/jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b.html
+?? dist/jobs/islamabad.html
+?? dist/jobs/it.html
+?? dist/jobs/karachi.html
+?? dist/jobs/lahore.html
+?? dist/jobs/malaysia.html
+?? dist/jobs/mall-manager-as-fabric-store-sargodha--1a342305-c551-4c99-b8a0-e6e4ff1cefa3.html
+?? dist/jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0.html
+?? dist/jobs/manager-business-development-magnus-mall-top-city-islamabad--d369cd65-f5e7-4cc1-b3e6-9e11f448d80c.html
+?? dist/jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe.html
+?? dist/jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c.html
+?? dist/jobs/manager-sales-b2b-b2c-corporate-magnus-mall-top-city-islamabad--d8b537aa-00fe-4bb1-a662-77b83af40616.html
+?? dist/jobs/manufacturing.html
+?? dist/jobs/multan.html
+?? dist/jobs/muzaffarabad.html
+?? dist/jobs/n-g-o.html
+?? dist/jobs/operations-manager-howdy-group-pakistan-faisalabad--53eef91b-f965-4c33-a35d-81922fb19d0e.html
+?? dist/jobs/peshawar.html
+?? dist/jobs/qatar.html
+?? dist/jobs/quetta.html
+?? dist/jobs/r-m-engineer-faletties-residences-top-city-islamabad-islamabad--c9bbd311-e452-4b05-bb9b-da0279e82d2e.html
+?? dist/jobs/rawalpindi.html
+?? dist/jobs/real-estate.html
+?? dist/jobs/recruitment.html
+?? dist/jobs/remote.html
+?? dist/jobs/restaurant-cashier-howdy-group-pakistan-lahore--37b730ff-2808-47ab-8e7a-91d4d236d642.html
+?? dist/jobs/restaurant-manager-faletties-residences-top-city-islamabad-islamabad--a056ebd9-8d91-47fc-8e38-1771aeb9faa5.html
+?? dist/jobs/retail.html
+?? dist/jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541.html
+?? dist/jobs/sales-executive-elaan-marketing-islamabad--b511a7d9-d421-4859-b995-128cdc642648.html
+?? dist/jobs/sales-executive-magnus-mall-top-city-islamabad--c1a03279-b01a-4fc7-8e26-d1958f1116af.html
+?? dist/jobs/sales.html
+?? dist/jobs/saudi-arabia.html
+?? dist/jobs/services.html
+?? dist/jobs/skardu.html
+?? dist/jobs/sukkur.html
+?? dist/jobs/tandoorchi-faletties-residences-top-city-islamabad-islamabad--4aa60a18-0003-4fd7-aa9c-049274dbde12.html
+?? dist/jobs/travel.html
+?? dist/jobs/uae.html
+?? src/job-portal/JobLandingPage.tsx
+?? ../seo-audit-export.py
+?? ../seo-audit-files.txt
+?? ../seo-audit.patch

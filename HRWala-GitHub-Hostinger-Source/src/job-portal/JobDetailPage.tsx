@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import { supabase } from "../supabase";
 import { jobFromRecord } from "./live-jobs";
-import { jobIdFromPath, jobPath, jobSchema } from "./job-seo";
+import { cleanJobTitle, jobIdFromPath, jobPath, jobSchema } from "./job-seo";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobTypeLabel } from "./job-format";
@@ -51,8 +51,8 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
   }, [path]);
   useEffect(() => {
     if (!job) return;
-    document.title = `${job.jobTitle} at ${job.companyName} | HRwala`;
-    const description = `${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
+    document.title = `${cleanJobTitle(job.jobTitle)} at ${job.companyName} | HRwala`;
+    const description = `${cleanJobTitle(job.jobTitle)} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     for (const property of ["og:title", "twitter:title"])
       document
@@ -88,7 +88,7 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
           </article>
         ) : (
           <article>
-            <h1>{job.jobTitle}</h1>
+            <h1>{cleanJobTitle(job.jobTitle)}</h1>
             <p>
               {job.companyName} | {[job.country, job.location].filter(Boolean).join(" · ")} | {jobTypeLabel(job.jobType)}
             </p>

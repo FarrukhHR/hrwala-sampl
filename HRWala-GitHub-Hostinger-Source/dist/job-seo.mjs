@@ -3,9 +3,12 @@ function jobTypeLabel(value) {
 	return (value || "").replace(/\s*[,\-–—/·]\s*(on[- ]site|hybrid|remote)\s*$/i, "").replace(/\s+(on[- ]site|hybrid|remote)\s*$/i, "").trim();
 }
 // src/job-portal/job-seo.ts
+function cleanJobTitle(title) {
+	return title.replace(/\bR&M Engineeer\b/gi, "R&M Engineer").replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist");
+}
 function jobPath(job) {
 	return `/jobs/${[
-		job.jobTitle,
+		cleanJobTitle(job.jobTitle),
 		job.companyName,
 		job.location
 	].join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150)}--${encodeURIComponent(job.id)}`;
@@ -18,6 +21,13 @@ function jobIdFromPath(path) {
 	}
 }
 function jobSchema(job) {
+	const html = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+	const description = [
+		job.roleSpecs && (/<[a-z][^>]*>/i.test(job.roleSpecs) ? job.roleSpecs : `<p>${html(job.roleSpecs)}</p>`),
+		job.experienceYears && `<p>Experience: ${html(job.experienceYears)}</p>`,
+		job.education && `<p>Education: ${html(job.education)}</p>`,
+		job.skills && `<p>Skills: ${html(job.skills)}</p>`
+	].filter(Boolean).join("");
 	const salary = job.salaryRange?.replace(/,/g, "").match(/\d+(?:\.\d+)?/g)?.map(Number);
 	const type = {
 		"Full-time": "FULL_TIME",
@@ -30,10 +40,10 @@ function jobSchema(job) {
 	return {
 		"@context": "https://schema.org",
 		"@type": "JobPosting",
-		title: job.jobTitle,
-		description: job.roleSpecs,
+		title: cleanJobTitle(job.jobTitle),
+		description,
 		datePosted: job.postedAt,
-		...job.timeline ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
+		.../^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "") ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
 		hiringOrganization: {
 			"@type": "Organization",
 			name: job.companyName
@@ -49,7 +59,7 @@ function jobSchema(job) {
 			address: {
 				"@type": "PostalAddress",
 				addressLocality: job.location || void 0,
-				addressCountry: job.country || "Pakistan"
+				addressCountry: !job.country || job.country.toLowerCase() === "pakistan" ? "PK" : job.country
 			}
 		} },
 		...type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {},
@@ -71,4 +81,4 @@ function jobSchema(job) {
 		}
 	};
 }
-export { jobIdFromPath, jobPath, jobSchema };
+export { cleanJobTitle, jobIdFromPath, jobPath, jobSchema };

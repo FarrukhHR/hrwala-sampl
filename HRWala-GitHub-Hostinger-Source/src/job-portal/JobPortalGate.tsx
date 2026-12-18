@@ -4,7 +4,8 @@ import RouteErrorBoundary from "./RouteErrorBoundary";
 import RouteLoadingShell from "./RouteLoadingShell";
 import PublicContentPage from "./PublicContentPage";
 import JobDetailPage from "./JobDetailPage";
-import { publicPages, cityPages } from "./public-content";
+import JobLandingPage from "./JobLandingPage";
+import { publicPages, cityPages, sectorPages } from "./public-content";
 import AllJobsPage from "./AllJobsPage";
 const AllCandidatesPage = lazyRoute(() => import("./AllCandidatesPage"));
 import { Suspense, useEffect, useState, type ReactNode } from "react";
@@ -194,7 +195,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
     applyRouteSeo(routePath);
     document.documentElement.classList.toggle(
       "hrwala-portal-active",
-      publicPages.some(p=>p.path===routePath) || cityPages.some(p=>p.path===routePath) || /^\/jobs\/[^/]+$/.test(routePath) || allJobsPath(routePath) || candidatesPath(routePath) || isPortalRoute(routePath) ||
+      publicPages.some(p=>p.path===routePath) || [...cityPages,...sectorPages].some(p=>p.path===routePath) || /^\/jobs\/[^/]+$/.test(routePath) || allJobsPath(routePath) || candidatesPath(routePath) || isPortalRoute(routePath) ||
         selectProfilePath(routePath) ||
         loginPath(routePath) ||
         signupPath(routePath) || recoveryPath(routePath) ||
@@ -253,7 +254,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         window.setTimeout(()=>window.dispatchEvent(new PopStateEvent('popstate')),0);
       }}>
       <Suspense fallback={<RouteLoadingShell />}>
-      {recoveryPath(path) ? <PasswordRecoveryPage key={path} mode={path.startsWith("/reset-password") ? "reset" : "request"} /> : publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : cityPages.some(p=>p.path===routePath) ? <AllJobsPage initialCity={cityPages.find(p=>p.path===routePath)?.city}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
+      {recoveryPath(path) ? <PasswordRecoveryPage key={path} mode={path.startsWith("/reset-password") ? "reset" : "request"} /> : publicPages.some(p=>p.path===routePath) ? <PublicContentPage path={routePath}/> : [...cityPages,...sectorPages].some(p=>p.path===routePath) ? <JobLandingPage path={routePath}/> : /^\/jobs\/[^/]+$/.test(routePath) ? <JobDetailPage path={routePath}/> : allJobsPath(routePath) ? <AllJobsPage /> : candidatesPath(routePath) ? <AllCandidatesPage /> : selectProfilePath(routePath) ? (
         <SelectProfilePage />
       ) : loginPath(path) || legacyLoginPath(path) ? (
         <PortalLoginPage />

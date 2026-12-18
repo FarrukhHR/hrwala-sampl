@@ -4,7 +4,7 @@ import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { jobPath, jobSchema, jobIdFromPath } from "./dist/job-seo.mjs";
+import { jobPath, jobSchema, jobIdFromPath, cleanJobTitle } from "./dist/job-seo.mjs";
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
 const api = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
 const key =
@@ -36,7 +36,7 @@ async function jobs(id) {
     result.push(
       ...rows
         .filter((r) => !r.payload.timeline || r.payload.timeline >= today)
-        .map((r) => ({ ...r.payload, id: r.id, postedAt: r.created_at, updatedAt: r.updated_at || r.created_at, status: r.status })),
+        .map((r) => ({ ...r.payload, jobTitle: cleanJobTitle(r.payload.jobTitle), id: r.id, postedAt: r.created_at, updatedAt: r.updated_at || r.created_at, status: r.status })),
     );
     if (rows.length < 500) break;
   }
@@ -86,7 +86,7 @@ export const server = http.createServer(async (req, res) => {
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' https://static.figma.com data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflare-dns.com https://dns.google https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; media-src 'self' https: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  res.setHeader("Strict-Transport-Security", "max-age=31536000");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   const send = (status, body, type = "text/html; charset=utf-8") => {
     res.writeHead(status, {
       "Content-Type": type,
@@ -119,7 +119,8 @@ export const server = http.createServer(async (req, res) => {
       send(405, "Method not allowed", "text/plain");
       return;
     }
-    const canonicalPath = /^\/job-portal\/?$/.test(url.pathname) ? "/" : /^\/job-portal\/login\/?$/.test(url.pathname) ? "/login" : url.pathname;
+    const legacyCity = /^\/jobs-in-([a-z-]+)\/?$/i.exec(url.pathname);
+    const canonicalPath = legacyCity ? `/jobs/${legacyCity[1].toLowerCase()}` : /^\/job-portal\/?$/.test(url.pathname) ? "/" : /^\/job-portal\/login\/?$/.test(url.pathname) ? "/login" : url.pathname;
     if (
       req.headers.host?.split(":")[0]?.toLowerCase() === "hrwala.net" ||
       canonicalPath !== url.pathname ||
@@ -170,6 +171,15 @@ export const server = http.createServer(async (req, res) => {
         `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://www.hrwala.net${escape(p)}</loc><lastmod>${escape(dates[p])}</lastmod></url>`).join("")}</urlset>`,
         mime[".xml"],
       );
+      return;
+    }
+    if (pages.has(url.pathname) && url.pathname.startsWith("/jobs/")) {
+      const current = await jobs();
+      const file = path.join(dist, `${url.pathname.slice(1)}.html`);
+      let html = await fs.readFile(file, "utf8");
+      html = replaceRoot(html, renderPublicRoute(url.pathname, current.map(publicJob), null));
+      html = html.replace(/(<script id="hrwala-public-jobs"[^>]*>)[\s\S]*?(<\/script>)/, (_match, open, close) => open + serialize(current.map(publicJob)) + close);
+      send(200, html);
       return;
     }
     if (/^\/jobs\/[^/]+$/.test(url.pathname)) {

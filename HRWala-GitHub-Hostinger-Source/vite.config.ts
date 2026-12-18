@@ -2,7 +2,7 @@ import { retainBuildAssets } from "./scripts/retain-build-assets.ts";
 import { fetchBuildJobs } from "./scripts/fetch-build-jobs.mjs";
 import { organizationSchema, serviceSchema, hrServiceSchema } from "./src/job-portal/business-schema.ts";
 import { resolveRouteSeo } from "./src/job-portal/seo.ts";
-import { publicPages, cityPages } from "./src/job-portal/public-content.ts";
+import { publicPages, cityPages, sectorPages } from "./src/job-portal/public-content.ts";
 import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
 import { build as buildSsr, createServer, defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -527,6 +527,7 @@ function hrwalaSeoPrerender(): Plugin {
     schemas?: object[]
   }) {
     const cleanedHead = opts.baseHead
+      .replace(/<meta\s+charset=["'][^"']+["'][^>]*>\s*/gi, '')
       .replace(/<title>[\s\S]*?<\/title>/gi, '')
       .replace(/<meta\s+name=["']description["'][^>]*>\s*/gi, '')
       .replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, '')
@@ -558,7 +559,7 @@ function hrwalaSeoPrerender(): Plugin {
       ),
     ].join('\n    ')
 
-    return `${cleanedHead.trim()}\n    ${seoTags}`
+    return `<meta charset="UTF-8" />\n    ${cleanedHead.trim()}\n    ${seoTags}`
   }
 
   function renderRouteHtml(opts: {
@@ -728,7 +729,7 @@ function hrwalaSeoPrerender(): Plugin {
       for (const page of publicPages) {
         routes.push({fileName: `${page.path.slice(1)}.html`,title:`${page.title} | HRwala.net`,description:page.description,robots:"index, follow",canonical:`${siteOrigin}${page.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p>${page.sections.map(section=>`<section><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p></section>`).join("")}${page.path === "/blog" ? `<ul>${publicPages.filter(p=>p.path.startsWith("/blog/")).map(p=>`<li><a href="${p.path}">${esc(p.title)}</a></li>`).join("")}</ul>` : ""}</main>${sharedFooter}`});
       }
-      for(const city of cityPages) routes.push({fileName:`${city.path.slice(1)}.html`,title:`${city.title} | HRwala.net`,description:`Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${siteOrigin}${city.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(city.title)}</h1><p>Find open opportunities and filter by experience, skills and sector.</p><a href="/jobs?city=${encodeURIComponent(city.city)}">Browse ${esc(city.title)}</a></main>${sharedFooter}`});
+      for(const page of [...cityPages,...sectorPages]) routes.push({fileName:`${page.path.slice(1)}.html`,title:`${page.title} | HRwala.net`,description:`Explore current ${page.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${siteOrigin}${page.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(page.title)}</h1><p>Explore current ${esc(page.title.toLowerCase())} and compare requirements before applying.</p><a href="/jobs">Browse all jobs</a></main>${sharedFooter}`});
       routes.push({fileName:"job-detail.html",title:"Job Details | HRwala.net",description:"View job requirements and apply on HRwala.net.",robots:"noindex, follow",canonical:`${siteOrigin}/jobs`,prerenderBody:`${sharedNav}<main><h1>Job details</h1><p>Loading the current vacancy. <a href="/jobs">Browse all jobs</a>.</p></main>${sharedFooter}`});
       for(const mode of ["login","signup"]) {
         const base=routes.find(route=>route.fileName===`${mode}.html`)!;
@@ -743,7 +744,7 @@ function hrwalaSeoPrerender(): Plugin {
       const snapshot = await fetchBuildJobs(apiUrl, apiKey);
       if (!snapshot.available) console.warn(`[hrwala-seo-prerender] Jobs snapshot unavailable after retry; continuing deployment with static sitemap. Live jobs still load in the browser. ${snapshot.error}`);
       const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-      liveJobs = snapshot.jobs.filter(row=>!excludedPublicJobIds.has(row.id) && row.payload && (!row.payload.timeline || row.payload.timeline >= today)).map(row=>({...row.payload,id:row.id,postedAt:row.created_at,status:row.status}));
+      liveJobs = snapshot.jobs.filter(row=>!excludedPublicJobIds.has(row.id) && row.payload && (!row.payload.timeline || row.payload.timeline >= today)).map(row=>({...row.payload,jobTitle:row.payload.jobTitle.replace(/\bR&M Engineeer\b/gi,"R&M Engineer").replace(/\bAl Automation Specialist\b/g,"AI Automation Specialist"),id:row.id,postedAt:row.created_at,updatedAt:row.updated_at || row.created_at,status:row.status}));
       const jobLinks=liveJobs.map(job=>`<li><a href="${jobPath(job)}">${esc(job.jobTitle)} at ${esc(job.companyName)}</a> ? ${esc(job.location)} | ${esc(job.jobType)} | ${esc(job.salaryRange || "Salary not disclosed")}</li>`).join("");
       routes.find(route=>route.fileName === "jobs.html")!.prerenderBody += `<section><h2>Current vacancies</h2><ul>${jobLinks || (snapshot.available ? "<li>No open jobs right now.</li>" : "<li>Browse current vacancies on the <a href=\"/jobs\">jobs page</a>.</li>")}</ul></section>`;
       routes.find(route=>route.fileName === "index.html")!.prerenderBody += `<section><h2>Latest jobs</h2><ul>${jobLinks}</ul><p><a href="/blog">Career guides</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a></p></section>`;
@@ -763,7 +764,7 @@ function hrwalaSeoPrerender(): Plugin {
       fs.writeFileSync(path.join(distDir,'page-lastmod.json'),JSON.stringify(dates));
       const urls=routes.filter(route=>route.robots.startsWith("index")).map(route=>`  <url><loc>${esc(route.canonical)}</loc><lastmod>${dates[new URL(route.canonical).pathname]}</lastmod></url>`).join("\n");
       fs.writeFileSync(path.join(distDir,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
-      fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path)]));
+      fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path),...sectorPages.map(p=>p.path)]));
       // Bundle its imports too: transpiling this file alone left a missing
       // ./job-format import and prevented the production Node server starting.
       await buildSsr({root:import.meta.dirname,configFile:false,logLevel:"warn",build:{ssr:path.resolve(import.meta.dirname,"src/job-portal/job-seo.ts"),copyPublicDir:false,outDir:distDir,emptyOutDir:false,rollupOptions:{output:{entryFileNames:"job-seo.mjs"}}}});
@@ -775,7 +776,7 @@ function hrwalaSeoPrerender(): Plugin {
         renderPublicRoute = module.renderPublicRoute;
         for (const route of routes) {
           const snapshotPath = new URL(route.canonical).pathname;
-          if (!snapshot.available && (snapshotPath === "/" || snapshotPath === "/jobs" || cityPages.some(city=>city.path===snapshotPath))) continue;
+          if (!snapshot.available && (snapshotPath === "/" || snapshotPath === "/jobs" || [...cityPages,...sectorPages].some(page=>page.path===snapshotPath))) continue;
           const styledBody = renderPublicRoute(new URL(route.canonical).pathname,publicJobs,liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,route.fileName.includes("-employer") ? "post" : "find");
           if(styledBody !== null) route.prerenderBody = styledBody;
         }

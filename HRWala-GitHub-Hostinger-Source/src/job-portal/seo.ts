@@ -1,5 +1,5 @@
 import { organizationSchema, serviceSchema, hrServiceSchema } from "./business-schema";
-import { publicPages, cityPages } from "./public-content";
+import { publicPages, cityPages, sectorPages } from "./public-content";
 export const SITE_ORIGIN = "https://www.hrwala.net";
 export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.png`;
 
@@ -70,6 +70,8 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
   if (publicPage) return { title:`${publicPage.title} | HRwala.net`, description:publicPage.description, robots:"index, follow", canonical:`${SITE_ORIGIN}${clean}`, schema: publicPage.path.startsWith("/blog/") ? [{ "@context":"https://schema.org", "@type":"Article", headline:publicPage.title, description:publicPage.description, mainEntityOfPage:`${SITE_ORIGIN}${clean}`, publisher: { "@id": "https://www.hrwala.net/#organization" } }, ORGANIZATION_SCHEMA] : [ORGANIZATION_SCHEMA] };
   const city = cityPages.find(p=>p.path===clean);
   if(city) return {title:`${city.title} | HRwala.net`,description:`Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${SITE_ORIGIN}${clean}`};
+  const sector = sectorPages.find(p=>p.path===clean);
+  if(sector) return {title:`${sector.title} | HRwala.net`,description:`Explore current ${sector.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${SITE_ORIGIN}${clean}`};
   if (/^\/jobs\/[^/]+$/.test(clean)) return {title:"Job Details | HRwala.net",description:"View this job and its application requirements on HRwala.net.",robots:"noindex, follow",canonical:`${SITE_ORIGIN}${clean}`};
   if (clean === "/" || clean === "/job-portal") {
     return {
