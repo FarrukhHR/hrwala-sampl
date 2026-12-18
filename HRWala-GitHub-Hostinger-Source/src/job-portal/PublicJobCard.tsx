@@ -61,12 +61,14 @@ export default function PublicJobCard({ job, onOpen, companyLogo }: { job: Job; 
         }}
         aria-label={`View ${job.title} at ${job.company}`}
       >
+        <div className="public-job-summary-row">
         <div className="public-job-head">
           <h3>{job.title}</h3>
           <p>{job.company}</p>
           {companyLogo && <img className="public-job-company-logo" src={companyLogo} alt={`${job.company} logo`} loading="lazy" onError={event => { event.currentTarget.style.display = "none"; }} />}
         </div>
         <strong className="public-job-salary">{salaryLabel(job.record?.salaryRange) || "Salary not disclosed"}</strong>
+        </div>
         {job.record && <div className="public-job-extra" aria-label="More job information">
           {job.record.experienceYears && <span><b>Experience:</b> {job.record.experienceYears}</span>}
           {job.record.education && <span><b>Education:</b> {job.record.education}</span>}
