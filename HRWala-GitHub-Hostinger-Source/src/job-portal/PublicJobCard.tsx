@@ -64,7 +64,7 @@ export default function PublicJobCard({ job, onOpen, companyLogo }: { job: Job; 
         <div className="public-job-head">
           <h3>{job.title}</h3>
           <p>{job.company}</p>
-          <img className="public-job-company-logo" src={companyLogo || "/assets/portal-account/dashboard-logo.png"} alt="" loading="lazy" onError={event => { event.currentTarget.src = "/assets/portal-account/dashboard-logo.png"; }} />
+          {companyLogo && <img className="public-job-company-logo" src={companyLogo} alt={`${job.company} logo`} loading="lazy" onError={event => { event.currentTarget.style.display = "none"; }} />}
         </div>
         <strong className="public-job-salary">{salaryLabel(job.record?.salaryRange) || "Salary not disclosed"}</strong>
         {job.record && <div className="public-job-extra" aria-label="More job information">
