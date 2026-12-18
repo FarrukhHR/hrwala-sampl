@@ -601,6 +601,8 @@ export default function EmployerDashboard() {
             }
             setApplications(apps);
             setRemoteAppsReady(true);
+          } else {
+            setNotice({ error: true, text: appsResult.reason instanceof Error ? appsResult.reason.message : "Candidates could not be loaded. Please refresh to retry." });
           }
           setJobsLoading(false);
         }

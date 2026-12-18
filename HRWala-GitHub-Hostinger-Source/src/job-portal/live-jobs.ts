@@ -310,10 +310,17 @@ export async function loadRemoteApplications(): Promise<JobApplication[]> {
   return sharedRead('applications:' + owner, async () => {
     const request = ++applicationRequestVersion;
     const known = applicationRows;
-    const { data, error } = await supabase.from('hrwala_job_applications')
-      .select(known ? 'id,job_id,status,kind,cv_path' : '*')
-      .order('created_at', { ascending: false }).returns<ApplicationDatabaseRow[]>();
-    if (error) throw new Error('Applications could not be loaded.');
+    const data: ApplicationDatabaseRow[] = [];
+    // Profile payloads may contain embedded media; keep each response bounded.
+    for (let offset = 0; ; offset += 25) {
+      const result = await supabase.from('hrwala_job_applications')
+        .select(known ? 'id,job_id,status,kind,cv_path' : '*')
+        .order('created_at', { ascending: false }).order('id')
+        .range(offset, offset + 24).returns<ApplicationDatabaseRow[]>();
+      if (result.error) throw new Error(`Applications could not be loaded: ${result.error.message}`);
+      data.push(...(result.data || []));
+      if ((result.data?.length || 0) < 25) break;
+    }
     let rows: JobApplication[];
     if (!known) rows = (data || []).map(applicationFromRow);
     else {
