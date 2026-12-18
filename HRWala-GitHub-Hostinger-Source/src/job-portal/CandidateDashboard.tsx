@@ -18,6 +18,7 @@ import CandidateProfile from "./CandidateProfile";
 import CandidateCv from "./CandidateCv";
 import CandidateJobs from "./CandidateJobs";
 import CandidateMessages from "./CandidateMessages";
+import TeamNotifications, { useTeamNotifications } from "./TeamNotifications";
 import CandidateSettings from "./CandidateSettings";
 import DashboardHelpTab from "./DashboardHelpTab";
 import DashboardFeedbackTab from "./DashboardFeedbackTab";
@@ -62,8 +63,8 @@ const baseSteps = [
   "Certification",
   "Skill Set",
 ] as const;
-const sidebarItems = ["Profile", "CV", "Jobs", "Messages", "Settings", "Account", "Feedback", "Help", "My Communities", "My Connections"];
-const sidebarOrder = [0, 1, 2, 3, 8, 9, 4, 5, 6, 7];
+const sidebarItems = ["Profile", "CV", "Jobs", "Messages", "Settings", "Account", "Feedback", "Help", "My Communities", "My Connections", "Notifications"];
+const sidebarOrder = [0, 1, 2, 3, 8, 9, 4, 5, 10, 6, 7];
 
 function candidateTabFromSearch(search: string): number {
   const tab = new URLSearchParams(search).get("tab");
@@ -71,6 +72,7 @@ function candidateTabFromSearch(search: string): number {
   if (tab === "help") return 7;
   if (tab === "communities") return 8;
   if (tab === "connections") return 9;
+  if (tab === "notifications") return 10;
   if (tab === "feedback") return 6;
   if (tab === "privacy") return 5;
   if (tab === "settings") return 4;
@@ -712,6 +714,7 @@ function ExperienceDate({ label, name, value, minimum, readOnly = false, onChang
 }
 
 export default function CandidateDashboard() {
+  const teamNotifications = useTeamNotifications("candidate");
   const stored = readDraft();
   const [savedProfile, setSavedProfile] = useState<Draft>(stored);
   const isProfileComplete = savedProfile.profileComplete === "true";
@@ -757,7 +760,8 @@ export default function CandidateDashboard() {
     if (index >= sidebarItems.length || (!isProfileComplete && index > 0 && index < 4) || index === activeSection) return;
     const url = new URL(window.location.href);
     if (index !== 7) url.searchParams.delete('ticket');
-    if (index === 9) url.searchParams.set('tab', 'connections');
+    if (index === 10) url.searchParams.set('tab', 'notifications');
+    else if (index === 9) url.searchParams.set('tab', 'connections');
     else if (index === 8) url.searchParams.set('tab', 'communities');
     else if (index === 7) url.searchParams.set('tab', 'help');
     else if (index === 6) url.searchParams.set('tab', 'feedback');
@@ -1523,7 +1527,7 @@ export default function CandidateDashboard() {
   }
 
   return (
-    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'feedback' : activeSection === 7 ? 'help' : activeSection === 8 ? 'communities' : activeSection === 9 ? 'connections' : 'profile'}>
+    <div className={`candidate-dashboard${activeSection === 1 ? " is-cv" : activeSection === 2 ? " is-jobs" : activeSection === 3 ? " is-messages" : ""}${showProfile ? " is-profile-summary" : ""}`} data-dashboard-section={activeSection === 10 ? 'notifications' : activeSection === 1 ? 'cv' : activeSection === 2 ? 'jobs' : activeSection === 3 ? 'messages' : activeSection === 4 ? 'settings' : activeSection === 5 ? 'privacy' : activeSection === 6 ? 'feedback' : activeSection === 7 ? 'help' : activeSection === 8 ? 'communities' : activeSection === 9 ? 'connections' : 'profile'}>
       <div className="design-page dashboard-shared-header">
         <SiteHeader logoSrc={`${assets}dashboard-logo.png`} />
       </div>
@@ -1542,7 +1546,7 @@ export default function CandidateDashboard() {
               {sidebarOrder.map(index => {
                 const item = sidebarItems[index];
                 const isLocked = !isProfileComplete && index > 0 && index < 4;
-                const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
+                const hasDot = (index === 10 && teamNotifications.unread) || (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
                 return (
                 <button key={item} type="button" disabled={isLocked}
                   title={isLocked ? "Complete Create Profile to unlock" : item}
@@ -1567,7 +1571,7 @@ export default function CandidateDashboard() {
             {sidebarOrder.map(index => {
               const item = sidebarItems[index];
               const isLocked = !isProfileComplete && index > 0 && index < 4;
-              const hasDot = (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
+              const hasDot = (index === 10 && teamNotifications.unread) || (index === 2 && jobsUnread) || (index === 3 && messagesUnread) || (index === 7 && helpUnread);
               return (
                 <button
                   key={item}
@@ -2088,6 +2092,7 @@ export default function CandidateDashboard() {
             onUnreadChange={setHelpUnread}
           />
         </div>
+        <div className={`dashboard-content-panel${activeSection === 10 ? " is-active" : ""}`} aria-hidden={activeSection !== 10} inert={activeSection !== 10}><TeamNotifications feed={teamNotifications}/></div>
         {[8, 9].map(index => <div key={index} className={`dashboard-content-panel${activeSection === index ? ' is-active' : ''}`} aria-hidden={activeSection !== index} inert={activeSection !== index}>
           <section className="dashboard-profile dashboard-network-section">
             <h2>{sidebarItems[index]}</h2>

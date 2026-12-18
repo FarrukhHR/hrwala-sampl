@@ -1,5 +1,5 @@
 type NotificationRole = "candidate" | "employer";
-type NotificationKind = "messages" | "applications";
+type NotificationKind = "messages" | "applications" | "team";
 
 let audioContext: AudioContext | null = null;
 let soundPrimed = false;
@@ -15,6 +15,7 @@ function readSetting(role: NotificationRole, key: string, fallback: boolean) {
 }
 
 export function notificationEnabled(role: NotificationRole, kind: NotificationKind) {
+  if (kind === "team") return true;
   if (role === "candidate") {
     return kind === "messages"
       ? readSetting(role, "messages", true) && readSetting(role, "conversationNotifications", true)

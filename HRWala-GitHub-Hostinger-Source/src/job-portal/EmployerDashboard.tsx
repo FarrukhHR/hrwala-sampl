@@ -57,6 +57,7 @@ import SearchableSelect from "./SearchableSelect";
 import DashboardNavIcon from "./DashboardNavIcon";
 
 
+import TeamNotifications, { useTeamNotifications } from "./TeamNotifications";
 const assets = "/assets/portal-account/";
 const sidebarItems = [
   "Company Profile",
@@ -70,9 +71,10 @@ const sidebarItems = [
   "Help",
   "My Communities",
   "My Connections",
+  "Notifications",
 ] as const;
 
-const sidebarDisplayOrder = [0, 1, 2, 3, 4, 9, 10, 5, 6, 7, 8] as const;
+const sidebarDisplayOrder = [0, 1, 2, 3, 4, 9, 10, 5, 6, 11, 7, 8] as const;
 
 const sectionKeys = [
   "company-profile",
@@ -86,6 +88,7 @@ const sectionKeys = [
   "help",
   "communities",
   "connections",
+  "notifications",
 ] as const;
 
 const sectorOptions = [
@@ -193,6 +196,7 @@ function sectionFromSearch(search: string): number {
   if (tab === "help") return 8;
   if (tab === "communities") return 9;
   if (tab === "connections") return 10;
+  if (tab === "notifications") return 11;
   if (tab === "feedback") return 7;
   if (tab === "privacy") return 6;
   if (tab === "settings") return 5;
@@ -204,6 +208,7 @@ function sectionFromSearch(search: string): number {
 }
 
 export default function EmployerDashboard() {
+  const teamNotifications = useTeamNotifications("employer");
   const initialDraft = readEmployerDraft();
   const [savedProfile, setSavedProfile] = useState<EmployerDraft>(initialDraft);
   const [draft, setDraft] = useState<EmployerDraft>(initialDraft);
@@ -1109,7 +1114,7 @@ export default function EmployerDashboard() {
               {sidebarDisplayOrder.map(index => {
                 const item = sidebarItems[index];
                 const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
-                const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
+                const hasDot = (index === 11 && teamNotifications.unread) || (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
                 return (
                   <button
                     key={item}
@@ -1145,7 +1150,7 @@ export default function EmployerDashboard() {
             {sidebarDisplayOrder.map(index => {
               const item = sidebarItems[index];
               const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
-              const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
+              const hasDot = (index === 11 && teamNotifications.unread) || (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
               return (
                 <button
                   key={item}
@@ -1557,6 +1562,7 @@ export default function EmployerDashboard() {
               onUnreadChange={setHelpUnread}
             />
           </div>
+          <div className={`dashboard-content-panel${activeSection === 11 ? " is-active" : ""}`} aria-hidden={activeSection !== 11} inert={activeSection !== 11}><TeamNotifications feed={teamNotifications}/></div>
           {[9, 10].map(index => (
             <div key={index} className={`dashboard-content-panel${activeSection === index ? " is-active" : ""}`} aria-hidden={activeSection !== index} inert={activeSection !== index}>
               <section className="dashboard-profile dashboard-network-section">
