@@ -15,7 +15,7 @@
   .site-mobile-navigation .site-mobile-menu a:hover{color:#0144ab}
 }
 
-.site-header-account-links{flex-direction:column;gap:6px;align-items:center}
+.site-header-account-links{flex-direction:column;gap:6px;align-items:flex-start}
 .site-header-account-menu{position:absolute;left:1358px;top:42.56px;z-index:1100;box-sizing:border-box}
 .design-page .site-header-account-toggle,.site-header-account-toggle{box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:0;border:0;background:transparent;color:#111;cursor:pointer;transition:color .2s ease,transform .2s ease}
 .design-page .site-header-account-toggle:hover,.design-page .site-header-account-toggle:focus-visible,.design-page .site-header-account-toggle[aria-expanded=true],.site-header-account-toggle:hover,.site-header-account-toggle:focus-visible,.site-header-account-toggle[aria-expanded=true]{background:transparent;color:#0144ab}
