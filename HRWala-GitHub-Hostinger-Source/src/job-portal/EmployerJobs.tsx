@@ -58,8 +58,10 @@ export default function EmployerJobs({
       const fixedTop = fixedTopRef.current;
       if (!table || !fixedTop) return;
       if (!window.matchMedia("(min-width:801px)").matches) { table.style.clipPath = ""; return; }
-      const hiddenTop = Math.max(0, fixedTop.getBoundingClientRect().bottom - table.getBoundingClientRect().top);
-      table.style.clipPath = `inset(${hiddenTop}px -24px -24px -24px)`;
+      const tableRect = table.getBoundingClientRect();
+      const hiddenTop = Math.max(0, fixedTop.getBoundingClientRect().bottom - tableRect.top);
+      const hiddenBottom = Math.max(0, tableRect.bottom - (window.innerHeight - 40));
+      table.style.clipPath = `inset(${hiddenTop}px 0 ${hiddenBottom}px 0)`;
     };
     const update = () => {
       const shellStyle = getComputedStyle(shell);
