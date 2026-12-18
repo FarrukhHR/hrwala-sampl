@@ -43,6 +43,8 @@ import { verifyDashboardSessionRole } from "./auth-role";
 import { syncCandidateProfileToDirectory, loadOwnCandidateProfile } from "./live-candidates";
 import { resolveEmployerLogo } from "./live-employers";
 import { validateRoleEmailSync } from "./email-validation";
+import { cityError } from "./city-validation";
+import CandidateLocationNotice from "./CandidateLocationNotice";
 import { profileCities, maritalStatusOptions, formatCNIC, localToday, ageFromBirthDate, normalizePersonalDetails } from "./personal-details";
 import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
 import { countryCodeForPhone } from "./personal-details";
@@ -1247,6 +1249,8 @@ export default function CandidateDashboard() {
   async function updateStep(event?: FormEvent<HTMLFormElement>, options: { allowIncomplete?: boolean; navigateTo?: number } = {}) {
     event?.preventDefault();
     if (saving) return;
+    const locationError = cityError(draft.city || "") || cityError(draft.address2 || "");
+    if (locationError) { setSaveNotice(locationError); setStep(0); return; }
     const stepError = options.allowIncomplete ? null : validateStepData(step);
     if (stepError) {
       if (step === 0 && !photoUrl) setPhotoNotice(stepError);
@@ -1410,6 +1414,7 @@ export default function CandidateDashboard() {
         customLabel="address 1"
         onChange={value => setDraft(current => ({ ...current, city: value }))}
       />
+      {cityError(draft.city || "") && <small role="alert" style={{color:"#c62828"}}>{cityError(draft.city || "")}</small>}
     </label>;
     if (name === "address2") return <label className="dashboard-field"><span>{label}</span>
       <SearchableSelect
@@ -1421,6 +1426,7 @@ export default function CandidateDashboard() {
         customLabel="address 2"
         onChange={value => setDraft(current => ({ ...current, address2: value }))}
       />
+      {cityError(draft.address2 || "") && <small role="alert" style={{color:"#c62828"}}>{cityError(draft.address2 || "")}</small>}
     </label>;
     if (name === "gender") return <label className="dashboard-field"><span>{label}</span>
       <SearchableSelect
@@ -1591,6 +1597,7 @@ export default function CandidateDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
+          <CandidateLocationNotice />
         <div className={`dashboard-content-panel${activeSection === 0 ? ' is-active' : ''}`} aria-hidden={activeSection !== 0} inert={activeSection !== 0}>
         {!profileReady ? <section className="dashboard-profile" aria-busy={!profileLoadError}>{profileLoadError ? <p role="alert">{profileLoadError}</p> : <div className="profile-loading-placeholder" aria-label="Profile" />}{profileLoadError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}</section> : showProfile ? <CandidateProfile draft={savedProfile} photoUrl={photoUrl} videoUrl={videoUrl} onEdit={editProfile}
           academics={readAcademics(savedProfile).map(row => [row.degree, row.fieldOfStudy, row.institution, row.completionYear])}

@@ -4,6 +4,10 @@
 
 .candidate-dashboard{container-type:inline-size;width:100%;max-width:100%;min-width:0;min-height:100dvh;overflow-x:clip;background:#fff;color:#111;font-family:DashboardPoppins,sans-serif}
 .candidate-dashboard *{box-sizing:border-box}
+.candidate-dashboard .dashboard-content-transition:has(.candidate-location-notice){grid-template-rows:auto minmax(0,1fr)}
+.candidate-dashboard .dashboard-content-transition:has(.candidate-location-notice) .dashboard-content-panel{grid-row:2}
+.candidate-location-notice{grid-column:1;grid-row:1;display:flex;align-items:flex-start;gap:14px;padding:12px 16px;margin-bottom:16px;border:1px solid #f6ac04;border-left:4px solid #f6ac04;border-radius:10px;background:#fff8e6;color:#20344e;font:400 13px/1.6 DashboardPoppins,sans-serif}
+.candidate-location-notice p{margin:0;flex:1}.candidate-location-notice button{border:0;background:transparent;color:#0144ab;font-size:24px;cursor:pointer;padding:0 4px;line-height:1}
 html:has(.candidate-dashboard){scrollbar-gutter:stable}
 .dashboard-shared-header{position:relative;width:1440px;height:118px;margin:0 auto;zoom:calc(100cqw / 1440px)}
 @media (min-width:801px){
