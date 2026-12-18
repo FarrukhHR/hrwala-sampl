@@ -19,8 +19,9 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
     transform 0.2s ease;
 }
 .public-job-card:hover {
-  box-shadow: 0 8px 24px rgba(1, 68, 171, 0.1);
-  transform: translateY(-2px);
+  box-shadow: none;
+  transform: scale(1.025);
+  z-index: 2;
 }
 .public-job-card a.public-job-main {
   box-sizing: border-box;
@@ -2389,7 +2390,7 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
   .jobs-scroll-layout .public-job-main .public-job-salary{flex:none;margin:0;font-size:15px;line-height:1.5;max-width:42%;text-align:right}
   .jobs-scroll-layout .public-job-head:has(.public-job-company-logo){padding-left:50px;min-height:42px}
   .jobs-scroll-layout .public-job-company-logo{width:40px;height:40px;top:2px}
-  .jobs-scroll-layout .public-job-card:hover{transform:none}
+  .jobs-scroll-layout .public-job-card:hover{transform:scale(1.025);box-shadow:none}
   .jobs-scroll-layout .jobs-filters{min-height:0;padding-bottom:8px}
   .jobs-scroll-layout .public-job-head h3{color:#000}
   .jobs-scroll-layout .jobs-filters-body{padding-top:8px;padding-bottom:6px}
@@ -2397,3 +2398,4 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
   .jobs-scroll-layout > .all-jobs-main{padding-top:0}
   .jobs-scroll-layout .all-jobs-search{top:clamp(106px,7.36vw,145px)}
 }
+@media(prefers-reduced-motion:reduce){.public-job-card,.jobs-scroll-layout .public-job-card{transition:none}.public-job-card:hover,.jobs-scroll-layout .public-job-card:hover{transform:none}}

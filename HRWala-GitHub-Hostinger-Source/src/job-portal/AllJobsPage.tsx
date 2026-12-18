@@ -53,6 +53,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     [selected, setSelected] = useState<Job | null>(null);
   const hasJobsRef = useRef(jobs.length > 0);
   const openedFromCard = useRef(false);
+  const sponsoredPaused = useRef(false);
   hasJobsRef.current = jobs.length > 0;
   const [query, setQuery] = useState(params.get("q") || ""),
     [city, setCity] = useState(params.get("city") || initialCity),
@@ -298,7 +299,11 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           </section>
           <aside className="all-jobs-sponsors" aria-label="Sponsored">
             <h2>Sponsored</h2>
-            <video className="sponsored-video" autoPlay muted loop playsInline preload="metadata" aria-label="Hoverizon sponsored video" onClick={event => { const video = event.currentTarget; if (video.paused) void video.play(); else video.pause(); }}>
+            <video className="sponsored-video" autoPlay muted loop playsInline preload="auto" aria-label="Hoverizon sponsored video" tabIndex={0}
+              onCanPlay={event => { if (!sponsoredPaused.current) void event.currentTarget.play().catch(() => {}); }}
+              onEnded={event => { if (!sponsoredPaused.current) { event.currentTarget.currentTime = 0; void event.currentTarget.play().catch(() => {}); } }}
+              onClick={event => { const video = event.currentTarget; sponsoredPaused.current = !video.paused; if (sponsoredPaused.current) video.pause(); else void video.play().catch(() => {}); }}
+              onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); event.currentTarget.click(); } }}>
               <source src="/assets/job-listings/hovi-sponsored.mp4" type="video/mp4" />
             </video>
           </aside>
