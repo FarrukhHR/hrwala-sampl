@@ -145,3 +145,5 @@
 /* Use the lower inset for a taller conversation and a lower policy note. */
 :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section='messages'] .dashboard-content-transition{padding-bottom:10px}
 .candidate-messages>.candidate-message-policy-bar{padding-top:12px;padding-bottom:0}
+.candidate-message-policy-bar>span{color:#d71920}
+.conversation-unread-dot{display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:#f6ac04;box-shadow:0 0 0 2px #fff1c9;vertical-align:middle;flex-shrink:0}

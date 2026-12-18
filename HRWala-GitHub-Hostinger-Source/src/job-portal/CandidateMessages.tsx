@@ -11,7 +11,6 @@ import {
   type PortalMessage,
 } from "./messages";
 import { subscribeApplications, type JobApplication } from "./applications";
-import { listCandidateDirectory } from "./live-candidates";
 import { PREFS_UPDATED_EVENT, readCandidatePrefs, readEmployerPrefs } from "./dashboard-prefs";
 import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } from "./profile-photo";
 import { listEmployerProfiles } from "./live-employers";
@@ -86,14 +85,27 @@ export default function CandidateMessages({
     async function loadAvatars() {
       const next: Record<string, string> = {};
       if (mode === "employer") {
-        const dir = await listCandidateDirectory().catch(() => []);
-        const byEmail = new Map(dir.map(c => [c.email.toLowerCase(), c.photoUrl]));
         for (const app of applications) {
           const direct = app.avatarUrl || app.profile?.photoUrl || "";
-          const fromDir = app.candidateEmail ? byEmail.get(app.candidateEmail.toLowerCase()) || "" : "";
-          const resolved = direct || fromDir;
-          if (resolved) next[app.id] = resolved;
+          if (direct) next[app.id] = direct;
         }
+        if (active) setPhotoMap(current => ({ ...current, ...next }));
+        const missing = applications.filter(app => !next[app.id] && app.candidateId);
+        const ids = Array.from(new Set(missing.map(app => app.candidateId!)));
+        const batches: string[][] = [];
+        for (let index=0;index<ids.length;index+=15) batches.push(ids.slice(index,index+15));
+        let cursor=0;
+        await Promise.allSettled(Array.from({length:Math.min(3,batches.length)},async()=>{
+          while(active && cursor<batches.length){
+            const batch=batches[cursor++];
+            const {data,error}=await supabase.from("hrwala_employee_directory").select("id,photo_data").in("id",batch);
+            if(!error && data && active){
+              const byId=new Map(data.filter(row=>row.photo_data).map(row=>[row.id,String(row.photo_data)]));
+              for(const app of missing){const photo=byId.get(app.candidateId!);if(photo)next[app.id]=photo;}
+              setPhotoMap(current=>({...current,...next}));
+            }
+          }
+        }));
       } else {
         try {
           // Restore the small avatar from device storage before waiting for the directory.
@@ -138,7 +150,7 @@ export default function CandidateMessages({
           }
         } catch {}
       }
-      if (active) setPhotoMap(next);
+      if (active) setPhotoMap(current => ({ ...current, ...next }));
     }
     if (applications.length) void loadAvatars();
     return () => { active = false; };
@@ -256,8 +268,9 @@ export default function CandidateMessages({
   useEffect(() => {
     if (!active || !selected?.latest || !userId) return;
     const readAt = readMessages[selected.key] || "";
-    if (selected.latest.senderId === userId || selected.latest.createdAt <= readAt) return;
+    if (selected.latest.createdAt <= readAt) return;
     const next = { ...readMessages, [selected.key]: selected.latest.createdAt };
+    for (const id of selected.applicationIds) next[id] = selected.latest.createdAt;
     localStorage.setItem("hrwala-read-messages", JSON.stringify(next));
     setReadMessages(next);
     window.dispatchEvent(new CustomEvent("hrwala-messages-read"));
@@ -336,11 +349,9 @@ export default function CandidateMessages({
       ) : (
         <div className="candidate-messages-workspace">
           <div className="candidate-message-list" aria-label="Conversations">
-            {conversations.map(({ key, application, latest }) => {
+            {conversations.map(({ key, application, latest, messages: threadMessages }) => {
               const unread =
-                !!latest &&
-                latest.senderId !== userId &&
-                latest.createdAt > (readMessages[key] || "");
+                threadMessages.some(message => message.senderId !== userId && message.createdAt > (readMessages[key] || readMessages[message.applicationId] || ""));
               const latestPolicy = latest ? evaluateMessagePolicy(latest.body) : null;
               return (
               <button
@@ -356,7 +367,7 @@ export default function CandidateMessages({
                     "sm",
                   )}
                   <span className="candidate-message-row-text">
-                    <strong>{mode === "candidate" ? application.companyName : application.candidateName}</strong>
+                    <strong>{mode === "candidate" ? application.companyName : application.candidateName}{unread && <span className="conversation-unread-dot" aria-label="Unread messages" />}</strong>
                     <small>{application.jobTitle}</small>
                     {latestPolicy?.blocked ? (
                       <span className="candidate-message-preview is-policy-blocked">
@@ -470,6 +481,7 @@ export default function CandidateMessages({
 
       {selected && (
               <div className="candidate-message-policy-bar">
+                <span>Keep communication on HRwala. Sharing phone/WhatsApp numbers or emails is blurred automatically &mdash; </span>
                 <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
                   Privacy Policy
                 </a>{" "}
