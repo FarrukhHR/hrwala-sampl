@@ -2391,7 +2391,9 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
   .jobs-scroll-layout .public-job-company-logo{width:40px;height:40px;top:2px}
   .jobs-scroll-layout .public-job-card:hover{transform:none}
   .jobs-scroll-layout .jobs-filters{min-height:0;padding-bottom:8px}
-  .jobs-scroll-layout .public-job-head h3{color:#f6ac04}
+  .jobs-scroll-layout .public-job-head h3{color:#000}
+  .jobs-scroll-layout .jobs-filters-body{padding-top:8px;padding-bottom:6px}
+  .jobs-scroll-layout .jobs-filter-actions{padding-top:6px}
   .jobs-scroll-layout > .all-jobs-main{padding-top:0}
   .jobs-scroll-layout .all-jobs-search{top:clamp(106px,7.36vw,145px)}
 }

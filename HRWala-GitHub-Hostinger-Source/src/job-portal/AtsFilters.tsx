@@ -16,7 +16,7 @@ export default function AtsFilters({ fields, coreFields, qualificationFields, ke
           </label></div>
         </>}
       </div>
-      <div className="jobs-filter-actions"><button type="submit" className="jobs-primary">ATS Search</button><button type="button" onClick={onClear}>Clear filters</button></div>
+      <div className="jobs-filter-actions"><button type="submit" className="jobs-primary">ATS Search</button><button type="button" onClick={onClear}>Clear Filters</button></div>
     </form>
   </aside>;
 }
