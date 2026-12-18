@@ -15,6 +15,7 @@ import { evaluateMessagePolicy } from "./message-policy";
 import { ageFromBirthDate, profileCities } from "./personal-details";
 import "./employer-candidates.css";
 import SearchableSelect from "./SearchableSelect";
+import { supabase } from "../supabase";
 
 export type JobFilterSelection = {
   jobId?: string;
@@ -319,6 +320,31 @@ export default function EmployerCandidates({
   const [messageBusy, setMessageBusy] = useState(false);
   const [messageStatus, setMessageStatus] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
+  const [candidatePhotos, setCandidatePhotos] = useState<Record<string, string>>({});
+  const missingPhotoIds = Array.from(new Set(applications.filter(app =>
+    app.candidateId && !app.avatarUrl && !app.profile?.photoUrl,
+  ).map(app => app.candidateId!))).sort().join(",");
+  useEffect(() => {
+    const ids = missingPhotoIds.split(",").filter(Boolean);
+    if (!ids.length) return;
+    const controller = new AbortController();
+    const batches: string[][] = [];
+    for (let index = 0; index < ids.length; index += 15) batches.push(ids.slice(index, index + 15));
+    let next = 0;
+    const load = async () => {
+      while (next < batches.length && !controller.signal.aborted) {
+        const batch = batches[next++];
+        const { data, error } = await supabase.from("hrwala_employee_directory")
+          .select("id,photo_data").in("id", batch).abortSignal(controller.signal);
+        if (!error && data && !controller.signal.aborted) {
+          const photos = Object.fromEntries(data.filter(row => row.photo_data).map(row => [row.id, String(row.photo_data)]));
+          setCandidatePhotos(current => ({ ...current, ...photos }));
+        }
+      }
+    };
+    void Promise.allSettled(Array.from({ length: Math.min(3, batches.length) }, load));
+    return () => controller.abort();
+  }, [missingPhotoIds]);
 
   const activeApplication = useMemo(
     () => applications.find(app => app.id === activeProfileId) || null,
@@ -417,7 +443,7 @@ export default function EmployerCandidates({
   );
 
   function resolvePhoto(app: JobApplication) {
-    if (app.remote) return app.avatarUrl || app.profile.photoUrl || "";
+    if (app.remote) return app.avatarUrl || app.profile.photoUrl || candidatePhotos[app.candidateId || ""] || "";
     if (app.candidateSource === "self") return selfPhotoUrl || app.avatarUrl || "";
     return app.avatarUrl || app.profile.photoUrl || "";
   }
