@@ -2374,7 +2374,7 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
   .jobs-scroll-layout .public-job-main .public-job-salary{font-size:16px}
   .jobs-scroll-layout .public-job-extra,.jobs-scroll-layout .public-job-extra b{color:#111}
   .jobs-scroll-layout .all-jobs-sponsors{position:sticky;top:clamp(106px,7.36vw,145px);margin-top:-190px;align-self:start;min-height:calc(100dvh - clamp(106px,7.36vw,145px) - 20px);border-left:2px solid #D6DBE3;padding-left:22px}
-  .jobs-scroll-layout .all-jobs-sponsors h2{margin:4px 0 0;color:#f6ac04;font:800 29px/1.3 HRwalaPoppins,DashboardPoppins,sans-serif}
+  .jobs-scroll-layout .all-jobs-sponsors h2{margin:-5px 0 0;color:#f6ac04;font:800 29px/1.3 HRwalaPoppins,DashboardPoppins,sans-serif}
 }
 @media(max-width:960px){.jobs-scroll-layout .all-jobs-sponsors{display:none}}
 .all-jobs-sponsors .sponsored-video{display:block;width:100%;height:auto;max-height:calc(100dvh - 410px);object-fit:contain;margin-top:18px;border-radius:12px;background:transparent;cursor:pointer;isolation:isolate;contain:paint;transform:translateZ(0);backface-visibility:hidden;clip-path:inset(0 round 12px)}
@@ -2390,6 +2390,8 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
   .jobs-scroll-layout .public-job-head:has(.public-job-company-logo){padding-left:50px;min-height:42px}
   .jobs-scroll-layout .public-job-company-logo{width:40px;height:40px;top:2px}
   .jobs-scroll-layout .public-job-card:hover{transform:none}
+  .jobs-scroll-layout .jobs-filters{min-height:0;padding-bottom:8px}
+  .jobs-scroll-layout .public-job-head h3{color:#f6ac04}
   .jobs-scroll-layout > .all-jobs-main{padding-top:0}
   .jobs-scroll-layout .all-jobs-search{top:clamp(106px,7.36vw,145px)}
 }

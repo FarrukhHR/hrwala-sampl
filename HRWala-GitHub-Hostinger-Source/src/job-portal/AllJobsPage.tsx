@@ -1,5 +1,4 @@
-import {useEnhancedSearch} from "./useEnhancedSearch";
-import { relatedMatch, recordInterest } from "./job-relevance";
+import { recordInterest } from "./job-relevance";
 import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -105,7 +104,9 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
       window.removeEventListener("focus", update);
     };
   }, []);
-  const expansions=useEnhancedSearch(search.query);
+  const normalizeSearch = (value: string) => value.toLowerCase()
+    .replace(/\bf\s*(?:&|and|\/)\s*b\b/g, "food beverage")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const filtered = useMemo(
     () =>
       jobs.filter((job) => {
@@ -116,7 +117,8 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
         const has = (source: string | undefined, value: string) =>
           (source || "").toLowerCase().includes(value.toLowerCase());
         return (
-          (relatedMatch(search.query, text) || expansions.some(term=>relatedMatch(term,text))) &&
+          (!search.query.trim() || normalizeSearch(search.query).split(/\s+/).every(term =>
+            normalizeSearch(text).split(/\s+/).some(word => term.length === 1 ? word === term : word.startsWith(term)))) &&
           has(job.city, search.city) &&
           has(job.role, applied.role) &&
           has(job.experience, applied.experience) &&
@@ -126,7 +128,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           matchesSalary(r?.salaryRange, applied.salary)
         );
       }),
-    [jobs, search, applied,expansions],
+    [jobs, search, applied],
   );
   useEffect(() => setVisible(24), [search, applied]);
   useEffect(() => {
@@ -243,7 +245,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
                 aria-label="Job title, skill or company"
                 placeholder="AI-ready search: title, skill or company"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setSearch({ query: e.target.value, city }); }}
               />
               <CitySelect value={city} onChange={setCity} />
               <button type="submit" className="jobs-primary">
