@@ -1,10 +1,11 @@
 /* Jobs management: scoped to the employer list, with the existing dashboard shell. */
 @media(min-width:801px){
  .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{height:auto;min-height:calc(100dvh - 8.194444vw - 24px);align-items:start}
- .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{height:auto;overflow:visible;min-height:0}
+ .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{height:auto;overflow:visible;min-height:0;border-color:transparent}
  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top{position:sticky;top:calc(8.194444vw + 48px);z-index:25;background:#fff;isolation:isolate;padding-bottom:8px}
- .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top::before{content:"";position:absolute;inset:-24px -28px 0;z-index:-1;background:#fff;border:1px solid #d9e3ef;border-bottom:0;border-radius:23px 23px 0 0;box-shadow:0 -24px 0 #eff5fd;pointer-events:none}
+ .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top::before{content:"";position:absolute;inset:-24px -28px 0;z-index:-1;background:#fff;border-radius:23px 23px 0 0;pointer-events:none}
+ .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top::after{content:"";position:absolute;left:-28px;right:-28px;bottom:calc(100% + 24px);height:48px;background:#eff5fd;z-index:-2;pointer-events:none}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-head{position:static;background:#fff;margin:0 0 12px;padding:0 0 14px;min-height:56px}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-col-head{position:static;min-height:42px}
  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-sidebar{top:calc(8.194444vw + 24px)}
