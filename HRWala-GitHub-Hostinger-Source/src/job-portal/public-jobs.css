@@ -2390,8 +2390,10 @@ html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
   .jobs-scroll-layout .public-job-main .public-job-salary{flex:none;margin:0;font-size:15px;line-height:1.5;max-width:42%;text-align:right}
   .jobs-scroll-layout .public-job-head:has(.public-job-company-logo){padding-left:50px;min-height:42px}
   .jobs-scroll-layout .public-job-company-logo{width:40px;height:40px;top:2px}
-  .jobs-scroll-layout .public-job-card{transform-origin:center top}
-  .jobs-scroll-layout .public-job-card:hover{transform:scale(1.025);box-shadow:none}
+  .jobs-scroll-layout .public-job-card{transform-origin:center top;overflow:hidden}
+  .jobs-scroll-layout .public-job-card:hover{transform:none;box-shadow:none}
+  .jobs-scroll-layout .public-job-card .public-job-summary-row{transition:transform .2s ease;transform-origin:left center}
+  .jobs-scroll-layout .public-job-card:hover .public-job-summary-row{transform:scale(1.008)}
   .jobs-scroll-layout .jobs-filters{min-height:0;padding-bottom:8px}
   .jobs-scroll-layout .public-job-head h3{color:#000}
   .jobs-scroll-layout .jobs-filters-body{padding-top:8px;padding-bottom:6px}
