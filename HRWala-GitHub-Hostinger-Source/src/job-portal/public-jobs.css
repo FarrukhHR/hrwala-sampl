@@ -2380,7 +2380,7 @@
 @media(min-width:961px){
   .jobs-scroll-layout .jobs-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .jobs-scroll-layout .jobs-filter-actions > button{width:100%;min-width:0;white-space:nowrap;padding:0 6px}
-  .jobs-scroll-layout .jobs-filter-actions > button:last-child{background:#f6ac04;border-color:#f6ac04;color:#111;font-weight:700}
+  .jobs-scroll-layout .jobs-filter-actions > button:last-child{background:#f6ac04;border-color:#f6ac04;color:#fff;font-weight:700}
   .jobs-scroll-layout .jobs-filter-actions > button:last-child:hover{background:#e19a00;border-color:#e19a00}
   .jobs-scroll-layout .public-job-summary-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
   .jobs-scroll-layout .public-job-head{display:block;flex:1;min-width:0}
@@ -2388,4 +2388,5 @@
   .jobs-scroll-layout .public-job-main .public-job-salary{flex:none;margin:0;font-size:15px;line-height:1.5;max-width:42%;text-align:right}
   .jobs-scroll-layout .public-job-head:has(.public-job-company-logo){padding-left:50px;min-height:42px}
   .jobs-scroll-layout .public-job-company-logo{width:40px;height:40px;top:2px}
+  .jobs-scroll-layout .public-job-card:hover{transform:none}
 }
