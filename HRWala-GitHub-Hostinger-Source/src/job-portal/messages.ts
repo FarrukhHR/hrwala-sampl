@@ -27,7 +27,7 @@ function normalizeMessages(
     id: row.id,
     applicationId: row.application_id,
     senderId: row.sender_id,
-    body: row.body,
+    body: row.body.replace(/\bhrwala\s+hiring team\b/gi, "HRwala Team"),
     createdAt: row.created_at,
     applicationStatus: row.application_status,
   }));
