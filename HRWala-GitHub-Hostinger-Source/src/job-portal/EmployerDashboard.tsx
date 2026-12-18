@@ -72,6 +72,8 @@ const sidebarItems = [
   "My Connections",
 ] as const;
 
+const sidebarDisplayOrder = [0, 1, 2, 3, 4, 9, 10, 5, 6, 7, 8] as const;
+
 const sectionKeys = [
   "company-profile",
   "job-post",
@@ -1104,7 +1106,8 @@ export default function EmployerDashboard() {
               </svg>
             </summary>
             <div className="dashboard-menu-panel">
-              {sidebarItems.map((item, index) => {
+              {sidebarDisplayOrder.map(index => {
+                const item = sidebarItems[index];
                 const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
                 const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
                 return (
@@ -1139,7 +1142,8 @@ export default function EmployerDashboard() {
 
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
             <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
-            {sidebarItems.map((item, index) => {
+            {sidebarDisplayOrder.map(index => {
+              const item = sidebarItems[index];
               const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
               const hasDot = (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
               return (
