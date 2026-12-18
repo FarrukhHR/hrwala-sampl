@@ -12,6 +12,24 @@ import JobPortalGate from'./job-portal/JobPortalGate';
 import AuthSessionMonitor from './job-portal/AuthSessionMonitor';
 import AuthReturnHandler from './job-portal/AuthReturnHandler';
 import { installNotificationSoundPrimer } from './job-portal/notifications';
+import { cityPages, sectorPages } from './job-portal/public-content';
+import { jobIdFromPath } from './job-portal/job-seo';
+
+// Indexed URLs enter the same interactive pages as shared links.
+const entryPath = window.location.pathname.replace(/\/$/, "") || "/";
+const cityEntry = cityPages.find(page => page.path === entryPath || page.path === entryPath.replace(/^\/jobs-in-/, "/jobs/"));
+const sectorEntry = sectorPages.find(page => page.path === entryPath);
+if (entryPath === "/about") {
+  history.replaceState({}, "", "/discover");
+} else if (cityEntry) {
+  const cityName = entryPath.split("/").at(-1)!.replace(/^jobs-in-/, "").replace(/-/g, " ");
+  history.replaceState({}, "", `/jobs?city=${encodeURIComponent(cityName)}`);
+} else if (sectorEntry) {
+  history.replaceState({}, "", `/jobs?q=${encodeURIComponent(sectorEntry.sector)}`);
+} else if (/^\/jobs\/[^/]+$/.test(entryPath)) {
+  const jobId = jobIdFromPath(entryPath);
+  if (jobId) history.replaceState({}, "", `/jobs?job=${encodeURIComponent(jobId)}`);
+}
 
 installNotificationSoundPrimer();
 installInputAssistance();
