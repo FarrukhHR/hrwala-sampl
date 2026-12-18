@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { JobApplication } from "./applications";
 import { formatJobDeadline, type PostedJobRecord } from "./EmployerJobPost";
 import { jobTypeLabel, jobWorkMode } from "./job-format";
@@ -42,6 +42,30 @@ export default function EmployerJobs({
   const [pendingAction,setPendingAction]=useState<"status"|"delete"|null>(null);
   const [optimisticStatuses,setOptimisticStatuses]=useState<Record<string,"Open"|"Closed">>({});
   const listRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const dashboard = section?.closest<HTMLElement>(".employer-dashboard");
+    const header = dashboard?.querySelector<HTMLElement>(".dashboard-shared-header");
+    const shell = dashboard?.querySelector<HTMLElement>(".dashboard-shell");
+    const panel = section?.closest<HTMLElement>(".dashboard-content-transition");
+    if (!section || !dashboard || !header || !shell || !panel) return;
+    const update = () => {
+      const shellStyle = getComputedStyle(shell);
+      const panelStyle = getComputedStyle(panel);
+      const pixels = (value: string) => Number.parseFloat(value) || 0;
+      const shellTop = header.getBoundingClientRect().height + pixels(shellStyle.marginTop) + pixels(shellStyle.paddingTop);
+      dashboard.style.setProperty("--employer-sidebar-top", `${shellTop}px`);
+      dashboard.style.setProperty("--employer-jobs-top", `${shellTop + pixels(panelStyle.paddingTop) + pixels(panelStyle.borderTopWidth)}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    observer.observe(shell);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -64,7 +88,7 @@ export default function EmployerJobs({
   }, [openMenuId]);
 
   return (
-    <section className="employer-jobs" aria-label="Jobs Posted">
+    <section ref={sectionRef} className="employer-jobs" aria-label="Jobs Posted">
       <div className="ejobs-fixed-top">
       <header className="ejobs-head">
         <h2>Jobs Posted</h2>
