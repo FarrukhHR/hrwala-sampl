@@ -43,6 +43,8 @@ export default function EmployerJobs({
   const [optimisticStatuses,setOptimisticStatuses]=useState<Record<string,"Open"|"Closed">>({});
   const listRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const fixedTopRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -51,6 +53,14 @@ export default function EmployerJobs({
     const shell = dashboard?.querySelector<HTMLElement>(".dashboard-shell");
     const panel = section?.closest<HTMLElement>(".dashboard-content-transition");
     if (!section || !dashboard || !header || !shell || !panel) return;
+    const clipRows = () => {
+      const table = tableRef.current;
+      const fixedTop = fixedTopRef.current;
+      if (!table || !fixedTop) return;
+      if (!window.matchMedia("(min-width:801px)").matches) { table.style.clipPath = ""; return; }
+      const hiddenTop = Math.max(0, fixedTop.getBoundingClientRect().bottom - table.getBoundingClientRect().top);
+      table.style.clipPath = `inset(${hiddenTop}px -24px -24px -24px)`;
+    };
     const update = () => {
       const shellStyle = getComputedStyle(shell);
       const panelStyle = getComputedStyle(panel);
@@ -58,13 +68,15 @@ export default function EmployerJobs({
       const shellTop = header.getBoundingClientRect().height + pixels(shellStyle.marginTop) + pixels(shellStyle.paddingTop);
       dashboard.style.setProperty("--employer-sidebar-top", `${shellTop}px`);
       dashboard.style.setProperty("--employer-jobs-top", `${shellTop + pixels(panelStyle.paddingTop) + pixels(panelStyle.borderTopWidth)}px`);
+      clipRows();
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(header);
     observer.observe(shell);
     observer.observe(panel);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", clipRows, { passive: true });
+    return () => { observer.disconnect(); window.removeEventListener("scroll", clipRows); };
   }, []);
 
   useEffect(() => {
@@ -89,7 +101,7 @@ export default function EmployerJobs({
 
   return (
     <section ref={sectionRef} className="employer-jobs" aria-label="Jobs Posted">
-      <div className="ejobs-fixed-top">
+      <div ref={fixedTopRef} className="ejobs-fixed-top">
       <header className="ejobs-head">
         <h2>Jobs Posted</h2>
         <div className="ejobs-head-actions">
@@ -116,7 +128,7 @@ export default function EmployerJobs({
           <span className="ejobs-col-action">Action</span>
         </div>
       </div>
-      <div className="ejobs-table-wrap">
+      <div ref={tableRef} className="ejobs-table-wrap">
         <div className="ejobs-list" ref={listRef}>
           {jobs.length === 0 ? (
             loading ? (
