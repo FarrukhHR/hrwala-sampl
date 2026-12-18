@@ -10,6 +10,7 @@ import CitySelect from "./CitySelect";
 import SearchableSelect from "./SearchableSelect";
 import { pakistanCities } from "./pakistan-cities";
 import { listPublicJobs, JOBS_EVENT } from "./live-jobs";
+import { listEmployerProfiles } from "./live-employers";
 import type { Job } from "./jobs";
 import "./job-portal.css";
 import "./public-jobs.css";
@@ -47,6 +48,7 @@ function matchesSalary(range: string | undefined, band: string) {
 export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
   const [jobs, setJobs] = useState<Job[]>(initialJobs),
+    [companyLogos, setCompanyLogos] = useState<Record<string, string>>({}),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Job | null>(null);
@@ -75,6 +77,13 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
       if (!signal?.aborted) setLoading(false);
     }
   }
+  useEffect(() => {
+    let active = true;
+    void listEmployerProfiles().then(profiles => {
+      if (active) setCompanyLogos(Object.fromEntries(profiles.filter(profile => profile.logoUrl).map(profile => [profile.companyName.trim().toLowerCase(), profile.logoUrl])));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     void refresh(controller.signal);
@@ -262,7 +271,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             )}
             <div className="all-jobs-grid">
               {filtered.slice(0, visible).map((job) => (
-                <PublicJobCard key={job.id} job={job} onOpen={openJob} />
+                <PublicJobCard key={job.id} job={job} onOpen={openJob} companyLogo={companyLogos[job.company.trim().toLowerCase()]} />
               ))}
             </div>
             {!loading && !error && !filtered.length && (
@@ -285,7 +294,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           </section>
           <aside className="all-jobs-sponsors" aria-label="Sponsored">
             <h2>Sponsored</h2>
-            <video className="sponsored-video" controls playsInline preload="metadata" aria-label="Hoverizon sponsored video">
+            <video className="sponsored-video" autoPlay muted loop playsInline preload="metadata" aria-label="Hoverizon sponsored video" onClick={event => { const video = event.currentTarget; if (video.paused) void video.play(); else video.pause(); }}>
               <source src="/assets/job-listings/hovi-sponsored.mp4" type="video/mp4" />
             </video>
           </aside>

@@ -5,7 +5,7 @@ import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
 import { formatJobDeadline } from "./EmployerJobPost";
 import { useState, type MouseEvent } from "react";
 import "./public-jobs.css";
-export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job: Job) => void }) {
+export default function PublicJobCard({ job, onOpen, companyLogo }: { job: Job; onOpen: (job: Job) => void; companyLogo?: string }) {
   const [shareStatus, setShareStatus] = useState("");
   const jobMode = jobTypeLabel(job.type);
   const workMode = job.record?.workMode || jobWorkMode(job.type, job.city);
@@ -64,6 +64,7 @@ export default function PublicJobCard({ job, onOpen }: { job: Job; onOpen: (job:
         <div className="public-job-head">
           <h3>{job.title}</h3>
           <p>{job.company}</p>
+          {companyLogo && <img className="public-job-company-logo" src={companyLogo} alt="" loading="lazy" />}
         </div>
         <strong className="public-job-salary">{salaryLabel(job.record?.salaryRange) || "Salary not disclosed"}</strong>
         {job.record && <div className="public-job-extra" aria-label="More job information">
