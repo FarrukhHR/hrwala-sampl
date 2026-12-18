@@ -2354,7 +2354,20 @@
 @media(max-width:960px){.jobs-scroll-layout .public-job-extra{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;color:#526780;font-size:11px}.jobs-scroll-layout .public-job-extra b{color:#20344e}}
 /* Keep the public ATS panel as compact as the dashboard filter panel. */
 @media(min-width:961px){
-  .jobs-scroll-layout .all-jobs-body{grid-template-columns:342px minmax(0,1fr);max-width:1166px;gap:24px}
+  .jobs-scroll-layout .all-jobs-body{grid-template-columns:342px minmax(0,1fr);max-width:1100px;gap:24px}
   .jobs-scroll-layout .jobs-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   .jobs-scroll-layout .jobs-filters{max-height:none;overflow:visible}
+  .jobs-scroll-layout .all-jobs-results > h2{display:none}
+  .jobs-scroll-layout .jobs-filters{border:0;border-radius:0;background:transparent}
+  .jobs-scroll-layout .jobs-filters-head{padding-left:0;padding-right:0}
+  .jobs-scroll-layout .jobs-filters-body{padding-left:0;padding-right:0}
+  .jobs-scroll-layout .jobs-filter-actions{padding-left:0;padding-right:0}
+  .jobs-scroll-layout .public-job-head h3{font-size:21px}
+  .jobs-scroll-layout .public-job-head .public-job-company-inline{color:#6b7f9a;font-size:.74em;font-weight:500}
+  .jobs-scroll-layout .public-job-head h3 > span[aria-hidden="true"]{color:#f2aa00;font-size:.8em}
+  .jobs-scroll-layout .public-job-head p{display:none}
+  .jobs-scroll-layout .public-job-main .public-job-salary{display:inline-flex;align-items:baseline;gap:9px;margin:12px 0 14px;padding:7px 11px;border-radius:8px;background:#fff5db;color:#111;font-size:18px;font-weight:750}
+  .jobs-scroll-layout .public-job-salary-label{color:#9b6500;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .jobs-scroll-layout .public-job-extra{gap:8px 12px;margin:0 0 14px}
+  .jobs-scroll-layout .public-job-extra > span{padding:5px 9px;border:1px solid #e1eaf5;border-radius:7px;background:#f7faff}
 }

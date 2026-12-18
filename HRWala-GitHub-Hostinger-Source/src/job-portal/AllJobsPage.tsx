@@ -251,9 +251,6 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             onApply={() => setApplied({ ...filters })}
             onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
           <section className="all-jobs-results" aria-label="All jobs">
-            <h2>
-              All <span>Jobs</span>
-            </h2>
             {loading && <p role="status">Loading jobs...</p>}
             {error && (
               <div role="alert">
