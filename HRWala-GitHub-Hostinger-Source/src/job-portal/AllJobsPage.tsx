@@ -285,6 +285,9 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           </section>
           <aside className="all-jobs-sponsors" aria-label="Sponsored">
             <h2>Sponsored</h2>
+            <video className="sponsored-video" controls playsInline preload="metadata" aria-label="Hoverizon sponsored video">
+              <source src="/assets/job-listings/hovi-sponsored.mp4" type="video/mp4" />
+            </video>
           </aside>
         </div>
       </main>
