@@ -53,6 +53,7 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Job | null>(null);
   const hasJobsRef = useRef(jobs.length > 0);
+  const openedFromCard = useRef(false);
   hasJobsRef.current = jobs.length > 0;
   const [query, setQuery] = useState(params.get("q") || ""),
     [city, setCity] = useState(params.get("city") || initialCity),
@@ -151,13 +152,14 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     }
   }, [jobs, filtered]);
   useEffect(() => {
-    if (!selected || new URLSearchParams(window.location.search).get("job") !== selected.id) return;
+    if (openedFromCard.current || !selected || new URLSearchParams(window.location.search).get("job") !== selected.id) return;
     const frame = window.requestAnimationFrame(() => {
       document.querySelector<HTMLElement>(`[data-job-id="${CSS.escape(selected.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [selected, visible]);
   function openJob(job: Job) {
+    openedFromCard.current = true;
     const url = new URL(window.location.href);
     url.searchParams.set("job", job.id);
     history.pushState({}, "", `${url.pathname}${url.search}${url.hash}`);

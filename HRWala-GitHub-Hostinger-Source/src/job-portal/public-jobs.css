@@ -1,4 +1,5 @@
 /* Shared production card: Top Jobs, Featured Jobs and All Jobs. */
+html:has(.jobs-scroll-layout){scrollbar-gutter:stable}
 .public-job-card {
   position: relative;
   isolation: isolate;
@@ -2389,4 +2390,6 @@
   .jobs-scroll-layout .public-job-head:has(.public-job-company-logo){padding-left:50px;min-height:42px}
   .jobs-scroll-layout .public-job-company-logo{width:40px;height:40px;top:2px}
   .jobs-scroll-layout .public-job-card:hover{transform:none}
+  .jobs-scroll-layout > .all-jobs-main{padding-top:0}
+  .jobs-scroll-layout .all-jobs-search{top:clamp(106px,7.36vw,145px)}
 }

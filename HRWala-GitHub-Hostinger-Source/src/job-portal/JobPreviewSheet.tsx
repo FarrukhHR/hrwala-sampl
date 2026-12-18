@@ -143,7 +143,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     if (root) root.inert = true;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    sheet.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    sheet.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (success && e.key === "Tab") { e.preventDefault(); return; }
       if (e.key === "Escape") {
