@@ -7,6 +7,7 @@ import "./employer-jobs.css";
 type Props = {
   jobs: PostedJobRecord[];
   loading?: boolean;
+  applicationsReady?: boolean;
   applications: JobApplication[];
   candidateAccessEnabled?: boolean;
   fallbackCompanyName?: string;
@@ -24,6 +25,7 @@ const statusCaretSrc = "/assets/portal-account/employer-status-caret.svg";
 export default function EmployerJobs({
   jobs,
   loading = false,
+  applicationsReady = true,
   applications,
   candidateAccessEnabled = true,
   onEditJob,
@@ -150,7 +152,7 @@ export default function EmployerJobs({
                       aria-label={`View ${appliedCount} applications for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job, false)}
                     >
-                      {appliedCount}
+                      {applicationsReady ? appliedCount : "—"}
                     </button>
                   </div>
 
@@ -161,7 +163,7 @@ export default function EmployerJobs({
                       aria-label={`View ${newCount} new applicants for ${job.jobTitle}`}
                       onClick={() => onSelectJob(job, true)}
                     >
-                      {newCount}
+                      {applicationsReady ? newCount : "—"}
                     </button>
                   </div>
 

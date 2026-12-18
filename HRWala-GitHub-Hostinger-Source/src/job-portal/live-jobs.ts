@@ -303,10 +303,12 @@ function applicationFromRow(row: ApplicationDatabaseRow): JobApplication {
     submissionKind: row.kind, cvPath: row.cv_path, candidateId:row.candidate_id, candidateSource: 'self', remote: true };
 }
 export async function loadRemoteApplications(): Promise<JobApplication[]> {
-  const user = await resolveCurrentUser();
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw new Error(`Candidates could not be loaded: ${sessionError.message}`);
+  const user = sessionData.session?.user;
   const owner = user?.id || '';
   if (owner !== applicationOwner) { applicationRows = undefined; applicationOwner = owner; }
-  if (!owner) return [];
+  if (!owner) throw new Error('Your session could not be verified. Please sign in again to load candidates.');
   return sharedRead('applications:' + owner, async () => {
     const request = ++applicationRequestVersion;
     const known = applicationRows;

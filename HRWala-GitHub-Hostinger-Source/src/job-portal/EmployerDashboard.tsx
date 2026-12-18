@@ -245,6 +245,7 @@ export default function EmployerDashboard() {
   });
   const [jobsLoading, setJobsLoading] = useState(() => readCachedEmployerJobs().length === 0);
   const [applications, setApplications] = useState<JobApplication[]>(() => readCachedRemoteApplications());
+  const [applicationsError, setApplicationsError] = useState("");
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
   const [candidatesUnread, setCandidatesUnread] = useState(false);
@@ -578,6 +579,7 @@ export default function EmployerDashboard() {
             setPostedJobs(jobsResult.value);
           }
           if (appsResult.status === "fulfilled") {
+            setApplicationsError("");
             const apps = appsResult.value;
             const currentIds = new Set(apps.map(app => app.id));
             const previousIds = knownApplicationIds.current;
@@ -602,7 +604,7 @@ export default function EmployerDashboard() {
             setApplications(apps);
             setRemoteAppsReady(true);
           } else {
-            setNotice({ error: true, text: appsResult.reason instanceof Error ? appsResult.reason.message : "Candidates could not be loaded. Please refresh to retry." });
+            setApplicationsError(appsResult.reason instanceof Error ? appsResult.reason.message : "Candidates could not be loaded. Please retry.");
           }
           setJobsLoading(false);
         }
@@ -1169,6 +1171,7 @@ export default function EmployerDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
+          {(activeSection === 2 || activeSection === 3) && applicationsError && <div className="employer-applications-error" role="alert"><p>{applicationsError}</p><button type="button" onClick={() => { setApplicationsError(""); void loadRemoteApplications().then(apps => { setApplications(apps); setRemoteAppsReady(true); }).catch(error => setApplicationsError(error instanceof Error ? error.message : "Candidates could not be loaded.")); }}>Retry loading candidates</button></div>}
           <div
             className={`dashboard-content-panel${activeSection === 0 ? " is-active" : ""}`}
             aria-hidden={activeSection !== 0}
@@ -1457,6 +1460,7 @@ export default function EmployerDashboard() {
             <EmployerJobs
               jobs={postedJobs}
               loading={jobsLoading}
+              applicationsReady={remoteAppsReady}
               applications={applications}
               candidateAccessEnabled={candidateAccessEnabled}
               fallbackCompanyName={savedProfile.companyName}
