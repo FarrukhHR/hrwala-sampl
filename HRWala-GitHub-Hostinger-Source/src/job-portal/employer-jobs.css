@@ -3,8 +3,8 @@
  .employer-dashboard[data-dashboard-section='jobs'] main.dashboard-shell{height:auto;min-height:calc(100dvh - 8.194444vw - 24px);align-items:start}
  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-transition{height:auto;overflow:visible;min-height:0}
  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-content-panel.is-active{height:auto;overflow:visible}
- .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top{position:sticky;top:calc(8.194444vw + 24px);z-index:25;background:#fff;isolation:isolate;padding-bottom:8px}
- .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top::before{content:"";position:absolute;inset:-25px -20px 0;z-index:-1;background:#fff;pointer-events:none}
+ .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top{position:sticky;top:calc(8.194444vw + 48px);z-index:25;background:#fff;isolation:isolate;padding-bottom:8px}
+ .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top::before{content:"";position:absolute;inset:-100dvh -28px 0;z-index:-1;background:#fff;pointer-events:none}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-head{position:static;background:#fff;margin:0 0 12px;padding:0 0 14px;min-height:56px}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-col-head{position:static;min-height:42px}
  .employer-dashboard[data-dashboard-section='jobs'] .dashboard-sidebar{top:calc(8.194444vw + 24px)}
