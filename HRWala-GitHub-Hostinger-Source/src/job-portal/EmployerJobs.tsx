@@ -65,6 +65,7 @@ export default function EmployerJobs({
 
   return (
     <section className="employer-jobs" aria-label="Jobs Posted">
+      <div className="ejobs-fixed-top">
       <header className="ejobs-head">
         <h2>Jobs Posted</h2>
         <div className="ejobs-head-actions">
@@ -83,7 +84,6 @@ export default function EmployerJobs({
         </div>
       </header>
 
-      <div className="ejobs-table-wrap">
         <div className="ejobs-col-head" aria-hidden="true">
           <span className="ejobs-col-title">Job title</span>
           <span className="ejobs-col-deadline">Deadline</span>
@@ -91,7 +91,8 @@ export default function EmployerJobs({
           <span className="ejobs-col-count">New</span>
           <span className="ejobs-col-action">Action</span>
         </div>
-
+      </div>
+      <div className="ejobs-table-wrap">
         <div className="ejobs-list" ref={listRef}>
           {jobs.length === 0 ? (
             loading ? (
