@@ -283,6 +283,9 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               </button>
             )}
           </section>
+          <aside className="all-jobs-sponsors" aria-label="Sponsors">
+            <h2>Sponsors</h2>
+          </aside>
         </div>
       </main>
       {selected && <JobPreviewSheet job={selected} onClose={closeJob} />}
