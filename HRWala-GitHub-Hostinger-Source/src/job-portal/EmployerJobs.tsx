@@ -66,6 +66,10 @@ export default function EmployerJobs({
       const panelStyle = getComputedStyle(panel);
       const pixels = (value: string) => Number.parseFloat(value) || 0;
       const shellTop = header.getBoundingClientRect().height + pixels(shellStyle.marginTop) + pixels(shellStyle.paddingTop);
+      const panelRect = panel.getBoundingClientRect();
+      dashboard.style.setProperty("--employer-frame-top", `${shellTop}px`);
+      dashboard.style.setProperty("--employer-frame-left", `${panelRect.left}px`);
+      dashboard.style.setProperty("--employer-frame-width", `${panelRect.width}px`);
       dashboard.style.setProperty("--employer-sidebar-top", `${shellTop}px`);
       dashboard.style.setProperty("--employer-jobs-top", `${shellTop + pixels(panelStyle.paddingTop) + pixels(panelStyle.borderTopWidth)}px`);
       clipRows();
