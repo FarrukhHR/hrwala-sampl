@@ -283,8 +283,8 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
               </button>
             )}
           </section>
-          <aside className="all-jobs-sponsors" aria-label="Sponsors">
-            <h2>Sponsors</h2>
+          <aside className="all-jobs-sponsors" aria-label="Sponsored">
+            <h2>Sponsored</h2>
           </aside>
         </div>
       </main>
