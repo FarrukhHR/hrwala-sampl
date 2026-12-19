@@ -7,6 +7,9 @@
   font-family: DashboardPoppins, sans-serif;
 }
 
+.candidate-job-row.is-applied{cursor:pointer}
+.candidate-job-row.is-applied:focus-visible{outline:2px solid #0144ab;outline-offset:3px}
+
 
 .candidate-jobs-toolbar {
   display: flex;
