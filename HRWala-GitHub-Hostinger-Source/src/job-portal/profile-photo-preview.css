@@ -1,4 +1,4 @@
-.candidate-profile-photo-trigger{cursor:zoom-in}
+.candidate-profile-photo-trigger{cursor:pointer}
 .candidate-profile-photo-trigger:focus-visible{outline:3px solid #0144ab;outline-offset:4px}
 dialog.profile-photo-preview{position:fixed;inset:0;box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
 dialog.profile-photo-preview[open]{display:grid;place-items:center}
