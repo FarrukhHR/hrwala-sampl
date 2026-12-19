@@ -139,7 +139,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
   useEffect(() => {
     if (!accountMenuOpen) return;
     const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) setAccountMenuOpen(false);
+      if (event.target instanceof Element && !accountMenuRef.current?.contains(event.target) && !event.target.closest(".site-header-avatar")) setAccountMenuOpen(false);
     };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setAccountMenuOpen(false); };
     document.addEventListener('pointerdown', dismiss);
@@ -230,8 +230,10 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       {isAuthenticated && accountRoute ? (
         <a
           href={accountRoute || "/select-profile"}
-          onClick={openAccount}
-          aria-label={isAuthenticated ? "Open your dashboard" : "Select your profile"}
+          onClick={event => { event.preventDefault(); setAccountMenuOpen(open => !open); }}
+          aria-label="Account options"
+          aria-haspopup="menu"
+          aria-expanded={accountMenuOpen}
           className={`absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`}
           data-node-id="474:14188"
           data-name="Maroon blazer portrait on pale blue 1"
@@ -273,7 +275,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         <button type="button" className="site-header-account-toggle" aria-label="Account options" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(open => !open)}>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
         </button>
-        {accountMenuOpen && <div className="site-header-account-dropdown"><button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true); }}>Sign out</button></div>}
+        {accountMenuOpen && <div className="site-header-account-dropdown"><button type="button" onClick={() => { setAccountMenuOpen(false); history.pushState({}, "", accountRoute); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo({top:0,behavior:"auto"}); }}>Dashboard</button><button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true); }}>Sign out</button></div>}
       </div>}
       {confirmSignOut && createPortal(<div className="site-signout-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !signingOut) setConfirmSignOut(false); }}>
         <section className="site-signout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="site-signout-title" aria-describedby="site-signout-description">

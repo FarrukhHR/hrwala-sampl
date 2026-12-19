@@ -6,6 +6,7 @@ import { jobFromRecord, updatePublishedJob, deletePublishedJob, readCachedEmploy
 import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
 import SiteHeader from "../SiteHeader";
+import { isUnreadMessage } from "./message-read-state";
 import { supabase, authStorageKey } from "../supabase";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
@@ -703,7 +704,7 @@ export default function EmployerDashboard() {
 
         let hasUnread = false;
         for (const [appId, latest] of latestByApp) {
-          if (latest.senderId !== userId && latest.createdAt > (readMap[appId] || "")) {
+          if (isUnreadMessage(latest,userId,readMap)) {
             hasUnread = true;
             break;
           }

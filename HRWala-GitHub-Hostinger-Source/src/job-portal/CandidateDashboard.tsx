@@ -9,6 +9,7 @@ import { setExperienceCurrent } from "./experience-current-job";
 import CountrySelect from "./CountrySelect";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
+import { isUnreadMessage } from "./message-read-state";
 import ThemeDatePicker from "./ThemeDatePicker";
 import ResponsibilitiesEditor, { richTextToPlainText, RESPONSIBILITIES_MAX_CHARS } from "./ResponsibilitiesEditor";
 import { supabase } from "../supabase";
@@ -870,7 +871,7 @@ export default function CandidateDashboard() {
 
         let hasUnread = false;
         for (const [appId, latest] of latestByApp) {
-          if (latest.senderId !== userId && latest.createdAt > (readMap[appId] || "")) {
+          if (isUnreadMessage(latest,userId,readMap)) {
             hasUnread = true;
             break;
           }

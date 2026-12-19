@@ -1,4 +1,5 @@
 import { compactApplicationStatusCopy } from "./application-status-copy";
+import { isUnreadMessage, rememberReadMessages } from "./message-read-state";
 import { loadDirectConversations } from "./direct-messages";
 import { readConversationCache, storeConversationCache } from "./conversation-cache";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -268,14 +269,19 @@ export default function CandidateMessages({
   useEffect(() => {
     if (!active || !selected?.latest || !userId) return;
     const keys = [selected.key, ...selected.applicationIds];
-    if (keys.every(key => (readMessages[key] || "") >= selected.latest.createdAt)) return;
+    rememberReadMessages(userId,selected.messages);
+    if (keys.every(key => (readMessages[key] || "") >= selected.latest.createdAt)) {
+      const unread=conversations.some(conversation=>conversation.messages.some(message=>isUnreadMessage(message,userId,readMessages)));
+      window.dispatchEvent(new CustomEvent("hrwala-messages-read",{detail:{mode,unread}}));
+      return;
+    }
     let stored: Record<string,string> = {};
     try { stored = JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}"); } catch {}
     const next = { ...stored, ...readMessages };
     for (const key of keys) next[key] = [stored[key] || "", readMessages[key] || "", selected.latest.createdAt].sort().at(-1)!;
     localStorage.setItem("hrwala-read-messages", JSON.stringify(next));
     setReadMessages(next);
-    const unread = conversations.some(conversation => conversation.messages.some(message => message.senderId !== userId && message.createdAt > (next[message.applicationId] || next[conversation.key] || "")));
+    const unread = conversations.some(conversation => conversation.messages.some(message => isUnreadMessage(message,userId,next)));
     window.dispatchEvent(new CustomEvent("hrwala-messages-read", { detail: { mode, unread } }));
   }, [active, readMessages, selected, userId, conversations, mode]);
 
@@ -354,7 +360,7 @@ export default function CandidateMessages({
           <div className="candidate-message-list" aria-label="Conversations">
             {conversations.map(({ key, application, latest, messages: threadMessages }) => {
               const unread =
-                threadMessages.some(message => message.senderId !== userId && message.createdAt > (readMessages[key] || readMessages[message.applicationId] || ""));
+                threadMessages.some(message => isUnreadMessage(message,userId,readMessages));
               const latestPolicy = latest ? evaluateMessagePolicy(latest.body) : null;
               return (
               <button
