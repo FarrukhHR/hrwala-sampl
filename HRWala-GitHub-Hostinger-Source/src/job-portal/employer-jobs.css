@@ -8,7 +8,6 @@
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-fixed-top{position:sticky;top:var(--employer-jobs-top,calc(8.194444vw + 48px));z-index:25;background:#fff;padding-bottom:8px}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-head{position:static;background:#fff;margin:0 0 12px;padding:0 0 14px;min-height:56px}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-col-head{position:static;min-height:42px}
- .employer-dashboard[data-dashboard-section='jobs'] .dashboard-sidebar{top:var(--employer-sidebar-top,calc(8.194444vw + 24px))}
  .employer-dashboard[data-dashboard-section='jobs'] .ejobs-table-wrap,.employer-dashboard[data-dashboard-section='jobs'] .ejobs-list{overflow:visible;max-height:none}
 }
 .employer-applications-error{grid-column:1/-1;z-index:35;background:#fff3f2;border:1px solid #f3b4ad;border-radius:10px;padding:12px;margin-bottom:12px;color:#8c2018}
