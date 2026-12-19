@@ -1285,7 +1285,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 @media(min-width:801px){
  .employer-dashboard .dashboard-sidebar h1,
  .candidate-dashboard .dashboard-sidebar-heading h1{
-  font-size:28px;
+  font-size:26px;
  }
 }
 
