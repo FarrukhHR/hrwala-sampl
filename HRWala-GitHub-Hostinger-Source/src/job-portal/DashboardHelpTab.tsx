@@ -64,7 +64,7 @@ export default function DashboardHelpTab({
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [showNewForm, setShowNewForm] = useState(false);
 
-  const [category, setCategory] = useState(HELP_CATEGORIES[0]);
+  const [category, setCategory] = useState("");
   const [subject, setSubject] = useState("");
   const [queryBody, setQueryBody] = useState("");
   const [replyBody, setReplyBody] = useState("");

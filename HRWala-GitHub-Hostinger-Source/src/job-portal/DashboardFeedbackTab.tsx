@@ -34,7 +34,7 @@ export default function DashboardFeedbackTab({
   userEmail,
   active,
 }: DashboardFeedbackTabProps) {
-  const [serviceTopic, setServiceTopic] = useState(FEEDBACK_TOPICS[0]);
+  const [serviceTopic, setServiceTopic] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [history, setHistory] = useState<FeedbackEntry[]>([]);
@@ -113,7 +113,7 @@ export default function DashboardFeedbackTab({
               label="Regarding HRwala / Service"
               value={serviceTopic}
               options={FEEDBACK_TOPICS}
-              placeholder="Select or type HRwala service"
+              placeholder="Search HRwala service"
               allowCustom
               customLabel="service or topic"
               onChange={setServiceTopic}
