@@ -761,7 +761,11 @@ export default function EmployerDashboard() {
     };
     void checkMessages();
     const unsubscribe = subscribeMessages(() => void checkMessages());
-    const onRead = () => void checkMessages();
+    const onRead = (event: Event) => {
+      const detail = (event as CustomEvent<{mode?:string;unread?:boolean}>).detail;
+      if (detail?.mode === "employer" && typeof detail.unread === "boolean") setMessagesUnread(detail.unread);
+      void checkMessages();
+    };
     window.addEventListener("hrwala-messages-read", onRead);
     return () => {
       active = false;

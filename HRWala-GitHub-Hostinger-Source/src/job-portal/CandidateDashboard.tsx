@@ -933,14 +933,19 @@ export default function CandidateDashboard() {
       if (!document.hidden) void checkCandidateActivity();
     }, 30000);
     window.addEventListener(JOBS_EVENT, onRefresh);
-    window.addEventListener("hrwala-messages-read", onRefresh);
+    const onMessagesRead = (event: Event) => {
+      const detail = (event as CustomEvent<{mode?:string;unread?:boolean}>).detail;
+      if (detail?.mode === "candidate" && typeof detail.unread === "boolean") setMessagesUnread(detail.unread);
+      onRefresh();
+    };
+    window.addEventListener("hrwala-messages-read", onMessagesRead);
     window.addEventListener("focus", onRefresh);
     return () => {
       active = false;
       clearInterval(timer);
       unsubMsgs();
       window.removeEventListener(JOBS_EVENT, onRefresh);
-      window.removeEventListener("hrwala-messages-read", onRefresh);
+      window.removeEventListener("hrwala-messages-read", onMessagesRead);
       window.removeEventListener("focus", onRefresh);
     };
   }, []);

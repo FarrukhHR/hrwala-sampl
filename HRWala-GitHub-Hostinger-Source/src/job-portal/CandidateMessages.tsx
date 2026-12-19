@@ -267,14 +267,17 @@ export default function CandidateMessages({
 
   useEffect(() => {
     if (!active || !selected?.latest || !userId) return;
-    const readAt = readMessages[selected.key] || "";
-    if (selected.latest.createdAt <= readAt) return;
-    const next = { ...readMessages, [selected.key]: selected.latest.createdAt };
-    for (const id of selected.applicationIds) next[id] = selected.latest.createdAt;
+    const keys = [selected.key, ...selected.applicationIds];
+    if (keys.every(key => (readMessages[key] || "") >= selected.latest.createdAt)) return;
+    let stored: Record<string,string> = {};
+    try { stored = JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}"); } catch {}
+    const next = { ...stored, ...readMessages };
+    for (const key of keys) next[key] = [stored[key] || "", readMessages[key] || "", selected.latest.createdAt].sort().at(-1)!;
     localStorage.setItem("hrwala-read-messages", JSON.stringify(next));
     setReadMessages(next);
-    window.dispatchEvent(new CustomEvent("hrwala-messages-read"));
-  }, [active, readMessages, selected, userId]);
+    const unread = conversations.some(conversation => conversation.messages.some(message => message.senderId !== userId && message.createdAt > (next[message.applicationId] || next[conversation.key] || "")));
+    window.dispatchEvent(new CustomEvent("hrwala-messages-read", { detail: { mode, unread } }));
+  }, [active, readMessages, selected, userId, conversations, mode]);
 
   useEffect(() => {
     const list = bubbleList.current;
