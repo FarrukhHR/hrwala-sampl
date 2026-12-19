@@ -135,6 +135,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
   const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
   const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
+  const isDashboardPage = /^\/(?:dashboard|employer-dashboard|admin-dashboard)(?:\/|$)/.test(pathname);
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -272,7 +273,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       )}
 
       {isAuthenticated && accountRoute && <div className="site-header-account-menu" ref={accountMenuRef}>
-        {accountMenuOpen && <div className="site-header-account-dropdown"><button type="button" onClick={() => { setAccountMenuOpen(false); history.pushState({}, "", accountRoute); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo({top:0,behavior:"auto"}); }}>Dashboard</button><button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true); }}>Sign out</button></div>}
+        {accountMenuOpen && <div className="site-header-account-dropdown">{!isDashboardPage && <button type="button" onClick={() => { setAccountMenuOpen(false); history.pushState({}, "", accountRoute); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo({top:0,behavior:"auto"}); }}>Dashboard</button>}<button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true); }}>Sign out</button></div>}
       </div>}
       {confirmSignOut && createPortal(<div className="site-signout-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !signingOut) setConfirmSignOut(false); }}>
         <section className="site-signout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="site-signout-title" aria-describedby="site-signout-description">
