@@ -256,6 +256,7 @@ export default function EmployerDashboard() {
   const [applicationsError, setApplicationsError] = useState("");
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
+  const [chatProfileRequest, setChatProfileRequest] = useState<JobApplication | null>(null);
   const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
@@ -1503,6 +1504,7 @@ export default function EmployerDashboard() {
             inert={activeSection !== 3}
           >
             <EmployerCandidates
+              profileRequest={chatProfileRequest}
               applications={applications}
               selfPhotoUrl={selfPhotoUrl}
               selectedJob={selectedJobFilter}
@@ -1518,6 +1520,7 @@ export default function EmployerDashboard() {
             inert={activeSection !== 4}
           >
             <CandidateMessages
+              onOpenCandidateProfile={application => setChatProfileRequest({ ...application })}
               mode="employer"
               applications={applications}
               active={activeSection === 4}

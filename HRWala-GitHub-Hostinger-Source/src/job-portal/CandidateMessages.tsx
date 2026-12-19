@@ -19,6 +19,7 @@ import { evaluateMessagePolicy } from "./message-policy";
 import "./candidate-messages.css";
 
 type Props = {
+  onOpenCandidateProfile?: (application: JobApplication) => void;
   mode?: "candidate" | "employer";
   applications?: JobApplication[];
   active?: boolean;
@@ -45,6 +46,7 @@ function formatMessageTime(value: string) {
 }
 
 export default function CandidateMessages({
+  onOpenCandidateProfile,
   mode = "candidate",
   applications: suppliedApplications,
   active = true,
@@ -424,7 +426,7 @@ export default function CandidateMessages({
                 )}
                 <div>
                   <h3>
-                    {mode === "candidate"
+                    {mode === "employer" && onOpenCandidateProfile ? <button type="button" className="candidate-chat-profile-link" onClick={() => onOpenCandidateProfile({ ...selected.application, avatarUrl: photoMap[selected.application.id] || selected.application.avatarUrl })} aria-label={`Open ${selected.application.candidateName} profile`}>{selected.application.candidateName}</button> : mode === "candidate"
                       ? selected.application.companyName
                       : selected.application.candidateName}
                   </h3>

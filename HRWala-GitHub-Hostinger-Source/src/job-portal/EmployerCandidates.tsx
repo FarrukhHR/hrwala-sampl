@@ -25,6 +25,7 @@ export type JobFilterSelection = {
 };
 
 type Props = {
+  profileRequest?: JobApplication | null;
   applications: JobApplication[];
   selfPhotoUrl: string;
   selectedJob: JobFilterSelection | null;
@@ -301,6 +302,7 @@ function StatusDropdown({
 }
 
 export default function EmployerCandidates({
+  profileRequest,
   applications,
   selfPhotoUrl,
   selectedJob,
@@ -347,9 +349,16 @@ export default function EmployerCandidates({
   }, [missingPhotoIds]);
 
   const activeApplication = useMemo(
-    () => applications.find(app => app.id === activeProfileId) || null,
-    [applications, activeProfileId],
+    () => applications.find(app => app.id === activeProfileId) || (profileRequest?.id === activeProfileId ? profileRequest : null),
+    [applications, activeProfileId, profileRequest],
   );
+
+  useEffect(() => {
+    if (!profileRequest) return;
+    const application = applications.find(app => app.id === profileRequest.id) || profileRequest;
+    if (!application.id.startsWith('direct:') && application.status === 'Applied') onChangeStatus(application.id, 'Viewed');
+    setActiveProfileId(application.id);
+  }, [profileRequest]);
 
   useEffect(()=>{
     if(!activeApplication)return;

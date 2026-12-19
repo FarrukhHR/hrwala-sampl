@@ -29,6 +29,9 @@
 .candidate-message-thread{display:flex;min-width:0;min-height:0;flex-direction:column;border:1px solid #d9e3ef;border-radius:14px;overflow:hidden;background:#fff}
 .candidate-message-thread header{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:14px 18px;border-bottom:1px solid #e6edf6;background:#f8fbff}
 .candidate-message-thread h3{margin:0;font-size:16px}
+.candidate-message-thread .candidate-chat-profile-link{display:inline;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.candidate-message-thread .candidate-chat-profile-link:hover{color:#0144ab}
+.candidate-message-thread .candidate-chat-profile-link:focus-visible{outline:2px solid #0144ab;outline-offset:4px;border-radius:3px}
 .candidate-message-thread header p{margin:3px 0 0;color:#576780;font-size:11px}
 .candidate-message-bubbles{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;overflow-y:auto;padding:18px;background:#fbfdff}
 .candidate-message-bubble{align-self:flex-start;max-width:min(78%,560px);padding:10px 12px;border:1px solid #dbe5f2;border-radius:12px 12px 12px 3px;background:#fff}
