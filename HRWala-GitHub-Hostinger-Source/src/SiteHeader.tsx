@@ -221,7 +221,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
 
       {!isAuthenticated && (
         <nav className="site-header-account-links" aria-label="Account type">
-          <a href="/signup?intent=post">Company</a>
+          <a href="/signup?intent=post">Companies</a>
           <span aria-hidden="true">/</span>
           <a href="/signup?intent=find">Candidates</a>
         </nav>
