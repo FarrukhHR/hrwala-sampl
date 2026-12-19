@@ -768,6 +768,12 @@
   border-top: 1px solid #e6edf6;
 }
 
+@media (min-width: 801px) {
+  .dashboard-feedback > .support-card:first-child {
+    padding-top: 10px;
+  }
+}
+
 .dashboard-support .support-header {
   gap: 16px;
   margin-bottom: 20px;
