@@ -43,6 +43,17 @@
 .site-header-account-links a:first-of-type:hover,.site-header-account-links a:first-of-type:focus-visible{color:#b47d00!important}
 .site-header-account-links a:last-of-type:hover,.site-header-account-links a:last-of-type:focus-visible{color:#003584!important}
 
+/* The photo is the account trigger; leave no separate chevron hit area. */
+.site-header-account-menu{left:1344px;top:42.56px}
+@media(max-width:767px){
+ .site-header-account-menu{left:0;right:0;top:0;pointer-events:none}
+ .design-page .site-header-account-dropdown,.site-header-account-dropdown{top:0;right:240px;width:760px;height:150px;display:flex;align-items:center;justify-content:center;gap:32px;padding:0;border:0;background:transparent;box-shadow:none;pointer-events:auto;animation:site-account-mobile-in 300ms ease both}
+ .design-page .site-header-account-dropdown button,.site-header-account-dropdown button{width:auto;padding:20px 12px;background:transparent;font-size:36px;white-space:nowrap}
+ .site-mobile-navigation.is-account-menu-open .site-mobile-menu-button{transform:translateX(220px);opacity:0;visibility:hidden;pointer-events:none}
+}
+@keyframes site-account-mobile-in{from{opacity:0;transform:translateX(180px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.site-header-account-dropdown{animation:none!important}}
+
 /* One header size and scroll behavior across public and account pages. */
 .discover-fixed-header-canvas{
  position:fixed;

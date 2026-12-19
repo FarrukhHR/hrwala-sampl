@@ -88,20 +88,36 @@ export default function CandidateMessages({
       if (mode === "employer") {
         for (const app of applications) {
           const direct = app.avatarUrl || app.profile?.photoUrl || "";
-          if (direct) next[app.id] = direct;
+          if (direct) {
+            next[app.id] = direct;
+            const file = dataUrlToFile(direct, "candidate-avatar");
+            if (file && userId && app.candidateId) void storeProfilePhoto(`conversation-candidate:${userId}:${app.candidateId}`, file).catch(() => {});
+          }
         }
         if (active) setPhotoMap(current => ({ ...current, ...next }));
+        await Promise.all(applications.map(async app => {
+          if (next[app.id] || !app.candidateId || !userId) return;
+          const photo = await loadProfilePhoto(`conversation-candidate:${userId}:${app.candidateId}`).catch(() => undefined);
+          if (photo) {
+            next[app.id] = await profilePhotoUrl(photo);
+            if (active) setPhotoMap(current => ({ ...current, [app.id]: next[app.id] }));
+          }
+        }));
         const missing = applications.filter(app => !next[app.id] && app.candidateId);
         const ids = Array.from(new Set(missing.map(app => app.candidateId!)));
         const batches: string[][] = [];
-        for (let index=0;index<ids.length;index+=15) batches.push(ids.slice(index,index+15));
+        for (let index=0;index<ids.length;index+=5) batches.push(ids.slice(index,index+5));
         let cursor=0;
         await Promise.allSettled(Array.from({length:Math.min(3,batches.length)},async()=>{
           while(active && cursor<batches.length){
             const batch=batches[cursor++];
-            const {data,error}=await supabase.from("hrwala_employee_directory").select("id,photo_data").in("id",batch);
+            const {data,error}=await supabase.from("hrwala_employee_directory").select("id,photo_data").in("id",batch).abortSignal(AbortSignal.timeout(30000));
             if(!error && data && active){
               const byId=new Map(data.filter(row=>row.photo_data).map(row=>[row.id,String(row.photo_data)]));
+              for (const [id, photo] of byId) {
+                const file = dataUrlToFile(photo, "candidate-avatar");
+                if (file && userId) void storeProfilePhoto(`conversation-candidate:${userId}:${id}`, file).catch(() => {});
+              }
               for(const app of missing){const photo=byId.get(app.candidateId!);if(photo)next[app.id]=photo;}
               setPhotoMap(current=>({...current,...next}));
             }
@@ -155,7 +171,7 @@ export default function CandidateMessages({
     }
     if (applications.length) void loadAvatars();
     return () => { active = false; };
-  }, [applications, messages, mode, userId]);
+  }, [applications, mode === "candidate" ? messages : null, mode, userId]);
 
   useEffect(() => {
     let active = true;

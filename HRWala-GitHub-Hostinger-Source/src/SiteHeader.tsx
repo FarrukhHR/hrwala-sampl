@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import "./site-header.css";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { resolveUserRole } from "./job-portal/auth-role";
-import { loadProfilePhoto, profilePhotoUrl } from "./job-portal/profile-photo";
+import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile } from "./job-portal/profile-photo";
 import { supabase } from "./supabase";
 
 
@@ -72,14 +72,14 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         const { data: profile, error } = await supabase.from(table).select(field).eq("id", user.id).maybeSingle();
         if (!error && profile) {
           const url = String((profile as unknown as Record<string, unknown>)[field] || "");
-          if (url) { cloudPhotoApplied = true; applyPhoto(url); }
+          if (url) {
+            cloudPhotoApplied = true;
+            applyPhoto(url);
+            const file = dataUrlToFile(url, "account-photo");
+            if (file) void storeProfilePhoto(role === "employer" ? `employer-logo:${owner}` : owner, file).catch(() => {});
+          }
         }
-      } catch {
-        if (isCurrent()) {
-          setImageReady(false);
-          setProfileImage("");
-        }
-      }
+      } catch { /* Keep the cached photo during a temporary network failure. */ }
     };
 
     const triggerRefresh = () => {
@@ -230,7 +230,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       {isAuthenticated && accountRoute ? (
         <a
           href={accountRoute || "/select-profile"}
-          onClick={event => { event.preventDefault(); setAccountMenuOpen(open => !open); }}
+          onClick={event => { event.preventDefault(); setMenuOpen(false); setAccountMenuOpen(open => !open); }}
           aria-label="Account options"
           aria-haspopup="menu"
           aria-expanded={accountMenuOpen}
@@ -272,9 +272,6 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
       )}
 
       {isAuthenticated && accountRoute && <div className="site-header-account-menu" ref={accountMenuRef}>
-        <button type="button" className="site-header-account-toggle" aria-label="Account options" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen(open => !open)}>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
-        </button>
         {accountMenuOpen && <div className="site-header-account-dropdown"><button type="button" onClick={() => { setAccountMenuOpen(false); history.pushState({}, "", accountRoute); window.dispatchEvent(new PopStateEvent("popstate")); window.scrollTo({top:0,behavior:"auto"}); }}>Dashboard</button><button type="button" onClick={() => { setAccountMenuOpen(false); setConfirmSignOut(true); }}>Sign out</button></div>}
       </div>}
       {confirmSignOut && createPortal(<div className="site-signout-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !signingOut) setConfirmSignOut(false); }}>
@@ -285,7 +282,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
         </section>
       </div>, document.body)}
 
-      <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`} ref={menuRef}>
+      <div className={`site-mobile-navigation${menuOpen ? " is-menu-open" : ""}${accountMenuOpen ? " is-account-menu-open" : ""}`} ref={menuRef}>
         <button
           type="button"
           className="site-mobile-menu-button"
@@ -293,7 +290,7 @@ export default function SiteHeader({ logoSrc = "/assets/b7c26.png" }: { logoSrc?
           aria-expanded={menuOpen}
           aria-controls={menuId}
           tabIndex={menuOpen ? -1 : 0}
-          onClick={() => setMenuOpen(true)}
+          onClick={() => { setAccountMenuOpen(false); setMenuOpen(true); }}
         >
           <span />
           <span />
