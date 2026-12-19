@@ -1283,6 +1283,29 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
 
 /* Keep "My Dashboard" the same size in both portals. */
 @media(min-width:801px){
+ :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] main.dashboard-shell>.dashboard-sidebar{
+  position:sticky;
+  top:calc(7.361111cqw + 16px);
+  margin-top:0;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  max-height:calc(100dvh - 7.361111cqw - 48px);
+  align-self:start;
+ }
+ :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] .dashboard-sidebar>h1,
+ :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] .dashboard-sidebar-heading{
+  flex-shrink:0;
+ }
+ :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] .dashboard-sidebar>nav{
+  flex:0 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+ }
+ :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] .dashboard-sidebar>nav>button{
+  flex-shrink:0;
+ }
  .employer-dashboard .dashboard-sidebar h1,
  .candidate-dashboard .dashboard-sidebar-heading h1{
   font-size:26px;
