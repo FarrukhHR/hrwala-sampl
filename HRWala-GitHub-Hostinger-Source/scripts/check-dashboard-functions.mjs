@@ -124,17 +124,16 @@ assert.equal(switched.role, "employer");
 linked = false;
 assert.deepEqual(await (await control(request("switch"))).json(), { linked: false });
 linked = true;
-assert.equal((await control(request("delete"))).status, 400);
+assert.equal((await control(request("delete"))).status, 403);
 assert.equal(deleted, "");
 stale = true;
 assert.equal((await control(request("delete", { confirm: "DELETE" }))).status, 403);
 assert.equal(deleted, "");
 stale = false;
-assert.equal(
-  (await (await control(request("delete", { confirm: "DELETE" }))).json()).deleted,
-  true,
-);
-assert.equal(deleted, sourceId);
+const deletionBlocked = await control(request("delete", { confirm: "DELETE" }));
+assert.equal(deletionBlocked.status, 403);
+assert.equal((await deletionBlocked.json()).error, "You cannot delete your profile as this feature is disabled by HRwala Team.");
+assert.equal(deleted, "");
 const search = handlerFor("search-expansion");
 assert.equal(
   (await (await search(request("search", { query: "HR" }))).json()).mode,
