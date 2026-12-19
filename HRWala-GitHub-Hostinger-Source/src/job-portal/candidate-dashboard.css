@@ -1297,6 +1297,12 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   padding-top:10px;
   box-sizing:border-box;
  }
+ /* Messages has its own fixed-height scroll container, so no page sticky inset is needed. */
+ .candidate-dashboard[data-dashboard-section='messages'] main.dashboard-shell>.dashboard-sidebar{
+  position:relative;
+  top:0;
+  margin-top:0;
+ }
  :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] .dashboard-sidebar>h1,
  :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] .dashboard-sidebar-heading{
   flex-shrink:0;
