@@ -25,6 +25,7 @@ export default function AccountSwitch({ role }: { role: "candidate" | "employer"
                 await switchLinkedAccount(role);
               } catch (error) {
                 setError(error instanceof Error ? error.message : "Could not switch accounts.");
+              } finally {
                 setBusy(false);
               }
             }}

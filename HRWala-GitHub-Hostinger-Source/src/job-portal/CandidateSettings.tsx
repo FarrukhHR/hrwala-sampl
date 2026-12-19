@@ -1,7 +1,6 @@
 import { loadApplicationEmailPreference,saveApplicationEmailPreference } from "./notification-preferences";
 import { loadAlertRule,saveAlertRule } from "./alert-preferences";
 import AccountSwitch from "./AccountSwitch";
-import { deleteCurrentAccount } from "./account-controls";
 import MessagingPreferences from "./MessagingPreferences";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -22,7 +21,6 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   useEffect(()=>{let active=true;void loadApplicationEmailPreference().then(enabled=>{if(active){if(enabled===null)void saveApplicationEmailPreference(readCandidatePrefs().application).catch(()=>{});else setSettings(current=>({...current,application:enabled}));}}).catch(()=>{});return()=>{active=false;};},[]);
   const [notice, setNotice] = useState("");
   const [newEmail, setNewEmail] = useState("");
-  const [deleteBusy,setDeleteBusy]=useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -91,18 +89,13 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   async function deleteAccount() {
-    if(deleteBusy)return;
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      return;
-    }
-    setDeleteBusy(true);
-    try { await deleteCurrentAccount(); } catch(error) { setNotice(error instanceof Error ? error.message : "Account deletion failed."); } finally {setDeleteBusy(false);}
+    setConfirmDelete(true);
   }
 
   if (mode === "privacy") {
     return <section className="candidate-settings" aria-label="Account and Privacy">
       <h2>Account</h2>
+      <div className="candidate-settings-divider" />
       <AccountSwitch role="candidate" />
       <div className="candidate-settings-divider" />
       <form className="candidate-settings-row candidate-email-row" onSubmit={changeEmail}>
@@ -141,9 +134,9 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         <h3>Manage Account</h3>
         <div>
           <button type="button" className="candidate-signout" onClick={signOut}>Sign Out</button>
-          <button type="button" className="candidate-delete" disabled={deleteBusy} onClick={()=>void deleteAccount()}>{deleteBusy ? "Deleting..." : confirmDelete ? "Confirm permanent deletion" : "Delete Account"}</button>
+          <button type="button" className="candidate-delete" onClick={()=>void deleteAccount()}>Delete Account</button>
         </div>
-        {confirmDelete && <p className="candidate-delete-warning">This permanently deletes your account and its data. Confirm only if you want to continue.</p>}
+        {confirmDelete && <p className="candidate-delete-warning" role="alert">You cannot delete your profile as this feature is disabled by HRwala Team.</p>}
       </section>
       {notice && <p className="candidate-settings-notice" role="status">{notice}</p>}
       {!privacyBusy && !privacyLoaded && <button type="button" onClick={() => setPrivacyAttempt(n => n + 1)}>Retry privacy settings</button>}

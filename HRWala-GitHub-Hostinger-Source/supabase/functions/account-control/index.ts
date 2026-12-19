@@ -39,29 +39,7 @@ Deno.serve(async (req) => {
     if (roleError || !["candidate", "employer"].includes(role))
       return reply({ error: "Your account role could not be verified." }, 403);
     if (body.action === "delete") {
-      if (body.confirm !== "DELETE") return reply({ error: "Confirm account deletion." }, 400);
-      if (!user.last_sign_in_at || Date.now() - Date.parse(user.last_sign_in_at) > 15 * 60 * 1000)
-        return reply({ error: "Sign out and sign in again before deleting your account." }, 403);
-      const { data: objects, error: listError } = await admin.rpc("hrwala_owned_storage", {
-        target: user.id,
-      });
-      if (listError) throw Error("Account files could not be checked. Please retry.");
-      for (const bucket of new Set(
-        (objects || []).map((item: { bucket_id: string }) => item.bucket_id),
-      )) {
-        const names = (objects || [])
-          .filter((item: { bucket_id: string }) => item.bucket_id === bucket)
-          .map((item: { name: string }) => item.name);
-        for (let i = 0; i < names.length; i += 100) {
-          const { error } = await admin.storage
-            .from(String(bucket))
-            .remove(names.slice(i, i + 100));
-          if (error) throw Error("Account files could not be removed. Please retry.");
-        }
-      }
-      const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
-      if (deleteError) throw Error("Account deletion failed. Please retry or contact support.");
-      return reply({ deleted: true });
+      return reply({ error: "You cannot delete your profile as this feature is disabled by HRwala Team." }, 403);
     }
     const { data: link, error: linkError } = await admin
       .from("hrwala_account_links")

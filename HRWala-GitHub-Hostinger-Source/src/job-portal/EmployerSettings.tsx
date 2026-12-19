@@ -1,5 +1,4 @@
 import AccountSwitch from "./AccountSwitch";
-import { deleteCurrentAccount } from "./account-controls";
 import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
@@ -57,7 +56,6 @@ export default function EmployerSettings({
   const [busy, setBusy] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
-  const [deleteBusy,setDeleteBusy]=useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -144,20 +142,14 @@ export default function EmployerSettings({
   }
 
   async function deleteAccount() {
-    if(deleteBusy)return;
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      setNotice(null);
-      return;
-    }
-    setDeleteBusy(true);
-    try { await deleteCurrentAccount(); } catch(error) { setNotice({error:true,text:error instanceof Error?error.message:"Account deletion failed."}); } finally {setDeleteBusy(false);}
+    setConfirmDelete(true);
   }
 
   if (mode === "privacy") {
     return (
       <section className="employer-settings is-privacy" aria-label="Account and Privacy">
         <h2>Account</h2>
+        <div className="esettings-divider" aria-hidden="true" />
         <AccountSwitch role="employer" />
         <div className="esettings-divider" aria-hidden="true" />
 
@@ -239,13 +231,13 @@ export default function EmployerSettings({
             <button type="button" className="esettings-signout" onClick={() => void signOut()}>
               Sign Out
             </button>
-            <button type="button" className="esettings-delete" disabled={deleteBusy} onClick={()=>void deleteAccount()}>
-              {deleteBusy ? "Deleting..." : confirmDelete ? "Confirm permanent deletion" : "Delete Account"}
+            <button type="button" className="esettings-delete" onClick={()=>void deleteAccount()}>
+              Delete Account
             </button>
           </div>
           {confirmDelete ? (
-            <p className="esettings-delete-warning">
-              This permanently deletes your account and its data.
+            <p className="esettings-delete-warning" role="alert">
+              You cannot delete your profile as this feature is disabled by HRwala Team.
             </p>
           ) : null}
         </section>

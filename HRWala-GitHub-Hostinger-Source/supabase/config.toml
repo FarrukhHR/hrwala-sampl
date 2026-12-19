@@ -3,3 +3,8 @@
 [functions.admin-control]
 verify_jwt = false
 entrypoint = "./functions/admin-control/index.ts"
+
+# Account control validates the bearer token with auth.getUser in the handler.
+[functions.account-control]
+verify_jwt = false
+entrypoint = "./functions/account-control/index.ts"

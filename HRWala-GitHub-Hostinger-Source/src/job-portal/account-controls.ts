@@ -1,7 +1,15 @@
 import { supabase } from "../supabase";
-import { clearDeletedAccountState, signOutCurrentAccount } from "./auth-session";
+import { signOutCurrentAccount } from "./auth-session";
 export async function accountAction(action: string, extra: Record<string, unknown> = {}) {
+  let { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Please sign in again to switch accounts.");
+  if ((session.expires_at || 0) * 1000 < Date.now() + 60000) {
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.error || !refreshed.data.session) throw new Error("Please sign in again to switch accounts.");
+    session = refreshed.data.session;
+  }
   const { data, error } = await supabase.functions.invoke("account-control", {
+    headers: { Authorization: `Bearer ${session.access_token}` },
     body: { action, ...extra },
     signal: AbortSignal.timeout(20000),
   });
@@ -71,18 +79,5 @@ export async function switchLinkedAccount(role: "candidate" | "employer") {
   window.location.assign(result.role === "employer" ? "/employer-dashboard" : "/dashboard");
 }
 export async function deleteCurrentAccount() {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  await accountAction("delete", { confirm: "DELETE" });
-  await signOutCurrentAccount();
-  if (user) await clearDeletedAccountState(user.email || "", user.id);
-  for (const key of [
-    "hrwala-candidate-draft",
-    "hrwala-employer-draft",
-    "hrwala-settings",
-    "hrwala-employer-settings",
-  ])
-    localStorage.removeItem(key);
-  window.location.assign("/");
+  throw new Error("You cannot delete your profile as this feature is disabled by HRwala Team.");
 }
