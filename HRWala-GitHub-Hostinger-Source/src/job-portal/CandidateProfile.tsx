@@ -1,6 +1,7 @@
 import {downloadProfile} from "./profile-downloads";
 import { useState, type ReactNode } from "react";
 import ProfileVideoPlayer from "../ProfileVideoPlayer";
+import ProfilePhotoPreview from './ProfilePhotoPreview';
 import './candidate-profile.css';
 import { ageFromBirthDate, displayBirthDate, formatInternationalPhone, formatCNIC } from './personal-details';
 import { RichResponsibilities, richTextToPlainText } from './ResponsibilitiesEditor';
@@ -182,7 +183,7 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   return <section className="candidate-profile-card candidate-profile-resume" aria-label="Profile" data-profile-layout={CANDIDATE_PROFILE_LAYOUT_VERSION} data-node-id="709:1119">
     <header className="candidate-profile-identity">
       <div className="candidate-profile-person">
-        {photoUrl ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> :
+        {photoUrl ? (exportMode ? <img className="candidate-profile-photo" src={photoUrl} alt={`${name} profile`} /> : <ProfilePhotoPreview src={photoUrl} name={name} />) :
           <div className="candidate-profile-initials" aria-label="Profile photo not provided">{initials}</div>}
         <div className="candidate-profile-name">
           <div className="candidate-profile-title-row">
