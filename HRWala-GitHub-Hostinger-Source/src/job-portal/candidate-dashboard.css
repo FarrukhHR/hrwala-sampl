@@ -1289,8 +1289,12 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
  }
  .employer-dashboard .dashboard-sidebar>h1,
  .candidate-dashboard .dashboard-sidebar-heading{
-  padding-top:10px;
-  padding-bottom:6px;
+  padding-top:0;
+  padding-bottom:0;
+ }
+ .employer-dashboard.is-company-summary[data-dashboard-section='company-profile'] .dashboard-content-transition,
+ .candidate-dashboard.is-profile-summary[data-dashboard-section='profile'] .dashboard-content-transition{
+  margin-top:16px;
  }
 }
 
