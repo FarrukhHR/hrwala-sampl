@@ -1293,7 +1293,7 @@ html:has(.candidate-dashboard){scrollbar-gutter:stable}
   max-height:calc(100dvh - 7.361111cqw - 48px);
   align-self:start;
  }
- :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section]:not([data-dashboard-section='messages']) main.dashboard-shell>.dashboard-sidebar{
+ :is(.candidate-dashboard,.employer-dashboard)[data-dashboard-section] main.dashboard-shell>.dashboard-sidebar{
   padding-top:10px;
   box-sizing:border-box;
  }
