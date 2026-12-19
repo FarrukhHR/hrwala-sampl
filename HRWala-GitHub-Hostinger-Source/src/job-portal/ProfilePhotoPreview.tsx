@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './profile-photo-preview.css';
 
-export default function ProfilePhotoPreview({ src, name }: { src: string; name: string }) {
+export default function ProfilePhotoPreview({ src, name, className = 'candidate-profile-photo' }: { src: string; name: string; className?: string }) {
   const source = useRef<HTMLImageElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const enlarged = useRef<HTMLImageElement>(null);
@@ -47,7 +47,7 @@ export default function ProfilePhotoPreview({ src, name }: { src: string; name: 
   }
 
   return <>
-    <img ref={source} className="candidate-profile-photo candidate-profile-photo-trigger" src={src} alt={`${name} profile`} role="button" tabIndex={0} aria-label={`Enlarge ${name}'s profile photo`} aria-haspopup="dialog" onClick={() => setOpen(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(true); } }} />
+    <img ref={source} className={`${className} candidate-profile-photo-trigger`} src={src} alt={`${name} profile`} role="button" tabIndex={0} aria-label={`Enlarge ${name}'s profile photo`} aria-haspopup="dialog" onClick={() => setOpen(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setOpen(true); } }} />
     {open && createPortal(<dialog ref={dialog} className="profile-photo-preview" aria-label={`${name}'s profile photo`} onCancel={event => { event.preventDefault(); event.stopPropagation(); void close(); }} onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) void close(); }} onKeyDown={event => event.stopPropagation()}>
       <img ref={enlarged} className="profile-photo-preview-image" src={src} alt={`${name} profile`} />
       <button type="button" className="profile-photo-preview-close" aria-label="Close photo" onClick={() => void close()} autoFocus>×</button>

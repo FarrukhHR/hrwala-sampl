@@ -17,6 +17,7 @@ import { loadProfilePhoto, storeProfilePhoto, profilePhotoUrl, dataUrlToFile } f
 import { listEmployerProfiles } from "./live-employers";
 import { evaluateMessagePolicy } from "./message-policy";
 import "./candidate-messages.css";
+import CompanyProfileDialog from './CompanyProfileDialog';
 
 type Props = {
   onOpenCandidateProfile?: (application: JobApplication) => void;
@@ -61,6 +62,7 @@ export default function CandidateMessages({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [photoMap, setPhotoMap] = useState<Record<string, string>>({});
+  const [companyProfile, setCompanyProfile] = useState<JobApplication | null>(null);
   const [enterToSend, setEnterToSend] = useState(() =>
     mode === "candidate" ? readCandidatePrefs().enterToSend : readEmployerPrefs().enterToSend,
   );
@@ -359,6 +361,7 @@ export default function CandidateMessages({
 
   return (
     <section className="candidate-messages" aria-label={heading}>
+      {companyProfile && <CompanyProfileDialog jobId={companyProfile.jobId} fallback={{companyName:companyProfile.companyName,city:companyProfile.jobLocation}} onClose={() => setCompanyProfile(null)} />}
       <h2>{heading}</h2>
       <div className="candidate-messages-divider" />
 
@@ -427,7 +430,7 @@ export default function CandidateMessages({
                 <div>
                   <h3>
                     {mode === "employer" && onOpenCandidateProfile ? <button type="button" className="candidate-chat-profile-link" onClick={() => onOpenCandidateProfile({ ...selected.application, avatarUrl: photoMap[selected.application.id] || selected.application.avatarUrl })} aria-label={`Open ${selected.application.candidateName} profile`}>{selected.application.candidateName}</button> : mode === "candidate"
-                      ? selected.application.companyName
+                      ? <button type="button" className="candidate-chat-profile-link" onClick={() => setCompanyProfile(selected.application)} aria-label={`Open ${selected.application.companyName} company profile`}>{selected.application.companyName}</button>
                       : selected.application.candidateName}
                   </h3>
                   <p>{selected.application.jobTitle}</p>

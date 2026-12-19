@@ -16,7 +16,7 @@ import {
 } from "./live-employers";
 import type { Job } from "./jobs";
 import JobPreviewSheet from "./JobPreviewSheet";
-import AppliedCompanyProfile from "./AppliedCompanyProfile";
+import CompanyProfileDialog from "./CompanyProfileDialog";
 import { formatJobDeadline } from "./EmployerJobPost";
 import { jobTypeLabel } from "./job-format";
 import { readPrerenderJobs } from "./prerender-data";
@@ -236,10 +236,9 @@ export default function CandidateJobs() {
     }
   }
 
-  if (companyTarget) {
-    const matchedApp = appliedByJobId.get(companyTarget.jobId);
-    const matchedJob = jobById.get(companyTarget.jobId);
-    const resolvedFallback: AppliedCompanyFallback | undefined = companyTarget.fallback || (matchedApp
+    const matchedApp = companyTarget ? appliedByJobId.get(companyTarget.jobId) : undefined;
+    const matchedJob = companyTarget ? jobById.get(companyTarget.jobId) : undefined;
+    const resolvedFallback: AppliedCompanyFallback | undefined = companyTarget?.fallback || (matchedApp
       ? {
           companyName: matchedApp.companyName,
           city: matchedApp.jobLocation,
@@ -247,17 +246,9 @@ export default function CandidateJobs() {
         }
       : undefined);
 
-    return (
-      <AppliedCompanyProfile
-        jobId={companyTarget.jobId}
-        fallback={resolvedFallback}
-        onClose={closeCompanyProfile}
-      />
-    );
-  }
-
   return (
     <section className="candidate-jobs" aria-label="Jobs">
+      {companyTarget && <CompanyProfileDialog jobId={companyTarget.jobId} fallback={resolvedFallback} onClose={closeCompanyProfile} />}
       <div className="candidate-jobs-toolbar">
         <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
           {tabs.map((item, i) => {
@@ -330,12 +321,12 @@ export default function CandidateJobs() {
               };
 
               return (
-                <article key={app.id} className="candidate-job-row is-applied">
+                <article key={app.id} className="candidate-job-row is-applied" tabIndex={jobDetail ? 0 : undefined} aria-label={`View ${app.jobTitle} job`} onClick={() => { if (jobDetail) setSelected(jobDetail); }} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); if (jobDetail) setSelected(jobDetail); } }}>
                   <button
                     type="button"
                     className="candidate-job-logo-btn"
                     aria-label={`Open ${app.companyName} company profile`}
-                    onClick={() => openCompanyProfile(app.jobId, fallback)}
+                    onClick={event => { event.stopPropagation(); openCompanyProfile(app.jobId, fallback); }}
                   >
                     {companyLogo ? (
                       <img src={companyLogo} alt="" className="candidate-job-logo" />
@@ -353,7 +344,7 @@ export default function CandidateJobs() {
                         type="button"
                         className="candidate-company-link"
                         title={`View ${app.companyName} employer profile`}
-                        onClick={() => openCompanyProfile(app.jobId, fallback)}
+                        onClick={event => { event.stopPropagation(); openCompanyProfile(app.jobId, fallback); }}
                       >
                         <span>{app.companyName}</span>
                         <span className="candidate-company-link-arrow" aria-hidden="true">

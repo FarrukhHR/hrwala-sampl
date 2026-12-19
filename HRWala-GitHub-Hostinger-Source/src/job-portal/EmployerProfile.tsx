@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { professionalCompanyOverview } from "./company-overview";
 import { formatInternationalPhone } from "./personal-details";
 import "./employer-profile.css";
+import ProfilePhotoPreview from './ProfilePhotoPreview';
 
 export type EmployerProfileData = {
   companyName: string;
@@ -109,7 +110,7 @@ export default function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, o
       <header className="employer-identity">
         <div className="employer-logo-circle">
           {logoUrl ? (
-            <img src={logoUrl} alt={`${name} logo`} />
+            <ProfilePhotoPreview src={logoUrl} name={name} className="employer-profile-logo" />
           ) : (
             <span className="employer-logo-initials" aria-label="Company logo not provided">
               {initials}
