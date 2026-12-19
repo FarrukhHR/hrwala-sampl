@@ -48,7 +48,7 @@ async function finishLink() {
   sessionStorage.removeItem("hrwala-account-link");
 }
 export async function switchLinkedAccount(role: "candidate" | "employer") {
-  const result = await accountAction("switch");
+  const result = await accountAction("switch", { handoff: "session" });
   if (result.linked === false) {
     const start = await accountAction("prepare");
     if (start.linked) return switchLinkedAccount(role);
@@ -72,8 +72,12 @@ export async function switchLinkedAccount(role: "candidate" | "employer") {
     );
     return;
   }
-  const { error } = await supabase.auth.verifyOtp({ token_hash: result.token_hash, type: "email" });
-  if (error) throw new Error("Your linked account could not be opened. Please sign in again.");
+  const targetRole = role === "candidate" ? "employer" : "candidate";
+  if (result.role !== targetRole || !result.session?.access_token || !result.session?.refresh_token || !result.user_id) {
+    throw new Error("The account switching service needs an update. Please refresh and try again.");
+  }
+  const { data, error } = await supabase.auth.setSession(result.session);
+  if (error || data.user?.id !== result.user_id) throw new Error("Your linked account could not be opened. Please try switching again.");
   localStorage.removeItem("hrwala-candidate-draft");
   localStorage.removeItem("hrwala-employer-draft");
   localStorage.removeItem("hrwala-settings");

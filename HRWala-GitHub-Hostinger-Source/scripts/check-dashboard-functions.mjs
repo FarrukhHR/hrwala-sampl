@@ -7,6 +7,7 @@ let linked = true;
 let stale = false;
 let deleted = "";
 let generatedFor = "";
+let wrongSessionUser = false;
 const account = {
   id: sourceId,
   email: "source@gmail.com",
@@ -17,6 +18,10 @@ const account = {
 };
 const admin = {
   auth: {
+    verifyOtp: async ({token_hash}) => {
+      assert.equal(token_hash, 'one-time-test-token');
+      return { data: { user: {id: wrongSessionUser ? sourceId : linkedId}, session: {access_token:'target-access-token',refresh_token:'target-refresh-token'} }, error: null };
+    },
     getUser: async (token) =>
       token === "valid" ? { data: { user: account } } : { data: { user: null }, error: {} },
     admin: {
@@ -121,6 +126,13 @@ const switched = await (
 assert.equal(switched.token_hash, "one-time-test-token");
 assert.equal(generatedFor, "hiring@hrwala.net");
 assert.equal(switched.role, "employer");
+const handoff = await (await control(request('switch', { handoff: 'session' }))).json();
+assert.equal(handoff.user_id, linkedId);
+assert.equal(handoff.session.access_token, 'target-access-token');
+assert.equal(handoff.token_hash, undefined);
+wrongSessionUser = true;
+assert.equal((await control(request('switch', {handoff:'session'}))).status, 400);
+wrongSessionUser = false;
 linked = false;
 assert.deepEqual(await (await control(request("switch"))).json(), { linked: false });
 linked = true;

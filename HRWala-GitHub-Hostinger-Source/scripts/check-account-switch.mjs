@@ -14,12 +14,12 @@ function harness(role, linked) {
     auth: {
       getSession: async () => ({ data: { session: { access_token: 'test-session', expires_at: Date.now() / 1000 + 3600 } } }),
       getUser: async () => ({ data: { user } }),
-      verifyOtp: async () => { verified++; return { error: null }; },
+      setSession: async session => { assert.equal(session.access_token, 'target-access-token'); verified++; return { data: {user: {id: 'target'}}, error: null }; },
     },
     functions: { invoke: async (_name, options) => {
       assert.equal(options.headers.Authorization, 'Bearer test-session');
       calls.push(options.body.action);
-      const data = options.body.action === 'switch' ? (linked ? { role: target, token_hash: 'one-time-test-token' } : { linked: false })
+      const data = options.body.action === 'switch' ? (linked ? { role: target, user_id: 'target', session: {access_token:'target-access-token',refresh_token:'target-refresh-token'} } : { linked: false })
         : options.body.action === 'prepare' ? { ticket: 'test-link-ticket' } : { linked: true };
       return { data, error: null };
     } },

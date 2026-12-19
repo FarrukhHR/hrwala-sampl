@@ -95,6 +95,20 @@ Deno.serve(async (req) => {
       });
       if (generated.error || generated.data.user.id !== target)
         throw Error("The linked account could not be opened.");
+      if (body.handoff === "session") {
+        // Keep the privileged client stateless: token redemption gets its own client.
+        const login = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        });
+        const verified = await login.auth.verifyOtp({ token_hash: generated.data.properties.hashed_token, type: "email" });
+        if (verified.error || !verified.data.session || verified.data.user?.id !== target) {
+          throw Error("Your linked account session could not be created. Please try again.");
+        }
+        return reply({ role: targetRole, user_id: target, session: {
+          access_token: verified.data.session.access_token,
+          refresh_token: verified.data.session.refresh_token,
+        } });
+      }
       return reply({ token_hash: generated.data.properties.hashed_token, role: targetRole });
     }
     return reply({ error: "Unknown account action" }, 400);
