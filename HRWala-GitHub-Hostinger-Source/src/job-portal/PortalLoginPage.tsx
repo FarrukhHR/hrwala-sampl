@@ -112,6 +112,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       if (existingRole && existingRole !== targetRole) {
         return;
       }
+      if (sessionStorage.getItem("hrwala-account-link")) {
+        try { await completePendingAccountLink(); }
+        catch (error) { if (active) setMessage(error instanceof Error ? error.message : "Could not link accounts. Please try again."); return; }
+        if (!active) return;
+      }
       if (data.user.email) {
         registerAccountRole(data.user.email, targetRole);
       }
@@ -210,6 +215,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       if (await redirectPlatformAdmin(data.user)) return;
       const existingRole = resolveUserRole(data.user);
       if (existingRole && existingRole !== targetRole) {
+        if (sessionStorage.getItem("hrwala-account-link")) {
+          setMessage(`Please sign in to your ${targetRole} account to link it.`);
+          return;
+        }
         const name=String(data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||'');
         registerAccountRole(data.user?.email||email,existingRole);
         saveRememberedLogin(existingRole,email,rememberMe);

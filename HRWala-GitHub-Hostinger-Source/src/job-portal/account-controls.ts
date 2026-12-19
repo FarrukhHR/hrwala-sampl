@@ -55,14 +55,17 @@ export async function switchLinkedAccount(role: "candidate" | "employer") {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    const targetRole = role === "candidate" ? "employer" : "candidate";
     sessionStorage.setItem(
       "hrwala-account-link",
       JSON.stringify({
         ticket: start.ticket,
         source: user?.id,
+        targetRole,
         expires: Date.now() + 15 * 60 * 1000,
       }),
     );
+    sessionStorage.setItem("hrwala-post-login-redirect", targetRole === "employer" ? "/employer-dashboard" : "/dashboard");
     await signOutCurrentAccount();
     window.location.assign(
       role === "candidate" ? "/login?intent=post&link=1" : "/login?intent=find&link=1",
