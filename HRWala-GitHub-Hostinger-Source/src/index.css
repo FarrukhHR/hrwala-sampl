@@ -2333,6 +2333,8 @@ body,
     input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
     select,
     textarea
+  ):not(
+    :is(input[type="search"], .jp-search input, .ecand-keywords input, .jobs-keywords input)
   ):is(:focus, :focus-visible) {
   outline: none !important;
   outline-offset: 0 !important;
@@ -2356,4 +2358,19 @@ body,
   border: 0 !important;
   outline: none !important;
   box-shadow: none !important;
+}
+
+/* Search bars use their shared container rather than an inner input border. */
+:root :is(input[type="search"], .jp-search input, .ecand-keywords input, .jobs-keywords input) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.jp-search:has(input:focus-visible) {
+  background-color: #f7faff;
+}
+
+:root :is(input[type="search"], .ecand-keywords input, .jobs-keywords input):focus-visible {
+  background-color: #f3f7fd;
 }
