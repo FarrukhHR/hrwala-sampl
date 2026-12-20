@@ -3388,7 +3388,7 @@
 @media (min-width: 1024px) {
   .jp-page > main > .jp-hero {
     zoom: 0.72;
-    width: calc(100% - 56px);
+    width: calc(72% - 56px);
     margin: 12.5px 0 0 38.888889px;
   }
 }
