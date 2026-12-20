@@ -121,7 +121,7 @@ html:has(.candidate-dashboard) {
   margin: 0 0 14px;
   padding: 0;
   text-align: center;
-  font-size: clamp(24px, 1.75vw, 28px);
+  font-size: clamp(24px, 2vw, 30px);
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.8px;
@@ -3966,7 +3966,7 @@ html:has(.candidate-dashboard) {
   }
   .employer-dashboard .dashboard-sidebar h1,
   .candidate-dashboard .dashboard-sidebar-heading h1 {
-    font-size: clamp(20px, calc(var(--sidebar-row)*0.65), 26px);
+    font-size: clamp(24px, 2vw, 30px);
   }
   .employer-dashboard .dashboard-sidebar > h1,
   .candidate-dashboard .dashboard-sidebar-heading {
@@ -3988,7 +3988,7 @@ html:has(.candidate-dashboard) {
     margin-bottom: 12px;
   }
   .candidate-dashboard .dashboard-sidebar-heading h1 {
-    font-size: 23px;
+    font-size: clamp(24px, 6vw, 28px);
     text-align: left;
     letter-spacing: -0.5px;
   }
