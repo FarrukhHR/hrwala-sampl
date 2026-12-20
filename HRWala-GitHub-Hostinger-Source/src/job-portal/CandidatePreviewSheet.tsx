@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CandidateDirectoryRecord } from "./live-candidates";
-import EmployeeProfileDocument from "./EmployeeProfileDocument";
-import { employeeSummary } from "./employee-presentation";
+import CandidateProfile from "./CandidateProfile";
+import { candidateProfileFromRecord } from "./candidate-profile-record";
 import "./employee-directory.css";
 
 export default function CandidatePreviewSheet({
@@ -51,33 +51,6 @@ export default function CandidatePreviewSheet({
       previous?.focus();
     };
   }, [candidate.id]);
-  async function download() {
-    setBusy(true);
-    setStatus("");
-    try {
-      const { profileDocumentPdf, saveDownload, safeDownloadName } =
-        await import("./profile-downloads");
-      saveDownload(
-        await profileDocumentPdf(
-          <EmployeeProfileDocument candidate={candidate} exportMode />,
-          ".employee-profile-document",
-        ),
-        `${safeDownloadName(candidate.fullName)}-Profile.pdf`,
-      );
-    } catch {
-      setStatus("Download failed. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(employeeSummary(candidate));
-      setStatus("Profile summary copied.");
-    } catch {
-      setStatus("Copy was blocked by your browser. You can select and copy the profile details.");
-    }
-  }
   async function send() {
     setBusy(true);
     setStatus("");
@@ -102,7 +75,7 @@ export default function CandidatePreviewSheet({
       }}
     >
       <div
-        className="employee-profile-modal"
+        className="employee-profile-modal directory-profile-preview"
         ref={sheet}
         role="dialog"
         aria-modal="true"
@@ -113,36 +86,6 @@ export default function CandidatePreviewSheet({
           <span id="employee-profile-title">Employee profile</span>
           <button type="button" onClick={onClose} aria-label="Close employee profile">
             Close &times;
-          </button>
-        </div>
-        <div className="employee-profile-actions">
-          <button
-            type="button"
-            className="is-primary"
-            disabled={busy}
-            onClick={() => {
-              setComposer((value) => !value);
-              setStatus("");
-            }}
-          >
-            Message
-          </button>
-          {candidate.email ? (
-            <a href={`mailto:${candidate.email}`}>Email</a>
-          ) : (
-            <button
-              type="button"
-              disabled
-              title="Email is available to signed-in employers when provided"
-            >
-              Email
-            </button>
-          )}
-          <button type="button" onClick={() => void copy()}>
-            Copy Summary
-          </button>
-          <button type="button" disabled={busy} onClick={() => void download()}>
-            {busy ? "Preparing..." : "Download"}
           </button>
         </div>
         {status && (
@@ -181,7 +124,36 @@ export default function CandidatePreviewSheet({
             </button>
           </form>
         )}
-        <EmployeeProfileDocument candidate={candidate} />
+        <div className="employee-profile-document approved-profile-layout">
+          <CandidateProfile
+            {...candidateProfileFromRecord(candidate)}
+            hideActions={false}
+            headerActions={
+              <button
+                type="button"
+                title="Message candidate"
+                aria-label="Message candidate"
+                aria-expanded={composer}
+                onClick={() => {
+                  setComposer((value) => !value);
+                  setStatus("");
+                }}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z" />
+                </svg>
+              </button>
+            }
+          />
+        </div>
       </div>
     </div>,
     document.body,

@@ -156,8 +156,9 @@ export default function AllCandidatesPage() {
   >(() => {
     const base = candidates.filter(
       (candidate) =>
-        matchesEmployee(candidate, applied, search.query, search.city) ||
-        expansions.some((term) => matchesEmployee(candidate, applied, term, search.city)),
+        candidate.profileComplete === true &&
+        (matchesEmployee(candidate, applied, search.query, search.city) ||
+          expansions.some((term) => matchesEmployee(candidate, applied, term, search.city))),
     );
     if (!jobMatch) {
       return base.map((candidate) => ({ candidate, match: null }));

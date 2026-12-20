@@ -3764,3 +3764,57 @@ html:has(.jobs-scroll-layout) {
   width: 100%;
   box-sizing: border-box;
 }
+
+.employee-directory .employee-card {
+  border-width: 3px;
+  transform-origin: center top;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.employee-directory .employee-card:hover {
+  transform: scale(1.025);
+  box-shadow: none;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
+}
+.directory-profile-preview {
+  position: relative;
+  width: min(1184px, 100%);
+}
+.directory-profile-preview .employee-profile-toolbar {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 0;
+  border: 0;
+  z-index: 5;
+  background: transparent;
+}
+.directory-profile-preview .employee-profile-toolbar > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.directory-profile-preview .employee-profile-toolbar button {
+  background: transparent;
+}
+.directory-profile-preview .employee-profile-document {
+  padding: 24px 34px 32px;
+}
+@media (max-width: 600px) {
+  .directory-profile-preview .employee-profile-document {
+    padding: 40px 16px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .employee-directory .employee-card {
+    transition: none;
+  }
+  .employee-directory .employee-card:hover {
+    transform: none;
+  }
+}

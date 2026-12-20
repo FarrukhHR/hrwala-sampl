@@ -61,6 +61,7 @@ export function readCachedEmployeeDirectory(): CandidateDirectoryRecord[] {
         row &&
         typeof row.id === "string" &&
         typeof row.fullName === "string" &&
+        row.profileComplete === true &&
         [
           row.academics,
           row.certifications,
@@ -342,6 +343,7 @@ export async function listCandidateDirectory(
     let query = supabase
       .from("hrwala_employee_directory")
       .select("id,payload,photo_data,updated_at")
+      .eq("payload->>profileComplete", "true")
       .order("updated_at", { ascending: false })
       .order("id")
       .range(offset, offset + pageSize - 1);
@@ -354,7 +356,7 @@ export async function listCandidateDirectory(
         row.payload || {},
         row.photo_data || "",
         row.updated_at || "",
-        true,
+        false,
       );
       if (record) records.push(record);
     }
