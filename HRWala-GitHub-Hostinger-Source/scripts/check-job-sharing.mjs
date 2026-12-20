@@ -45,7 +45,7 @@ assert.equal(
     company: job.companyName,
     city: job.location,
   }),
-  `/jobs/${job.jobTitle}--share-test`,
+  `/jobs/${job.jobTitle}--share-test?share=hrwala-logo-v2`,
 );
 assert.equal(
   api.jobSharePath({
@@ -55,7 +55,7 @@ assert.equal(
     city: "Pakistan ? Lahore",
     record: job,
   }),
-  `/jobs/${job.jobTitle}--share-test`,
+  `/jobs/${job.jobTitle}--share-test?share=hrwala-logo-v2`,
 );
 assert.equal(api.jobShareImagePath(job.id), "/job-share-logo.png");
 mkdirSync("test-artifacts", { recursive: true });
