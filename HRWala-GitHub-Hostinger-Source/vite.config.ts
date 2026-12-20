@@ -8,6 +8,8 @@ import {
 import { resolveRouteSeo } from "./src/job-portal/seo.ts";
 import { publicPages, cityPages, sectorPages } from "./src/job-portal/public-content.ts";
 import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
+import { jobShareImagePath } from "./src/job-portal/job-sharing.ts";
+import { renderJobShareCard } from "./scripts/job-share-card.mjs";
 import {
   build as buildSsr,
   createServer,
@@ -576,6 +578,7 @@ function hrwalaSeoPrerender(): Plugin {
     baseHead: string;
     title: string;
     ogTitle?: string;
+    ogImage?: string;
     description: string;
     robots: string;
     canonical: string;
@@ -602,13 +605,14 @@ function hrwalaSeoPrerender(): Plugin {
       `<meta property="og:title" content="${esc(ogTitle)}" />`,
       `<meta property="og:description" content="${esc(opts.description)}" />`,
       `<meta property="og:url" content="${esc(opts.canonical)}" />`,
-      `<meta property="og:image" content="${esc(ogImage)}" />`,
-      `<meta property="og:image:width" content="512" />`,
-      `<meta property="og:image:height" content="512" />`,
+      `<meta property="og:image" content="${esc(opts.ogImage || ogImage)}" />`,
+      `<meta property="og:image:width" content="${opts.ogImage ? 1200 : 512}" />`,
+      `<meta property="og:image:height" content="${opts.ogImage ? 630 : 512}" />`,
+      `<meta property="og:image:alt" content="${esc(ogTitle)}" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
       `<meta name="twitter:title" content="${esc(ogTitle)}" />`,
       `<meta name="twitter:description" content="${esc(opts.description)}" />`,
-      `<meta name="twitter:image" content="${esc(ogImage)}" />`,
+      `<meta name="twitter:image" content="${esc(opts.ogImage || ogImage)}" />`,
       ...(opts.schemas || []).map(
         (schema) =>
           `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`,
@@ -624,6 +628,7 @@ function hrwalaSeoPrerender(): Plugin {
     scripts: string;
     title: string;
     ogTitle?: string;
+    ogImage?: string;
     description: string;
     robots: string;
     canonical: string;
@@ -691,6 +696,7 @@ function hrwalaSeoPrerender(): Plugin {
         fileName: string;
         title: string;
         ogTitle?: string;
+        ogImage?: string;
         description: string;
         robots: string;
         canonical: string;
@@ -875,6 +881,8 @@ function hrwalaSeoPrerender(): Plugin {
         routes.push({
           fileName: `${jobPath(job).slice(1)}.html`,
           title: `${job.jobTitle} at ${job.companyName} | HRwala`,
+          ogTitle: `${job.jobTitle} at ${job.companyName}`,
+          ogImage: `${siteOrigin}${jobShareImagePath(job.id)}`,
           description: `${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,
           robots: "index, follow",
           canonical: `${siteOrigin}${jobPath(job)}`,
@@ -988,6 +996,30 @@ function hrwalaSeoPrerender(): Plugin {
       } finally {
         await ssrServer.close();
       }
+      fs.mkdirSync(path.join(distDir, "og/jobs"), { recursive: true });
+      for (const job of liveJobs)
+        fs.writeFileSync(
+          path.join(distDir, jobShareImagePath(job.id).slice(1)),
+          renderJobShareCard(job),
+        );
+      const htaccessFile = path.join(distDir, ".htaccess");
+      if (fs.existsSync(htaccessFile)) {
+        const redirects = liveJobs
+          .map((job) => {
+            const id = encodeURIComponent(job.id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return `RewriteCond %{QUERY_STRING} (^|&)job=${id}(&|$) [NC]\n  RewriteRule ^jobs(?:\\.html)?/?$ ${jobPath(job)} [R=302,L,NE,QSD]`;
+          })
+          .join("\n\n  ");
+        fs.writeFileSync(
+          htaccessFile,
+          fs
+            .readFileSync(htaccessFile, "utf8")
+            .replace(
+              "RewriteBase /",
+              `RewriteBase /\n\n  # Job-specific previews for existing query-string share links.\n  ${redirects}`,
+            ),
+        );
+      }
       for (const route of routes) {
         const html = renderRouteHtml({
           lang,
@@ -995,6 +1027,7 @@ function hrwalaSeoPrerender(): Plugin {
           scripts,
           title: route.title,
           ogTitle: route.ogTitle,
+          ogImage: route.ogImage,
           description: route.description,
           robots: route.robots,
           canonical: route.canonical,

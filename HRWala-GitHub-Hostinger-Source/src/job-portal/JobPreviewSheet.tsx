@@ -167,7 +167,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     closeTimer.current = window.setTimeout(onClose, 230);
   }
   function getJobShareUrl() {
-    return new URL(`/jobs?job=${encodeURIComponent(job.id)}`, window.location.origin).toString();
+    return new URL(jobSharePath(job), window.location.origin).toString();
   }
   async function copyJobLink() {
     const url = getJobShareUrl();
@@ -877,3 +877,4 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   );
 }
 import { RichResponsibilities } from "./ResponsibilitiesEditor";
+import { jobSharePath } from "./job-sharing";

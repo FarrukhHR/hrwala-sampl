@@ -4,6 +4,7 @@ import PublicPageHeader from "./PublicPageHeader";
 import { supabase } from "../supabase";
 import { jobFromRecord } from "./live-jobs";
 import { cleanJobTitle, jobIdFromPath, jobPath, jobSchema } from "./job-seo";
+import { jobShareImagePath } from "./job-sharing";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobTypeLabel } from "./job-format";
@@ -57,6 +58,10 @@ export default function JobDetailPage({
   useEffect(() => {
     if (!job) return;
     document.title = `${cleanJobTitle(job.jobTitle)} at ${job.companyName} | HRwala`;
+    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]'])
+      document
+        .querySelector(selector)
+        ?.setAttribute("content", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
     const description = `${cleanJobTitle(job.jobTitle)} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     for (const property of ["og:title", "twitter:title"])

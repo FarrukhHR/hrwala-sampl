@@ -53,9 +53,11 @@ function matchesSalary(range: string | undefined, band: string) {
 export default function AllJobsPage({
   initialCity = "",
   initialJobs = readPrerenderJobs(),
+  sharedJobId = "",
 }: {
   initialCity?: string;
   initialJobs?: Job[];
+  sharedJobId?: string;
 }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
   const [jobs, setJobs] = useState<Job[]>(initialJobs),
@@ -178,7 +180,7 @@ export default function AllJobsPage({
     return () => observer.disconnect();
   }, [visible, filtered.length]);
   useEffect(() => {
-    const id = params.get("job") || sessionStorage.getItem("hrwala-return-job");
+    const id = params.get("job") || sharedJobId || sessionStorage.getItem("hrwala-return-job");
     const job = jobs.find((j) => j.id === id);
     if (job) {
       const index = filtered.findIndex((item) => item.id === job.id);
@@ -186,7 +188,7 @@ export default function AllJobsPage({
       setSelected(job);
       sessionStorage.removeItem("hrwala-return-job");
     }
-  }, [jobs, filtered]);
+  }, [jobs, filtered, sharedJobId]);
   useEffect(() => {
     if (
       openedFromCard.current ||
@@ -212,7 +214,9 @@ export default function AllJobsPage({
     setSelected(null);
     const url = new URL(window.location.href);
     url.searchParams.delete("job");
+    if (sharedJobId) url.pathname = "/jobs";
     history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    if (sharedJobId) window.dispatchEvent(new PopStateEvent("popstate"));
   }
   const filterFields: [keyof Filters, string, (j: Job) => string][] = [
     ["role", "Role", (j) => j.role],

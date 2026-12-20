@@ -3,7 +3,7 @@ import { previousWorkingRoute, rememberWorkingRoute, safeRouteTarget } from "./r
 import RouteErrorBoundary from "./RouteErrorBoundary";
 import RouteLoadingShell from "./RouteLoadingShell";
 import PublicContentPage from "./PublicContentPage";
-import JobDetailPage from "./JobDetailPage";
+import { jobIdFromPath } from "./job-seo";
 import JobLandingPage from "./JobLandingPage";
 import { publicPages, cityPages, sectorPages } from "./public-content";
 import AllJobsPage from "./AllJobsPage";
@@ -336,7 +336,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           ) : [...cityPages, ...sectorPages].some((p) => p.path === routePath) ? (
             <JobLandingPage path={routePath} />
           ) : /^\/jobs\/[^/]+$/.test(routePath) ? (
-            <JobDetailPage path={routePath} />
+            <AllJobsPage sharedJobId={jobIdFromPath(routePath)} />
           ) : allJobsPath(routePath) ? (
             <AllJobsPage />
           ) : candidatesPath(routePath) ? (

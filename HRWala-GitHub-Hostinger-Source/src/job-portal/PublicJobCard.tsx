@@ -1,4 +1,5 @@
 import { jobPath } from "./job-seo";
+import { jobSharePath } from "./job-sharing";
 import { createPortal } from "react-dom";
 import type { Job } from "./jobs";
 import { jobTypeLabel, jobWorkMode, salaryLabel } from "./job-format";
@@ -21,10 +22,7 @@ export default function PublicJobCard({
   async function shareJob(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
-    const url = new URL(
-      `/jobs?job=${encodeURIComponent(job.id)}`,
-      window.location.origin,
-    ).toString();
+    const url = new URL(jobSharePath(job), window.location.origin).toString();
     try {
       if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
         await navigator.share({ title: job.title, text: `Job opening: ${job.title}`, url });

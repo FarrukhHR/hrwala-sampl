@@ -1,4 +1,5 @@
 import { handleMcp } from "./agent-mcp.mjs";
+import { renderJobShareCard } from "./scripts/job-share-card.mjs";
 import { renderPublicRoute } from "./dist/server/prerender.mjs";
 import http from "node:http";
 import fs from "node:fs/promises";
@@ -79,6 +80,20 @@ function rewriteJob(html, job) {
   const canonical = `https://www.hrwala.net${jobPath(job)}`;
   const description = `${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
   html = html
+    .replace(/<meta (?:property="og:image"|name="twitter:image")[^>]*>/g, (match) =>
+      match.replace(
+        /content="[^"]*"/,
+        `content="https://www.hrwala.net/og/jobs/${encodeURIComponent(job.id)}.png"`,
+      ),
+    )
+    .replace(
+      /<meta property="og:image:width"[^>]*>/,
+      '<meta property="og:image:width" content="1200">',
+    )
+    .replace(
+      /<meta property="og:image:height"[^>]*>/,
+      '<meta property="og:image:height" content="630">',
+    )
     .replace(/<title>.*?<\/title>/s, () => `<title>${escape(title)}</title>`)
     .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${canonical}">`)
     .replace(
@@ -277,6 +292,25 @@ export const server = http.createServer(async (req, res) => {
       );
       send(200, html);
       return;
+    }
+    const imageJob = /^\/og\/jobs\/([^/]+)\.png$/.exec(url.pathname);
+    if (imageJob) {
+      const job = (await jobs(decodeURIComponent(imageJob[1])))[0];
+      if (!job) {
+        send(404, "Not found", "text/plain");
+        return;
+      }
+      res.setHeader("Cache-Control", "public, max-age=300");
+      send(200, renderJobShareCard(job), "image/png");
+      return;
+    }
+    if (url.pathname === "/jobs" && url.searchParams.get("job")) {
+      const job = (await jobs(url.searchParams.get("job")))[0];
+      if (job) {
+        res.writeHead(302, { Location: jobPath(job) });
+        res.end();
+        return;
+      }
     }
     if (/^\/jobs\/[^/]+$/.test(url.pathname)) {
       const job = (await jobs(jobIdFromPath(url.pathname)))[0];
