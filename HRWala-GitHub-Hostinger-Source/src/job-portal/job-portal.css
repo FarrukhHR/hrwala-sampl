@@ -3383,3 +3383,12 @@
     display: none;
   }
 }
+
+/* Reserve the right side of the desktop hero while scaling its complete layout. */
+@media (min-width: 1024px) {
+  .jp-page > main > .jp-hero {
+    zoom: 0.72;
+    width: calc(100% - 56px);
+    margin: 12.5px 0 0 38.888889px;
+  }
+}
