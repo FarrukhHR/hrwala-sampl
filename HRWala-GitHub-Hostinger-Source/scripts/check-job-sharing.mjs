@@ -70,6 +70,12 @@ if (process.argv.includes("--built")) {
   );
   assert.ok(pages.length > 0, "Build must include job-specific pages");
   const rules = readFileSync("dist/.htaccess", "utf8");
+  const logo = readFileSync("public/job-share-logo.png");
+  assert.deepEqual(
+    readFileSync("dist/job-share-logo.png"),
+    logo,
+    "Build must not overwrite the header logo with a job card",
+  );
   for (const page of pages) {
     const html = readFileSync(`dist/jobs/${page}`, "utf8");
     const id = page.slice(page.lastIndexOf("--") + 2, -5);
@@ -78,6 +84,11 @@ if (process.argv.includes("--built")) {
     assert.ok(html.includes('property="og:image:width" content="512"'), page);
     assert.ok(!html.includes('property="og:title" content="Browse Jobs'), page);
     assert.ok(existsSync(`dist/og/jobs/${id}.png`), page);
+    assert.deepEqual(
+      readFileSync(`dist/og/jobs/${id}.png`),
+      logo,
+      "Legacy preview must also use header logo: " + page,
+    );
     assert.ok(rules.includes(`job=${id}(&|$)`), page);
     assert.ok(rules.includes(`--${id}/?$`), "Old slug redirects for " + page);
   }

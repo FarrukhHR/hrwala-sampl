@@ -9,7 +9,6 @@ import { resolveRouteSeo } from "./src/job-portal/seo.ts";
 import { publicPages, cityPages, sectorPages } from "./src/job-portal/public-content.ts";
 import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
 import { jobShareImagePath } from "./src/job-portal/job-sharing.ts";
-import { renderJobShareCard } from "./scripts/job-share-card.mjs";
 import {
   build as buildSsr,
   createServer,
@@ -999,8 +998,8 @@ function hrwalaSeoPrerender(): Plugin {
       fs.mkdirSync(path.join(distDir, "og/jobs"), { recursive: true });
       for (const job of liveJobs)
         fs.writeFileSync(
-          path.join(distDir, jobShareImagePath(job.id).slice(1)),
-          renderJobShareCard(job),
+          path.join(distDir, "og/jobs", `${encodeURIComponent(job.id)}.png`),
+          fs.readFileSync(path.join(distDir, "job-share-logo.png")),
         );
       const htaccessFile = path.join(distDir, ".htaccess");
       if (fs.existsSync(htaccessFile)) {

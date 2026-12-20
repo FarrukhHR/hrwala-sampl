@@ -1,5 +1,4 @@
 import { handleMcp } from "./agent-mcp.mjs";
-import { renderJobShareCard } from "./scripts/job-share-card.mjs";
 import { renderPublicRoute } from "./dist/server/prerender.mjs";
 import http from "node:http";
 import fs from "node:fs/promises";
@@ -298,7 +297,7 @@ export const server = http.createServer(async (req, res) => {
         return;
       }
       res.setHeader("Cache-Control", "public, max-age=300");
-      send(200, renderJobShareCard(job), "image/png");
+      send(200, await fs.readFile(path.join(dist, "job-share-logo.png")), "image/png");
       return;
     }
     if (url.pathname === "/jobs" && url.searchParams.get("job")) {
