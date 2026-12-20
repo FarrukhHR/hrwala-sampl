@@ -139,7 +139,7 @@ export default function AllCandidatesPage() {
     window.addEventListener("focus", update);
     const interval = setInterval(() => {
       if (!document.hidden && navigator.onLine !== false) update();
-    }, 15000);
+    }, 60000);
     return () => {
       request.current?.abort();
       clearInterval(interval);
@@ -198,25 +198,19 @@ export default function AllCandidatesPage() {
 
   useEffect(() => setVisible(24), [search, applied, jobMatch]);
 
-  const coreFields: [keyof CandidateFilters, string, (c: CandidateDirectoryRecord) => string[]][] =
-    [
-      ["role", "Role", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
-      ["city", "City", (c) => [c.city]],
-      ["sector", "Sector", (c) => [c.sector]],
-      ["experience", "Experience Range", (c) => [c.experienceYears]],
-    ];
-
-  const qualificationFields: [
+  const directoryFields: [
     keyof CandidateFilters,
     string,
     (c: CandidateDirectoryRecord) => string[],
   ][] = [
-    ["technical", "Technical Skills", (c) => c.skills.flatMap((r) => [r[0] || "", r[1] || ""])],
-    ["skills", "General Skills", (c) => c.skills.map((r) => r[0] || "")],
-    ["education", "Minimum Education", (c) => c.academics.map((r) => r[0] || "")],
+    ["role", "Role", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
+    ["skills", "Skills", (c) => c.skills.map((r) => r[0] || "")],
+    ["experience", "Experience", (c) => [c.experienceYears]],
+    ["sector", "Sector", (c) => [c.sector]],
+    ["city", "City", (c) => [c.city]],
+    ["education", "Education", (c) => c.academics.map((r) => r[0] || "")],
     ["certification", "Certification", (c) => c.certifications.map((r) => r[0] || "")],
-    ["license", "License & Registration", (c) => [c.license || ""]],
-    ["age", "Age Range", (c) => [c.age ? `${c.age} years` : ""]],
+    ["availability", "Availability", (c) => [c.availability || "Not specified"]],
   ];
 
   const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
@@ -317,9 +311,22 @@ export default function AllCandidatesPage() {
 
         <div className="all-jobs-body">
           <AtsFilters
-            coreFields={coreFields.map(renderFilterSelect)}
-            qualificationFields={qualificationFields.map(renderFilterSelect)}
-            keywords={filters.keywords}
+            fields={
+              <>
+                {directoryFields.slice(0, 7).map(renderFilterSelect)}
+                <label className="jobs-keywords">
+                  Expertise (Key words)
+                  <input
+                    value={filters.keywords}
+                    placeholder="Search expertise..."
+                    onChange={(event) =>
+                      setFilters((f) => ({ ...f, keywords: event.target.value }))
+                    }
+                  />
+                </label>
+                {directoryFields.slice(7).map(renderFilterSelect)}
+              </>
+            }
             activeCount={activeFilterCount}
             onKeywordsChange={(value) => setFilters((current) => ({ ...current, keywords: value }))}
             onApply={() => setApplied({ ...filters })}

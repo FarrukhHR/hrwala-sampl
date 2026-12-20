@@ -41,6 +41,7 @@ export type CandidateDirectoryRecord = {
   updatedAt: string;
   profileComplete?: boolean;
   license?: string;
+  availability?: string;
 };
 
 const LOCAL_DIRECTORY_KEY = "hrwala-candidate-directory";
@@ -234,6 +235,7 @@ export function buildCandidateRecord(
     dependents: String(payload.dependents || "").trim() || undefined,
     dob: displayBirthDate(dob),
     age: dob ? ageFromBirthDate(dob) : String(payload.age || ""),
+    availability: String(payload.availability || payload.noticePeriod || "").trim(),
     license: String(payload.license || payload.licenseRegistration || ""),
     cnic: formatCNIC(String(payload.cnic || "").trim()),
     photoUrl: photoUrl || String(payload.photoUrl || "").trim(),
@@ -335,13 +337,14 @@ export async function listCandidateDirectory(
   onPage?: (records: CandidateDirectoryRecord[]) => void,
 ): Promise<CandidateDirectoryRecord[]> {
   const records: CandidateDirectoryRecord[] = [];
-  for (let offset = 0; ; offset += 500) {
+  for (let offset = 0; ;) {
+    const pageSize = offset === 0 ? 24 : 100;
     let query = supabase
       .from("hrwala_employee_directory")
       .select("id,payload,photo_data,updated_at")
       .order("updated_at", { ascending: false })
       .order("id")
-      .range(offset, offset + 499);
+      .range(offset, offset + pageSize - 1);
     if (signal) query = query.abortSignal(signal);
     const { data, error } = await query;
     if (error) throw new Error("Employee profiles could not be loaded. Please try again.");
@@ -356,7 +359,8 @@ export async function listCandidateDirectory(
       if (record) records.push(record);
     }
     if (!signal?.aborted) onPage?.([...records]);
-    if (!data || data.length < 500) break;
+    if (!data || data.length < pageSize) break;
+    offset += pageSize;
   }
   return records;
 }

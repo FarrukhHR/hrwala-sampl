@@ -15,7 +15,8 @@ export type EmployeeFilters = Record<
   | "certification"
   | "license"
   | "age"
-  | "keywords",
+  | "keywords"
+  | "availability",
   string
 >;
 
@@ -31,6 +32,7 @@ export const emptyEmployeeFilters: EmployeeFilters = {
   license: "",
   age: "",
   keywords: "",
+  availability: "",
 };
 
 export type JobMatchSpec = {
@@ -486,6 +488,7 @@ export function matchesEmployee(
     commaMatch(c.certifications.map((row) => row[0]).join(" "), filter.certification) &&
     has(c.license || "", filter.license) &&
     ageMatches &&
+    has(c.availability || "Not specified", filter.availability || "") &&
     filter.keywords
       .split(/\s+/)
       .filter(Boolean)

@@ -3694,3 +3694,73 @@ html:has(.jobs-scroll-layout) {
 .employee-directory.jobs-scroll-layout .all-jobs-search .jp-search {
   max-width: 100%;
 }
+
+/* Match the jobs card's blue/gold frame and shared typography. */
+.employee-directory .employee-card {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
+  font-family: HRwalaPoppins, DashboardPoppins, sans-serif;
+  padding: 16px;
+  gap: 10px;
+  min-height: 228px;
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+.employee-directory .employee-card:hover {
+  border-color: transparent;
+  background:
+    linear-gradient(#f8fbff, #f8fbff) padding-box,
+    linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
+  box-shadow: 0 6px 20px #0144ab0d;
+}
+.employee-directory .employee-card-person {
+  align-items: flex-start;
+}
+.employee-directory .employee-card-person img,
+.employee-directory .employee-card-person > .employee-avatar-placeholder {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #e2ebfa;
+}
+.employee-directory .employee-card-person h3 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.employee-directory .employee-card-person .employee-card-role {
+  color: #283e59;
+  font-size: 11px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.employee-directory .employee-card-facts {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  background: #f5f8fe;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.employee-directory .employee-card-skills {
+  min-height: 42px;
+}
+.employee-directory .employee-card-skills p {
+  color: #344c69;
+}
+.employee-directory .employee-card-open {
+  padding-top: 8px;
+  border-top: 1px solid #e8eef8;
+  font-weight: 600;
+}
+.employee-directory .jobs-keywords {
+  min-width: 0;
+}
+.employee-directory .jobs-keywords input {
+  width: 100%;
+  box-sizing: border-box;
+}

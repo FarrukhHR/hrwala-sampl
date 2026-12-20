@@ -41,12 +41,22 @@ export default function CandidateDirectoryCard({
       )}
       <div className="employee-card-person">
         {candidate.photoUrl ? (
-          <img src={candidate.photoUrl} alt="" loading="lazy" />
+          <img
+            src={candidate.photoUrl}
+            alt=""
+            loading="eager"
+            decoding="async"
+            width={48}
+            height={48}
+          />
         ) : (
           <span className="employee-avatar-placeholder">{initials}</span>
         )}
         <div>
           <h3>{candidate.fullName}</h3>
+          <p className="employee-card-role">
+            {candidate.headline !== "Candidate" ? candidate.headline : "Candidate profile"}
+          </p>
           <p>{candidate.city || "City not provided"}</p>
         </div>
       </div>
@@ -56,8 +66,8 @@ export default function CandidateDirectoryCard({
           <strong>{qualification || "Not provided"}</strong>
         </div>
         <div>
-          <span>Age</span>
-          <strong>{candidate.age ? `${candidate.age} years` : "Not provided"}</strong>
+          <span>Experience</span>
+          <strong>{candidate.experienceYears || "Not specified"}</strong>
         </div>
       </div>
       <div className="employee-card-skills">
