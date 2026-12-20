@@ -262,7 +262,7 @@ export default function AllCandidatesPage() {
 
   if (candidateAccess !== "allowed") {
     return (
-      <div className="all-jobs-page employee-directory">
+      <div className="all-jobs-page jobs-scroll-layout employee-directory">
         <PublicPageHeader />
         <main className="all-jobs-main">
           <section className="candidate-access-disabled" role="status" aria-live="polite">
@@ -281,7 +281,7 @@ export default function AllCandidatesPage() {
   }
 
   return (
-    <div className="all-jobs-page employee-directory">
+    <div className="all-jobs-page jobs-scroll-layout employee-directory">
       <PublicPageHeader />
       <main className="all-jobs-main">
         <section className="all-jobs-search">
@@ -424,6 +424,32 @@ export default function AllCandidatesPage() {
               </button>
             )}
           </section>
+          <aside className="all-jobs-sponsors" aria-label="Sponsored">
+            <h2>Sponsored</h2>
+            <video
+              className="sponsored-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Hoverizon sponsored video"
+              tabIndex={0}
+              onClick={(event) => {
+                const video = event.currentTarget;
+                if (video.paused) void video.play().catch(() => {});
+                else video.pause();
+              }}
+              onKeyDown={(event) => {
+                if (event.key === " " || event.key === "Enter") {
+                  event.preventDefault();
+                  event.currentTarget.click();
+                }
+              }}
+            >
+              <source src="/assets/job-listings/hovi-sponsored.mp4" type="video/mp4" />
+            </video>
+          </aside>
         </div>
       </main>
       {selected && <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />}

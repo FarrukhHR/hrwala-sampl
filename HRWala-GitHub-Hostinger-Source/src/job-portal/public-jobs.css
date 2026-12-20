@@ -3602,3 +3602,95 @@ html:has(.jobs-scroll-layout) {
     margin-bottom: 5px;
   }
 }
+
+/* Candidate search shares the jobs page frame with two compact profile cards. */
+.employee-directory.jobs-scroll-layout .all-jobs-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+.employee-directory .employee-card {
+  gap: 10px;
+  padding: 16px;
+  min-height: 226px;
+  border: 1.5px solid #0144ab;
+  border-bottom-color: #f6ac04;
+  border-radius: 14px;
+  box-shadow: none;
+  color: #111;
+}
+.employee-directory .employee-card:hover {
+  background: #f8fbff;
+  border-color: #0144ab;
+  border-bottom-color: #f6ac04;
+}
+.employee-directory .employee-card-person {
+  gap: 10px;
+}
+.employee-directory .employee-card-person img,
+.employee-directory .employee-card-person > .employee-avatar-placeholder {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.employee-directory .employee-card-person h3 {
+  font-size: 15px;
+  line-height: 1.35;
+  color: #111;
+}
+.employee-directory .employee-card-person p {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.employee-directory .employee-card-facts {
+  gap: 10px;
+  padding: 8px 0;
+}
+.employee-directory .employee-card-facts > div {
+  gap: 2px;
+}
+.employee-directory .employee-card-facts span,
+.employee-directory .employee-field-label {
+  font-size: 10px;
+}
+.employee-directory .employee-card-facts strong {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.employee-directory .employee-card-skills p {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.employee-directory .employee-card-open {
+  font-size: 11px;
+  padding-top: 0;
+}
+.employee-directory .employee-card-placeholder {
+  min-height: 226px;
+}
+.employee-directory .emp-card-match-row {
+  gap: 4px;
+}
+.employee-directory .emp-card-match-reasons {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .employee-directory.jobs-scroll-layout .all-jobs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .employee-directory .employee-card {
+    min-height: 210px;
+    padding: 14px;
+  }
+}
+
+.employee-directory.jobs-scroll-layout .all-jobs-search .jp-search {
+  max-width: 100%;
+}
