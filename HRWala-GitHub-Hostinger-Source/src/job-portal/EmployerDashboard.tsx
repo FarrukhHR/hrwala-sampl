@@ -232,6 +232,14 @@ export default function EmployerDashboard() {
   const [logoUrl, setLogoUrl] = useState("");
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [logoEditorOpen, setLogoEditorOpen] = useState(false);
+  const [logoSourceFile, setLogoSourceFile] = useState<File | null>(null);
+  const [logoSourceUrl, setLogoSourceUrl] = useState('');
+  useEffect(()=>{
+    let active=true;setLogoSourceUrl('');setLogoSourceFile(null);
+    const owner=draft.accountEmail || draft.email;
+    if(owner)void loadProfilePhoto(`employer-logo-original:${owner}`).then(blob=>blob?profilePhotoUrl(blob):'').then(url=>{if(active)setLogoSourceUrl(url);}).catch(()=>{});
+    return()=>{active=false;};
+  },[draft.accountEmail,draft.email]);
   const [bannerUrl, setBannerUrl] = useState("");
   const [logoBusy, setLogoBusy] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
@@ -953,7 +961,9 @@ export default function EmployerDashboard() {
     setBusy(true);
     try {
       if (kind === "logo") {
-        const squareFile = await normalizeSquareImage(file);
+        const squareFile = await normalizeSquareImage(file,1200,false);
+        setLogoSourceFile(file);
+        setLogoSourceUrl(await profilePhotoUrl(file));
         setLogoUrl(await profilePhotoUrl(squareFile));
         setPendingLogoFile(squareFile);
         return;
@@ -1053,6 +1063,7 @@ export default function EmployerDashboard() {
     let resolvedLogoUrl = logoUrl;
     try {
       if (pendingLogoFile) {
+        if(logoSourceFile)await storeProfilePhoto(`employer-logo-original:${snapshot.accountEmail || snapshot.email}`,logoSourceFile).catch(()=>{});
         setLogoBusy(true);
         const logoEmails = Array.from(
           new Set([snapshot.email, snapshot.accountEmail, "default"].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
@@ -1389,7 +1400,8 @@ export default function EmployerDashboard() {
                       </label>
                       {logoUrl && <button type="button" className="dashboard-photo-edit" onClick={() => setLogoEditorOpen(true)}>Edit crop</button>}
                       {logoEditorOpen && logoUrl && <SquareImageEditor
-                        src={logoUrl}
+                        src={logoSourceUrl || logoUrl}
+                        portrait={false}
                         name="company-logo"
                         onClose={() => setLogoEditorOpen(false)}
                         onSave={async file => {

@@ -1,7 +1,8 @@
 const databaseName = 'hrwala-profile-media';
+import { detectPortraitFace, initialSquareCrop } from './square-crop';
 
 /** Crop arbitrary uploads to a consistent square; center on a detected face when supported. */
-export async function normalizeSquareImage(file: File, maxSide = 1200): Promise<File> {
+export async function normalizeSquareImage(file: File, maxSide = 1200, portrait = true): Promise<File> {
   const sourceUrl = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -9,24 +10,8 @@ export async function normalizeSquareImage(file: File, maxSide = 1200): Promise<
     await image.decode();
     const width = image.naturalWidth;
     const height = image.naturalHeight;
-    const side = Math.min(width, height);
-    let sx = (width - side) / 2;
-    let sy = (height - side) / 2;
-    const browser = window as typeof window & {
-      FaceDetector?: new (options?: { fastMode?: boolean; maxDetectedFaces?: number }) => {
-        detect: (source: CanvasImageSource) => Promise<Array<{ boundingBox: DOMRectReadOnly }>>;
-      };
-    };
-    if (browser.FaceDetector) {
-      try {
-        const faces = await new browser.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(image);
-        const face = faces[0]?.boundingBox;
-        if (face) {
-          sx = Math.max(0, Math.min(width - side, face.x + face.width / 2 - side / 2));
-          sy = Math.max(0, Math.min(height - side, face.y + face.height * 0.38 - side / 2));
-        }
-      } catch { /* Use a centered square crop when face detection is unavailable. */ }
-    }
+    const face = portrait ? await detectPortraitFace(image) : undefined;
+    const {x:sx,y:sy,side} = initialSquareCrop(width,height,face,portrait);
     const outputSide = Math.min(side, maxSide);
     const canvas = document.createElement('canvas');
     canvas.width = outputSide;

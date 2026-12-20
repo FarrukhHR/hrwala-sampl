@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "f7ca1df788e006fa80c8baf1ddc5d1e390f192ec2d5d747cf155a7306d15cb6a",
-    "lastmod": "2026-12-18T05:55:30.434Z"
+    "hash": "701a271ea26f6aac647a70fe8e61c57f1db8012b66ea105b3715383ca3326ea7",
+    "lastmod": "2026-12-20T07:52:55.865Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "0d4f2fbb515557c10cc63d891edaf1ba3c65661394f11b0846be28cbc0186abc",
-    "lastmod": "2026-12-18T05:55:30.435Z"
+    "hash": "548185ce6b35df82dcd884dd707ab27e739259c97039aeb3a73a37f4eece6492",
+    "lastmod": "2026-12-20T07:52:55.866Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -220,8 +220,8 @@
     "lastmod": "2026-12-17T18:26:40.634Z"
   },
   "https://www.hrwala.net/jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5": {
-    "hash": "5638852c57fb1ed42df2e0967894f2691d547443ce440df1e8abc135c9f5824e",
-    "lastmod": "2026-12-17T18:41:02.864Z"
+    "hash": "1ccd6305fee5a9720da20f6e0fca23eaa8e4adc230d8a4e8082436347533128e",
+    "lastmod": "2026-12-20T07:52:55.872Z"
   },
   "https://www.hrwala.net/jobs/sales-executive-elaan-marketing-islamabad--b511a7d9-d421-4859-b995-128cdc642648": {
     "hash": "f5fe13ede35a6bc33ab7382d7a83b06ee4d08d02850dc206b5d4e4aa3bfed8b5",
@@ -482,5 +482,41 @@
   "https://www.hrwala.net/jobs/executive-secretary-magnus-mall-top-city-islamabad--1ec0e852-5d28-418e-8d86-08569128d994": {
     "hash": "6ef3768c5698f7da58cce07e8c9c32fa14b5f1add7a739d2c1d7cb56b487862d",
     "lastmod": "2026-12-18T05:55:30.437Z"
+  },
+  "https://www.hrwala.net/jobs/barista-shajar-e-subah-lahore--edcb8db9-b015-483c-94ca-543c1051ebb5": {
+    "hash": "d8a2fef1693effcfb89f0ab7d47a2a3c70e28eff401e12228335cf50d78f9b2e",
+    "lastmod": "2026-12-20T07:52:55.868Z"
+  },
+  "https://www.hrwala.net/jobs/italian-chef-shajar-e-subah-lahore--1e4e48b6-4dbd-4176-a59d-0f68a76c2af5": {
+    "hash": "acae20148e37707dc584cd2069ac14b87cb59fc37594d53aae3ec23010036c43",
+    "lastmod": "2026-12-20T07:52:55.868Z"
+  },
+  "https://www.hrwala.net/jobs/store-and-procurement-assistant-best-western-murree-murree--1890a6f8-b6b8-4d77-8f70-3882688bcac3": {
+    "hash": "eda25c1b503e5b2a807e228b4acce5c167cc7f7390dc06d4c33eab0693109922",
+    "lastmod": "2026-12-20T07:52:55.868Z"
+  },
+  "https://www.hrwala.net/jobs/repair-maintenance-engineer-four-points-by-sheraton-marriott-international-lahore--638ced85-14b6-4a4e-a760-40fb86b00f2a": {
+    "hash": "0f8d0852b5c7676f597cda94dd73c8afc11f2d5cabd2910ca31ce7aedce0cfc5",
+    "lastmod": "2026-12-20T07:52:55.869Z"
+  },
+  "https://www.hrwala.net/jobs/hvac-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db": {
+    "hash": "72fc784583800003dd409be3f40749085ee8175ecae41bf55a1f2127e52298a3",
+    "lastmod": "2026-12-20T07:52:55.869Z"
+  },
+  "https://www.hrwala.net/jobs/chef-waiter-server-faisaltown-group-rawalpindi--a6118a4e-cd55-41e4-951f-ac3464ef9153": {
+    "hash": "6eb1459b75c72a733e29b103a84bec281cacabc15ab85b2c48983de07d2d17e0",
+    "lastmod": "2026-12-20T07:52:55.869Z"
+  },
+  "https://www.hrwala.net/jobs/cost-controller-four-points-by-sheraton-marriott-international-lahore--c3982286-c7a6-4e8c-84f1-0af0556a3464": {
+    "hash": "dc6f70a4ca5175c5add6ad63e4d0fc7090ea4a9d65e7e8e76aea88719a03fe22",
+    "lastmod": "2026-12-20T07:52:55.869Z"
+  },
+  "https://www.hrwala.net/jobs/waiter-best-western-murree-rawalpindi--e0d2287b-7fdc-4d5e-9a37-e0b70d176882": {
+    "hash": "1c0ad2e3754c1fd251b942ecb94909c320c84e351ba7da84a505a8009dc6876d",
+    "lastmod": "2026-12-20T07:52:55.869Z"
+  },
+  "https://www.hrwala.net/jobs/housekeeping-supervisor-hotel-sunway-murree-murree--2180956a-bfc3-42ff-bee5-63dd10393fb9": {
+    "hash": "5c69b01e43d4f5d60589a10888370f2c2233d2a3f5ba24cf84a8facdebcc69e9",
+    "lastmod": "2026-12-20T07:52:55.869Z"
   }
 }

@@ -721,6 +721,21 @@ function openPhotos() {
 		request.onerror = () => reject(request.error);
 	});
 }
+async function storeProfilePhoto(owner, photo) {
+	const db = await openPhotos();
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction("photos", "readwrite");
+		transaction.objectStore("photos").put(photo, owner.toLowerCase());
+		transaction.oncomplete = () => {
+			db.close();
+			resolve();
+		};
+		transaction.onabort = transaction.onerror = () => {
+			db.close();
+			reject(transaction.error);
+		};
+	});
+}
 async function removeProfilePhotos(owners) {
 	const db = await openPhotos();
 	return new Promise((resolve, reject) => {
@@ -757,6 +772,19 @@ function profilePhotoUrl(photo) {
 		reader.onerror = () => reject(reader.error);
 		reader.readAsDataURL(photo);
 	});
+}
+function dataUrlToFile(dataUrl, filename) {
+	try {
+		const match = /^data:([^;,]+);base64,(.+)$/i.exec(dataUrl.trim());
+		if (!match) return null;
+		const mime = match[1];
+		const binary = atob(match[2]);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+		return new File([bytes], filename, { type: mime });
+	} catch {
+		return null;
+	}
 }
 // src/job-portal/auth-session.ts
 var ACCOUNT_DELETED_EVENT = "hrwala-account-deleted";
@@ -1214,14 +1242,11 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 					if (url) {
 						cloudPhotoApplied = true;
 						applyPhoto(url);
+						const file = dataUrlToFile(url, "account-photo");
+						if (file) storeProfilePhoto(role === "employer" ? `employer-logo:${owner}` : owner, file).catch(() => {});
 					}
 				}
-			} catch {
-				if (isCurrent()) {
-					setImageReady(false);
-					setProfileImage("");
-				}
-			}
+			} catch {}
 		};
 		const triggerRefresh = () => {
 			refreshHeaderSession();
@@ -1264,10 +1289,11 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 	}, [menuOpen]);
 	const isJobPortalActive = pathname === "/" || /^\/job-portal\/?$/.test(pathname);
 	const isDiscoverActive = /^\/discover(?:\/|$)/.test(pathname);
+	const isDashboardPage = /^\/(?:dashboard|employer-dashboard|admin-dashboard)(?:\/|$)/.test(pathname);
 	useEffect(() => {
 		if (!accountMenuOpen) return;
 		const dismiss = (event) => {
-			if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) setAccountMenuOpen(false);
+			if (event.target instanceof Element && !accountMenuRef.current?.contains(event.target) && !event.target.closest(".site-header-avatar")) setAccountMenuOpen(false);
 		};
 		const escape = (event) => {
 			if (event.key === "Escape") setAccountMenuOpen(false);
@@ -1363,7 +1389,7 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			children: [
 				/* @__PURE__ */ jsx("a", {
 					href: "/signup?intent=post",
-					children: "For Employers"
+					children: "Companies"
 				}),
 				/* @__PURE__ */ jsx("span", {
 					"aria-hidden": "true",
@@ -1371,14 +1397,20 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				}),
 				/* @__PURE__ */ jsx("a", {
 					href: "/signup?intent=find",
-					children: "For Employees"
+					children: "Candidates"
 				})
 			]
 		}),
 		isAuthenticated && accountRoute ? /* @__PURE__ */ jsxs("a", {
 			href: accountRoute || "/select-profile",
-			onClick: openAccount,
-			"aria-label": isAuthenticated ? "Open your dashboard" : "Select your profile",
+			onClick: (event) => {
+				event.preventDefault();
+				setMenuOpen(false);
+				setAccountMenuOpen((open) => !open);
+			},
+			"aria-label": "Account options",
+			"aria-haspopup": "menu",
+			"aria-expanded": accountMenuOpen,
 			className: `absolute left-[1292.56px] size-[60px] top-[28.56px] site-header-avatar${menuOpen ? " is-menu-open" : ""}`,
 			"data-node-id": "474:14188",
 			"data-name": "Maroon blazer portrait on pale blue 1",
@@ -1421,31 +1453,32 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				})
 			})
 		}),
-		isAuthenticated && accountRoute && /* @__PURE__ */ jsxs("div", {
+		isAuthenticated && accountRoute && /* @__PURE__ */ jsx("div", {
 			className: "site-header-account-menu",
 			ref: accountMenuRef,
-			children: [/* @__PURE__ */ jsx("button", {
-				type: "button",
-				className: "site-header-account-toggle",
-				"aria-label": "Account options",
-				"aria-expanded": accountMenuOpen,
-				onClick: () => setAccountMenuOpen((open) => !open),
-				children: /* @__PURE__ */ jsx("svg", {
-					viewBox: "0 0 20 20",
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ jsx("path", { d: "m4 7 6 6 6-6" })
-				})
-			}), accountMenuOpen && /* @__PURE__ */ jsx("div", {
+			children: accountMenuOpen && /* @__PURE__ */ jsxs("div", {
 				className: "site-header-account-dropdown",
-				children: /* @__PURE__ */ jsx("button", {
+				children: [!isDashboardPage && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: () => {
+						setAccountMenuOpen(false);
+						history.pushState({}, "", accountRoute);
+						window.dispatchEvent(new PopStateEvent("popstate"));
+						window.scrollTo({
+							top: 0,
+							behavior: "auto"
+						});
+					},
+					children: "Dashboard"
+				}), /* @__PURE__ */ jsx("button", {
 					type: "button",
 					onClick: () => {
 						setAccountMenuOpen(false);
 						setConfirmSignOut(true);
 					},
 					children: "Sign out"
-				})
-			})]
+				})]
+			})
 		}),
 		confirmSignOut && createPortal(/* @__PURE__ */ jsx("div", {
 			className: "site-signout-backdrop",
@@ -1485,7 +1518,7 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 			})
 		}), document.body),
 		/* @__PURE__ */ jsxs("div", {
-			className: `site-mobile-navigation${menuOpen ? " is-menu-open" : ""}`,
+			className: `site-mobile-navigation${menuOpen ? " is-menu-open" : ""}${accountMenuOpen ? " is-account-menu-open" : ""}`,
 			ref: menuRef,
 			children: [/* @__PURE__ */ jsxs("button", {
 				type: "button",
@@ -1494,7 +1527,10 @@ function SiteHeader({ logoSrc = "/assets/b7c26.png" }) {
 				"aria-expanded": menuOpen,
 				"aria-controls": menuId,
 				tabIndex: menuOpen ? -1 : 0,
-				onClick: () => setMenuOpen(true),
+				onClick: () => {
+					setAccountMenuOpen(false);
+					setMenuOpen(true);
+				},
 				children: [
 					/* @__PURE__ */ jsx("span", {}),
 					/* @__PURE__ */ jsx("span", {}),
@@ -2681,6 +2717,109 @@ function professionalCompanyOverview(profile, targetWords = 100) {
 	sentences.push(closing);
 	return sentences.join(" ");
 }
+// src/job-portal/ProfilePhotoPreview.tsx
+function ProfilePhotoPreview({ src, name, className = "candidate-profile-photo" }) {
+	const source = useRef(null);
+	const dialog = useRef(null);
+	const enlarged = useRef(null);
+	const [open, setOpen] = useState(false);
+	const closing = useRef(false);
+	const animation = useRef(null);
+	const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	function sourceTransform() {
+		const from = source.current?.getBoundingClientRect();
+		const to = enlarged.current?.getBoundingClientRect();
+		if (!from || !to) return "none";
+		return `translate(${from.x + from.width / 2 - to.x - to.width / 2}px, ${from.y + from.height / 2 - to.y - to.height / 2}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+	}
+	useEffect(() => {
+		if (!open || !dialog.current || !enlarged.current) return;
+		closing.current = false;
+		dialog.current.showModal();
+		animation.current = enlarged.current.animate([{
+			transform: sourceTransform(),
+			borderRadius: "50%"
+		}, {
+			transform: "none",
+			borderRadius: "18px"
+		}], {
+			duration: reduced() ? 0 : 300,
+			easing: "cubic-bezier(.2,.8,.2,1)"
+		});
+		return () => {
+			animation.current?.cancel();
+		};
+	}, [open]);
+	async function close() {
+		if (closing.current) return;
+		closing.current = true;
+		animation.current?.cancel();
+		const image = enlarged.current;
+		if (image) {
+			animation.current = image.animate([{
+				transform: "none",
+				borderRadius: "18px"
+			}, {
+				transform: sourceTransform(),
+				borderRadius: "50%"
+			}], {
+				duration: reduced() ? 0 : 260,
+				easing: "cubic-bezier(.4,0,.2,1)",
+				fill: "forwards"
+			});
+			try {
+				await animation.current.finished;
+			} catch {}
+		}
+		dialog.current?.close();
+		setOpen(false);
+		source.current?.focus({ preventScroll: true });
+	}
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("img", {
+		ref: source,
+		className: `${className} candidate-profile-photo-trigger`,
+		src,
+		alt: `${name} profile`,
+		role: "button",
+		tabIndex: 0,
+		"aria-label": `Enlarge ${name}'s profile photo`,
+		"aria-haspopup": "dialog",
+		onClick: () => setOpen(true),
+		onKeyDown: (event) => {
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				setOpen(true);
+			}
+		}
+	}), open && createPortal(/* @__PURE__ */ jsxs("dialog", {
+		ref: dialog,
+		className: "profile-photo-preview",
+		"aria-label": `${name}'s profile photo`,
+		onCancel: (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+		},
+		onClick: (event) => {
+			event.stopPropagation();
+			if (event.target === event.currentTarget) close();
+		},
+		onKeyDown: (event) => event.stopPropagation(),
+		children: [/* @__PURE__ */ jsx("img", {
+			ref: enlarged,
+			className: "profile-photo-preview-image",
+			src,
+			alt: `${name} profile`
+		}), /* @__PURE__ */ jsx("button", {
+			type: "button",
+			className: "profile-photo-preview-close",
+			"aria-label": "Close photo",
+			onClick: () => void close(),
+			autoFocus: true,
+			children: "×"
+		})]
+	}), document.body)] });
+}
 // src/job-portal/EmployerProfile.tsx
 var shown = (value) => value?.trim() || "Not provided";
 function websiteHref(raw) {
@@ -2757,9 +2896,10 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 				children: [
 					/* @__PURE__ */ jsx("div", {
 						className: "employer-logo-circle",
-						children: logoUrl ? /* @__PURE__ */ jsx("img", {
+						children: logoUrl ? /* @__PURE__ */ jsx(ProfilePhotoPreview, {
 							src: logoUrl,
-							alt: `${name} logo`
+							name,
+							className: "employer-profile-logo"
 						}) : /* @__PURE__ */ jsx("span", {
 							className: "employer-logo-initials",
 							"aria-label": "Company logo not provided",
@@ -3260,9 +3400,12 @@ function JobPreviewSheet({ job, onClose }) {
 		const root = document.getElementById("root");
 		const wasInert = root?.inert;
 		if (root) root.inert = true;
-		const overflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		sheet.current?.querySelector("button")?.focus();
+		const viewport = document.documentElement;
+		const overflow = viewport.style.overflow;
+		const scrollX = window.scrollX;
+		const scrollY = window.scrollY;
+		viewport.style.overflow = "hidden";
+		sheet.current?.querySelector("button")?.focus({ preventScroll: true });
 		const key = (e) => {
 			if (success && e.key === "Tab") {
 				e.preventDefault();
@@ -3294,7 +3437,12 @@ function JobPreviewSheet({ job, onClose }) {
 		document.addEventListener("keydown", key);
 		return () => {
 			document.removeEventListener("keydown", key);
-			document.body.style.overflow = overflow;
+			viewport.style.overflow = overflow;
+			window.scrollTo({
+				left: scrollX,
+				top: scrollY,
+				behavior: "instant"
+			});
 			if (root) root.inert = !!wasInert;
 			previous?.focus({ preventScroll: true });
 		};
@@ -10614,7 +10762,7 @@ function useEnhancedSearch(query) {
 	return result.query === query ? result.expansions : [];
 }
 // src/job-portal/PublicJobCard.tsx
-function PublicJobCard({ job, onOpen }) {
+function PublicJobCard({ job, onOpen, companyLogo }) {
 	const [shareStatus, setShareStatus] = useState("");
 	const jobMode = jobTypeLabel(job.type);
 	const workMode = job.record?.workMode || jobWorkMode(job.type, job.city);
@@ -10672,12 +10820,26 @@ function PublicJobCard({ job, onOpen }) {
 				"aria-label": `View ${job.title} at ${job.company}`,
 				children: [
 					/* @__PURE__ */ jsxs("div", {
-						className: "public-job-head",
-						children: [/* @__PURE__ */ jsx("h3", { children: job.title }), /* @__PURE__ */ jsx("p", { children: job.company })]
-					}),
-					/* @__PURE__ */ jsx("strong", {
-						className: "public-job-salary",
-						children: salaryLabel(job.record?.salaryRange) || "Salary not disclosed"
+						className: "public-job-summary-row",
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "public-job-head",
+							children: [
+								/* @__PURE__ */ jsx("h3", { children: job.title }),
+								/* @__PURE__ */ jsx("p", { children: job.company }),
+								companyLogo && /* @__PURE__ */ jsx("img", {
+									className: "public-job-company-logo",
+									src: companyLogo,
+									alt: `${job.company} logo`,
+									loading: "lazy",
+									onError: (event) => {
+										event.currentTarget.style.display = "none";
+									}
+								})
+							]
+						}), /* @__PURE__ */ jsx("strong", {
+							className: "public-job-salary",
+							children: salaryLabel(job.record?.salaryRange) || "Salary not disclosed"
+						})]
 					}),
 					job.record && /* @__PURE__ */ jsxs("div", {
 						className: "public-job-extra",
@@ -11025,19 +11187,17 @@ function VideoPopup({ src, title, previewClassName = "" }) {
 	const [open, setOpen] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const previewRef = useRef(null);
+	const previewStartedRef = useRef(false);
 	const videoRef = useRef(null);
 	const triggerRef = useRef(null);
 	const closeRef = useRef(null);
 	useEffect(() => {
 		const video = previewRef.current;
 		if (!video) return;
-		if (!("IntersectionObserver" in window)) {
-			if (!open) video.play().catch(() => {});
-			return () => video.pause();
-		}
+		if (!("IntersectionObserver" in window)) return () => video.pause();
 		const observer = new IntersectionObserver(([entry]) => {
 			if (open || !entry.isIntersecting) video.pause();
-			else video.play().catch(() => {});
+			else if (previewStartedRef.current) video.play().catch(() => {});
 		}, { threshold: .25 });
 		observer.observe(video);
 		return () => {
@@ -11075,7 +11235,6 @@ function VideoPopup({ src, title, previewClassName = "" }) {
 			/* @__PURE__ */ jsx("video", {
 				ref: previewRef,
 				src,
-				autoPlay: true,
 				muted: true,
 				loop: true,
 				playsInline: true,
@@ -11093,6 +11252,7 @@ function VideoPopup({ src, title, previewClassName = "" }) {
 				"aria-haspopup": "dialog",
 				onClick: () => {
 					setFailed(false);
+					previewStartedRef.current = false;
 					setOpen(true);
 				},
 				children: /* @__PURE__ */ jsx("span", {
@@ -13040,7 +13200,7 @@ function AtsFilters({ fields, coreFields, qualificationFields, keywords = "", ac
 				}), /* @__PURE__ */ jsx("button", {
 					type: "button",
 					onClick: onClear,
-					children: "Clear filters"
+					children: "Clear Filters"
 				})]
 			})]
 		})]
@@ -13074,8 +13234,10 @@ function matchesSalary(range, band) {
 }
 function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 	const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
-	const [jobs, setJobs] = useState(initialJobs), [loading, setLoading] = useState(false), [error, setError] = useState(""), [selected, setSelected] = useState(null);
+	const [jobs, setJobs] = useState(initialJobs), [companyLogos, setCompanyLogos] = useState({}), [loading, setLoading] = useState(false), [error, setError] = useState(""), [selected, setSelected] = useState(null);
 	const hasJobsRef = useRef(jobs.length > 0);
+	const openedFromCard = useRef(false);
+	const sponsoredPaused = useRef(false);
 	hasJobsRef.current = jobs.length > 0;
 	const [query, setQuery] = useState(params.get("q") || ""), [city, setCity] = useState(params.get("city") || initialCity), [search, setSearch] = useState({
 		query,
@@ -13098,6 +13260,15 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		}
 	}
 	useEffect(() => {
+		let active = true;
+		listEmployerProfiles().then((profiles) => {
+			if (active) setCompanyLogos(Object.fromEntries(profiles.filter((profile) => profile.logoUrl).map((profile) => [profile.companyName.trim().toLowerCase(), profile.logoUrl])));
+		}).catch(() => {});
+		return () => {
+			active = false;
+		};
+	}, []);
+	useEffect(() => {
 		const controller = new AbortController();
 		refresh(controller.signal);
 		const update = () => {
@@ -13117,24 +13288,26 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 			window.removeEventListener("focus", update);
 		};
 	}, []);
-	const expansions = useEnhancedSearch(search.query);
-	const filtered = useMemo(() => jobs.filter((job) => {
-		const r = job.record;
-		const text = [
-			job.title,
-			job.company,
-			job.city,
-			r?.skills,
-			r?.technicalSkills,
-			r?.roleSpecs
-		].join(" ").toLowerCase();
-		const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
-		return (relatedMatch(search.query, text) || expansions.some((term) => relatedMatch(term, text))) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(job.type, applied.jobType) && matchesSalary(r?.salaryRange, applied.salary);
-	}), [
+	const normalizeSearch = (value) => value.toLowerCase().replace(/\bf\s*(?:&|and|\/)\s*b\b/g, "food beverage").replace(/\bfood\s+(?:and\s+)?beverages?\b/g, "food beverage").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+	const filtered = useMemo(() => {
+		const queryText = normalizeSearch(search.query);
+		const alphabetQuery = /^[\p{L}]$/u.test(queryText);
+		const matches = (value) => {
+			const text = normalizeSearch(value);
+			if (!queryText) return true;
+			if (alphabetQuery) return text.startsWith(queryText);
+			return text.startsWith(queryText) || text.includes(` ${queryText}`);
+		};
+		const titleResults = jobs.filter((job) => matches(job.title));
+		return (alphabetQuery || titleResults.length ? titleResults : jobs.filter((job) => matches(job.company))).filter((job) => {
+			const r = job.record;
+			const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
+			return has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(job.type, applied.jobType) && matchesSalary(r?.salaryRange, applied.salary);
+		});
+	}, [
 		jobs,
 		search,
-		applied,
-		expansions
+		applied
 	]);
 	useEffect(() => setVisible(24), [search, applied]);
 	useEffect(() => {
@@ -13157,7 +13330,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		}
 	}, [jobs, filtered]);
 	useEffect(() => {
-		if (!selected || new URLSearchParams(window.location.search).get("job") !== selected.id) return;
+		if (openedFromCard.current || !selected || new URLSearchParams(window.location.search).get("job") !== selected.id) return;
 		const frame = window.requestAnimationFrame(() => {
 			document.querySelector(`[data-job-id="${CSS.escape(selected.id)}"]`)?.scrollIntoView({
 				behavior: "smooth",
@@ -13167,6 +13340,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 		return () => window.cancelAnimationFrame(frame);
 	}, [selected, visible]);
 	function openJob(job) {
+		openedFromCard.current = true;
 		const url = new URL(window.location.href);
 		url.searchParams.set("job", job.id);
 		history.pushState({}, "", `${url.pathname}${url.search}${url.hash}`);
@@ -13258,7 +13432,13 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 								"aria-label": "Job title, skill or company",
 								placeholder: "AI-ready search: title, skill or company",
 								value: query,
-								onChange: (e) => setQuery(e.target.value)
+								onChange: (e) => {
+									setQuery(e.target.value);
+									setSearch({
+										query: e.target.value,
+										city
+									});
+								}
 							}),
 							/* @__PURE__ */ jsx(CitySelect, {
 								value: city,
@@ -13277,57 +13457,99 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }) {
 					})]
 				}), /* @__PURE__ */ jsxs("div", {
 					className: "all-jobs-body",
-					children: [/* @__PURE__ */ jsx(AtsFilters, {
-						fields: filterFields.map(renderFilterSelect),
-						activeCount: activeFilterCount,
-						onApply: () => setApplied({ ...filters }),
-						onClear: () => {
-							setFilters(empty);
-							setApplied(empty);
-							setCity("");
-							setQuery("");
-							setSearch({
-								query: "",
-								city: ""
-							});
-						}
-					}), /* @__PURE__ */ jsxs("section", {
-						className: "all-jobs-results",
-						"aria-label": "All jobs",
-						children: [
-							/* @__PURE__ */ jsxs("h2", { children: ["All ", /* @__PURE__ */ jsx("span", { children: "Jobs" })] }),
-							loading && /* @__PURE__ */ jsx("p", {
-								role: "status",
-								children: "Loading jobs..."
-							}),
-							error && /* @__PURE__ */ jsxs("div", {
-								role: "alert",
-								children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
+					children: [
+						/* @__PURE__ */ jsx(AtsFilters, {
+							fields: filterFields.map(renderFilterSelect),
+							activeCount: activeFilterCount,
+							onApply: () => setApplied({ ...filters }),
+							onClear: () => {
+								setFilters(empty);
+								setApplied(empty);
+								setCity("");
+								setQuery("");
+								setSearch({
+									query: "",
+									city: ""
+								});
+							}
+						}),
+						/* @__PURE__ */ jsxs("section", {
+							className: "all-jobs-results",
+							"aria-label": "All jobs",
+							children: [
+								loading && /* @__PURE__ */ jsx("p", {
+									role: "status",
+									children: "Loading jobs..."
+								}),
+								error && /* @__PURE__ */ jsxs("div", {
+									role: "alert",
+									children: [/* @__PURE__ */ jsx("p", { children: error }), /* @__PURE__ */ jsx("button", {
+										type: "button",
+										onClick: () => void refresh(),
+										children: "Try again"
+									})]
+								}),
+								/* @__PURE__ */ jsx("div", {
+									className: "all-jobs-grid",
+									children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+										job,
+										onOpen: openJob,
+										companyLogo: companyLogos[job.company.trim().toLowerCase()]
+									}, job.id))
+								}),
+								!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
+									className: "jobs-empty",
+									children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
+								}),
+								visible < filtered.length && /* @__PURE__ */ jsx("button", {
+									id: "jobs-more",
 									type: "button",
-									onClick: () => void refresh(),
-									children: "Try again"
-								})]
-							}),
-							/* @__PURE__ */ jsx("div", {
-								className: "all-jobs-grid",
-								children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-									job,
-									onOpen: openJob
-								}, job.id))
-							}),
-							!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
-								className: "jobs-empty",
-								children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
-							}),
-							visible < filtered.length && /* @__PURE__ */ jsx("button", {
-								id: "jobs-more",
-								type: "button",
-								className: "jobs-load-more",
-								onClick: () => setVisible((n) => n + 24),
-								children: "Load more jobs"
-							})
-						]
-					})]
+									className: "jobs-load-more",
+									onClick: () => setVisible((n) => n + 24),
+									children: "Load more jobs"
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("aside", {
+							className: "all-jobs-sponsors",
+							"aria-label": "Sponsored",
+							children: [/* @__PURE__ */ jsx("h2", { children: "Sponsored" }), /* @__PURE__ */ jsx("video", {
+								className: "sponsored-video",
+								autoPlay: true,
+								muted: true,
+								loop: true,
+								playsInline: true,
+								preload: "auto",
+								"aria-label": "Hoverizon sponsored video",
+								tabIndex: 0,
+								onCanPlay: (event) => {
+									if (!sponsoredPaused.current) event.currentTarget.play().catch(() => {});
+								},
+								onEnded: (event) => {
+									if (!sponsoredPaused.current) {
+										event.currentTarget.currentTime = 0;
+										event.currentTarget.play().catch(() => {});
+									}
+								},
+								onClick: (event) => {
+									const video = event.currentTarget;
+									sponsoredPaused.current = !video.paused;
+									if (sponsoredPaused.current) video.pause();
+									else video.play().catch(() => {});
+								},
+								onKeyDown: (event) => {
+									if (event.key === " " || event.key === "Enter") {
+										event.preventDefault();
+										event.currentTarget.click();
+									}
+								},
+								children: /* @__PURE__ */ jsx("source", {
+									src: "/assets/job-listings/hovi-sponsored.mp4",
+									type: "video/mp4"
+								})
+							})]
+						})
+					]
 				})]
 			}),
 			selected && /* @__PURE__ */ jsx(JobPreviewSheet, {
@@ -13788,7 +14010,7 @@ function SelectProfilePage() {
 		]
 	});
 }
-// node_modules/.pnpm/pdfjs-dist@6.5.438/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url
+// node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url
 var pdf_worker_min_default = "/assets/pdf.worker.min-B5Yc7dP4.mjs";
 // src/job-portal/cv-text.ts
 var workerDownloads = /* @__PURE__ */ new Map();
@@ -13917,7 +14139,15 @@ async function readCvText(file, onProgress) {
 }
 // src/job-portal/account-controls.ts
 async function accountAction(action, extra = {}) {
+	let { data: { session } } = await supabase.auth.getSession();
+	if (!session) throw new Error("Please sign in again to switch accounts.");
+	if ((session.expires_at || 0) * 1e3 < Date.now() + 6e4) {
+		const refreshed = await supabase.auth.refreshSession();
+		if (refreshed.error || !refreshed.data.session) throw new Error("Please sign in again to switch accounts.");
+		session = refreshed.data.session;
+	}
 	const { data, error } = await supabase.functions.invoke("account-control", {
+		headers: { Authorization: `Bearer ${session.access_token}` },
 		body: {
 			action,
 			...extra
@@ -14190,6 +14420,15 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			if (metaRole !== "candidate" && metaRole !== "employer") return;
 			const existingRole = resolveUserRole(data.user);
 			if (existingRole && existingRole !== targetRole) return;
+			if (sessionStorage.getItem("hrwala-account-link")) {
+				try {
+					await completePendingAccountLink();
+				} catch (error) {
+					if (active) setMessage(error instanceof Error ? error.message : "Could not link accounts. Please try again.");
+					return;
+				}
+				if (!active) return;
+			}
 			if (data.user.email) registerAccountRole(data.user.email, targetRole);
 			localStorage.setItem("hrwala-portal-role", targetRole);
 			const destination = readPostLoginRedirect(targetRole, true) || (employer ? employerDestination : pendingJobReturnUrl() || "/dashboard");
@@ -14281,6 +14520,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 			if (await redirectPlatformAdmin(data.user)) return;
 			const existingRole = resolveUserRole(data.user);
 			if (existingRole && existingRole !== targetRole) {
+				if (sessionStorage.getItem("hrwala-account-link")) {
+					setMessage(`Please sign in to your ${targetRole} account to link it.`);
+					return;
+				}
 				const name = String(data.user?.user_metadata?.full_name || data.user?.user_metadata?.name || "");
 				registerAccountRole(data.user?.email || email, existingRole);
 				saveRememberedLogin(existingRole, email, rememberMe);

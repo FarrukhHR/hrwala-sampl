@@ -793,6 +793,8 @@ export default function CandidateDashboard() {
   const [photoNotice, setPhotoNotice] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
+  const [photoSourceFile, setPhotoSourceFile] = useState<File | null>(null);
+  const [photoSourceUrl, setPhotoSourceUrl] = useState('');
   const [jobsUnread, setJobsUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
@@ -1179,6 +1181,8 @@ export default function CandidateDashboard() {
   useEffect(() => {
     let active = true;
     setPhotoUrl("");
+    setPhotoSourceUrl('');setPhotoSourceFile(null);
+    if(draft.email)void loadProfilePhoto(`profile-original:${draft.email}`).then(blob=>blob?profilePhotoUrl(blob):'').then(url=>{if(active)setPhotoSourceUrl(url);}).catch(()=>{});
     if (draft.email) void loadProfilePhoto(draft.email).then(photo => photo ? profilePhotoUrl(photo) : "").then(url => {
       if (active) setPhotoUrl(url);
     }).catch(() => { /* Profile text remains available if local photo storage is unavailable. */ });
@@ -1291,6 +1295,7 @@ export default function CandidateDashboard() {
       if (pendingPhotoFile && snapshot.email) {
         setPhotoBusy(true);
         await storeProfilePhoto(snapshot.email, pendingPhotoFile).catch(() => {});
+        if(photoSourceFile)await storeProfilePhoto(`profile-original:${snapshot.email}`,photoSourceFile).catch(()=>{});
         resolvedPhotoUrl = await profilePhotoUrl(pendingPhotoFile);
         setPhotoUrl(resolvedPhotoUrl);
         setPendingPhotoFile(null);
@@ -1354,6 +1359,8 @@ export default function CandidateDashboard() {
     setPhotoBusy(true);
     try {
       const squareFile = await normalizeSquareImage(file);
+      setPhotoSourceFile(file);
+      setPhotoSourceUrl(await profilePhotoUrl(file));
       const nextUrl = await profilePhotoUrl(squareFile);
       setPhotoUrl(nextUrl);
       setPendingPhotoFile(squareFile);
@@ -1679,7 +1686,7 @@ export default function CandidateDashboard() {
                   </label>
                   {photoUrl && <button type="button" className="dashboard-photo-edit" onClick={() => setPhotoEditorOpen(true)}>Edit crop</button>}
                   {photoEditorOpen && photoUrl && <SquareImageEditor
-                    src={photoUrl}
+                    src={photoSourceUrl || photoUrl}
                     name="profile-picture"
                     onClose={() => setPhotoEditorOpen(false)}
                     onSave={async file => {

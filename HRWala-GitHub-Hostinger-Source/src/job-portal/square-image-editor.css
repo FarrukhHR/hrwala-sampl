@@ -16,4 +16,12 @@
 .square-image-editor-save{border:1px solid #064bb2;background:#064bb2;color:#fff}
 .square-image-editor button:disabled{opacity:.55;cursor:wait}
 .square-image-editor-error{margin:0;color:#c62828;font-size:13px}
+.square-image-editor{box-sizing:border-box;font-family:DashboardPoppins,sans-serif}
+.square-image-editor-crop{width:100%;max-width:min(420px,52dvh);aspect-ratio:1;height:auto}
+.square-image-editor-crop img{max-height:none!important;max-width:none!important;object-fit:fill;touch-action:none}
+.square-image-editor-zoom{margin:12px 2px;font-size:13px;color:#111}
+.square-image-editor-zoom input{min-width:0;cursor:pointer}
+.square-image-editor-zoom input:disabled{opacity:.4;cursor:default}
+.square-image-editor-status{font-size:12px;color:#526780;margin:8px 0}
+.square-image-editor-reset{padding:7px 12px;border:1px solid #d5e2f4;border-radius:8px;background:#eff5fd;color:#0144ab;font:600 13px DashboardPoppins,sans-serif;cursor:pointer}
 @media(max-width:520px){.square-image-editor-backdrop{padding:12px}.square-image-editor{padding:18px 15px;border-radius:16px}.square-image-editor h2{font-size:19px}}
