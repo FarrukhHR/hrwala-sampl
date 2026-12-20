@@ -3397,9 +3397,10 @@
 
 @media (min-width: 1024px) {
   .jp-page > main > .jp-hero .jp-hero-portrait img {
-    width: 447.2px;
-    height: 432px;
-    bottom: -20px;
+    width: 402.48px;
+    height: 388.8px;
+    right: 40px;
+    bottom: -40px;
     object-fit: contain;
   }
 }
