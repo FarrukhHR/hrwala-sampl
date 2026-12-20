@@ -1683,7 +1683,7 @@ function jobSchema(job) {
 }
 // src/job-portal/job-sharing.ts
 function jobSharePath(job) {
-	return jobPath({
+	return jobPath(job.record || {
 		id: job.id,
 		jobTitle: job.title,
 		companyName: job.company,

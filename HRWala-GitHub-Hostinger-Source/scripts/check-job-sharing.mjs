@@ -47,6 +47,16 @@ assert.equal(
   }),
   `/jobs/${job.jobTitle}--share-test`,
 );
+assert.equal(
+  api.jobSharePath({
+    id: job.id,
+    title: "Display title",
+    company: "Display company",
+    city: "Pakistan ? Lahore",
+    record: job,
+  }),
+  `/jobs/${job.jobTitle}--share-test`,
+);
 assert.equal(api.jobShareImagePath(job.id), "/og/jobs/share-test.png");
 mkdirSync("test-artifacts", { recursive: true });
 writeFileSync("test-artifacts/job-share-preview.png", png);
@@ -69,6 +79,7 @@ if (process.argv.includes("--built")) {
     assert.ok(!html.includes('property="og:title" content="Browse Jobs'), page);
     assert.ok(existsSync(`dist/og/jobs/${id}.png`), page);
     assert.ok(rules.includes(`job=${id}(&|$)`), page);
+    assert.ok(rules.includes(`--${id}/?$`), "Old slug redirects for " + page);
   }
   console.log(
     `PASS: ${pages.length} job pages have unique PNG previews, job metadata and legacy redirects.`,

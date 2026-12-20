@@ -1007,7 +1007,8 @@ function hrwalaSeoPrerender(): Plugin {
         const redirects = liveJobs
           .map((job) => {
             const id = encodeURIComponent(job.id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            return `RewriteCond %{QUERY_STRING} (^|&)job=${id}(&|$) [NC]\n  RewriteRule ^jobs(?:\\.html)?/?$ ${jobPath(job)} [R=302,L,NE,QSD]`;
+            const canonical = jobPath(job);
+            return `RewriteCond %{QUERY_STRING} (^|&)job=${id}(&|$) [NC]\n  RewriteRule ^jobs(?:\\.html)?/?$ ${canonical} [R=302,L,NE,QSD]\n\n  RewriteCond %{REQUEST_URI} !^${canonical}/?$ [NC]\n  RewriteRule ^jobs/[^/]+--${id}/?$ ${canonical} [R=302,L,NE,QSD]`;
           })
           .join("\n\n  ");
         fs.writeFileSync(
