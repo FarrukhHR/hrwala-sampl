@@ -6,6 +6,6 @@ export function jobSharePath(job: Pick<Job, "id" | "title" | "company" | "city" 
     job.record || { id: job.id, jobTitle: job.title, companyName: job.company, location: job.city },
   );
 }
-export function jobShareImagePath(id: string) {
-  return `/og/jobs/${encodeURIComponent(id)}.png`;
+export function jobShareImagePath(_id: string) {
+  return "/job-share-logo.png";
 }

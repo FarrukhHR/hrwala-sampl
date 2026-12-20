@@ -57,7 +57,7 @@ assert.equal(
   }),
   `/jobs/${job.jobTitle}--share-test`,
 );
-assert.equal(api.jobShareImagePath(job.id), "/og/jobs/share-test.png");
+assert.equal(api.jobShareImagePath(job.id), "/job-share-logo.png");
 mkdirSync("test-artifacts", { recursive: true });
 writeFileSync("test-artifacts/job-share-preview.png", png);
 console.log(
@@ -73,15 +73,15 @@ if (process.argv.includes("--built")) {
   for (const page of pages) {
     const html = readFileSync(`dist/jobs/${page}`, "utf8");
     const id = page.slice(page.lastIndexOf("--") + 2, -5);
-    const image = `https://www.hrwala.net/og/jobs/${encodeURIComponent(id)}.png`;
+    const image = "https://www.hrwala.net/job-share-logo.png";
     assert.ok(html.includes(`<meta property="og:image" content="${image}"`), page);
-    assert.ok(html.includes('property="og:image:width" content="1200"'), page);
+    assert.ok(html.includes('property="og:image:width" content="512"'), page);
     assert.ok(!html.includes('property="og:title" content="Browse Jobs'), page);
     assert.ok(existsSync(`dist/og/jobs/${id}.png`), page);
     assert.ok(rules.includes(`job=${id}(&|$)`), page);
     assert.ok(rules.includes(`--${id}/?$`), "Old slug redirects for " + page);
   }
   console.log(
-    `PASS: ${pages.length} job pages have unique PNG previews, job metadata and legacy redirects.`,
+    `PASS: ${pages.length} job pages have header-logo previews, job metadata and legacy redirects.`,
   );
 }

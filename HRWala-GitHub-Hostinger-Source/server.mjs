@@ -81,18 +81,15 @@ function rewriteJob(html, job) {
   const description = `${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
   html = html
     .replace(/<meta (?:property="og:image"|name="twitter:image")[^>]*>/g, (match) =>
-      match.replace(
-        /content="[^"]*"/,
-        `content="https://www.hrwala.net/og/jobs/${encodeURIComponent(job.id)}.png"`,
-      ),
+      match.replace(/content="[^"]*"/, `content="https://www.hrwala.net/job-share-logo.png"`),
     )
     .replace(
       /<meta property="og:image:width"[^>]*>/,
-      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:width" content="512">',
     )
     .replace(
       /<meta property="og:image:height"[^>]*>/,
-      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:height" content="512">',
     )
     .replace(/<title>.*?<\/title>/s, () => `<title>${escape(title)}</title>`)
     .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${canonical}">`)
