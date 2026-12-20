@@ -6,7 +6,9 @@
 
 .resp-editor-label {
   color: #111111;
-  font: 800 14px/1.35 DashboardPoppins, sans-serif;
+  font:
+    800 14px/1.35 DashboardPoppins,
+    sans-serif;
 }
 
 .resp-editor-shell {
@@ -71,10 +73,15 @@
   border-radius: 6px;
   background: #ffffff;
   color: #20344e;
-  font: 600 12px/1 DashboardPoppins, sans-serif;
+  font:
+    600 12px/1 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
   user-select: none;
-  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+  transition:
+    background-color 130ms ease,
+    border-color 130ms ease,
+    color 130ms ease;
 }
 
 .resp-toolbar-btn.is-bold-btn {
@@ -109,7 +116,9 @@
 
 .resp-toolbar-size-label {
   color: #576780;
-  font: 500 11.5px/1 DashboardPoppins, sans-serif;
+  font:
+    500 11.5px/1 DashboardPoppins,
+    sans-serif;
 }
 
 .resp-editor-field .resp-toolbar-size {
@@ -127,7 +136,9 @@
   background-position: right 8px center;
   background-size: 9px 6px;
   color: #20344e;
-  font: 600 12px/1 DashboardPoppins, sans-serif;
+  font:
+    600 12px/1 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
 }
 
@@ -149,7 +160,9 @@
   padding: 12px 14px 28px;
   background: #ffffff;
   color: #20344e;
-  font: 400 14px/1.6 DashboardPoppins, sans-serif;
+  font:
+    400 14px/1.6 DashboardPoppins,
+    sans-serif;
   font-weight: 400;
   outline: none;
   word-break: break-word;
@@ -169,13 +182,18 @@
   right: 12px;
   bottom: 7px;
   color: #748298;
-  font: 500 10.5px/1.2 DashboardPoppins, sans-serif;
+  font:
+    500 10.5px/1.2 DashboardPoppins,
+    sans-serif;
   pointer-events: none;
   background: rgba(255, 255, 255, 0.94);
   padding: 2px 6px;
   border-radius: 999px;
   border: 1px solid transparent;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .resp-editor-count.is-over {
@@ -196,7 +214,9 @@
   display: block;
   margin-top: 5px;
   color: #dc2626;
-  font: 600 11.5px/1.35 DashboardPoppins, sans-serif;
+  font:
+    600 11.5px/1.35 DashboardPoppins,
+    sans-serif;
 }
 
 /* Shared list & inline formatting rules inside editor AND read-only profile views */
@@ -245,7 +265,10 @@
 }
 
 .resp-rich-content {
-  font: 400 13.5px/1.6 DashboardPoppins, HRwalaPoppins, sans-serif;
+  font:
+    400 13.5px/1.6 DashboardPoppins,
+    HRwalaPoppins,
+    sans-serif;
   color: inherit;
   font-weight: 400;
   word-break: break-word;
@@ -305,17 +328,68 @@
 }
 
 /* Character status uses text colour only, without a badge or coloured shell. */
-.resp-editor-count,.resp-editor-count.is-over,.resp-editor-count.is-complete{background:none;border:0;border-radius:0;padding:2px 0}
-.resp-editor-shell.is-limit-ok,.resp-editor-shell.is-over-limit{border-color:#bfcfe1}
-.resp-editor-shell.is-limit-ok:focus-within,.resp-editor-shell.is-over-limit:focus-within{border-color:#0144ab}
-.resp-rich-content em,.resp-editor-surface em,.resp-rich-content i,.resp-editor-surface i{font-style:italic}
-.resp-rich-content u,.resp-editor-surface u{text-decoration:underline}
-.resp-editor-field{position:relative}
-.resp-editor-hidden-label,.resp-editor-validation{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
-.resp-editor-field.is-unlabelled{margin-top:0}
-.resp-editor-validation{min-height:0!important;max-height:1px!important;min-width:0!important}
-.ejp-field>.resp-editor-field{margin-top:0}
-.resp-required,.resp-validation-error{color:#dc2626}
-.resp-validation-error{font-size:12px;line-height:1.5}
+.resp-editor-count,
+.resp-editor-count.is-over,
+.resp-editor-count.is-complete {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 0;
+}
+.resp-editor-shell.is-limit-ok,
+.resp-editor-shell.is-over-limit {
+  border-color: #bfcfe1;
+}
+.resp-editor-shell.is-limit-ok:focus-within,
+.resp-editor-shell.is-over-limit:focus-within {
+  border-color: #0144ab;
+}
+.resp-rich-content em,
+.resp-editor-surface em,
+.resp-rich-content i,
+.resp-editor-surface i {
+  font-style: italic;
+}
+.resp-rich-content u,
+.resp-editor-surface u {
+  text-decoration: underline;
+}
+.resp-editor-field {
+  position: relative;
+}
+.resp-editor-hidden-label,
+.resp-editor-validation {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+.resp-editor-field.is-unlabelled {
+  margin-top: 0;
+}
+.resp-editor-validation {
+  min-height: 0 !important;
+  max-height: 1px !important;
+  min-width: 0 !important;
+}
+.ejp-field > .resp-editor-field {
+  margin-top: 0;
+}
+.resp-required,
+.resp-validation-error {
+  color: #dc2626;
+}
+.resp-validation-error {
+  font-size: 12px;
+  line-height: 1.5;
+}
 
-.resp-fixed-font .resp-editor-surface, .resp-fixed-font .resp-editor-surface * { font-size:12px !important; }
+.resp-fixed-font .resp-editor-surface,
+.resp-fixed-font .resp-editor-surface * {
+  font-size: 12px !important;
+}

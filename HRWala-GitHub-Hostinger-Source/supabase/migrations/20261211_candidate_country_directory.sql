@@ -2,7 +2,10 @@
 -- existing public directory whitelist too, without exposing private fields.
 begin;
 do $$
-declare definition text; marker text := '''city'', coalesce(p.payload->>''city'', '''')'; account_id uuid;
+declare
+  definition text;
+  marker text := '''city'', coalesce(p.payload->>''city'', '''')';
+  account_id uuid;
 begin
   definition := pg_get_functiondef('hrwala_private.sync_employee_directory(uuid)'::regprocedure);
   if position('''country'',' in definition) = 0 then
@@ -21,8 +24,14 @@ begin
       execute replace(definition, marker, '''country'', coalesce(p.payload->>''country'', ''''), ' || marker);
     end if;
   end if;
-  for account_id in select id from public.hrwala_candidate_profiles loop
-    perform hrwala_private.sync_employee_directory(account_id);
-  end loop;
-end $$;
+  for account_id in
+  select
+    id
+  from
+    public.hrwala_candidate_profiles loop
+      perform
+        hrwala_private.sync_employee_directory (account_id);
+    end loop;
+end
+$$;
 commit;

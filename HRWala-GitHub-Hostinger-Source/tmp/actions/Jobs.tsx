@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { JobApplication } from "../../src/job-portal/applications";
-import type { PostedJobRecord } from "../../src/job-portal/EmployerJobPost";const formatJobDeadline=(value:string)=>value;
+import type { PostedJobRecord } from "../../src/job-portal/EmployerJobPost";
+const formatJobDeadline = (value: string) => value;
 import { jobTypeLabel, jobWorkMode } from "../../src/job-portal/job-format";
 import "../../src/job-portal/employer-jobs.css";
 
@@ -10,9 +11,9 @@ type Props = {
   candidateAccessEnabled?: boolean;
   fallbackCompanyName?: string;
   onPostJob: () => void;
-  onEditJob: (job:PostedJobRecord)=>void;
-  onViewJob: (job:PostedJobRecord)=>void;
-  onDeleteJob: (jobId:string)=>Promise<void>;
+  onEditJob: (job: PostedJobRecord) => void;
+  onViewJob: (job: PostedJobRecord) => void;
+  onDeleteJob: (jobId: string) => Promise<void>;
   onSearchCandidates: () => void;
   onSelectJob: (job: PostedJobRecord) => void;
   onChangeStatus: (jobId: string, nextStatus: "Open" | "Closed") => Promise<void> | void;
@@ -33,16 +34,21 @@ export default function EmployerJobs({
   onChangeStatus,
 }: Props) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [confirmDeleteId,setConfirmDeleteId]=useState<string|null>(null);
-  const [busyId,setBusyId]=useState<string|null>(null);
-  const [pendingAction,setPendingAction]=useState<"status"|"delete"|null>(null);
-  const [optimisticStatuses,setOptimisticStatuses]=useState<Record<string,"Open"|"Closed">>({});
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<"status" | "delete" | null>(null);
+  const [optimisticStatuses, setOptimisticStatuses] = useState<Record<string, "Open" | "Closed">>(
+    {},
+  );
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!openMenuId) return;
     function handleOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !listRef.current?.querySelector(".ejobs-status-wrap.is-menu-open")?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !listRef.current?.querySelector(".ejobs-status-wrap.is-menu-open")?.contains(event.target)
+      ) {
         setOpenMenuId(null);
       }
     }
@@ -69,7 +75,11 @@ export default function EmployerJobs({
             className="ejobs-search-btn"
             onClick={onSearchCandidates}
             disabled={!candidateAccessEnabled}
-            title={candidateAccessEnabled ? "Search Candidates" : "Post at least one job to unlock candidate search"}
+            title={
+              candidateAccessEnabled
+                ? "Search Candidates"
+                : "Post at least one job to unlock candidate search"
+            }
           >
             Search Candidates
           </button>
@@ -98,21 +108,18 @@ export default function EmployerJobs({
               </button>
             </div>
           ) : (
-            jobs.map(job => {
+            jobs.map((job) => {
               const status = optimisticStatuses[job.id] || job.status;
               const isOpen = status === "Open";
               const menuOpen = openMenuId === job.id;
-              const jobApps = applications.filter(
-                app =>
-                  app.jobId === job.id,
-              );
+              const jobApps = applications.filter((app) => app.jobId === job.id);
               const viewedCount = jobApps.length
-                ? jobApps.filter(app => app.status !== "Applied").length
+                ? jobApps.filter((app) => app.status !== "Applied").length
                 : (job.viewedApplicants ?? 0);
               const newCount = jobApps.length
-                ? jobApps.filter(app => app.status === "Applied").length
+                ? jobApps.filter((app) => app.status === "Applied").length
                 : (job.newApplicants ?? 0);
-              const appliedCount=jobApps.length || viewedCount + newCount;
+              const appliedCount = jobApps.length || viewedCount + newCount;
               const workMode = jobWorkMode(job.jobType, job.location);
               const meta = [jobTypeLabel(job.jobType), workMode].filter(Boolean).join(" · ");
 
@@ -157,26 +164,115 @@ export default function EmployerJobs({
 
                   <div className="ejobs-action-cell">
                     <div className={`ejobs-status-wrap${menuOpen ? " is-menu-open" : ""}`}>
-                      <button type="button" className={`ejobs-status-pill ${isOpen ? "is-open" : "is-closed"}`} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Action for ${job.jobTitle}`} disabled={busyId===job.id}
-                        onPointerDown={event=>event.stopPropagation()}
-                        onClick={event=>{
+                      <button
+                        type="button"
+                        className={`ejobs-status-pill ${isOpen ? "is-open" : "is-closed"}`}
+                        aria-haspopup="menu"
+                        aria-expanded={menuOpen}
+                        aria-label={`Action for ${job.jobTitle}`}
+                        disabled={busyId === job.id}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
                           setConfirmDeleteId(null);
-                          if(openMenuId===job.id){setOpenMenuId(null);return;}
+                          if (openMenuId === job.id) {
+                            setOpenMenuId(null);
+                            return;
+                          }
                           setOpenMenuId(job.id);
-                        }}>
-                        <span>{busyId===job.id && pendingAction==="delete" ? "Deleting..." : status}</span>
-                        <img src={statusCaretSrc} alt="" width={18} height={18} className="ejobs-status-caret" />
+                        }}
+                      >
+                        <span>
+                          {busyId === job.id && pendingAction === "delete" ? "Deleting..." : status}
+                        </span>
+                        <img
+                          src={statusCaretSrc}
+                          alt=""
+                          width={18}
+                          height={18}
+                          className="ejobs-status-caret"
+                        />
                       </button>
                       {menuOpen ? (
-                        <div className="ejobs-status-menu is-action-menu" role="menu" aria-label={`Actions for ${job.jobTitle}`}>
-                          {(["Open","Closed"] as const).map(option=><button key={option} type="button" role="menuitemradio" aria-checked={status===option} className={`ejobs-status-option${status===option?" is-selected":""}`} onClick={()=>{setOptimisticStatuses(current=>({...current,[job.id]:option}));setOpenMenuId(null);void Promise.resolve(onChangeStatus(job.id,option)).catch(()=>setOptimisticStatuses(current=>({...current,[job.id]:job.status})));}}><span className={`ejobs-dot ${option==="Open"?"is-open":"is-closed"}`} aria-hidden="true" />{option}</button>)}
-                          <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>{setOpenMenuId(null);onEditJob(job);}}>Edit</button>
-                          <button type="button" role="menuitem" className="ejobs-status-option is-delete" disabled={busyId===job.id} onClick={async()=>{
-                            if(confirmDeleteId!==job.id){setConfirmDeleteId(job.id);return;}
-                            setBusyId(job.id);setPendingAction("delete");
-                            try{await onDeleteJob(job.id);setOpenMenuId(null);}catch{/* Dashboard shows the error; leave this action available to retry. */}finally{setBusyId(null);setPendingAction(null);setConfirmDeleteId(null);}
-                          }}>{confirmDeleteId===job.id ? "Confirm delete" : "Delete"}</button>
-                          {confirmDeleteId===job.id ? <button type="button" role="menuitem" className="ejobs-status-option" onClick={()=>setConfirmDeleteId(null)}>Cancel</button> : null}
+                        <div
+                          className="ejobs-status-menu is-action-menu"
+                          role="menu"
+                          aria-label={`Actions for ${job.jobTitle}`}
+                        >
+                          {(["Open", "Closed"] as const).map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={status === option}
+                              className={`ejobs-status-option${status === option ? " is-selected" : ""}`}
+                              onClick={() => {
+                                setOptimisticStatuses((current) => ({
+                                  ...current,
+                                  [job.id]: option,
+                                }));
+                                setOpenMenuId(null);
+                                void Promise.resolve(onChangeStatus(job.id, option)).catch(() =>
+                                  setOptimisticStatuses((current) => ({
+                                    ...current,
+                                    [job.id]: job.status,
+                                  })),
+                                );
+                              }}
+                            >
+                              <span
+                                className={`ejobs-dot ${option === "Open" ? "is-open" : "is-closed"}`}
+                                aria-hidden="true"
+                              />
+                              {option}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="ejobs-status-option"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              onEditJob(job);
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="ejobs-status-option is-delete"
+                            disabled={busyId === job.id}
+                            onClick={async () => {
+                              if (confirmDeleteId !== job.id) {
+                                setConfirmDeleteId(job.id);
+                                return;
+                              }
+                              setBusyId(job.id);
+                              setPendingAction("delete");
+                              try {
+                                await onDeleteJob(job.id);
+                                setOpenMenuId(null);
+                              } catch {
+                                /* Dashboard shows the error; leave this action available to retry. */
+                              } finally {
+                                setBusyId(null);
+                                setPendingAction(null);
+                                setConfirmDeleteId(null);
+                              }
+                            }}
+                          >
+                            {confirmDeleteId === job.id ? "Confirm delete" : "Delete"}
+                          </button>
+                          {confirmDeleteId === job.id ? (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="ejobs-status-option"
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </button>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>

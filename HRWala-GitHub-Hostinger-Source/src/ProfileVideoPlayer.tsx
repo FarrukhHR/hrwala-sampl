@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export default function ProfileVideoPlayer({ src, className = "", label = "Profile video" }: { src: string; className?: string; label?: string }) {
+export default function ProfileVideoPlayer({
+  src,
+  className = "",
+  label = "Profile video",
+}: {
+  src: string;
+  className?: string;
+  label?: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [muted, setMuted] = useState(false);
   const [previewError, setPreviewError] = useState(false);
@@ -122,22 +130,23 @@ export default function ProfileVideoPlayer({ src, className = "", label = "Profi
               if (event.target === event.currentTarget) setIsOpen(false);
             }}
           >
-            <section
-              className="hr-video-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-label={label}
-            >
+            <section className="hr-video-dialog" role="dialog" aria-modal="true" aria-label={label}>
               <div className="hr-video-actions">
-              <button
-                ref={closeRef}
-                type="button"
-                className="hr-video-close"
-                onClick={() => setIsOpen(false)}
-              >
-                Close ✕
-              </button>
-                <button type="button" className="hr-video-close" aria-label={muted ? "Turn sound on" : "Turn sound off"} aria-pressed={muted} onClick={() => setMuted(value => !value)}>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  className="hr-video-close"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Close ✕
+                </button>
+                <button
+                  type="button"
+                  className="hr-video-close"
+                  aria-label={muted ? "Turn sound on" : "Turn sound off"}
+                  aria-pressed={muted}
+                  onClick={() => setMuted((value) => !value)}
+                >
                   {muted ? "Volume off" : "Volume on"}
                 </button>
               </div>
@@ -150,7 +159,7 @@ export default function ProfileVideoPlayer({ src, className = "", label = "Profi
                 controls={false}
                 disablePictureInPicture
                 disableRemotePlayback
-                onContextMenu={event => event.preventDefault()}
+                onContextMenu={(event) => event.preventDefault()}
                 loop
                 playsInline
                 preload="auto"

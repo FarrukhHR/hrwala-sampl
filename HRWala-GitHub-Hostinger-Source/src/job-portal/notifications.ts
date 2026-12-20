@@ -22,7 +22,8 @@ export function notificationEnabled(role: NotificationRole, kind: NotificationKi
       : readSetting(role, "application", true);
   }
   return kind === "messages"
-    ? readSetting(role, "candidateMessages", true) && readSetting(role, "conversationNotifications", true)
+    ? readSetting(role, "candidateMessages", true) &&
+        readSetting(role, "conversationNotifications", true)
     : readSetting(role, "newApplications", true);
 }
 
@@ -32,7 +33,8 @@ export function soundEnabled(role: NotificationRole) {
 
 function getAudioContext() {
   if (!audioContext) {
-    const AudioContextClass = window.AudioContext ||
+    const AudioContextClass =
+      window.AudioContext ||
       (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return null;
     audioContext = new AudioContextClass();
@@ -82,4 +84,3 @@ export function installNotificationSoundPrimer() {
   window.addEventListener("pointerdown", prime, { once: true });
   window.addEventListener("keydown", prime, { once: true });
 }
-

@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import "./employer-banner-modal.css";
 
@@ -272,8 +280,8 @@ export default function EmployerBannerModal({
 
       ctx.drawImage(imgEl, destX, destY, exportDrawW, exportDrawH);
 
-      const blob = await new Promise<Blob | null>(resolve =>
-        canvas.toBlob(result => resolve(result), "image/jpeg", 0.92),
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((result) => resolve(result), "image/jpeg", 0.92),
       );
       if (!blob) throw new Error("Export failed");
       const file = new File([blob], "company-banner.jpg", { type: "image/jpeg" });
@@ -294,7 +302,7 @@ export default function EmployerBannerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="ebm-modal-title"
-      onClick={event => {
+      onClick={(event) => {
         if (event.target === event.currentTarget && !isWorking) onClose();
       }}
     >
@@ -337,14 +345,34 @@ export default function EmployerBannerModal({
                 >
                   {copied ? (
                     <>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         <path d="M20 6 9 17l-5-5" />
                       </svg>
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                       </svg>
@@ -362,7 +390,7 @@ export default function EmployerBannerModal({
 
             <div
               className={`ebm-dropzone${dragOver ? " is-drag-over" : ""}`}
-              onDragOver={event => {
+              onDragOver={(event) => {
                 event.preventDefault();
                 setDragOver(true);
               }}
@@ -371,14 +399,24 @@ export default function EmployerBannerModal({
               onClick={() => fileInputRef.current?.click()}
               role="button"
               tabIndex={0}
-              onKeyDown={event => {
+              onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   fileInputRef.current?.click();
                 }
               }}
             >
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0144ab" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0144ab"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
@@ -454,7 +492,7 @@ export default function EmployerBannerModal({
                         }
                       : undefined
                   }
-                  onLoad={event => {
+                  onLoad={(event) => {
                     const img = event.currentTarget;
                     setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
                   }}
@@ -475,7 +513,7 @@ export default function EmployerBannerModal({
                   className="ebm-zoom-step"
                   aria-label="Zoom out"
                   disabled={zoom <= 1 || isWorking}
-                  onClick={() => setZoom(z => clamp(Number((z - 0.1).toFixed(2)), 1, 4))}
+                  onClick={() => setZoom((z) => clamp(Number((z - 0.1).toFixed(2)), 1, 4))}
                 >
                   &minus;
                 </button>
@@ -487,14 +525,14 @@ export default function EmployerBannerModal({
                   step={0.05}
                   value={zoom}
                   disabled={isWorking}
-                  onChange={event => setZoom(Number(event.target.value))}
+                  onChange={(event) => setZoom(Number(event.target.value))}
                 />
                 <button
                   type="button"
                   className="ebm-zoom-step"
                   aria-label="Zoom in"
                   disabled={zoom >= 4 || isWorking}
-                  onClick={() => setZoom(z => clamp(Number((z + 0.1).toFixed(2)), 1, 4))}
+                  onClick={() => setZoom((z) => clamp(Number((z + 0.1).toFixed(2)), 1, 4))}
                 >
                   +
                 </button>

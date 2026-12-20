@@ -36,30 +36,76 @@ async function jobs(id) {
     result.push(
       ...rows
         .filter((r) => !r.payload.timeline || r.payload.timeline >= today)
-        .map((r) => ({ ...r.payload, jobTitle: cleanJobTitle(r.payload.jobTitle), id: r.id, postedAt: r.created_at, updatedAt: r.updated_at || r.created_at, status: r.status })),
+        .map((r) => ({
+          ...r.payload,
+          jobTitle: cleanJobTitle(r.payload.jobTitle),
+          id: r.id,
+          postedAt: r.created_at,
+          updatedAt: r.updated_at || r.created_at,
+          status: r.status,
+        })),
     );
     if (rows.length < 500) break;
   }
   return result;
 }
 function publicJob(record) {
- return {id:record.id,title:record.jobTitle,company:record.companyName,city:record.location,featured:false,sector:record.industry,role:record.jobTitle,type:record.jobType,experience:record.experienceYears,remote:record.location === "Remote",description:record.roleSpecs,record};
+  return {
+    id: record.id,
+    title: record.jobTitle,
+    company: record.companyName,
+    city: record.location,
+    featured: false,
+    sector: record.industry,
+    role: record.jobTitle,
+    type: record.jobType,
+    experience: record.experienceYears,
+    remote: record.location === "Remote",
+    description: record.roleSpecs,
+    record,
+  };
 }
-function serialize(data) { return JSON.stringify(data).replace(/</g,"\\u003c"); }
-function replaceRoot(html, body) { return html.replace(/<div id="root"[^>]*>[\s\S]*<\/div>/,()=>`<div id="root" data-prerender="true">${body}</div>`); }
+function serialize(data) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+function replaceRoot(html, body) {
+  return html.replace(
+    /<div id="root"[^>]*>[\s\S]*<\/div>/,
+    () => `<div id="root" data-prerender="true">${body}</div>`,
+  );
+}
 function rewriteJob(html, job) {
- const title=`${job.jobTitle} at ${job.companyName} | HRwala`;
- const canonical=`https://www.hrwala.net${jobPath(job)}`;
- const description=`${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
- html=html.replace(/<title>.*?<\/title>/s,()=>`<title>${escape(title)}</title>`)
- .replace(/<link rel="canonical"[^>]*>/,()=>`<link rel="canonical" href="${canonical}">`)
- .replace(/<meta name="description"[^>]*>/,()=>`<meta name="description" content="${escape(description)}">`)
- .replace(/<meta property="og:title"[^>]*>/,()=>`<meta property="og:title" content="${escape(title)}">`)
- .replace(/<meta property="og:url"[^>]*>/,()=>`<meta property="og:url" content="${canonical}">`)
- .replace(/<meta property="og:description"[^>]*>/,()=>`<meta property="og:description" content="${escape(description)}">`);
- html=replaceRoot(html,renderPublicRoute(jobPath(job),[],job));
- html=html.replace(/(<script id="hrwala-public-job"[^>]*>)[\s\S]*?(<\/script>)/,(_match,open,close)=>open+serialize(job)+close);
- return html.replace("</head>",()=>`<script type="application/ld+json">${serialize(jobSchema(job))}</script></head>`);
+  const title = `${job.jobTitle} at ${job.companyName} | HRwala`;
+  const canonical = `https://www.hrwala.net${jobPath(job)}`;
+  const description = `${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
+  html = html
+    .replace(/<title>.*?<\/title>/s, () => `<title>${escape(title)}</title>`)
+    .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${canonical}">`)
+    .replace(
+      /<meta name="description"[^>]*>/,
+      () => `<meta name="description" content="${escape(description)}">`,
+    )
+    .replace(
+      /<meta property="og:title"[^>]*>/,
+      () => `<meta property="og:title" content="${escape(title)}">`,
+    )
+    .replace(
+      /<meta property="og:url"[^>]*>/,
+      () => `<meta property="og:url" content="${canonical}">`,
+    )
+    .replace(
+      /<meta property="og:description"[^>]*>/,
+      () => `<meta property="og:description" content="${escape(description)}">`,
+    );
+  html = replaceRoot(html, renderPublicRoute(jobPath(job), [], job));
+  html = html.replace(
+    /(<script id="hrwala-public-job"[^>]*>)[\s\S]*?(<\/script>)/,
+    (_match, open, close) => open + serialize(job) + close,
+  );
+  return html.replace(
+    "</head>",
+    () => `<script type="application/ld+json">${serialize(jobSchema(job))}</script></head>`,
+  );
 }
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -84,43 +130,78 @@ export const server = http.createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' https://static.figma.com data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflare-dns.com https://dns.google https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; media-src 'self' https: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' https://static.figma.com data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cloudflare-dns.com https://dns.google https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.hcaptcha.com; media-src 'self' https: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'",
+  );
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   const send = (status, body, type = "text/html; charset=utf-8") => {
     res.writeHead(status, {
       "Content-Type": type,
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": /\/assets\/[^/?]+-[A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|ttf)(?:\?|$)/.test(req.url || "") ? "public, max-age=31536000, immutable" : "no-cache",
+      "Cache-Control": /\/assets\/[^/?]+-[A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|ttf)(?:\?|$)/.test(
+        req.url || "",
+      )
+        ? "public, max-age=31536000, immutable"
+        : "no-cache",
     });
     res.end(req.method === "HEAD" ? undefined : body);
   };
   try {
-    if ((req.url || "").length > 8192) { send(414, "URI too long", "text/plain"); return; }
+    if ((req.url || "").length > 8192) {
+      send(414, "URI too long", "text/plain");
+      return;
+    }
     const url = new URL(req.url, "https://www.hrwala.net");
     let decodedPath;
-    try { decodedPath = decodeURIComponent(url.pathname); }
-    catch { send(400, "Bad request", "text/plain"); return; }
-    if (decodedPath.includes("\\") || decodedPath.includes("\0") || decodedPath.split("/").some(segment => segment === ".." || (segment.startsWith(".") && segment !== ".well-known"))) {
-      send(400, "Bad request", "text/plain"); return;
+    try {
+      decodedPath = decodeURIComponent(url.pathname);
+    } catch {
+      send(400, "Bad request", "text/plain");
+      return;
+    }
+    if (
+      decodedPath.includes("\\") ||
+      decodedPath.includes("\0") ||
+      decodedPath
+        .split("/")
+        .some(
+          (segment) => segment === ".." || (segment.startsWith(".") && segment !== ".well-known"),
+        )
+    ) {
+      send(400, "Bad request", "text/plain");
+      return;
     }
     if (/^\/server(?:\/|$)/i.test(decodedPath) || /\.(map|php)$/i.test(decodedPath)) {
-      send(404, "Not found", "text/plain"); return;
+      send(404, "Not found", "text/plain");
+      return;
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      await handleMcp(req,res,()=>fs.readFile(path.join(dist,"llms.txt"),"utf8")); return;
+      await handleMcp(req, res, () => fs.readFile(path.join(dist, "llms.txt"), "utf8"));
+      return;
     }
-    if (url.pathname === "/.well-known/mcp/server-card.json") res.setHeader("Access-Control-Allow-Origin", "*");
+    if (url.pathname === "/.well-known/mcp/server-card.json")
+      res.setHeader("Access-Control-Allow-Origin", "*");
     if (url.pathname === "/") {
       res.setHeader("Vary", "Accept");
-      res.setHeader("Link", '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"');
+      res.setHeader(
+        "Link",
+        '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"',
+      );
     }
     if (!["GET", "HEAD"].includes(req.method)) {
       send(405, "Method not allowed", "text/plain");
       return;
     }
     const legacyCity = /^\/jobs-in-([a-z-]+)\/?$/i.exec(url.pathname);
-    const canonicalPath = legacyCity ? `/jobs/${legacyCity[1].toLowerCase()}` : /^\/job-portal\/?$/.test(url.pathname) ? "/" : /^\/job-portal\/login\/?$/.test(url.pathname) ? "/login" : url.pathname;
+    const canonicalPath = legacyCity
+      ? `/jobs/${legacyCity[1].toLowerCase()}`
+      : /^\/job-portal\/?$/.test(url.pathname)
+        ? "/"
+        : /^\/job-portal\/login\/?$/.test(url.pathname)
+          ? "/login"
+          : url.pathname;
     if (
       req.headers.host?.split(":")[0]?.toLowerCase() === "hrwala.net" ||
       canonicalPath !== url.pathname ||
@@ -142,30 +223,42 @@ export const server = http.createServer(async (req, res) => {
       res.end();
       return;
     }
-    const markdown = (req.headers.accept || "").split(",").some(value => {
+    const markdown = (req.headers.accept || "").split(",").some((value) => {
       const [type, ...parameters] = value.trim().split(";");
-      const quality = parameters.find(p=>p.trim().startsWith("q="));
-      return type.toLowerCase() === "text/markdown" && (!quality || Number(quality.trim().slice(2)) > 0);
+      const quality = parameters.find((p) => p.trim().startsWith("q="));
+      return (
+        type.toLowerCase() === "text/markdown" && (!quality || Number(quality.trim().slice(2)) > 0)
+      );
     });
-    if (url.pathname === "/" && markdown) { send(200, await fs.readFile(path.join(dist,"index.md")), mime[".md"]); return; }
+    if (url.pathname === "/" && markdown) {
+      send(200, await fs.readFile(path.join(dist, "index.md")), mime[".md"]);
+      return;
+    }
     if (url.pathname === "/" || url.pathname === "/jobs") {
       const current = await jobs();
       let html = await fs.readFile(
         path.join(dist, url.pathname === "/" ? "index.html" : "jobs.html"),
         "utf8",
       );
-      html = replaceRoot(html,renderPublicRoute(url.pathname,current.map(publicJob),null));
-      html = html.replace(/(<script id="hrwala-public-jobs"[^>]*>)[\s\S]*?(<\/script>)/,(_match,open,close)=>open+serialize(current.map(publicJob))+close);
+      html = replaceRoot(html, renderPublicRoute(url.pathname, current.map(publicJob), null));
+      html = html.replace(
+        /(<script id="hrwala-public-jobs"[^>]*>)[\s\S]*?(<\/script>)/,
+        (_match, open, close) => open + serialize(current.map(publicJob)) + close,
+      );
       send(200, html);
       return;
     }
     if (url.pathname === "/sitemap.xml") {
       const currentJobs = await jobs();
-      const dates = JSON.parse(await fs.readFile(path.join(dist,"page-lastmod.json"),"utf8"));
+      const dates = JSON.parse(await fs.readFile(path.join(dist, "page-lastmod.json"), "utf8"));
       const urls = [...new Set(["/", "/discover", "/jobs", ...pages, ...currentJobs.map(jobPath)])];
       for (const job of currentJobs) dates[jobPath(job)] = job.updatedAt || job.postedAt;
-      const latest = currentJobs.map(j=>j.updatedAt || j.postedAt).sort().at(-1);
-      for (const listing of ["/", "/jobs"]) if (latest && latest > dates[listing]) dates[listing] = latest;
+      const latest = currentJobs
+        .map((j) => j.updatedAt || j.postedAt)
+        .sort()
+        .at(-1);
+      for (const listing of ["/", "/jobs"])
+        if (latest && latest > dates[listing]) dates[listing] = latest;
       send(
         200,
         `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((p) => `<url><loc>https://www.hrwala.net${escape(p)}</loc><lastmod>${escape(dates[p])}</lastmod></url>`).join("")}</urlset>`,
@@ -178,7 +271,10 @@ export const server = http.createServer(async (req, res) => {
       const file = path.join(dist, `${url.pathname.slice(1)}.html`);
       let html = await fs.readFile(file, "utf8");
       html = replaceRoot(html, renderPublicRoute(url.pathname, current.map(publicJob), null));
-      html = html.replace(/(<script id="hrwala-public-jobs"[^>]*>)[\s\S]*?(<\/script>)/, (_match, open, close) => open + serialize(current.map(publicJob)) + close);
+      html = html.replace(
+        /(<script id="hrwala-public-jobs"[^>]*>)[\s\S]*?(<\/script>)/,
+        (_match, open, close) => open + serialize(current.map(publicJob)) + close,
+      );
       send(200, html);
       return;
     }
@@ -196,13 +292,17 @@ export const server = http.createServer(async (req, res) => {
       send(200, rewriteJob(await fs.readFile(path.join(dist, "jobs.html"), "utf8"), job));
       return;
     }
-    if (url.pathname.startsWith("/server/")) { send(404, await fs.readFile(path.join(dist,"404.html"))); return; }
+    if (url.pathname.startsWith("/server/")) {
+      send(404, await fs.readFile(path.join(dist, "404.html")));
+      return;
+    }
     let route = decodeURIComponent(url.pathname);
     if (route.includes("\0") || route.split("/").includes("..")) {
       send(400, "Bad request");
       return;
     }
-    if ((route === "/login" || route === "/signup") && url.searchParams.get("intent") === "post") route += "-employer.html";
+    if ((route === "/login" || route === "/signup") && url.searchParams.get("intent") === "post")
+      route += "-employer.html";
     else if (route === "/forgot-password" || route === "/reset-password") route = "/login.html";
     else if (route === "/") route = "/index.html";
     else if (

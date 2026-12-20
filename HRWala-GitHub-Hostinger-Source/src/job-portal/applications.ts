@@ -1,5 +1,5 @@
-import type {PostedJobRecord} from "./EmployerJobPost";
-import { subscribeApplicationUpdates } from './application-updates';
+import type { PostedJobRecord } from "./EmployerJobPost";
+import { subscribeApplicationUpdates } from "./application-updates";
 import { normalizePersonalDetails } from "./personal-details";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 
@@ -146,8 +146,8 @@ function safeParseArray(raw: string | undefined): Array<Record<string, string>> 
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (entry): entry is Record<string, string> => Boolean(entry && typeof entry === "object"),
+    return parsed.filter((entry): entry is Record<string, string> =>
+      Boolean(entry && typeof entry === "object"),
     );
   } catch {
     return [];
@@ -155,22 +155,34 @@ function safeParseArray(raw: string | undefined): Array<Record<string, string>> 
 }
 
 function inferEducationLevel(academics: string[][]): string {
-  const joined = academics.map(row => row[0] || "").join(" ").toLowerCase();
+  const joined = academics
+    .map((row) => row[0] || "")
+    .join(" ")
+    .toLowerCase();
   if (/phd|doctor|postdoc/.test(joined)) return "PhD";
   if (/master|ms\b|m\.s|mba|ma\b|msc|mphil|mcom|med|llm|mcs/.test(joined)) return "Master's";
-  if (/bachelor|bs\b|b\.s|ba\b|bsc|bba|bcom|be\b|beng|llb|mbbs|pharm/.test(joined)) return "Bachelor's";
-  if (/intermediate|hssc|a levels|fsc|fa\b|ics|icom|diploma|dae/.test(joined)) return "Intermediate";
+  if (/bachelor|bs\b|b\.s|ba\b|bsc|bba|bcom|be\b|beng|llb|mbbs|pharm/.test(joined))
+    return "Bachelor's";
+  if (/intermediate|hssc|a levels|fsc|fa\b|ics|icom|diploma|dae/.test(joined))
+    return "Intermediate";
   if (/matric|ssc|o levels/.test(joined)) return "Matric";
   return "";
 }
 
-function parseExperienceYears(professions: string[][], experiencesRaw: Array<Record<string, string>>): number {
-  const text = professions.map(row => row[2] || "").join(" ");
+function parseExperienceYears(
+  professions: string[][],
+  experiencesRaw: Array<Record<string, string>>,
+): number {
+  const text = professions.map((row) => row[2] || "").join(" ");
   const yearMatch = /(\d+(?:\.\d+)?)\s*year/i.exec(text);
   if (yearMatch) return Number(yearMatch[1]) || 0;
   let totalMonths = 0;
   for (const exp of experiencesRaw) {
-    if (/^\d{4}-\d{2}$/.test(exp.from || "") && /^\d{4}-\d{2}$/.test(exp.to || "") && exp.to >= exp.from) {
+    if (
+      /^\d{4}-\d{2}$/.test(exp.from || "") &&
+      /^\d{4}-\d{2}$/.test(exp.to || "") &&
+      exp.to >= exp.from
+    ) {
       const [sy, sm] = exp.from.split("-").map(Number);
       const [ey, em] = exp.to.split("-").map(Number);
       totalMonths += (ey - sy) * 12 + (em - sm);
@@ -200,18 +212,25 @@ export function buildSelfCandidateSnapshot(): {
 
   const academicsRaw = safeParseArray(draft.academics);
   const academics = academicsRaw.length
-    ? academicsRaw.map(row => [
+    ? academicsRaw.map((row) => [
         row.degree || "",
         row.fieldOfStudy || "",
         row.institution || "",
         row.completionYear || row.completionTo || row.completionFrom || "",
       ])
     : draft.degree || draft.fieldOfStudy || draft.institution
-      ? [[draft.degree || "", draft.fieldOfStudy || "", draft.institution || "", draft.graduationYear || ""]]
+      ? [
+          [
+            draft.degree || "",
+            draft.fieldOfStudy || "",
+            draft.institution || "",
+            draft.graduationYear || "",
+          ],
+        ]
       : [];
 
   const certRaw = safeParseArray(draft.certifications);
-  const certifications = certRaw.map(row => [
+  const certifications = certRaw.map((row) => [
     row.degree || "",
     row.fieldOfStudy || "",
     row.institution || "",
@@ -221,8 +240,8 @@ export function buildSelfCandidateSnapshot(): {
   const profRaw = safeParseArray(draft.professionEntries);
   const professions = profRaw.length
     ? profRaw
-        .filter(row => Object.values(row).some(val => typeof val === "string" && val.trim()))
-        .map(row => [row.profession || "", row.sector || "", row.experience || ""])
+        .filter((row) => Object.values(row).some((val) => typeof val === "string" && val.trim()))
+        .map((row) => [row.profession || "", row.sector || "", row.experience || ""])
     : draft.profession
       ? [[draft.profession, "", ""]]
       : [];
@@ -230,8 +249,8 @@ export function buildSelfCandidateSnapshot(): {
   const expRaw = safeParseArray(draft.experiences);
   const experiences = expRaw.length
     ? expRaw
-        .filter(row => Object.values(row).some(val => typeof val === "string" && val.trim()))
-        .map(row => [
+        .filter((row) => Object.values(row).some((val) => typeof val === "string" && val.trim()))
+        .map((row) => [
           row.designation || "",
           row.organization || "",
           row.city || "",
@@ -247,14 +266,20 @@ export function buildSelfCandidateSnapshot(): {
 
   const expertiseRaw = safeParseArray(draft.expertiseEntries);
   const expertise = expertiseRaw.length
-    ? expertiseRaw.map(row => [row.responsibility || "", row.details || ""])
+    ? expertiseRaw.map((row) => [row.responsibility || "", row.details || ""])
     : draft.expertise
       ? [[draft.expertise, ""]]
       : [];
 
   const skillRaw = safeParseArray(draft.skillEntries);
   const skills = skillRaw.length
-    ? skillRaw.map(row => [row.skill || "", row.tools || "", row.level || "", row.practiced || "", row.company || ""])
+    ? skillRaw.map((row) => [
+        row.skill || "",
+        row.tools || "",
+        row.level || "",
+        row.practiced || "",
+        row.company || "",
+      ])
     : draft.skills
       ? [[draft.skills, "", "", ""]]
       : [];
@@ -314,9 +339,18 @@ function normalizeStatus(raw: unknown): ApplicationStatus {
 
 export function readApplications(): JobApplication[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(parsed) ? parsed.filter(item => item && item.candidateSource !== 'sample' && !String(item.jobId).startsWith('seed-')).map(item => ({...item,status:normalizeStatus(item.status)})) : [];
-  } catch { return []; }
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(parsed)
+      ? parsed
+          .filter(
+            (item) =>
+              item && item.candidateSource !== "sample" && !String(item.jobId).startsWith("seed-"),
+          )
+          .map((item) => ({ ...item, status: normalizeStatus(item.status) }))
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 export function writeApplications(apps: JobApplication[]) {

@@ -61,7 +61,9 @@ export default function AlertChannels() {
         </label>
       )}
       <small>
-        {import.meta.env.VITE_ALERT_DELIVERY_ENABLED === "true" ? "Notifications follow your saved alert criteria." : "Email and WhatsApp delivery is not available yet. Your preferences will be saved."}
+        {import.meta.env.VITE_ALERT_DELIVERY_ENABLED === "true"
+          ? "Notifications follow your saved alert criteria."
+          : "Email and WhatsApp delivery is not available yet. Your preferences will be saved."}
       </small>
       <button
         type="button"

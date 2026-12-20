@@ -233,24 +233,45 @@ Deno.serve(async (req) => {
       return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
     }
 
-    if (Number(req.headers.get("content-length") || 0) > 8192) return jsonResponse({ ok: false, error: "Request too large." }, 413);
+    if (Number(req.headers.get("content-length") || 0) > 8192)
+      return jsonResponse({ ok: false, error: "Request too large." }, 413);
     const body = await req.text();
     if (body.length > 8192) return jsonResponse({ ok: false, error: "Request too large." }, 413);
     let payload: NotifyPayload;
-    try { payload = JSON.parse(body); }
-    catch { return jsonResponse({ ok: false, error: "Invalid request." }, 400); }
-    if (!payload || typeof payload !== "object" || !["admin_reply", "user_query", "user_reply", "feedback"].includes(payload.event)) return jsonResponse({ ok: false, error: "Invalid notification event." }, 400);
+    try {
+      payload = JSON.parse(body);
+    } catch {
+      return jsonResponse({ ok: false, error: "Invalid request." }, 400);
+    }
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      !["admin_reply", "user_query", "user_reply", "feedback"].includes(payload.event)
+    )
+      return jsonResponse({ ok: false, error: "Invalid notification event." }, 400);
     const serviceClient = createClient(supabaseUrl, serviceKey);
-    async function deliverOnce(deliveryKey: string, options: Parameters<typeof sendEmailMessage>[0]) {
-      const { data: claimed, error } = await serviceClient.rpc("hrwala_claim_support_notification", { delivery_key: deliveryKey });
+    async function deliverOnce(
+      deliveryKey: string,
+      options: Parameters<typeof sendEmailMessage>[0],
+    ) {
+      const { data: claimed, error } = await serviceClient.rpc(
+        "hrwala_claim_support_notification",
+        { delivery_key: deliveryKey },
+      );
       if (error) throw new Error("Notification protection is unavailable.");
-      if (!claimed) return { sent: false, skipped: true, reason: "Notification already processed." };
+      if (!claimed)
+        return { sent: false, skipped: true, reason: "Notification already processed." };
       try {
         const delivery = await sendEmailMessage(options);
-        if (!delivery.sent) await serviceClient.rpc("hrwala_release_support_notification", { delivery_key: deliveryKey });
+        if (!delivery.sent)
+          await serviceClient.rpc("hrwala_release_support_notification", {
+            delivery_key: deliveryKey,
+          });
         return delivery;
       } catch (error) {
-        await serviceClient.rpc("hrwala_release_support_notification", { delivery_key: deliveryKey });
+        await serviceClient.rpc("hrwala_release_support_notification", {
+          delivery_key: deliveryKey,
+        });
         throw error;
       }
     }
@@ -262,7 +283,8 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: false, error: "ticketId is required." }, 400);
       }
 
-      const { data: isAdmin, error: adminError } = await callerClient.rpc("is_hrwala_support_admin");
+      const { data: isAdmin, error: adminError } =
+        await callerClient.rpc("is_hrwala_support_admin");
 
       if (adminError || isAdmin !== true) {
         return jsonResponse({ ok: false, error: "Forbidden: admin privileges required." }, 403);
@@ -289,8 +311,7 @@ Deno.serve(async (req) => {
       const adminMessage =
         (payload.messageId
           ? (messages || []).find((m) => m.id === payload.messageId && m.sender_type === "admin")
-          : null) ||
-        [...(messages || [])].reverse().find((m) => m.sender_type === "admin");
+          : null) || [...(messages || [])].reverse().find((m) => m.sender_type === "admin");
 
       if (!adminMessage || adminMessage.sender_id !== user.id) {
         return jsonResponse({ ok: false, error: "Admin reply message not found." }, 404);
@@ -332,8 +353,11 @@ Deno.serve(async (req) => {
         `Open conversation & reply: ${deepLink}`,
       ].join("\n");
 
-      const { data: recipient, error: recipientError } = await serviceClient.auth.admin.getUserById(ticket.user_id);
-      if (recipientError || !recipient.user?.email_confirmed_at || !recipient.user.email) return jsonResponse({ ok: false, error: "Verified recipient is unavailable." }, 400);
+      const { data: recipient, error: recipientError } = await serviceClient.auth.admin.getUserById(
+        ticket.user_id,
+      );
+      if (recipientError || !recipient.user?.email_confirmed_at || !recipient.user.email)
+        return jsonResponse({ ok: false, error: "Verified recipient is unavailable." }, 400);
       const delivery = await deliverOnce(`message:${adminMessage.id}`, {
         to: recipient.user.email,
         subject: `HRwala Support replied: ${ticket.subject}`,
@@ -367,11 +391,14 @@ Deno.serve(async (req) => {
         .order("created_at", { ascending: true });
 
       const latestUserMessage =
-        (payload.messageId
-          ? (messages || []).find((m) => m.id === payload.messageId)
-          : null) || [...(messages || [])].reverse().find((m) => m.sender_type === "user");
+        (payload.messageId ? (messages || []).find((m) => m.id === payload.messageId) : null) ||
+        [...(messages || [])].reverse().find((m) => m.sender_type === "user");
 
-      if (!latestUserMessage || latestUserMessage.sender_type !== "user" || latestUserMessage.sender_id !== user.id) {
+      if (
+        !latestUserMessage ||
+        latestUserMessage.sender_type !== "user" ||
+        latestUserMessage.sender_id !== user.id
+      ) {
         return jsonResponse({ ok: false, error: "Your support message was not found." }, 404);
       }
       const roleLabel = ticket.portal_role === "employer" ? "Employer" : "Employee";

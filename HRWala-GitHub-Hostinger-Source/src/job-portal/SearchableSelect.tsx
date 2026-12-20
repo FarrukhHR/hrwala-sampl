@@ -1,6 +1,14 @@
 import { createPortal } from "react-dom";
 import { alphabeticalOptions, matchesOption } from "./option-search";
-import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import "./searchable-select.css";
 
 export type SearchableOption = string | { label: string; value: string };
@@ -17,7 +25,10 @@ export type SearchableGroupConfig = {
 type NormalizedOption = { label: string; value: string };
 
 function normalizeOptions(options: readonly SearchableOption[]): NormalizedOption[] {
-  return alphabeticalOptions(options.map(opt => typeof opt === "string" ? { label: opt, value: opt } : opt), opt => opt.label);
+  return alphabeticalOptions(
+    options.map((opt) => (typeof opt === "string" ? { label: opt, value: opt } : opt)),
+    (opt) => opt.label,
+  );
 }
 
 export default function SearchableSelect({
@@ -61,8 +72,8 @@ export default function SearchableSelect({
   autoComplete?: string;
   grouped?: SearchableGroupConfig;
   portalMenu?: boolean;
-  selectionLabel?: (value:string)=>string;
-  renderOption?: (option: SearchableOption)=>ReactNode;
+  selectionLabel?: (value: string) => string;
+  renderOption?: (option: SearchableOption) => ReactNode;
   menuMinWidth?: number;
 }) {
   const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
@@ -82,20 +93,32 @@ export default function SearchableSelect({
   const inputRef = useRef<HTMLInputElement>(null);
   const menuId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
-  const [menuPosition,setMenuPosition] = useState({top:0,left:0,width:0,maxHeight:230});
-  useLayoutEffect(()=>{
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0, width: 0, maxHeight: 230 });
+  useLayoutEffect(() => {
     if (!open || !portalMenu) return;
     const reposition = () => {
-      const rect=root.current?.getBoundingClientRect();if(!rect)return;
-      const below=window.innerHeight-rect.bottom-14;
-      const maxHeight=Math.min(230, Math.max(100,below>=150 ? below : rect.top-14));
-      const width=Math.min(Math.max(rect.width,menuMinWidth),window.innerWidth-16);
-      setMenuPosition({left:Math.max(8,Math.min(rect.left,window.innerWidth-width-8)),top:below>=150?rect.bottom+6:Math.max(8,rect.top-maxHeight-6),width,maxHeight});
+      const rect = root.current?.getBoundingClientRect();
+      if (!rect) return;
+      const below = window.innerHeight - rect.bottom - 14;
+      const maxHeight = Math.min(230, Math.max(100, below >= 150 ? below : rect.top - 14));
+      const width = Math.min(Math.max(rect.width, menuMinWidth), window.innerWidth - 16);
+      setMenuPosition({
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+        top: below >= 150 ? rect.bottom + 6 : Math.max(8, rect.top - maxHeight - 6),
+        width,
+        maxHeight,
+      });
     };
-    reposition();window.addEventListener('resize',reposition);window.addEventListener('scroll',reposition,true);
-    return ()=>{window.removeEventListener('resize',reposition);window.removeEventListener('scroll',reposition,true);};
-  },[open,portalMenu,menuMinWidth]);
-  const renderMenu = (menu:ReactNode) => portalMenu && typeof document !== 'undefined' ? createPortal(menu,document.body) : menu;
+    reposition();
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+    return () => {
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+    };
+  }, [open, portalMenu, menuMinWidth]);
+  const renderMenu = (menu: ReactNode) =>
+    portalMenu && typeof document !== "undefined" ? createPortal(menu, document.body) : menu;
 
   useEffect(() => {
     setQuery(labelForValue(value));
@@ -109,7 +132,11 @@ export default function SearchableSelect({
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !root.current?.contains(event.target) &&
+        !menuRef.current?.contains(event.target)
+      ) {
         setOpen(false);
         setActiveGroup(null);
         setSearching(false);
@@ -129,14 +156,20 @@ export default function SearchableSelect({
   const trimmedQuery = query.trim();
   const filtered = useMemo(() => {
     if (!searching || !trimmedQuery) return source;
-    return source.filter(opt => matchesOption(opt.label, trimmedQuery) || Boolean(selectionLabel && /^\+?\d+$/.test(trimmedQuery) && selectionLabel(opt.value).replace(/^\+/, "").startsWith(trimmedQuery.replace(/^\+/, ""))));
+    return source.filter(
+      (opt) =>
+        matchesOption(opt.label, trimmedQuery) ||
+        Boolean(
+          selectionLabel &&
+          /^\+?\d+$/.test(trimmedQuery) &&
+          selectionLabel(opt.value).replace(/^\+/, "").startsWith(trimmedQuery.replace(/^\+/, "")),
+        ),
+    );
   }, [searching, trimmedQuery, source]);
 
   const showEmptyOption =
     Boolean(allowEmptyOption) &&
-    (!searching ||
-      !trimmedQuery ||
-      matchesOption(allowEmptyOption!, trimmedQuery));
+    (!searching || !trimmedQuery || matchesOption(allowEmptyOption!, trimmedQuery));
 
   const exactMatch = source.find(
     (opt) =>
@@ -200,7 +233,10 @@ export default function SearchableSelect({
         onFocus={() => {
           if (disabled) return;
           setOpen(true);
-          if(selectionLabel){setQuery("");setSearching(false);}else setSearching(Boolean(query.trim()));
+          if (selectionLabel) {
+            setQuery("");
+            setSearching(false);
+          } else setSearching(Boolean(query.trim()));
           setActiveIndex(-1);
         }}
         onChange={(event) => {
@@ -247,9 +283,9 @@ export default function SearchableSelect({
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             setOpen(false);
-            if(selectionLabel)setQuery(labelForValue(value));
+            if (selectionLabel) setQuery(labelForValue(value));
             setActiveGroup(null);
-                    setSearching(false);
+            setSearching(false);
             setActiveIndex(-1);
           } else if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -258,9 +294,7 @@ export default function SearchableSelect({
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
             if (!open) setOpen(true);
-            setActiveIndex((cur) =>
-              cur < 0 ? selectableItems.length - 1 : Math.max(cur - 1, 0),
-            );
+            setActiveIndex((cur) => (cur < 0 ? selectableItems.length - 1 : Math.max(cur - 1, 0)));
           } else if (event.key === "Enter") {
             if (open && activeIndex >= 0 && selectableItems[activeIndex]) {
               event.preventDefault();
@@ -285,9 +319,12 @@ export default function SearchableSelect({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (disabled) return;
-          const nextOpen=!open;
-          if(nextOpen) inputRef.current?.focus({preventScroll:true});
-          if(selectionLabel){setQuery(nextOpen ? "" : labelForValue(value));setSearching(false);}else setSearching(Boolean(query.trim()));
+          const nextOpen = !open;
+          if (nextOpen) inputRef.current?.focus({ preventScroll: true });
+          if (selectionLabel) {
+            setQuery(nextOpen ? "" : labelForValue(value));
+            setSearching(false);
+          } else setSearching(Boolean(query.trim()));
           setActiveGroup(null);
           setActiveIndex(-1);
           setOpen(nextOpen);
@@ -298,83 +335,87 @@ export default function SearchableSelect({
         </svg>
       </button>
 
-      {open && !disabled && renderMenu(
-        <div ref={menuRef} className={`searchable-select-menu${portalMenu ? ' is-viewport-menu' : ''}`} id={menuId}
-          style={portalMenu ? {position:'fixed',...menuPosition,zIndex:10000} : undefined}>
-          {grouped && !activeGroup && (!searching || !trimmedQuery) ? (
-            <div className="searchable-select-groups">
-              {alphabeticalOptions(grouped.groups, group => group.label).map((grp) => (
-                <button
-                  type="button"
-                  key={grp.label}
-                  onClick={() => {
-                    setActiveGroup(grp.label);
-                    setActiveIndex(-1);
-                  }}
-                >
-                  {grp.label}{" "}
-                  <svg viewBox="0 0 8 12" aria-hidden="true">
-                    <path d="m2 2 4 4-4 4" />
-                  </svg>
-                </button>
-              ))}
-
-            </div>
-          ) : (
-            <>
-              {grouped && activeGroup && (
-                <button
-                  type="button"
-                  className="searchable-select-back"
-                  onClick={() => {
-                    setActiveGroup(null);
-                    setActiveIndex(-1);
-                  }}
-                >
-                  ‹ {activeGroup}
-                </button>
-              )}
-              <div className="searchable-select-list">
-                {selectableItems.map((item, idx) => {
-                  if (item.kind === "empty") {
+      {open &&
+        !disabled &&
+        renderMenu(
+          <div
+            ref={menuRef}
+            className={`searchable-select-menu${portalMenu ? " is-viewport-menu" : ""}`}
+            id={menuId}
+            style={portalMenu ? { position: "fixed", ...menuPosition, zIndex: 10000 } : undefined}
+          >
+            {grouped && !activeGroup && (!searching || !trimmedQuery) ? (
+              <div className="searchable-select-groups">
+                {alphabeticalOptions(grouped.groups, (group) => group.label).map((grp) => (
+                  <button
+                    type="button"
+                    key={grp.label}
+                    onClick={() => {
+                      setActiveGroup(grp.label);
+                      setActiveIndex(-1);
+                    }}
+                  >
+                    {grp.label}{" "}
+                    <svg viewBox="0 0 8 12" aria-hidden="true">
+                      <path d="m2 2 4 4-4 4" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <>
+                {grouped && activeGroup && (
+                  <button
+                    type="button"
+                    className="searchable-select-back"
+                    onClick={() => {
+                      setActiveGroup(null);
+                      setActiveIndex(-1);
+                    }}
+                  >
+                    ‹ {activeGroup}
+                  </button>
+                )}
+                <div className="searchable-select-list">
+                  {selectableItems.map((item, idx) => {
+                    if (item.kind === "empty") {
+                      return (
+                        <button
+                          type="button"
+                          key="__empty__"
+                          data-ss-idx={idx}
+                          className={`${!value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={clearSelection}
+                        >
+                          {allowEmptyOption}
+                        </button>
+                      );
+                    }
+                    const { opt } = item;
                     return (
                       <button
                         type="button"
-                        key="__empty__"
+                        key={opt.value}
                         data-ss-idx={idx}
-                        className={`${!value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
-                        onMouseDown={event => event.preventDefault()}
-                        onClick={clearSelection}
+                        className={`${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => choose(opt)}
                       >
-                        {allowEmptyOption}
+                        {renderOption ? renderOption(opt) : opt.label}
                       </button>
                     );
-                  }
-                  const { opt } = item;
-                  return (
-                    <button
-                      type="button"
-                      key={opt.value}
-                      data-ss-idx={idx}
-                      className={`${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim()}
-                      onMouseDown={event => event.preventDefault()}
-                      onClick={() => choose(opt)}
-                    >
-                      {renderOption ? renderOption(opt) : opt.label}
-                    </button>
-                  );
-                })}
-                {!filtered.length && (
-                  <p>
-                    {`No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found`}
-                  </p>
-                )}
-              </div>
-
-            </>
-          )}
-        </div>
-      )}
+                  })}
+                  {!filtered.length && (
+                    <p>
+                      {`No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found`}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+          </div>,
+        )}
     </div>
   );
 }

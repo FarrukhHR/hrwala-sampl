@@ -1,7 +1,9 @@
 import type { PostedJobRecord } from "./EmployerJobPost";
 import { jobTypeLabel } from "./job-format.ts";
 export function cleanJobTitle(title: string) {
-  return title.replace(/\bR&M Engineeer\b/gi, "R&M Engineer").replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist");
+  return title
+    .replace(/\bR&M Engineeer\b/gi, "R&M Engineer")
+    .replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist");
 }
 export function jobPath(
   job: Pick<PostedJobRecord, "id" | "jobTitle" | "companyName" | "location">,
@@ -22,13 +24,17 @@ export function jobIdFromPath(path: string) {
   }
 }
 export function jobSchema(job: PostedJobRecord) {
-  const html = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+  const html = (value: string) =>
+    value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
   const description = [
-    job.roleSpecs && (/<[a-z][^>]*>/i.test(job.roleSpecs) ? job.roleSpecs : `<p>${html(job.roleSpecs)}</p>`),
+    job.roleSpecs &&
+      (/<[a-z][^>]*>/i.test(job.roleSpecs) ? job.roleSpecs : `<p>${html(job.roleSpecs)}</p>`),
     job.experienceYears && `<p>Experience: ${html(job.experienceYears)}</p>`,
     job.education && `<p>Education: ${html(job.education)}</p>`,
     job.skills && `<p>Skills: ${html(job.skills)}</p>`,
-  ].filter(Boolean).join("");
+  ]
+    .filter(Boolean)
+    .join("");
   const salary = job.salaryRange
     ?.replace(/,/g, "")
     .match(/\d+(?:\.\d+)?/g)
@@ -47,7 +53,9 @@ export function jobSchema(job: PostedJobRecord) {
     title: cleanJobTitle(job.jobTitle),
     description,
     datePosted: job.postedAt,
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "") ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "")
+      ? { validThrough: `${job.timeline}T23:59:59+05:00` }
+      : {}),
     hiringOrganization: { "@type": "Organization", name: job.companyName },
     ...(job.location === "Remote"
       ? {
@@ -60,7 +68,8 @@ export function jobSchema(job: PostedJobRecord) {
             address: {
               "@type": "PostalAddress",
               addressLocality: job.location || undefined,
-              addressCountry: !job.country || job.country.toLowerCase() === "pakistan" ? "PK" : job.country,
+              addressCountry:
+                !job.country || job.country.toLowerCase() === "pakistan" ? "PK" : job.country,
             },
           },
         }),

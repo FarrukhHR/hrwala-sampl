@@ -1,27 +1,179 @@
-.square-image-editor-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(13,27,48,.62)}
-.square-image-editor{width:min(100%,500px);max-height:min(94dvh,760px);overflow:auto;padding:22px;border:1px solid #d5e2f4;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(0,25,70,.25);color:#111827;font-family:inherit}
-.square-image-editor>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.square-image-editor h2{margin:0;font-size:22px;font-weight:750}
-.square-image-editor header p{margin:5px 0 0;color:#6b7d98;font-size:14px}
-.square-image-editor-close{width:36px;height:36px;border:0;border-radius:50%;background:#eff5fd;color:#064bb2;font-size:25px;line-height:1;cursor:pointer}
-.square-image-editor-crop{position:relative;max-width:100%;margin:0 auto;overflow:hidden;border-radius:14px;background:#e5eaf1;touch-action:none;cursor:grab;user-select:none}
-.square-image-editor-crop:active{cursor:grabbing}
-.square-image-editor-crop img{position:absolute;max-width:none;pointer-events:none;user-select:none}
-.square-image-editor-frame{position:absolute;inset:0;border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(18,40,72,.18);pointer-events:none}
-.square-image-editor-zoom{display:flex;align-items:center;gap:14px;margin:18px 2px;color:#334765;font-size:14px;font-weight:650}
-.square-image-editor-zoom input{flex:1;accent-color:#064bb2}
-.square-image-editor>footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.square-image-editor>footer button{min-height:42px;padding:0 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
-.square-image-editor-cancel{border:1px solid #cbd9ec;background:#fff;color:#245080}
-.square-image-editor-save{border:1px solid #064bb2;background:#064bb2;color:#fff}
-.square-image-editor button:disabled{opacity:.55;cursor:wait}
-.square-image-editor-error{margin:0;color:#c62828;font-size:13px}
-.square-image-editor{box-sizing:border-box;font-family:DashboardPoppins,sans-serif}
-.square-image-editor-crop{width:100%;max-width:min(420px,52dvh);aspect-ratio:1;height:auto}
-.square-image-editor-crop img{max-height:none!important;max-width:none!important;object-fit:fill;touch-action:none}
-.square-image-editor-zoom{margin:12px 2px;font-size:13px;color:#111}
-.square-image-editor-zoom input{min-width:0;cursor:pointer}
-.square-image-editor-zoom input:disabled{opacity:.4;cursor:default}
-.square-image-editor-status{font-size:12px;color:#526780;margin:8px 0}
-.square-image-editor-reset{padding:7px 12px;border:1px solid #d5e2f4;border-radius:8px;background:#eff5fd;color:#0144ab;font:600 13px DashboardPoppins,sans-serif;cursor:pointer}
-@media(max-width:520px){.square-image-editor-backdrop{padding:12px}.square-image-editor{padding:18px 15px;border-radius:16px}.square-image-editor h2{font-size:19px}}
+.square-image-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(13, 27, 48, 0.62);
+}
+.square-image-editor {
+  width: min(100%, 500px);
+  max-height: min(94dvh, 760px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #d5e2f4;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(0, 25, 70, 0.25);
+  color: #111827;
+  font-family: inherit;
+}
+.square-image-editor > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.square-image-editor h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+}
+.square-image-editor header p {
+  margin: 5px 0 0;
+  color: #6b7d98;
+  font-size: 14px;
+}
+.square-image-editor-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #eff5fd;
+  color: #064bb2;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.square-image-editor-crop {
+  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e5eaf1;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.square-image-editor-crop:active {
+  cursor: grabbing;
+}
+.square-image-editor-crop img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.square-image-editor-frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(18, 40, 72, 0.18);
+  pointer-events: none;
+}
+.square-image-editor-zoom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 2px;
+  color: #334765;
+  font-size: 14px;
+  font-weight: 650;
+}
+.square-image-editor-zoom input {
+  flex: 1;
+  accent-color: #064bb2;
+}
+.square-image-editor > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.square-image-editor > footer button {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.square-image-editor-cancel {
+  border: 1px solid #cbd9ec;
+  background: #fff;
+  color: #245080;
+}
+.square-image-editor-save {
+  border: 1px solid #064bb2;
+  background: #064bb2;
+  color: #fff;
+}
+.square-image-editor button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.square-image-editor-error {
+  margin: 0;
+  color: #c62828;
+  font-size: 13px;
+}
+.square-image-editor {
+  box-sizing: border-box;
+  font-family: DashboardPoppins, sans-serif;
+}
+.square-image-editor-crop {
+  width: 100%;
+  max-width: min(420px, 52dvh);
+  aspect-ratio: 1;
+  height: auto;
+}
+.square-image-editor-crop img {
+  max-height: none !important;
+  max-width: none !important;
+  object-fit: fill;
+  touch-action: none;
+}
+.square-image-editor-zoom {
+  margin: 12px 2px;
+  font-size: 13px;
+  color: #111;
+}
+.square-image-editor-zoom input {
+  min-width: 0;
+  cursor: pointer;
+}
+.square-image-editor-zoom input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.square-image-editor-status {
+  font-size: 12px;
+  color: #526780;
+  margin: 8px 0;
+}
+.square-image-editor-reset {
+  padding: 7px 12px;
+  border: 1px solid #d5e2f4;
+  border-radius: 8px;
+  background: #eff5fd;
+  color: #0144ab;
+  font:
+    600 13px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .square-image-editor-backdrop {
+    padding: 12px;
+  }
+  .square-image-editor {
+    padding: 18px 15px;
+    border-radius: 16px;
+  }
+  .square-image-editor h2 {
+    font-size: 19px;
+  }
+}

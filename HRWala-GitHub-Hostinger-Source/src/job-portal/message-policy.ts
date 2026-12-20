@@ -12,12 +12,10 @@ export type PolicyEvaluation = {
 const CATEGORY_REASONS: Record<PolicyViolationCategory, string> = {
   contact:
     "Sharing or requesting WhatsApp numbers, phone numbers, or email addresses is not permitted.",
-  external_link:
-    "Sharing external messaging links or social media handles is not permitted.",
+  external_link: "Sharing external messaging links or social media handles is not permitted.",
   sensitive:
     "Sharing or requesting CNIC numbers, passwords, or verification codes (OTP) is not permitted.",
-  payment:
-    "Requesting payments, fees, or mobile wallet / bank account transfers is not permitted.",
+  payment: "Requesting payments, fees, or mobile wallet / bank account transfers is not permitted.",
 };
 
 const WORD_TO_DIGIT: Record<string, string> = {
@@ -57,11 +55,7 @@ const MULTIPLIER_WORDS: Record<string, number> = {
 };
 
 export function buildBlurredMask(rawBody: string): string {
-  const words = rawBody
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 22);
+  const words = rawBody.trim().split(/\s+/).filter(Boolean).slice(0, 22);
 
   if (words.length === 0) {
     return "•••••••• ••••••• ••••••";
@@ -125,9 +119,10 @@ function extractSpelledAndObfuscatedDigitRuns(text: string): string[] {
     }
 
     // Handle letter-for-digit tricks like "o3oo", "03o5", "30o"
-    const normalizedToken = /^[0-9ol]{2,}$/.test(token) && /\d/.test(token)
-      ? token.replace(/o/g, "0").replace(/l/g, "1")
-      : token;
+    const normalizedToken =
+      /^[0-9ol]{2,}$/.test(token) && /\d/.test(token)
+        ? token.replace(/o/g, "0").replace(/l/g, "1")
+        : token;
 
     if (/^\d+$/.test(normalizedToken)) {
       if (normalizedToken !== token) currentHasObfuscation = true;
@@ -149,11 +144,21 @@ function detectPhoneOrWhatsapp(text: string): boolean {
   if (
     /\b(?:wa\.me|whatsapp\.com|chat\.whatsapp\.com)\b/i.test(lower) ||
     /\bwhatsapp\s*(?:number|num|no\.?|#|id|account|pe|per|pr|par|pay)\b/i.test(lower) ||
-    /\b(?:apna|mera|apne|apni|send|share|give|drop|bhej\w*|dein|do|batayen|batao)\b[^.\n]{0,36}\bwhatsapp\b/i.test(lower) ||
-    /\b(?:whatsapp)\b[^.\n]{0,36}\b(?:share|send|give|drop|bhej\w*|kr\w*|kar\w*|kro|number|num|no\.?|#)\b/i.test(lower) ||
-    /\b(?:share|send|give|drop|apna|mera|bhej\w*)\s+(?:your\s+)?(?:phone|mobile|cell|contact|whatsapp)\s*(?:number|num|no\.?|#)\b/i.test(lower) ||
-    /\bapna\s+(?:phone|mobile|cell|contact)?\s*(?:number|num|no\.?)\s*(?:bhej\w*|send|share|do|dein|likh\w*|batayen|batao)\b/i.test(lower) ||
-    /\b(?:call|text|msg|message|contact|reach|ping)\s+me\s+(?:at|on)\s+(?:whatsapp|my\s+(?:phone|mobile|cell|number)|0?3\d{2}|\+?\d{2,})/i.test(lower)
+    /\b(?:apna|mera|apne|apni|send|share|give|drop|bhej\w*|dein|do|batayen|batao)\b[^.\n]{0,36}\bwhatsapp\b/i.test(
+      lower,
+    ) ||
+    /\b(?:whatsapp)\b[^.\n]{0,36}\b(?:share|send|give|drop|bhej\w*|kr\w*|kar\w*|kro|number|num|no\.?|#)\b/i.test(
+      lower,
+    ) ||
+    /\b(?:share|send|give|drop|apna|mera|bhej\w*)\s+(?:your\s+)?(?:phone|mobile|cell|contact|whatsapp)\s*(?:number|num|no\.?|#)\b/i.test(
+      lower,
+    ) ||
+    /\bapna\s+(?:phone|mobile|cell|contact)?\s*(?:number|num|no\.?)\s*(?:bhej\w*|send|share|do|dein|likh\w*|batayen|batao)\b/i.test(
+      lower,
+    ) ||
+    /\b(?:call|text|msg|message|contact|reach|ping)\s+me\s+(?:at|on)\s+(?:whatsapp|my\s+(?:phone|mobile|cell|number)|0?3\d{2}|\+?\d{2,})/i.test(
+      lower,
+    )
   ) {
     return true;
   }

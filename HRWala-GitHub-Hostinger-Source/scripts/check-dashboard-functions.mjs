@@ -18,9 +18,15 @@ const account = {
 };
 const admin = {
   auth: {
-    verifyOtp: async ({token_hash}) => {
-      assert.equal(token_hash, 'one-time-test-token');
-      return { data: { user: {id: wrongSessionUser ? sourceId : linkedId}, session: {access_token:'target-access-token',refresh_token:'target-refresh-token'} }, error: null };
+    verifyOtp: async ({ token_hash }) => {
+      assert.equal(token_hash, "one-time-test-token");
+      return {
+        data: {
+          user: { id: wrongSessionUser ? sourceId : linkedId },
+          session: { access_token: "target-access-token", refresh_token: "target-refresh-token" },
+        },
+        error: null,
+      };
     },
     getUser: async (token) =>
       token === "valid" ? { data: { user: account } } : { data: { user: null }, error: {} },
@@ -126,12 +132,12 @@ const switched = await (
 assert.equal(switched.token_hash, "one-time-test-token");
 assert.equal(generatedFor, "hiring@hrwala.net");
 assert.equal(switched.role, "employer");
-const handoff = await (await control(request('switch', { handoff: 'session' }))).json();
+const handoff = await (await control(request("switch", { handoff: "session" }))).json();
 assert.equal(handoff.user_id, linkedId);
-assert.equal(handoff.session.access_token, 'target-access-token');
+assert.equal(handoff.session.access_token, "target-access-token");
 assert.equal(handoff.token_hash, undefined);
 wrongSessionUser = true;
-assert.equal((await control(request('switch', {handoff:'session'}))).status, 400);
+assert.equal((await control(request("switch", { handoff: "session" }))).status, 400);
 wrongSessionUser = false;
 linked = false;
 assert.deepEqual(await (await control(request("switch"))).json(), { linked: false });
@@ -144,7 +150,10 @@ assert.equal(deleted, "");
 stale = false;
 const deletionBlocked = await control(request("delete", { confirm: "DELETE" }));
 assert.equal(deletionBlocked.status, 403);
-assert.equal((await deletionBlocked.json()).error, "You cannot delete your profile as this feature is disabled by HRwala Team.");
+assert.equal(
+  (await deletionBlocked.json()).error,
+  "You cannot delete your profile as this feature is disabled by HRwala Team.",
+);
 assert.equal(deleted, "");
 const search = handlerFor("search-expansion");
 assert.equal(

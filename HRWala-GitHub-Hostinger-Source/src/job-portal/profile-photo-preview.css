@@ -1,8 +1,60 @@
-.candidate-profile-photo-trigger{cursor:pointer}
-.candidate-profile-photo-trigger:focus-visible{outline:3px solid #0144ab;outline-offset:4px}
-dialog.profile-photo-preview{position:fixed;inset:0;box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
-dialog.profile-photo-preview[open]{display:grid;place-items:center}
-dialog.profile-photo-preview::backdrop{background:rgba(12,27,49,.42);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.profile-photo-preview-image{display:block;width:min(420px,82vw,76dvh);height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 20px 65px #001c4b40;transform-origin:center}
-dialog.profile-photo-preview .profile-photo-preview-close{position:absolute;right:24px;top:24px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #d5e3f6;border-radius:50%;background:white;color:#0144ab;font:32px/1 sans-serif;cursor:pointer}
-.profile-photo-preview-close:focus-visible{outline:3px solid #f6ac04;outline-offset:3px}
+.candidate-profile-photo-trigger {
+  cursor: pointer;
+}
+.candidate-profile-photo-trigger:focus-visible {
+  outline: 3px solid #0144ab;
+  outline-offset: 4px;
+}
+dialog.profile-photo-preview {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+dialog.profile-photo-preview[open] {
+  display: grid;
+  place-items: center;
+}
+dialog.profile-photo-preview::backdrop {
+  background: rgba(12, 27, 49, 0.42);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+.profile-photo-preview-image {
+  display: block;
+  width: min(420px, 82vw, 76dvh);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0 20px 65px #001c4b40;
+  transform-origin: center;
+}
+dialog.profile-photo-preview .profile-photo-preview-close {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #d5e3f6;
+  border-radius: 50%;
+  background: white;
+  color: #0144ab;
+  font: 32px/1 sans-serif;
+  cursor: pointer;
+}
+.profile-photo-preview-close:focus-visible {
+  outline: 3px solid #f6ac04;
+  outline-offset: 3px;
+}

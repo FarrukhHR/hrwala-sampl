@@ -18,7 +18,11 @@ export async function loadAlertRule(): Promise<AlertRule> {
     .maybeSingle();
   if (error) throw new Error("Alert preferences could not be loaded. Please retry.");
   const rule = normalizeAlertRule(data?.rule);
-  const { data: profile } = await supabase.from("hrwala_candidate_profiles").select("payload").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("hrwala_candidate_profiles")
+    .select("payload")
+    .eq("id", user.id)
+    .maybeSingle();
   const number = String(profile?.payload?.whatsapp || "");
   return isValidWhatsAppNumber(number) ? { ...rule, phone: formatWhatsAppNumber(number) } : rule;
 }

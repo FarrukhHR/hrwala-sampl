@@ -57,7 +57,9 @@
   justify-content: center;
   gap: 8px;
   white-space: nowrap;
-  transition: background 0.16s ease, transform 0.14s ease;
+  transition:
+    background 0.16s ease,
+    transform 0.14s ease;
 }
 
 .support-primary-btn:hover:not(:disabled) {
@@ -86,7 +88,9 @@
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background 0.16s ease, border-color 0.16s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .support-outline-btn:hover:not(:disabled) {
@@ -151,7 +155,10 @@
   flex-direction: column;
   gap: 6px;
   font-family: inherit;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .support-ticket-item:hover {
@@ -477,7 +484,10 @@
   background: #f8fbff;
   text-decoration: none;
   color: #0f172a;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .support-contact-item:hover {
@@ -743,7 +753,8 @@
 }
 
 /* Dashboard Help/Feedback follow the existing Account & Privacy panel. */
-:is(.candidate-dashboard, .employer-dashboard) .dashboard-content-transition:has(> .dashboard-content-panel.is-active > .dashboard-support) {
+:is(.candidate-dashboard, .employer-dashboard)
+  .dashboard-content-transition:has(> .dashboard-content-panel.is-active > .dashboard-support) {
   border-color: transparent;
 }
 
@@ -784,8 +795,10 @@
 .dashboard-support .support-header h2 {
   margin: 0;
   color: #111;
-  font: 800 26px/1.35 DashboardPoppins, sans-serif;
-  letter-spacing: -.52px;
+  font:
+    800 26px/1.35 DashboardPoppins,
+    sans-serif;
+  letter-spacing: -0.52px;
 }
 
 .dashboard-support :is(.support-header p, .support-contact-sub) {
@@ -817,8 +830,12 @@
   color: #111;
 }
 
-.dashboard-support .support-field input { min-height: 44px; }
-.dashboard-support .support-field textarea { min-height: 118px; }
+.dashboard-support .support-field input {
+  min-height: 44px;
+}
+.dashboard-support .support-field textarea {
+  min-height: 118px;
+}
 
 .dashboard-support :is(.support-primary-btn, .support-outline-btn) {
   min-height: 44px;
@@ -831,11 +848,16 @@
 .dashboard-support .support-contact-card h3 {
   margin: 0;
   color: #111;
-  font: 800 20px/1.4 DashboardPoppins, sans-serif;
-  letter-spacing: -.4px;
+  font:
+    800 20px/1.4 DashboardPoppins,
+    sans-serif;
+  letter-spacing: -0.4px;
 }
 
-.dashboard-support .support-contact-grid { margin-top: 18px; gap: 18px; }
+.dashboard-support .support-contact-grid {
+  margin-top: 18px;
+  gap: 18px;
+}
 .dashboard-support .support-contact-item {
   min-width: 0;
   padding: 0;
@@ -845,33 +867,39 @@
   box-shadow: none;
   transform: none;
 }
-.dashboard-support .support-contact-item > div { min-width: 0; }
+.dashboard-support .support-contact-item > div {
+  min-width: 0;
+}
 .dashboard-support .support-contact-item strong {
   color: #111;
   font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
 }
-.dashboard-support .support-contact-item span { font-size: 13px; }
+.dashboard-support .support-contact-item span {
+  font-size: 13px;
+}
 .dashboard-support .support-contact-item > .support-contact-icon {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   margin: 0;
-  border: 1px solid rgba(255, 255, 255, .25);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 13px;
   background: #0144ab;
-  box-shadow: 0 4px 10px rgba(1, 68, 171, .14);
-  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: 0 4px 10px rgba(1, 68, 171, 0.14);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .dashboard-support .support-contact-item.is-whatsapp > .support-contact-icon {
   background: #25d366;
-  box-shadow: 0 4px 10px rgba(37, 211, 102, .18);
+  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.18);
 }
 .dashboard-support .support-contact-item.is-email > .support-contact-icon {
   background: #e6a011;
-  box-shadow: 0 4px 10px rgba(230, 160, 17, .16);
+  box-shadow: 0 4px 10px rgba(230, 160, 17, 0.16);
 }
 .dashboard-support .support-contact-icon img {
   display: block;
@@ -889,7 +917,10 @@
   border-radius: 8px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-support .support-contact-item > .support-contact-icon { transition: none; transform: none; }
+  .dashboard-support .support-contact-item > .support-contact-icon {
+    transition: none;
+    transform: none;
+  }
 }
 .dashboard-support .feedback-entry {
   padding: 16px 0;
@@ -898,16 +929,33 @@
   border-radius: 0;
   background: transparent;
 }
-.dashboard-support .support-thread-pane { border-radius: 8px; background: #fff; }
+.dashboard-support .support-thread-pane {
+  border-radius: 8px;
+  background: #fff;
+}
 
 @media (max-width: 800px) {
-  .dashboard-support .support-header h2 { font-size: 24px; letter-spacing: -.4px; }
-  .dashboard-support .support-header { align-items: flex-start; }
-  .dashboard-support .support-contact-grid { gap: 16px; }
+  .dashboard-support .support-header h2 {
+    font-size: 24px;
+    letter-spacing: -0.4px;
+  }
+  .dashboard-support .support-header {
+    align-items: flex-start;
+  }
+  .dashboard-support .support-contact-grid {
+    gap: 16px;
+  }
 }
 
 @media (max-width: 600px) {
-  .dashboard-support .support-header h2 { font-size: 22px; }
-  .dashboard-support :is(.support-primary-btn, .support-outline-btn) { font-size: 14px; }
-  .dashboard-support > .support-card + .support-card { margin-top: 20px; padding-top: 20px; }
+  .dashboard-support .support-header h2 {
+    font-size: 22px;
+  }
+  .dashboard-support :is(.support-primary-btn, .support-outline-btn) {
+    font-size: 14px;
+  }
+  .dashboard-support > .support-card + .support-card {
+    margin-top: 20px;
+    padding-top: 20px;
+  }
 }

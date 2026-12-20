@@ -24,13 +24,16 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
       return () => video.pause();
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (open || !entry.isIntersecting) {
-        video.pause();
-      } else if (previewStartedRef.current) {
-        void video.play().catch(() => {});
-      }
-    }, { threshold: 0.25 });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (open || !entry.isIntersecting) {
+          video.pause();
+        } else if (previewStartedRef.current) {
+          void video.play().catch(() => {});
+        }
+      },
+      { threshold: 0.25 },
+    );
 
     observer.observe(video);
     return () => {
@@ -81,7 +84,7 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
           aria-hidden="true"
           tabIndex={-1}
           onError={() => setFailed(true)}
-          onContextMenu={event => event.preventDefault()}
+          onContextMenu={(event) => event.preventDefault()}
         />
         <button
           ref={triggerRef}
@@ -95,42 +98,50 @@ export default function VideoPopup({ src, title, previewClassName = "" }: Props)
             setOpen(true);
           }}
         >
-          <span className="video-popup-play" aria-hidden="true">▶</span>
+          <span className="video-popup-play" aria-hidden="true">
+            ▶
+          </span>
         </button>
         {failed && <span className="video-popup-error">Video load nahi hui.</span>}
       </div>
 
-      {open && createPortal(
-        <div
-          className="hr-video-backdrop"
-          onClick={event => {
-            if (event.target === event.currentTarget) setOpen(false);
-          }}
-        >
-          <section className="hr-video-dialog" role="dialog" aria-modal="true" aria-label={`${title} video`}>
-            <button
-              ref={closeRef}
-              type="button"
-              className="hr-video-close"
-              onClick={() => setOpen(false)}
+      {open &&
+        createPortal(
+          <div
+            className="hr-video-backdrop"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setOpen(false);
+            }}
+          >
+            <section
+              className="hr-video-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${title} video`}
             >
-              Close ✕
-            </button>
-            <video
-              ref={videoRef}
-              src={src}
-              autoPlay
-              playsInline
-              preload="metadata"
-              tabIndex={0}
-              onError={() => setFailed(true)}
-              onContextMenu={event => event.preventDefault()}
-            />
-            {failed && <p role="status">Video load nahi hui.</p>}
-          </section>
-        </div>,
-        document.body
-      )}
+              <button
+                ref={closeRef}
+                type="button"
+                className="hr-video-close"
+                onClick={() => setOpen(false)}
+              >
+                Close ✕
+              </button>
+              <video
+                ref={videoRef}
+                src={src}
+                autoPlay
+                playsInline
+                preload="metadata"
+                tabIndex={0}
+                onError={() => setFailed(true)}
+                onContextMenu={(event) => event.preventDefault()}
+              />
+              {failed && <p role="status">Video load nahi hui.</p>}
+            </section>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

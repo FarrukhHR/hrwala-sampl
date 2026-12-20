@@ -190,7 +190,17 @@ async function open(role, path) {
           created_at: record.postedAt,
         },
       ];
-    else if(table === "hrwala_messages") data=[{id:"status-test-message",application_id:application.id,sender_id:employerId,body:"Application update: Shortlisted\n\nHi Test Candidate,\n\nCongratulations! You have been shortlisted for HR Manager at Test Company. Please watch this conversation for the next steps.",created_at:record.postedAt,application_status:"Shortlisted"}];
+    else if (table === "hrwala_messages")
+      data = [
+        {
+          id: "status-test-message",
+          application_id: application.id,
+          sender_id: employerId,
+          body: "Application update: Shortlisted\n\nHi Test Candidate,\n\nCongratulations! You have been shortlisted for HR Manager at Test Company. Please watch this conversation for the next steps.",
+          created_at: record.postedAt,
+          application_status: "Shortlisted",
+        },
+      ];
     else if (table === "hrwala_candidate_profiles") data = { payload: candidate, photo_data: null };
     else if (table === "hrwala_employer_profiles")
       data = url.searchParams.has("id")
@@ -228,37 +238,68 @@ async function open(role, path) {
   return { page, context };
 }
 
-await mkdir(new URL('../test-artifacts/restored-layout/',import.meta.url),{recursive:true});
-const shot=(name)=>new URL('../test-artifacts/restored-layout/'+name,import.meta.url).pathname.replace(/^\/([A-Z]:)/,'$1');
+await mkdir(new URL("../test-artifacts/restored-layout/", import.meta.url), { recursive: true });
+const shot = (name) =>
+  new URL("../test-artifacts/restored-layout/" + name, import.meta.url).pathname.replace(
+    /^\/([A-Z]:)/,
+    "$1",
+  );
 try {
- const employer=await open('employer','/employer-dashboard');const page=employer.page;
- await page.locator('.employer-profile-view').waitFor();
- assert.equal(await page.locator('.site-theme-toggle,.dashboard-overview,.dashboard-collapse').count(),0);
- assert.equal(await page.locator('.listing-ad-rail').count(),0);
- await page.evaluate(()=>{localStorage.setItem('hrwala-theme','dark');document.documentElement.dataset.theme='dark';});
- await page.reload();await page.locator('.employer-profile-view').waitFor();
- assert.equal(await page.locator('html').getAttribute('data-theme'),null);
- assert.equal(await page.evaluate(()=>localStorage.getItem('hrwala-theme')),null);
- await page.setViewportSize({width:1917,height:1000});
- assert.ok(await page.locator('.dashboard-sidebar').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
- await page.screenshot({path:shot('employer-dashboard.png')});
- await page.getByRole('navigation',{name:'Dashboard navigation'}).getByRole('button',{name:'Job Post',exact:true}).click();
- await page.locator('.ejp-grid').waitFor();
- assert.equal(await page.locator('.ejp-current-field').count(),0);
- assert.ok(await page.locator('.ejp-grid input').count()>8);
- await page.screenshot({path:shot('job-post.png')});
- await page.goto(base+'/jobs');await page.locator('.public-job-card').first().waitFor();
- assert.equal(await page.locator('.listing-ad-rail,.site-theme-toggle').count(),0);
- await page.screenshot({path:shot('jobs.png')});
- await page.setViewportSize({width:390,height:844});await page.reload();await page.locator('.public-job-card').first().waitFor();
- assert.equal(await page.locator('.site-theme-toggle').count(),0);
- await employer.context.close();
- const candidate=await open('candidate','/dashboard');
- await candidate.page.locator('.candidate-profile-card').waitFor();
- assert.equal(await candidate.page.locator('.dashboard-overview,.site-theme-toggle,.dashboard-collapse').count(),0);
- await candidate.page.screenshot({path:shot('candidate-profile.png')});
- await candidate.context.close();
- assert.deepEqual(errors,[]);
- console.log('Restored layout checks passed: original dashboard/profile entry, no overview/collapse/ads/theme toggle, full job form, legacy dark preference cleared, wide-screen sidebar and page overflow.');
-}finally{await browser.close();}
+  const employer = await open("employer", "/employer-dashboard");
+  const page = employer.page;
+  await page.locator(".employer-profile-view").waitFor();
+  assert.equal(
+    await page.locator(".site-theme-toggle,.dashboard-overview,.dashboard-collapse").count(),
+    0,
+  );
+  assert.equal(await page.locator(".listing-ad-rail").count(), 0);
+  await page.evaluate(() => {
+    localStorage.setItem("hrwala-theme", "dark");
+    document.documentElement.dataset.theme = "dark";
+  });
+  await page.reload();
+  await page.locator(".employer-profile-view").waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem("hrwala-theme")), null);
+  await page.setViewportSize({ width: 1917, height: 1000 });
+  assert.ok(
+    await page.locator(".dashboard-sidebar").evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+  );
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  );
+  await page.screenshot({ path: shot("employer-dashboard.png") });
+  await page
+    .getByRole("navigation", { name: "Dashboard navigation" })
+    .getByRole("button", { name: "Job Post", exact: true })
+    .click();
+  await page.locator(".ejp-grid").waitFor();
+  assert.equal(await page.locator(".ejp-current-field").count(), 0);
+  assert.ok((await page.locator(".ejp-grid input").count()) > 8);
+  await page.screenshot({ path: shot("job-post.png") });
+  await page.goto(base + "/jobs");
+  await page.locator(".public-job-card").first().waitFor();
+  assert.equal(await page.locator(".listing-ad-rail,.site-theme-toggle").count(), 0);
+  await page.screenshot({ path: shot("jobs.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.locator(".public-job-card").first().waitFor();
+  assert.equal(await page.locator(".site-theme-toggle").count(), 0);
+  await employer.context.close();
+  const candidate = await open("candidate", "/dashboard");
+  await candidate.page.locator(".candidate-profile-card").waitFor();
+  assert.equal(
+    await candidate.page
+      .locator(".dashboard-overview,.site-theme-toggle,.dashboard-collapse")
+      .count(),
+    0,
+  );
+  await candidate.page.screenshot({ path: shot("candidate-profile.png") });
+  await candidate.context.close();
+  assert.deepEqual(errors, []);
+  console.log(
+    "Restored layout checks passed: original dashboard/profile entry, no overview/collapse/ads/theme toggle, full job form, legacy dark preference cleared, wide-screen sidebar and page overflow.",
+  );
+} finally {
+  await browser.close();
+}

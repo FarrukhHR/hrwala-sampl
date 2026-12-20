@@ -1,10 +1,31 @@
-import {getVerifiedAuthUser,hasStoredAuthSession} from "./auth-session";
+import { getVerifiedAuthUser, hasStoredAuthSession } from "./auth-session";
 import { professionalCompanyOverview } from "./company-overview";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
 import JobPreviewSheet from "./JobPreviewSheet";
-import { jobFromRecord, updatePublishedJob, deletePublishedJob, readCachedEmployerJobs, readCachedRemoteApplications } from "./live-jobs";
-import { publishJob, migrateLocalJobs, loadEmployerJobs, loadRemoteApplications, setPublishedJobStatus, setRemoteApplicationStatus } from './live-jobs';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ChangeEvent } from "react";
+import {
+  jobFromRecord,
+  updatePublishedJob,
+  deletePublishedJob,
+  readCachedEmployerJobs,
+  readCachedRemoteApplications,
+} from "./live-jobs";
+import {
+  publishJob,
+  migrateLocalJobs,
+  loadEmployerJobs,
+  loadRemoteApplications,
+  setPublishedJobStatus,
+  setRemoteApplicationStatus,
+} from "./live-jobs";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ChangeEvent,
+} from "react";
 import SiteHeader from "../SiteHeader";
 import { isUnreadMessage } from "./message-read-state";
 import { supabase, authStorageKey } from "../supabase";
@@ -49,14 +70,19 @@ import {
 } from "./messages";
 import { formatInternationalPhone, countryCodeForPhone, profileCities } from "./personal-details";
 import InternationalPhoneInput, { isValidInternationalPhone } from "./InternationalPhoneInput";
-import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile, normalizeSquareImage } from "./profile-photo";
+import {
+  loadProfilePhoto,
+  profilePhotoUrl,
+  storeProfilePhoto,
+  dataUrlToFile,
+  normalizeSquareImage,
+} from "./profile-photo";
 import SquareImageEditor from "./SquareImageEditor";
 import { loadOwnEmployerProfile, syncEmployerProfile } from "./live-employers";
 import { listCandidateDirectory } from "./live-candidates";
 import { notificationEnabled, playNotificationSound } from "./notifications";
 import SearchableSelect from "./SearchableSelect";
 import DashboardNavIcon from "./DashboardNavIcon";
-
 
 import TeamNotifications, { useTeamNotifications } from "./TeamNotifications";
 const assets = "/assets/portal-account/";
@@ -122,10 +148,11 @@ const sectorOptions = [
 ] as const;
 
 function formatNTN(value: string) {
-  const characters = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-  return characters.length > 7
-    ? `${characters.slice(0, 7)}-${characters.slice(7)}`
-    : characters;
+  const characters = value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 8);
+  return characters.length > 7 ? `${characters.slice(0, 7)}-${characters.slice(7)}` : characters;
 }
 
 type EmployerDraft = {
@@ -170,8 +197,14 @@ function readEmployerDraft(): EmployerDraft {
     const merged = { ...emptyDraft, ...(raw && typeof raw === "object" ? raw : {}) };
     return {
       ...merged,
-      contact: formatInternationalPhone(merged.contact || "", merged.contactCountry || merged.country || "PK"),
-      whatsapp: formatInternationalPhone(merged.whatsapp || "", merged.whatsappCountry || merged.country || "PK"),
+      contact: formatInternationalPhone(
+        merged.contact || "",
+        merged.contactCountry || merged.country || "PK",
+      ),
+      whatsapp: formatInternationalPhone(
+        merged.whatsapp || "",
+        merged.whatsappCountry || merged.country || "PK",
+      ),
       ntn: formatNTN(merged.ntn || ""),
     };
   } catch {
@@ -227,19 +260,31 @@ export default function EmployerDashboard() {
       hasCurrentEmployerProfileCache(initialDraft) &&
       sessionStorage.getItem("hrwala-employer-profile-mode") !== "edit",
   );
-  const [profileReady, setProfileReady] = useState(() => hasCurrentEmployerProfileCache(initialDraft));
+  const [profileReady, setProfileReady] = useState(() =>
+    hasCurrentEmployerProfileCache(initialDraft),
+  );
   const [profileLoadError, setProfileLoadError] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [logoEditorOpen, setLogoEditorOpen] = useState(false);
   const [logoSourceFile, setLogoSourceFile] = useState<File | null>(null);
-  const [logoSourceUrl, setLogoSourceUrl] = useState('');
-  useEffect(()=>{
-    let active=true;setLogoSourceUrl('');setLogoSourceFile(null);
-    const owner=draft.accountEmail || draft.email;
-    if(owner)void loadProfilePhoto(`employer-logo-original:${owner}`).then(blob=>blob?profilePhotoUrl(blob):'').then(url=>{if(active)setLogoSourceUrl(url);}).catch(()=>{});
-    return()=>{active=false;};
-  },[draft.accountEmail,draft.email]);
+  const [logoSourceUrl, setLogoSourceUrl] = useState("");
+  useEffect(() => {
+    let active = true;
+    setLogoSourceUrl("");
+    setLogoSourceFile(null);
+    const owner = draft.accountEmail || draft.email;
+    if (owner)
+      void loadProfilePhoto(`employer-logo-original:${owner}`)
+        .then((blob) => (blob ? profilePhotoUrl(blob) : ""))
+        .then((url) => {
+          if (active) setLogoSourceUrl(url);
+        })
+        .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [draft.accountEmail, draft.email]);
   const [bannerUrl, setBannerUrl] = useState("");
   const [logoBusy, setLogoBusy] = useState(false);
   const [bannerBusy, setBannerBusy] = useState(false);
@@ -257,10 +302,12 @@ export default function EmployerDashboard() {
     if (!hasCurrentEmployerProfileCache(initialDraft)) return [];
     const company = initialDraft.companyName.trim().toLowerCase();
     if (!company) return [];
-    return readEmployerJobs().filter(job => job.companyName.trim().toLowerCase() === company);
+    return readEmployerJobs().filter((job) => job.companyName.trim().toLowerCase() === company);
   });
   const [jobsLoading, setJobsLoading] = useState(() => readCachedEmployerJobs().length === 0);
-  const [applications, setApplications] = useState<JobApplication[]>(() => readCachedRemoteApplications());
+  const [applications, setApplications] = useState<JobApplication[]>(() =>
+    readCachedRemoteApplications(),
+  );
   const [applicationsError, setApplicationsError] = useState("");
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
@@ -269,9 +316,13 @@ export default function EmployerDashboard() {
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
   const [messageToast, setMessageToast] = useState<IncomingMessageToast | null>(null);
-  const [remoteAppsReady, setRemoteAppsReady] = useState(() => readCachedRemoteApplications().length > 0);
+  const [remoteAppsReady, setRemoteAppsReady] = useState(
+    () => readCachedRemoteApplications().length > 0,
+  );
 
-  useEffect(()=>{document.querySelector(".dashboard-content-transition")?.scrollTo({top:0,behavior:"auto"});},[activeSection]);
+  useEffect(() => {
+    document.querySelector(".dashboard-content-transition")?.scrollTo({ top: 0, behavior: "auto" });
+  }, [activeSection]);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
@@ -304,7 +355,12 @@ export default function EmployerDashboard() {
       setActiveSection(target);
     };
     const initTarget = sectionFromSearch(window.location.search);
-    if (!isProfileComplete && new URLSearchParams(window.location.search).has("tab") && initTarget > 0 && initTarget < 5) {
+    if (
+      !isProfileComplete &&
+      new URLSearchParams(window.location.search).has("tab") &&
+      initTarget > 0 &&
+      initTarget < 5
+    ) {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
@@ -315,7 +371,11 @@ export default function EmployerDashboard() {
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !mobileMenu.current?.contains(event.target) && mobileMenu.current) {
+      if (
+        event.target instanceof Node &&
+        !mobileMenu.current?.contains(event.target) &&
+        mobileMenu.current
+      ) {
         mobileMenu.current.open = false;
       }
     }
@@ -338,28 +398,38 @@ export default function EmployerDashboard() {
     // Fast initial preview from local IndexedDB when this device already has the current user's cache.
     if (hasCurrentEmployerProfileCache(initialDraft)) {
       const ownerKeys = Array.from(
-        new Set([initialDraft.email, initialDraft.accountEmail].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+        new Set(
+          [initialDraft.email, initialDraft.accountEmail]
+            .map((v) => (v || "").trim().toLowerCase())
+            .filter(Boolean),
+        ),
       );
       void (async () => {
         for (const email of ownerKeys) {
           const logo = await loadProfilePhoto(`employer-logo:${email}`).catch(() => undefined);
           if (logo && active) {
             const url = await profilePhotoUrl(logo).catch(() => "");
-            if (url && active) { setLogoUrl(prev => prev || url); break; }
+            if (url && active) {
+              setLogoUrl((prev) => prev || url);
+              break;
+            }
           }
         }
         for (const email of ownerKeys) {
           const banner = await loadProfilePhoto(`employer-banner:${email}`).catch(() => undefined);
           if (banner && active) {
             const url = await profilePhotoUrl(banner).catch(() => "");
-            if (url && active) { setBannerUrl(prev => prev || url); break; }
+            if (url && active) {
+              setBannerUrl((prev) => prev || url);
+              break;
+            }
           }
         }
       })();
     }
 
     const stored = readEmployerDraft();
-    void getVerifiedAuthUser().then(async user => {
+    void getVerifiedAuthUser().then(async (user) => {
       if (!active) return;
       if (user) {
         const verification = await verifyDashboardSessionRole(user, "employer");
@@ -374,7 +444,6 @@ export default function EmployerDashboard() {
         const ownStored: Partial<EmployerDraft> =
           storedOwner && storedOwner === authEmail ? stored : {};
         try {
-
           const remote = await loadOwnEmployerProfile(user.id);
           if (!active) return;
           const meta = user.user_metadata as Record<string, unknown> | undefined;
@@ -422,7 +491,11 @@ export default function EmployerDashboard() {
           };
 
           const cacheEmails = Array.from(
-            new Set([nextDraft.email, authEmail].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+            new Set(
+              [nextDraft.email, authEmail]
+                .map((v) => (v || "").trim().toLowerCase())
+                .filter(Boolean),
+            ),
           );
 
           let resolvedLogo = remote?.logo_data || "";
@@ -430,12 +503,16 @@ export default function EmployerDashboard() {
             const logoFile = dataUrlToFile(resolvedLogo, "employer-logo");
             if (logoFile) {
               await Promise.all(
-                cacheEmails.map(email => storeProfilePhoto(`employer-logo:${email}`, logoFile).catch(() => {})),
+                cacheEmails.map((email) =>
+                  storeProfilePhoto(`employer-logo:${email}`, logoFile).catch(() => {}),
+                ),
               );
             }
           } else if (!resolvedLogo) {
             for (const email of cacheEmails) {
-              const localLogo = await loadProfilePhoto(`employer-logo:${email}`).catch(() => undefined);
+              const localLogo = await loadProfilePhoto(`employer-logo:${email}`).catch(
+                () => undefined,
+              );
               if (localLogo) {
                 resolvedLogo = await profilePhotoUrl(localLogo).catch(() => "");
                 if (resolvedLogo) break;
@@ -443,17 +520,24 @@ export default function EmployerDashboard() {
             }
           }
 
-          let resolvedBanner = typeof remotePayload.bannerUrl === "string" ? remotePayload.bannerUrl : nextDraft.bannerUrl || "";
+          let resolvedBanner =
+            typeof remotePayload.bannerUrl === "string"
+              ? remotePayload.bannerUrl
+              : nextDraft.bannerUrl || "";
           if (resolvedBanner.startsWith("data:image/")) {
             const bannerFile = dataUrlToFile(resolvedBanner, "employer-banner");
             if (bannerFile) {
               await Promise.all(
-                cacheEmails.map(email => storeProfilePhoto(`employer-banner:${email}`, bannerFile).catch(() => {})),
+                cacheEmails.map((email) =>
+                  storeProfilePhoto(`employer-banner:${email}`, bannerFile).catch(() => {}),
+                ),
               );
             }
           } else if (!resolvedBanner) {
             for (const email of cacheEmails) {
-              const localBanner = await loadProfilePhoto(`employer-banner:${email}`).catch(() => undefined);
+              const localBanner = await loadProfilePhoto(`employer-banner:${email}`).catch(
+                () => undefined,
+              );
               if (localBanner) {
                 resolvedBanner = await profilePhotoUrl(localBanner).catch(() => "");
                 if (resolvedBanner) break;
@@ -527,10 +611,15 @@ export default function EmployerDashboard() {
     const syncApps = () => {
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       const request = ++version;
-      if (active) void loadRemoteApplications().then(apps => { if(active && request === version) setApplications(apps); }).catch(() => {});
+      if (active)
+        void loadRemoteApplications()
+          .then((apps) => {
+            if (active && request === version) setApplications(apps);
+          })
+          .catch(() => {});
     };
     const syncSelfPhoto = () => {
-      void loadSelfCandidatePhoto().then(url => {
+      void loadSelfCandidatePhoto().then((url) => {
         if (active) setSelfPhotoUrl(url);
       });
     };
@@ -590,7 +679,10 @@ export default function EmployerDashboard() {
           migrated = true;
           void migrateLocalJobs(readEmployerJobs()).catch(() => {});
         }
-        const [jobsResult, appsResult] = await Promise.allSettled([loadEmployerJobs(), loadRemoteApplications()]);
+        const [jobsResult, appsResult] = await Promise.allSettled([
+          loadEmployerJobs(),
+          loadRemoteApplications(),
+        ]);
         if (active) {
           if (jobsResult.status === "fulfilled") {
             setPostedJobs(jobsResult.value);
@@ -598,10 +690,10 @@ export default function EmployerDashboard() {
           if (appsResult.status === "fulfilled") {
             setApplicationsError("");
             const apps = appsResult.value;
-            const currentIds = new Set(apps.map(app => app.id));
+            const currentIds = new Set(apps.map((app) => app.id));
             const previousIds = knownApplicationIds.current;
             const newest = previousIds
-              ? apps.find(app => !previousIds.has(app.id) && app.status === "Applied")
+              ? apps.find((app) => !previousIds.has(app.id) && app.status === "Applied")
               : null;
             if (newest && notificationEnabled("employer", "applications")) {
               void playNotificationSound("employer", "applications");
@@ -621,18 +713,28 @@ export default function EmployerDashboard() {
             setApplications(apps);
             setRemoteAppsReady(true);
           } else {
-            setApplicationsError(applicationsRef.current.length ? "" : "Candidates could not be loaded. Please try again.");
+            setApplicationsError(
+              applicationsRef.current.length
+                ? ""
+                : "Candidates could not be loaded. Please try again.",
+            );
           }
           setJobsLoading(false);
         }
       } catch {
         // Keep currently loaded jobs & candidates intact during transient network interruptions.
         if (active) setJobsLoading(false);
-      } finally { busy = false; }
+      } finally {
+        busy = false;
+      }
     }
     void sync();
-    const interval = window.setInterval(() => { if (!document.hidden && navigator.onLine !== false) void sync(); }, 30000);
-    const refresh = () => { if (navigator.onLine !== false) void sync(); };
+    const interval = window.setInterval(() => {
+      if (!document.hidden && navigator.onLine !== false) void sync();
+    }, 30000);
+    const refresh = () => {
+      if (navigator.onLine !== false) void sync();
+    };
     const applicationsChannel = supabase
       .channel(`hrwala-employer-applications-${crypto.randomUUID()}`)
       .on(
@@ -649,17 +751,17 @@ export default function EmployerDashboard() {
         () => void sync(),
       )
       .subscribe();
-    window.addEventListener('online', refresh);
-    window.addEventListener('focus', refresh);
-    window.addEventListener('hrwala-jobs-updated', refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("hrwala-jobs-updated", refresh);
     return () => {
       active = false;
       clearInterval(interval);
       void supabase.removeChannel(applicationsChannel);
       void supabase.removeChannel(employerJobsChannel);
-      window.removeEventListener('online', refresh);
-      window.removeEventListener('focus', refresh);
-      window.removeEventListener('hrwala-jobs-updated', refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("hrwala-jobs-updated", refresh);
     };
   }, [savedProfile.email]);
 
@@ -671,7 +773,7 @@ export default function EmployerDashboard() {
       return;
     }
     const seenAt = localStorage.getItem(key) || "";
-    const hasNew = applications.some(app =>
+    const hasNew = applications.some((app) =>
       seenAt ? Boolean(app.appliedAt && app.appliedAt > seenAt) : app.status === "Applied",
     );
     setCandidatesUnread(hasNew);
@@ -698,29 +800,34 @@ export default function EmployerDashboard() {
       }
       busy = true;
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
         const userId = user?.id || "";
-        const msgs = await loadMessages(currentApps.map(a => a.id));
+        const msgs = await loadMessages(currentApps.map((a) => a.id));
         if (!active || !userId) return;
 
         let readMap: Record<string, string> = {};
         try {
-          readMap = JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}") as Record<string, string>;
+          readMap = JSON.parse(localStorage.getItem("hrwala-read-messages") || "{}") as Record<
+            string,
+            string
+          >;
         } catch {}
 
-        const latestByApp = new Map<string, typeof msgs[number]>();
+        const latestByApp = new Map<string, (typeof msgs)[number]>();
         for (const m of msgs) latestByApp.set(m.applicationId, m);
 
         let hasUnread = false;
         for (const [appId, latest] of latestByApp) {
-          if (isUnreadMessage(latest,userId,readMap)) {
+          if (isUnreadMessage(latest, userId, readMap)) {
             hasUnread = true;
             break;
           }
         }
         setMessagesUnread(hasUnread);
 
-        const currentIds = new Set(msgs.map(m => m.id));
+        const currentIds = new Set(msgs.map((m) => m.id));
         if (!knownMessageIds.current) {
           knownMessageIds.current = currentIds;
         } else {
@@ -728,7 +835,7 @@ export default function EmployerDashboard() {
           for (const id of currentIds) knownMessageIds.current.add(id);
           const notifiedIds = readNotifiedMessageIds(userId);
           const incoming = msgs.filter(
-            m =>
+            (m) =>
               !previousIds.has(m.id) &&
               m.senderId !== userId &&
               !notifiedIds.has(m.id) &&
@@ -737,14 +844,20 @@ export default function EmployerDashboard() {
           );
           const newest = incoming[incoming.length - 1];
           const prefs = readEmployerPrefs();
-          if (newest && activeSectionRef.current !== 4 && prefs.candidateMessages && prefs.conversationNotifications) {
+          if (
+            newest &&
+            activeSectionRef.current !== 4 &&
+            prefs.candidateMessages &&
+            prefs.conversationNotifications
+          ) {
             markMessageNotified(userId, newest.id);
-            const app = currentApps.find(a => a.id === newest.applicationId);
+            const app = currentApps.find((a) => a.id === newest.applicationId);
             let candidatePhoto = app?.avatarUrl || app?.profile?.photoUrl || "";
             if (!candidatePhoto && app?.candidateEmail) {
               const dir = await listCandidateDirectory().catch(() => []);
               const targetEmail = app.candidateEmail.toLowerCase();
-              candidatePhoto = dir.find(c => c.email.toLowerCase() === targetEmail)?.photoUrl || "";
+              candidatePhoto =
+                dir.find((c) => c.email.toLowerCase() === targetEmail)?.photoUrl || "";
             }
             if (!active) return;
             setMessageToast({
@@ -772,8 +885,9 @@ export default function EmployerDashboard() {
     void checkMessages();
     const unsubscribe = subscribeMessages(() => void checkMessages());
     const onRead = (event: Event) => {
-      const detail = (event as CustomEvent<{mode?:string;unread?:boolean}>).detail;
-      if (detail?.mode === "employer" && typeof detail.unread === "boolean") setMessagesUnread(detail.unread);
+      const detail = (event as CustomEvent<{ mode?: string; unread?: boolean }>).detail;
+      if (detail?.mode === "employer" && typeof detail.unread === "boolean")
+        setMessagesUnread(detail.unread);
       void checkMessages();
     };
     window.addEventListener("hrwala-messages-read", onRead);
@@ -862,7 +976,7 @@ export default function EmployerDashboard() {
   async function handleJobPosted(job: PostedJobRecord) {
     if (editJob?.id === job.id) await updatePublishedJob(job);
     else await publishJob(job);
-    const next = [job, ...postedJobs.filter(existing=>existing.id!==job.id)];
+    const next = [job, ...postedJobs.filter((existing) => existing.id !== job.id)];
     writeEmployerJobs(next);
     setPostedJobs(next);
   }
@@ -870,32 +984,55 @@ export default function EmployerDashboard() {
   async function handleJobStatusChange(jobId: string, nextStatus: "Open" | "Closed") {
     try {
       await setPublishedJobStatus(jobId, nextStatus);
-      setPostedJobs(current=>{
-        const next=current.map(job=>job.id===jobId?{...job,status:nextStatus}:job);
-        writeEmployerJobs(next);return next;
+      setPostedJobs((current) => {
+        const next = current.map((job) =>
+          job.id === jobId ? { ...job, status: nextStatus } : job,
+        );
+        writeEmployerJobs(next);
+        return next;
       });
-    } catch(error) {
-      setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update job.'});
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: error instanceof Error ? error.message : "Unable to update job.",
+      });
       throw error;
     }
   }
 
-  async function handleJobDelete(jobId:string) {
+  async function handleJobDelete(jobId: string) {
     try {
       await deletePublishedJob(jobId);
-      setPostedJobs(current=>{const next=current.filter(job=>job.id!==jobId);writeEmployerJobs(next);return next;});
-      setNotice({error:false,text:"Job deleted."});
-    } catch(error) {
-      setNotice({error:true,text:error instanceof Error ? error.message : "Unable to delete this job."});
+      setPostedJobs((current) => {
+        const next = current.filter((job) => job.id !== jobId);
+        writeEmployerJobs(next);
+        return next;
+      });
+      setNotice({ error: false, text: "Job deleted." });
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: error instanceof Error ? error.message : "Unable to delete this job.",
+      });
       throw error;
     }
   }
 
-  async function handleApplicationStatusChange(applicationId: string, nextStatus: ApplicationStatus) {
+  async function handleApplicationStatusChange(
+    applicationId: string,
+    nextStatus: ApplicationStatus,
+  ) {
     try {
       await setRemoteApplicationStatus(applicationId, nextStatus);
-      setApplications(current => current.map(app => app.id === applicationId ? {...app,status:nextStatus} : app));
-    } catch(error) { setNotice({error:true,text:error instanceof Error ? error.message : 'Unable to update application.'}); }
+      setApplications((current) =>
+        current.map((app) => (app.id === applicationId ? { ...app, status: nextStatus } : app)),
+      );
+    } catch (error) {
+      setNotice({
+        error: true,
+        text: error instanceof Error ? error.message : "Unable to update application.",
+      });
+    }
   }
 
   function openJobCandidates(job: PostedJobRecord, newOnly = false) {
@@ -914,12 +1051,20 @@ export default function EmployerDashboard() {
     if (mobileMenu.current) mobileMenu.current.open = false;
   }
 
-  function formattedFieldHandlers(fieldName: "contact" | "whatsapp" | "ntn", formatter: (value: string) => string) {
+  function formattedFieldHandlers(
+    fieldName: "contact" | "whatsapp" | "ntn",
+    formatter: (value: string) => string,
+  ) {
     return {
       onKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => {
         const field = event.currentTarget;
         const start = field.selectionStart;
-        if (event.key === "Backspace" && start && start === field.selectionEnd && /[ -]/.test(field.value[start - 1])) {
+        if (
+          event.key === "Backspace" &&
+          start &&
+          start === field.selectionEnd &&
+          /[ -]/.test(field.value[start - 1])
+        ) {
           field.setSelectionRange(Math.max(0, start - 2), start);
         }
       },
@@ -929,7 +1074,7 @@ export default function EmployerDashboard() {
         const caret = field.selectionStart;
         const digitsBefore = caret === null ? 0 : raw.slice(0, caret).replace(/\D/g, "").length;
         const value = formatter(raw);
-        setDraft(current => ({ ...current, [fieldName]: value }));
+        setDraft((current) => ({ ...current, [fieldName]: value }));
         if (caret !== null) {
           requestAnimationFrame(() => {
             let position = 0;
@@ -961,7 +1106,7 @@ export default function EmployerDashboard() {
     setBusy(true);
     try {
       if (kind === "logo") {
-        const squareFile = await normalizeSquareImage(file,1200,false);
+        const squareFile = await normalizeSquareImage(file, 1200, false);
         setLogoSourceFile(file);
         setLogoSourceUrl(await profilePhotoUrl(file));
         setLogoUrl(await profilePhotoUrl(squareFile));
@@ -969,10 +1114,16 @@ export default function EmployerDashboard() {
         return;
       }
       const cacheEmails = Array.from(
-        new Set([draft.email, draft.accountEmail, "default"].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+        new Set(
+          [draft.email, draft.accountEmail, "default"]
+            .map((v) => (v || "").trim().toLowerCase())
+            .filter(Boolean),
+        ),
       );
       await Promise.all(
-        cacheEmails.map(email => storeProfilePhoto(`employer-${kind}:${email}`, file).catch(() => {})),
+        cacheEmails.map((email) =>
+          storeProfilePhoto(`employer-${kind}:${email}`, file).catch(() => {}),
+        ),
       );
       const nextPreviewUrl = await profilePhotoUrl(file);
       setPreview(nextPreviewUrl);
@@ -982,7 +1133,10 @@ export default function EmployerDashboard() {
         setSavedProfile(updatedProfile);
       }
     } catch {
-      setNotice({ error: true, text: `Your company ${kind} could not be saved. Please try again.` });
+      setNotice({
+        error: true,
+        text: `Your company ${kind} could not be saved. Please try again.`,
+      });
     } finally {
       setBusy(false);
     }
@@ -993,14 +1147,18 @@ export default function EmployerDashboard() {
     setNotice(null);
 
     const trimmedCompany = draft.companyName.trim();
-    const formattedContact = formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK");
+    const formattedContact = formatInternationalPhone(
+      draft.contact || "",
+      draft.contactCountry || draft.country || "PK",
+    );
     const trimmedEmail = draft.email.trim();
     const formattedNtn = formatNTN(draft.ntn || "");
     const trimmedAddress = draft.address.trim();
     const trimmedWebsite = draft.website.trim();
     const trimmedOverview = professionalCompanyOverview(draft);
     if (draft.whatsapp && !isValidInternationalPhone(draft.whatsapp)) {
-      setNotice({ error: true, text: "Enter a valid international WhatsApp number." }); return;
+      setNotice({ error: true, text: "Enter a valid international WhatsApp number." });
+      return;
     }
 
     if (!trimmedCompany) {
@@ -1021,7 +1179,10 @@ export default function EmployerDashboard() {
       return;
     }
     if (formattedNtn && !/^[A-Z0-9]{7}(-[A-Z0-9])?$/.test(formattedNtn)) {
-      setNotice({ error: true, text: "Enter a 7-character NTN, optionally followed by a check character." });
+      setNotice({
+        error: true,
+        text: "Enter a 7-character NTN, optionally followed by a check character.",
+      });
       return;
     }
     if (!draft.sector.trim()) {
@@ -1041,18 +1202,27 @@ export default function EmployerDashboard() {
       return;
     }
     if (!logoUrl) {
-      setNotice({ error: true, text: "Please upload your company logo before creating your profile." });
+      setNotice({
+        error: true,
+        text: "Please upload your company logo before creating your profile.",
+      });
       return;
     }
     if (!bannerUrl) {
-      setNotice({ error: true, text: "Please upload your company banner before creating your profile." });
+      setNotice({
+        error: true,
+        text: "Please upload your company banner before creating your profile.",
+      });
       return;
     }
     const snapshot: EmployerDraft = {
       ...draft,
       companyName: trimmedCompany,
       contact: formattedContact,
-      whatsapp: formatInternationalPhone(draft.whatsapp || "", draft.whatsappCountry || draft.country || "PK"),
+      whatsapp: formatInternationalPhone(
+        draft.whatsapp || "",
+        draft.whatsappCountry || draft.country || "PK",
+      ),
       email: trimmedEmail,
       ntn: formattedNtn,
       address: trimmedAddress,
@@ -1063,13 +1233,23 @@ export default function EmployerDashboard() {
     let resolvedLogoUrl = logoUrl;
     try {
       if (pendingLogoFile) {
-        if(logoSourceFile)await storeProfilePhoto(`employer-logo-original:${snapshot.accountEmail || snapshot.email}`,logoSourceFile).catch(()=>{});
+        if (logoSourceFile)
+          await storeProfilePhoto(
+            `employer-logo-original:${snapshot.accountEmail || snapshot.email}`,
+            logoSourceFile,
+          ).catch(() => {});
         setLogoBusy(true);
         const logoEmails = Array.from(
-          new Set([snapshot.email, snapshot.accountEmail, "default"].map(v => (v || "").trim().toLowerCase()).filter(Boolean)),
+          new Set(
+            [snapshot.email, snapshot.accountEmail, "default"]
+              .map((v) => (v || "").trim().toLowerCase())
+              .filter(Boolean),
+          ),
         );
         await Promise.all(
-          logoEmails.map(email => storeProfilePhoto(`employer-logo:${email}`, pendingLogoFile).catch(() => {})),
+          logoEmails.map((email) =>
+            storeProfilePhoto(`employer-logo:${email}`, pendingLogoFile).catch(() => {}),
+          ),
         );
         resolvedLogoUrl = await profilePhotoUrl(pendingLogoFile);
         setLogoUrl(resolvedLogoUrl);
@@ -1123,25 +1303,50 @@ export default function EmployerDashboard() {
               <span className="dashboard-menu-current">
                 <strong>{activeSection === -1 ? "Dashboard" : sidebarItems[activeSection]}</strong>
               </span>
-              <svg className="dashboard-menu-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                className="dashboard-menu-chevron"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
             <div className="dashboard-menu-panel">
-              {sidebarDisplayOrder.map(index => {
+              {sidebarDisplayOrder.map((index) => {
                 const item = sidebarItems[index];
-                const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
-                const hasDot = (index === 11 && teamNotifications.unread) || (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
+                const isLocked =
+                  (!isProfileComplete && index > 0 && index < 5) ||
+                  (index === 3 && !candidateAccessEnabled);
+                const hasDot =
+                  (index === 11 && teamNotifications.unread) ||
+                  (index === 3 && candidatesUnread) ||
+                  (index === 4 && messagesUnread) ||
+                  (index === 8 && helpUnread);
                 return (
                   <button
                     key={item}
                     type="button"
                     disabled={isLocked}
-                    title={isLocked ? (index === 3 ? "Post at least one job to unlock candidate search" : "Complete Company Profile to unlock") : item}
-                  aria-label={item}
+                    title={
+                      isLocked
+                        ? index === 3
+                          ? "Post at least one job to unlock candidate search"
+                          : "Complete Company Profile to unlock"
+                        : item
+                    }
+                    aria-label={item}
                     className={index === activeSection ? "is-active" : ""}
                     aria-current={index === activeSection ? "page" : undefined}
-                    onClick={() => { if (index === 1) { setEditJob(null);setNewPostVersion(version=>version+1); } selectSection(index); }}
+                    onClick={() => {
+                      if (index === 1) {
+                        setEditJob(null);
+                        setNewPostVersion((version) => version + 1);
+                      }
+                      selectSection(index);
+                    }}
                   >
                     <span className="dashboard-nav-label">
                       <DashboardNavIcon item={item} />
@@ -1149,9 +1354,18 @@ export default function EmployerDashboard() {
                       {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
                     </span>
                     {index === activeSection ? (
-                      <span className="dashboard-menu-check" aria-hidden="true">&#10003;</span>
+                      <span className="dashboard-menu-check" aria-hidden="true">
+                        &#10003;
+                      </span>
                     ) : isLocked ? (
-                      <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                      <svg
+                        className="dashboard-lock-icon"
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                      >
                         <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
                         <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" />
                       </svg>
@@ -1163,17 +1377,33 @@ export default function EmployerDashboard() {
           </details>
 
           <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
-            <span className="dashboard-sidebar-indicator" ref={sidebarIndicatorRef} aria-hidden="true" />
-            {sidebarDisplayOrder.map(index => {
+            <span
+              className="dashboard-sidebar-indicator"
+              ref={sidebarIndicatorRef}
+              aria-hidden="true"
+            />
+            {sidebarDisplayOrder.map((index) => {
               const item = sidebarItems[index];
-              const isLocked = (!isProfileComplete && index > 0 && index < 5) || (index === 3 && !candidateAccessEnabled);
-              const hasDot = (index === 11 && teamNotifications.unread) || (index === 3 && candidatesUnread) || (index === 4 && messagesUnread) || (index === 8 && helpUnread);
+              const isLocked =
+                (!isProfileComplete && index > 0 && index < 5) ||
+                (index === 3 && !candidateAccessEnabled);
+              const hasDot =
+                (index === 11 && teamNotifications.unread) ||
+                (index === 3 && candidatesUnread) ||
+                (index === 4 && messagesUnread) ||
+                (index === 8 && helpUnread);
               return (
                 <button
                   key={item}
                   type="button"
                   disabled={isLocked}
-                  title={isLocked ? (index === 3 ? "Post at least one job to unlock candidate search" : "Complete Company Profile to unlock") : item}
+                  title={
+                    isLocked
+                      ? index === 3
+                        ? "Post at least one job to unlock candidate search"
+                        : "Complete Company Profile to unlock"
+                      : item
+                  }
                   aria-label={item}
                   className={index === activeSection ? "is-active" : ""}
                   aria-current={index === activeSection ? "page" : undefined}
@@ -1185,7 +1415,14 @@ export default function EmployerDashboard() {
                     {hasDot && <span className="dashboard-nav-dot" aria-label="New activity" />}
                   </span>
                   {isLocked ? (
-                    <svg className="dashboard-lock-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <svg
+                      className="dashboard-lock-icon"
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    >
                       <rect x="3.5" y="7" width="9" height="7" rx="1.5" />
                       <path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" />
                     </svg>
@@ -1197,7 +1434,33 @@ export default function EmployerDashboard() {
         </aside>
 
         <div className="dashboard-content-transition" data-section={activeSection}>
-          {(activeSection === 2 || activeSection === 3) && !applications.length && applicationsError && <div className="employer-applications-error" role="alert"><p>{applicationsError}</p><button type="button" onClick={() => { setApplicationsError(""); void loadRemoteApplications().then(apps => { setApplications(apps); setRemoteAppsReady(true); }).catch(() => setApplicationsError(applicationsRef.current.length ? "" : "Candidates could not be loaded. Please try again.")); }}>Retry loading candidates</button></div>}
+          {(activeSection === 2 || activeSection === 3) &&
+            !applications.length &&
+            applicationsError && (
+              <div className="employer-applications-error" role="alert">
+                <p>{applicationsError}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApplicationsError("");
+                    void loadRemoteApplications()
+                      .then((apps) => {
+                        setApplications(apps);
+                        setRemoteAppsReady(true);
+                      })
+                      .catch(() =>
+                        setApplicationsError(
+                          applicationsRef.current.length
+                            ? ""
+                            : "Candidates could not be loaded. Please try again.",
+                        ),
+                      );
+                  }}
+                >
+                  Retry loading candidates
+                </button>
+              </div>
+            )}
           <div
             className={`dashboard-content-panel${activeSection === 0 ? " is-active" : ""}`}
             aria-hidden={activeSection !== 0}
@@ -1227,236 +1490,350 @@ export default function EmployerDashboard() {
                 }
               />
             ) : (
-            <section className="employer-profile-section" aria-label="Company Profile">
-              <h2>{isEditMode ? "Edit Profile" : "Create Profile"}</h2>
-              <form className="employer-profile-form" onSubmit={saveCompanyProfile}>
-                <div className="employer-form-layout">
-                  <div className="employer-fields">
-                    <label className="dashboard-field">
-                      <span>Company Name<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <input
-                        type="text"
-                        name="companyName"
-                        value={draft.companyName}
-                        placeholder="Enter company name"
-                        required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, companyName: event.target.value }))
-                        }
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>Contact #<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <InternationalPhoneInput
-                        name="contact"
-                        value={draft.contact}
-                        country={countryCodeForPhone(draft.contact, draft.contactCountry || draft.country || "PK")}
-                        required
-                        placeholder="+92 300 1234567"
-                        onChange={(value, country) => setDraft(current => ({ ...current, contact: value, contactCountry: country }))}
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>WhatsApp number</span>
-                      <InternationalPhoneInput
-                        name="whatsapp"
-                        value={draft.whatsapp || ""}
-                        country={countryCodeForPhone(draft.whatsapp || "", draft.whatsappCountry || draft.country || "PK")}
-                        placeholder="+92 300 1234567"
-                        onChange={(value, country) => setDraft(current => ({ ...current, whatsapp: value, whatsappCountry: country }))}
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>Email address<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <input
-                        type="email"
-                        name="email"
-                        value={draft.email}
-                        placeholder="company@example.com"
-                        required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, email: event.target.value }))
-                        }
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>Country</span>
-                      <CountrySelect name="country" value={draft.country || ''} onChange={country => setDraft(current => ({ ...current, country }))} />
-                    </label>
-                    <label className="dashboard-field">
-                      <span>City<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <SearchableSelect
-                        name="city"
-                        label="City"
-                        value={draft.city}
-                        options={profileCities}
-                        placeholder="Select or type city"
-                        required
-                        customLabel="city"
-                        onChange={value =>
-                          setDraft(current => ({ ...current, city: value }))
-                        }
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>NTN - no.</span>
-                      <input
-                        type="text"
-                        name="ntn"
-                        inputMode="text"
-                        maxLength={9}
-                        pattern="[A-Za-z0-9]{7}(-[A-Za-z0-9])?"
-                        title="Enter 7 letters or digits, optionally followed by a check character."
-                        value={draft.ntn}
-                        placeholder="XXXXXXX-X"
-                        {...formattedFieldHandlers("ntn", formatNTN)}
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>Sector<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <SearchableSelect
-                        name="sector"
-                        label="Sector"
-                        value={draft.sector}
-                        options={sectorOptions}
-                        placeholder="Select or type sector"
-                        required
-                        customLabel="sector"
-                        onChange={value =>
-                          setDraft(current => ({ ...current, sector: value }))
-                        }
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>Address<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <input
-                        type="text"
-                        name="address"
-                        value={draft.address}
-                        placeholder="Enter company address"
-                        required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, address: event.target.value }))
-                        }
-                      />
-                    </label>
-
-                    <label className="dashboard-field">
-                      <span>Website<span className="employer-required-mark" aria-hidden="true">*</span></span>
-                      <input
-                        type="text"
-                        inputMode="url"
-                        name="website"
-                        value={draft.website}
-                        placeholder="www.yourcompany.com"
-                        required
-                        onChange={event =>
-                          setDraft(current => ({ ...current, website: event.target.value }))
-                        }
-                      />
-                    </label>
-
-                    <div className="dashboard-field employer-overview-field"><span>Overview<span className="employer-required-mark" aria-hidden="true">*</span></span><ResponsibilitiesEditor fixedFontSize="12px" name="overview" label="Company overview" hideLabel guidance="" maxChars={null} value={draft.overview} placeholder="Write company overview" required onChange={overview => setDraft(current => ({ ...current, overview }))} /></div>
-                  </div>
-
-                  <div className="employer-side-column">
-                    <div className="employer-uploads">
-                      <div className="dashboard-photo-control">
-                      <label className={`dashboard-upload employer-upload-box${logoUrl ? " has-photo" : ""}`}>
+              <section className="employer-profile-section" aria-label="Company Profile">
+                <h2>{isEditMode ? "Edit Profile" : "Create Profile"}</h2>
+                <form className="employer-profile-form" onSubmit={saveCompanyProfile}>
+                  <div className="employer-form-layout">
+                    <div className="employer-fields">
+                      <label className="dashboard-field">
+                        <span>
+                          Company Name
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
                         <input
-                          type="file"
-                          name="companyLogo"
-                          accept="image/*"
-                          disabled={logoBusy}
-                          onChange={event => {
-                            const file = event.target.files?.[0];
-                            event.target.value = "";
-                            void uploadCompanyImage("logo", file);
-                          }}
+                          type="text"
+                          name="companyName"
+                          value={draft.companyName}
+                          placeholder="Enter company name"
+                          required
+                          onChange={(event) =>
+                            setDraft((current) => ({ ...current, companyName: event.target.value }))
+                          }
                         />
-                        {logoUrl ? (
-                          <>
-                            <img className="dashboard-upload-preview" src={logoUrl} alt="Company logo" />
-                            <span className="dashboard-photo-status">
-                              <span aria-hidden="true">✓</span> Uploaded
-                            </span>
-                            <strong className="dashboard-photo-change">Change</strong>
-                          </>
-                        ) : (
-                          <>
-                            <img src={`${assets}employer-logo-upload.svg`} alt="" width="18" height="17" />
-                            <strong>{logoBusy ? "Saving logo..." : "Upload Logo"}<span className="employer-required-mark" aria-hidden="true">*</span></strong>
-                            <span>Required · Max upload size: 4 MB</span>
-                            <small>Image is automatically cropped to a square</small>
-                          </>
-                        )}
                       </label>
-                      {logoUrl && <button type="button" className="dashboard-photo-edit" onClick={() => setLogoEditorOpen(true)}>Edit crop</button>}
-                      {logoEditorOpen && logoUrl && <SquareImageEditor
-                        src={logoSourceUrl || logoUrl}
-                        portrait={false}
-                        name="company-logo"
-                        onClose={() => setLogoEditorOpen(false)}
-                        onSave={async file => {
-                          setLogoUrl(await profilePhotoUrl(file));
-                          setPendingLogoFile(file);
-                        }}
-                      />}
+
+                      <label className="dashboard-field">
+                        <span>
+                          Contact #
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <InternationalPhoneInput
+                          name="contact"
+                          value={draft.contact}
+                          country={countryCodeForPhone(
+                            draft.contact,
+                            draft.contactCountry || draft.country || "PK",
+                          )}
+                          required
+                          placeholder="+92 300 1234567"
+                          onChange={(value, country) =>
+                            setDraft((current) => ({
+                              ...current,
+                              contact: value,
+                              contactCountry: country,
+                            }))
+                          }
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>WhatsApp number</span>
+                        <InternationalPhoneInput
+                          name="whatsapp"
+                          value={draft.whatsapp || ""}
+                          country={countryCodeForPhone(
+                            draft.whatsapp || "",
+                            draft.whatsappCountry || draft.country || "PK",
+                          )}
+                          placeholder="+92 300 1234567"
+                          onChange={(value, country) =>
+                            setDraft((current) => ({
+                              ...current,
+                              whatsapp: value,
+                              whatsappCountry: country,
+                            }))
+                          }
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>
+                          Email address
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <input
+                          type="email"
+                          name="email"
+                          value={draft.email}
+                          placeholder="company@example.com"
+                          required
+                          onChange={(event) =>
+                            setDraft((current) => ({ ...current, email: event.target.value }))
+                          }
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>Country</span>
+                        <CountrySelect
+                          name="country"
+                          value={draft.country || ""}
+                          onChange={(country) => setDraft((current) => ({ ...current, country }))}
+                        />
+                      </label>
+                      <label className="dashboard-field">
+                        <span>
+                          City
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <SearchableSelect
+                          name="city"
+                          label="City"
+                          value={draft.city}
+                          options={profileCities}
+                          placeholder="Select or type city"
+                          required
+                          customLabel="city"
+                          onChange={(value) => setDraft((current) => ({ ...current, city: value }))}
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>NTN - no.</span>
+                        <input
+                          type="text"
+                          name="ntn"
+                          inputMode="text"
+                          maxLength={9}
+                          pattern="[A-Za-z0-9]{7}(-[A-Za-z0-9])?"
+                          title="Enter 7 letters or digits, optionally followed by a check character."
+                          value={draft.ntn}
+                          placeholder="XXXXXXX-X"
+                          {...formattedFieldHandlers("ntn", formatNTN)}
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>
+                          Sector
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <SearchableSelect
+                          name="sector"
+                          label="Sector"
+                          value={draft.sector}
+                          options={sectorOptions}
+                          placeholder="Select or type sector"
+                          required
+                          customLabel="sector"
+                          onChange={(value) =>
+                            setDraft((current) => ({ ...current, sector: value }))
+                          }
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>
+                          Address
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <input
+                          type="text"
+                          name="address"
+                          value={draft.address}
+                          placeholder="Enter company address"
+                          required
+                          onChange={(event) =>
+                            setDraft((current) => ({ ...current, address: event.target.value }))
+                          }
+                        />
+                      </label>
+
+                      <label className="dashboard-field">
+                        <span>
+                          Website
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <input
+                          type="text"
+                          inputMode="url"
+                          name="website"
+                          value={draft.website}
+                          placeholder="www.yourcompany.com"
+                          required
+                          onChange={(event) =>
+                            setDraft((current) => ({ ...current, website: event.target.value }))
+                          }
+                        />
+                      </label>
+
+                      <div className="dashboard-field employer-overview-field">
+                        <span>
+                          Overview
+                          <span className="employer-required-mark" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
+                        <ResponsibilitiesEditor
+                          fixedFontSize="12px"
+                          name="overview"
+                          label="Company overview"
+                          hideLabel
+                          guidance=""
+                          maxChars={null}
+                          value={draft.overview}
+                          placeholder="Write company overview"
+                          required
+                          onChange={(overview) => setDraft((current) => ({ ...current, overview }))}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="employer-side-column">
+                      <div className="employer-uploads">
+                        <div className="dashboard-photo-control">
+                          <label
+                            className={`dashboard-upload employer-upload-box${logoUrl ? " has-photo" : ""}`}
+                          >
+                            <input
+                              type="file"
+                              name="companyLogo"
+                              accept="image/*"
+                              disabled={logoBusy}
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.target.value = "";
+                                void uploadCompanyImage("logo", file);
+                              }}
+                            />
+                            {logoUrl ? (
+                              <>
+                                <img
+                                  className="dashboard-upload-preview"
+                                  src={logoUrl}
+                                  alt="Company logo"
+                                />
+                                <span className="dashboard-photo-status">
+                                  <span aria-hidden="true">✓</span> Uploaded
+                                </span>
+                                <strong className="dashboard-photo-change">Change</strong>
+                              </>
+                            ) : (
+                              <>
+                                <img
+                                  src={`${assets}employer-logo-upload.svg`}
+                                  alt=""
+                                  width="18"
+                                  height="17"
+                                />
+                                <strong>
+                                  {logoBusy ? "Saving logo..." : "Upload Logo"}
+                                  <span className="employer-required-mark" aria-hidden="true">
+                                    *
+                                  </span>
+                                </strong>
+                                <span>Required · Max upload size: 4 MB</span>
+                                <small>Image is automatically cropped to a square</small>
+                              </>
+                            )}
+                          </label>
+                          {logoUrl && (
+                            <button
+                              type="button"
+                              className="dashboard-photo-edit"
+                              onClick={() => setLogoEditorOpen(true)}
+                            >
+                              Edit crop
+                            </button>
+                          )}
+                          {logoEditorOpen && logoUrl && (
+                            <SquareImageEditor
+                              src={logoSourceUrl || logoUrl}
+                              portrait={false}
+                              name="company-logo"
+                              onClose={() => setLogoEditorOpen(false)}
+                              onSave={async (file) => {
+                                setLogoUrl(await profilePhotoUrl(file));
+                                setPendingLogoFile(file);
+                              }}
+                            />
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          className={`dashboard-upload employer-upload-box${bannerUrl ? " has-photo" : ""}`}
+                          disabled={bannerBusy}
+                          onClick={() => setBannerModal({ open: true, step: "prompt" })}
+                        >
+                          {bannerUrl ? (
+                            <>
+                              <img
+                                className="dashboard-upload-preview"
+                                src={bannerUrl}
+                                alt="Company banner"
+                              />
+                              <span className="dashboard-photo-status">
+                                <span aria-hidden="true">✓</span> Uploaded
+                              </span>
+                              <strong className="dashboard-photo-change">Change</strong>
+                            </>
+                          ) : (
+                            <>
+                              <img
+                                src={`${assets}employer-banner-upload.svg`}
+                                alt=""
+                                width="19"
+                                height="18"
+                              />
+                              <strong>
+                                {bannerBusy ? "Saving banner..." : "Upload Banner"}
+                                <span className="employer-required-mark" aria-hidden="true">
+                                  *
+                                </span>
+                              </strong>
+                              <span>Required · Max upload size: 4 MB</span>
+                              <small>1017 x 127</small>
+                            </>
+                          )}
+                        </button>
                       </div>
 
-                      <button
-                        type="button"
-                        className={`dashboard-upload employer-upload-box${bannerUrl ? " has-photo" : ""}`}
-                        disabled={bannerBusy}
-                        onClick={() => setBannerModal({ open: true, step: "prompt" })}
-                      >
-                        {bannerUrl ? (
-                          <>
-                            <img className="dashboard-upload-preview" src={bannerUrl} alt="Company banner" />
-                            <span className="dashboard-photo-status">
-                              <span aria-hidden="true">✓</span> Uploaded
-                            </span>
-                            <strong className="dashboard-photo-change">Change</strong>
-                          </>
-                        ) : (
-                          <>
-                            <img src={`${assets}employer-banner-upload.svg`} alt="" width="19" height="18" />
-                            <strong>{bannerBusy ? "Saving banner..." : "Upload Banner"}<span className="employer-required-mark" aria-hidden="true">*</span></strong>
-                            <span>Required · Max upload size: 4 MB</span>
-                            <small>1017 x 127</small>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="employer-submit-wrap">
-                      <button
-                        className="employer-submit-btn"
-                        type="submit"
-                        disabled={logoBusy || bannerBusy}
-                      >
-                        {isEditMode ? "Save Profile" : "Create Profile"}
-                      </button>
+                      <div className="employer-submit-wrap">
+                        <button
+                          className="employer-submit-btn"
+                          type="submit"
+                          disabled={logoBusy || bannerBusy}
+                        >
+                          {isEditMode ? "Save Profile" : "Create Profile"}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-                {notice && (
-                  <p
-                    className={`employer-form-notice${notice.error ? " is-error" : ""}`}
-                    role={notice.error ? "alert" : "status"}
-                  >
-                    {notice.text}
-                  </p>
-                )}
-              </form>
-            </section>
+                  {notice && (
+                    <p
+                      className={`employer-form-notice${notice.error ? " is-error" : ""}`}
+                      role={notice.error ? "alert" : "status"}
+                    >
+                      {notice.text}
+                    </p>
+                  )}
+                </form>
+              </section>
             )}
           </div>
 
@@ -1474,7 +1851,10 @@ export default function EmployerDashboard() {
               defaultCity={savedProfile.city}
               defaultSector={savedProfile.sector}
               sectorOptions={sectorOptions}
-              onViewAllJobs={() => {setEditJob(null);selectSection(2);}}
+              onViewAllJobs={() => {
+                setEditJob(null);
+                selectSection(2);
+              }}
               onJobPosted={handleJobPosted}
             />
           </div>
@@ -1491,13 +1871,25 @@ export default function EmployerDashboard() {
               applications={applications}
               candidateAccessEnabled={candidateAccessEnabled}
               fallbackCompanyName={savedProfile.companyName}
-              onEditJob={job=>{setNotice(null);setEditJob(job);selectSection(1);window.scrollTo({top:0,behavior:"auto"});}}
+              onEditJob={(job) => {
+                setNotice(null);
+                setEditJob(job);
+                selectSection(1);
+                window.scrollTo({ top: 0, behavior: "auto" });
+              }}
               onViewJob={setViewJob}
               onDeleteJob={handleJobDelete}
-              onPostJob={() => {setEditJob(null);setNewPostVersion(version=>version+1);selectSection(1);}}
+              onPostJob={() => {
+                setEditJob(null);
+                setNewPostVersion((version) => version + 1);
+                selectSection(1);
+              }}
               onSearchCandidates={() => {
                 if (!candidateAccessEnabled) {
-                  setNotice({ error: true, text: "Post at least one job to unlock candidate search." });
+                  setNotice({
+                    error: true,
+                    text: "Post at least one job to unlock candidate search.",
+                  });
                   selectSection(1);
                   return;
                 }
@@ -1521,7 +1913,7 @@ export default function EmployerDashboard() {
               selfPhotoUrl={selfPhotoUrl}
               selectedJob={selectedJobFilter}
               onClearJobFilter={() => setSelectedJobFilter(null)}
-              onSelectJobFilter={job => setSelectedJobFilter(job)}
+              onSelectJobFilter={(job) => setSelectedJobFilter(job)}
               onChangeStatus={handleApplicationStatusChange}
             />
           </div>
@@ -1532,7 +1924,7 @@ export default function EmployerDashboard() {
             inert={activeSection !== 4}
           >
             <CandidateMessages
-              onOpenCandidateProfile={application => setChatProfileRequest({ ...application })}
+              onOpenCandidateProfile={(application) => setChatProfileRequest({ ...application })}
               mode="employer"
               applications={applications}
               active={activeSection === 4}
@@ -1582,18 +1974,36 @@ export default function EmployerDashboard() {
               onUnreadChange={setHelpUnread}
             />
           </div>
-          <div className={`dashboard-content-panel${activeSection === 11 ? " is-active" : ""}`} aria-hidden={activeSection !== 11} inert={activeSection !== 11}><TeamNotifications feed={teamNotifications}/></div>
-          {[9, 10].map(index => (
-            <div key={index} className={`dashboard-content-panel${activeSection === index ? " is-active" : ""}`} aria-hidden={activeSection !== index} inert={activeSection !== index}>
+          <div
+            className={`dashboard-content-panel${activeSection === 11 ? " is-active" : ""}`}
+            aria-hidden={activeSection !== 11}
+            inert={activeSection !== 11}
+          >
+            <TeamNotifications feed={teamNotifications} />
+          </div>
+          {[9, 10].map((index) => (
+            <div
+              key={index}
+              className={`dashboard-content-panel${activeSection === index ? " is-active" : ""}`}
+              aria-hidden={activeSection !== index}
+              inert={activeSection !== index}
+            >
               <section className="dashboard-profile dashboard-network-section">
                 <h2>{sidebarItems[index]}</h2>
-                <div className="dashboard-network-empty"><DashboardNavIcon item={sidebarItems[index]} /><p>{index === 9 ? "Your communities will appear here." : "Your connections will appear here."}</p></div>
+                <div className="dashboard-network-empty">
+                  <DashboardNavIcon item={sidebarItems[index]} />
+                  <p>
+                    {index === 9
+                      ? "Your communities will appear here."
+                      : "Your connections will appear here."}
+                  </p>
+                </div>
               </section>
             </div>
           ))}
         </div>
       </main>
-      {viewJob && <JobPreviewSheet job={jobFromRecord(viewJob)} onClose={()=>setViewJob(null)} />}
+      {viewJob && <JobPreviewSheet job={jobFromRecord(viewJob)} onClose={() => setViewJob(null)} />}
 
       <EmployerBannerModal
         open={bannerModal.open}
@@ -1602,8 +2012,8 @@ export default function EmployerDashboard() {
         companyName={draft.companyName || savedProfile.companyName}
         sector={draft.sector || savedProfile.sector}
         busy={bannerBusy}
-        onClose={() => setBannerModal(current => ({ ...current, open: false }))}
-        onSaveBanner={file => uploadCompanyImage("banner", file)}
+        onClose={() => setBannerModal((current) => ({ ...current, open: false }))}
+        onSaveBanner={(file) => uploadCompanyImage("banner", file)}
       />
 
       <MessageToast

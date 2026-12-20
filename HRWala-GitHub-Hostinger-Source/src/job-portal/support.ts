@@ -163,7 +163,10 @@ function mapFeedback(row: RawFeedback): FeedbackEntry {
   };
 }
 
-function friendlySupportError(error: { code?: string; message?: string } | null, fallback: string): Error {
+function friendlySupportError(
+  error: { code?: string; message?: string } | null,
+  fallback: string,
+): Error {
   const code = error?.code || "";
   const msg = (error?.message || "").toLowerCase();
   if (code === "PGRST205" || code === "42P01" || msg.includes("could not find the table")) {
@@ -278,7 +281,10 @@ export async function createSupportTicket(params: {
     .single();
 
   if (ticketError || !ticketRow) {
-    throw friendlySupportError(ticketError, "Could not create your support query. Please try again.");
+    throw friendlySupportError(
+      ticketError,
+      "Could not create your support query. Please try again.",
+    );
   }
 
   const { data: msgRow, error: msgError } = await supabase
@@ -486,7 +492,9 @@ export async function loadAllFeedback(): Promise<FeedbackEntry[]> {
 export function readSupportReadMap(): Record<string, string> {
   try {
     const raw = JSON.parse(localStorage.getItem(READ_STORAGE_KEY) || "{}");
-    return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, string>) : {};
+    return raw && typeof raw === "object" && !Array.isArray(raw)
+      ? (raw as Record<string, string>)
+      : {};
   } catch {
     return {};
   }
@@ -506,7 +514,10 @@ export function markSupportTicketRead(ticketId: string, timestamp?: string) {
   }
 }
 
-export function isSupportTicketUnread(ticket: SupportTicket, readMap = readSupportReadMap()): boolean {
+export function isSupportTicketUnread(
+  ticket: SupportTicket,
+  readMap = readSupportReadMap(),
+): boolean {
   return ticket.lastSender === "admin" && ticket.lastMessageAt > (readMap[ticket.id] || "");
 }
 

@@ -34,7 +34,11 @@ export default function AccountSwitch({ role }: { role: "candidate" | "employer"
           </button>
         ))}
       </div>
-      {error && <p className="account-switch-error" role="alert">{error}</p>}
+      {error && (
+        <p className="account-switch-error" role="alert">
+          {error}
+        </p>
+      )}
       {busy &&
         createPortal(
           <div className="account-switch-overlay" role="status">

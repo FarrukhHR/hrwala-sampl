@@ -1,88 +1,394 @@
-.site-header-nav > .design-header-link{font-size:15.5px}
-.site-header-account-links{position:absolute;left:1268.56px;top:58.56px;width:max-content;transform:translate(-100%,-50%);display:flex;align-items:center;gap:5px;z-index:5}
-.site-header-account-links a{font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:14px;font-weight:500;line-height:1.4;color:#000!important;text-decoration:none;transition:color 220ms ease}
-.site-header-account-links span{margin:0;padding:0;font-size:14px;font-weight:400;color:#000}
-.site-header-account-links a:hover,.site-header-account-links a:focus-visible{color:#0144ab!important}
-.site-header-account-links a:focus-visible{outline:2px solid #0144ab;outline-offset:4px;border-radius:3px}
-.site-header-coming{display:inline-block;color:#0144ab;font-family:HRwalaPoppins,PortalPoppins,Poppins,sans-serif;font-size:15.5px;font-weight:500;line-height:1.4;white-space:nowrap;cursor:default;animation:site-header-coming-blink 1s ease-in-out infinite}
-.site-mobile-menu .site-header-coming{padding:20px 8px;font-size:36px;font-weight:600}
-@media(max-width:767px){.site-mobile-navigation .site-mobile-menu a{font-size:36px}}
-@keyframes site-header-coming-blink{0%,15%,85%,100%{opacity:1}45%,55%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.site-header-coming{animation:none}}
-@media(max-width:767px){
-  .site-header-account-links{display:none}
-  .site-mobile-navigation .site-mobile-menu a:not(.is-active){transition:color 180ms ease,background-color 180ms ease}
-  .site-mobile-navigation .site-mobile-menu a:hover{color:#0144ab}
+.site-header-nav > .design-header-link {
+  font-size: 15.5px;
+}
+.site-header-account-links {
+  position: absolute;
+  left: 1268.56px;
+  top: 58.56px;
+  width: max-content;
+  transform: translate(-100%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 5;
+}
+.site-header-account-links a {
+  font-family: HRwalaPoppins, PortalPoppins, Poppins, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #000 !important;
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+.site-header-account-links span {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: #000;
+}
+.site-header-account-links a:hover,
+.site-header-account-links a:focus-visible {
+  color: #0144ab !important;
+}
+.site-header-account-links a:focus-visible {
+  outline: 2px solid #0144ab;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.site-header-coming {
+  display: inline-block;
+  color: #0144ab;
+  font-family: HRwalaPoppins, PortalPoppins, Poppins, sans-serif;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: default;
+  animation: site-header-coming-blink 1s ease-in-out infinite;
+}
+.site-mobile-menu .site-header-coming {
+  padding: 20px 8px;
+  font-size: 36px;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .site-mobile-navigation .site-mobile-menu a {
+    font-size: 36px;
+  }
+}
+@keyframes site-header-coming-blink {
+  0%,
+  15%,
+  85%,
+  100% {
+    opacity: 1;
+  }
+  45%,
+  55% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header-coming {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .site-header-account-links {
+    display: none;
+  }
+  .site-mobile-navigation .site-mobile-menu a:not(.is-active) {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease;
+  }
+  .site-mobile-navigation .site-mobile-menu a:hover {
+    color: #0144ab;
+  }
 }
 
-.site-header-account-links{flex-direction:column;gap:6px;align-items:flex-start}
-.site-header-account-menu{position:absolute;left:1358px;top:42.56px;z-index:1100;box-sizing:border-box}
-.design-page .site-header-account-toggle,.site-header-account-toggle{box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;padding:0;margin:0;border:0;background:transparent;color:#111;cursor:pointer;transition:color .2s ease,transform .2s ease}
-.design-page .site-header-account-toggle:hover,.design-page .site-header-account-toggle:focus-visible,.design-page .site-header-account-toggle[aria-expanded=true],.site-header-account-toggle:hover,.site-header-account-toggle:focus-visible,.site-header-account-toggle[aria-expanded=true]{background:transparent;color:#0144ab}
-.site-header-account-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
-.site-header-account-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
-.design-page .site-header-account-dropdown,.site-header-account-dropdown{box-sizing:border-box;position:absolute;right:0;top:52px;width:132px;padding:4px;background:#fff;border:1px solid #d5e3f6;border-radius:10px;box-shadow:0 8px 20px rgba(18,49,92,.13);animation:site-account-dropdown-in .18s ease-out both}
-.design-page .site-header-account-dropdown button,.site-header-account-dropdown button{box-sizing:border-box;display:block;width:100%;margin:0;padding:9px 11px;text-align:left;border:0;border-radius:7px;background:#fff;color:#18304e;font:600 13px/1.45 HRwalaPoppins,PortalPoppins,DashboardPoppins,Poppins,sans-serif;letter-spacing:normal;text-transform:none;cursor:pointer;transition:background-color .15s ease,color .15s ease}
-@keyframes site-account-dropdown-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
-.design-page .site-header-account-dropdown button:hover,.site-header-account-dropdown button:hover{background:#e7f1ff;color:#0144ab}
-.design-page .site-header-account-dropdown button:focus-visible,.site-header-account-dropdown button:focus-visible{outline:2px solid #0b57d0;outline-offset:1px;background:#e7f1ff;color:#0144ab}
-.site-signout-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(10,28,57,.48)}
-.site-signout-dialog{box-sizing:border-box;width:min(100%,430px);padding:28px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(10,28,57,.22);font-family:HRwalaPoppins,PortalPoppins,sans-serif}
-.site-signout-dialog h2{margin:0 0 10px;color:#101928;font-size:24px;font-weight:700}
-.site-signout-dialog p{margin:0;color:#526780;font-size:14px;line-height:1.6}
-.site-signout-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
-.site-signout-actions button{min-height:42px;padding:0 16px;border:1px solid #d5e3f6;border-radius:9px;background:#fff;color:#0144ab;font:600 13px HRwalaPoppins,PortalPoppins,sans-serif;cursor:pointer}
-.site-signout-actions button:last-child{border-color:#0144ab;background:#0144ab;color:#fff}
-.site-signout-actions button:hover:not(:disabled){filter:brightness(.94)}
-.site-signout-actions button:disabled{opacity:.6;cursor:wait}
-@media(max-width:767px){.site-header-account-menu{left:1358px;top:42.56px}}
-.site-header-account-links span{display:none}
-.site-header-account-links a{font-weight:700}
-.site-header-account-links a:first-of-type{color:#e3a000!important}
-.site-header-account-links a:last-of-type{color:#0144ab!important}
-.site-header-account-links a:first-of-type:hover,.site-header-account-links a:first-of-type:focus-visible{color:#b47d00!important}
-.site-header-account-links a:last-of-type:hover,.site-header-account-links a:last-of-type:focus-visible{color:#003584!important}
+.site-header-account-links {
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.site-header-account-menu {
+  position: absolute;
+  left: 1358px;
+  top: 42.56px;
+  z-index: 1100;
+  box-sizing: border-box;
+}
+.design-page .site-header-account-toggle,
+.site-header-account-toggle {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.design-page .site-header-account-toggle:hover,
+.design-page .site-header-account-toggle:focus-visible,
+.design-page .site-header-account-toggle[aria-expanded="true"],
+.site-header-account-toggle:hover,
+.site-header-account-toggle:focus-visible,
+.site-header-account-toggle[aria-expanded="true"] {
+  background: transparent;
+  color: #0144ab;
+}
+.site-header-account-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.site-header-account-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+.design-page .site-header-account-dropdown,
+.site-header-account-dropdown {
+  box-sizing: border-box;
+  position: absolute;
+  right: 0;
+  top: 52px;
+  width: 132px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #d5e3f6;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(18, 49, 92, 0.13);
+  animation: site-account-dropdown-in 0.18s ease-out both;
+}
+.design-page .site-header-account-dropdown button,
+.site-header-account-dropdown button {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 9px 11px;
+  text-align: left;
+  border: 0;
+  border-radius: 7px;
+  background: #fff;
+  color: #18304e;
+  font:
+    600 13px/1.45 HRwalaPoppins,
+    PortalPoppins,
+    DashboardPoppins,
+    Poppins,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+@keyframes site-account-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.design-page .site-header-account-dropdown button:hover,
+.site-header-account-dropdown button:hover {
+  background: #e7f1ff;
+  color: #0144ab;
+}
+.design-page .site-header-account-dropdown button:focus-visible,
+.site-header-account-dropdown button:focus-visible {
+  outline: 2px solid #0b57d0;
+  outline-offset: 1px;
+  background: #e7f1ff;
+  color: #0144ab;
+}
+.site-signout-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 28, 57, 0.48);
+}
+.site-signout-dialog {
+  box-sizing: border-box;
+  width: min(100%, 430px);
+  padding: 28px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(10, 28, 57, 0.22);
+  font-family: HRwalaPoppins, PortalPoppins, sans-serif;
+}
+.site-signout-dialog h2 {
+  margin: 0 0 10px;
+  color: #101928;
+  font-size: 24px;
+  font-weight: 700;
+}
+.site-signout-dialog p {
+  margin: 0;
+  color: #526780;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.site-signout-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+.site-signout-actions button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #d5e3f6;
+  border-radius: 9px;
+  background: #fff;
+  color: #0144ab;
+  font:
+    600 13px HRwalaPoppins,
+    PortalPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.site-signout-actions button:last-child {
+  border-color: #0144ab;
+  background: #0144ab;
+  color: #fff;
+}
+.site-signout-actions button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.site-signout-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+@media (max-width: 767px) {
+  .site-header-account-menu {
+    left: 1358px;
+    top: 42.56px;
+  }
+}
+.site-header-account-links span {
+  display: none;
+}
+.site-header-account-links a {
+  font-weight: 700;
+}
+.site-header-account-links a:first-of-type {
+  color: #e3a000 !important;
+}
+.site-header-account-links a:last-of-type {
+  color: #0144ab !important;
+}
+.site-header-account-links a:first-of-type:hover,
+.site-header-account-links a:first-of-type:focus-visible {
+  color: #b47d00 !important;
+}
+.site-header-account-links a:last-of-type:hover,
+.site-header-account-links a:last-of-type:focus-visible {
+  color: #003584 !important;
+}
 
 /* The photo is the account trigger; leave no separate chevron hit area. */
-.site-header-account-menu{left:1344px;top:42.56px}
-@media(max-width:767px){
- .site-header-account-menu{left:0;right:0;top:0;pointer-events:none}
- .design-page .site-header-account-dropdown,.site-header-account-dropdown{top:0;right:240px;width:760px;height:150px;display:flex;align-items:center;justify-content:center;gap:32px;padding:0;border:0;background:transparent;box-shadow:none;pointer-events:auto;animation:site-account-mobile-in 300ms ease both}
- .design-page .site-header-account-dropdown button,.site-header-account-dropdown button{width:auto;padding:20px 12px;background:transparent;font-size:36px;white-space:nowrap}
- .site-mobile-navigation.is-account-menu-open .site-mobile-menu-button{transform:translateX(220px);opacity:0;visibility:hidden;pointer-events:none}
+.site-header-account-menu {
+  left: 1344px;
+  top: 42.56px;
 }
-@keyframes site-account-mobile-in{from{opacity:0;transform:translateX(180px)}to{opacity:1;transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.site-header-account-dropdown{animation:none!important}}
+@media (max-width: 767px) {
+  .site-header-account-menu {
+    left: 0;
+    right: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  .design-page .site-header-account-dropdown,
+  .site-header-account-dropdown {
+    top: 0;
+    right: 240px;
+    width: 760px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: auto;
+    animation: site-account-mobile-in 300ms ease both;
+  }
+  .design-page .site-header-account-dropdown button,
+  .site-header-account-dropdown button {
+    width: auto;
+    padding: 20px 12px;
+    background: transparent;
+    font-size: 36px;
+    white-space: nowrap;
+  }
+  .site-mobile-navigation.is-account-menu-open .site-mobile-menu-button {
+    transform: translateX(220px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes site-account-mobile-in {
+  from {
+    opacity: 0;
+    transform: translateX(180px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header-account-dropdown {
+    animation: none !important;
+  }
+}
 
 /* One header size and scroll behavior across public and account pages. */
-.discover-fixed-header-canvas{
- position:fixed;
- top:0;
- left:50%;
- width:1440px;
- height:108px;
- min-height:0;
- overflow:visible;
- z-index:1000;
- background:#fff;
- box-shadow:none;
- transform-origin:top left;
+.discover-fixed-header-canvas {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 1440px;
+  height: 108px;
+  min-height: 0;
+  overflow: visible;
+  z-index: 1000;
+  background: #fff;
+  box-shadow: none;
+  transform-origin: top left;
 }
-@media(max-width:767px){.discover-fixed-header-canvas{height:190px}}
-@media(min-width:768px){
- .candidate-dashboard .dashboard-shared-header,.employer-dashboard .dashboard-shared-header{height:106px!important}
- .jp-page .jp-shared-header{height:106px!important}
+@media (max-width: 767px) {
+  .discover-fixed-header-canvas {
+    height: 190px;
+  }
 }
-:is(.candidate-dashboard,.employer-dashboard) .dashboard-shared-header,
+@media (min-width: 768px) {
+  .candidate-dashboard .dashboard-shared-header,
+  .employer-dashboard .dashboard-shared-header {
+    height: 106px !important;
+  }
+  .jp-page .jp-shared-header {
+    height: 106px !important;
+  }
+}
+:is(.candidate-dashboard, .employer-dashboard) .dashboard-shared-header,
 .portal-shared-header,
-.jp-page .jp-shared-header{
- position:sticky!important;
- top:0;
- z-index:1000;
- background:#fff;
+.jp-page .jp-shared-header {
+  position: sticky !important;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
 }
-@media(max-width:767px){
- :is(.candidate-dashboard,.employer-dashboard) .dashboard-shared-header,
- .portal-shared-header,
- .jp-page .jp-shared-header{height:190px!important}
+@media (max-width: 767px) {
+  :is(.candidate-dashboard, .employer-dashboard) .dashboard-shared-header,
+  .portal-shared-header,
+  .jp-page .jp-shared-header {
+    height: 190px !important;
+  }
 }

@@ -158,7 +158,10 @@ export default function DashboardHelpTab({
   useEffect(() => {
     if (!active || !selectedTicket || showNewForm) return;
     const url = new URL(window.location.href);
-    if (url.searchParams.get("tab") === "help" && url.searchParams.get("ticket") !== selectedTicket.id) {
+    if (
+      url.searchParams.get("tab") === "help" &&
+      url.searchParams.get("ticket") !== selectedTicket.id
+    ) {
       url.searchParams.set("ticket", selectedTicket.id);
       history.replaceState({}, "", url.pathname + url.search + url.hash);
     }
@@ -239,7 +242,8 @@ export default function DashboardHelpTab({
           <div>
             <h2>Help &amp; Support</h2>
             <p>
-              Send your query anytime. HRwala will reply in this thread and email you with a direct link back to the conversation.
+              Send your query anytime. HRwala will reply in this thread and email you with a direct
+              link back to the conversation.
             </p>
           </div>
 
@@ -345,7 +349,10 @@ export default function DashboardHelpTab({
                         {badge.label}
                       </span>
                       {unread && (
-                        <span className="support-unread-dot" title="New reply from HRwala Support" />
+                        <span
+                          className="support-unread-dot"
+                          title="New reply from HRwala Support"
+                        />
                       )}
                     </div>
                     <div className="support-ticket-subject">{ticket.subject}</div>
@@ -430,7 +437,9 @@ export default function DashboardHelpTab({
               ) : (
                 <div className="support-empty">
                   <h3>Select a conversation</h3>
-                  <p>Choose any query on the left to read HRwala&apos;s reply or write a follow-up.</p>
+                  <p>
+                    Choose any query on the left to read HRwala&apos;s reply or write a follow-up.
+                  </p>
                 </div>
               )}
             </div>

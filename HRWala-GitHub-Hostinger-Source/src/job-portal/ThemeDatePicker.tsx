@@ -114,7 +114,9 @@ export default function ThemeDatePicker({
       };
     }
     const isLikelyDob = !monthOnly && Boolean(max && max <= todayStr) && startYear <= 1950;
-    const defaultYear = isLikelyDob ? clampYear(now.getFullYear() - 25) : clampYear(now.getFullYear());
+    const defaultYear = isLikelyDob
+      ? clampYear(now.getFullYear() - 25)
+      : clampYear(now.getFullYear());
     return {
       year: defaultYear,
       month: isLikelyDob ? 0 : now.getMonth(),
@@ -124,8 +126,8 @@ export default function ThemeDatePicker({
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<PickerMode>(yearOnly ? "years" : monthOnly ? "months" : "days");
   const [view, setView] = useState(initialDefaultView);
-  const [yearPageStart, setYearPageStart] = useState(() =>
-    Math.floor((initialDefaultView().year - 1900) / 12) * 12 + 1900,
+  const [yearPageStart, setYearPageStart] = useState(
+    () => Math.floor((initialDefaultView().year - 1900) / 12) * 12 + 1900,
   );
   const [yearJump, setYearJump] = useState("");
   const [coords, setCoords] = useState<{ left: number; top: number; flipUp: boolean }>({
@@ -318,7 +320,15 @@ export default function ThemeDatePicker({
                     else shiftMonth(-1);
                   }}
                 >
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 20 20"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    aria-hidden="true"
+                  >
                     <path d="M12.5 15 7.5 10l5-5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -331,7 +341,9 @@ export default function ThemeDatePicker({
                       onClick={() => setMode("months")}
                     >
                       <span>{MONTHS[view.month]}</span>
-                      <span className="hr-date-caret" aria-hidden="true">&#9662;</span>
+                      <span className="hr-date-caret" aria-hidden="true">
+                        &#9662;
+                      </span>
                     </button>
                   )}
 
@@ -345,11 +357,14 @@ export default function ThemeDatePicker({
                       }}
                     >
                       <span>{view.year}</span>
-                      <span className="hr-date-caret" aria-hidden="true">&#9662;</span>
+                      <span className="hr-date-caret" aria-hidden="true">
+                        &#9662;
+                      </span>
                     </button>
                   ) : (
                     <span className="hr-date-range-title">
-                      {Math.max(startYear, yearPageStart)} &ndash; {Math.min(endYear, yearPageStart + 11)}
+                      {Math.max(startYear, yearPageStart)} &ndash;{" "}
+                      {Math.min(endYear, yearPageStart + 11)}
                     </span>
                   )}
                 </div>
@@ -371,7 +386,15 @@ export default function ThemeDatePicker({
                     else shiftMonth(1);
                   }}
                 >
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 20 20"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    aria-hidden="true"
+                  >
                     <path d="m7.5 15 5-5-5-5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
@@ -450,7 +473,8 @@ export default function ThemeDatePicker({
                     const monthStr = iso(view.year, index).slice(0, 7);
                     const isSelected = monthOnly
                       ? monthStr === value
-                      : view.year === Number(value.slice(0, 4)) && index === Number(value.slice(5, 7)) - 1;
+                      : view.year === Number(value.slice(0, 4)) &&
+                        index === Number(value.slice(5, 7)) - 1;
                     const isCurrentMonth = monthStr === todayMonth;
                     return (
                       <button
@@ -526,8 +550,14 @@ export default function ThemeDatePicker({
                 <button
                   type="button"
                   className="hr-date-footer-primary"
-                  disabled={yearOnly ? !isYearAllowed(now.getFullYear()) : !allowed(monthOnly ? todayMonth : todayStr)}
-                  onClick={() => choose(yearOnly ? String(now.getFullYear()) : monthOnly ? todayMonth : todayStr)}
+                  disabled={
+                    yearOnly
+                      ? !isYearAllowed(now.getFullYear())
+                      : !allowed(monthOnly ? todayMonth : todayStr)
+                  }
+                  onClick={() =>
+                    choose(yearOnly ? String(now.getFullYear()) : monthOnly ? todayMonth : todayStr)
+                  }
                 >
                   {yearOnly ? "This Year" : monthOnly ? "This Month" : "Today"}
                 </button>

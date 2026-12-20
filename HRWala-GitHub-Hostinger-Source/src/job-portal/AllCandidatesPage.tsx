@@ -1,4 +1,4 @@
-import {useEnhancedSearch} from "./useEnhancedSearch";
+import { useEnhancedSearch } from "./useEnhancedSearch";
 import AtsFilters from "./AtsFilters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
@@ -31,14 +31,15 @@ import {
   type JobMatchSpec,
 } from "./employee-search";
 
-
 export default function AllCandidatesPage() {
   const [candidateAccess, setCandidateAccess] = useState<"checking" | "allowed" | "disabled">(() =>
     hasStoredAuthSession() && readCachedEmployerJobs().length > 0 ? "allowed" : "checking",
   );
   const params = new URLSearchParams(window.location.search);
   const initialRelated = readJobMatchSpec(params);
-  const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(readCachedEmployeeDirectory);
+  const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(
+    readCachedEmployeeDirectory,
+  );
   const hasCandidatesRef = useRef(candidates.length > 0);
   hasCandidatesRef.current = candidates.length > 0;
   const request = useRef<AbortController | null>(null);
@@ -63,11 +64,15 @@ export default function AllCandidatesPage() {
       const cachedJobs = readCachedEmployerJobs();
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         if (active) {
-          setCandidateAccess(hasStoredAuthSession() && cachedJobs.length > 0 ? "allowed" : "disabled");
+          setCandidateAccess(
+            hasStoredAuthSession() && cachedJobs.length > 0 ? "allowed" : "disabled",
+          );
         }
         return;
       }
-      const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      const {
+        data: { session },
+      } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       if (!active) return;
       if (!session?.user && !hasStoredAuthSession()) {
         setCandidateAccess("disabled");
@@ -101,10 +106,14 @@ export default function AllCandidatesPage() {
     if (!hasCandidatesRef.current) setError("");
     if (!hasCandidatesRef.current) setLoading(true);
     try {
-      const records = await listCandidateDirectory(signal, rows => { if (!signal.aborted) setCandidates(rows); });
+      const records = await listCandidateDirectory(signal, (rows) => {
+        if (!signal.aborted) setCandidates(rows);
+      });
       if (!signal.aborted) {
         setCandidates(records);
-        setSelected(current => current ? records.find(record => record.id === current.id) || current : null);
+        setSelected((current) =>
+          current ? records.find((record) => record.id === current.id) || current : null,
+        );
         setError("");
         cacheEmployeeDirectory(records);
       }
@@ -141,19 +150,20 @@ export default function AllCandidatesPage() {
     };
   }, [candidateAccess]);
 
-  const expansions=useEnhancedSearch(search.query);
+  const expansions = useEnhancedSearch(search.query);
   const ranked = useMemo<
     Array<{ candidate: CandidateDirectoryRecord; match: JobMatchResult | null }>
   >(() => {
-    const base = candidates.filter((candidate) =>
-      matchesEmployee(candidate, applied, search.query, search.city) ||
-      expansions.some(term=>matchesEmployee(candidate,applied,term,search.city)),
+    const base = candidates.filter(
+      (candidate) =>
+        matchesEmployee(candidate, applied, search.query, search.city) ||
+        expansions.some((term) => matchesEmployee(candidate, applied, term, search.city)),
     );
     if (!jobMatch) {
       return base.map((candidate) => ({ candidate, match: null }));
     }
     return rankEmployeesForJobSpec(base, jobMatch);
-  }, [candidates, search, applied, jobMatch,expansions]);
+  }, [candidates, search, applied, jobMatch, expansions]);
 
   const relatedCount = useMemo(
     () => ranked.filter((item) => item.match && item.match.score > 0).length,
@@ -188,12 +198,13 @@ export default function AllCandidatesPage() {
 
   useEffect(() => setVisible(24), [search, applied, jobMatch]);
 
-  const coreFields: [keyof CandidateFilters, string, (c: CandidateDirectoryRecord) => string[]][] = [
-    ["role", "Role", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
-    ["city", "City", (c) => [c.city]],
-    ["sector", "Sector", (c) => [c.sector]],
-    ["experience", "Experience Range", (c) => [c.experienceYears]],
-  ];
+  const coreFields: [keyof CandidateFilters, string, (c: CandidateDirectoryRecord) => string[]][] =
+    [
+      ["role", "Role", (c) => [c.headline, ...c.professions.map((r) => r[0] || "")]],
+      ["city", "City", (c) => [c.city]],
+      ["sector", "Sector", (c) => [c.sector]],
+      ["experience", "Experience Range", (c) => [c.experienceYears]],
+    ];
 
   const qualificationFields: [
     keyof CandidateFilters,
@@ -255,8 +266,14 @@ export default function AllCandidatesPage() {
         <PublicPageHeader />
         <main className="all-jobs-main">
           <section className="candidate-access-disabled" role="status" aria-live="polite">
-            <strong>{candidateAccess === "checking" ? "Checking candidate access..." : "Candidate access disabled"}</strong>
-            {candidateAccess === "disabled" && <p>Post at least one job to unlock candidate search.</p>}
+            <strong>
+              {candidateAccess === "checking"
+                ? "Checking candidate access..."
+                : "Candidate access disabled"}
+            </strong>
+            {candidateAccess === "disabled" && (
+              <p>Post at least one job to unlock candidate search.</p>
+            )}
           </section>
         </main>
       </div>
@@ -285,12 +302,7 @@ export default function AllCandidatesPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <CitySelect
-                value={city}
-                onChange={setCity}
-                allowRemote={false}
-                placeholder="City"
-              />
+              <CitySelect value={city} onChange={setCity} allowRemote={false} placeholder="City" />
               <button type="submit" className="jobs-primary">
                 Search Candidates
               </button>
@@ -304,13 +316,28 @@ export default function AllCandidatesPage() {
         </section>
 
         <div className="all-jobs-body">
-          <AtsFilters coreFields={coreFields.map(renderFilterSelect)} qualificationFields={qualificationFields.map(renderFilterSelect)}
-            keywords={filters.keywords} activeCount={activeFilterCount}
-            onKeywordsChange={value => setFilters(current => ({ ...current, keywords: value }))}
+          <AtsFilters
+            coreFields={coreFields.map(renderFilterSelect)}
+            qualificationFields={qualificationFields.map(renderFilterSelect)}
+            keywords={filters.keywords}
+            activeCount={activeFilterCount}
+            onKeywordsChange={(value) => setFilters((current) => ({ ...current, keywords: value }))}
             onApply={() => setApplied({ ...filters })}
-            onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); clearJobMatch(); }} />
+            onClear={() => {
+              setFilters(empty);
+              setApplied(empty);
+              setCity("");
+              setQuery("");
+              setSearch({ query: "", city: "" });
+              clearJobMatch();
+            }}
+          />
 
-          <section className="all-jobs-results" aria-label="All candidates" aria-busy={loading && !candidates.length}>
+          <section
+            className="all-jobs-results"
+            aria-label="All candidates"
+            aria-busy={loading && !candidates.length}
+          >
             <h2>
               All <span>Candidates</span>
             </h2>
@@ -335,11 +362,7 @@ export default function AllCandidatesPage() {
                     </div>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="emp-job-match-clear"
-                  onClick={clearJobMatch}
-                >
+                <button type="button" className="emp-job-match-clear" onClick={clearJobMatch}>
                   Clear Job Match
                 </button>
               </div>
@@ -353,9 +376,20 @@ export default function AllCandidatesPage() {
               </div>
             )}
             <div className="all-jobs-grid">
-              {loading && !candidates.length && !error && Array.from({ length: 6 }, (_, index) => (
-                <div className="employee-card-placeholder" key={`placeholder-${index}`} aria-hidden="true"><span /><div /><div /></div>
-              ))}
+              {loading &&
+                !candidates.length &&
+                !error &&
+                Array.from({ length: 6 }, (_, index) => (
+                  <div
+                    className="employee-card-placeholder"
+                    key={`placeholder-${index}`}
+                    aria-hidden="true"
+                  >
+                    <span />
+                    <div />
+                    <div />
+                  </div>
+                ))}
               {ranked.slice(0, visible).map(({ candidate, match }) => (
                 <CandidateDirectoryCard
                   key={candidate.id}
@@ -392,9 +426,7 @@ export default function AllCandidatesPage() {
           </section>
         </div>
       </main>
-      {selected && (
-        <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />
-      )}
+      {selected && <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

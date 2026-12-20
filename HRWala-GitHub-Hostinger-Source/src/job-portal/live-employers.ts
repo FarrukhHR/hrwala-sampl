@@ -1,5 +1,10 @@
 import { supabase } from "../supabase";
-import { loadProfilePhoto, profilePhotoUrl, storeProfilePhoto, dataUrlToFile } from "./profile-photo";
+import {
+  loadProfilePhoto,
+  profilePhotoUrl,
+  storeProfilePhoto,
+  dataUrlToFile,
+} from "./profile-photo";
 import type { EmployerProfileData } from "./EmployerProfile";
 
 export type AppliedCompanyProfile = {
@@ -129,9 +134,7 @@ async function optimizeImageDataUrl(
       return webp;
     }
     const isPng = /^data:image\/png/i.test(dataUrl);
-    const fallback = isPng
-      ? canvas.toDataURL("image/png")
-      : canvas.toDataURL("image/jpeg", 0.86);
+    const fallback = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.86);
     return fallback.length < dataUrl.length ? fallback : dataUrl;
   } catch {
     return dataUrl;
@@ -145,9 +148,9 @@ async function resolveLocalEmployerBanner(
   const keys = Array.from(
     new Set(
       [payloadEmail, accountEmail]
-        .map(item => item.trim().toLowerCase())
+        .map((item) => item.trim().toLowerCase())
         .filter(Boolean)
-        .map(email => `employer-banner:${email}`),
+        .map((email) => `employer-banner:${email}`),
     ),
   );
   for (const key of keys) {
@@ -167,9 +170,9 @@ async function resolveLocalEmployerLogo(
   const keys = Array.from(
     new Set(
       [payloadEmail, accountEmail]
-        .map(item => item.trim().toLowerCase())
+        .map((item) => item.trim().toLowerCase())
         .filter(Boolean)
-        .map(email => `employer-logo:${email}`),
+        .map((email) => `employer-logo:${email}`),
     ),
   );
   for (const key of keys) {
@@ -188,7 +191,7 @@ function hasEmployerProfileFields(payload?: Record<string, unknown> | null): boo
   const company = String(payload.companyName || "").trim();
   if (!company) return false;
   return ["contact", "city", "sector", "address", "website", "overview"].some(
-    key => String(payload[key] || "").trim().length > 0,
+    (key) => String(payload[key] || "").trim().length > 0,
   );
 }
 
@@ -209,8 +212,7 @@ export async function syncEmployerProfile(
     explicitBannerUrl ||
     payload.bannerUrl ||
     (await resolveLocalEmployerBanner(payload.email || "", accountEmail));
-  const rawLogo =
-    logoUrl || (await resolveLocalEmployerLogo(payload.email || "", accountEmail));
+  const rawLogo = logoUrl || (await resolveLocalEmployerLogo(payload.email || "", accountEmail));
 
   const [compactLogo, compactBanner] = await Promise.all([
     optimizeImageDataUrl(rawLogo, 800, 800),
@@ -237,10 +239,14 @@ export async function syncEmployerProfile(
       .update(changes)
       .eq("id", user.id);
     if (updated.error) {
-      throw new Error("Your company profile could not be saved online. Please try again so it is available on your other devices.");
+      throw new Error(
+        "Your company profile could not be saved online. Please try again so it is available on your other devices.",
+      );
     }
   } else if (inserted.error) {
-    throw new Error("Your company profile could not be saved online. Please try again so it is available on your other devices.");
+    throw new Error(
+      "Your company profile could not be saved online. Please try again so it is available on your other devices.",
+    );
   }
 }
 
@@ -254,7 +260,9 @@ export async function loadOwnEmployerProfile(userId: string): Promise<{
     .eq("id", userId)
     .maybeSingle();
   if (error) {
-    throw new Error("Your saved company profile could not be loaded. Please check your connection and retry.");
+    throw new Error(
+      "Your saved company profile could not be loaded. Please check your connection and retry.",
+    );
   }
 
   const existing = data as { payload: Record<string, unknown>; logo_data: string | null } | null;
@@ -267,9 +275,9 @@ export async function loadOwnEmployerProfile(userId: string): Promise<{
     }
     const isComplete =
       String(existing.payload.profileComplete || "") === "true" ||
-      (["companyName", "contact", "city", "sector", "address", "website", "overview"].every(
-        key => String(existing.payload[key] || "").trim().length > 0,
-      ));
+      ["companyName", "contact", "city", "sector", "address", "website", "overview"].every(
+        (key) => String(existing.payload[key] || "").trim().length > 0,
+      );
     if (isComplete) {
       normalizedPayload.profileComplete = "true";
     }
@@ -299,7 +307,9 @@ export async function loadOwnEmployerProfile(userId: string): Promise<{
     String(cached.profileComplete || "") === "true" &&
     Boolean(authEmail) &&
     (cachedOwner === authEmail ||
-      (!cached.accountEmail && localStorage.getItem("hrwala-portal-role") === "employer" && Boolean(cached.companyName)));
+      (!cached.accountEmail &&
+        localStorage.getItem("hrwala-portal-role") === "employer" &&
+        Boolean(cached.companyName)));
 
   if (sameAccountOnOriginalDevice) {
     const [logoData, bannerData] = await Promise.all([
@@ -330,11 +340,12 @@ export async function loadOwnEmployerProfile(userId: string): Promise<{
   if (latestJob && typeof latestJob.companyName === "string" && latestJob.companyName.trim()) {
     const directory = await listEmployerProfiles().catch(() => []);
     const matchedLogo =
-      directory.find(item => item.id === userId && item.logoUrl)?.logoUrl ||
+      directory.find((item) => item.id === userId && item.logoUrl)?.logoUrl ||
       directory.find(
-        item =>
+        (item) =>
           item.logoUrl &&
-          item.companyName.trim().toLowerCase() === latestJob.companyName!.toString().trim().toLowerCase(),
+          item.companyName.trim().toLowerCase() ===
+            latestJob.companyName!.toString().trim().toLowerCase(),
       )?.logoUrl ||
       null;
     return {
@@ -367,13 +378,13 @@ export async function listEmployerProfiles(): Promise<EmployerDirectoryRecord[]>
     .select("id,company_name,logo_data");
   if (error) return [];
   return (data || [])
-    .map(row => ({
+    .map((row) => ({
       id: row.id,
       companyName: String(row.company_name || ""),
       email: "",
       logoUrl: String(row.logo_data || ""),
     }))
-    .filter(profile => profile.companyName);
+    .filter((profile) => profile.companyName);
 }
 
 export async function resolveEmployerLogo(
@@ -393,10 +404,10 @@ export async function resolveEmployerLogo(
     const directory = await listEmployerProfiles();
     const normalizedName = companyName.trim().toLowerCase();
     const remoteLogo =
-      directory.find(profile => profile.id === employerId && profile.logoUrl)?.logoUrl ||
+      directory.find((profile) => profile.id === employerId && profile.logoUrl)?.logoUrl ||
       (normalizedName
         ? directory.find(
-            profile =>
+            (profile) =>
               Boolean(profile.logoUrl) &&
               profile.companyName.trim().toLowerCase() === normalizedName,
           )?.logoUrl || ""
@@ -407,8 +418,8 @@ export async function resolveEmployerLogo(
         if (logoFile) void storeProfilePhoto(cacheKey, logoFile).catch(() => {});
       } else {
         void fetch(remoteLogo)
-          .then(response => response.blob())
-          .then(blob =>
+          .then((response) => response.blob())
+          .then((blob) =>
             storeProfilePhoto(cacheKey, new File([blob], "employer-logo", { type: blob.type })),
           )
           .catch(() => {});

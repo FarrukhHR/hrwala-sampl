@@ -1,8 +1,12 @@
-const databaseName = 'hrwala-profile-media';
-import { detectPortraitFace, initialSquareCrop } from './square-crop';
+const databaseName = "hrwala-profile-media";
+import { detectPortraitFace, initialSquareCrop } from "./square-crop";
 
 /** Crop arbitrary uploads to a consistent square; center on a detected face when supported. */
-export async function normalizeSquareImage(file: File, maxSide = 1200, portrait = true): Promise<File> {
+export async function normalizeSquareImage(
+  file: File,
+  maxSide = 1200,
+  portrait = true,
+): Promise<File> {
   const sourceUrl = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -11,19 +15,23 @@ export async function normalizeSquareImage(file: File, maxSide = 1200, portrait 
     const width = image.naturalWidth;
     const height = image.naturalHeight;
     const face = portrait ? await detectPortraitFace(image) : undefined;
-    const {x:sx,y:sy,side} = initialSquareCrop(width,height,face,portrait);
+    const { x: sx, y: sy, side } = initialSquareCrop(width, height, face, portrait);
     const outputSide = Math.min(side, maxSide);
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = outputSide;
     canvas.height = outputSide;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Image processing is unavailable.');
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Image processing is unavailable.");
     context.drawImage(image, sx, sy, side, side, 0, 0, outputSide, outputSide);
     const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(result => result ? resolve(result) : reject(new Error('Image could not be processed.')), 'image/jpeg', 0.9),
+      canvas.toBlob(
+        (result) => (result ? resolve(result) : reject(new Error("Image could not be processed."))),
+        "image/jpeg",
+        0.9,
+      ),
     );
-    const baseName = file.name.replace(/\.[^.]+$/, '') || 'profile-image';
-    return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "profile-image";
+    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
   } finally {
     URL.revokeObjectURL(sourceUrl);
   }
@@ -32,7 +40,7 @@ export async function normalizeSquareImage(file: File, maxSide = 1200, portrait 
 function openPhotos(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('photos');
+    request.onupgradeneeded = () => request.result.createObjectStore("photos");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -40,30 +48,45 @@ function openPhotos(): Promise<IDBDatabase> {
 export async function storeProfilePhoto(owner: string, photo: File): Promise<void> {
   const db = await openPhotos();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction('photos', 'readwrite');
-    transaction.objectStore('photos').put(photo, owner.toLowerCase());
-    transaction.oncomplete = () => { db.close(); resolve(); };
-    transaction.onabort = transaction.onerror = () => { db.close(); reject(transaction.error); };
+    const transaction = db.transaction("photos", "readwrite");
+    transaction.objectStore("photos").put(photo, owner.toLowerCase());
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    transaction.onabort = transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
   });
 }
 export async function removeProfilePhotos(owners: string[]): Promise<void> {
   const db = await openPhotos();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction('photos', 'readwrite');
-    for (const owner of owners) transaction.objectStore('photos').delete(owner.toLowerCase());
-    transaction.oncomplete = () => { db.close(); resolve(); };
-    transaction.onabort = transaction.onerror = () => { db.close(); reject(transaction.error); };
+    const transaction = db.transaction("photos", "readwrite");
+    for (const owner of owners) transaction.objectStore("photos").delete(owner.toLowerCase());
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    transaction.onabort = transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
   });
 }
 export async function loadProfilePhoto(owner: string): Promise<Blob | undefined> {
   const db = await openPhotos();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction('photos', 'readonly');
-    const request = transaction.objectStore('photos').get(owner.toLowerCase());
+    const transaction = db.transaction("photos", "readonly");
+    const request = transaction.objectStore("photos").get(owner.toLowerCase());
     request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : undefined);
     request.onerror = () => reject(request.error);
     transaction.oncomplete = () => db.close();
-    transaction.onabort = () => { db.close(); reject(transaction.error); };
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error);
+    };
   });
 }
 export function profilePhotoUrl(photo: Blob): Promise<string> {

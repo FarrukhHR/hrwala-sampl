@@ -102,7 +102,9 @@
 .select-profile-heading h1 {
   margin: 0;
   color: #0144ab;
-  font: 800 clamp(28px, 3.05vw, 44px)/1.2 PortalPoppins, sans-serif;
+  font:
+    800 clamp(28px, 3.05vw, 44px)/1.2 PortalPoppins,
+    sans-serif;
   letter-spacing: -1.1px;
 }
 
@@ -135,7 +137,11 @@
   background: transparent;
   color: inherit;
   text-align: center;
-  transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transition:
+    transform 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .select-profile-option:hover {
@@ -236,39 +242,103 @@
   position: absolute;
   inset: 0;
 }
-.sp-cand-legs { inset: 57.95% 64.87% 13.07% 14.44%; }
-.sp-cand-head { inset: 16.93% 71% 59.09% 16.61%; }
-.sp-cand-blazer { inset: 35.8% 62.5% 38.18% 12.5%; }
-.sp-cand-hands { inset: 42.96% 54.55% 38.19% 11.5%; }
-.sp-cand-ground { inset: 88.07% 10% 11.93% 10%; }
-.sp-cand-ground-pad { position: absolute; inset: -0.47px -0.31%; }
+.sp-cand-legs {
+  inset: 57.95% 64.87% 13.07% 14.44%;
+}
+.sp-cand-head {
+  inset: 16.93% 71% 59.09% 16.61%;
+}
+.sp-cand-blazer {
+  inset: 35.8% 62.5% 38.18% 12.5%;
+}
+.sp-cand-hands {
+  inset: 42.96% 54.55% 38.19% 11.5%;
+}
+.sp-cand-ground {
+  inset: 88.07% 10% 11.93% 10%;
+}
+.sp-cand-ground-pad {
+  position: absolute;
+  inset: -0.47px -0.31%;
+}
 
 /* Employer layers */
-.sp-emp-accents { inset: 13.64% 6.5% 11.93% 16%; }
-.sp-emp-accents-pad { position: absolute; inset: -0.27% -0.23%; }
-.sp-emp-pie { inset: 19.89% 10.5% 36.93% 51.5%; }
-.sp-emp-legs { inset: 57.39% 56.75% 12.5% 17.94%; }
-.sp-emp-head { inset: 14.12% 61% 60.23% 25.87%; }
-.sp-emp-top { inset: 34.09% 44.75% 39.41% 18.95%; }
-.sp-emp-wedge { inset: 17.61% 33% 61.93% 49%; }
-.sp-emp-arm { inset: 34.38% 44.87% 40.12% 24.5%; }
-.sp-emp-arm-pad { position: absolute; inset: 0 0 -0.89% 0; }
-.sp-emp-leaf { inset: 76.7% 82.92% 12.5% 8.38%; }
-.sp-emp-leaf-pad { position: absolute; inset: 0 0 -1.84% 0; }
+.sp-emp-accents {
+  inset: 13.64% 6.5% 11.93% 16%;
+}
+.sp-emp-accents-pad {
+  position: absolute;
+  inset: -0.27% -0.23%;
+}
+.sp-emp-pie {
+  inset: 19.89% 10.5% 36.93% 51.5%;
+}
+.sp-emp-legs {
+  inset: 57.39% 56.75% 12.5% 17.94%;
+}
+.sp-emp-head {
+  inset: 14.12% 61% 60.23% 25.87%;
+}
+.sp-emp-top {
+  inset: 34.09% 44.75% 39.41% 18.95%;
+}
+.sp-emp-wedge {
+  inset: 17.61% 33% 61.93% 49%;
+}
+.sp-emp-arm {
+  inset: 34.38% 44.87% 40.12% 24.5%;
+}
+.sp-emp-arm-pad {
+  position: absolute;
+  inset: 0 0 -0.89% 0;
+}
+.sp-emp-leaf {
+  inset: 76.7% 82.92% 12.5% 8.38%;
+}
+.sp-emp-leaf-pad {
+  position: absolute;
+  inset: 0 0 -1.84% 0;
+}
 
 /* Freelancer layers */
-.sp-free-bubble { inset: 10.23% 17.5% 67.61% 63%; }
-.sp-free-legs { inset: 54.55% 39.5% 8.52% 32.91%; }
-.sp-free-neck { inset: 21.59% 45.5% 62.5% 43%; }
-.sp-free-blazer { inset: 28.41% 37% 40.77% 30.67%; }
-.sp-free-head { inset: 9.55% 45.5% 72.94% 41.76%; }
-.sp-free-hip { inset: 49.21% 53.8% 44.89% 39%; }
-.sp-free-tablet { inset: 37.5% 32.8% 47.16% 49%; }
-.sp-free-hand { inset: 42.96% 33.48% 47.73% 54%; }
-.sp-free-plant { inset: 72.5% 68.85% 9.09% 19.5%; }
-.sp-free-plant-pad { position: absolute; inset: 0 0 -1.16% 0; }
-.sp-free-ground { inset: 92.61% 24.5% 7.39% 21%; }
-.sp-free-ground-pad { position: absolute; inset: -0.35px -0.34%; }
+.sp-free-bubble {
+  inset: 10.23% 17.5% 67.61% 63%;
+}
+.sp-free-legs {
+  inset: 54.55% 39.5% 8.52% 32.91%;
+}
+.sp-free-neck {
+  inset: 21.59% 45.5% 62.5% 43%;
+}
+.sp-free-blazer {
+  inset: 28.41% 37% 40.77% 30.67%;
+}
+.sp-free-head {
+  inset: 9.55% 45.5% 72.94% 41.76%;
+}
+.sp-free-hip {
+  inset: 49.21% 53.8% 44.89% 39%;
+}
+.sp-free-tablet {
+  inset: 37.5% 32.8% 47.16% 49%;
+}
+.sp-free-hand {
+  inset: 42.96% 33.48% 47.73% 54%;
+}
+.sp-free-plant {
+  inset: 72.5% 68.85% 9.09% 19.5%;
+}
+.sp-free-plant-pad {
+  position: absolute;
+  inset: 0 0 -1.16% 0;
+}
+.sp-free-ground {
+  inset: 92.61% 24.5% 7.39% 21%;
+}
+.sp-free-ground-pad {
+  position: absolute;
+  inset: -0.35px -0.34%;
+}
 
 .select-profile-copy {
   display: flex;
@@ -282,7 +352,9 @@
 .select-profile-copy h2 {
   margin: 0;
   color: #161f2e;
-  font: 800 19.5px/1.35 PortalPoppins, sans-serif;
+  font:
+    800 19.5px/1.35 PortalPoppins,
+    sans-serif;
   letter-spacing: -0.195px;
 }
 

@@ -52,7 +52,7 @@ const WEBSITE_SCHEMA = {
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: FAQ_ITEMS.map(item => ({
+  mainEntity: FAQ_ITEMS.map((item) => ({
     "@type": "Question",
     name: item.question,
     acceptedAnswer: {
@@ -65,14 +65,57 @@ const FAQ_SCHEMA = {
 export function resolveRouteSeo(pathname: string): RouteSeoConfig {
   const clean = pathname.replace(/\/+$/, "") || "/";
 
-  if (clean === "/candidates") return { title: "Candidate Portal | HRwala.net", description: "Explore candidate profiles, qualifications and skills on HRwala.net.", robots: "index, follow", canonical: `${SITE_ORIGIN}/candidates` };
-  const publicPage = publicPages.find(p=>p.path===clean);
-  if (publicPage) return { title:`${publicPage.title} | HRwala.net`, description:publicPage.description, robots:"index, follow", canonical:`${SITE_ORIGIN}${clean}`, schema: publicPage.path.startsWith("/blog/") ? [{ "@context":"https://schema.org", "@type":"Article", headline:publicPage.title, description:publicPage.description, mainEntityOfPage:`${SITE_ORIGIN}${clean}`, publisher: { "@id": "https://www.hrwala.net/#organization" } }, ORGANIZATION_SCHEMA] : [ORGANIZATION_SCHEMA] };
-  const city = cityPages.find(p=>p.path===clean);
-  if(city) return {title:`${city.title} | HRwala.net`,description:`Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${SITE_ORIGIN}${clean}`};
-  const sector = sectorPages.find(p=>p.path===clean);
-  if(sector) return {title:`${sector.title} | HRwala.net`,description:`Explore current ${sector.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${SITE_ORIGIN}${clean}`};
-  if (/^\/jobs\/[^/]+$/.test(clean)) return {title:"Job Details | HRwala.net",description:"View this job and its application requirements on HRwala.net.",robots:"noindex, follow",canonical:`${SITE_ORIGIN}${clean}`};
+  if (clean === "/candidates")
+    return {
+      title: "Candidate Portal | HRwala.net",
+      description: "Explore candidate profiles, qualifications and skills on HRwala.net.",
+      robots: "index, follow",
+      canonical: `${SITE_ORIGIN}/candidates`,
+    };
+  const publicPage = publicPages.find((p) => p.path === clean);
+  if (publicPage)
+    return {
+      title: `${publicPage.title} | HRwala.net`,
+      description: publicPage.description,
+      robots: "index, follow",
+      canonical: `${SITE_ORIGIN}${clean}`,
+      schema: publicPage.path.startsWith("/blog/")
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: publicPage.title,
+              description: publicPage.description,
+              mainEntityOfPage: `${SITE_ORIGIN}${clean}`,
+              publisher: { "@id": "https://www.hrwala.net/#organization" },
+            },
+            ORGANIZATION_SCHEMA,
+          ]
+        : [ORGANIZATION_SCHEMA],
+    };
+  const city = cityPages.find((p) => p.path === clean);
+  if (city)
+    return {
+      title: `${city.title} | HRwala.net`,
+      description: `Explore current ${city.title.toLowerCase()} and apply on HRwala.net.`,
+      robots: "index, follow",
+      canonical: `${SITE_ORIGIN}${clean}`,
+    };
+  const sector = sectorPages.find((p) => p.path === clean);
+  if (sector)
+    return {
+      title: `${sector.title} | HRwala.net`,
+      description: `Explore current ${sector.title.toLowerCase()} and apply on HRwala.net.`,
+      robots: "index, follow",
+      canonical: `${SITE_ORIGIN}${clean}`,
+    };
+  if (/^\/jobs\/[^/]+$/.test(clean))
+    return {
+      title: "Job Details | HRwala.net",
+      description: "View this job and its application requirements on HRwala.net.",
+      robots: "noindex, follow",
+      canonical: `${SITE_ORIGIN}${clean}`,
+    };
   if (clean === "/" || clean === "/job-portal") {
     return {
       title: "HRwala: Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad",
@@ -109,7 +152,13 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
     };
   }
 
-  if (clean === "/forgot-password" || clean === "/reset-password") return { title: "Reset Password | HRwala.net", description: "Securely reset your HRwala account password.", robots: "noindex, nofollow", canonical: `${SITE_ORIGIN}${clean}` };
+  if (clean === "/forgot-password" || clean === "/reset-password")
+    return {
+      title: "Reset Password | HRwala.net",
+      description: "Securely reset your HRwala account password.",
+      robots: "noindex, nofollow",
+      canonical: `${SITE_ORIGIN}${clean}`,
+    };
   if (clean === "/login" || clean === "/job-portal/login") {
     return {
       title: "Log In | HRwala.net",
@@ -155,7 +204,13 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
     };
   }
 
-  if (clean === "/admin-dashboard" || clean === "/admin-session") return {title:"Admin Dashboard | HRwala.net",description:"HRWala administrator workspace.",robots:"noindex, nofollow",canonical:`${SITE_ORIGIN}${clean}`};
+  if (clean === "/admin-dashboard" || clean === "/admin-session")
+    return {
+      title: "Admin Dashboard | HRwala.net",
+      description: "HRWala administrator workspace.",
+      robots: "noindex, nofollow",
+      canonical: `${SITE_ORIGIN}${clean}`,
+    };
   if (clean === "/support-admin") {
     return {
       title: "Support Desk | HRwala.net",
@@ -216,7 +271,7 @@ export function applyRouteSeo(pathname: string) {
 
   document.head
     .querySelectorAll('script[type="application/ld+json"][data-hrwala-seo="true"]')
-    .forEach(node => node.remove());
+    .forEach((node) => node.remove());
 
   if (seo.schema?.length) {
     for (const entry of seo.schema) {

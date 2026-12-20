@@ -173,7 +173,7 @@ async function queryDnsMx(endpoint: string, signal: AbortSignal): Promise<boolea
   if (payload.Status === 3) return false;
   if (payload.Status === 0) {
     const records = Array.isArray(payload.Answer) ? payload.Answer : [];
-    const hasActiveMx = records.some(record => {
+    const hasActiveMx = records.some((record) => {
       if (record.type !== 15) return false;
       const data = String(record.data || "").trim();
       return Boolean(data) && data !== "0 .";

@@ -31,10 +31,16 @@ const empty: Filters = {
   jobType: "",
 };
 
-const salaryBands = ["Under PKR 50,000", "PKR 50,000–100,000", "PKR 100,000–200,000", "PKR 200,000+"];
+const salaryBands = [
+  "Under PKR 50,000",
+  "PKR 50,000–100,000",
+  "PKR 100,000–200,000",
+  "PKR 200,000+",
+];
 function matchesSalary(range: string | undefined, band: string) {
   if (!band) return true;
-  const amounts = (range || "").match(/[\d,]+/g)?.map(value => Number(value.replace(/,/g, ""))) || [];
+  const amounts =
+    (range || "").match(/[\d,]+/g)?.map((value) => Number(value.replace(/,/g, ""))) || [];
   if (!amounts.length) return false;
   const minimum = amounts[0];
   const maximum = amounts[1] ?? minimum;
@@ -44,7 +50,13 @@ function matchesSalary(range: string | undefined, band: string) {
   return maximum >= 200000;
 }
 
-export default function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs() }: { initialCity?: string; initialJobs?: Job[] }) {
+export default function AllJobsPage({
+  initialCity = "",
+  initialJobs = readPrerenderJobs(),
+}: {
+  initialCity?: string;
+  initialJobs?: Job[];
+}) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
   const [jobs, setJobs] = useState<Job[]>(initialJobs),
     [companyLogos, setCompanyLogos] = useState<Record<string, string>>({}),
@@ -80,10 +92,21 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
   }
   useEffect(() => {
     let active = true;
-    void listEmployerProfiles().then(profiles => {
-      if (active) setCompanyLogos(Object.fromEntries(profiles.filter(profile => profile.logoUrl).map(profile => [profile.companyName.trim().toLowerCase(), profile.logoUrl])));
-    }).catch(() => {});
-    return () => { active = false; };
+    void listEmployerProfiles()
+      .then((profiles) => {
+        if (active)
+          setCompanyLogos(
+            Object.fromEntries(
+              profiles
+                .filter((profile) => profile.logoUrl)
+                .map((profile) => [profile.companyName.trim().toLowerCase(), profile.logoUrl]),
+            ),
+          );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -105,39 +128,42 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
       window.removeEventListener("focus", update);
     };
   }, []);
-  const normalizeSearch = (value: string) => value.toLowerCase()
-    .replace(/\bf\s*(?:&|and|\/)\s*b\b/g, "food beverage")
-    .replace(/\bfood\s+(?:and\s+)?beverages?\b/g, "food beverage")
-    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const filtered = useMemo(
-    () => {
-      const queryText = normalizeSearch(search.query);
-      const alphabetQuery = /^[\p{L}]$/u.test(queryText);
-      const matches = (value: string) => {
-        const text = normalizeSearch(value);
-        if (!queryText) return true;
-        if (alphabetQuery) return text.startsWith(queryText);
-        return text.startsWith(queryText) || text.includes(` ${queryText}`);
-      };
-      const titleResults = jobs.filter(job => matches(job.title));
-      const candidates = alphabetQuery || titleResults.length ? titleResults : jobs.filter(job => matches(job.company));
-      return candidates.filter((job) => {
-        const r = job.record;
-        const has = (source: string | undefined, value: string) =>
-          (source || "").toLowerCase().includes(value.toLowerCase());
-        return (
-          has(job.city, search.city) &&
-          has(job.role, applied.role) &&
-          has(job.experience, applied.experience) &&
-          has(job.sector, applied.sector) &&
-          has(job.city, applied.city) &&
-          has(job.type, applied.jobType) &&
-          matchesSalary(r?.salaryRange, applied.salary)
-        );
-      });
-    },
-    [jobs, search, applied],
-  );
+  const normalizeSearch = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/\bf\s*(?:&|and|\/)\s*b\b/g, "food beverage")
+      .replace(/\bfood\s+(?:and\s+)?beverages?\b/g, "food beverage")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const filtered = useMemo(() => {
+    const queryText = normalizeSearch(search.query);
+    const alphabetQuery = /^[\p{L}]$/u.test(queryText);
+    const matches = (value: string) => {
+      const text = normalizeSearch(value);
+      if (!queryText) return true;
+      if (alphabetQuery) return text.startsWith(queryText);
+      return text.startsWith(queryText) || text.includes(` ${queryText}`);
+    };
+    const titleResults = jobs.filter((job) => matches(job.title));
+    const candidates =
+      alphabetQuery || titleResults.length
+        ? titleResults
+        : jobs.filter((job) => matches(job.company));
+    return candidates.filter((job) => {
+      const r = job.record;
+      const has = (source: string | undefined, value: string) =>
+        (source || "").toLowerCase().includes(value.toLowerCase());
+      return (
+        has(job.city, search.city) &&
+        has(job.role, applied.role) &&
+        has(job.experience, applied.experience) &&
+        has(job.sector, applied.sector) &&
+        has(job.city, applied.city) &&
+        has(job.type, applied.jobType) &&
+        matchesSalary(r?.salaryRange, applied.salary)
+      );
+    });
+  }, [jobs, search, applied]);
   useEffect(() => setVisible(24), [search, applied]);
   useEffect(() => {
     const node = document.getElementById("jobs-more");
@@ -155,16 +181,23 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
     const id = params.get("job") || sessionStorage.getItem("hrwala-return-job");
     const job = jobs.find((j) => j.id === id);
     if (job) {
-      const index = filtered.findIndex(item => item.id === job.id);
-      if (index >= 0) setVisible(current => Math.max(current, index + 1));
+      const index = filtered.findIndex((item) => item.id === job.id);
+      if (index >= 0) setVisible((current) => Math.max(current, index + 1));
       setSelected(job);
       sessionStorage.removeItem("hrwala-return-job");
     }
   }, [jobs, filtered]);
   useEffect(() => {
-    if (openedFromCard.current || !selected || new URLSearchParams(window.location.search).get("job") !== selected.id) return;
+    if (
+      openedFromCard.current ||
+      !selected ||
+      new URLSearchParams(window.location.search).get("job") !== selected.id
+    )
+      return;
     const frame = window.requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>(`[data-job-id="${CSS.escape(selected.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document
+        .querySelector<HTMLElement>(`[data-job-id="${CSS.escape(selected.id)}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [selected, visible]);
@@ -192,30 +225,28 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
   const activeFilterCount = Object.values(filters).filter((v) => v.trim().length > 0).length;
   const renderFilterSelect = ([key, label, get]: [keyof Filters, string, (j: Job) => string]) => {
     const emptyLabel =
-      ({
-        experience: "Any experience",
-        jobType: "Any job type",
-      } as Partial<Record<keyof Filters, string>>)[key] || `Any ${label.toLowerCase()}`;
+      (
+        {
+          experience: "Any experience",
+          jobType: "Any job type",
+        } as Partial<Record<keyof Filters, string>>
+      )[key] || `Any ${label.toLowerCase()}`;
     const opts =
-      key === "salary" ? salaryBands : key === "city"
-        ? [
-            ...(filters.city && ![...pakistanCities, "Remote"].includes(filters.city)
-              ? [filters.city]
-              : []),
-            ...pakistanCities,
-            "Remote",
-          ]
-        : [
-            ...new Set(
-              jobs
-                .flatMap((j) =>
-                  (get(j) || "")
-                    .split(",")
-                    .map((s) => s.trim()),
-                )
-                .filter(Boolean),
-            ),
-          ].sort();
+      key === "salary"
+        ? salaryBands
+        : key === "city"
+          ? [
+              ...(filters.city && ![...pakistanCities, "Remote"].includes(filters.city)
+                ? [filters.city]
+                : []),
+              ...pakistanCities,
+              "Remote",
+            ]
+          : [
+              ...new Set(
+                jobs.flatMap((j) => (get(j) || "").split(",").map((s) => s.trim())).filter(Boolean),
+              ),
+            ].sort();
     return (
       <label key={key}>
         {label}
@@ -253,7 +284,10 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
                 aria-label="Job title, skill or company"
                 placeholder="AI-ready search: title, skill or company"
                 value={query}
-                onChange={(e) => { setQuery(e.target.value); setSearch({ query: e.target.value, city }); }}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSearch({ query: e.target.value, city });
+                }}
               />
               <CitySelect value={city} onChange={setCity} />
               <button type="submit" className="jobs-primary">
@@ -268,9 +302,18 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           />
         </section>
         <div className="all-jobs-body">
-          <AtsFilters fields={filterFields.map(renderFilterSelect)} activeCount={activeFilterCount}
+          <AtsFilters
+            fields={filterFields.map(renderFilterSelect)}
+            activeCount={activeFilterCount}
             onApply={() => setApplied({ ...filters })}
-            onClear={() => { setFilters(empty); setApplied(empty); setCity(""); setQuery(""); setSearch({ query: "", city: "" }); }} />
+            onClear={() => {
+              setFilters(empty);
+              setApplied(empty);
+              setCity("");
+              setQuery("");
+              setSearch({ query: "", city: "" });
+            }}
+          />
           <section className="all-jobs-results" aria-label="All jobs">
             {loading && <p role="status">Loading jobs...</p>}
             {error && (
@@ -283,7 +326,12 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
             )}
             <div className="all-jobs-grid">
               {filtered.slice(0, visible).map((job) => (
-                <PublicJobCard key={job.id} job={job} onOpen={openJob} companyLogo={companyLogos[job.company.trim().toLowerCase()]} />
+                <PublicJobCard
+                  key={job.id}
+                  job={job}
+                  onOpen={openJob}
+                  companyLogo={companyLogos[job.company.trim().toLowerCase()]}
+                />
               ))}
             </div>
             {!loading && !error && !filtered.length && (
@@ -306,11 +354,37 @@ export default function AllJobsPage({ initialCity = "", initialJobs = readPreren
           </section>
           <aside className="all-jobs-sponsors" aria-label="Sponsored">
             <h2>Sponsored</h2>
-            <video className="sponsored-video" autoPlay muted loop playsInline preload="auto" aria-label="Hoverizon sponsored video" tabIndex={0}
-              onCanPlay={event => { if (!sponsoredPaused.current) void event.currentTarget.play().catch(() => {}); }}
-              onEnded={event => { if (!sponsoredPaused.current) { event.currentTarget.currentTime = 0; void event.currentTarget.play().catch(() => {}); } }}
-              onClick={event => { const video = event.currentTarget; sponsoredPaused.current = !video.paused; if (sponsoredPaused.current) video.pause(); else void video.play().catch(() => {}); }}
-              onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); event.currentTarget.click(); } }}>
+            <video
+              className="sponsored-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-label="Hoverizon sponsored video"
+              tabIndex={0}
+              onCanPlay={(event) => {
+                if (!sponsoredPaused.current) void event.currentTarget.play().catch(() => {});
+              }}
+              onEnded={(event) => {
+                if (!sponsoredPaused.current) {
+                  event.currentTarget.currentTime = 0;
+                  void event.currentTarget.play().catch(() => {});
+                }
+              }}
+              onClick={(event) => {
+                const video = event.currentTarget;
+                sponsoredPaused.current = !video.paused;
+                if (sponsoredPaused.current) video.pause();
+                else void video.play().catch(() => {});
+              }}
+              onKeyDown={(event) => {
+                if (event.key === " " || event.key === "Enter") {
+                  event.preventDefault();
+                  event.currentTarget.click();
+                }
+              }}
+            >
               <source src="/assets/job-listings/hovi-sponsored.mp4" type="video/mp4" />
             </video>
           </aside>

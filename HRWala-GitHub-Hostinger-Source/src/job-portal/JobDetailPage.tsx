@@ -9,21 +9,26 @@ import JobPreviewSheet from "./JobPreviewSheet";
 import { jobTypeLabel } from "./job-format";
 import { localToday } from "./personal-details";
 import "./public-content.css";
-export default function JobDetailPage({ path, initialJob = readPrerenderJob() }: { path: string; initialJob?: PostedJobRecord | null }) {
+export default function JobDetailPage({
+  path,
+  initialJob = readPrerenderJob(),
+}: {
+  path: string;
+  initialJob?: PostedJobRecord | null;
+}) {
   const [job, setJob] = useState<PostedJobRecord | null>(initialJob),
     [loading, setLoading] = useState(!initialJob),
     [error, setError] = useState(false),
-    [apply, setApply] = useState(() => typeof window !== "undefined" && window.location.hash === "#apply");
+    [apply, setApply] = useState(
+      () => typeof window !== "undefined" && window.location.hash === "#apply",
+    );
   async function beginApply() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
       sessionStorage.setItem("hrwala-return-job", job?.id || jobIdFromPath(path));
-      sessionStorage.setItem(
-        "hrwala-return-url",
-        `${job ? jobPath(job) : path}#apply`,
-      );
+      sessionStorage.setItem("hrwala-return-url", `${job ? jobPath(job) : path}#apply`);
       window.location.assign("/login?intent=find");
       return;
     }
@@ -90,7 +95,8 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
           <article>
             <h1>{cleanJobTitle(job.jobTitle)}</h1>
             <p>
-              {job.companyName} | {[job.country, job.location].filter(Boolean).join(" · ")} | {jobTypeLabel(job.jobType)}
+              {job.companyName} | {[job.country, job.location].filter(Boolean).join(" · ")} |{" "}
+              {jobTypeLabel(job.jobType)}
             </p>
             <p>{job.salaryRange || "Salary not disclosed"}</p>
             <p>
@@ -115,7 +121,11 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
               .map(([title, value]) => (
                 <section key={title}>
                   <h2>{title}</h2>
-                  {title === 'Role specifications' ? <RichResponsibilities html={value} /> : <p style={{ whiteSpace: "pre-wrap" }}>{value}</p>}
+                  {title === "Role specifications" ? (
+                    <RichResponsibilities html={value} />
+                  ) : (
+                    <p style={{ whiteSpace: "pre-wrap" }}>{value}</p>
+                  )}
                 </section>
               ))}
           </article>
@@ -125,4 +135,4 @@ export default function JobDetailPage({ path, initialJob = readPrerenderJob() }:
     </div>
   );
 }
-import { RichResponsibilities } from './ResponsibilitiesEditor';
+import { RichResponsibilities } from "./ResponsibilitiesEditor";

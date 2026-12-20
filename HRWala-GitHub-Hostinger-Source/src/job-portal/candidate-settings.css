@@ -1,114 +1,571 @@
-.candidate-settings{min-width:0;height:100%;padding:0;color:#111;font-family:DashboardPoppins,sans-serif;overflow:hidden}
-.candidate-settings>h2{margin:0;font: 800 26px/1.35 DashboardPoppins,sans-serif;letter-spacing:-.52px}
-.candidate-settings-divider{height:1px;margin:12px 0 0;background:#e6edf6}
-.candidate-settings-row{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:20px 28px 18px 0;border-bottom:1px solid #e6edf6}
-.candidate-settings-row h3,.candidate-settings-section h3{margin:0;font: 800 20px/1.4 DashboardPoppins,sans-serif;letter-spacing:-.4px}
-.candidate-settings-row p,.candidate-settings-section p{margin:6px 0 0;color:#757575;font-size:13px;line-height:1.5}
-.candidate-settings-row>button,.candidate-email-control button{min-height:44px;padding:10px 24px;border:0;border-radius:8px;background:#0144ab;color:#fff;font: 800 15px DashboardPoppins,sans-serif;cursor:pointer}
-.candidate-notifications{display:flex;flex-direction:column;gap:16px;padding:20px 28px 22px 0;border-bottom:1px solid #e6edf6}
-.candidate-notifications-header{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px}
-.candidate-notifications-header h3{margin:0;font: 800 17px/1.4 DashboardPoppins,sans-serif}
-.candidate-email-heading{color:#20344e;font:600 14px DashboardPoppins,sans-serif}
-.candidate-notification-row{display:flex;align-items:center;justify-content:space-between;color:#757575;font-size:15px}
-.candidate-toggle{position:relative;display:inline-flex;width:40px;height:22px;flex-shrink:0;cursor:pointer}
-.candidate-toggle input{position:absolute;opacity:0}
-.candidate-toggle>span{position:absolute;inset:0;border-radius:11px;background:#c9d5e4;transition:background .2s ease}
-.candidate-toggle>span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s ease}
-.candidate-toggle input:checked+span{background:#0144ab}
-.candidate-toggle input:checked+span::after{transform:translateX(18px)}
-.candidate-settings-section{padding:18px 0;border-bottom:1px solid #e6edf6}
-.candidate-alert-preferences{padding:20px 0 0;border-bottom:0}
-.candidate-alert-preferences>p{margin-top:8px}
-.candidate-radio-options{display:flex;gap:42px;margin-top:14px}
-.candidate-radio-options label{display:flex;align-items:center;gap:8px;min-height:22px;color:#20344e;font-size:14px;cursor:pointer}
-.candidate-radio-options label:has(input:checked){font-weight:600}
-.candidate-radio-options input{
-  appearance:none;-webkit-appearance:none;
-  position:relative;display:block;width:18px;height:18px;min-width:18px;min-height:18px;
-  margin:0;border:2px solid #b5c6dc;border-radius:50%;background:#fff;cursor:pointer;
-  transition:border-color .2s ease,background-color .2s ease
+.candidate-settings {
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  color: #111;
+  font-family: DashboardPoppins, sans-serif;
+  overflow: hidden;
 }
-.candidate-radio-options input::after{
-  content:"";position:absolute;inset:3px;border-radius:50%;background:#0144ab;
-  opacity:0;transform:scale(.45);
-  transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1)
+.candidate-settings > h2 {
+  margin: 0;
+  font:
+    800 26px/1.35 DashboardPoppins,
+    sans-serif;
+  letter-spacing: -0.52px;
 }
-.candidate-radio-options input:checked{border-color:#0144ab}
-.candidate-radio-options input:checked::after{opacity:1;transform:scale(1)}
-.candidate-email-row{align-items:flex-start}
-.candidate-email-control{display:flex;gap:12px;align-items:center}
-.candidate-email-control input{width:260px;height:46px;padding:0 14px;border:1px solid #bfcfe1;border-radius:8px;font:400 13px DashboardPoppins,sans-serif}
-.candidate-contact-settings{display:flex;align-items:center;justify-content:space-between;padding-right:28px}
-.candidate-contact-settings h3{margin-bottom:14px}
-.candidate-contact-settings p strong{color:#3d3d3d;font-size:15px}
-.candidate-account-actions{padding-bottom:0;border-bottom:0}
-.candidate-account-actions>div{display:flex;gap:14px;margin-top:18px}
-.candidate-account-actions button{min-height:40px;padding:9px 18px;border:0;border-radius:8px;font:500 14px DashboardPoppins,sans-serif;cursor:pointer}
-.candidate-signout{background:#f2f7fe;color:#0144ab}
-.candidate-delete{background:#fdf0f0;color:#aa2f36}
-.candidate-delete-warning{color:#aa2f36!important}
-.candidate-settings-notice{margin:14px 0 0;color:#176b3a;font-size:13px;line-height:1.5}
-.candidate-settings button:focus-visible,.candidate-settings input:focus-visible{outline:2px solid #0b57d0;outline-offset:1px;box-shadow:0 0 0 4px rgba(11,87,208,.12)}
-@media(max-width:800px){
-  .candidate-settings{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
-  .candidate-settings>h2{font-size:18px;line-height:1.25;letter-spacing:-.3px}
-  .candidate-settings-divider{margin-top:8px}
-  .candidate-settings-row{align-items:flex-start;flex-direction:column;gap:10px;padding:12px 0 14px}
-  .candidate-settings-row h3,.candidate-settings-section h3,.candidate-notifications-header h3{font-size:15px;line-height:1.3;letter-spacing:-.2px}
-  .candidate-settings-row p,.candidate-settings-section p{margin-top:3px;font-size:11.5px;line-height:1.35}
-  .candidate-settings-row>button{width:100%;min-height:36px;padding:7px 16px;font-size:13px}
-  .candidate-notifications{gap:10px;padding:12px 0 14px}
-  .candidate-notifications-header{margin-bottom:2px}
-  .candidate-email-heading{font-size:12.5px}
-  .candidate-notification-row{font-size:13px;line-height:1.3}
-  .candidate-toggle{width:36px;height:20px}
-  .candidate-toggle>span{border-radius:10px}
-  .candidate-toggle>span::after{left:3px;top:3px;width:14px;height:14px}
-  .candidate-toggle input:checked+span::after{transform:translateX(16px)}
-  .candidate-settings-section{padding:12px 0}
-  .candidate-alert-preferences{padding:12px 0 0}
-  .candidate-alert-preferences>p{margin-top:4px}
-  .candidate-radio-options{flex-wrap:wrap;gap:12px 24px;margin-top:8px}
-  .candidate-radio-options label{gap:6px;font-size:12.5px}
-  .candidate-radio-options input{width:15px;height:15px}
-  .candidate-contact-settings{align-items:center;flex-direction:row;gap:12px;padding-right:0}
-  .candidate-contact-settings h3{margin-bottom:6px}
-  .candidate-contact-settings p strong{font-size:13px}
-  .candidate-account-actions>div{flex-wrap:wrap;gap:10px;margin-top:10px}
-  .candidate-account-actions button{min-height:36px;padding:7px 14px;font-size:12.5px}
-  .candidate-settings-notice{margin-top:10px;font-size:11.5px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings{height:auto;overflow:visible}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings>h2{font-size:20px;line-height:1.3;letter-spacing:-.3px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-divider{margin-top:14px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-row,
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-section{padding:20px 0;gap:14px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-row h3,
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-section h3{font-size:16px;line-height:1.35;letter-spacing:-.2px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-row p,
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-settings-section p{margin-top:6px;font-size:13px;line-height:1.5;color:#69798f}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-email-control{width:100%;flex-direction:column;align-items:stretch;gap:10px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-email-control input{width:100%;height:44px;padding:0 14px;border-radius:10px;font-size:13.5px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-email-control button{width:100%;min-height:44px;padding:10px 16px;border-radius:10px;font-size:14px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-radio-options{flex-direction:column;align-items:flex-start;gap:12px;margin-top:12px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-radio-options label{gap:10px;font-size:13.5px;white-space:normal}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-radio-options input{width:17px;height:17px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-contact-settings{align-items:center;flex-direction:row;justify-content:space-between;gap:16px;padding:20px 0}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-contact-settings h3{margin-bottom:10px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-contact-settings p strong{font-size:14px;color:#20344e}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-toggle{width:42px;height:24px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-toggle>span{border-radius:12px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-toggle>span::after{width:18px;height:18px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-toggle input:checked+span::after{transform:translateX(18px)}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-account-actions{padding:20px 0 4px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-account-actions>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-  .candidate-dashboard:is([data-dashboard-section='settings'],[data-dashboard-section='privacy']) .candidate-account-actions button{width:100%;min-height:42px;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
-  .candidate-dashboard[data-dashboard-section='settings'] .candidate-settings-row>button{min-height:44px;padding:10px 16px;border-radius:10px;font-size:14px}
-  .candidate-dashboard[data-dashboard-section='settings'] .candidate-notifications{gap:16px;padding:20px 0}
-  .candidate-dashboard[data-dashboard-section='settings'] .candidate-notifications-header h3{font-size:16px;line-height:1.35;letter-spacing:-.2px}
-  .candidate-dashboard[data-dashboard-section='settings'] .candidate-email-heading{font-size:13px}
-  .candidate-dashboard[data-dashboard-section='settings'] .candidate-notification-row{gap:14px;font-size:13.5px;line-height:1.5;color:#69798f}
-  .candidate-dashboard[data-dashboard-section='settings'] .candidate-alert-preferences{padding-bottom:4px}
+.candidate-settings-divider {
+  height: 1px;
+  margin: 12px 0 0;
+  background: #e6edf6;
+}
+.candidate-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 20px 28px 18px 0;
+  border-bottom: 1px solid #e6edf6;
+}
+.candidate-settings-row h3,
+.candidate-settings-section h3 {
+  margin: 0;
+  font:
+    800 20px/1.4 DashboardPoppins,
+    sans-serif;
+  letter-spacing: -0.4px;
+}
+.candidate-settings-row p,
+.candidate-settings-section p {
+  margin: 6px 0 0;
+  color: #757575;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.candidate-settings-row > button,
+.candidate-email-control button {
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #0144ab;
+  color: #fff;
+  font:
+    800 15px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.candidate-notifications {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 28px 22px 0;
+  border-bottom: 1px solid #e6edf6;
+}
+.candidate-notifications-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 4px;
+}
+.candidate-notifications-header h3 {
+  margin: 0;
+  font:
+    800 17px/1.4 DashboardPoppins,
+    sans-serif;
+}
+.candidate-email-heading {
+  color: #20344e;
+  font:
+    600 14px DashboardPoppins,
+    sans-serif;
+}
+.candidate-notification-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #757575;
+  font-size: 15px;
+}
+.candidate-toggle {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.candidate-toggle input {
+  position: absolute;
+  opacity: 0;
+}
+.candidate-toggle > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: #c9d5e4;
+  transition: background 0.2s ease;
+}
+.candidate-toggle > span::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.candidate-toggle input:checked + span {
+  background: #0144ab;
+}
+.candidate-toggle input:checked + span::after {
+  transform: translateX(18px);
+}
+.candidate-settings-section {
+  padding: 18px 0;
+  border-bottom: 1px solid #e6edf6;
+}
+.candidate-alert-preferences {
+  padding: 20px 0 0;
+  border-bottom: 0;
+}
+.candidate-alert-preferences > p {
+  margin-top: 8px;
+}
+.candidate-radio-options {
+  display: flex;
+  gap: 42px;
+  margin-top: 14px;
+}
+.candidate-radio-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  color: #20344e;
+  font-size: 14px;
+  cursor: pointer;
+}
+.candidate-radio-options label:has(input:checked) {
+  font-weight: 600;
+}
+.candidate-radio-options input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  border: 2px solid #b5c6dc;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.candidate-radio-options input::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #0144ab;
+  opacity: 0;
+  transform: scale(0.45);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.candidate-radio-options input:checked {
+  border-color: #0144ab;
+}
+.candidate-radio-options input:checked::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.candidate-email-row {
+  align-items: flex-start;
+}
+.candidate-email-control {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.candidate-email-control input {
+  width: 260px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #bfcfe1;
+  border-radius: 8px;
+  font:
+    400 13px DashboardPoppins,
+    sans-serif;
+}
+.candidate-contact-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 28px;
+}
+.candidate-contact-settings h3 {
+  margin-bottom: 14px;
+}
+.candidate-contact-settings p strong {
+  color: #3d3d3d;
+  font-size: 15px;
+}
+.candidate-account-actions {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.candidate-account-actions > div {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+}
+.candidate-account-actions button {
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 8px;
+  font:
+    500 14px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.candidate-signout {
+  background: #f2f7fe;
+  color: #0144ab;
+}
+.candidate-delete {
+  background: #fdf0f0;
+  color: #aa2f36;
+}
+.candidate-delete-warning {
+  color: #aa2f36 !important;
+}
+.candidate-settings-notice {
+  margin: 14px 0 0;
+  color: #176b3a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.candidate-settings button:focus-visible,
+.candidate-settings input:focus-visible {
+  outline: 2px solid #0b57d0;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px rgba(11, 87, 208, 0.12);
+}
+@media (max-width: 800px) {
+  .candidate-settings {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  .candidate-settings > h2 {
+    font-size: 18px;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+  }
+  .candidate-settings-divider {
+    margin-top: 8px;
+  }
+  .candidate-settings-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 0 14px;
+  }
+  .candidate-settings-row h3,
+  .candidate-settings-section h3,
+  .candidate-notifications-header h3 {
+    font-size: 15px;
+    line-height: 1.3;
+    letter-spacing: -0.2px;
+  }
+  .candidate-settings-row p,
+  .candidate-settings-section p {
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .candidate-settings-row > button {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 16px;
+    font-size: 13px;
+  }
+  .candidate-notifications {
+    gap: 10px;
+    padding: 12px 0 14px;
+  }
+  .candidate-notifications-header {
+    margin-bottom: 2px;
+  }
+  .candidate-email-heading {
+    font-size: 12.5px;
+  }
+  .candidate-notification-row {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .candidate-toggle {
+    width: 36px;
+    height: 20px;
+  }
+  .candidate-toggle > span {
+    border-radius: 10px;
+  }
+  .candidate-toggle > span::after {
+    left: 3px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+  }
+  .candidate-toggle input:checked + span::after {
+    transform: translateX(16px);
+  }
+  .candidate-settings-section {
+    padding: 12px 0;
+  }
+  .candidate-alert-preferences {
+    padding: 12px 0 0;
+  }
+  .candidate-alert-preferences > p {
+    margin-top: 4px;
+  }
+  .candidate-radio-options {
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 8px;
+  }
+  .candidate-radio-options label {
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .candidate-radio-options input {
+    width: 15px;
+    height: 15px;
+  }
+  .candidate-contact-settings {
+    align-items: center;
+    flex-direction: row;
+    gap: 12px;
+    padding-right: 0;
+  }
+  .candidate-contact-settings h3 {
+    margin-bottom: 6px;
+  }
+  .candidate-contact-settings p strong {
+    font-size: 13px;
+  }
+  .candidate-account-actions > div {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .candidate-account-actions button {
+    min-height: 36px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+  }
+  .candidate-settings-notice {
+    margin-top: 10px;
+    font-size: 11.5px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings {
+    height: auto;
+    overflow: visible;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings
+    > h2 {
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-divider {
+    margin-top: 14px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-row,
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-section {
+    padding: 20px 0;
+    gap: 14px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-row
+    h3,
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-section
+    h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-row
+    p,
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-settings-section
+    p {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #69798f;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-email-control {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-email-control
+    input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-email-control
+    button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-radio-options {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-radio-options
+    label {
+    gap: 10px;
+    font-size: 13.5px;
+    white-space: normal;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-radio-options
+    input {
+    width: 17px;
+    height: 17px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-contact-settings {
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-contact-settings
+    h3 {
+    margin-bottom: 10px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-contact-settings
+    p
+    strong {
+    font-size: 14px;
+    color: #20344e;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-toggle {
+    width: 42px;
+    height: 24px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-toggle
+    > span {
+    border-radius: 12px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-toggle
+    > span::after {
+    width: 18px;
+    height: 18px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-toggle
+    input:checked
+    + span::after {
+    transform: translateX(18px);
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-account-actions {
+    padding: 20px 0 4px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-account-actions
+    > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .candidate-dashboard:is([data-dashboard-section="settings"], [data-dashboard-section="privacy"])
+    .candidate-account-actions
+    button {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .candidate-dashboard[data-dashboard-section="settings"] .candidate-settings-row > button {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .candidate-dashboard[data-dashboard-section="settings"] .candidate-notifications {
+    gap: 16px;
+    padding: 20px 0;
+  }
+  .candidate-dashboard[data-dashboard-section="settings"] .candidate-notifications-header h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+  }
+  .candidate-dashboard[data-dashboard-section="settings"] .candidate-email-heading {
+    font-size: 13px;
+  }
+  .candidate-dashboard[data-dashboard-section="settings"] .candidate-notification-row {
+    gap: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #69798f;
+  }
+  .candidate-dashboard[data-dashboard-section="settings"] .candidate-alert-preferences {
+    padding-bottom: 4px;
+  }
 }
 
-.candidate-notifications-header h3{font-size:20px;line-height:1.4}
-.candidate-notification-row{min-height:30px;gap:20px;line-height:1.5}
+.candidate-notifications-header h3 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+.candidate-notification-row {
+  min-height: 30px;
+  gap: 20px;
+  line-height: 1.5;
+}

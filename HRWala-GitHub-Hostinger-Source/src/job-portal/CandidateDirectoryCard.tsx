@@ -11,24 +11,65 @@ export default function CandidateDirectoryCard({
   matchBadge?: { label: string; reasons: string[]; strong?: boolean };
   onOpen: (candidate: CandidateDirectoryRecord) => void;
 }) {
-  const initials = candidate.fullName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const initials = candidate.fullName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
   const qualification = highestQualification(candidate)[0];
   const skills = employeeSkills(candidate);
-  return <button type="button" className="employee-card" onClick={() => onOpen(candidate)} aria-label={`View ${candidate.fullName} profile`}>
-    {matchBadge && (
-      <div className="emp-card-match-row">
-        <span className={`emp-card-match-pill${matchBadge.strong ? " is-top" : ""}`}>{matchBadge.label}</span>
-        {matchBadge.reasons.length > 0 && (
-          <span className="emp-card-match-reasons">Matched: {matchBadge.reasons.join(" · ")}</span>
+  return (
+    <button
+      type="button"
+      className="employee-card"
+      onClick={() => onOpen(candidate)}
+      aria-label={`View ${candidate.fullName} profile`}
+    >
+      {matchBadge && (
+        <div className="emp-card-match-row">
+          <span className={`emp-card-match-pill${matchBadge.strong ? " is-top" : ""}`}>
+            {matchBadge.label}
+          </span>
+          {matchBadge.reasons.length > 0 && (
+            <span className="emp-card-match-reasons">
+              Matched: {matchBadge.reasons.join(" · ")}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="employee-card-person">
+        {candidate.photoUrl ? (
+          <img src={candidate.photoUrl} alt="" loading="lazy" />
+        ) : (
+          <span className="employee-avatar-placeholder">{initials}</span>
         )}
+        <div>
+          <h3>{candidate.fullName}</h3>
+          <p>{candidate.city || "City not provided"}</p>
+        </div>
       </div>
-    )}
-    <div className="employee-card-person">
-      {candidate.photoUrl ? <img src={candidate.photoUrl} alt="" loading="lazy" /> : <span className="employee-avatar-placeholder">{initials}</span>}
-      <div><h3>{candidate.fullName}</h3><p>{candidate.city || "City not provided"}</p></div>
-    </div>
-    <div className="employee-card-facts"><div><span>Qualification</span><strong>{qualification || "Not provided"}</strong></div><div><span>Age</span><strong>{candidate.age ? `${candidate.age} years` : "Not provided"}</strong></div></div>
-    <div className="employee-card-skills"><span className="employee-field-label">Skills</span><p>{skills.slice(0, 3).join(" \u00b7 ") || "Not provided"}{skills.length > 3 ? ` +${skills.length - 3}` : ""}</p></div>
-    <span className="employee-card-open">View profile <span aria-hidden="true">&rarr;</span></span>
-  </button>;
+      <div className="employee-card-facts">
+        <div>
+          <span>Qualification</span>
+          <strong>{qualification || "Not provided"}</strong>
+        </div>
+        <div>
+          <span>Age</span>
+          <strong>{candidate.age ? `${candidate.age} years` : "Not provided"}</strong>
+        </div>
+      </div>
+      <div className="employee-card-skills">
+        <span className="employee-field-label">Skills</span>
+        <p>
+          {skills.slice(0, 3).join(" \u00b7 ") || "Not provided"}
+          {skills.length > 3 ? ` +${skills.length - 3}` : ""}
+        </p>
+      </div>
+      <span className="employee-card-open">
+        View profile <span aria-hidden="true">&rarr;</span>
+      </span>
+    </button>
+  );
 }

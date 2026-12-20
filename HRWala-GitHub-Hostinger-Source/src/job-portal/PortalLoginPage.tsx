@@ -1,6 +1,6 @@
-import {getVerifiedAuthUser} from "./auth-session";
-import {saveOAuthIntent,clearOAuthIntent} from "./auth-intent";
-import {redirectPlatformAdmin} from './admin-api';
+import { getVerifiedAuthUser } from "./auth-session";
+import { saveOAuthIntent, clearOAuthIntent } from "./auth-intent";
+import { redirectPlatformAdmin } from "./admin-api";
 import { readCvText } from "./cv-text";
 import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -26,7 +26,11 @@ const assets = "/assets/portal-account/";
 type AuthMode = "login" | "signup";
 
 function readIntent() {
-  return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("intent") === "post" ? "post" : "find";
+  return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get(
+    "intent",
+  ) === "post"
+    ? "post"
+    : "find";
 }
 
 function pendingJobReturnUrl() {
@@ -62,26 +66,46 @@ function readStoredDraft(key: string): Record<string, string> {
   }
 }
 
-export default function PortalLoginPage({ initialMode = "login", initialIntent }: { initialMode?: AuthMode; initialIntent?: "find" | "post" }) {
+export default function PortalLoginPage({
+  initialMode = "login",
+  initialIntent,
+}: {
+  initialMode?: AuthMode;
+  initialIntent?: "find" | "post";
+}) {
   const intent = initialIntent || readIntent();
   const employer = intent === "post";
   const targetRole: PortalRole = employer ? "employer" : "candidate";
-  const employerDestination = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("next") === "job-post"
-    ? "/employer-dashboard?tab=job-post" : "/employer-dashboard";
+  const employerDestination =
+    new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("next") ===
+    "job-post"
+      ? "/employer-dashboard?tab=job-post"
+      : "/employer-dashboard";
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [loginEmail, setLoginEmail] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link") ? "" : readRememberedLogin(targetRole).email);
+  const [loginEmail, setLoginEmail] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).has("link")
+      ? ""
+      : readRememberedLogin(targetRole).email,
+  );
   const [rememberMe, setRememberMe] = useState(() => readRememberedLogin(targetRole).remember);
   const [loginPassword, setLoginPassword] = useState("");
-  const [loginErrorKind, setLoginErrorKind] = useState<"missing-account" | "wrong-password" | "" > ("");
+  const [loginErrorKind, setLoginErrorKind] = useState<"missing-account" | "wrong-password" | "">(
+    "",
+  );
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvReading, setCvReading] = useState(false);
   const [cvScanNotice, setCvScanNotice] = useState("");
   const cvReadVersion = useRef(0);
   const cvAutofill = useRef<CvDraft>({});
   const [cvError, setCvError] = useState(false);
-  const [message, setMessage] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("password") === "updated" ? "Password updated. Please log in with your new password." : "");
+  const [message, setMessage] = useState(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("password") === "updated"
+      ? "Password updated. Please log in with your new password."
+      : "",
+  );
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -100,8 +124,8 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       return;
     }
     let active = true;
-    void getVerifiedAuthUser().then(async user => {
-      const data={user};
+    void getVerifiedAuthUser().then(async (user) => {
+      const data = { user };
       if (!active || !data.user || !data.user.email_confirmed_at) return;
       if (await redirectPlatformAdmin(data.user)) return;
       const metaRole = data.user.user_metadata?.portal_role;
@@ -113,8 +137,15 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
         return;
       }
       if (sessionStorage.getItem("hrwala-account-link")) {
-        try { await completePendingAccountLink(); }
-        catch (error) { if (active) setMessage(error instanceof Error ? error.message : "Could not link accounts. Please try again."); return; }
+        try {
+          await completePendingAccountLink();
+        } catch (error) {
+          if (active)
+            setMessage(
+              error instanceof Error ? error.message : "Could not link accounts. Please try again.",
+            );
+          return;
+        }
         if (!active) return;
       }
       if (data.user.email) {
@@ -133,12 +164,21 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
   }, [employer, targetRole]);
 
   function forgotPassword() {
-    history.pushState({ recoveryEmail: loginEmail.trim() }, "", `/forgot-password?intent=${intent}`);
+    history.pushState(
+      { recoveryEmail: loginEmail.trim() },
+      "",
+      `/forgot-password?intent=${intent}`,
+    );
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
 
-  function syncDraftOnAuth(resolvedEmail: string, fullName: string, userCompanyName = "", role:PortalRole=targetRole) {
-    if (role==="employer") {
+  function syncDraftOnAuth(
+    resolvedEmail: string,
+    fullName: string,
+    userCompanyName = "",
+    role: PortalRole = targetRole,
+  ) {
+    if (role === "employer") {
       localStorage.setItem("hrwala-portal-role", "employer");
       const existing = readStoredDraft("hrwala-employer-draft");
       const existingOwner = String(existing.accountEmail || existing.email || "").toLowerCase();
@@ -164,10 +204,18 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       const resolvedName = (sameAccount && existing.fullName) || fullName;
       localStorage.setItem(
         "hrwala-candidate-draft",
-        JSON.stringify({ ...(sameAccount ? existing : {}), fullName: resolvedName, email: resolvedEmail }),
+        JSON.stringify({
+          ...(sameAccount ? existing : {}),
+          fullName: resolvedName,
+          email: resolvedEmail,
+        }),
       );
       window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
-      history.pushState({}, "", readPostLoginRedirect("candidate", true) || pendingJobReturnUrl() || "/dashboard");
+      history.pushState(
+        {},
+        "",
+        readPostLoginRedirect("candidate", true) || pendingJobReturnUrl() || "/dashboard",
+      );
     }
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -188,7 +236,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     setBusy(true);
     setMessage("");
     try {
-      const emailCheck = email.trim().toLowerCase() === "adminhrwala@gmail.com" ? {ok:true as const} : await validateRoleEmail(email, targetRole);
+      const emailCheck =
+        email.trim().toLowerCase() === "adminhrwala@gmail.com"
+          ? { ok: true as const }
+          : await validateRoleEmail(email, targetRole);
       if (!emailCheck.ok) {
         setBusy(false);
         setMessage(emailCheck.message);
@@ -197,13 +248,25 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
       saveRememberedLogin(targetRole, email, rememberMe);
 
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken },
+      });
 
       if (error) {
         setBusy(false);
         setLoginErrorKind("");
-        if (error.code === "email_not_confirmed") { setMessage("Email verification is temporarily disabled for new signups. This account still needs confirmation in Supabase before it can sign in."); return; }
-        if (error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message)) {
+        if (error.code === "email_not_confirmed") {
+          setMessage(
+            "Email verification is temporarily disabled for new signups. This account still needs confirmation in Supabase before it can sign in.",
+          );
+          return;
+        }
+        if (
+          error.code === "invalid_credentials" ||
+          /invalid login credentials/i.test(error.message)
+        ) {
           setMessage("Wrong password");
           setLoginErrorKind("wrong-password");
           return;
@@ -219,10 +282,17 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
           setMessage(`Please sign in to your ${targetRole} account to link it.`);
           return;
         }
-        const name=String(data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||'');
-        registerAccountRole(data.user?.email||email,existingRole);
-        saveRememberedLogin(existingRole,email,rememberMe);
-        syncDraftOnAuth(data.user?.email||email,name,String(data.user?.user_metadata?.company_name||''),existingRole);
+        const name = String(
+          data.user?.user_metadata?.full_name || data.user?.user_metadata?.name || "",
+        );
+        registerAccountRole(data.user?.email || email, existingRole);
+        saveRememberedLogin(existingRole, email, rememberMe);
+        syncDraftOnAuth(
+          data.user?.email || email,
+          name,
+          String(data.user?.user_metadata?.company_name || ""),
+          existingRole,
+        );
         return;
       }
 
@@ -247,7 +317,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     } finally {
       setBusy(false);
       setCaptchaToken("");
-      setCaptchaAttempt(n => n + 1);
+      setCaptchaAttempt((n) => n + 1);
     }
   }
 
@@ -297,7 +367,9 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     if (!/\.(pdf|docx)$/i.test(file.name) || file.size === 0 || file.size > 4 * 1024 * 1024) {
       setCvFile(null);
       setCvError(true);
-      setMessage("Please upload a readable PDF or Word (.docx) CV up to 4 MB. Convert older .doc files to .docx or PDF first.");
+      setMessage(
+        "Please upload a readable PDF or Word (.docx) CV up to 4 MB. Convert older .doc files to .docx or PDF first.",
+      );
       return;
     }
     setCvFile(file);
@@ -305,32 +377,57 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     setCvScanNotice("Preparing CV reader...");
     try {
       const scan = async () => {
-        const [text, [{parseCvText},{applyExecutiveProfile},{extractCvSections},{profileCities}]] = await Promise.all([
-          readCvText(file,message=>{if(version===cvReadVersion.current)setCvScanNotice(message);}),
-          Promise.all([import('./cv-profile-parser'),import('./cv-executive-profile'),import('./cv-extra-sections'),import('./personal-details')])
+        const [
+          text,
+          [{ parseCvText }, { applyExecutiveProfile }, { extractCvSections }, { profileCities }],
+        ] = await Promise.all([
+          readCvText(file, (message) => {
+            if (version === cvReadVersion.current) setCvScanNotice(message);
+          }),
+          Promise.all([
+            import("./cv-profile-parser"),
+            import("./cv-executive-profile"),
+            import("./cv-extra-sections"),
+            import("./personal-details"),
+          ]),
         ]);
-        if(version!==cvReadVersion.current) return {};
+        if (version !== cvReadVersion.current) return {};
         setCvScanNotice("Matching your profile fields...");
-        await new Promise(resolve=>window.setTimeout(resolve,0));
-        if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+        if (text.trim().length < 20)
+          throw new Error(
+            "This CV has no readable text. Please upload a text-based PDF or DOCX CV.",
+          );
         const extracted = parseCvText(text, profileCities, true);
         const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
         if (sections.length) extracted.cvSections = JSON.stringify(sections);
-        if (!Object.keys(extracted).length) throw new Error("No profile information could be identified in this CV. Please choose a readable CV with clear section headings.");
+        if (!Object.keys(extracted).length)
+          throw new Error(
+            "No profile information could be identified in this CV. Please choose a readable CV with clear section headings.",
+          );
         return extracted;
       };
       // Reader/worker chunks may take longer on a slow connection. Wait for
       // actual extraction rather than treating elapsed time as a scan failure.
       const extracted = await scan();
       if (version !== cvReadVersion.current) return;
-      cvAutofill.current = {...extracted,cvFetched:"true"};
+      cvAutofill.current = { ...extracted, cvFetched: "true" };
       setCvScanNotice("Scan complete");
     } catch (error) {
       if (version === cvReadVersion.current) {
         cvAutofill.current = {};
         setCvError(true);
         setCvScanNotice("Scan incomplete. Retry scanning or choose another readable CV.");
-        setMessage(error instanceof Error && /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|module script/i.test(error.message) ? "The website was updated while this page was open. Refresh the page once, then select your CV again." : error instanceof Error ? error.message : "Unable to scan this CV. Please retry or choose another file.");
+        setMessage(
+          error instanceof Error &&
+            /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|module script/i.test(
+              error.message,
+            )
+            ? "The website was updated while this page was open. Refresh the page once, then select your CV again."
+            : error instanceof Error
+              ? error.message
+              : "Unable to scan this CV. Please retry or choose another file.",
+        );
       }
     } finally {
       if (version === cvReadVersion.current) setCvReading(false);
@@ -348,11 +445,15 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
     }
     if (!employer && cvAutofill.current.cvFetched !== "true") {
       setCvError(true);
-      setMessage("Please complete CV scanning before creating your profile. Retry scanning or upload a readable PDF or DOCX CV.");
+      setMessage(
+        "Please complete CV scanning before creating your profile. Retry scanning or upload a readable PDF or DOCX CV.",
+      );
       return;
     }
     const fields = new FormData(event.currentTarget);
-    const email = String(fields.get("email") || "").trim().toLowerCase();
+    const email = String(fields.get("email") || "")
+      .trim()
+      .toLowerCase();
     const companyName = String(fields.get("company") || "").trim();
     const fullName = String(fields.get("name") || "").trim();
     const password = String(fields.get("password") || "");
@@ -402,7 +503,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       });
 
       setCaptchaToken("");
-      setCaptchaAttempt(n => n + 1);
+      setCaptchaAttempt((n) => n + 1);
 
       const alreadyRegistered =
         (error && /already.*(registered|exists|in use)/i.test(error.message)) ||
@@ -428,24 +529,39 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
       // was previously used by a deleted account on this device.
       if (!employer) {
         if (cvFile) {
-          try { await saveCandidateCvs(email, [cvFile]); } catch { /* Upload can be retried after verification. */ }
+          try {
+            await saveCandidateCvs(email, [cvFile]);
+          } catch {
+            /* Upload can be retried after verification. */
+          }
         }
-        const {mergeCvDraft} = await import('./cv-profile-parser');
-        localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
-          ...mergeCvDraft({ fullName, email }, cvAutofill.current, true),
-          cvFetched: cvAutofill.current.cvFetched || "",
-          fullName, email,
-        }));
+        const { mergeCvDraft } = await import("./cv-profile-parser");
+        localStorage.setItem(
+          "hrwala-candidate-draft",
+          JSON.stringify({
+            ...mergeCvDraft({ fullName, email }, cvAutofill.current, true),
+            cvFetched: cvAutofill.current.cvFetched || "",
+            fullName,
+            email,
+          }),
+        );
       } else {
-        localStorage.setItem("hrwala-employer-draft", JSON.stringify({ companyName, email, accountEmail: email.toLowerCase() }));
+        localStorage.setItem(
+          "hrwala-employer-draft",
+          JSON.stringify({ companyName, email, accountEmail: email.toLowerCase() }),
+        );
       }
       if (!data.session || !data.user?.email_confirmed_at) {
-        setMessage("OTP entry is disabled for now, but account creation is still waiting for Supabase email confirmation. In Supabase, open Authentication → Sign In / Providers → Email and turn off Confirm email, then new accounts can go straight to Create Profile.");
+        setMessage(
+          "OTP entry is disabled for now, but account creation is still waiting for Supabase email confirmation. In Supabase, open Authentication → Sign In / Providers → Email and turn off Confirm email, then new accounts can go straight to Create Profile.",
+        );
         return;
       }
       syncDraftOnAuth(email, employer ? companyName : fullName, companyName);
     } catch {
-      setMessage("We could not reach the signup service. Please check your connection and try again.");
+      setMessage(
+        "We could not reach the signup service. Please check your connection and try again.",
+      );
     } finally {
       signupInFlight.current = false;
       setBusy(false);
@@ -491,7 +607,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
           {signup ? (
             <form
               className={`portal-login-form portal-signup-form${employer ? " is-employer" : ""}`}
-              onSubmit={event => void createProfile(event)}
+              onSubmit={(event) => void createProfile(event)}
             >
               <h2>Create Your HRwala Profile</h2>
               <p className="portal-login-intro">
@@ -519,9 +635,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                       id="login-email"
                       name="email"
                       autoComplete="email"
-                      placeholder={
-                        "Enter your email (e.g. name@gmail.com)"
-                      }
+                      placeholder={"Enter your email (e.g. name@gmail.com)"}
                       required
                     />
                   </label>
@@ -537,29 +651,60 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                       disabled={busy || cvReading}
                       aria-required="true"
                       accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      onChange={event => {
+                      onChange={(event) => {
                         const selected = event.target.files?.[0];
                         event.target.value = "";
                         void handleCvChange(selected);
                       }}
                     />
-                    {cvReading ? <span className="portal-cv-scanning" role="status"><span className="portal-cv-scan-document" aria-hidden="true" /><strong>Scanning CV...</strong><small>{cvScanNotice || "Preparing your CV..."}</small></span> : cvFile ? (
+                    {cvReading ? (
+                      <span className="portal-cv-scanning" role="status">
+                        <span className="portal-cv-scan-document" aria-hidden="true" />
+                        <strong>Scanning CV...</strong>
+                        <small>{cvScanNotice || "Preparing your CV..."}</small>
+                      </span>
+                    ) : cvFile ? (
                       <>
-                        {!cvError && <span className="portal-cv-upload-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+                        {!cvError && (
+                          <span className="portal-cv-upload-check" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                              <path
+                                d="m5 12 4 4L19 6"
+                                stroke="white"
+                                strokeWidth="3"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </span>
+                        )}
                         <strong>{cvError ? "CV scan incomplete" : "CV Uploaded"}</strong>
-                        <span className="portal-cv-filename" title={cvFile.name}>{cvFile.name}</span>
+                        <span className="portal-cv-filename" title={cvFile.name}>
+                          {cvFile.name}
+                        </span>
                         <small role="status">{cvScanNotice || "Click to change"}</small>
                       </>
                     ) : (
                       <>
                         <img src={`${assets}upload-cv.svg`} alt="" width="24" height="25" />
-                        <strong>Upload CV <span className="portal-cv-required">*</span></strong>
+                        <strong>
+                          Upload CV <span className="portal-cv-required">*</span>
+                        </strong>
                         <span>Max 4 MB</span>
                       </>
                     )}
                   </label>
                 )}
-                {!employer && cvFile && cvError && !cvReading && <button type="button" className="portal-cv-retry" disabled={busy} onClick={() => void handleCvChange(cvFile)}>Retry CV scanning</button>}
+                {!employer && cvFile && cvError && !cvReading && (
+                  <button
+                    type="button"
+                    className="portal-cv-retry"
+                    disabled={busy}
+                    onClick={() => void handleCvChange(cvFile)}
+                  >
+                    Retry CV scanning
+                  </button>
+                )}
               </div>
 
               <label className="portal-login-field">
@@ -576,7 +721,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(value => !value)}
+                    onClick={() => setShowPassword((value) => !value)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
                   >
@@ -599,8 +744,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   />
                   <button
                     type="button"
-                    onClick={() => setShowConfirmation(value => !value)}
-                    aria-label={showConfirmation ? "Hide confirm password" : "Show confirm password"}
+                    onClick={() => setShowConfirmation((value) => !value)}
+                    aria-label={
+                      showConfirmation ? "Hide confirm password" : "Show confirm password"
+                    }
                     aria-pressed={showConfirmation}
                   >
                     {showConfirmation ? "Hide" : "Show"}
@@ -610,14 +757,34 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
 
               <label className="portal-signup-terms">
                 <input type="checkbox" name="terms" required />
-                <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
+                <span>
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer">
+                    Terms of Service
+                  </a>{" "}
+                  and{" "}
+                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+                    Privacy Policy
+                  </a>
+                </span>
               </label>
 
               <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
-              <button className="portal-login-submit" type="submit" disabled={busy || cvReading || (captchaEnabled && !captchaToken)}>
+              <button
+                className="portal-login-submit"
+                type="submit"
+                disabled={busy || cvReading || (captchaEnabled && !captchaToken)}
+              >
                 {busy ? "Creating Profile..." : cvReading ? "Scanning CV..." : "Create Profile"}
               </button>
-              {message && <p className={`portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`} role="status">{message}</p>}
+              {message && (
+                <p
+                  className={`portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`}
+                  role="status"
+                >
+                  {message}
+                </p>
+              )}
               <p className="portal-login-switch">
                 Already have an account?
                 <button type="button" onClick={() => showAuthMode("login")}>
@@ -626,7 +793,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
               </p>
             </form>
           ) : (
-            <form className="portal-login-form" autoComplete={rememberMe ? "on" : "off"} onSubmit={event => void login(event)}>
+            <form
+              className="portal-login-form"
+              autoComplete={rememberMe ? "on" : "off"}
+              onSubmit={(event) => void login(event)}
+            >
               <h2>Log in to HRwala</h2>
               <p className="portal-login-intro">Access your profile</p>
               <label className="portal-login-field">
@@ -636,10 +807,14 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                   name="email"
                   autoComplete="email"
                   value={loginEmail}
-                  onChange={event => { setLoginEmail(event.target.value); if (loginErrorKind === "missing-account") { setLoginErrorKind(""); setMessage(""); } }}
-                  placeholder={
-                    "Enter your email (e.g. name@gmail.com)"
-                  }
+                  onChange={(event) => {
+                    setLoginEmail(event.target.value);
+                    if (loginErrorKind === "missing-account") {
+                      setLoginErrorKind("");
+                      setMessage("");
+                    }
+                  }}
+                  placeholder={"Enter your email (e.g. name@gmail.com)"}
                   required
                 />
               </label>
@@ -655,13 +830,19 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     className={loginErrorKind === "wrong-password" ? "has-login-error" : undefined}
                     autoComplete={rememberMe ? "current-password" : "off"}
                     value={loginPassword}
-                    onChange={event => { setLoginPassword(event.target.value); if (loginErrorKind) { setLoginErrorKind(""); setMessage(""); } }}
+                    onChange={(event) => {
+                      setLoginPassword(event.target.value);
+                      if (loginErrorKind) {
+                        setLoginErrorKind("");
+                        setMessage("");
+                      }
+                    }}
                     placeholder="Enter your password"
                     required
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(value => !value)}
+                    onClick={() => setShowPassword((value) => !value)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
                   >
@@ -675,7 +856,7 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                     type="checkbox"
                     name="remember"
                     checked={rememberMe}
-                    onChange={event => {
+                    onChange={(event) => {
                       const nextChecked = event.target.checked;
                       setRememberMe(nextChecked);
                       if (!nextChecked) {
@@ -691,7 +872,11 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 </button>
               </div>
               <AuthCaptcha key={`${initialMode}:${captchaAttempt}`} onToken={setCaptchaToken} />
-              <button className="portal-login-submit" type="submit" disabled={busy || (captchaEnabled && !captchaToken)}>
+              <button
+                className="portal-login-submit"
+                type="submit"
+                disabled={busy || (captchaEnabled && !captchaToken)}
+              >
                 {busy ? "Logging in..." : "Log In"}
               </button>
               <button
@@ -710,7 +895,10 @@ export default function PortalLoginPage({ initialMode = "login", initialIntent }
                 </button>
               </p>
               {message && (
-                <p className={`portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`} role="status">
+                <p
+                  className={`portal-login-message${message === "Password updated. Please log in with your new password." ? " is-success" : ""}`}
+                  role="status"
+                >
                   {message}
                 </p>
               )}

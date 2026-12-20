@@ -30,7 +30,12 @@ export async function submitJobApplication(
   if (kind === "cv" && !cv) throw new Error("Choose a CV to send.");
   const cvFormat = kind === "cv" && cv ? await applicationCvFormat(cv) : null;
   const [{ data: existing, error: lookupError }, photoUrl] = await Promise.all([
-    supabase.from("hrwala_job_applications").select("id").eq("job_id", job.id).eq("candidate_id", user.id).maybeSingle(),
+    supabase
+      .from("hrwala_job_applications")
+      .select("id")
+      .eq("job_id", job.id)
+      .eq("candidate_id", user.id)
+      .maybeSingle(),
     loadSelfCandidatePhoto(),
   ]);
   if (lookupError) throw new Error("Unable to check your application. Please try again.");
@@ -70,21 +75,25 @@ export async function submitJobApplication(
     if (error) {
       const detail = error.message?.trim();
       if (/mime|type|bucket|size|limit/i.test(detail || "")) {
-        throw new Error("The CV storage rejected this file. Please upload a valid PDF or Word CV up to 4 MB.");
+        throw new Error(
+          "The CV storage rejected this file. Please upload a valid PDF or Word CV up to 4 MB.",
+        );
       }
-      throw new Error(detail ? `Your CV could not be uploaded: ${detail}` : "Your CV could not be uploaded. Please try again.");
+      throw new Error(
+        detail
+          ? `Your CV could not be uploaded: ${detail}`
+          : "Your CV could not be uploaded. Please try again.",
+      );
     }
   }
-  const { error } = await supabase
-    .from("hrwala_job_applications")
-    .insert({
-      id,
-      job_id: job.id,
-      candidate_id: user.id,
-      kind,
-      payload: application,
-      cv_path: cvPath || null,
-    });
+  const { error } = await supabase.from("hrwala_job_applications").insert({
+    id,
+    job_id: job.id,
+    candidate_id: user.id,
+    kind,
+    payload: application,
+    cv_path: cvPath || null,
+  });
   if (error) {
     if (cvPath) await supabase.storage.from("hrwala-application-cvs").remove([cvPath]);
     throw new Error(

@@ -1,342 +1,1305 @@
-.employer-candidates{
-  width:100%;height:100%;min-height:0;color:#192d49;font-family:DashboardPoppins,sans-serif
+.employer-candidates {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: #192d49;
+  font-family: DashboardPoppins, sans-serif;
 }
-.employer-candidates-layout{
-  display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:24px;height:100%;min-height:0;align-items:stretch
+.employer-candidates-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 274px;
+  gap: 24px;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
 }
-.ecand-main{min-width:0;min-height:0;display:flex;flex-direction:column}
-.ecand-head{margin-bottom:14px;flex-shrink:0}
-.ecand-head-text h2{
-  margin:0;font: 800 28px/1.25 DashboardPoppins,sans-serif;letter-spacing:-.4px;color:#000
+.ecand-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-.ecand-job-filter-bar{
-  margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding:8px 12px;border:1px solid #d5e1f0;border-radius:10px;background:#f4f8fe
+.ecand-head {
+  margin-bottom: 14px;
+  flex-shrink: 0;
 }
-.ecand-job-category-badge{font:600 12.5px/1.3 DashboardPoppins,sans-serif;color:#192d49}
-.ecand-show-all-btn{
-  border:0;background:transparent;padding:0;color:#0144ab;
-  font: 800 12.5px/1.3 DashboardPoppins,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:2px
+.ecand-head-text h2 {
+  margin: 0;
+  font:
+    800 28px/1.25 DashboardPoppins,
+    sans-serif;
+  letter-spacing: -0.4px;
+  color: #000;
+}
+.ecand-job-filter-bar {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid #d5e1f0;
+  border-radius: 10px;
+  background: #f4f8fe;
+}
+.ecand-job-category-badge {
+  font:
+    600 12.5px/1.3 DashboardPoppins,
+    sans-serif;
+  color: #192d49;
+}
+.ecand-show-all-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #0144ab;
+  font:
+    800 12.5px/1.3 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .ecand-col-head,
-.ecand-row{
-  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(130px,1.05fr) minmax(132px,.85fr);
-  column-gap:16px;align-items:center
+.ecand-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(130px, 1.05fr) minmax(132px, 0.85fr);
+  column-gap: 16px;
+  align-items: center;
 }
-.ecand-col-head{
-  flex-shrink:0;height:37px;padding:0 14px;border-radius:7px;background:#edf3fb;
-  font: 800 13px/1.3 DashboardPoppins,sans-serif;color:#272a30
+.ecand-col-head {
+  flex-shrink: 0;
+  height: 37px;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: #edf3fb;
+  font:
+    800 13px/1.3 DashboardPoppins,
+    sans-serif;
+  color: #272a30;
 }
-.ecand-col-status{text-align:center}
-.ecand-list{flex:1;min-height:0;overflow-y:auto;padding:4px 0 120px;scrollbar-gutter:stable}
-.ecand-row{
-  padding:15px 14px;border-bottom:1px solid #dfe7ef;background:#fff;transition:background-color 140ms ease
+.ecand-col-status {
+  text-align: center;
 }
-.ecand-row:last-child{border-bottom:0}
-.ecand-row:hover{background:#fafcff}
-.ecand-row.is-seen{background:#fafbfd}
-.ecand-row.is-seen .ecand-person-text strong{color:#53647a}
-.ecand-person-btn{
-  min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;
-  text-align:left;cursor:pointer
+.ecand-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 0 120px;
+  scrollbar-gutter: stable;
 }
-.ecand-person-btn:hover strong{color:#0144ab;text-decoration:underline;text-underline-offset:3px}
-.ecand-avatar{width:72px;height:72px;border-radius:36px;object-fit:cover;flex-shrink:0;display:block}
-.ecand-initials{
-  width:72px;height:72px;border-radius:36px;flex-shrink:0;display:grid;place-items:center;
-  background:#e0ebfa;color:#203550;font: 800 16px/1 DashboardPoppins,sans-serif
+.ecand-row {
+  padding: 15px 14px;
+  border-bottom: 1px solid #dfe7ef;
+  background: #fff;
+  transition: background-color 140ms ease;
 }
-.ecand-person-text{min-width:0;display:flex;flex-direction:column;gap:2px}
-.ecand-person-text strong{
-  font: 800 16px/1.3 DashboardPoppins,sans-serif;color:#000;overflow-wrap:anywhere;transition:color 140ms ease
+.ecand-row:last-child {
+  border-bottom: 0;
 }
-.ecand-person-text small{
-  font:400 13px/1.4 DashboardPoppins,sans-serif;color:#757575;overflow-wrap:anywhere
+.ecand-row:hover {
+  background: #fafcff;
 }
-.ecand-person-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
-.ecand-new-badge{width:fit-content;padding:3px 8px;border-radius:999px;background:#edf2f8;color:#5f7187!important;font-size:11px!important;font-weight:600!important;line-height:1.2!important}
-.ecand-new-badge.is-new{background:#e0f2e8;color:#12843b!important}
-.ecand-applied-cell{min-width:0}
-.ecand-applied-btn{
-  padding:0;border:0;background:transparent;text-align:left;
-  font:400 13px/1.45 DashboardPoppins,sans-serif;color:#192d49;cursor:pointer
+.ecand-row.is-seen {
+  background: #fafbfd;
 }
-.ecand-applied-btn:hover{color:#0144ab;text-decoration:underline}
-.ecand-status-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0}
-.ecand-status-wrap{position:relative;display:inline-flex}
-.ecand-status-pill{
-  min-height:26px;padding:3px 10px 3px 12px;border:0;border-radius:15px;
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  font: 800 11.5px/1.2 DashboardPoppins,sans-serif;cursor:pointer;white-space:nowrap;
-  transition:filter 140ms ease
+.ecand-row.is-seen .ecand-person-text strong {
+  color: #53647a;
 }
-.ecand-status-pill:hover{filter:brightness(.96)}
-.ecand-status-caret{
-  width:17px;height:17px;flex-shrink:0;display:block;
-  transform:rotate(180deg);transition:transform 160ms ease
+.ecand-person-btn {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
 }
-.ecand-status-wrap.is-menu-open .ecand-status-caret{transform:rotate(0deg)}
-.ecand-status-menu{
-  position:absolute;top:calc(100% + 6px);right:0;z-index:30;min-width:142px;padding:6px;
-  border:1px solid #d5e1f0;border-radius:10px;background:#fff;
-  box-shadow:0 12px 26px rgba(16,25,40,.14);display:flex;flex-direction:column;gap:2px
+.ecand-person-btn:hover strong {
+  color: #0144ab;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.ecand-status-option{
-  width:100%;padding:7px 10px;border:0;border-radius:7px;background:transparent;
-  display:flex;align-items:center;gap:8px;color:#192d49;
-  font:500 12.5px/1.3 DashboardPoppins,sans-serif;text-align:left;cursor:pointer
+.ecand-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 36px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
 }
-.ecand-status-option:hover{background:#f2f6fc}
-.ecand-status-option.is-selected{background:#edf3fb;font-weight: 800;color:#0144ab}
-.ecand-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.ecand-empty{
-  margin-top:18px;padding:32px 20px;border:1px solid #d9e3ef;border-radius:14px;
-  background:#f8fbff;text-align:center
+.ecand-initials {
+  width: 72px;
+  height: 72px;
+  border-radius: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #e0ebfa;
+  color: #203550;
+  font:
+    800 16px/1 DashboardPoppins,
+    sans-serif;
 }
-.ecand-empty h3{margin:0 0 6px;font: 800 18px/1.35 DashboardPoppins,sans-serif;color:#000}
-.ecand-empty p{margin:0 0 16px;font:400 13.5px/1.55 DashboardPoppins,sans-serif;color:#576780}
-.ecand-reset-empty-btn{
-  padding:8px 16px;border:0;border-radius:8px;background:#0144ab;color:#fff;
-  font: 800 13px DashboardPoppins,sans-serif;cursor:pointer
+.ecand-person-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-.ecand-filters{
-  min-width:0;min-height:0;overflow-y:auto;padding:16px 16px 18px;
-  border-radius:16px;background:#eff5fd;display:flex;flex-direction:column
+.ecand-person-text strong {
+  font:
+    800 16px/1.3 DashboardPoppins,
+    sans-serif;
+  color: #000;
+  overflow-wrap: anywhere;
+  transition: color 140ms ease;
 }
-.ecand-filters h3{margin:0 0 14px;font: 800 19px/1.25 DashboardPoppins,sans-serif;color:#000}
-.ecand-filter-form{display:flex;flex-direction:column;gap:14px}
-.ecand-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ecand-filter-field{min-width:0;display:flex;flex-direction:column;gap:4px}
-.ecand-filter-field span{font: 800 10.5px/1.3 DashboardPoppins,sans-serif;color:#101928}
+.ecand-person-text small {
+  font:
+    400 13px/1.4 DashboardPoppins,
+    sans-serif;
+  color: #757575;
+  overflow-wrap: anywhere;
+}
+.ecand-person-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.ecand-new-badge {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #edf2f8;
+  color: #5f7187 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+}
+.ecand-new-badge.is-new {
+  background: #e0f2e8;
+  color: #12843b !important;
+}
+.ecand-applied-cell {
+  min-width: 0;
+}
+.ecand-applied-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font:
+    400 13px/1.45 DashboardPoppins,
+    sans-serif;
+  color: #192d49;
+  cursor: pointer;
+}
+.ecand-applied-btn:hover {
+  color: #0144ab;
+  text-decoration: underline;
+}
+.ecand-status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ecand-status-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.ecand-status-pill {
+  min-height: 26px;
+  padding: 3px 10px 3px 12px;
+  border: 0;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font:
+    800 11.5px/1.2 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 140ms ease;
+}
+.ecand-status-pill:hover {
+  filter: brightness(0.96);
+}
+.ecand-status-caret {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: block;
+  transform: rotate(180deg);
+  transition: transform 160ms ease;
+}
+.ecand-status-wrap.is-menu-open .ecand-status-caret {
+  transform: rotate(0deg);
+}
+.ecand-status-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 142px;
+  padding: 6px;
+  border: 1px solid #d5e1f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 26px rgba(16, 25, 40, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ecand-status-option {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #192d49;
+  font:
+    500 12.5px/1.3 DashboardPoppins,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.ecand-status-option:hover {
+  background: #f2f6fc;
+}
+.ecand-status-option.is-selected {
+  background: #edf3fb;
+  font-weight: 800;
+  color: #0144ab;
+}
+.ecand-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ecand-empty {
+  margin-top: 18px;
+  padding: 32px 20px;
+  border: 1px solid #d9e3ef;
+  border-radius: 14px;
+  background: #f8fbff;
+  text-align: center;
+}
+.ecand-empty h3 {
+  margin: 0 0 6px;
+  font:
+    800 18px/1.35 DashboardPoppins,
+    sans-serif;
+  color: #000;
+}
+.ecand-empty p {
+  margin: 0 0 16px;
+  font:
+    400 13.5px/1.55 DashboardPoppins,
+    sans-serif;
+  color: #576780;
+}
+.ecand-reset-empty-btn {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #0144ab;
+  color: #fff;
+  font:
+    800 13px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.ecand-filters {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 16px 18px;
+  border-radius: 16px;
+  background: #eff5fd;
+  display: flex;
+  flex-direction: column;
+}
+.ecand-filters h3 {
+  margin: 0 0 14px;
+  font:
+    800 19px/1.25 DashboardPoppins,
+    sans-serif;
+  color: #000;
+}
+.ecand-filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ecand-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ecand-filter-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ecand-filter-field span {
+  font:
+    800 10.5px/1.3 DashboardPoppins,
+    sans-serif;
+  color: #101928;
+}
 .ecand-filter-field select,
-.ecand-filter-field input{
-  min-width:0;width:100%;height:30px;padding:0 8px;border:1px solid #dbe4f0;border-radius:6px;
-  background:#fff;color:#192d49;font:400 11px/1.3 DashboardPoppins,sans-serif
+.ecand-filter-field input {
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #dbe4f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #192d49;
+  font:
+    400 11px/1.3 DashboardPoppins,
+    sans-serif;
 }
-.ecand-filter-field select{
-  padding-right:24px;
-  background-image:url('/assets/portal-account/ats-chevron.svg');
-  background-repeat:no-repeat;background-position:right 7px center;background-size:12px 9px;
-  appearance:none;-webkit-appearance:none;cursor:pointer
+.ecand-filter-field select {
+  padding-right: 24px;
+  background-image: url("/assets/portal-account/ats-chevron.svg");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  background-size: 12px 9px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
 }
-.ecand-filter-field select:has(option[value=""]:checked){color:#7c8899}
-.ecand-filter-field input::placeholder{color:#7c8899;opacity:1}
-.ecand-keywords{grid-column:1 / -1}
-.ecand-keywords input{height:34px;padding:0 10px}
-.ecand-filter-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:2px}
-.ecand-ats-btn{
-  height:34px;padding:0 14px;border:0;border-radius:6px;background:#0144ab;color:#fff;
-  display:inline-flex;align-items:center;gap:7px;font: 800 11.5px/1 DashboardPoppins,sans-serif;cursor:pointer
+.ecand-filter-field select:has(option[value=""]:checked) {
+  color: #7c8899;
 }
-.ecand-ats-btn:hover{background:#003b99}
-.ecand-ats-btn img{width:14px;height:14px;display:block;flex-shrink:0}
-.ecand-clear-btn{
-  border:0;background:transparent;padding:4px 6px;color:#0144ab;
-  font:600 11.5px/1.2 DashboardPoppins,sans-serif;cursor:pointer
+.ecand-filter-field input::placeholder {
+  color: #7c8899;
+  opacity: 1;
 }
-.ecand-clear-btn:hover{text-decoration:underline}
-
-.ecand-modal-backdrop,.ecand-modal-backdrop *{box-sizing:border-box}
-.ecand-modal-backdrop{
-  position:fixed;inset:0;z-index:999;padding:24px;
-  background:rgba(15,23,42,.55);backdrop-filter:blur(3px);
-  display:grid;place-items:start center;overflow-y:auto;overflow-x:hidden;font-family:DashboardPoppins,sans-serif
+.ecand-keywords {
+  grid-column: 1 / -1;
 }
-.ecand-modal-dialog{
-  width:min(1440px,100%);max-height:none;margin:auto 0;border-radius:20px;background:#fff;
-  border:1px solid #d9e3ef;box-shadow:0 24px 60px rgba(15,23,42,.24);
-  display:flex;flex-direction:column;overflow:visible
+.ecand-keywords input {
+  height: 34px;
+  padding: 0 10px;
 }
-.ecand-modal-header{
-  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:14px 22px;border-bottom:1px solid #e2eaf4;background:#f8fbff
+.ecand-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
 }
-.ecand-modal-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
-.ecand-modal-applied{font:500 13px/1.4 DashboardPoppins,sans-serif;color:#506480}
-.ecand-modal-applied strong{color:#000}
-.ecand-modal-close{
-  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;
-  border:1px solid #cbd7e6;border-radius:9px;background:#fff;color:#101928;
-  font: 800 13px/1 DashboardPoppins,sans-serif;cursor:pointer;flex-shrink:0
+.ecand-ats-btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #0144ab;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    800 11.5px/1 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
 }
-.ecand-modal-close:hover{background:#eef4fc;border-color:#0144ab;color:#0144ab}
-.ecand-message-btn{
-  height:34px;padding:0 13px;border:0;border-radius:8px;background:#0144ab;color:#fff;
-  font: 800 12px/1 DashboardPoppins,sans-serif;cursor:pointer;white-space:nowrap
+.ecand-ats-btn:hover {
+  background: #003b99;
 }
-.ecand-message-btn:hover{background:#003b99}
-.ecand-message-composer{
-  flex-shrink:0;padding:12px 22px;border-bottom:1px solid #e2eaf4;background:#f8fbff
+.ecand-ats-btn img {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
 }
-.ecand-message-composer label{display:flex;flex-direction:column;gap:6px}
-.ecand-message-composer label>span{font: 800 12px/1.4 DashboardPoppins,sans-serif;color:#192d49}
-.ecand-message-composer textarea{
-  width:100%;min-height:82px;resize:vertical;padding:10px 12px;border:1px solid #bfcfe1;
-  border-radius:9px;background:#fff;color:#20344e;font:400 13px/1.5 DashboardPoppins,sans-serif
+.ecand-clear-btn {
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  color: #0144ab;
+  font:
+    600 11.5px/1.2 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
 }
-.ecand-message-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:9px}
-.ecand-message-actions p{margin:0 auto 0 0;color:#176b3a;font:600 11.5px/1.4 DashboardPoppins,sans-serif}
-.ecand-message-actions button{
-  min-height:34px;padding:7px 13px;border:1px solid #0144ab;border-radius:8px;background:#fff;
-  color:#0144ab;font: 800 11.5px DashboardPoppins,sans-serif;cursor:pointer
-}
-.ecand-message-actions button[type=submit]{background:#0144ab;color:#fff}
-.ecand-message-actions button:disabled{opacity:.55;cursor:not-allowed}
-.ecand-message-notice{flex-shrink:0;margin:0;padding:9px 22px;border-bottom:1px solid #dfe7ef;background:#effaf3;color:#176b3a;font:600 12px/1.4 DashboardPoppins,sans-serif}
-.ecand-modal-body{flex:none;min-height:0;overflow:visible;padding:8px 18px 24px}
-
-@media(max-width:1180px){
-  .employer-candidates{overflow-y:auto;padding-right:4px}
-  .employer-candidates-layout{grid-template-columns:minmax(0,1fr);height:auto}
-  .ecand-list{overflow:visible;padding-bottom:24px}
-  .ecand-filters{overflow:visible}
-}
-@media(max-width:800px){
-  .employer-candidates{height:auto;overflow:visible}
-  .ecand-head-text h2{font-size:21px}
-  .ecand-col-head{display:none}
-  .ecand-list{display:flex;flex-direction:column;gap:12px;padding:0}
-  .ecand-row{
-    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
-    padding:14px;border:1px solid #d9e3ef;border-radius:12px;background:#fff
-  }
-  .ecand-person-btn{grid-column:1;grid-row:1}
-  .ecand-status-cell{grid-column:2;grid-row:1;justify-content:flex-end;align-self:start}
-  .ecand-applied-cell{
-    grid-column:1 / -1;grid-row:2;padding-top:10px;border-top:1px solid #eef3f9;
-    display:flex;align-items:center;gap:6px
-  }
-  .ecand-applied-cell::before{
-    content:attr(data-label)":";font: 800 11.5px/1.2 DashboardPoppins,sans-serif;color:#576780
-  }
-  .ecand-modal-backdrop{padding:10px}
-  .ecand-modal-dialog{width:100%;max-height:92dvh;border-radius:16px}
-  .ecand-modal-header{padding:12px 14px}
-  .ecand-modal-meta{gap:8px}
-  .ecand-message-btn{height:32px}
-  .ecand-message-composer{padding:12px 14px}
-  .ecand-modal-body{padding:6px 12px 18px}
-}
-@media(max-width:480px){
-  .ecand-filter-grid{grid-template-columns:minmax(0,1fr)}
+.ecand-clear-btn:hover {
+  text-decoration: underline;
 }
 
-.ecand-download-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 14px;font:500 12px DashboardPoppins,sans-serif}
-.ecand-download-toolbar label{display:flex;align-items:center;gap:7px;cursor:pointer}
-.ecand-download-toolbar button{padding:8px 12px;border:1px solid #0144ab;border-radius:7px;background:#fff;color:#0144ab;font:600 12px DashboardPoppins,sans-serif;cursor:pointer}
-.ecand-download-toolbar button:disabled{opacity:.5;cursor:default}
-.ecand-download-toolbar button:first-of-type{background:#0144ab;color:white}
-.ecand-download-status{margin:0 0 12px;color:#40526a;font-size:12px}
-.ecand-select-person{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding-left:10px}
-.ecand-row-checkbox{position:absolute;left:-1px;top:50%;z-index:3;width:18px;height:18px;margin:0;transform:translateY(-50%);flex-shrink:0;accent-color:#0144ab;cursor:pointer;background:#fff;border-radius:4px}
-.ecand-select-person>input,.ecand-download-toolbar input{width:17px;height:17px;flex-shrink:0;accent-color:#0144ab;cursor:pointer}
-.ecand-select-person .ecand-person-btn{flex:1}
-@media(max-width:800px){.ecand-select-person{grid-column:1/-1}}
-@media(max-width:800px){
- .ecand-select-person{grid-column:1/-1;grid-row:1}
- .ecand-status-cell{grid-column:1/-1;grid-row:3;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+.ecand-modal-backdrop,
+.ecand-modal-backdrop * {
+  box-sizing: border-box;
+}
+.ecand-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: start center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: DashboardPoppins, sans-serif;
+}
+.ecand-modal-dialog {
+  width: min(1440px, 100%);
+  max-height: none;
+  margin: auto 0;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #d9e3ef;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.ecand-modal-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid #e2eaf4;
+  background: #f8fbff;
+}
+.ecand-modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.ecand-modal-applied {
+  font:
+    500 13px/1.4 DashboardPoppins,
+    sans-serif;
+  color: #506480;
+}
+.ecand-modal-applied strong {
+  color: #000;
+}
+.ecand-modal-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #cbd7e6;
+  border-radius: 9px;
+  background: #fff;
+  color: #101928;
+  font:
+    800 13px/1 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ecand-modal-close:hover {
+  background: #eef4fc;
+  border-color: #0144ab;
+  color: #0144ab;
+}
+.ecand-message-btn {
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #0144ab;
+  color: #fff;
+  font:
+    800 12px/1 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ecand-message-btn:hover {
+  background: #003b99;
+}
+.ecand-message-composer {
+  flex-shrink: 0;
+  padding: 12px 22px;
+  border-bottom: 1px solid #e2eaf4;
+  background: #f8fbff;
+}
+.ecand-message-composer label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ecand-message-composer label > span {
+  font:
+    800 12px/1.4 DashboardPoppins,
+    sans-serif;
+  color: #192d49;
+}
+.ecand-message-composer textarea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid #bfcfe1;
+  border-radius: 9px;
+  background: #fff;
+  color: #20344e;
+  font:
+    400 13px/1.5 DashboardPoppins,
+    sans-serif;
+}
+.ecand-message-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 9px;
+}
+.ecand-message-actions p {
+  margin: 0 auto 0 0;
+  color: #176b3a;
+  font:
+    600 11.5px/1.4 DashboardPoppins,
+    sans-serif;
+}
+.ecand-message-actions button {
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid #0144ab;
+  border-radius: 8px;
+  background: #fff;
+  color: #0144ab;
+  font:
+    800 11.5px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.ecand-message-actions button[type="submit"] {
+  background: #0144ab;
+  color: #fff;
+}
+.ecand-message-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ecand-message-notice {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 9px 22px;
+  border-bottom: 1px solid #dfe7ef;
+  background: #effaf3;
+  color: #176b3a;
+  font:
+    600 12px/1.4 DashboardPoppins,
+    sans-serif;
+}
+.ecand-modal-body {
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+  padding: 8px 18px 24px;
+}
+
+@media (max-width: 1180px) {
+  .employer-candidates {
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .employer-candidates-layout {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .ecand-list {
+    overflow: visible;
+    padding-bottom: 24px;
+  }
+  .ecand-filters {
+    overflow: visible;
+  }
+}
+@media (max-width: 800px) {
+  .employer-candidates {
+    height: auto;
+    overflow: visible;
+  }
+  .ecand-head-text h2 {
+    font-size: 21px;
+  }
+  .ecand-col-head {
+    display: none;
+  }
+  .ecand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+  }
+  .ecand-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #d9e3ef;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .ecand-person-btn {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ecand-status-cell {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    align-self: start;
+  }
+  .ecand-applied-cell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: 10px;
+    border-top: 1px solid #eef3f9;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ecand-applied-cell::before {
+    content: attr(data-label) ":";
+    font:
+      800 11.5px/1.2 DashboardPoppins,
+      sans-serif;
+    color: #576780;
+  }
+  .ecand-modal-backdrop {
+    padding: 10px;
+  }
+  .ecand-modal-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
+  .ecand-modal-header {
+    padding: 12px 14px;
+  }
+  .ecand-modal-meta {
+    gap: 8px;
+  }
+  .ecand-message-btn {
+    height: 32px;
+  }
+  .ecand-message-composer {
+    padding: 12px 14px;
+  }
+  .ecand-modal-body {
+    padding: 6px 12px 18px;
+  }
+}
+@media (max-width: 480px) {
+  .ecand-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ecand-download-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 14px;
+  font:
+    500 12px DashboardPoppins,
+    sans-serif;
+}
+.ecand-download-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.ecand-download-toolbar button {
+  padding: 8px 12px;
+  border: 1px solid #0144ab;
+  border-radius: 7px;
+  background: #fff;
+  color: #0144ab;
+  font:
+    600 12px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.ecand-download-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ecand-download-toolbar button:first-of-type {
+  background: #0144ab;
+  color: white;
+}
+.ecand-download-status {
+  margin: 0 0 12px;
+  color: #40526a;
+  font-size: 12px;
+}
+.ecand-select-person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 10px;
+}
+.ecand-row-checkbox {
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  transform: translateY(-50%);
+  flex-shrink: 0;
+  accent-color: #0144ab;
+  cursor: pointer;
+  background: #fff;
+  border-radius: 4px;
+}
+.ecand-select-person > input,
+.ecand-download-toolbar input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: #0144ab;
+  cursor: pointer;
+}
+.ecand-select-person .ecand-person-btn {
+  flex: 1;
+}
+@media (max-width: 800px) {
+  .ecand-select-person {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 800px) {
+  .ecand-select-person {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .ecand-status-cell {
+    grid-column: 1/-1;
+    grid-row: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
 }
 
 /* Candidate rows follow the Jobs list's blue header and soft rounded feedback. */
-.employer-candidates .ecand-col-head{height:42px;background:#0144ab;color:#fff;border-radius:7px;font:700 14px/1.5 DashboardPoppins,sans-serif}
-.employer-candidates .ecand-list{padding-top:8px;scrollbar-gutter:auto}
-.employer-candidates .ecand-row{min-height:80px;padding:18px 14px;border-bottom:1px solid #dce5f1;border-radius:16px;background:#fff;transition:background-color 220ms ease}
-.employer-candidates .ecand-row+.ecand-row{margin-top:4px}
-.employer-candidates .ecand-row.is-seen{background:#fff}
-.employer-candidates .ecand-person-text strong,.employer-candidates .ecand-row.is-seen .ecand-person-text strong{color:#111;font:700 17px/1.45 DashboardPoppins,sans-serif;transition:color 220ms ease}
-.employer-candidates .ecand-applied-btn{font-size:14px}
-.employer-candidates .ecand-status-cell{flex-direction:row;flex-wrap:wrap;gap:8px}
-.employer-candidates .ecand-status-pill{min-height:30px;font-size:12px;font-weight:600}
-.employer-candidates .ecand-download-icon{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid #d6e2f2;border-radius:50%;background:#f7faff;color:#0144ab;cursor:pointer;transition:background-color 180ms ease,border-color 180ms ease}
-.employer-candidates .ecand-download-icon:hover:not(:disabled){background:#e4eeff;border-color:#a9c3e8}
-.employer-candidates .ecand-download-icon:disabled{opacity:.5;cursor:wait}
-.employer-candidates .ecand-download-icon:focus-visible{outline:2px solid #0144ab;outline-offset:2px}
-.employer-candidates .ecand-person-download{margin-left:auto;flex:0 0 34px;width:34px;height:34px}
-@media(hover:hover){
- .employer-candidates .ecand-row:hover{background:#f1f6fd}
- .employer-candidates .ecand-row:hover .ecand-person-text strong{color:#0144ab}
- .employer-candidates .ecand-person-btn:hover strong{text-decoration:none}
+.employer-candidates .ecand-col-head {
+  height: 42px;
+  background: #0144ab;
+  color: #fff;
+  border-radius: 7px;
+  font:
+    700 14px/1.5 DashboardPoppins,
+    sans-serif;
 }
-@media(prefers-reduced-motion:reduce){
- .employer-candidates .ecand-row,.employer-candidates .ecand-person-text strong,.employer-candidates .ecand-download-icon{transition:none}
+.employer-candidates .ecand-list {
+  padding-top: 8px;
+  scrollbar-gutter: auto;
 }
-@media(max-width:800px){
- .employer-candidates .ecand-col-head{display:none}
- .employer-candidates .ecand-person-text strong{font-size:16px}
- .employer-candidates .ecand-status-cell{justify-content:flex-end}
+.employer-candidates .ecand-row {
+  min-height: 80px;
+  padding: 18px 14px;
+  border-bottom: 1px solid #dce5f1;
+  border-radius: 16px;
+  background: #fff;
+  transition: background-color 220ms ease;
+}
+.employer-candidates .ecand-row + .ecand-row {
+  margin-top: 4px;
+}
+.employer-candidates .ecand-row.is-seen {
+  background: #fff;
+}
+.employer-candidates .ecand-person-text strong,
+.employer-candidates .ecand-row.is-seen .ecand-person-text strong {
+  color: #111;
+  font:
+    700 17px/1.45 DashboardPoppins,
+    sans-serif;
+  transition: color 220ms ease;
+}
+.employer-candidates .ecand-applied-btn {
+  font-size: 14px;
+}
+.employer-candidates .ecand-status-cell {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.employer-candidates .ecand-status-pill {
+  min-height: 30px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.employer-candidates .ecand-download-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #d6e2f2;
+  border-radius: 50%;
+  background: #f7faff;
+  color: #0144ab;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+.employer-candidates .ecand-download-icon:hover:not(:disabled) {
+  background: #e4eeff;
+  border-color: #a9c3e8;
+}
+.employer-candidates .ecand-download-icon:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.employer-candidates .ecand-download-icon:focus-visible {
+  outline: 2px solid #0144ab;
+  outline-offset: 2px;
+}
+.employer-candidates .ecand-person-download {
+  margin-left: auto;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+@media (hover: hover) {
+  .employer-candidates .ecand-row:hover {
+    background: #f1f6fd;
+  }
+  .employer-candidates .ecand-row:hover .ecand-person-text strong {
+    color: #0144ab;
+  }
+  .employer-candidates .ecand-person-btn:hover strong {
+    text-decoration: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .employer-candidates .ecand-row,
+  .employer-candidates .ecand-person-text strong,
+  .employer-candidates .ecand-download-icon {
+    transition: none;
+  }
+}
+@media (max-width: 800px) {
+  .employer-candidates .ecand-col-head {
+    display: none;
+  }
+  .employer-candidates .ecand-person-text strong {
+    font-size: 16px;
+  }
+  .employer-candidates .ecand-status-cell {
+    justify-content: flex-end;
+  }
 }
 
 /* Reserve a checkbox slot so hover never overlaps or shifts the portrait. */
-.employer-candidates .ecand-select-person{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:12px;padding-left:0;align-items:center}
-.employer-candidates .ecand-row-checkbox{position:static;left:auto;top:auto;transform:none;z-index:auto;width:18px;height:18px;margin:0;opacity:0;pointer-events:none;transition:opacity 160ms ease}
+.employer-candidates .ecand-select-person {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-left: 0;
+  align-items: center;
+}
+.employer-candidates .ecand-row-checkbox {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
 .employer-candidates .ecand-row:hover .ecand-row-checkbox,
 .employer-candidates .ecand-row:focus-within .ecand-row-checkbox,
-.employer-candidates .ecand-row-checkbox:checked{opacity:1;pointer-events:auto}
-.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:64px;height:64px;flex:0 0 64px;border-radius:50%;object-fit:cover}
-.employer-candidates .ecand-selection-footer{padding-top:12px;border-top:1px solid #e1e9f4}
-.employer-candidates .ecand-selection-footer .ecand-download-toolbar{margin:0;gap:8px;font-size:11px}
-.employer-candidates .ecand-selection-footer .ecand-download-toolbar button{padding:7px 10px;font-size:11px}
-@media(hover:none){.employer-candidates .ecand-row-checkbox{opacity:1;pointer-events:auto}}
-@media(max-width:800px){.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:56px;height:56px;flex-basis:56px}}
+.employer-candidates .ecand-row-checkbox:checked {
+  opacity: 1;
+  pointer-events: auto;
+}
+.employer-candidates .ecand-avatar,
+.employer-candidates .ecand-initials {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.employer-candidates .ecand-selection-footer {
+  padding-top: 12px;
+  border-top: 1px solid #e1e9f4;
+}
+.employer-candidates .ecand-selection-footer .ecand-download-toolbar {
+  margin: 0;
+  gap: 8px;
+  font-size: 11px;
+}
+.employer-candidates .ecand-selection-footer .ecand-download-toolbar button {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+@media (hover: none) {
+  .employer-candidates .ecand-row-checkbox {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 800px) {
+  .employer-candidates .ecand-avatar,
+  .employer-candidates .ecand-initials {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+}
 
 /* Balanced source and activity labels below the candidate identity. */
-.employer-candidates .ecand-person-meta{gap:6px;margin-top:5px}
+.employer-candidates .ecand-person-meta {
+  gap: 6px;
+  margin-top: 5px;
+}
 .employer-candidates .ecand-person-meta .ecand-submission-kind,
-.employer-candidates .ecand-person-meta .ecand-new-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:22px;box-sizing:border-box;padding:0 8px;border:1px solid transparent;border-radius:5px;font:500 11px/1 DashboardPoppins,sans-serif;white-space:nowrap}
-.employer-candidates .ecand-person-meta .ecand-submission-kind{background:#edf4ff;border-color:#d8e6fb;color:#0144ab}
-.employer-candidates .ecand-person-meta .ecand-new-badge{background:#f2f4f7;border-color:#e5e9ef;color:#617087!important;font-weight:500!important;line-height:1!important}
-.employer-candidates .ecand-person-meta .ecand-new-badge::before{content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:currentColor;opacity:.75}
-.employer-candidates .ecand-person-meta .ecand-new-badge.is-new{background:#edf8f1;border-color:#d7ecdf;color:#247347!important}
+.employer-candidates .ecand-person-meta .ecand-new-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font:
+    500 11px/1 DashboardPoppins,
+    sans-serif;
+  white-space: nowrap;
+}
+.employer-candidates .ecand-person-meta .ecand-submission-kind {
+  background: #edf4ff;
+  border-color: #d8e6fb;
+  color: #0144ab;
+}
+.employer-candidates .ecand-person-meta .ecand-new-badge {
+  background: #f2f4f7;
+  border-color: #e5e9ef;
+  color: #617087 !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+}
+.employer-candidates .ecand-person-meta .ecand-new-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+}
+.employer-candidates .ecand-person-meta .ecand-new-badge.is-new {
+  background: #edf8f1;
+  border-color: #d7ecdf;
+  color: #247347 !important;
+}
 
 /* Keep the name and its download control together without nesting buttons. */
-.employer-candidates .ecand-person-details{display:flex;align-items:center;gap:14px;min-width:0}
-.employer-candidates .ecand-avatar-button{width:80px;height:80px;flex:0 0 80px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
-.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:80px;height:80px;flex:0 0 80px}
-.employer-candidates .ecand-person-details .ecand-person-text{min-width:0;flex:1}
-.employer-candidates .ecand-name-row{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap}
-.employer-candidates .ecand-name-button{flex:0 1 auto;min-width:0;max-width:100%;padding:0;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
-.employer-candidates .ecand-name-button:focus-visible,.employer-candidates .ecand-avatar-button:focus-visible{outline:2px solid #0144ab;outline-offset:3px}
-.employer-candidates .ecand-person-download{margin:0;width:30px;height:30px;flex:0 0 30px}
-.employer-candidates .ecand-person-meta .ecand-submission-kind{height:auto;padding:0;border:0;border-radius:0;background:transparent;color:#0144ab;line-height:1.5}
-.ecand-modal-body{padding:0}
-@media(max-width:800px){
- .employer-candidates .ecand-avatar-button,.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:64px;height:64px;flex-basis:64px}
- .ecand-modal-body{padding:0}
+.employer-candidates .ecand-person-details {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.employer-candidates .ecand-avatar-button {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.employer-candidates .ecand-avatar,
+.employer-candidates .ecand-initials {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+}
+.employer-candidates .ecand-person-details .ecand-person-text {
+  min-width: 0;
+  flex: 1;
+}
+.employer-candidates .ecand-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.employer-candidates .ecand-name-button {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.employer-candidates .ecand-name-button:focus-visible,
+.employer-candidates .ecand-avatar-button:focus-visible {
+  outline: 2px solid #0144ab;
+  outline-offset: 3px;
+}
+.employer-candidates .ecand-person-download {
+  margin: 0;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+}
+.employer-candidates .ecand-person-meta .ecand-submission-kind {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #0144ab;
+  line-height: 1.5;
+}
+.ecand-modal-body {
+  padding: 0;
+}
+@media (max-width: 800px) {
+  .employer-candidates .ecand-avatar-button,
+  .employer-candidates .ecand-avatar,
+  .employer-candidates .ecand-initials {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+  }
+  .ecand-modal-body {
+    padding: 0;
+  }
 }
 
 /* Selecting one candidate enables row selection while names still open profiles. */
-.employer-candidates.is-selecting .ecand-row-checkbox{opacity:1;pointer-events:auto}
-.employer-candidates.is-selecting .ecand-row{cursor:pointer}
-.employer-candidates .ecand-row.is-selected{background:#edf4ff}
-.employer-candidates .ecand-person-text strong,.employer-candidates .ecand-row.is-seen .ecand-person-text strong{font-size:18px}
-.employer-candidates .ecand-avatar-button,.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:72px;height:72px;flex-basis:72px}
-@media(max-width:800px){
- .employer-candidates .ecand-person-text strong,.employer-candidates .ecand-row.is-seen .ecand-person-text strong{font-size:17px}
- .employer-candidates .ecand-avatar-button,.employer-candidates .ecand-avatar,.employer-candidates .ecand-initials{width:56px;height:56px;flex-basis:56px}
+.employer-candidates.is-selecting .ecand-row-checkbox {
+  opacity: 1;
+  pointer-events: auto;
+}
+.employer-candidates.is-selecting .ecand-row {
+  cursor: pointer;
+}
+.employer-candidates .ecand-row.is-selected {
+  background: #edf4ff;
+}
+.employer-candidates .ecand-person-text strong,
+.employer-candidates .ecand-row.is-seen .ecand-person-text strong {
+  font-size: 18px;
+}
+.employer-candidates .ecand-avatar-button,
+.employer-candidates .ecand-avatar,
+.employer-candidates .ecand-initials {
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+}
+@media (max-width: 800px) {
+  .employer-candidates .ecand-person-text strong,
+  .employer-candidates .ecand-row.is-seen .ecand-person-text strong {
+    font-size: 17px;
+  }
+  .employer-candidates .ecand-avatar-button,
+  .employer-candidates .ecand-avatar,
+  .employer-candidates .ecand-initials {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
 }
 
 /* Original profile document width, with controls integrated beside download. */
-.ecand-modal-backdrop{padding:24px;overflow-y:auto;overflow-x:hidden}
-.ecand-modal-dialog{position:relative;width:min(1184px,100%);max-height:none;border:0;border-radius:23px;background:white;overflow:visible}
-.ecand-modal-dialog>.ecand-modal-close{position:absolute;z-index:5;right:12px;top:10px;width:30px;height:30px;padding:3px;display:grid;place-items:center;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#526480}
-.ecand-modal-dialog>.ecand-modal-close:hover{border:0;background:transparent;color:#0144ab}
-.ecand-modal-body{padding:0;overflow:visible}
-.ecand-modal-body>.candidate-profile-card{padding-top:24px}
-.ecand-modal-body .candidate-profile-quick-actions{flex-wrap:wrap}
-.ecand-modal-body .candidate-profile-quick-actions .ecand-status-pill{width:auto;min-width:90px;border:0;box-shadow:none}
-.ecand-video-error{padding:0 34px 16px;color:#526480;font-size:12px}.ecand-video-error button{border:0;background:none;color:#0144ab;cursor:pointer}
-@media(max-width:800px){.ecand-modal-backdrop{padding:12px}.ecand-modal-dialog{max-height:94dvh}.ecand-modal-body>.candidate-profile-card{padding-top:34px}}
-
-.ecand-modal-body .candidate-profile-quick-actions .ecand-status-pill{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:18px;font-size:12px}
-.ecand-col-download{text-align:center}
-.ecand-total{display:inline-block;vertical-align:middle;margin-left:10px;padding:5px 10px;border-radius:7px;background:#edf4ff;color:#0144ab;font:600 12px/1.4 DashboardPoppins,sans-serif;letter-spacing:0;white-space:nowrap}
-@media(min-width:801px){
- .employer-candidates .ecand-col-head,.employer-candidates .ecand-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(100px,1fr) 46px 46px 112px;column-gap:12px;align-items:center;padding-left:14px;padding-right:14px}
- .employer-candidates .ecand-status-cell{display:contents}
- .employer-candidates .ecand-profile-download-cell{grid-column:3;display:flex;justify-content:center;align-items:center}
- .employer-candidates .ecand-cv-download-cell{grid-column:4;display:flex;justify-content:center;align-items:center;min-height:32px}
- .employer-candidates .ecand-status-cell>:last-child{grid-column:5;justify-self:center;width:100%;min-width:0}
- .employer-candidates .ecand-status-pill{width:100%;justify-content:center}
- .employer-candidates .ecand-col-head{scrollbar-gutter:stable;overflow-y:auto}
+.ecand-modal-backdrop {
+  padding: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
-@media(max-width:800px){.ecand-cv-download-cell:empty{display:none}}
+.ecand-modal-dialog {
+  position: relative;
+  width: min(1184px, 100%);
+  max-height: none;
+  border: 0;
+  border-radius: 23px;
+  background: white;
+  overflow: visible;
+}
+.ecand-modal-dialog > .ecand-modal-close {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #526480;
+}
+.ecand-modal-dialog > .ecand-modal-close:hover {
+  border: 0;
+  background: transparent;
+  color: #0144ab;
+}
+.ecand-modal-body {
+  padding: 0;
+  overflow: visible;
+}
+.ecand-modal-body > .candidate-profile-card {
+  padding-top: 24px;
+}
+.ecand-modal-body .candidate-profile-quick-actions {
+  flex-wrap: wrap;
+}
+.ecand-modal-body .candidate-profile-quick-actions .ecand-status-pill {
+  width: auto;
+  min-width: 90px;
+  border: 0;
+  box-shadow: none;
+}
+.ecand-video-error {
+  padding: 0 34px 16px;
+  color: #526480;
+  font-size: 12px;
+}
+.ecand-video-error button {
+  border: 0;
+  background: none;
+  color: #0144ab;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .ecand-modal-backdrop {
+    padding: 12px;
+  }
+  .ecand-modal-dialog {
+    max-height: 94dvh;
+  }
+  .ecand-modal-body > .candidate-profile-card {
+    padding-top: 34px;
+  }
+}
+
+.ecand-modal-body .candidate-profile-quick-actions .ecand-status-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-size: 12px;
+}
+.ecand-col-download {
+  text-align: center;
+}
+.ecand-total {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #edf4ff;
+  color: #0144ab;
+  font:
+    600 12px/1.4 DashboardPoppins,
+    sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+@media (min-width: 801px) {
+  .employer-candidates .ecand-col-head,
+  .employer-candidates .ecand-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(100px, 1fr) 46px 46px 112px;
+    column-gap: 12px;
+    align-items: center;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .employer-candidates .ecand-status-cell {
+    display: contents;
+  }
+  .employer-candidates .ecand-profile-download-cell {
+    grid-column: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .employer-candidates .ecand-cv-download-cell {
+    grid-column: 4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 32px;
+  }
+  .employer-candidates .ecand-status-cell > :last-child {
+    grid-column: 5;
+    justify-self: center;
+    width: 100%;
+    min-width: 0;
+  }
+  .employer-candidates .ecand-status-pill {
+    width: 100%;
+    justify-content: center;
+  }
+  .employer-candidates .ecand-col-head {
+    scrollbar-gutter: stable;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 800px) {
+  .ecand-cv-download-cell:empty {
+    display: none;
+  }
+}

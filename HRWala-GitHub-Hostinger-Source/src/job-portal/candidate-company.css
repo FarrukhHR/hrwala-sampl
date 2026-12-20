@@ -24,9 +24,13 @@
   border-radius: 10px;
   background: #ffffff;
   color: #0144ab;
-  font: 700 14px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 14px/1.2 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .candidate-company-back:hover {
@@ -75,7 +79,9 @@
   border-radius: 9px;
   background: #0144ab;
   color: #fff;
-  font: 700 14px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 14px/1.2 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
 }
 

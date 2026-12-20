@@ -43,12 +43,7 @@ export default function AppliedCompanyProfile({
   return (
     <section className="candidate-company" aria-label="Company profile">
       <div className="candidate-company-topbar">
-        <button
-          type="button"
-          className="candidate-company-back"
-          onClick={onClose}
-          autoFocus
-        >
+        <button type="button" className="candidate-company-back" onClick={onClose} autoFocus>
           <span aria-hidden="true">&larr;</span>
           <span>{backLabel}</span>
         </button>

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-const CandidateProfile=({draft}:any)=><div data-open-profile>{draft.fullName}</div>;
-const applicationProfileProps=(app:any)=>app.profile;
-import type {ApplicationStatus,JobApplication} from "../../src/job-portal/applications";export const APPLICATION_STATUSES: readonly ApplicationStatus[] = [
+const CandidateProfile = ({ draft }: any) => <div data-open-profile>{draft.fullName}</div>;
+const applicationProfileProps = (app: any) => app.profile;
+import type { ApplicationStatus, JobApplication } from "../../src/job-portal/applications";
+export const APPLICATION_STATUSES: readonly ApplicationStatus[] = [
   "Applied",
   "Viewed",
   "Shortlisted",
@@ -62,8 +63,7 @@ export const APPLICATION_STATUS_META: Record<ApplicationStatus, ApplicationStatu
   },
 };
 
-
-const sendMessage=async(...args:any[])=>{};
+const sendMessage = async (...args: any[]) => {};
 import { evaluateMessagePolicy } from "../../src/job-portal/message-policy";
 import { ageFromBirthDate, profileCities } from "../../src/job-portal/personal-details";
 import "../../src/job-portal/employer-candidates.css";
@@ -143,7 +143,7 @@ function getInitials(name: string) {
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map(part => part[0])
+      .map((part) => part[0])
       .join("")
       .toUpperCase() || "HR"
   );
@@ -176,23 +176,32 @@ function matchesAtsFilters(
 ) {
   if (selectedJob) {
     const idMatch = selectedJob.jobId && app.jobId === selectedJob.jobId;
-    const titleMatch = app.jobTitle.trim().toLowerCase() === selectedJob.jobTitle.trim().toLowerCase();
+    const titleMatch =
+      app.jobTitle.trim().toLowerCase() === selectedJob.jobTitle.trim().toLowerCase();
     if (!idMatch && !titleMatch) return false;
   }
 
   const q = (val: string) => val.trim().toLowerCase();
-  const roleHaystack = `${app.jobTitle} ${app.candidateHeadline} ${app.profile.experiences.map(r => r[0]).join(" ")} ${app.profile.professions.map(r => r[0]).join(" ")}`.toLowerCase();
+  const roleHaystack =
+    `${app.jobTitle} ${app.candidateHeadline} ${app.profile.experiences.map((r) => r[0]).join(" ")} ${app.profile.professions.map((r) => r[0]).join(" ")}`.toLowerCase();
   if (filters.role && !roleHaystack.includes(q(filters.role))) return false;
 
-  if (filters.experienceRange && !matchesNumericRange(app.profile.experienceYears, filters.experienceRange)) {
+  if (
+    filters.experienceRange &&
+    !matchesNumericRange(app.profile.experienceYears, filters.experienceRange)
+  ) {
     return false;
   }
 
-  const sectorHaystack = `${app.profile.sector} ${app.jobCategory} ${app.profile.professions.map(r => r[1]).join(" ")}`.toLowerCase();
+  const sectorHaystack =
+    `${app.profile.sector} ${app.jobCategory} ${app.profile.professions.map((r) => r[1]).join(" ")}`.toLowerCase();
   if (filters.sector && !sectorHaystack.includes(q(filters.sector))) return false;
 
   if (filters.city && app.candidateCity.trim().toLowerCase() !== q(filters.city)) return false;
-  const toolsText = app.profile.skills.map(r => `${r[0]} ${r[1]}`).join(" ").toLowerCase();
+  const toolsText = app.profile.skills
+    .map((r) => `${r[0]} ${r[1]}`)
+    .join(" ")
+    .toLowerCase();
   if (filters.technicalSkill && !toolsText.includes(q(filters.technicalSkill))) return false;
   if (filters.generalSkill && !toolsText.includes(q(filters.generalSkill))) return false;
 
@@ -202,7 +211,10 @@ function matchesAtsFilters(
     if (candidateRank < minRank) return false;
   }
 
-  const certText = app.profile.certifications.map(r => r.join(" ")).join(" ").toLowerCase();
+  const certText = app.profile.certifications
+    .map((r) => r.join(" "))
+    .join(" ")
+    .toLowerCase();
   if (filters.certification && !certText.includes(q(filters.certification))) return false;
 
   if (filters.license && !app.profile.license.toLowerCase().includes(q(filters.license))) {
@@ -211,7 +223,8 @@ function matchesAtsFilters(
 
   if (filters.ageRange) {
     const age = Number(ageFromBirthDate(app.profile.draft.dob || ""));
-    if (!Number.isFinite(age) || age <= 0 || !matchesNumericRange(age, filters.ageRange)) return false;
+    if (!Number.isFinite(age) || age <= 0 || !matchesNumericRange(age, filters.ageRange))
+      return false;
   }
 
   if (filters.keywords.trim()) {
@@ -223,7 +236,10 @@ function matchesAtsFilters(
       app.jobTitle,
       app.jobCategory,
       app.profile.skills.flat().join(" "),
-      app.profile.expertise.flat().map(cell => (cell || "").replace(/<[^>]+>/g, " ")).join(" "),
+      app.profile.expertise
+        .flat()
+        .map((cell) => (cell || "").replace(/<[^>]+>/g, " "))
+        .join(" "),
       app.profile.experiences.flat().join(" "),
       app.profile.certifications.flat().join(" "),
     ]
@@ -247,13 +263,17 @@ function StatusDropdown({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [menuPosition,setMenuPosition]=useState({top:0,left:0});
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const meta = APPLICATION_STATUS_META[status];
 
   useEffect(() => {
     if (!open) return;
     function handleOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !wrapRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !wrapRef.current?.contains(event.target) &&
+        !menuRef.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     }
@@ -264,13 +284,13 @@ function StatusDropdown({
       if (event.target instanceof Node && menuRef.current?.contains(event.target)) return;
       setOpen(false);
     }
-    window.addEventListener("scroll",handleMove,true);
-    window.addEventListener("resize",handleMove);
+    window.addEventListener("scroll", handleMove, true);
+    window.addEventListener("resize", handleMove);
     document.addEventListener("pointerdown", handleOutside);
     document.addEventListener("keydown", handleEscape);
     return () => {
-      window.removeEventListener("scroll",handleMove,true);
-      window.removeEventListener("resize",handleMove);
+      window.removeEventListener("scroll", handleMove, true);
+      window.removeEventListener("resize", handleMove);
       document.removeEventListener("pointerdown", handleOutside);
       document.removeEventListener("keydown", handleEscape);
     };
@@ -285,11 +305,19 @@ function StatusDropdown({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Change application status for ${candidateName}, currently ${meta.label}`}
-        onClick={event => {
-          const rect=event.currentTarget.getBoundingClientRect();
-          const height=APPLICATION_STATUSES.length*34+12;
-          setMenuPosition({left:Math.max(8,Math.min(rect.right-160,window.innerWidth-168)),top:Math.max(8,rect.bottom+6+height>window.innerHeight?rect.top-height-6:rect.bottom+6)});
-          setOpen(current=>!current);
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const height = APPLICATION_STATUSES.length * 34 + 12;
+          setMenuPosition({
+            left: Math.max(8, Math.min(rect.right - 160, window.innerWidth - 168)),
+            top: Math.max(
+              8,
+              rect.bottom + 6 + height > window.innerHeight
+                ? rect.top - height - 6
+                : rect.bottom + 6,
+            ),
+          });
+          setOpen((current) => !current);
         }}
       >
         <span>{meta.label}</span>
@@ -321,33 +349,49 @@ function StatusDropdown({
         )}
       </button>
 
-      {open ? createPortal(
-        <div ref={menuRef} className="ecand-status-menu" role="menu" style={{position:"fixed",top:menuPosition.top,left:menuPosition.left,right:"auto",width:160,zIndex:1600,fontFamily:"DashboardPoppins,sans-serif"}}>
-          {APPLICATION_STATUSES.map(option => {
-            const optionMeta = APPLICATION_STATUS_META[option];
-            return (
-              <button
-                key={option}
-                type="button"
-                role="menuitemradio"
-                aria-checked={status === option}
-                className={`ecand-status-option${status === option ? " is-selected" : ""}`}
-                onClick={() => {
-                  onSelect(option);
-                  setOpen(false);
-                }}
-              >
-                <span
-                  className="ecand-status-dot"
-                  style={{ backgroundColor: optionMeta.dotColor }}
-                  aria-hidden="true"
-                />
-                <span>{optionMeta.label}</span>
-              </button>
-            );
-          })}
-        </div>,document.body
-      ) : null}
+      {open
+        ? createPortal(
+            <div
+              ref={menuRef}
+              className="ecand-status-menu"
+              role="menu"
+              style={{
+                position: "fixed",
+                top: menuPosition.top,
+                left: menuPosition.left,
+                right: "auto",
+                width: 160,
+                zIndex: 1600,
+                fontFamily: "DashboardPoppins,sans-serif",
+              }}
+            >
+              {APPLICATION_STATUSES.map((option) => {
+                const optionMeta = APPLICATION_STATUS_META[option];
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={status === option}
+                    className={`ecand-status-option${status === option ? " is-selected" : ""}`}
+                    onClick={() => {
+                      onSelect(option);
+                      setOpen(false);
+                    }}
+                  >
+                    <span
+                      className="ecand-status-dot"
+                      style={{ backgroundColor: optionMeta.dotColor }}
+                      aria-hidden="true"
+                    />
+                    <span>{optionMeta.label}</span>
+                  </button>
+                );
+              })}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
@@ -372,7 +416,7 @@ export default function EmployerCandidates({
   const listRef = useRef<HTMLDivElement>(null);
 
   const activeApplication = useMemo(
-    () => applications.find(app => app.id === activeProfileId) || null,
+    () => applications.find((app) => app.id === activeProfileId) || null,
     [applications, activeProfileId],
   );
 
@@ -398,15 +442,21 @@ export default function EmployerCandidates({
 
   const roleOptions = useMemo(() => {
     const set = new Set<string>();
-    applications.forEach(app => {
+    applications.forEach((app) => {
       if (app.jobTitle.trim()) set.add(app.jobTitle.trim());
     });
     return Array.from(set);
   }, [applications]);
 
   const sectorFilterOptions = useMemo(() => {
-    const set = new Set<string>(["Information Technology", "Recruitment", "Finance", "Services", "Design"]);
-    applications.forEach(app => {
+    const set = new Set<string>([
+      "Information Technology",
+      "Recruitment",
+      "Finance",
+      "Services",
+      "Design",
+    ]);
+    applications.forEach((app) => {
       if (app.profile.sector.trim()) set.add(app.profile.sector.trim());
       if (app.jobCategory.trim()) set.add(app.jobCategory.trim());
     });
@@ -423,22 +473,28 @@ export default function EmployerCandidates({
 
   const techSkillOptions = useMemo(() => {
     const set = new Set<string>(["Payroll", "React", "Figma", "HRIS", "SAP", "Excel"]);
-    applications.forEach(app => {
-      app.profile.skills.forEach(row => {
+    applications.forEach((app) => {
+      app.profile.skills.forEach((row) => {
         (row[1] || "")
           .split(",")
-          .map(s => s.trim())
+          .map((s) => s.trim())
           .filter(Boolean)
-          .forEach(tool => set.add(tool));
+          .forEach((tool) => set.add(tool));
       });
     });
     return Array.from(set);
   }, [applications]);
 
   const generalSkillOptions = useMemo(() => {
-    const set = new Set<string>(["MS Office", "Recruitment", "Payroll Administration", "HR Operations", "Web Design & UI"]);
-    applications.forEach(app => {
-      app.profile.skills.forEach(row => {
+    const set = new Set<string>([
+      "MS Office",
+      "Recruitment",
+      "Payroll Administration",
+      "HR Operations",
+      "Web Design & UI",
+    ]);
+    applications.forEach((app) => {
+      app.profile.skills.forEach((row) => {
         if (row[0]?.trim()) set.add(row[0].trim());
       });
     });
@@ -447,8 +503,8 @@ export default function EmployerCandidates({
 
   const certificationOptions = useMemo(() => {
     const set = new Set<string>(["Google UX Design", "SHRM-CP", "PIPFA", "CIPD Level 3"]);
-    applications.forEach(app => {
-      app.profile.certifications.forEach(row => {
+    applications.forEach((app) => {
+      app.profile.certifications.forEach((row) => {
         if (row[0]?.trim()) set.add(row[0].trim());
       });
     });
@@ -456,7 +512,7 @@ export default function EmployerCandidates({
   }, [applications]);
 
   const filteredApplications = useMemo(
-    () => applications.filter(app => matchesAtsFilters(app, filters, selectedJob)),
+    () => applications.filter((app) => matchesAtsFilters(app, filters, selectedJob)),
     [applications, filters, selectedJob],
   );
 
@@ -467,22 +523,37 @@ export default function EmployerCandidates({
   }
 
   async function downloadSelected() {
-    const selected = applications.filter(app => selectedIds.includes(app.id));
+    const selected = applications.filter((app) => selectedIds.includes(app.id));
     if (!selected.length || downloadBusy) return;
     setDownloadBusy(true);
     setDownloadStatus(`Preparing 0 of ${selected.length}...`);
     try {
       const { downloadApplications } = await import("./profile-downloads");
-      const failures = await downloadApplications(selected, resolvePhoto, count => setDownloadStatus(`Preparing ${count} of ${selected.length}...`), true);
-      setDownloadStatus(failures ? `Downloaded ${selected.length - failures} files. ${failures} failed; see DOWNLOAD_ERRORS.txt in the ZIP.` : `Downloaded ${selected.length} files.`);
-    } catch (error) { setDownloadStatus(error instanceof Error ? error.message : "Download failed. Please try again."); }
-    finally { setDownloadBusy(false); }
+      const failures = await downloadApplications(
+        selected,
+        resolvePhoto,
+        (count) => setDownloadStatus(`Preparing ${count} of ${selected.length}...`),
+        true,
+      );
+      setDownloadStatus(
+        failures
+          ? `Downloaded ${selected.length - failures} files. ${failures} failed; see DOWNLOAD_ERRORS.txt in the ZIP.`
+          : `Downloaded ${selected.length} files.`,
+      );
+    } catch (error) {
+      setDownloadStatus(
+        error instanceof Error ? error.message : "Download failed. Please try again.",
+      );
+    } finally {
+      setDownloadBusy(false);
+    }
   }
 
-
-  function toggleCandidate(id:string) {
-    if(downloadBusy)return;
-    setSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id]);
+  function toggleCandidate(id: string) {
+    if (downloadBusy) return;
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+    );
   }
 
   function openCandidateProfile(app: JobApplication) {
@@ -493,7 +564,7 @@ export default function EmployerCandidates({
   }
 
   function updateFilter<K extends keyof AtsFilters>(key: K, value: AtsFilters[K]) {
-    setFilters(current => ({ ...current, [key]: value }));
+    setFilters((current) => ({ ...current, [key]: value }));
   }
 
   function clearAllFilters() {
@@ -525,7 +596,10 @@ export default function EmployerCandidates({
   }
 
   return (
-    <section className={`employer-candidates${selectedIds.length ? " is-selecting" : ""}`} aria-label="Candidates">
+    <section
+      className={`employer-candidates${selectedIds.length ? " is-selecting" : ""}`}
+      aria-label="Candidates"
+    >
       <div className="employer-candidates-layout">
         <div className="ecand-main">
           <header className="ecand-head">
@@ -537,18 +611,13 @@ export default function EmployerCandidates({
                     {selectedJob.jobCategory || "Job Opening"} · {filteredApplications.length}{" "}
                     {filteredApplications.length === 1 ? "candidate" : "candidates"}
                   </span>
-                  <button
-                    type="button"
-                    className="ecand-show-all-btn"
-                    onClick={onClearJobFilter}
-                  >
+                  <button type="button" className="ecand-show-all-btn" onClick={onClearJobFilter}>
                     Show all candidates
                   </button>
                 </div>
               ) : null}
             </div>
           </header>
-
 
           <div className="ecand-col-head" role="row">
             <span>Candidate</span>
@@ -570,40 +639,104 @@ export default function EmployerCandidates({
                 </button>
               </div>
             ) : (
-              filteredApplications.map(app => {
+              filteredApplications.map((app) => {
                 const photo = resolvePhoto(app);
                 const initials = getInitials(app.candidateName);
-                const subtitle = [app.candidateCity, app.candidateHeadline].filter(Boolean).join(" · ");
+                const subtitle = [app.candidateCity, app.candidateHeadline]
+                  .filter(Boolean)
+                  .join(" · ");
 
                 return (
-                  <article key={app.id} className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}${selectedIds.includes(app.id) ? " is-selected" : ""}`}
-                    tabIndex={selectedIds.length>0 ? 0 : undefined}
+                  <article
+                    key={app.id}
+                    className={`ecand-row${app.status === "Applied" ? " is-new" : " is-seen"}${selectedIds.includes(app.id) ? " is-selected" : ""}`}
+                    tabIndex={selectedIds.length > 0 ? 0 : undefined}
                     aria-label={`${app.candidateName}, ${app.jobTitle}`}
-                    onClick={event=>{
-                      if(!selectedIds.length || downloadBusy)return;
-                      if(event.target instanceof Element && event.target.closest('button,input,a,select,textarea,[role="menu"]'))return;
+                    onClick={(event) => {
+                      if (!selectedIds.length || downloadBusy) return;
+                      if (
+                        event.target instanceof Element &&
+                        event.target.closest('button,input,a,select,textarea,[role="menu"]')
+                      )
+                        return;
                       toggleCandidate(app.id);
                     }}
-                    onKeyDown={event=>{if(event.target===event.currentTarget && selectedIds.length>0 && (event.key===" " || event.key==="Enter")){event.preventDefault();toggleCandidate(app.id);}}}>
+                    onKeyDown={(event) => {
+                      if (
+                        event.target === event.currentTarget &&
+                        selectedIds.length > 0 &&
+                        (event.key === " " || event.key === "Enter")
+                      ) {
+                        event.preventDefault();
+                        toggleCandidate(app.id);
+                      }
+                    }}
+                  >
                     <div className="ecand-select-person">
-                    <input className="ecand-row-checkbox" type="checkbox" aria-label={`Select ${app.candidateName} for ${app.jobTitle}`} disabled={downloadBusy}
-                      checked={selectedIds.includes(app.id)} onChange={event => setSelectedIds(current => event.target.checked ? [...current, app.id] : current.filter(id => id !== app.id))} />
-                    <div className="ecand-person-details">
-                      <button type="button" className="ecand-avatar-button" aria-label={selectedIds.length ? `Select ${app.candidateName}` : `Open ${app.candidateName} profile`} onClick={()=>selectedIds.length ? toggleCandidate(app.id) : openCandidateProfile(app)}>
-                        {photo ? <img className="ecand-avatar" src={photo} alt={app.candidateName} width={72} height={72}/> : <span className="ecand-initials" aria-hidden="true">{initials}</span>}
-                      </button>
-                      <div className="ecand-person-text">
-                        <div className="ecand-name-row">
-                          <button type="button" className="ecand-name-button" onClick={()=>openCandidateProfile(app)}><strong>{app.candidateName}</strong></button>
-
+                      <input
+                        className="ecand-row-checkbox"
+                        type="checkbox"
+                        aria-label={`Select ${app.candidateName} for ${app.jobTitle}`}
+                        disabled={downloadBusy}
+                        checked={selectedIds.includes(app.id)}
+                        onChange={(event) =>
+                          setSelectedIds((current) =>
+                            event.target.checked
+                              ? [...current, app.id]
+                              : current.filter((id) => id !== app.id),
+                          )
+                        }
+                      />
+                      <div className="ecand-person-details">
+                        <button
+                          type="button"
+                          className="ecand-avatar-button"
+                          aria-label={
+                            selectedIds.length
+                              ? `Select ${app.candidateName}`
+                              : `Open ${app.candidateName} profile`
+                          }
+                          onClick={() =>
+                            selectedIds.length ? toggleCandidate(app.id) : openCandidateProfile(app)
+                          }
+                        >
+                          {photo ? (
+                            <img
+                              className="ecand-avatar"
+                              src={photo}
+                              alt={app.candidateName}
+                              width={72}
+                              height={72}
+                            />
+                          ) : (
+                            <span className="ecand-initials" aria-hidden="true">
+                              {initials}
+                            </span>
+                          )}
+                        </button>
+                        <div className="ecand-person-text">
+                          <div className="ecand-name-row">
+                            <button
+                              type="button"
+                              className="ecand-name-button"
+                              onClick={() => openCandidateProfile(app)}
+                            >
+                              <strong>{app.candidateName}</strong>
+                            </button>
+                          </div>
+                          <small>{subtitle || "Candidate profile"}</small>
+                          <span className="ecand-person-meta">
+                            <small className="ecand-submission-kind">
+                              {app.submissionKind === "cv" ? "CV" : "Profile"}
+                            </small>
+                            <small
+                              className={`ecand-new-badge${app.status === "Applied" ? " is-new" : ""}`}
+                            >
+                              {app.status === "Applied" ? "New" : "Seen"}
+                            </small>
+                          </span>
                         </div>
-                        <small>{subtitle || "Candidate profile"}</small>
-                        <span className="ecand-person-meta">
-                          <small className="ecand-submission-kind">{app.submissionKind === "cv" ? "CV" : "Profile"}</small>
-                          <small className={`ecand-new-badge${app.status === "Applied" ? " is-new" : ""}`}>{app.status === "Applied" ? "New" : "Seen"}</small>
-                        </span>
                       </div>
-                    </div>
                     </div>
 
                     <div className="ecand-applied-cell" data-label="Applied for">
@@ -611,12 +744,14 @@ export default function EmployerCandidates({
                         type="button"
                         className="ecand-applied-btn"
                         title={`Filter candidates who applied for ${app.jobTitle}`}
-                        onClick={() => selectedIds.length ? toggleCandidate(app.id) :
-                          onSelectJobFilter({
-                            jobId: app.jobId,
-                            jobTitle: app.jobTitle,
-                            jobCategory: app.jobCategory,
-                          })
+                        onClick={() =>
+                          selectedIds.length
+                            ? toggleCandidate(app.id)
+                            : onSelectJobFilter({
+                                jobId: app.jobId,
+                                jobTitle: app.jobTitle,
+                                jobCategory: app.jobCategory,
+                              })
                         }
                       >
                         {app.jobTitle}
@@ -624,12 +759,80 @@ export default function EmployerCandidates({
                     </div>
 
                     <div className="ecand-status-cell">
-                      <button type="button" className="ecand-download-icon" title="Download profile" aria-label={`Download ${app.candidateName} profile`} disabled={downloadBusy} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplications}=await import("./profile-downloads");await downloadApplications([app],resolvePhoto,()=>{});}catch(error){setDownloadStatus(error instanceof Error?error.message:"Download failed");}finally{setDownloadBusy(false);}}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>
-                      {app.cvPath && <button type="button" className="ecand-download-icon" title="Download CV" aria-label={`Download ${app.candidateName} CV`} onClick={async()=>{setDownloadBusy(true);try{const {downloadApplicationCv}=await import("./profile-downloads");await downloadApplicationCv(app);}catch(error){setDownloadStatus(error instanceof Error?error.message:"CV download failed.");}finally{setDownloadBusy(false);}}} disabled={downloadBusy}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" /></svg></button>}
+                      <button
+                        type="button"
+                        className="ecand-download-icon"
+                        title="Download profile"
+                        aria-label={`Download ${app.candidateName} profile`}
+                        disabled={downloadBusy}
+                        onClick={async () => {
+                          setDownloadBusy(true);
+                          try {
+                            const { downloadApplications } = await import("./profile-downloads");
+                            await downloadApplications([app], resolvePhoto, () => {});
+                          } catch (error) {
+                            setDownloadStatus(
+                              error instanceof Error ? error.message : "Download failed",
+                            );
+                          } finally {
+                            setDownloadBusy(false);
+                          }
+                        }}
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+                        </svg>
+                      </button>
+                      {app.cvPath && (
+                        <button
+                          type="button"
+                          className="ecand-download-icon"
+                          title="Download CV"
+                          aria-label={`Download ${app.candidateName} CV`}
+                          onClick={async () => {
+                            setDownloadBusy(true);
+                            try {
+                              const { downloadApplicationCv } = await import("./profile-downloads");
+                              await downloadApplicationCv(app);
+                            } catch (error) {
+                              setDownloadStatus(
+                                error instanceof Error ? error.message : "CV download failed.",
+                              );
+                            } finally {
+                              setDownloadBusy(false);
+                            }
+                          }}
+                          disabled={downloadBusy}
+                        >
+                          <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+                          </svg>
+                        </button>
+                      )}
                       <StatusDropdown
                         status={app.status}
                         candidateName={app.candidateName}
-                        onSelect={nextStatus => onChangeStatus(app.id, nextStatus)}
+                        onSelect={(nextStatus) => onChangeStatus(app.id, nextStatus)}
                       />
                     </div>
                   </article>
@@ -637,31 +840,73 @@ export default function EmployerCandidates({
               })
             )}
           </div>
-          {(selectedIds.length > 0 || downloadStatus) && <div className="ecand-selection-footer">
-          {selectedIds.length > 0 && <div className="ecand-download-toolbar">
-            <>
-            <label><input type="checkbox" disabled={downloadBusy || !filteredApplications.length}
-              checked={filteredApplications.length > 0 && filteredApplications.every(app => selectedIds.includes(app.id))}
-              onChange={event => setSelectedIds(current => event.target.checked
-                ? Array.from(new Set([...current, ...filteredApplications.map(app => app.id)]))
-                : current.filter(id => !filteredApplications.some(app => app.id === id)))} /> Select all shown</label>
-            <span>{applications.filter(app => selectedIds.includes(app.id)).length} selected</span>
-            <button type="button" disabled={downloadBusy || !selectedIds.some(id => applications.some(app => app.id === id))} onClick={() => void downloadSelected()}>
-              {downloadBusy ? "Preparing downloads..." : "Download"}
-            </button>
-            <button type="button" disabled={downloadBusy || !selectedIds.length} onClick={() => setSelectedIds([])}>Clear selection</button>
-            </>
-          </div>}
-          {downloadStatus && <p className="ecand-download-status" role="status">{downloadStatus}</p>}
-
-          </div>}
+          {(selectedIds.length > 0 || downloadStatus) && (
+            <div className="ecand-selection-footer">
+              {selectedIds.length > 0 && (
+                <div className="ecand-download-toolbar">
+                  <>
+                    <label>
+                      <input
+                        type="checkbox"
+                        disabled={downloadBusy || !filteredApplications.length}
+                        checked={
+                          filteredApplications.length > 0 &&
+                          filteredApplications.every((app) => selectedIds.includes(app.id))
+                        }
+                        onChange={(event) =>
+                          setSelectedIds((current) =>
+                            event.target.checked
+                              ? Array.from(
+                                  new Set([
+                                    ...current,
+                                    ...filteredApplications.map((app) => app.id),
+                                  ]),
+                                )
+                              : current.filter(
+                                  (id) => !filteredApplications.some((app) => app.id === id),
+                                ),
+                          )
+                        }
+                      />{" "}
+                      Select all shown
+                    </label>
+                    <span>
+                      {applications.filter((app) => selectedIds.includes(app.id)).length} selected
+                    </span>
+                    <button
+                      type="button"
+                      disabled={
+                        downloadBusy ||
+                        !selectedIds.some((id) => applications.some((app) => app.id === id))
+                      }
+                      onClick={() => void downloadSelected()}
+                    >
+                      {downloadBusy ? "Preparing downloads..." : "Download"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={downloadBusy || !selectedIds.length}
+                      onClick={() => setSelectedIds([])}
+                    >
+                      Clear selection
+                    </button>
+                  </>
+                </div>
+              )}
+              {downloadStatus && (
+                <p className="ecand-download-status" role="status">
+                  {downloadStatus}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <aside className="ecand-filters" aria-label="ATS Filters">
           <h3>ATS Filters</h3>
           <form
             className="ecand-filter-form"
-            onSubmit={event => {
+            onSubmit={(event) => {
               event.preventDefault();
               listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
             }}
@@ -676,7 +921,7 @@ export default function EmployerCandidates({
                   placeholder="Any Role"
                   allowEmptyOption="Any Role"
                   customLabel="role"
-                  onChange={value => updateFilter("role", value)}
+                  onChange={(value) => updateFilter("role", value)}
                 />
               </label>
 
@@ -689,7 +934,7 @@ export default function EmployerCandidates({
                   placeholder="Any Experience"
                   allowEmptyOption="Any Experience"
                   customLabel="experience"
-                  onChange={value => updateFilter("experienceRange", value)}
+                  onChange={(value) => updateFilter("experienceRange", value)}
                 />
               </label>
 
@@ -702,7 +947,7 @@ export default function EmployerCandidates({
                   placeholder="Any Sector"
                   allowEmptyOption="Any Sector"
                   customLabel="sector"
-                  onChange={value => updateFilter("sector", value)}
+                  onChange={(value) => updateFilter("sector", value)}
                 />
               </label>
 
@@ -715,7 +960,7 @@ export default function EmployerCandidates({
                   placeholder="Any City"
                   allowEmptyOption="Any City"
                   customLabel="city"
-                  onChange={value => updateFilter("city", value)}
+                  onChange={(value) => updateFilter("city", value)}
                 />
               </label>
 
@@ -728,7 +973,7 @@ export default function EmployerCandidates({
                   placeholder="Any Technical Skill"
                   allowEmptyOption="Any Technical Skill"
                   customLabel="technical skill"
-                  onChange={value => updateFilter("technicalSkill", value)}
+                  onChange={(value) => updateFilter("technicalSkill", value)}
                 />
               </label>
 
@@ -741,7 +986,7 @@ export default function EmployerCandidates({
                   placeholder="Any Skill"
                   allowEmptyOption="Any Skill"
                   customLabel="skill"
-                  onChange={value => updateFilter("generalSkill", value)}
+                  onChange={(value) => updateFilter("generalSkill", value)}
                 />
               </label>
 
@@ -754,7 +999,7 @@ export default function EmployerCandidates({
                   placeholder="Any Education"
                   allowEmptyOption="Any Education"
                   customLabel="education"
-                  onChange={value => updateFilter("minEducation", value)}
+                  onChange={(value) => updateFilter("minEducation", value)}
                 />
               </label>
 
@@ -767,7 +1012,7 @@ export default function EmployerCandidates({
                   placeholder="Any Certification"
                   allowEmptyOption="Any Certification"
                   customLabel="certification"
-                  onChange={value => updateFilter("certification", value)}
+                  onChange={(value) => updateFilter("certification", value)}
                 />
               </label>
 
@@ -780,7 +1025,7 @@ export default function EmployerCandidates({
                   placeholder="Any License"
                   allowEmptyOption="Any License"
                   customLabel="license"
-                  onChange={value => updateFilter("license", value)}
+                  onChange={(value) => updateFilter("license", value)}
                 />
               </label>
 
@@ -793,7 +1038,7 @@ export default function EmployerCandidates({
                   placeholder="Any Age"
                   allowEmptyOption="Any Age"
                   customLabel="age range"
-                  onChange={value => updateFilter("ageRange", value)}
+                  onChange={(value) => updateFilter("ageRange", value)}
                 />
               </label>
 
@@ -804,7 +1049,7 @@ export default function EmployerCandidates({
                   aria-label="Role Keywords"
                   value={filters.keywords}
                   placeholder="Search role, skills, or name"
-                  onChange={event => updateFilter("keywords", event.target.value)}
+                  onChange={(event) => updateFilter("keywords", event.target.value)}
                 />
               </label>
             </div>
@@ -835,7 +1080,7 @@ export default function EmployerCandidates({
               role="dialog"
               aria-modal="true"
               aria-label={`${activeApplication.candidateName} Profile`}
-              onClick={event => {
+              onClick={(event) => {
                 if (event.target === event.currentTarget) setActiveProfileId(null);
               }}
             >
@@ -848,13 +1093,13 @@ export default function EmployerCandidates({
                     <StatusDropdown
                       status={activeApplication.status}
                       candidateName={activeApplication.candidateName}
-                      onSelect={nextStatus => onChangeStatus(activeApplication.id, nextStatus)}
+                      onSelect={(nextStatus) => onChangeStatus(activeApplication.id, nextStatus)}
                     />
                     <button
                       type="button"
                       className="ecand-message-btn"
                       onClick={() => {
-                        setMessageOpen(current => !current);
+                        setMessageOpen((current) => !current);
                         setMessageStatus("");
                       }}
                     >
@@ -871,12 +1116,16 @@ export default function EmployerCandidates({
                     <span>Close</span>
                   </button>
                 </header>
-                {downloadStatus && <p role="status" className="ecand-download-status">{downloadStatus}</p>}
+                {downloadStatus && (
+                  <p role="status" className="ecand-download-status">
+                    {downloadStatus}
+                  </p>
+                )}
 
                 {messageOpen ? (
                   <form
                     className="ecand-message-composer"
-                    onSubmit={event => {
+                    onSubmit={(event) => {
                       event.preventDefault();
                       void sendCandidateMessage();
                     }}
@@ -889,34 +1138,51 @@ export default function EmployerCandidates({
                         maxLength={5000}
                         value={messageText}
                         placeholder="Write your message..."
-                        onChange={event => setMessageText(event.target.value)}
+                        onChange={(event) => setMessageText(event.target.value)}
                       />
                     </label>
                     <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "#576780" }}>
-                      Sharing or requesting WhatsApp/phone numbers or emails is blurred automatically under our{" "}
-                      <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" style={{ color: "#0144ab", fontWeight: 700 }}>
+                      Sharing or requesting WhatsApp/phone numbers or emails is blurred
+                      automatically under our{" "}
+                      <a
+                        href="/privacy-policy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "#0144ab", fontWeight: 700 }}
+                      >
                         Privacy Policy
                       </a>{" "}
                       &amp;{" "}
-                      <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: "#0144ab", fontWeight: 700 }}>
+                      <a
+                        href="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "#0144ab", fontWeight: 700 }}
+                      >
                         Terms &amp; Conditions
                       </a>
                       .
                     </p>
                     <div className="ecand-message-actions">
                       {messageStatus ? <p role="status">{messageStatus}</p> : null}
-                      <button type="button" onClick={() => setMessageOpen(false)}>Cancel</button>
+                      <button type="button" onClick={() => setMessageOpen(false)}>
+                        Cancel
+                      </button>
                       <button type="submit" disabled={messageBusy || !messageText.trim()}>
                         {messageBusy ? "Sending..." : "Send Message"}
                       </button>
                     </div>
                   </form>
                 ) : messageStatus ? (
-                  <p className="ecand-message-notice" role="status">{messageStatus}</p>
+                  <p className="ecand-message-notice" role="status">
+                    {messageStatus}
+                  </p>
                 ) : null}
 
                 <div className="ecand-modal-body">
-                  <CandidateProfile {...applicationProfileProps(activeApplication,resolvePhoto(activeApplication))} />
+                  <CandidateProfile
+                    {...applicationProfileProps(activeApplication, resolvePhoto(activeApplication))}
+                  />
                 </div>
               </div>
             </div>,

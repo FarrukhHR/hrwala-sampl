@@ -1,6 +1,6 @@
 import AlertPreferences from "./AlertPreferences";
-import {loadAlertRule,defaultAlertRule,type AlertRule} from "./alert-preferences";
-import {matchesAlert} from "../../supabase/functions/_shared/job-matching";
+import { loadAlertRule, defaultAlertRule, type AlertRule } from "./alert-preferences";
+import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
 import { useEffect, useMemo, useState } from "react";
 import { supabase, authStorageKey } from "../supabase";
 import {
@@ -8,7 +8,13 @@ import {
   subscribeApplications,
   type JobApplication,
 } from "./applications";
-import { jobFromRecord, listPublicJobs, loadRemoteApplications, readCachedRemoteApplications, JOBS_EVENT } from "./live-jobs";
+import {
+  jobFromRecord,
+  listPublicJobs,
+  loadRemoteApplications,
+  readCachedRemoteApplications,
+  JOBS_EVENT,
+} from "./live-jobs";
 import {
   listEmployerProfiles,
   loadAppliedCompanyProfile,
@@ -60,15 +66,57 @@ export default function CandidateJobs() {
   const [logoMap, setLogoMap] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Job | null>(null);
   const [cleared, setCleared] = useState(false);
-  const [alertOpen,setAlertOpen]=useState(false);
-  const [rule,setRule]=useState<AlertRule>(defaultAlertRule);
-  const [dismissed,setDismissed]=useState<string[]>([]);
-  const [dismissing,setDismissing]=useState<string[]>([]);
-  const [owner,setOwner]=useState("");
-  useEffect(()=>{let active=true;const refresh=()=>void loadAlertRule().then(rule=>{if(active){setRule(rule);setCleared(false);}}).catch(()=>{});refresh();void supabase.auth.getUser().then(({data:{user}})=>{if(active&&user){setOwner(user.id);try{setDismissed(JSON.parse(localStorage.getItem(`hrwala-dismissed-alerts:${user.id}`)||"[]"));}catch{}}});window.addEventListener("hrwala-alert-preferences-updated",refresh);return()=>{active=false;window.removeEventListener("hrwala-alert-preferences-updated",refresh);};},[]);
-  const alertJobs=jobs.filter(job=>!dismissed.includes(job.id)&&job.record&&matchesAlert(job.record as unknown as Record<string,unknown>,rule));
-  function dismissAlert(id:string){setDismissing(current=>[...current,id]);window.setTimeout(()=>setDismissed(current=>{const next=[...current,id];if(owner)localStorage.setItem(`hrwala-dismissed-alerts:${owner}`,JSON.stringify(next));return next;}),220);}
-
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [rule, setRule] = useState<AlertRule>(defaultAlertRule);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [dismissing, setDismissing] = useState<string[]>([]);
+  const [owner, setOwner] = useState("");
+  useEffect(() => {
+    let active = true;
+    const refresh = () =>
+      void loadAlertRule()
+        .then((rule) => {
+          if (active) {
+            setRule(rule);
+            setCleared(false);
+          }
+        })
+        .catch(() => {});
+    refresh();
+    void supabase.auth.getUser().then(({ data: { user } }) => {
+      if (active && user) {
+        setOwner(user.id);
+        try {
+          setDismissed(
+            JSON.parse(localStorage.getItem(`hrwala-dismissed-alerts:${user.id}`) || "[]"),
+          );
+        } catch {}
+      }
+    });
+    window.addEventListener("hrwala-alert-preferences-updated", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("hrwala-alert-preferences-updated", refresh);
+    };
+  }, []);
+  const alertJobs = jobs.filter(
+    (job) =>
+      !dismissed.includes(job.id) &&
+      job.record &&
+      matchesAlert(job.record as unknown as Record<string, unknown>, rule),
+  );
+  function dismissAlert(id: string) {
+    setDismissing((current) => [...current, id]);
+    window.setTimeout(
+      () =>
+        setDismissed((current) => {
+          const next = [...current, id];
+          if (owner) localStorage.setItem(`hrwala-dismissed-alerts:${owner}`, JSON.stringify(next));
+          return next;
+        }),
+      220,
+    );
+  }
 
   useEffect(() => {
     const onPop = () => {
@@ -88,15 +136,19 @@ export default function CandidateJobs() {
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       const request = ++version;
       try {
-        const [apps, { data: { session } }] = await Promise.all([
-          loadRemoteApplications(),
-          supabase.auth.getSession(),
-        ]);
+        const [
+          apps,
+          {
+            data: { session },
+          },
+        ] = await Promise.all([loadRemoteApplications(), supabase.auth.getSession()]);
         if (!active || request !== version) return;
         setApplications(apps);
         if (session?.user) {
           try {
-            setSaved(JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${session.user.id}`) || "[]"));
+            setSaved(
+              JSON.parse(localStorage.getItem(`hrwala-saved-jobs:${session.user.id}`) || "[]"),
+            );
           } catch {
             setSaved([]);
           }
@@ -145,7 +197,9 @@ export default function CandidateJobs() {
         setLogoMap(logos);
       }
     }
-    const reload = () => { if (navigator.onLine !== false) void loadOptionalJobData(); };
+    const reload = () => {
+      if (navigator.onLine !== false) void loadOptionalJobData();
+    };
     void loadOptionalJobData();
     const jobsChannel = supabase
       .channel(`hrwala-candidate-jobs-${crypto.randomUUID()}`)
@@ -171,15 +225,17 @@ export default function CandidateJobs() {
     let version = 0;
     async function refreshAppliedLogos() {
       const request = ++version;
-      const ids = [...new Set(applications.map(app => app.jobId).filter(Boolean))];
-      const results = await Promise.allSettled(ids.map(async id => {
-        const company = await loadAppliedCompanyProfile(id);
-        return [id, company.logoUrl] as const;
-      }));
+      const ids = [...new Set(applications.map((app) => app.jobId).filter(Boolean))];
+      const results = await Promise.allSettled(
+        ids.map(async (id) => {
+          const company = await loadAppliedCompanyProfile(id);
+          return [id, company.logoUrl] as const;
+        }),
+      );
       if (!active || request !== version) return;
-      setAppliedLogoMap(current => {
+      setAppliedLogoMap((current) => {
         const next = { ...current };
-        results.forEach(result => {
+        results.forEach((result) => {
           if (result.status === "fulfilled") {
             const [id, logo] = result.value;
             if (logo) next[id] = logo;
@@ -236,9 +292,11 @@ export default function CandidateJobs() {
     }
   }
 
-    const matchedApp = companyTarget ? appliedByJobId.get(companyTarget.jobId) : undefined;
-    const matchedJob = companyTarget ? jobById.get(companyTarget.jobId) : undefined;
-    const resolvedFallback: AppliedCompanyFallback | undefined = companyTarget?.fallback || (matchedApp
+  const matchedApp = companyTarget ? appliedByJobId.get(companyTarget.jobId) : undefined;
+  const matchedJob = companyTarget ? jobById.get(companyTarget.jobId) : undefined;
+  const resolvedFallback: AppliedCompanyFallback | undefined =
+    companyTarget?.fallback ||
+    (matchedApp
       ? {
           companyName: matchedApp.companyName,
           city: matchedApp.jobLocation,
@@ -248,7 +306,13 @@ export default function CandidateJobs() {
 
   return (
     <section className="candidate-jobs" aria-label="Jobs">
-      {companyTarget && <CompanyProfileDialog jobId={companyTarget.jobId} fallback={resolvedFallback} onClose={closeCompanyProfile} />}
+      {companyTarget && (
+        <CompanyProfileDialog
+          jobId={companyTarget.jobId}
+          fallback={resolvedFallback}
+          onClose={closeCompanyProfile}
+        />
+      )}
       <div className="candidate-jobs-toolbar">
         <div className="candidate-jobs-tabs" role="tablist" aria-label="Job lists">
           {tabs.map((item, i) => {
@@ -311,9 +375,13 @@ export default function CandidateJobs() {
           {tab === 0 &&
             applications.map((app) => {
               const meta = APPLICATION_STATUS_META[app.status];
-              const jobDetail = app.jobSnapshot ? jobFromRecord(app.jobSnapshot) : jobById.get(app.jobId);
-              const deadline = jobById.get(app.jobId)?.record?.timeline || jobDetail?.record?.timeline;
-              const companyLogo = appliedLogoMap[app.jobId] || logoMap[app.companyName.trim().toLowerCase()] || "";
+              const jobDetail = app.jobSnapshot
+                ? jobFromRecord(app.jobSnapshot)
+                : jobById.get(app.jobId);
+              const deadline =
+                jobById.get(app.jobId)?.record?.timeline || jobDetail?.record?.timeline;
+              const companyLogo =
+                appliedLogoMap[app.jobId] || logoMap[app.companyName.trim().toLowerCase()] || "";
               const fallback: AppliedCompanyFallback = {
                 companyName: app.companyName,
                 city: app.jobLocation,
@@ -321,12 +389,32 @@ export default function CandidateJobs() {
               };
 
               return (
-                <article key={app.id} className="candidate-job-row is-applied" tabIndex={jobDetail ? 0 : undefined} aria-label={`View ${app.jobTitle} job`} onClick={() => { if (jobDetail) setSelected(jobDetail); }} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); if (jobDetail) setSelected(jobDetail); } }}>
+                <article
+                  key={app.id}
+                  className="candidate-job-row is-applied"
+                  tabIndex={jobDetail ? 0 : undefined}
+                  aria-label={`View ${app.jobTitle} job`}
+                  onClick={() => {
+                    if (jobDetail) setSelected(jobDetail);
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
+                      event.preventDefault();
+                      if (jobDetail) setSelected(jobDetail);
+                    }
+                  }}
+                >
                   <button
                     type="button"
                     className="candidate-job-logo-btn"
                     aria-label={`Open ${app.companyName} company profile`}
-                    onClick={event => { event.stopPropagation(); openCompanyProfile(app.jobId, fallback); }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openCompanyProfile(app.jobId, fallback);
+                    }}
                   >
                     {companyLogo ? (
                       <img src={companyLogo} alt="" className="candidate-job-logo" />
@@ -338,13 +426,28 @@ export default function CandidateJobs() {
                   </button>
 
                   <div className="candidate-job-main">
-                    <h2>{jobDetail ? <button type="button" className="candidate-job-title-link" onClick={() => setSelected(jobDetail)}>{app.jobTitle}</button> : app.jobTitle}</h2>
+                    <h2>
+                      {jobDetail ? (
+                        <button
+                          type="button"
+                          className="candidate-job-title-link"
+                          onClick={() => setSelected(jobDetail)}
+                        >
+                          {app.jobTitle}
+                        </button>
+                      ) : (
+                        app.jobTitle
+                      )}
+                    </h2>
                     <div className="candidate-job-company-line">
                       <button
                         type="button"
                         className="candidate-company-link"
                         title={`View ${app.companyName} employer profile`}
-                        onClick={event => { event.stopPropagation(); openCompanyProfile(app.jobId, fallback); }}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openCompanyProfile(app.jobId, fallback);
+                        }}
                       >
                         <span>{app.companyName}</span>
                         <span className="candidate-company-link-arrow" aria-hidden="true">
@@ -360,18 +463,18 @@ export default function CandidateJobs() {
                         </>
                       )}
                     </div>
-
                   </div>
 
                   <div className="candidate-job-date candidate-job-applied-date">
                     <span aria-label={`Applied on ${app.appliedDate}`}>{app.appliedDate}</span>
-                    {deadline && <span className="candidate-job-deadline">Deadline: {formatJobDeadline(deadline)}</span>}
+                    {deadline && (
+                      <span className="candidate-job-deadline">
+                        Deadline: {formatJobDeadline(deadline)}
+                      </span>
+                    )}
                   </div>
                   <div className="candidate-job-status-stack" aria-label="Application status">
-                    <span
-                      className="candidate-job-status"
-                      style={{ color: "#263c59" }}
-                    >
+                    <span className="candidate-job-status" style={{ color: "#263c59" }}>
                       <span
                         className="candidate-job-status-dot"
                         style={{ background: meta.dotColor || meta.pillText }}
@@ -386,7 +489,9 @@ export default function CandidateJobs() {
 
           {tab === 0 && !applications.length && (
             <div className="candidate-jobs-empty">
-              <span className="candidate-jobs-empty-icon" aria-hidden="true">↗</span>
+              <span className="candidate-jobs-empty-icon" aria-hidden="true">
+                ↗
+              </span>
               <strong>No applications yet</strong>
               <span>Apply for a job and track its progress from here.</span>
             </div>
@@ -395,8 +500,7 @@ export default function CandidateJobs() {
           {(tab === 1 ? saved : tab === 2 && !cleared ? alertJobs : []).map((job) => {
             const companyLogo = logoMap[job.company.trim().toLowerCase()] || "";
             const appliedApp =
-              appliedByJobId.get(job.id) ||
-              appliedByCompany.get(job.company.trim().toLowerCase());
+              appliedByJobId.get(job.id) || appliedByCompany.get(job.company.trim().toLowerCase());
             const fallback: AppliedCompanyFallback = {
               companyName: job.company,
               city: job.city,
@@ -406,7 +510,7 @@ export default function CandidateJobs() {
             return (
               <article
                 key={job.id}
-                className={`candidate-job-row ${tab === 1 ? "is-saved" : "is-alert"}${dismissing.includes(job.id)?" is-dismissing":""}`}
+                className={`candidate-job-row ${tab === 1 ? "is-saved" : "is-alert"}${dismissing.includes(job.id) ? " is-dismissing" : ""}`}
               >
                 {companyLogo ? (
                   <img src={companyLogo} alt="" className="candidate-job-logo" />
@@ -417,7 +521,15 @@ export default function CandidateJobs() {
                 )}
 
                 <div className="candidate-job-main">
-                  <h2><button type="button" className="candidate-job-title-link" onClick={() => setSelected(job)}>{job.title}</button></h2>
+                  <h2>
+                    <button
+                      type="button"
+                      className="candidate-job-title-link"
+                      onClick={() => setSelected(job)}
+                    >
+                      {job.title}
+                    </button>
+                  </h2>
                   <div className="candidate-job-company-line">
                     {appliedApp ? (
                       <button
@@ -453,8 +565,14 @@ export default function CandidateJobs() {
                   )}
                 </div>
 
-                {job.record?.timeline && <p className="candidate-job-date candidate-job-deadline candidate-job-list-deadline">Deadline: {formatJobDeadline(job.record.timeline)}</p>}
-                <div className={`candidate-job-side ${tab === 2 ? "is-alert-side" : "is-saved-side"}`}>
+                {job.record?.timeline && (
+                  <p className="candidate-job-date candidate-job-deadline candidate-job-list-deadline">
+                    Deadline: {formatJobDeadline(job.record.timeline)}
+                  </p>
+                )}
+                <div
+                  className={`candidate-job-side ${tab === 2 ? "is-alert-side" : "is-saved-side"}`}
+                >
                   {tab === 2 ? (
                     <button
                       type="button"
@@ -479,21 +597,32 @@ export default function CandidateJobs() {
 
           {tab === 1 && !saved.length && (
             <div className="candidate-jobs-empty">
-              <span className="candidate-jobs-empty-icon" aria-hidden="true">☆</span>
+              <span className="candidate-jobs-empty-icon" aria-hidden="true">
+                ☆
+              </span>
               <strong>No saved jobs yet</strong>
               <span>Save jobs while browsing and they will appear here.</span>
             </div>
           )}
           {tab === 2 && (cleared || !alertJobs.length) && (
             <div className="candidate-jobs-empty">
-              <span className="candidate-jobs-empty-icon" aria-hidden="true">✓</span>
+              <span className="candidate-jobs-empty-icon" aria-hidden="true">
+                ✓
+              </span>
               <strong>You’re all caught up</strong>
               <span>New jobs matching your preferences will appear here.</span>
             </div>
           )}
         </div>
       </div>
-      {alertOpen&&<AlertPreferences onClose={()=>{setAlertOpen(false);setCleared(false);}}/>}
+      {alertOpen && (
+        <AlertPreferences
+          onClose={() => {
+            setAlertOpen(false);
+            setCleared(false);
+          }}
+        />
+      )}
       {selected && <JobPreviewSheet job={selected} onClose={() => setSelected(null)} />}
     </section>
   );

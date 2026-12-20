@@ -71,22 +71,30 @@ export default function SupportAdminPage() {
 
   const verifyAdmin = useCallback(async () => {
     try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      setAuthState("signed-out");
-      setAdminEmail("");
-      setTickets([]); setFeedbackList([]); setMessages([]);
-      return;
-    }
-    setAdminEmail(user.email || "");
-    const allowed = await checkIsSupportAdmin();
-    setAuthState(allowed ? "admin" : "denied");
-    if (!allowed) { setTickets([]); setFeedbackList([]); setMessages([]); }
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setAuthState("signed-out");
+        setAdminEmail("");
+        setTickets([]);
+        setFeedbackList([]);
+        setMessages([]);
+        return;
+      }
+      setAdminEmail(user.email || "");
+      const allowed = await checkIsSupportAdmin();
+      setAuthState(allowed ? "admin" : "denied");
+      if (!allowed) {
+        setTickets([]);
+        setFeedbackList([]);
+        setMessages([]);
+      }
     } catch {
       setAuthState("denied");
-      setTickets([]); setFeedbackList([]); setMessages([]);
+      setTickets([]);
+      setFeedbackList([]);
+      setMessages([]);
       setLoginError("Unable to verify support access. Please try again.");
     }
   }, []);
@@ -204,7 +212,7 @@ export default function SupportAdminPage() {
       setLoginError("Unable to sign in. Check your connection and try again.");
     } finally {
       setCaptchaToken("");
-      setCaptchaAttempt(n => n + 1);
+      setCaptchaAttempt((n) => n + 1);
       setLoginBusy(false);
     }
   }
@@ -277,7 +285,10 @@ export default function SupportAdminPage() {
         {authState === "signed-out" && (
           <section className="support-admin-login-card" aria-label="Support Desk Sign In">
             <h1>HRwala Support Desk</h1>
-            <p>Sign in with your authorized HRwala support email to view and reply to Employee &amp; Employer Help queries.</p>
+            <p>
+              Sign in with your authorized HRwala support email to view and reply to Employee &amp;
+              Employer Help queries.
+            </p>
             {loginError && <div className="support-banner is-error">{loginError}</div>}
             <form className="support-new-form" onSubmit={handleAdminSignIn}>
               <label className="support-field">
@@ -299,7 +310,11 @@ export default function SupportAdminPage() {
                 />
               </label>
               <AuthCaptcha key={captchaAttempt} onToken={setCaptchaToken} />
-              <button type="submit" className="support-primary-btn" disabled={loginBusy || (captchaEnabled && !captchaToken)}>
+              <button
+                type="submit"
+                className="support-primary-btn"
+                disabled={loginBusy || (captchaEnabled && !captchaToken)}
+              >
                 {loginBusy ? "Signing In..." : "Sign In to Support Desk"}
               </button>
             </form>
@@ -310,7 +325,9 @@ export default function SupportAdminPage() {
           <section className="support-admin-login-card" aria-label="Support Desk Access Denied">
             <h1>Support Admin Access Required</h1>
             <p>
-              You are currently signed in as <strong>{adminEmail || "a non-admin account"}</strong>. Only accounts listed in <code>hrwala_support_admins</code> (such as <strong>hello@hrwala.net</strong>) can access Support Desk.
+              You are currently signed in as <strong>{adminEmail || "a non-admin account"}</strong>.
+              Only accounts listed in <code>hrwala_support_admins</code> (such as{" "}
+              <strong>hello@hrwala.net</strong>) can access Support Desk.
             </p>
             <button
               type="button"
@@ -327,7 +344,9 @@ export default function SupportAdminPage() {
             <header className="support-admin-topbar">
               <div>
                 <h1>HRwala Support Desk</h1>
-                <p>Signed in as {adminEmail} · Reply anytime to notify users in-app and via email.</p>
+                <p>
+                  Signed in as {adminEmail} · Reply anytime to notify users in-app and via email.
+                </p>
               </div>
 
               <div className="support-admin-tabs">
@@ -409,7 +428,10 @@ export default function SupportAdminPage() {
                 filteredTickets.length === 0 ? (
                   <div className="support-empty">
                     <h3>No Help queries match your filter</h3>
-                    <p>New questions sent from Employee or Employer Help tabs will appear here immediately.</p>
+                    <p>
+                      New questions sent from Employee or Employer Help tabs will appear here
+                      immediately.
+                    </p>
                   </div>
                 ) : (
                   <div className="support-inbox">
@@ -552,7 +574,14 @@ export default function SupportAdminPage() {
                   {filteredFeedback.map((entry) => (
                     <article key={entry.id} className="feedback-entry">
                       <div className="feedback-entry-top">
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                            flexWrap: "wrap",
+                          }}
+                        >
                           <span className="feedback-topic-pill">{entry.serviceTopic}</span>
                           <span
                             className={`support-role-pill${
@@ -565,7 +594,9 @@ export default function SupportAdminPage() {
                             {entry.userName} ({entry.userEmail})
                           </strong>
                         </div>
-                        <span className="feedback-entry-date">{formatDateTime(entry.createdAt)}</span>
+                        <span className="feedback-entry-date">
+                          {formatDateTime(entry.createdAt)}
+                        </span>
                       </div>
                       <p>{entry.message}</p>
                     </article>

@@ -94,7 +94,8 @@ export default function DashboardFeedbackTab({
           <div>
             <h2>Feedback</h2>
             <p>
-              Share your experience or suggest improvements for HRwala.net and our services. Need a reply? Use the Help tab anytime.
+              Share your experience or suggest improvements for HRwala.net and our services. Need a
+              reply? Use the Help tab anytime.
             </p>
           </div>
         </div>
@@ -132,7 +133,11 @@ export default function DashboardFeedbackTab({
           </label>
 
           <div className="support-form-actions">
-            <button type="submit" className="support-primary-btn" disabled={submitting || !message.trim()}>
+            <button
+              type="submit"
+              className="support-primary-btn"
+              disabled={submitting || !message.trim()}
+            >
               {submitting ? "Sending Feedback..." : "Send Feedback"}
             </button>
           </div>

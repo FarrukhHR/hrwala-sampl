@@ -105,7 +105,10 @@ label:has(.searchable-select-menu),
   background: #ffffff;
   color: #38516f;
   text-align: left;
-  font: 400 12.5px/1.35 DashboardPoppins, HRwalaPoppins, sans-serif;
+  font:
+    400 12.5px/1.35 DashboardPoppins,
+    HRwalaPoppins,
+    sans-serif;
   cursor: pointer;
 }
 .searchable-select-list button:hover,
@@ -157,7 +160,10 @@ label:has(.searchable-select-menu),
   background: #eef5ff;
   color: #0144ab;
   text-align: left;
-  font: 600 12px/1.45 DashboardPoppins, HRwalaPoppins, sans-serif;
+  font:
+    600 12px/1.45 DashboardPoppins,
+    HRwalaPoppins,
+    sans-serif;
   cursor: pointer;
 }
 .searchable-select-custom-footer,
@@ -172,7 +178,10 @@ label:has(.searchable-select-menu),
   background: #f7faff;
   color: #0144ab;
   text-align: left;
-  font: 600 12px/1.4 DashboardPoppins, HRwalaPoppins, sans-serif;
+  font:
+    600 12px/1.4 DashboardPoppins,
+    HRwalaPoppins,
+    sans-serif;
   cursor: pointer;
 }
 .searchable-select-custom-footer {
@@ -209,7 +218,9 @@ label:has(.searchable-select-menu),
   border-radius: 8px;
   background: #ffffff;
   color: #20344e;
-  font: 400 14px/1.4 DashboardPoppins, sans-serif;
+  font:
+    400 14px/1.4 DashboardPoppins,
+    sans-serif;
 }
 @media (max-width: 800px) {
   .searchable-select-menu {

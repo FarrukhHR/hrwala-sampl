@@ -98,8 +98,7 @@ const text = (value: string) =>
     .replace(/[^\p{L}\p{N}+#]+/gu, " ")
     .trim();
 
-const has = (source: string, value: string) =>
-  !value || text(source).includes(text(value));
+const has = (source: string, value: string) => !value || text(source).includes(text(value));
 
 const commaMatch = (source: string, value: string) =>
   !value ||
@@ -115,8 +114,18 @@ function educationRank(value: string) {
   const normalized = text(value);
   if (/phd|doctor|post doc/.test(normalized)) return 5;
   if (/master|mphil|m phil|\bms\b|mba|m sc|msc|emba|mpa|llm|mph|med/.test(normalized)) return 4;
-  if (/bachelor|\bbs\b|bsc|b sc|bba|bcom|\bbe\b|\bba\b|barch|bds|bed|llb|mbbs|pharmd|dpt|dvm|undergrad|associate/.test(normalized)) return 3;
-  if (/intermediate|a level|fsc|\bfa\b|ics|icom|diploma|dae|polytechnic|higher secondary/.test(normalized)) return 2;
+  if (
+    /bachelor|\bbs\b|bsc|b sc|bba|bcom|\bbe\b|\bba\b|barch|bds|bed|llb|mbbs|pharmd|dpt|dvm|undergrad|associate/.test(
+      normalized,
+    )
+  )
+    return 3;
+  if (
+    /intermediate|a level|fsc|\bfa\b|ics|icom|diploma|dae|polytechnic|higher secondary/.test(
+      normalized,
+    )
+  )
+    return 2;
   if (/matric|o level|igcse|secondary|middle school/.test(normalized)) return 1;
   return 0;
 }
@@ -136,7 +145,11 @@ function meaningfulTokens(value: string): string[] {
     .filter((word) => word.length >= 2 && !STOP_WORDS.has(word));
 }
 
-function tokenMatchesSource(sourceNormalized: string, sourceTokens: string[], term: string): boolean {
+function tokenMatchesSource(
+  sourceNormalized: string,
+  sourceTokens: string[],
+  term: string,
+): boolean {
   if (!term) return false;
   if (sourceNormalized.includes(term)) return true;
   if (term.length >= 4) {
@@ -262,7 +275,9 @@ export function scoreEmployeeForJobSpec(
       );
       if (matchedTerms.length > 0) {
         const ratio = matchedTerms.length / roleTerms.length;
-        const roleHits = roleTerms.filter((term) => tokenMatchesSource(rolesNorm, rolesTokens, term));
+        const roleHits = roleTerms.filter((term) =>
+          tokenMatchesSource(rolesNorm, rolesTokens, term),
+        );
         const pts = Math.round((roleHits.length > 0 ? 30 : 18) * ratio);
         if (pts > 0) {
           score += Math.max(10, pts);
@@ -326,10 +341,7 @@ export function scoreEmployeeForJobSpec(
     ].join(" ");
     const reqRank = educationRank(requestedEdu);
     const candRank = educationRank(candidateEduText);
-    if (
-      (reqRank > 0 && candRank >= reqRank) ||
-      has(candidateEduText, requestedEdu)
-    ) {
+    if ((reqRank > 0 && candRank >= reqRank) || has(candidateEduText, requestedEdu)) {
       score += 8;
       reasons.push("Education");
     }
@@ -392,11 +404,7 @@ export function scoreEmployeeForJobSpec(
   }
 
   const tier: JobMatchResult["tier"] =
-    score >= 30 || (reasons.length >= 2 && score >= 20)
-      ? "top"
-      : score > 0
-        ? "related"
-        : "none";
+    score >= 30 || (reasons.length >= 2 && score >= 20) ? "top" : score > 0 ? "related" : "none";
 
   return { score, tier, reasons };
 }
@@ -453,7 +461,7 @@ export function matchesEmployee(
   const educationText = c.academics.map((row) => row[0]).join(" ");
   const requiredRank = educationRank(requestedEducation);
   return (
-    relatedMatch(query,all) &&
+    relatedMatch(query, all) &&
     has(c.city, city) &&
     roleTerms.every((word) => has(roles, word)) &&
     has(c.city, filter.city) &&
@@ -465,13 +473,16 @@ export function matchesEmployee(
         : has(c.experienceYears, filter.experience))) &&
     commaMatch(c.skills.map((row) => row[0]).join(" "), filter.skills) &&
     commaMatch(
-      [...c.skills.flatMap((row) => [row[0], row[1]]), ...c.expertise.map((row) => plainCell(row[1]))].join(
-        " ",
-      ),
+      [
+        ...c.skills.flatMap((row) => [row[0], row[1]]),
+        ...c.expertise.map((row) => plainCell(row[1])),
+      ].join(" "),
       filter.technical,
     ) &&
     (!filter.education ||
-      (requiredRank ? educationRank(educationText) >= requiredRank : has(educationText, filter.education))) &&
+      (requiredRank
+        ? educationRank(educationText) >= requiredRank
+        : has(educationText, filter.education))) &&
     commaMatch(c.certifications.map((row) => row[0]).join(" "), filter.certification) &&
     has(c.license || "", filter.license) &&
     ageMatches &&

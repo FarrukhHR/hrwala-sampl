@@ -229,7 +229,7 @@ export default function SelectProfilePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="sp-coming-soon-title"
-            onClick={event => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
             <h2 id="sp-coming-soon-title">Coming Soon</h2>
             <p>This feature is coming soon.</p>
@@ -257,7 +257,7 @@ export default function SelectProfilePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="sp-login-choice-title"
-            onClick={event => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
             <h2 id="sp-login-choice-title">Log in to HRwala</h2>
             <p>Choose your account type to continue.</p>

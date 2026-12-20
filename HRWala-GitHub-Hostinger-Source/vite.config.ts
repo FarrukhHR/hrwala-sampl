@@ -1,205 +1,243 @@
 import { retainBuildAssets } from "./scripts/retain-build-assets.ts";
 import { fetchBuildJobs } from "./scripts/fetch-build-jobs.mjs";
-import { organizationSchema, serviceSchema, hrServiceSchema } from "./src/job-portal/business-schema.ts";
+import {
+  organizationSchema,
+  serviceSchema,
+  hrServiceSchema,
+} from "./src/job-portal/business-schema.ts";
 import { resolveRouteSeo } from "./src/job-portal/seo.ts";
 import { publicPages, cityPages, sectorPages } from "./src/job-portal/public-content.ts";
 import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
-import { build as buildSsr, createServer, defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import fs from 'node:fs'
-import path from 'node:path'
+import {
+  build as buildSsr,
+  createServer,
+  defineConfig,
+  type HtmlTagDescriptor,
+  type Plugin,
+} from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import fs from "node:fs";
+import path from "node:path";
 
-import siteConfiguration from './.figma/make/site.json' with { type: 'json' }
-
+import siteConfiguration from "./.figma/make/site.json" with { type: "json" };
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
-  const emitSourcemaps = mode === 'development'
+  const emitSourcemaps = mode === "development";
 
   return {
-    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
+    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/",
     build: {
-      sourcemap: emitSourcemaps ? 'inline' : false,
+      sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
       rollupOptions: {
         output: {
           // Some static hosts serve .mjs as text/plain. Module workers require
           // a JavaScript MIME type, so ship the PDF worker with a .js suffix.
-          assetFileNames: asset => asset.names.some(name => name.includes('pdf.worker'))
-            ? 'assets/[name]-[hash].js'
-            : 'assets/[name]-[hash][extname]',
+          assetFileNames: (asset) =>
+            asset.names.some((name) => name.includes("pdf.worker"))
+              ? "assets/[name]-[hash].js"
+              : "assets/[name]-[hash][extname]",
         },
       },
     },
     plugins: [
       retainBuildAssets(),
-react(),
+      react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
       hrwalaSeoPrerender(),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
-      figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
+      figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
       figmaLinkedPackageSourcemaps(),
     ],
     resolve: {
       alias: {
-        '@': path.resolve(import.meta.dirname, './src'),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
     server: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
+      port: parseInt(process.env.PORT || "8443"),
       strictPort: true,
       watch: {
-        ignored: [
-          '**/.figma/**',
-],
+        ignored: ["**/.figma/**"],
       },
     },
     preview: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
+      port: parseInt(process.env.PORT || "8443"),
     },
-  }
-})
+  };
+});
 
 type FigmaSiteConfiguration = {
-  title?: string
-  description?: string
-  language?: string
+  title?: string;
+  description?: string;
+  language?: string;
   robots?: {
-    index?: boolean
-  }
+    index?: boolean;
+  };
   icons?: {
-    icon?: string
-  }
+    icon?: string;
+  };
   openGraph?: {
-    image?: string
-  }
+    image?: string;
+  };
   analytics?: {
-    googleAnalyticsId?: string
-  }
+    googleAnalyticsId?: string;
+  };
   customScripts?: {
-    headStart?: string
-    headEnd?: string
-    bodyStart?: string
-    bodyEnd?: string
-  }
+    headStart?: string;
+    headEnd?: string;
+    bodyStart?: string;
+    bodyEnd?: string;
+  };
   accessibility?: {
-    addBypassLinks?: boolean
-  }
-}
+    addBypassLinks?: boolean;
+  };
+};
 
 /** Applies /.figma/make/site.json to the generated document shell. */
 function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   function sanitizeHtmlValue(value: string | undefined): string {
-    return value?.replace(/[^a-zA-Z0-9_-]/g, '') || ''
+    return value?.replace(/[^a-zA-Z0-9_-]/g, "") || "";
   }
   function escapeHtmlText(value: string): string {
-    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   function replaceHtmlCommentSlot(html: string, slotName: string, content: string): string {
-    return html.replace(`<!-- ${slotName} -->`, content)
+    return html.replace(`<!-- ${slotName} -->`, content);
   }
 
-  const title = config.title ?? "Figma Make App"
-  const description = config.description ?? ''
+  const title = config.title ?? "Figma Make App";
+  const description = config.description ?? "";
   // Imported HTML keeps its own favicon. New Makes use PNG because Google Search does not
   // support SVG favicons, even though browsers do.
-  const favicon = config.icons?.icon ?? '/favicon.png'
-  const socialImage = config.openGraph?.image ?? ''
-  const language = sanitizeHtmlValue(config.language) || 'en'
-  const googleAnalyticsId = sanitizeHtmlValue(process.env.VITE_GA_MEASUREMENT_ID || config.analytics?.googleAnalyticsId)
-  const headStart = config.customScripts?.headStart ?? ''
-  const headEnd = config.customScripts?.headEnd ?? ''
-  const bodyStart = config.customScripts?.bodyStart ?? ''
-  const bodyEnd = config.customScripts?.bodyEnd ?? ''
-  const robotsTxt = config.robots?.index === false ? 'User-agent: *\nDisallow: /\n' : ''
+  const favicon = config.icons?.icon ?? "/favicon.png";
+  const socialImage = config.openGraph?.image ?? "";
+  const language = sanitizeHtmlValue(config.language) || "en";
+  const googleAnalyticsId = sanitizeHtmlValue(
+    process.env.VITE_GA_MEASUREMENT_ID || config.analytics?.googleAnalyticsId,
+  );
+  const headStart = config.customScripts?.headStart ?? "";
+  const headEnd = config.customScripts?.headEnd ?? "";
+  const bodyStart = config.customScripts?.bodyStart ?? "";
+  const bodyEnd = config.customScripts?.bodyEnd ?? "";
+  const robotsTxt = config.robots?.index === false ? "User-agent: *\nDisallow: /\n" : "";
 
   return {
-    name: 'figma-site-configuration',
+    name: "figma-site-configuration",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!robotsTxt || req.url?.split('?')[0] !== '/robots.txt') return next()
+        if (!robotsTxt || req.url?.split("?")[0] !== "/robots.txt") return next();
 
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
-        res.end(robotsTxt)
-      })
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end(robotsTxt);
+      });
     },
     generateBundle() {
-      if (!robotsTxt) return
+      if (!robotsTxt) return;
 
       this.emitFile({
-        type: 'asset',
-        fileName: 'robots.txt',
+        type: "asset",
+        fileName: "robots.txt",
         source: robotsTxt,
-      })
+      });
     },
     transformIndexHtml: {
-      order: 'pre',
+      order: "pre",
       handler(html) {
-        let result = html
-        result = replaceHtmlCommentSlot(result, 'figma:lang', language)
-        result = replaceHtmlCommentSlot(result, 'figma:title', escapeHtmlText(title))
-        result = replaceHtmlCommentSlot(result, 'figma:head-start', headStart)
-        result = replaceHtmlCommentSlot(result, 'figma:head-end', headEnd)
-        result = replaceHtmlCommentSlot(result, 'figma:body-start', bodyStart)
-        result = replaceHtmlCommentSlot(result, 'figma:body-end', bodyEnd)
+        let result = html;
+        result = replaceHtmlCommentSlot(result, "figma:lang", language);
+        result = replaceHtmlCommentSlot(result, "figma:title", escapeHtmlText(title));
+        result = replaceHtmlCommentSlot(result, "figma:head-start", headStart);
+        result = replaceHtmlCommentSlot(result, "figma:head-end", headEnd);
+        result = replaceHtmlCommentSlot(result, "figma:body-start", bodyStart);
+        result = replaceHtmlCommentSlot(result, "figma:body-end", bodyEnd);
 
-        const tags: HtmlTagDescriptor[] = []
+        const tags: HtmlTagDescriptor[] = [];
         if (description) {
-          tags.push({ tag: 'meta', attrs: { name: 'description', content: description }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { name: "description", content: description },
+            injectTo: "head",
+          });
         }
         if (config.robots?.index === false) {
-          tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { name: "robots", content: "noindex, nofollow" },
+            injectTo: "head",
+          });
         }
         if (favicon) {
-          tags.push({ tag: 'link', attrs: { rel: 'icon', href: favicon }, injectTo: 'head' })
+          tags.push({ tag: "link", attrs: { rel: "icon", href: favicon }, injectTo: "head" });
         }
         if (title) {
-          tags.push({ tag: 'meta', attrs: { property: 'og:title', content: title }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { property: "og:title", content: title },
+            injectTo: "head",
+          });
         }
         if (description) {
-          tags.push({ tag: 'meta', attrs: { property: 'og:description', content: description }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { property: "og:description", content: description },
+            injectTo: "head",
+          });
         }
         if (socialImage) {
           tags.push(
-            { tag: 'meta', attrs: { property: 'og:image', content: socialImage }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
-          )
+            {
+              tag: "meta",
+              attrs: { property: "og:image", content: socialImage },
+              injectTo: "head",
+            },
+            {
+              tag: "meta",
+              attrs: { name: "twitter:card", content: "summary_large_image" },
+              injectTo: "head",
+            },
+            {
+              tag: "meta",
+              attrs: { name: "twitter:image", content: socialImage },
+              injectTo: "head",
+            },
+          );
         }
 
         if (googleAnalyticsId) {
           tags.push(
             {
-              tag: 'script',
+              tag: "script",
               attrs: {
                 async: true,
                 src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
               },
-              injectTo: 'head',
+              injectTo: "head",
             },
             {
-              tag: 'script',
+              tag: "script",
               children: `
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', ${JSON.stringify(googleAnalyticsId)});
 `,
-              injectTo: 'head',
+              injectTo: "head",
             },
-          )
+          );
         }
 
         if (config.accessibility?.addBypassLinks) {
           tags.push(
             {
-              tag: 'style',
+              tag: "style",
               children: `
   .figma-bypass-link {
     position: fixed;
@@ -218,24 +256,24 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     transform: translateY(0);
   }
 `,
-              injectTo: 'head',
+              injectTo: "head",
             },
             {
-              tag: 'a',
-              attrs: { class: 'figma-bypass-link', href: '#root' },
-              children: 'Skip to content',
-              injectTo: 'body-prepend',
+              tag: "a",
+              attrs: { class: "figma-bypass-link", href: "#root" },
+              children: "Skip to content",
+              injectTo: "body-prepend",
             },
-          )
+          );
         }
 
         return {
           html: result,
           tags,
-        }
+        };
       },
     },
-  }
+  };
 }
 
 /**
@@ -253,32 +291,32 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
  */
 function figmaErrorOverlayReplay(): Plugin {
   return {
-    name: 'figma-error-overlay-replay',
-    apply: 'serve',
+    name: "figma-error-overlay-replay",
+    apply: "serve",
     configureServer(server) {
-      let lastError: object | null = null
+      let lastError: object | null = null;
 
-      const origSend = server.ws.send.bind(server.ws) as (...args: any[]) => void
+      const origSend = server.ws.send.bind(server.ws) as (...args: any[]) => void;
       server.ws.send = ((...args: any[]) => {
-        const payload = args[0]
-        if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
-          const type = (payload as { type?: string }).type
-          if (type === 'error') {
-            lastError = payload as object
-          } else if (type === 'update' || type === 'full-reload') {
-            lastError = null
+        const payload = args[0];
+        if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+          const type = (payload as { type?: string }).type;
+          if (type === "error") {
+            lastError = payload as object;
+          } else if (type === "update" || type === "full-reload") {
+            lastError = null;
           }
         }
-        return origSend(...args)
-      }) as typeof server.ws.send
+        return origSend(...args);
+      }) as typeof server.ws.send;
 
-      server.ws.on('connection', (socket) => {
+      server.ws.on("connection", (socket) => {
         if (lastError !== null) {
-          socket.send(JSON.stringify(lastError))
+          socket.send(JSON.stringify(lastError));
         }
-      })
+      });
     },
-  }
+  };
 }
 
 /**
@@ -294,58 +332,58 @@ function figmaErrorOverlayReplay(): Plugin {
  * the old tree mounted until the page is reloaded.
  */
 function figmaReactRefreshBoundaryFallback(): Plugin {
-  type ModuleNode = import('vite').ModuleNode
-  const hadRefreshBoundary = new Map<string, boolean>()
-  const lostRefreshBoundaries = new Set<string>()
-  let sendFullReload: (() => void) | null = null
+  type ModuleNode = import("vite").ModuleNode;
+  const hadRefreshBoundary = new Map<string, boolean>();
+  const lostRefreshBoundaries = new Set<string>();
+  let sendFullReload: (() => void) | null = null;
 
   return {
-    name: 'figma-react-refresh-boundary-fallback',
-    apply: 'serve',
-    enforce: 'post',
+    name: "figma-react-refresh-boundary-fallback",
+    apply: "serve",
+    enforce: "post",
     configureServer(server) {
-      sendFullReload = () => server.ws.send({ type: 'full-reload', path: '*' })
+      sendFullReload = () => server.ws.send({ type: "full-reload", path: "*" });
     },
     handleHotUpdate({ modules, server, timestamp }) {
-      if (lostRefreshBoundaries.size === 0) return
+      if (lostRefreshBoundaries.size === 0) return;
 
-      const visited = new Set<ModuleNode>()
-      const pending = [...modules]
+      const visited = new Set<ModuleNode>();
+      const pending = [...modules];
       while (pending.length > 0) {
-        const current = pending.pop()
-        if (!current || visited.has(current)) continue
-        visited.add(current)
+        const current = pending.pop();
+        if (!current || visited.has(current)) continue;
+        visited.add(current);
 
-        const moduleId = current.id?.split('?')[0]
+        const moduleId = current.id?.split("?")[0];
         if (moduleId && lostRefreshBoundaries.has(moduleId)) {
-          const invalidated = new Set<ModuleNode>()
+          const invalidated = new Set<ModuleNode>();
           for (const updatedModule of modules) {
-            server.moduleGraph.invalidateModule(updatedModule, invalidated, timestamp, true)
+            server.moduleGraph.invalidateModule(updatedModule, invalidated, timestamp, true);
           }
-          sendFullReload?.()
-          return []
+          sendFullReload?.();
+          return [];
         }
 
-        pending.push(...current.importers)
+        pending.push(...current.importers);
       }
     },
     transform(code, id) {
-      if (!/\.[jt]sx?(?:\?|$)/.test(id) || id.includes('/node_modules/')) return null
+      if (!/\.[jt]sx?(?:\?|$)/.test(id) || id.includes("/node_modules/")) return null;
 
-      const moduleId = id.split('?')[0] ?? id
-      const hasRefreshBoundary = code.includes('registerExportsForReactRefresh')
-      const previousHadRefreshBoundary = hadRefreshBoundary.get(moduleId)
-      hadRefreshBoundary.set(moduleId, hasRefreshBoundary)
+      const moduleId = id.split("?")[0] ?? id;
+      const hasRefreshBoundary = code.includes("registerExportsForReactRefresh");
+      const previousHadRefreshBoundary = hadRefreshBoundary.get(moduleId);
+      hadRefreshBoundary.set(moduleId, hasRefreshBoundary);
 
-      if (hasRefreshBoundary) lostRefreshBoundaries.delete(moduleId)
+      if (hasRefreshBoundary) lostRefreshBoundaries.delete(moduleId);
       if (previousHadRefreshBoundary && !hasRefreshBoundary) {
-        lostRefreshBoundaries.add(moduleId)
-        queueMicrotask(() => sendFullReload?.())
+        lostRefreshBoundaries.add(moduleId);
+        queueMicrotask(() => sendFullReload?.());
       }
 
-      return null
+      return null;
     },
-  }
+  };
 }
 
 /**
@@ -360,11 +398,13 @@ function figmaReactRefreshBoundaryFallback(): Plugin {
  * into shipped bundles.
  */
 function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin {
-  const storiesGlob = Array.isArray(options.storiesGlob) ? options.storiesGlob : [options.storiesGlob]
-  const ROUTE = '/.figma/make/kit.html'
-  const VIRTUAL_ID = 'virtual:figma-stories'
-  const RESOLVED_ID = '\0' + VIRTUAL_ID
-  const STORIES_MODULE = `export const stories = import.meta.glob(${JSON.stringify(storiesGlob)})`
+  const storiesGlob = Array.isArray(options.storiesGlob)
+    ? options.storiesGlob
+    : [options.storiesGlob];
+  const ROUTE = "/.figma/make/kit.html";
+  const VIRTUAL_ID = "virtual:figma-stories";
+  const RESOLVED_ID = "\0" + VIRTUAL_ID;
+  const STORIES_MODULE = `export const stories = import.meta.glob(${JSON.stringify(storiesGlob)})`;
   const HTML_BOOTSTRAP = `<!doctype html>
 <html lang="en">
 <head>
@@ -379,33 +419,33 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
   window.dispatchEvent(new CustomEvent('figma.ready'))
 </script>
 </body>
-</html>`
+</html>`;
 
   return {
-    name: 'figma-make-kit',
-    apply: 'serve',
+    name: "figma-make-kit",
+    apply: "serve",
     resolveId(id) {
-      if (id === VIRTUAL_ID) return RESOLVED_ID
-      return null
+      if (id === VIRTUAL_ID) return RESOLVED_ID;
+      return null;
     },
     load(id) {
-      if (id !== RESOLVED_ID) return null
-      return STORIES_MODULE
+      if (id !== RESOLVED_ID) return null;
+      return STORIES_MODULE;
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const url = req.url || ''
-        if (url.split('?')[0] !== ROUTE) return next()
+        const url = req.url || "";
+        if (url.split("?")[0] !== ROUTE) return next();
 
         try {
-          res.setHeader('Content-Type', 'text/html')
-          res.end(await server.transformIndexHtml(url, HTML_BOOTSTRAP))
+          res.setHeader("Content-Type", "text/html");
+          res.end(await server.transformIndexHtml(url, HTML_BOOTSTRAP));
         } catch (err) {
-          next(err as Error)
+          next(err as Error);
         }
-      })
+      });
     },
-  }
+  };
 }
 
 /**
@@ -415,128 +455,143 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
  * path, such as `libraries/<name>/`.
  */
 function figmaLinkedPackageSourcemaps(): Plugin {
-  const packageJson = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'))
-  const linkedPackages = Object.keys({ ...packageJson.dependencies, ...packageJson.devDependencies }).flatMap((name) => {
-    const installedDir = path.resolve(import.meta.dirname, 'node_modules', name)
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.resolve(import.meta.dirname, "package.json"), "utf8"),
+  );
+  const linkedPackages = Object.keys({
+    ...packageJson.dependencies,
+    ...packageJson.devDependencies,
+  }).flatMap((name) => {
+    const installedDir = path.resolve(import.meta.dirname, "node_modules", name);
     try {
-      const realDir = fs.realpathSync(installedDir)
-      return realDir.split(path.sep).includes('node_modules') ? [] : [{ installedDir, realDir }]
+      const realDir = fs.realpathSync(installedDir);
+      return realDir.split(path.sep).includes("node_modules") ? [] : [{ installedDir, realDir }];
     } catch {
-      return []
+      return [];
     }
-  })
-  const sourceMappingUrl = /\/\/# sourceMappingURL=(\S+)\s*$/
+  });
+  const sourceMappingUrl = /\/\/# sourceMappingURL=(\S+)\s*$/;
 
   function installedPath(file: string) {
-    const linked = linkedPackages.find(({ realDir }) => file.startsWith(realDir + path.sep))
-    return linked && path.join(linked.installedDir, path.relative(linked.realDir, file))
+    const linked = linkedPackages.find(({ realDir }) => file.startsWith(realDir + path.sep));
+    return linked && path.join(linked.installedDir, path.relative(linked.realDir, file));
   }
   function readSourceMap(file: string, code: string) {
-    const url = sourceMappingUrl.exec(code)?.[1]
+    const url = sourceMappingUrl.exec(code)?.[1];
     try {
-      if (url?.startsWith('data:')) {
-        return { map: JSON.parse(Buffer.from(url.split(',')[1], 'base64').toString()), mapDir: path.dirname(file) }
+      if (url?.startsWith("data:")) {
+        return {
+          map: JSON.parse(Buffer.from(url.split(",")[1], "base64").toString()),
+          mapDir: path.dirname(file),
+        };
       }
       if (url) {
-        const mapFile = path.resolve(path.dirname(file), url)
-        return { map: JSON.parse(fs.readFileSync(mapFile, 'utf8')), mapDir: path.dirname(mapFile) }
+        const mapFile = path.resolve(path.dirname(file), url);
+        return { map: JSON.parse(fs.readFileSync(mapFile, "utf8")), mapDir: path.dirname(mapFile) };
       }
     } catch {}
     // Without a usable input map, map every line to itself.
-    const mappings = code.split('\n').map((_, i) => (i ? 'AACA' : 'AAAA'))
-    const map = { version: 3, sources: [file], sourcesContent: [code], names: [], mappings: mappings.join(';') }
-    return { map, mapDir: path.dirname(file) }
+    const mappings = code.split("\n").map((_, i) => (i ? "AACA" : "AAAA"));
+    const map = {
+      version: 3,
+      sources: [file],
+      sourcesContent: [code],
+      names: [],
+      mappings: mappings.join(";"),
+    };
+    return { map, mapDir: path.dirname(file) };
   }
 
   return {
-    name: 'figma-linked-package-sourcemaps',
-    enforce: 'pre',
+    name: "figma-linked-package-sourcemaps",
+    enforce: "pre",
     load(id) {
       // Leave queried imports such as ?raw and ?url to Vite's own loaders.
-      if (id.includes('?') || !/\.[cm]?[jt]sx?$/.test(id) || !installedPath(id)) return null
+      if (id.includes("?") || !/\.[cm]?[jt]sx?$/.test(id) || !installedPath(id)) return null;
 
-      const code = fs.readFileSync(id, 'utf8')
-      const { map, mapDir } = readSourceMap(id, code)
-      const sourceRoot = path.resolve(mapDir, map.sourceRoot ?? '')
+      const code = fs.readFileSync(id, "utf8");
+      const { map, mapDir } = readSourceMap(id, code);
+      const sourceRoot = path.resolve(mapDir, map.sourceRoot ?? "");
       map.sources = map.sources.map((source: string) => {
-        const original = path.resolve(sourceRoot, source)
-        return installedPath(original) ?? original
-      })
-      delete map.sourceRoot
-      return { code: code.replace(sourceMappingUrl, ''), map }
+        const original = path.resolve(sourceRoot, source);
+        return installedPath(original) ?? original;
+      });
+      delete map.sourceRoot;
+      return { code: code.replace(sourceMappingUrl, ""), map };
     },
-  }
+  };
 }
 
 function hrwalaSeoPrerender(): Plugin {
-  const siteOrigin = 'https://www.hrwala.net'
-  const ogImage = `${siteOrigin}/og-image.png`
+  const siteOrigin = "https://www.hrwala.net";
+  const ogImage = `${siteOrigin}/og-image.png`;
 
   const faqs = [
     {
-      q: 'How can HRWala.net help me find a job?',
-      a: 'Explore current opportunities through our job portal, build your profile and connect with employers looking for your skills.',
+      q: "How can HRWala.net help me find a job?",
+      a: "Explore current opportunities through our job portal, build your profile and connect with employers looking for your skills.",
     },
     {
-      q: 'Can employers use HRWala.net for recruitment?',
-      a: 'Yes. Employers can share vacancies and connect with candidates through the HRWala job portal.',
+      q: "Can employers use HRWala.net for recruitment?",
+      a: "Yes. Employers can share vacancies and connect with candidates through the HRWala job portal.",
     },
     {
-      q: 'What HR services does HRWala.net offer?',
-      a: 'We provide HR consulting, practical workplace guidance, HR systems support and services tailored to your organization.',
+      q: "What HR services does HRWala.net offer?",
+      a: "We provide HR consulting, practical workplace guidance, HR systems support and services tailored to your organization.",
     },
     {
-      q: 'How can I get information about professional certifications?',
-      a: 'Contact our team using the form and select Certifications. We can share current program and enrollment information.',
+      q: "How can I get information about professional certifications?",
+      a: "Contact our team using the form and select Certifications. We can share current program and enrollment information.",
     },
-  ]
+  ];
 
   const orgSchema = organizationSchema;
 
   const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'HRwala.net',
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "HRwala.net",
     url: `${siteOrigin}/`,
     potentialAction: {
-      '@type': 'SearchAction',
+      "@type": "SearchAction",
       target: `${siteOrigin}/jobs?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
+      "query-input": "required name=search_term_string",
     },
-  }
+  };
 
   const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
     mainEntity: faqs.map((item) => ({
-      '@type': 'Question',
+      "@type": "Question",
       name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
+      acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
-  }
+  };
 
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   function renderHead(opts: {
-    baseHead: string
-    title: string
-    ogTitle?: string
-    description: string
-    robots: string
-    canonical: string
-    schemas?: object[]
+    baseHead: string;
+    title: string;
+    ogTitle?: string;
+    description: string;
+    robots: string;
+    canonical: string;
+    schemas?: object[];
   }) {
     const cleanedHead = opts.baseHead
-      .replace(/<meta\s+charset=["'][^"']+["'][^>]*>\s*/gi, '')
-      .replace(/<title>[\s\S]*?<\/title>/gi, '')
-      .replace(/<meta\s+name=["']description["'][^>]*>\s*/gi, '')
-      .replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, '')
-      .replace(/<meta\s+property=["']og:[^"']+["'][^>]*>\s*/gi, '')
-      .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*>\s*/gi, '')
-      .replace(/<link\s+rel=["']canonical["'][^>]*>\s*/gi, '')
-      .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '')
+      .replace(/<meta\s+charset=["'][^"']+["'][^>]*>\s*/gi, "")
+      .replace(/<title>[\s\S]*?<\/title>/gi, "")
+      .replace(/<meta\s+name=["']description["'][^>]*>\s*/gi, "")
+      .replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, "")
+      .replace(/<meta\s+property=["']og:[^"']+["'][^>]*>\s*/gi, "")
+      .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*>\s*/gi, "")
+      .replace(/<link\s+rel=["']canonical["'][^>]*>\s*/gi, "")
+      .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
 
-    const ogTitle = opts.ogTitle || opts.title
+    const ogTitle = opts.ogTitle || opts.title;
     const seoTags = [
       `<title>${esc(opts.title)}</title>`,
       `<meta name="description" content="${esc(opts.description)}" />`,
@@ -555,28 +610,29 @@ function hrwalaSeoPrerender(): Plugin {
       `<meta name="twitter:description" content="${esc(opts.description)}" />`,
       `<meta name="twitter:image" content="${esc(ogImage)}" />`,
       ...(opts.schemas || []).map(
-        (schema) => `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`,
+        (schema) =>
+          `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`,
       ),
-    ].join('\n    ')
+    ].join("\n    ");
 
-    return `<meta charset="UTF-8" />\n    ${cleanedHead.trim()}\n    ${seoTags}`
+    return `<meta charset="UTF-8" />\n    ${cleanedHead.trim()}\n    ${seoTags}`;
   }
 
   function renderRouteHtml(opts: {
-    lang: string
-    baseHead: string
-    scripts: string
-    title: string
-    ogTitle?: string
-    description: string
-    robots: string
-    canonical: string
-    schemas?: object[]
-    prerenderBody: string
-    publicJobs?: unknown[]
-    publicJob?: unknown
+    lang: string;
+    baseHead: string;
+    scripts: string;
+    title: string;
+    ogTitle?: string;
+    description: string;
+    robots: string;
+    canonical: string;
+    schemas?: object[];
+    prerenderBody: string;
+    publicJobs?: unknown[];
+    publicJob?: unknown;
   }) {
-    const head = renderHead(opts)
+    const head = renderHead(opts);
     return `<!doctype html>
 <html lang="${esc(opts.lang)}">
   <head>
@@ -589,198 +645,349 @@ function hrwalaSeoPrerender(): Plugin {
   </head>
   <body>
     <div id="root" data-prerender="true">${opts.prerenderBody.replace(/<form(?![^>]*\bmethod=)/g, '<form method="post"')}</div>
-    <script id="hrwala-public-jobs" type="application/json">${JSON.stringify(opts.publicJobs || []).replace(/</g,"\\u003c")}</script>
-    <script id="hrwala-public-job" type="application/json">${JSON.stringify(opts.publicJob || null).replace(/</g,"\\u003c")}</script>
+    <script id="hrwala-public-jobs" type="application/json">${JSON.stringify(opts.publicJobs || []).replace(/</g, "\\u003c")}</script>
+    <script id="hrwala-public-job" type="application/json">${JSON.stringify(opts.publicJob || null).replace(/</g, "\\u003c")}</script>
     ${opts.scripts}
   </body>
 </html>
-`
+`;
   }
 
-  const sharedNav = `<header><nav aria-label="Primary navigation"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/select-profile">Select Profile</a></nav></header>`
-  const sharedFooter = `<footer><p>HRwala.net — Bringing together talent, opportunities, and innovative HR solutions across Pakistan.</p><nav aria-label="Explore"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/discover#software">HRwala Software</a> <a href="/discover#certifications">Certifications</a></nav><p>Contact: <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> | <a href="https://wa.me/923055243737">+92 305 5243737</a></p></footer>`
+  const sharedNav = `<header><nav aria-label="Primary navigation"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/select-profile">Select Profile</a></nav></header>`;
+  const sharedFooter = `<footer><p>HRwala.net — Bringing together talent, opportunities, and innovative HR solutions across Pakistan.</p><nav aria-label="Explore"><a href="/">Job Portal</a> <a href="/discover">Discover</a> <a href="/jobs">Browse Jobs</a> <a href="/discover#software">HRwala Software</a> <a href="/discover#certifications">Certifications</a></nav><p>Contact: <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> | <a href="https://wa.me/923055243737">+92 305 5243737</a></p></footer>`;
 
-  const homeBody = `${sharedNav}<main><h1>Find a Job That Opens New Doors</h1><p>The Right JOB Changes Everything. Connect with leading employers and employees across Pakistan.</p><p><a href="/jobs">Browse All Jobs</a> <a href="/discover">Explore HRwala Services</a></p><section><h2>Browse Jobs in Pakistan</h2><ul><li><a href="/jobs-in-lahore">Jobs in Lahore</a></li><li><a href="/jobs-in-karachi">Jobs in Karachi</a></li><li><a href="/jobs-in-islamabad">Jobs in Islamabad</a></li><li><a href="/jobs-in-rawalpindi">Jobs in Rawalpindi</a></li><li><a href="/jobs-in-faisalabad">Jobs in Faisalabad</a></li><li><a href="/jobs-in-remote">Remote Jobs in Pakistan</a></li></ul></section><section><h2>Top Employers on HRwala.net</h2><p>Hoverizon Tech Solutions, Best Western, PakNova Enterprise, Four Points by Sheraton, Destinations Connect, Arch Villas, Khoj Resorts, Radisson Blu, Ramada, Riphah International University.</p></section><section><h2>Why HRwala.net</h2><p>Employer profiles, candidate verification, HR consulting, recruitment support, and career tools built for Pakistan's workforce.</p></section></main>${sharedFooter}`
+  const homeBody = `${sharedNav}<main><h1>Find a Job That Opens New Doors</h1><p>The Right JOB Changes Everything. Connect with leading employers and employees across Pakistan.</p><p><a href="/jobs">Browse All Jobs</a> <a href="/discover">Explore HRwala Services</a></p><section><h2>Browse Jobs in Pakistan</h2><ul><li><a href="/jobs-in-lahore">Jobs in Lahore</a></li><li><a href="/jobs-in-karachi">Jobs in Karachi</a></li><li><a href="/jobs-in-islamabad">Jobs in Islamabad</a></li><li><a href="/jobs-in-rawalpindi">Jobs in Rawalpindi</a></li><li><a href="/jobs-in-faisalabad">Jobs in Faisalabad</a></li><li><a href="/jobs-in-remote">Remote Jobs in Pakistan</a></li></ul></section><section><h2>Top Employers on HRwala.net</h2><p>Hoverizon Tech Solutions, Best Western, PakNova Enterprise, Four Points by Sheraton, Destinations Connect, Arch Villas, Khoj Resorts, Radisson Blu, Ramada, Riphah International University.</p></section><section><h2>Why HRwala.net</h2><p>Employer profiles, candidate verification, HR consulting, recruitment support, and career tools built for Pakistan's workforce.</p></section></main>${sharedFooter}`;
 
-  const discoverBody = `${sharedNav}<main><h1>About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1><p>A' La Carte: We Offer comprehensive HR services, talent acquisition, compliance, leadership training, and career development.</p><section id="software"><h2>HRwala HR Software</h2><p>All-in-one HR and recruitment software built to streamline employee management, hiring pipelines, and everyday HR operations.</p></section><section id="certifications"><h2>HR Certifications &amp; Training</h2><p>Industry-recognized HR certifications and capability-building programs for HR practitioners and business leaders in Pakistan.</p></section><section><h2>HRwala Leadership &amp; Team</h2><p>Led by experienced HR leaders, corporate lawyers, hospitality executives, cybersecurity specialists, technology builders, designers, and digital marketers.</p></section><section><h2>Frequently Asked Questions</h2>${faqs.map((f) => `<article><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></article>`).join('')}</section><section><h2>Get in Touch</h2><p>Contact HRwala.net at <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> or <a href="https://wa.me/923055243737">+92 305 5243737</a>.</p></section></main>${sharedFooter}`
+  const discoverBody = `${sharedNav}<main><h1>About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1><p>A' La Carte: We Offer comprehensive HR services, talent acquisition, compliance, leadership training, and career development.</p><section id="software"><h2>HRwala HR Software</h2><p>All-in-one HR and recruitment software built to streamline employee management, hiring pipelines, and everyday HR operations.</p></section><section id="certifications"><h2>HR Certifications &amp; Training</h2><p>Industry-recognized HR certifications and capability-building programs for HR practitioners and business leaders in Pakistan.</p></section><section><h2>HRwala Leadership &amp; Team</h2><p>Led by experienced HR leaders, corporate lawyers, hospitality executives, cybersecurity specialists, technology builders, designers, and digital marketers.</p></section><section><h2>Frequently Asked Questions</h2>${faqs.map((f) => `<article><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></article>`).join("")}</section><section><h2>Get in Touch</h2><p>Contact HRwala.net at <a href="mailto:hello@hrwala.net">hello@hrwala.net</a> or <a href="https://wa.me/923055243737">+92 305 5243737</a>.</p></section></main>${sharedFooter}`;
 
-  const jobsBody = `${sharedNav}<main><h1>Find Your Next Role in Pakistan</h1><p>Filter open opportunities across Pakistan by role, city, sector, experience, skills, education, and certification on HRwala.net.</p><p><a href="/">Back to Job Portal</a> <a href="/discover">Explore HRwala</a></p></main>${sharedFooter}`
+  const jobsBody = `${sharedNav}<main><h1>Find Your Next Role in Pakistan</h1><p>Filter open opportunities across Pakistan by role, city, sector, experience, skills, education, and certification on HRwala.net.</p><p><a href="/">Back to Job Portal</a> <a href="/discover">Explore HRwala</a></p></main>${sharedFooter}`;
 
   return {
-    name: 'hrwala-seo-prerender',
-    apply: 'build' as const,
+    name: "hrwala-seo-prerender",
+    apply: "build" as const,
     async closeBundle() {
-      const distDir = path.resolve(import.meta.dirname, 'dist')
-      const indexFile = path.join(distDir, 'index.html')
-      if (!fs.existsSync(indexFile)) return
+      const distDir = path.resolve(import.meta.dirname, "dist");
+      const indexFile = path.join(distDir, "index.html");
+      if (!fs.existsSync(indexFile)) return;
 
-      const builtHtml = fs.readFileSync(indexFile, 'utf8')
-      const langMatch = builtHtml.match(/<html[^>]*lang=["']([^"']+)["']/i)
-      const headMatch = builtHtml.match(/<head>([\s\S]*?)<\/head>/i)
-      const bodyMatch = builtHtml.match(/<body>([\s\S]*?)<\/body>/i)
-      if (!headMatch || !bodyMatch) return
+      const builtHtml = fs.readFileSync(indexFile, "utf8");
+      const langMatch = builtHtml.match(/<html[^>]*lang=["']([^"']+)["']/i);
+      const headMatch = builtHtml.match(/<head>([\s\S]*?)<\/head>/i);
+      const bodyMatch = builtHtml.match(/<body>([\s\S]*?)<\/body>/i);
+      if (!headMatch || !bodyMatch) return;
 
-      const lang = langMatch?.[1] || 'en'
+      const lang = langMatch?.[1] || "en";
       const verification = process.env.GOOGLE_SITE_VERIFICATION;
-      const baseHead = headMatch[1] + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : "")
-      const scripts = bodyMatch[1].replace(/<div\s+id=["']root["'][^>]*>[\s\S]*?<\/div>/i, '').trim()
+      const baseHead =
+        headMatch[1] +
+        (verification
+          ? `<meta name="google-site-verification" content="${esc(verification)}">`
+          : "");
+      const scripts = bodyMatch[1]
+        .replace(/<div\s+id=["']root["'][^>]*>[\s\S]*?<\/div>/i, "")
+        .trim();
 
       const routes: Array<{
-        fileName: string
-        title: string
-        ogTitle?: string
-        description: string
-        robots: string
-        canonical: string
-        schemas?: object[]
-        prerenderBody: string
+        fileName: string;
+        title: string;
+        ogTitle?: string;
+        description: string;
+        robots: string;
+        canonical: string;
+        schemas?: object[];
+        prerenderBody: string;
       }> = [
         {
-          fileName: 'index.html',
-          title: 'Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad | HRwala',
-          ogTitle: 'HRwala.net — Jobs in Pakistan',
+          fileName: "index.html",
+          title: "Jobs in Pakistan — Find Jobs in Lahore, Karachi & Islamabad | HRwala",
+          ogTitle: "HRwala.net — Jobs in Pakistan",
           description:
-            'Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.',
-          robots: 'index, follow',
+            "Find verified jobs in Pakistan across Lahore, Karachi, Islamabad, Faisalabad and Remote. Browse roles, top employers and HR solutions on HRwala.net.",
+          robots: "index, follow",
           canonical: `${siteOrigin}/`,
           schemas: [orgSchema, websiteSchema, serviceSchema],
           prerenderBody: homeBody,
         },
         {
-          fileName: 'discover.html',
-          title: 'About HRwala — HR Software, Recruitment & Certifications in Pakistan',
-          ogTitle: 'About HRwala — HR Software, Recruitment & Certifications in Pakistan',
+          fileName: "discover.html",
+          title: "About HRwala — HR Software, Recruitment & Certifications in Pakistan",
+          ogTitle: "About HRwala — HR Software, Recruitment & Certifications in Pakistan",
           description:
             "Learn about HRwala.net, our A' La Carte HR services, HRwala HR software, HR certifications, leadership team and partner network across Pakistan.",
-          robots: 'index, follow',
+          robots: "index, follow",
           canonical: `${siteOrigin}/discover`,
           schemas: [orgSchema, faqSchema, hrServiceSchema],
           prerenderBody: discoverBody,
         },
         {
-          fileName: 'jobs.html',
-          title: 'Browse Jobs in Pakistan — Search Open Vacancies | HRwala.net',
-          ogTitle: 'Browse Jobs in Pakistan | HRwala.net',
+          fileName: "jobs.html",
+          title: "Browse Jobs in Pakistan — Search Open Vacancies | HRwala.net",
+          ogTitle: "Browse Jobs in Pakistan | HRwala.net",
           description:
-            'Search open positions in Pakistan by role, city, sector, experience and skills on HRwala.net.',
-          robots: 'index, follow',
+            "Search open positions in Pakistan by role, city, sector, experience and skills on HRwala.net.",
+          robots: "index, follow",
           canonical: `${siteOrigin}/jobs`,
           schemas: [orgSchema],
           prerenderBody: jobsBody,
         },
         {
-          fileName: 'login.html',
-          title: 'Log In | HRwala.net',
-          description: 'Log in to your HRwala.net account.',
-          robots: 'noindex, nofollow',
+          fileName: "login.html",
+          title: "Log In | HRwala.net",
+          description: "Log in to your HRwala.net account.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/login`,
-          prerenderBody: '<main><h1>Log in to HRwala</h1></main>',
+          prerenderBody: "<main><h1>Log in to HRwala</h1></main>",
         },
         {
-          fileName: 'signup.html',
-          title: 'Create Your Account | HRwala.net',
-          description: 'Create your candidate or employer account on HRwala.net.',
-          robots: 'noindex, nofollow',
+          fileName: "signup.html",
+          title: "Create Your Account | HRwala.net",
+          description: "Create your candidate or employer account on HRwala.net.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/signup`,
-          prerenderBody: '<main><h1>Create Your HRwala Profile</h1></main>',
+          prerenderBody: "<main><h1>Create Your HRwala Profile</h1></main>",
         },
         {
-          fileName: 'select-profile.html',
-          title: 'Select Your Profile | HRwala.net',
-          description: 'Choose how you want to use HRwala.net.',
-          robots: 'noindex, nofollow',
+          fileName: "select-profile.html",
+          title: "Select Your Profile | HRwala.net",
+          description: "Choose how you want to use HRwala.net.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/select-profile`,
-          prerenderBody: '<main><h1>How would you like to use HRwala?</h1></main>',
+          prerenderBody: "<main><h1>How would you like to use HRwala?</h1></main>",
         },
         {
-          fileName: 'dashboard.html',
-          title: 'Candidate Dashboard | HRwala.net',
-          description: 'Private candidate dashboard on HRwala.net.',
-          robots: 'noindex, nofollow',
+          fileName: "dashboard.html",
+          title: "Candidate Dashboard | HRwala.net",
+          description: "Private candidate dashboard on HRwala.net.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/dashboard`,
-          prerenderBody: '<main><h1>Candidate Dashboard</h1></main>',
+          prerenderBody: "<main><h1>Candidate Dashboard</h1></main>",
         },
         {
-          fileName: 'employer-dashboard.html',
-          title: 'Employer Dashboard | HRwala.net',
-          description: 'Private employer dashboard on HRwala.net.',
-          robots: 'noindex, nofollow',
+          fileName: "employer-dashboard.html",
+          title: "Employer Dashboard | HRwala.net",
+          description: "Private employer dashboard on HRwala.net.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/employer-dashboard`,
-          prerenderBody: '<main><h1>Employer Dashboard</h1></main>',
+          prerenderBody: "<main><h1>Employer Dashboard</h1></main>",
         },
         {
-          fileName: 'candidates.html',
-          title: 'Candidate Portal | HRwala.net',
-          description: 'Browse registered candidate profiles on HRwala.net.',
-          robots: 'noindex, nofollow',
+          fileName: "candidates.html",
+          title: "Candidate Portal | HRwala.net",
+          description: "Browse registered candidate profiles on HRwala.net.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/candidates`,
-          prerenderBody: '<main><h1>Find Your Next Hire</h1></main>',
+          prerenderBody: "<main><h1>Find Your Next Hire</h1></main>",
         },
         {
-          fileName: 'support-admin.html',
-          title: 'Support Desk | HRwala.net',
-          description: 'HRwala support queries and feedback administration.',
-          robots: 'noindex, nofollow',
+          fileName: "support-admin.html",
+          title: "Support Desk | HRwala.net",
+          description: "HRwala support queries and feedback administration.",
+          robots: "noindex, nofollow",
           canonical: `${siteOrigin}/support-admin`,
-          prerenderBody: '<main><h1>HRwala Support Desk</h1></main>',
+          prerenderBody: "<main><h1>HRwala Support Desk</h1></main>",
         },
-      ]
+      ];
 
       for (const page of publicPages) {
-        routes.push({fileName: `${page.path.slice(1)}.html`,title:`${page.title} | HRwala.net`,description:page.description,robots:"index, follow",canonical:`${siteOrigin}${page.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p>${page.sections.map(section=>`<section><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p></section>`).join("")}${page.path === "/blog" ? `<ul>${publicPages.filter(p=>p.path.startsWith("/blog/")).map(p=>`<li><a href="${p.path}">${esc(p.title)}</a></li>`).join("")}</ul>` : ""}</main>${sharedFooter}`});
+        routes.push({
+          fileName: `${page.path.slice(1)}.html`,
+          title: `${page.title} | HRwala.net`,
+          description: page.description,
+          robots: "index, follow",
+          canonical: `${siteOrigin}${page.path}`,
+          prerenderBody: `${sharedNav}<main><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p>${page.sections.map((section) => `<section><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p></section>`).join("")}${
+            page.path === "/blog"
+              ? `<ul>${publicPages
+                  .filter((p) => p.path.startsWith("/blog/"))
+                  .map((p) => `<li><a href="${p.path}">${esc(p.title)}</a></li>`)
+                  .join("")}</ul>`
+              : ""
+          }</main>${sharedFooter}`,
+        });
       }
-      for(const page of [...cityPages,...sectorPages]) routes.push({fileName:`${page.path.slice(1)}.html`,title:`${page.title} | HRwala.net`,description:`Explore current ${page.title.toLowerCase()} and apply on HRwala.net.`,robots:"index, follow",canonical:`${siteOrigin}${page.path}`,prerenderBody:`${sharedNav}<main><h1>${esc(page.title)}</h1><p>Explore current ${esc(page.title.toLowerCase())} and compare requirements before applying.</p><a href="/jobs">Browse all jobs</a></main>${sharedFooter}`});
-      routes.push({fileName:"job-detail.html",title:"Job Details | HRwala.net",description:"View job requirements and apply on HRwala.net.",robots:"noindex, follow",canonical:`${siteOrigin}/jobs`,prerenderBody:`${sharedNav}<main><h1>Job details</h1><p>Loading the current vacancy. <a href="/jobs">Browse all jobs</a>.</p></main>${sharedFooter}`});
-      for(const mode of ["login","signup"]) {
-        const base=routes.find(route=>route.fileName===`${mode}.html`)!;
-        routes.push({...base,fileName:`${mode}-employer.html`});
+      for (const page of [...cityPages, ...sectorPages])
+        routes.push({
+          fileName: `${page.path.slice(1)}.html`,
+          title: `${page.title} | HRwala.net`,
+          description: `Explore current ${page.title.toLowerCase()} and apply on HRwala.net.`,
+          robots: "index, follow",
+          canonical: `${siteOrigin}${page.path}`,
+          prerenderBody: `${sharedNav}<main><h1>${esc(page.title)}</h1><p>Explore current ${esc(page.title.toLowerCase())} and compare requirements before applying.</p><a href="/jobs">Browse all jobs</a></main>${sharedFooter}`,
+        });
+      routes.push({
+        fileName: "job-detail.html",
+        title: "Job Details | HRwala.net",
+        description: "View job requirements and apply on HRwala.net.",
+        robots: "noindex, follow",
+        canonical: `${siteOrigin}/jobs`,
+        prerenderBody: `${sharedNav}<main><h1>Job details</h1><p>Loading the current vacancy. <a href="/jobs">Browse all jobs</a>.</p></main>${sharedFooter}`,
+      });
+      for (const mode of ["login", "signup"]) {
+        const base = routes.find((route) => route.fileName === `${mode}.html`)!;
+        routes.push({ ...base, fileName: `${mode}-employer.html` });
       }
       let liveJobs: any[] = [];
-      const excludedPublicJobIds = new Set([
-        "a5dfe0bc-c1ba-481c-8e18-a76eed355088",
-      ]);
+      const excludedPublicJobIds = new Set(["a5dfe0bc-c1ba-481c-8e18-a76eed355088"]);
       const apiUrl = process.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
-      const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
+      const apiKey =
+        process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
       const snapshot = await fetchBuildJobs(apiUrl, apiKey);
-      if (!snapshot.available) console.warn(`[hrwala-seo-prerender] Jobs snapshot unavailable after retry; continuing deployment with static sitemap. Live jobs still load in the browser. ${snapshot.error}`);
-      const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-      liveJobs = snapshot.jobs.filter(row=>!excludedPublicJobIds.has(row.id) && row.payload && (!row.payload.timeline || row.payload.timeline >= today)).map(row=>({...row.payload,jobTitle:row.payload.jobTitle.replace(/\bR&M Engineeer\b/gi,"R&M Engineer").replace(/\bAl Automation Specialist\b/g,"AI Automation Specialist"),id:row.id,postedAt:row.created_at,updatedAt:row.updated_at || row.created_at,status:row.status}));
-      const jobLinks=liveJobs.map(job=>`<li><a href="${jobPath(job)}">${esc(job.jobTitle)} at ${esc(job.companyName)}</a> ? ${esc(job.location)} | ${esc(job.jobType)} | ${esc(job.salaryRange || "Salary not disclosed")}</li>`).join("");
-      routes.find(route=>route.fileName === "jobs.html")!.prerenderBody += `<section><h2>Current vacancies</h2><ul>${jobLinks || (snapshot.available ? "<li>No open jobs right now.</li>" : "<li>Browse current vacancies on the <a href=\"/jobs\">jobs page</a>.</li>")}</ul></section>`;
-      routes.find(route=>route.fileName === "index.html")!.prerenderBody += `<section><h2>Latest jobs</h2><ul>${jobLinks}</ul><p><a href="/blog">Career guides</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a></p></section>`;
-      for(const job of liveJobs) routes.push({fileName:`${jobPath(job).slice(1)}.html`,title:`${job.jobTitle} at ${job.companyName} | HRwala`,description:`${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,robots:"index, follow",canonical:`${siteOrigin}${jobPath(job)}`,schemas:[jobSchema(job)],prerenderBody:`${sharedNav}<main><h1>${esc(job.jobTitle)}</h1><p>${esc(job.companyName)} | ${esc(job.location)} | ${esc(job.jobType)}</p><p>${esc(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${esc(job.postedAt)} | Apply by: ${esc(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${esc(job.roleSpecs)}</p><h2>Requirements</h2><p>${esc(job.education)} | ${esc(job.experienceYears)} | ${esc(job.skills)}</p><h2>Benefits</h2><p>${esc(job.benefits)}</p><a href="${jobPath(job)}#apply">Apply for this job</a></main>${sharedFooter}`});
+      if (!snapshot.available)
+        console.warn(
+          `[hrwala-seo-prerender] Jobs snapshot unavailable after retry; continuing deployment with static sitemap. Live jobs still load in the browser. ${snapshot.error}`,
+        );
+      const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Karachi",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+      liveJobs = snapshot.jobs
+        .filter(
+          (row) =>
+            !excludedPublicJobIds.has(row.id) &&
+            row.payload &&
+            (!row.payload.timeline || row.payload.timeline >= today),
+        )
+        .map((row) => ({
+          ...row.payload,
+          jobTitle: row.payload.jobTitle
+            .replace(/\bR&M Engineeer\b/gi, "R&M Engineer")
+            .replace(/\bAl Automation Specialist\b/g, "AI Automation Specialist"),
+          id: row.id,
+          postedAt: row.created_at,
+          updatedAt: row.updated_at || row.created_at,
+          status: row.status,
+        }));
+      const jobLinks = liveJobs
+        .map(
+          (job) =>
+            `<li><a href="${jobPath(job)}">${esc(job.jobTitle)} at ${esc(job.companyName)}</a> ? ${esc(job.location)} | ${esc(job.jobType)} | ${esc(job.salaryRange || "Salary not disclosed")}</li>`,
+        )
+        .join("");
+      routes.find((route) => route.fileName === "jobs.html")!.prerenderBody +=
+        `<section><h2>Current vacancies</h2><ul>${jobLinks || (snapshot.available ? "<li>No open jobs right now.</li>" : '<li>Browse current vacancies on the <a href="/jobs">jobs page</a>.</li>')}</ul></section>`;
+      routes.find((route) => route.fileName === "index.html")!.prerenderBody +=
+        `<section><h2>Latest jobs</h2><ul>${jobLinks}</ul><p><a href="/blog">Career guides</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a></p></section>`;
+      for (const job of liveJobs)
+        routes.push({
+          fileName: `${jobPath(job).slice(1)}.html`,
+          title: `${job.jobTitle} at ${job.companyName} | HRwala`,
+          description: `${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,
+          robots: "index, follow",
+          canonical: `${siteOrigin}${jobPath(job)}`,
+          schemas: [jobSchema(job)],
+          prerenderBody: `${sharedNav}<main><h1>${esc(job.jobTitle)}</h1><p>${esc(job.companyName)} | ${esc(job.location)} | ${esc(job.jobType)}</p><p>${esc(job.salaryRange || "Salary not disclosed")}</p><p>Posted: ${esc(job.postedAt)} | Apply by: ${esc(job.timeline || "Not specified")}</p><h2>Role specifications</h2><p>${esc(job.roleSpecs)}</p><h2>Requirements</h2><p>${esc(job.education)} | ${esc(job.experienceYears)} | ${esc(job.skills)}</p><h2>Benefits</h2><p>${esc(job.benefits)}</p><a href="${jobPath(job)}#apply">Apply for this job</a></main>${sharedFooter}`,
+        });
       // Content fingerprints retain lastmod across rebuilds until published content changes.
-      const historyFile = path.resolve(import.meta.dirname, 'agent-lastmod.json');
-      const history = JSON.parse(fs.readFileSync(historyFile, 'utf8')) as Record<string, {hash:string; lastmod:string}>;
-      const { createHash } = await import('node:crypto');
-      const dates: Record<string,string> = {};
-      for (const route of routes.filter(r=>r.robots.startsWith('index'))) {
-        const hash = createHash('sha256').update(JSON.stringify([route.title,route.description,route.prerenderBody,route.schemas])).digest('hex');
+      const historyFile = path.resolve(import.meta.dirname, "agent-lastmod.json");
+      const history = JSON.parse(fs.readFileSync(historyFile, "utf8")) as Record<
+        string,
+        { hash: string; lastmod: string }
+      >;
+      const { createHash } = await import("node:crypto");
+      const dates: Record<string, string> = {};
+      for (const route of routes.filter((r) => r.robots.startsWith("index"))) {
+        const hash = createHash("sha256")
+          .update(
+            JSON.stringify([route.title, route.description, route.prerenderBody, route.schemas]),
+          )
+          .digest("hex");
         const previous = history[route.canonical];
         const lastmod = previous?.hash === hash ? previous.lastmod : new Date().toISOString();
-        history[route.canonical] = {hash,lastmod}; dates[new URL(route.canonical).pathname] = lastmod;
+        history[route.canonical] = { hash, lastmod };
+        dates[new URL(route.canonical).pathname] = lastmod;
       }
-      fs.writeFileSync(historyFile, JSON.stringify(history,null,2)+'\n');
-      fs.writeFileSync(path.join(distDir,'page-lastmod.json'),JSON.stringify(dates));
-      const urls=routes.filter(route=>route.robots.startsWith("index")).map(route=>`  <url><loc>${esc(route.canonical)}</loc><lastmod>${dates[new URL(route.canonical).pathname]}</lastmod></url>`).join("\n");
-      fs.writeFileSync(path.join(distDir,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
-      fs.writeFileSync(path.join(distDir,"public-pages.json"),JSON.stringify([...publicPages.map(p=>p.path),...cityPages.map(p=>p.path),...sectorPages.map(p=>p.path)]));
+      fs.writeFileSync(historyFile, JSON.stringify(history, null, 2) + "\n");
+      fs.writeFileSync(path.join(distDir, "page-lastmod.json"), JSON.stringify(dates));
+      const urls = routes
+        .filter((route) => route.robots.startsWith("index"))
+        .map(
+          (route) =>
+            `  <url><loc>${esc(route.canonical)}</loc><lastmod>${dates[new URL(route.canonical).pathname]}</lastmod></url>`,
+        )
+        .join("\n");
+      fs.writeFileSync(
+        path.join(distDir, "sitemap.xml"),
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`,
+      );
+      fs.writeFileSync(
+        path.join(distDir, "public-pages.json"),
+        JSON.stringify([
+          ...publicPages.map((p) => p.path),
+          ...cityPages.map((p) => p.path),
+          ...sectorPages.map((p) => p.path),
+        ]),
+      );
       // Bundle its imports too: transpiling this file alone left a missing
       // ./job-format import and prevented the production Node server starting.
-      await buildSsr({root:import.meta.dirname,configFile:false,logLevel:"warn",build:{ssr:path.resolve(import.meta.dirname,"src/job-portal/job-seo.ts"),copyPublicDir:false,outDir:distDir,emptyOutDir:false,rollupOptions:{output:{entryFileNames:"job-seo.mjs"}}}});
-      const ssrServer = await createServer({root:import.meta.dirname,configFile:false,cacheDir:path.join(import.meta.dirname,"node_modules/.vite-prerender"),plugins:[react()],optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true},appType:"custom"});
-      const publicJobs = liveJobs.map(record=>({id:record.id,title:record.jobTitle,company:record.companyName,city:record.location,featured:false,sector:record.industry,role:record.jobTitle,type:record.jobType,experience:record.experienceYears,remote:record.location === "Remote",description:record.roleSpecs,record}));
-      let renderPublicRoute: (path:string,jobs:unknown[],job:unknown,intent?:"find"|"post")=>string|null;
+      await buildSsr({
+        root: import.meta.dirname,
+        configFile: false,
+        logLevel: "warn",
+        build: {
+          ssr: path.resolve(import.meta.dirname, "src/job-portal/job-seo.ts"),
+          copyPublicDir: false,
+          outDir: distDir,
+          emptyOutDir: false,
+          rollupOptions: { output: { entryFileNames: "job-seo.mjs" } },
+        },
+      });
+      const ssrServer = await createServer({
+        root: import.meta.dirname,
+        configFile: false,
+        cacheDir: path.join(import.meta.dirname, "node_modules/.vite-prerender"),
+        plugins: [react()],
+        optimizeDeps: { noDiscovery: true, include: [] },
+        server: { middlewareMode: true },
+        appType: "custom",
+      });
+      const publicJobs = liveJobs.map((record) => ({
+        id: record.id,
+        title: record.jobTitle,
+        company: record.companyName,
+        city: record.location,
+        featured: false,
+        sector: record.industry,
+        role: record.jobTitle,
+        type: record.jobType,
+        experience: record.experienceYears,
+        remote: record.location === "Remote",
+        description: record.roleSpecs,
+        record,
+      }));
+      let renderPublicRoute: (
+        path: string,
+        jobs: unknown[],
+        job: unknown,
+        intent?: "find" | "post",
+      ) => string | null;
       try {
         const module = await ssrServer.ssrLoadModule("/src/prerender.tsx");
         renderPublicRoute = module.renderPublicRoute;
         for (const route of routes) {
           const snapshotPath = new URL(route.canonical).pathname;
-          if (!snapshot.available && (snapshotPath === "/" || snapshotPath === "/jobs" || [...cityPages,...sectorPages].some(page=>page.path===snapshotPath))) continue;
-          const styledBody = renderPublicRoute(new URL(route.canonical).pathname,publicJobs,liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,route.fileName.includes("-employer") ? "post" : "find");
-          if(styledBody !== null) route.prerenderBody = styledBody;
+          if (
+            !snapshot.available &&
+            (snapshotPath === "/" ||
+              snapshotPath === "/jobs" ||
+              [...cityPages, ...sectorPages].some((page) => page.path === snapshotPath))
+          )
+            continue;
+          const styledBody = renderPublicRoute(
+            new URL(route.canonical).pathname,
+            publicJobs,
+            liveJobs.find((job) => job.id === jobIdFromPath(new URL(route.canonical).pathname)) ||
+              null,
+            route.fileName.includes("-employer") ? "post" : "find",
+          );
+          if (styledBody !== null) route.prerenderBody = styledBody;
         }
-      } finally { await ssrServer.close(); }
+      } finally {
+        await ssrServer.close();
+      }
       for (const route of routes) {
         const html = renderRouteHtml({
           lang,
@@ -794,22 +1001,36 @@ function hrwalaSeoPrerender(): Plugin {
           schemas: route.schemas || resolveRouteSeo(new URL(route.canonical).pathname).schema,
           prerenderBody: route.prerenderBody,
           publicJobs,
-          publicJob: liveJobs.find(job=>job.id===jobIdFromPath(new URL(route.canonical).pathname)) || null,
-        })
-        fs.mkdirSync(path.dirname(path.join(distDir,route.fileName)),{recursive:true})
-        fs.writeFileSync(path.join(distDir, route.fileName), html, 'utf8')
+          publicJob:
+            liveJobs.find((job) => job.id === jobIdFromPath(new URL(route.canonical).pathname)) ||
+            null,
+        });
+        fs.mkdirSync(path.dirname(path.join(distDir, route.fileName)), { recursive: true });
+        fs.writeFileSync(path.join(distDir, route.fileName), html, "utf8");
       }
 
-      for (const dirRoute of ['jobs', 'blog']) {
-        const srcHtml = path.join(distDir, `${dirRoute}.html`)
-        const destDir = path.join(distDir, dirRoute)
+      for (const dirRoute of ["jobs", "blog"]) {
+        const srcHtml = path.join(distDir, `${dirRoute}.html`);
+        const destDir = path.join(distDir, dirRoute);
         if (fs.existsSync(srcHtml)) {
-          fs.mkdirSync(destDir, { recursive: true })
-          fs.copyFileSync(srcHtml, path.join(destDir, 'index.html'))
+          fs.mkdirSync(destDir, { recursive: true });
+          fs.copyFileSync(srcHtml, path.join(destDir, "index.html"));
         }
       }
 
-      await buildSsr({root:import.meta.dirname,configFile:false,plugins:[react()],logLevel:"warn",build:{ssr:path.resolve(import.meta.dirname,"src/prerender.tsx"),copyPublicDir:false,outDir:path.join(distDir,"server"),emptyOutDir:true,rollupOptions:{output:{entryFileNames:"prerender.mjs"}}}});
+      await buildSsr({
+        root: import.meta.dirname,
+        configFile: false,
+        plugins: [react()],
+        logLevel: "warn",
+        build: {
+          ssr: path.resolve(import.meta.dirname, "src/prerender.tsx"),
+          copyPublicDir: false,
+          outDir: path.join(distDir, "server"),
+          emptyOutDir: true,
+          rollupOptions: { output: { entryFileNames: "prerender.mjs" } },
+        },
+      });
       const notFoundHtml = `<!doctype html>
 <html lang="en">
   <head>
@@ -841,8 +1062,8 @@ function hrwalaSeoPrerender(): Plugin {
     </main>
   </body>
 </html>
-`
-      fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8')
+`;
+      fs.writeFileSync(path.join(distDir, "404.html"), notFoundHtml, "utf8");
     },
-  }
+  };
 }

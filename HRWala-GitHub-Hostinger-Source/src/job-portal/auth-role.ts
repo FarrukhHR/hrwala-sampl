@@ -1,4 +1,4 @@
-import {readOAuthIntent,clearOAuthIntent} from "./auth-intent";
+import { readOAuthIntent, clearOAuthIntent } from "./auth-intent";
 import { supabase } from "../supabase";
 import { validateRoleEmailSync } from "./email-validation";
 
@@ -8,10 +8,13 @@ const ROLE_MAP_KEY = "hrwala-account-roles";
 const REMEMBER_KEY = "hrwala-remember-login";
 const PENDING_ERROR_KEY = "hrwala-auth-error";
 
-type MinimalUser = {
-  email?: string | null;
-  user_metadata?: Record<string, unknown>;
-} | null | undefined;
+type MinimalUser =
+  | {
+      email?: string | null;
+      user_metadata?: Record<string, unknown>;
+    }
+  | null
+  | undefined;
 
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -110,7 +113,11 @@ export function readLocalSignedInRole(): PortalRole | null {
     if (storedRole !== "employer" && storedRole !== "candidate") return null;
     const draftKey = storedRole === "employer" ? "hrwala-employer-draft" : "hrwala-candidate-draft";
     const draft = JSON.parse(localStorage.getItem(draftKey) || "{}");
-    if (draft?.profileComplete === "true" && typeof draft?.email === "string" && draft.email.trim()) {
+    if (
+      draft?.profileComplete === "true" &&
+      typeof draft?.email === "string" &&
+      draft.email.trim()
+    ) {
       return storedRole;
     }
   } catch {
@@ -124,22 +131,28 @@ export async function verifyDashboardSessionRole(
   expectedRole: PortalRole,
 ): Promise<{ ok: true } | { ok: false; redirectTo: string }> {
   let existingRole = resolveUserRole(user);
-  let roleClaimed=false;
+  let roleClaimed = false;
 
   // If this session came from Google OAuth without a registered HRwala role,
   // check whether a legacy profile row exists before allowing dashboard access.
-  if (!user.user_metadata?.portal_role && "id" in user && typeof (user as { id?: string }).id === "string") {
+  if (
+    !user.user_metadata?.portal_role &&
+    "id" in user &&
+    typeof (user as { id?: string }).id === "string"
+  ) {
     const userId = (user as { id: string }).id;
     let profileLookupFailed = false;
     try {
-      const [{ data: candidateRow, error: candidateError }, { data: employerRow, error: employerError }] = await Promise.all([
+      const [
+        { data: candidateRow, error: candidateError },
+        { data: employerRow, error: employerError },
+      ] = await Promise.all([
         supabase.from("hrwala_candidate_profiles").select("id").eq("id", userId).maybeSingle(),
         supabase.from("hrwala_employer_profiles").select("id").eq("id", userId).maybeSingle(),
       ]);
       if (candidateError || employerError) {
         profileLookupFailed = true;
-      } else
-      if (employerRow?.id) existingRole = "employer";
+      } else if (employerRow?.id) existingRole = "employer";
       else if (candidateRow?.id) existingRole = "candidate";
       else existingRole = null;
     } catch {
@@ -147,25 +160,42 @@ export async function verifyDashboardSessionRole(
       profileLookupFailed = true;
     }
 
-    if(profileLookupFailed){
-      setPendingAuthError('Your account could not be verified right now. Please retry.');
-      return {ok:false,redirectTo:expectedRole==='employer'?'/login?intent=post':'/login?intent=find'};
+    if (profileLookupFailed) {
+      setPendingAuthError("Your account could not be verified right now. Please retry.");
+      return {
+        ok: false,
+        redirectTo: expectedRole === "employer" ? "/login?intent=post" : "/login?intent=find",
+      };
     }
-    if(!existingRole){
-      const intent=readOAuthIntent();
-      if(intent){
-        const emailCheck=validateRoleEmailSync(user.email||'',intent.role);
-        if(!emailCheck.ok){setPendingAuthError(emailCheck.message);return {ok:false,redirectTo:'/select-profile'};}
-        const {error}=await supabase.auth.updateUser({data:{portal_role:intent.role}});
-        if(error){setPendingAuthError('Account setup could not be completed. Please retry.');return {ok:false,redirectTo:'/login?intent='+(intent.role==='employer'?'post':'find')};}
-        existingRole=intent.role;roleClaimed=true;clearOAuthIntent();
-      }else return {ok:false,redirectTo:'/select-profile'};
+    if (!existingRole) {
+      const intent = readOAuthIntent();
+      if (intent) {
+        const emailCheck = validateRoleEmailSync(user.email || "", intent.role);
+        if (!emailCheck.ok) {
+          setPendingAuthError(emailCheck.message);
+          return { ok: false, redirectTo: "/select-profile" };
+        }
+        const { error } = await supabase.auth.updateUser({ data: { portal_role: intent.role } });
+        if (error) {
+          setPendingAuthError("Account setup could not be completed. Please retry.");
+          return {
+            ok: false,
+            redirectTo: "/login?intent=" + (intent.role === "employer" ? "post" : "find"),
+          };
+        }
+        existingRole = intent.role;
+        roleClaimed = true;
+        clearOAuthIntent();
+      } else return { ok: false, redirectTo: "/select-profile" };
     }
   }
 
   if (existingRole && existingRole !== expectedRole) {
     clearOAuthIntent();
-    return {ok:false,redirectTo:existingRole==='employer'?'/employer-dashboard':'/dashboard'};
+    return {
+      ok: false,
+      redirectTo: existingRole === "employer" ? "/employer-dashboard" : "/dashboard",
+    };
   }
 
   if (!roleClaimed && !user.user_metadata?.portal_role && existingRole) {

@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   let sent = 0,
     failed = 0;
   try {
-    const statusEmails=await deliverStatusEmails(admin,config.email);
+    const statusEmails = await deliverStatusEmails(admin, config.email);
     const jobs: Record<string, unknown>[] = [];
     for (let offset = 0; ; offset += 500) {
       const { data, error } = await admin

@@ -1,11 +1,14 @@
 import { supabase } from "../supabase";
 import { signOutCurrentAccount } from "./auth-session";
 export async function accountAction(action: string, extra: Record<string, unknown> = {}) {
-  let { data: { session } } = await supabase.auth.getSession();
+  let {
+    data: { session },
+  } = await supabase.auth.getSession();
   if (!session) throw new Error("Please sign in again to switch accounts.");
   if ((session.expires_at || 0) * 1000 < Date.now() + 60000) {
     const refreshed = await supabase.auth.refreshSession();
-    if (refreshed.error || !refreshed.data.session) throw new Error("Please sign in again to switch accounts.");
+    if (refreshed.error || !refreshed.data.session)
+      throw new Error("Please sign in again to switch accounts.");
     session = refreshed.data.session;
   }
   const { data, error } = await supabase.functions.invoke("account-control", {
@@ -65,7 +68,10 @@ export async function switchLinkedAccount(role: "candidate" | "employer") {
         expires: Date.now() + 15 * 60 * 1000,
       }),
     );
-    sessionStorage.setItem("hrwala-post-login-redirect", targetRole === "employer" ? "/employer-dashboard" : "/dashboard");
+    sessionStorage.setItem(
+      "hrwala-post-login-redirect",
+      targetRole === "employer" ? "/employer-dashboard" : "/dashboard",
+    );
     await signOutCurrentAccount();
     window.location.assign(
       role === "candidate" ? "/login?intent=post&link=1" : "/login?intent=find&link=1",
@@ -73,11 +79,17 @@ export async function switchLinkedAccount(role: "candidate" | "employer") {
     return;
   }
   const targetRole = role === "candidate" ? "employer" : "candidate";
-  if (result.role !== targetRole || !result.session?.access_token || !result.session?.refresh_token || !result.user_id) {
+  if (
+    result.role !== targetRole ||
+    !result.session?.access_token ||
+    !result.session?.refresh_token ||
+    !result.user_id
+  ) {
     throw new Error("The account switching service needs an update. Please refresh and try again.");
   }
   const { data, error } = await supabase.auth.setSession(result.session);
-  if (error || data.user?.id !== result.user_id) throw new Error("Your linked account could not be opened. Please try switching again.");
+  if (error || data.user?.id !== result.user_id)
+    throw new Error("Your linked account could not be opened. Please try switching again.");
   localStorage.removeItem("hrwala-candidate-draft");
   localStorage.removeItem("hrwala-employer-draft");
   localStorage.removeItem("hrwala-settings");

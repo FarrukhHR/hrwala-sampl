@@ -1,5 +1,13 @@
 import { alignRichTextYearColumns } from "./rich-text-year-columns";
-import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+} from "react";
 import "./responsibilities-editor.css";
 
 export const RESPONSIBILITIES_MAX_CHARS = 3000;
@@ -81,72 +89,151 @@ export function sanitizeResponsibilitiesHtml(raw: string): string {
   if (typeof DOMParser === "undefined") return escapeHtml(withoutZwsp);
   const doc = new DOMParser().parseFromString(withoutZwsp, "text/html");
   const outDoc = document.implementation.createHTMLDocument("");
-  const blocked = new Set(["script","style","iframe","object","embed","svg","math","input","button","form","link","meta","img"]);
-  const allowed = new Set(["p","div","br","strong","b","em","i","u","s","strike","span","ul","ol","li","blockquote","h1","h2","h3","h4","h5","h6"]);
+  const blocked = new Set([
+    "script",
+    "style",
+    "iframe",
+    "object",
+    "embed",
+    "svg",
+    "math",
+    "input",
+    "button",
+    "form",
+    "link",
+    "meta",
+    "img",
+  ]);
+  const allowed = new Set([
+    "p",
+    "div",
+    "br",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "u",
+    "s",
+    "strike",
+    "span",
+    "ul",
+    "ol",
+    "li",
+    "blockquote",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+  ]);
   function sanitize(node: Node): Node[] {
-    if (node.nodeType === Node.TEXT_NODE) return [outDoc.createTextNode((node.textContent || "").replace(/\u200B/g, ""))];
+    if (node.nodeType === Node.TEXT_NODE)
+      return [outDoc.createTextNode((node.textContent || "").replace(/\u200B/g, ""))];
     if (node.nodeType !== Node.ELEMENT_NODE) return [];
     const original = node as HTMLElement;
     const tag = original.tagName.toLowerCase();
     if (blocked.has(tag)) return [];
     const children = Array.from(original.childNodes).flatMap(sanitize);
-    const clean = outDoc.createElement(allowed.has(tag) ? tag : ["font","a"].includes(tag) ? "span" : "div");
-    children.forEach(child => clean.appendChild(child));
-    if (/^h[1-6]$/.test(tag)) { clean.style.fontSize = `${[24,20,18,16,14,13][Number(tag[1])-1]}px`; clean.style.fontWeight = "700"; }
+    const clean = outDoc.createElement(
+      allowed.has(tag) ? tag : ["font", "a"].includes(tag) ? "span" : "div",
+    );
+    children.forEach((child) => clean.appendChild(child));
+    if (/^h[1-6]$/.test(tag)) {
+      clean.style.fontSize = `${[24, 20, 18, 16, 14, 13][Number(tag[1]) - 1]}px`;
+      clean.style.fontWeight = "700";
+    }
     const size = (original.getAttribute("data-fs") || original.style.fontSize || "").trim();
-    if (/^(?:[89]|[1-3]\d|4[0-8])(?:\.\d+)?px$|^(?:[6-9]|[12]\d|3[0-6])(?:\.\d+)?pt$/.test(size)) { clean.style.fontSize = size; clean.setAttribute("data-fs",size); }
-    if (original.style.fontWeight === "bold" || Number(original.style.fontWeight) >= 600) clean.style.fontWeight = original.style.fontWeight;
+    if (/^(?:[89]|[1-3]\d|4[0-8])(?:\.\d+)?px$|^(?:[6-9]|[12]\d|3[0-6])(?:\.\d+)?pt$/.test(size)) {
+      clean.style.fontSize = size;
+      clean.setAttribute("data-fs", size);
+    }
+    if (original.style.fontWeight === "bold" || Number(original.style.fontWeight) >= 600)
+      clean.style.fontWeight = original.style.fontWeight;
     if (original.style.fontStyle === "italic") clean.style.fontStyle = "italic";
     const decoration = original.style.textDecorationLine || original.style.textDecoration;
-    if (/^(?:underline|line-through)(?: (?:underline|line-through))*$/.test(decoration)) clean.style.textDecorationLine = decoration;
-    if (/^(left|right|center|justify)$/.test(original.style.textAlign)) clean.style.textAlign = original.style.textAlign;
+    if (/^(?:underline|line-through)(?: (?:underline|line-through))*$/.test(decoration))
+      clean.style.textDecorationLine = decoration;
+    if (/^(left|right|center|justify)$/.test(original.style.textAlign))
+      clean.style.textAlign = original.style.textAlign;
     const tabIndent = original.getAttribute("data-tab-indent");
-    if (/^(p|div|li|h[1-6])$/.test(tag) && tabIndent && /^\d{1,2}(?:\.\d{1,6})?$/.test(tabIndent) && Number(tabIndent) <= 64) {
+    if (
+      /^(p|div|li|h[1-6])$/.test(tag) &&
+      tabIndent &&
+      /^\d{1,2}(?:\.\d{1,6})?$/.test(tabIndent) &&
+      Number(tabIndent) <= 64
+    ) {
       clean.setAttribute("data-tab-indent", tabIndent);
       clean.style.paddingLeft = `${tabIndent}em`;
       clean.style.textIndent = `-${tabIndent}em`;
     }
-    if (/^[a-zA-Z0-9 ,"'-]+$/.test(original.style.fontFamily)) clean.style.fontFamily = original.style.fontFamily;
+    if (/^[a-zA-Z0-9 ,"'-]+$/.test(original.style.fontFamily))
+      clean.style.fontFamily = original.style.fontFamily;
     const color = original.style.color;
-    if (/^(?:#[a-f0-9]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(color)) clean.style.color = color;
+    if (/^(?:#[a-f0-9]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\)|hsla?\([\d.,%\s]+\))$/i.test(color))
+      clean.style.color = color;
     if (tag === "ol") {
-      const type = original.getAttribute("type") || (original.getAttribute("data-list") === "alpha" ? "a" : "1");
-      if (/^[1aAiI]$/.test(type)) clean.setAttribute("type",type);
-      clean.setAttribute("data-list",type === "a" ? "alpha" : "decimal");
-      clean.style.listStyleType = ({"1":"decimal",a:"lower-alpha",A:"upper-alpha",i:"lower-roman",I:"upper-roman"} as Record<string,string>)[type] || "decimal";
-      const start = original.getAttribute("start"); if (start && /^\d{1,5}$/.test(start)) clean.setAttribute("start",start);
+      const type =
+        original.getAttribute("type") ||
+        (original.getAttribute("data-list") === "alpha" ? "a" : "1");
+      if (/^[1aAiI]$/.test(type)) clean.setAttribute("type", type);
+      clean.setAttribute("data-list", type === "a" ? "alpha" : "decimal");
+      clean.style.listStyleType =
+        (
+          {
+            "1": "decimal",
+            a: "lower-alpha",
+            A: "upper-alpha",
+            i: "lower-roman",
+            I: "upper-roman",
+          } as Record<string, string>
+        )[type] || "decimal";
+      const start = original.getAttribute("start");
+      if (start && /^\d{1,5}$/.test(start)) clean.setAttribute("start", start);
     }
     const listStyle = original.style.listStyleType;
-    if (/^(disc|circle|square|decimal|lower-alpha|upper-alpha|lower-roman|upper-roman)$/.test(listStyle)) clean.style.listStyleType = listStyle;
+    if (
+      /^(disc|circle|square|decimal|lower-alpha|upper-alpha|lower-roman|upper-roman)$/.test(
+        listStyle,
+      )
+    )
+      clean.style.listStyleType = listStyle;
     return [clean];
   }
   const container = outDoc.createElement("div");
-  Array.from(doc.body.childNodes).flatMap(sanitize).forEach(node => container.appendChild(node));
+  Array.from(doc.body.childNodes)
+    .flatMap(sanitize)
+    .forEach((node) => container.appendChild(node));
   return richTextToPlainText(container.innerHTML).trim() ? container.innerHTML : "";
 }
 
 /** Give wrapped lines the same starting position as leading eight-space tabs. */
 export function alignEditorTabParagraphs(editor: HTMLElement) {
-  for (const block of Array.from(editor.querySelectorAll<HTMLElement>('p,div,li,h1,h2,h3,h4,h5,h6'))) {
-    if (Array.from(block.children).some(child => /^(P|DIV|UL|OL|LI|H[1-6])$/.test(child.tagName))) continue;
-    const count = /^[ \u00a0]+/.exec(block.textContent || '')?.[0].length || 0;
+  for (const block of Array.from(
+    editor.querySelectorAll<HTMLElement>("p,div,li,h1,h2,h3,h4,h5,h6"),
+  )) {
+    if (Array.from(block.children).some((child) => /^(P|DIV|UL|OL|LI|H[1-6])$/.test(child.tagName)))
+      continue;
+    const count = /^[ \u00a0]+/.exec(block.textContent || "")?.[0].length || 0;
     if (count < 8) {
-      if (block.hasAttribute('data-tab-indent')) {
-        block.removeAttribute('data-tab-indent');
-        block.style.removeProperty('padding-left');
-        block.style.removeProperty('text-indent');
+      if (block.hasAttribute("data-tab-indent")) {
+        block.removeAttribute("data-tab-indent");
+        block.style.removeProperty("padding-left");
+        block.style.removeProperty("text-indent");
       }
       continue;
     }
-    const probe = document.createElement('span');
-    probe.textContent = '\u00a0'.repeat(count);
-    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;pointer-events:none';
+    const probe = document.createElement("span");
+    probe.textContent = "\u00a0".repeat(count);
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;pointer-events:none";
     block.appendChild(probe);
     const width = probe.getBoundingClientRect().width;
     probe.remove();
     const fontSize = parseFloat(window.getComputedStyle(block).fontSize) || 14;
-    const indent = Math.min(64, width ? width / fontSize : count * .25).toFixed(6).replace(/\.?0+$/, '');
-    block.setAttribute('data-tab-indent', indent);
+    const indent = Math.min(64, width ? width / fontSize : count * 0.25)
+      .toFixed(6)
+      .replace(/\.?0+$/, "");
+    block.setAttribute("data-tab-indent", indent);
     block.style.paddingLeft = `${indent}em`;
     block.style.textIndent = `-${indent}em`;
   }
@@ -205,7 +292,15 @@ export function normalizeResponsibilitiesHtml(raw: string): string {
   return sanitizeResponsibilitiesHtml(parts.join(""));
 }
 
-export function RichResponsibilities({ html, fallback = "Not provided", alignYearColumns = false }: { html?: string; fallback?: string; alignYearColumns?: boolean }) {
+export function RichResponsibilities({
+  html,
+  fallback = "Not provided",
+  alignYearColumns = false,
+}: {
+  html?: string;
+  fallback?: string;
+  alignYearColumns?: boolean;
+}) {
   const sanitized = normalizeResponsibilitiesHtml(html || "");
   const normalized = alignYearColumns ? alignRichTextYearColumns(sanitized) : sanitized;
   if (!normalized) return <span>{fallback}</span>;
@@ -228,7 +323,10 @@ function closestInside<K extends keyof HTMLElementTagNameMap>(
   return null;
 }
 
-function closestListInside(node: Node | null, boundary: HTMLElement): HTMLUListElement | HTMLOListElement | null {
+function closestListInside(
+  node: Node | null,
+  boundary: HTMLElement,
+): HTMLUListElement | HTMLOListElement | null {
   let curr: Node | null = node;
   while (curr && curr !== boundary) {
     if (curr.nodeType === Node.ELEMENT_NODE) {
@@ -308,7 +406,9 @@ export default function ResponsibilitiesEditor({
   const isOverLimit = maxChars !== null && charCount > maxChars;
   const isGreenComplete = charCount > 0 && !isOverLimit;
   useEffect(() => {
-    validationRef.current?.setCustomValidity(isOverLimit ? `${label} must be ${maxChars} characters or fewer.` : '');
+    validationRef.current?.setCustomValidity(
+      isOverLimit ? `${label} must be ${maxChars} characters or fewer.` : "",
+    );
   }, [isOverLimit, label, maxChars]);
 
   useEffect(() => {
@@ -358,7 +458,11 @@ export default function ResponsibilitiesEditor({
     let detectedSize = "14px";
     while (curr && curr !== el) {
       if (curr.nodeType === Node.ELEMENT_NODE) {
-        const fs = ((curr as HTMLElement).getAttribute("data-fs") || (curr as HTMLElement).style.fontSize || "").trim();
+        const fs = (
+          (curr as HTMLElement).getAttribute("data-fs") ||
+          (curr as HTMLElement).style.fontSize ||
+          ""
+        ).trim();
         if (ALLOWED_FONT_SIZES.has(fs)) {
           detectedSize = fs;
           break;
@@ -380,7 +484,11 @@ export default function ResponsibilitiesEditor({
     if (!el) return;
     alignEditorTabParagraphs(el);
     if (fixedFontSize) {
-      el.querySelectorAll<HTMLElement>("[style], [data-fs], font").forEach(node => { node.style.removeProperty("font-size"); node.removeAttribute("data-fs"); node.removeAttribute("size"); });
+      el.querySelectorAll<HTMLElement>("[style], [data-fs], font").forEach((node) => {
+        node.style.removeProperty("font-size");
+        node.removeAttribute("data-fs");
+        node.removeAttribute("size");
+      });
     }
     const sanitized = sanitizeResponsibilitiesHtml(el.innerHTML);
     lastEmittedRef.current = sanitized;
@@ -392,8 +500,9 @@ export default function ResponsibilitiesEditor({
     const el = editorRef.current;
     if (!el) return;
     const sel = window.getSelection();
-    const hadLiveSelectionInEditor =
-      Boolean(sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer));
+    const hadLiveSelectionInEditor = Boolean(
+      sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer),
+    );
     const liveClone = hadLiveSelectionInEditor && sel ? sel.getRangeAt(0).cloneRange() : null;
     el.focus();
     if (!sel) return;
@@ -523,7 +632,10 @@ export default function ResponsibilitiesEditor({
         const nextSel = window.getSelection();
         const createdOl =
           (nextSel && nextSel.rangeCount > 0
-            ? (closestListInside(nextSel.getRangeAt(0).startContainer, el) as HTMLOListElement | null)
+            ? (closestListInside(
+                nextSel.getRangeAt(0).startContainer,
+                el,
+              ) as HTMLOListElement | null)
             : null) || el.querySelector("ol:not([data-list])");
         if (createdOl && createdOl.tagName === "OL") {
           configureOl(createdOl as HTMLOListElement, targetKind);
@@ -583,13 +695,23 @@ export default function ResponsibilitiesEditor({
     if (!sel || sel.rangeCount === 0) return;
     const range = sel.getRangeAt(0);
 
-    if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && el.contains(range.commonAncestorContainer)) {
+    if (
+      event.key === "Tab" &&
+      !event.shiftKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      el.contains(range.commonAncestorContainer)
+    ) {
       event.preventDefault();
       // Non-breaking spaces preserve the eight-space indent after save/render.
       if (range.collapsed) {
-        const node = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer as Element : range.startContainer.parentElement;
-        const block = node?.closest('p,div,li,h1,h2,h3,h4,h5,h6');
-        if (!block || block === el) document.execCommand('formatBlock', false, 'p');
+        const node =
+          range.startContainer.nodeType === Node.ELEMENT_NODE
+            ? (range.startContainer as Element)
+            : range.startContainer.parentElement;
+        const block = node?.closest("p,div,li,h1,h2,h3,h4,h5,h6");
+        if (!block || block === el) document.execCommand("formatBlock", false, "p");
       }
       if (!document.execCommand("insertHTML", false, "&nbsp;".repeat(8))) {
         range.deleteContents();
@@ -629,12 +751,16 @@ export default function ResponsibilitiesEditor({
         return;
       }
       if (!li) {
-        const node = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer as Element : range.startContainer.parentElement;
-        const block = node?.closest('p,div');
-        const spaces = block && block !== el ? /^[ \u00a0]+/.exec(block.textContent || '')?.[0].length || 0 : 0;
-        if (spaces >= 8 && document.execCommand('insertParagraph', false)) {
+        const node =
+          range.startContainer.nodeType === Node.ELEMENT_NODE
+            ? (range.startContainer as Element)
+            : range.startContainer.parentElement;
+        const block = node?.closest("p,div");
+        const spaces =
+          block && block !== el ? /^[ \u00a0]+/.exec(block.textContent || "")?.[0].length || 0 : 0;
+        if (spaces >= 8 && document.execCommand("insertParagraph", false)) {
           event.preventDefault();
-          document.execCommand('insertHTML', false, '&nbsp;'.repeat(spaces));
+          document.execCommand("insertHTML", false, "&nbsp;".repeat(spaces));
           emitChange();
           return;
         }
@@ -656,12 +782,18 @@ export default function ResponsibilitiesEditor({
   };
 
   return (
-    <div className={`dashboard-field dashboard-responsibilities resp-editor-field${hideLabel ? ' is-unlabelled' : ''}${fixedFontSize ? ' resp-fixed-font' : ''}`}>
+    <div
+      className={`dashboard-field dashboard-responsibilities resp-editor-field${hideLabel ? " is-unlabelled" : ""}${fixedFontSize ? " resp-fixed-font" : ""}`}
+    >
       <span id={labelId} className={hideLabel ? "resp-editor-hidden-label" : "resp-editor-label"}>
-        {label}{required && <span className="resp-required" aria-hidden="true"> *</span>}{" "}
-        {guidance && <span className="dashboard-responsibilities-guidance">
-          ({guidance})
-        </span>}
+        {label}
+        {required && (
+          <span className="resp-required" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}{" "}
+        {guidance && <span className="dashboard-responsibilities-guidance">({guidance})</span>}
       </span>
 
       <div className={`resp-editor-shell${!readOnly && isGreenComplete ? " is-limit-ok" : ""}`}>
@@ -679,20 +811,22 @@ export default function ResponsibilitiesEditor({
                 B
               </button>
 
-              {!fixedFontSize && <span className="resp-toolbar-size-wrap">
-                <select
-                  className="resp-toolbar-size"
-                  aria-label="Font size"
-                  value={fontSize}
-                  onChange={(e) => applyFontSize(e.target.value)}
-                >
-                  {FONT_SIZE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </span>}
+              {!fixedFontSize && (
+                <span className="resp-toolbar-size-wrap">
+                  <select
+                    className="resp-toolbar-size"
+                    aria-label="Font size"
+                    value={fontSize}
+                    onChange={(e) => applyFontSize(e.target.value)}
+                  >
+                    {FONT_SIZE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              )}
             </div>
 
             <span className="resp-toolbar-divider" aria-hidden="true" />
@@ -750,23 +884,52 @@ export default function ResponsibilitiesEditor({
             onKeyUp={inspectSelection}
             onMouseUp={inspectSelection}
             onPaste={handlePaste}
-            onBeforeInput={event => { if (readOnly) event.preventDefault(); }}
-            onCompositionEnd={() => { if (!readOnly) emitChange(); }}
-            onInput={event => { if (!(event.nativeEvent as InputEvent).isComposing && !readOnly) emitChange(); }}
+            onBeforeInput={(event) => {
+              if (readOnly) event.preventDefault();
+            }}
+            onCompositionEnd={() => {
+              if (!readOnly) emitChange();
+            }}
+            onInput={(event) => {
+              if (!(event.nativeEvent as InputEvent).isComposing && !readOnly) emitChange();
+            }}
             aria-invalid={isOverLimit || undefined}
-
           />
           {!readOnly && (
-            <small className={`resp-editor-count${isOverLimit ? " is-over" : isGreenComplete ? " is-complete" : ""}`}>
-              {charCount}{maxChars !== null ? `/${maxChars}` : ''}
+            <small
+              className={`resp-editor-count${isOverLimit ? " is-over" : isGreenComplete ? " is-complete" : ""}`}
+            >
+              {charCount}
+              {maxChars !== null ? `/${maxChars}` : ""}
             </small>
           )}
         </div>
       </div>
 
       <input type="hidden" name={name} value={value} />
-      {!readOnly && <textarea ref={validationRef} className="resp-editor-validation" value={plainText.trim()} onChange={() => {}} required={required} tabIndex={-1} aria-hidden="true" onInvalid={event => { event.preventDefault(); setShowValidationError(true); editorRef.current?.focus(); }} />}
-      {showValidationError && (isOverLimit || (required && isEmpty)) && <small className="resp-validation-error" role="alert">{isOverLimit ? `Keep ${label.toLowerCase()} within ${maxChars} characters.` : `Please enter ${label.toLowerCase()}.`}</small>}
+      {!readOnly && (
+        <textarea
+          ref={validationRef}
+          className="resp-editor-validation"
+          value={plainText.trim()}
+          onChange={() => {}}
+          required={required}
+          tabIndex={-1}
+          aria-hidden="true"
+          onInvalid={(event) => {
+            event.preventDefault();
+            setShowValidationError(true);
+            editorRef.current?.focus();
+          }}
+        />
+      )}
+      {showValidationError && (isOverLimit || (required && isEmpty)) && (
+        <small className="resp-validation-error" role="alert">
+          {isOverLimit
+            ? `Keep ${label.toLowerCase()} within ${maxChars} characters.`
+            : `Please enter ${label.toLowerCase()}.`}
+        </small>
+      )}
     </div>
   );
 }

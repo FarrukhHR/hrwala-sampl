@@ -1,7 +1,69 @@
-.route-loading-shell{min-height:180px;display:flex;align-items:center;justify-content:center;gap:12px;padding:24px;background:#fff;color:#526780;font:400 14px DashboardPoppins,sans-serif}
-.route-loading-indicator{width:20px;height:20px;border:2px solid #dce7f8;border-top-color:#0144ab;border-radius:50%;animation:route-progress .8s linear infinite}
-@keyframes route-progress{to{transform:rotate(360deg)}}
-.route-recovery-notice{position:fixed;left:24px;bottom:24px;z-index:10000;max-width:calc(100vw - 48px);display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid #d6e3f5;border-radius:12px;background:#fff;color:#526780;box-shadow:0 6px 24px #12345b16;font:400 13px DashboardPoppins,sans-serif}
-.route-recovery-notice button{border:0;background:transparent;color:#0144ab;font:600 13px DashboardPoppins,sans-serif;cursor:pointer;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.route-loading-indicator{animation:none}}
-@media(max-width:600px){.route-recovery-notice{left:12px;bottom:12px;max-width:calc(100vw - 24px);flex-wrap:wrap;gap:10px}}
+.route-loading-shell {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: #fff;
+  color: #526780;
+  font:
+    400 14px DashboardPoppins,
+    sans-serif;
+}
+.route-loading-indicator {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #dce7f8;
+  border-top-color: #0144ab;
+  border-radius: 50%;
+  animation: route-progress 0.8s linear infinite;
+}
+@keyframes route-progress {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.route-recovery-notice {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 10000;
+  max-width: calc(100vw - 48px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid #d6e3f5;
+  border-radius: 12px;
+  background: #fff;
+  color: #526780;
+  box-shadow: 0 6px 24px #12345b16;
+  font:
+    400 13px DashboardPoppins,
+    sans-serif;
+}
+.route-recovery-notice button {
+  border: 0;
+  background: transparent;
+  color: #0144ab;
+  font:
+    600 13px DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-loading-indicator {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .route-recovery-notice {
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

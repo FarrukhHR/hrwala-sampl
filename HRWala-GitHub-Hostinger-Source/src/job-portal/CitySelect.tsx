@@ -1,7 +1,7 @@
 import { alphabeticalOptions, matchesOption } from "./option-search";
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { pakistanCities } from './pakistanCities';
-import './city-select.css';
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { pakistanCities } from "./pakistanCities";
+import "./city-select.css";
 
 export default function CitySelect({
   value,
@@ -22,21 +22,24 @@ export default function CitySelect({
   const id = useId();
 
   const cities = useMemo(
-    () => alphabeticalOptions(pakistanCities.filter(city => matchesOption(city, value)), city => city),
-    [value]
+    () =>
+      alphabeticalOptions(
+        pakistanCities.filter((city) => matchesOption(city, value)),
+        (city) => city,
+      ),
+    [value],
   );
 
   const options = useMemo(() => {
-    const result = [
-      ...cities.map(city => ({ label: city, value: city })),
-    ];
+    const result = [...cities.map((city) => ({ label: city, value: city }))];
 
-    if (allowRemote && matchesOption('Remote', value)) {
-      result.push({ label: 'Remote', value: 'Remote' });
+    if (allowRemote && matchesOption("Remote", value)) {
+      result.push({ label: "Remote", value: "Remote" });
     }
 
-    const sorted = alphabeticalOptions(result, option => option.label);
-    if (!value.trim() || matchesOption('All cities', value)) sorted.unshift({ label: 'All cities', value: '' });
+    const sorted = alphabeticalOptions(result, (option) => option.label);
+    if (!value.trim() || matchesOption("All cities", value))
+      sorted.unshift({ label: "All cities", value: "" });
     return sorted;
   }, [allowRemote, cities, value]);
 
@@ -48,15 +51,15 @@ export default function CitySelect({
       }
     }
 
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
   }, []);
 
   useEffect(() => {
     if (open && active >= 0) {
       root.current
         ?.querySelector(`[data-option-index="${active}"]`)
-        ?.scrollIntoView({ block: 'nearest' });
+        ?.scrollIntoView({ block: "nearest" });
     }
   }, [active, open]);
 
@@ -71,7 +74,7 @@ export default function CitySelect({
     <div
       className="jp-city"
       ref={root}
-      onBlur={event => {
+      onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setOpen(false);
           setActive(-1);
@@ -97,35 +100,31 @@ export default function CitySelect({
         aria-autocomplete="list"
         aria-expanded={open}
         aria-controls={id}
-        aria-activedescendant={
-          open && active >= 0 ? `${id}-${active}` : undefined
-        }
+        aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}
         autoComplete="off"
         onFocus={() => setOpen(true)}
-        onChange={event => {
+        onChange={(event) => {
           onChange(event.target.value);
           setActive(-1);
           setOpen(true);
         }}
-        onKeyDown={event => {
-          if (event.key === 'Escape') {
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
             event.preventDefault();
             setOpen(false);
             setActive(-1);
-          } else if (event.key === 'ArrowDown') {
+          } else if (event.key === "ArrowDown") {
             event.preventDefault();
             setOpen(true);
-            setActive(current => Math.min(current + 1, options.length - 1));
-          } else if (event.key === 'ArrowUp') {
+            setActive((current) => Math.min(current + 1, options.length - 1));
+          } else if (event.key === "ArrowUp") {
             event.preventDefault();
             setOpen(true);
-            setActive(current =>
-              current < 0 ? options.length - 1 : Math.max(current - 1, 0)
-            );
-          } else if (event.key === 'Enter' && open && active >= 0) {
+            setActive((current) => (current < 0 ? options.length - 1 : Math.max(current - 1, 0)));
+          } else if (event.key === "Enter" && open && active >= 0) {
             event.preventDefault();
             select(options[active].value);
-          } else if (event.key === 'Enter') {
+          } else if (event.key === "Enter") {
             setOpen(false);
           }
         }}
@@ -134,9 +133,9 @@ export default function CitySelect({
       <button
         type="button"
         className="jp-city-arrow"
-        aria-label={open ? 'Close city options' : 'Open city options'}
+        aria-label={open ? "Close city options" : "Open city options"}
         aria-expanded={open}
-        onMouseDown={event => event.preventDefault()}
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           input.current?.focus();
           setOpen(!open);
@@ -154,8 +153,8 @@ export default function CitySelect({
           strokeLinejoin="round"
           aria-hidden="true"
         >
-  <path d="m6 9 6 6 6-6" />
-</svg>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </button>
 
       {open && (
@@ -173,10 +172,10 @@ export default function CitySelect({
                 role="option"
                 aria-selected={value === option.value}
                 data-option-index={index}
-                className={`${active === index ? 'active ' : ''}${
-                  option.value === 'Remote' ? 'jp-remote' : ''
+                className={`${active === index ? "active " : ""}${
+                  option.value === "Remote" ? "jp-remote" : ""
                 }`}
-                onMouseDown={event => event.preventDefault()}
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(option.value)}
               >
                 {option.label}
@@ -189,15 +188,13 @@ export default function CitySelect({
                 role="option"
                 aria-selected={false}
                 className="jp-city-custom"
-                onMouseDown={event => event.preventDefault()}
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(value.trim())}
               >
                 Use “{value.trim()}”
               </div>
             )}
-            {!cities.length && !value.trim() && (
-              <p className="jp-city-empty">No matching cities</p>
-            )}
+            {!cities.length && !value.trim() && <p className="jp-city-empty">No matching cities</p>}
           </div>
         </div>
       )}

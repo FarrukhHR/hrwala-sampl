@@ -6,7 +6,12 @@ const admin = createClient(
 );
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";
-  const allowed = ["https://hrwala.net", "https://www.hrwala.net", "http://localhost:8443", "http://localhost:5173"];
+  const allowed = [
+    "https://hrwala.net",
+    "https://www.hrwala.net",
+    "http://localhost:8443",
+    "http://localhost:5173",
+  ];
   const headers = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : "https://hrwala.net",

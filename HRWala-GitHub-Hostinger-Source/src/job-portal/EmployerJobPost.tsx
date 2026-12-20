@@ -46,40 +46,235 @@ export type PostedJobRecord = JobPostDraft & {
 };
 
 export function customFieldCategory(name: string): "compensation" | "requirements" | "details" {
-  if (/salary|pay|bonus|benefit|allowance|insurance|compensation|stipend/i.test(name)) return "compensation";
-  if (/skill|experience|education|degree|certificate|qualification|license|eligib|requirement|language/i.test(name)) return "requirements";
+  if (/salary|pay|bonus|benefit|allowance|insurance|compensation|stipend/i.test(name))
+    return "compensation";
+  if (
+    /skill|experience|education|degree|certificate|qualification|license|eligib|requirement|language/i.test(
+      name,
+    )
+  )
+    return "requirements";
   return "details";
 }
 
 const COMMON_FIELD_WORDS = [
-  "Allowance", "Allowances", "Availability", "Background", "Benefit", "Benefits", "Bonus",
-  "Category", "Certificate", "Certificates", "Certification", "Certifications", "Clearance",
-  "Commission", "Communication", "Company", "Compensation", "Contract", "Country", "Currency",
-  "Days", "Deadline", "Degree", "Department", "Dependents", "Designation", "Detail", "Details",
-  "Division", "Document", "Documents", "Driving", "Duration", "Duty", "Education", "Eligibility",
-  "Email", "Employee", "Employment", "End", "English", "Environment", "Equipment", "Evaluation",
-  "Experience", "Expertise", "Facility", "Facilities", "Field", "Flexible", "Fuel", "Gender",
-  "Grade", "Graduate", "Health", "Holiday", "Holidays", "Hours", "Housing", "Incentive",
-  "Incentives", "Industry", "Information", "Insurance", "Internship", "Interview", "Joining",
-  "Knowledge", "Language", "Languages", "Leave", "Leaves", "Level", "License", "Location",
-  "Management", "Manager", "Mandatory", "Marital", "Maximum", "Medical", "Minimum", "Mobile",
-  "Mobility", "Mode", "Month", "Monthly", "Nationality", "Night", "Notice", "Number", "Office",
-  "Overtime", "Package", "Passport", "Pay", "Payment", "Pension", "Performance", "Period",
-  "Permanent", "Permission", "Permit", "Phone", "Placement", "Policy", "Portfolio", "Position",
-  "Preference", "Preferred", "Probation", "Process", "Project", "Province", "Qualification",
-  "Qualifications", "Quota", "Range", "Rate", "Reference", "References", "Region", "Registration",
-  "Relocation", "Remote", "Renewal", "Report", "Reporting", "Requirement", "Requirements",
-  "Residence", "Residency", "Responsibilities", "Responsibility", "Retirement", "Role", "Rotation",
-  "Salary", "Schedule", "Screening", "Season", "Section", "Sector", "Security", "Seniority",
-  "Service", "Shift", "Shifts", "Site", "Skill", "Skills", "Software", "Special", "Specialization",
-  "Specification", "Specifications", "Sponsorship", "Standard", "Start", "State", "Status",
-  "Stipend", "Structure", "Subject", "Summary", "Supervisor", "Support", "System", "Target",
-  "Targets", "Tax", "Team", "Technical", "Technology", "Temporary", "Tenure", "Term", "Terms",
-  "Territory", "Test", "Testing", "Time", "Timeline", "Timing", "Timings", "Title", "Tool",
-  "Tools", "Total", "Track", "Training", "Transfer", "Transport", "Transportation", "Travel",
-  "Trial", "Type", "Uniform", "Unit", "University", "Urdu", "Vacancies", "Vacancy", "Vehicle",
-  "Verification", "Visa", "Weekend", "Weekends", "Weekly", "Weight", "Welfare", "Work", "Working",
-  "Workplace", "Year", "Yearly", "Years",
+  "Allowance",
+  "Allowances",
+  "Availability",
+  "Background",
+  "Benefit",
+  "Benefits",
+  "Bonus",
+  "Category",
+  "Certificate",
+  "Certificates",
+  "Certification",
+  "Certifications",
+  "Clearance",
+  "Commission",
+  "Communication",
+  "Company",
+  "Compensation",
+  "Contract",
+  "Country",
+  "Currency",
+  "Days",
+  "Deadline",
+  "Degree",
+  "Department",
+  "Dependents",
+  "Designation",
+  "Detail",
+  "Details",
+  "Division",
+  "Document",
+  "Documents",
+  "Driving",
+  "Duration",
+  "Duty",
+  "Education",
+  "Eligibility",
+  "Email",
+  "Employee",
+  "Employment",
+  "End",
+  "English",
+  "Environment",
+  "Equipment",
+  "Evaluation",
+  "Experience",
+  "Expertise",
+  "Facility",
+  "Facilities",
+  "Field",
+  "Flexible",
+  "Fuel",
+  "Gender",
+  "Grade",
+  "Graduate",
+  "Health",
+  "Holiday",
+  "Holidays",
+  "Hours",
+  "Housing",
+  "Incentive",
+  "Incentives",
+  "Industry",
+  "Information",
+  "Insurance",
+  "Internship",
+  "Interview",
+  "Joining",
+  "Knowledge",
+  "Language",
+  "Languages",
+  "Leave",
+  "Leaves",
+  "Level",
+  "License",
+  "Location",
+  "Management",
+  "Manager",
+  "Mandatory",
+  "Marital",
+  "Maximum",
+  "Medical",
+  "Minimum",
+  "Mobile",
+  "Mobility",
+  "Mode",
+  "Month",
+  "Monthly",
+  "Nationality",
+  "Night",
+  "Notice",
+  "Number",
+  "Office",
+  "Overtime",
+  "Package",
+  "Passport",
+  "Pay",
+  "Payment",
+  "Pension",
+  "Performance",
+  "Period",
+  "Permanent",
+  "Permission",
+  "Permit",
+  "Phone",
+  "Placement",
+  "Policy",
+  "Portfolio",
+  "Position",
+  "Preference",
+  "Preferred",
+  "Probation",
+  "Process",
+  "Project",
+  "Province",
+  "Qualification",
+  "Qualifications",
+  "Quota",
+  "Range",
+  "Rate",
+  "Reference",
+  "References",
+  "Region",
+  "Registration",
+  "Relocation",
+  "Remote",
+  "Renewal",
+  "Report",
+  "Reporting",
+  "Requirement",
+  "Requirements",
+  "Residence",
+  "Residency",
+  "Responsibilities",
+  "Responsibility",
+  "Retirement",
+  "Role",
+  "Rotation",
+  "Salary",
+  "Schedule",
+  "Screening",
+  "Season",
+  "Section",
+  "Sector",
+  "Security",
+  "Seniority",
+  "Service",
+  "Shift",
+  "Shifts",
+  "Site",
+  "Skill",
+  "Skills",
+  "Software",
+  "Special",
+  "Specialization",
+  "Specification",
+  "Specifications",
+  "Sponsorship",
+  "Standard",
+  "Start",
+  "State",
+  "Status",
+  "Stipend",
+  "Structure",
+  "Subject",
+  "Summary",
+  "Supervisor",
+  "Support",
+  "System",
+  "Target",
+  "Targets",
+  "Tax",
+  "Team",
+  "Technical",
+  "Technology",
+  "Temporary",
+  "Tenure",
+  "Term",
+  "Terms",
+  "Territory",
+  "Test",
+  "Testing",
+  "Time",
+  "Timeline",
+  "Timing",
+  "Timings",
+  "Title",
+  "Tool",
+  "Tools",
+  "Total",
+  "Track",
+  "Training",
+  "Transfer",
+  "Transport",
+  "Transportation",
+  "Travel",
+  "Trial",
+  "Type",
+  "Uniform",
+  "Unit",
+  "University",
+  "Urdu",
+  "Vacancies",
+  "Vacancy",
+  "Vehicle",
+  "Verification",
+  "Visa",
+  "Weekend",
+  "Weekends",
+  "Weekly",
+  "Weight",
+  "Welfare",
+  "Work",
+  "Working",
+  "Workplace",
+  "Year",
+  "Yearly",
+  "Years",
 ] as const;
 
 function editDistance(a: string, b: string): number {
@@ -90,11 +285,7 @@ function editDistance(a: string, b: string): number {
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost,
-      );
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
       }
@@ -105,61 +296,121 @@ function editDistance(a: string, b: string): number {
 
 function autoCorrectFieldWord(rawWord: string): string {
   const corrections: Record<string, string> = {
-    experiance: "Experience", expirience: "Experience", expereince: "Experience", exprience: "Experience",
-    requirment: "Requirement", requirments: "Requirements", requiremnt: "Requirement", requiremnts: "Requirements",
-    benifit: "Benefit", benifits: "Benefits", beneifts: "Benefits",
-    qualifcation: "Qualification", qualifcations: "Qualifications", qualifactions: "Qualifications",
-    certifcation: "Certification", certifcations: "Certifications", certifcate: "Certificate",
-    salery: "Salary", sallary: "Salary",
-    langauge: "Language", langauges: "Languages", languge: "Language",
-    availibility: "Availability", avalability: "Availability", availablity: "Availability",
-    responsiblities: "Responsibilities", responsiblity: "Responsibility",
-    insurence: "Insurance", insuarance: "Insurance",
-    allownce: "Allowance", allowence: "Allowance", alowance: "Allowance",
-    accomodation: "Accommodation", acommodation: "Accommodation",
-    commision: "Commission", comission: "Commission",
-    departmant: "Department", deparment: "Department",
-    desgination: "Designation", designaton: "Designation",
-    educaton: "Education", eduction: "Education",
-    eligibilty: "Eligibility", eligiblity: "Eligibility",
+    experiance: "Experience",
+    expirience: "Experience",
+    expereince: "Experience",
+    exprience: "Experience",
+    requirment: "Requirement",
+    requirments: "Requirements",
+    requiremnt: "Requirement",
+    requiremnts: "Requirements",
+    benifit: "Benefit",
+    benifits: "Benefits",
+    beneifts: "Benefits",
+    qualifcation: "Qualification",
+    qualifcations: "Qualifications",
+    qualifactions: "Qualifications",
+    certifcation: "Certification",
+    certifcations: "Certifications",
+    certifcate: "Certificate",
+    salery: "Salary",
+    sallary: "Salary",
+    langauge: "Language",
+    langauges: "Languages",
+    languge: "Language",
+    availibility: "Availability",
+    avalability: "Availability",
+    availablity: "Availability",
+    responsiblities: "Responsibilities",
+    responsiblity: "Responsibility",
+    insurence: "Insurance",
+    insuarance: "Insurance",
+    allownce: "Allowance",
+    allowence: "Allowance",
+    alowance: "Allowance",
+    accomodation: "Accommodation",
+    acommodation: "Accommodation",
+    commision: "Commission",
+    comission: "Commission",
+    departmant: "Department",
+    deparment: "Department",
+    desgination: "Designation",
+    designaton: "Designation",
+    educaton: "Education",
+    eduction: "Education",
+    eligibilty: "Eligibility",
+    eligiblity: "Eligibility",
     employement: "Employment",
     enviroment: "Environment",
     interveiw: "Interview",
-    locaton: "Location", loaction: "Location",
-    managment: "Management", mananger: "Manager",
-    maritial: "Marital", martital: "Marital",
-    nationalty: "Nationality", nationlity: "Nationality",
-    notic: "Notice", notcie: "Notice",
+    locaton: "Location",
+    loaction: "Location",
+    managment: "Management",
+    mananger: "Manager",
+    maritial: "Marital",
+    martital: "Marital",
+    nationalty: "Nationality",
+    nationlity: "Nationality",
+    notic: "Notice",
+    notcie: "Notice",
     overitme: "Overtime",
-    permenant: "Permanent", permanant: "Permanent",
-    prefrence: "Preference", prefered: "Preferred",
-    probaton: "Probation", porbation: "Probation",
-    referance: "Reference", refrence: "Reference",
+    permenant: "Permanent",
+    permanant: "Permanent",
+    prefrence: "Preference",
+    prefered: "Preferred",
+    probaton: "Probation",
+    porbation: "Probation",
+    referance: "Reference",
+    refrence: "Reference",
     relocaton: "Relocation",
     reportng: "Reporting",
     residency: "Residency",
-    scedule: "Schedule", shedule: "Schedule",
+    scedule: "Schedule",
+    shedule: "Schedule",
     seniorty: "Seniority",
-    shfit: "Shift", shfits: "Shifts",
-    spcialization: "Specialization", specializaton: "Specialization",
+    shfit: "Shift",
+    shfits: "Shifts",
+    spcialization: "Specialization",
+    specializaton: "Specialization",
     stipnd: "Stipend",
     superviser: "Supervisor",
-    tecnical: "Technical", techincal: "Technical",
-    timimg: "Timing", timimgs: "Timings", timming: "Timing", timmings: "Timings",
-    traning: "Training", trainning: "Training",
-    transporation: "Transportation", tranport: "Transport",
+    tecnical: "Technical",
+    techincal: "Technical",
+    timimg: "Timing",
+    timimgs: "Timings",
+    timming: "Timing",
+    timmings: "Timings",
+    traning: "Training",
+    trainning: "Training",
+    transporation: "Transportation",
+    tranport: "Transport",
     travell: "Travel",
-    vacency: "Vacancy", vacencies: "Vacancies",
+    vacency: "Vacancy",
+    vacencies: "Vacancies",
     vehical: "Vehicle",
   };
-  const acronyms = new Set(["hr", "it", "cv", "seo", "ats", "url", "id", "cnic", "ntn", "pkr", "usd", "kpi", "noc"]);
+  const acronyms = new Set([
+    "hr",
+    "it",
+    "cv",
+    "seo",
+    "ats",
+    "url",
+    "id",
+    "cnic",
+    "ntn",
+    "pkr",
+    "usd",
+    "kpi",
+    "noc",
+  ]);
   const smallWords = new Set(["of", "to", "in", "on", "at", "by", "for", "or", "and", "per"]);
   const key = rawWord.toLowerCase();
   if (corrections[key]) return corrections[key];
   if (acronyms.has(key)) return key.toUpperCase();
   if (smallWords.has(key)) return key;
 
-  const exact = COMMON_FIELD_WORDS.find(candidate => candidate.toLowerCase() === key);
+  const exact = COMMON_FIELD_WORDS.find((candidate) => candidate.toLowerCase() === key);
   if (exact) return exact;
 
   if (key.length >= 4 && /^[a-z]+$/.test(key)) {
@@ -234,8 +485,14 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
   if (!jobTitle) return null;
   const rawStatus = typeof item.status === "string" ? item.status : "Open";
   const status: "Open" | "Closed" = rawStatus === "Closed" ? "Closed" : "Open";
-  const viewed = typeof item.viewedApplicants === "number" && Number.isFinite(item.viewedApplicants) ? item.viewedApplicants : 0;
-  const fresh = typeof item.newApplicants === "number" && Number.isFinite(item.newApplicants) ? item.newApplicants : 0;
+  const viewed =
+    typeof item.viewedApplicants === "number" && Number.isFinite(item.viewedApplicants)
+      ? item.viewedApplicants
+      : 0;
+  const fresh =
+    typeof item.newApplicants === "number" && Number.isFinite(item.newApplicants)
+      ? item.newApplicants
+      : 0;
   return {
     jobTitle,
     experienceYears: str("experienceYears"),
@@ -250,8 +507,21 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     location: str("location"),
     industry: str("industry"),
     jobType: jobTypeLabel(str("jobType")),
-    workMode: str("workMode") || (str("jobType").toLowerCase().includes("remote") ? "Remote" : str("jobType").toLowerCase().includes("hybrid") ? "Hybrid" : "On-site"),
-    customFields: Array.isArray(item.customFields) ? item.customFields.filter((field): field is {name:string;value:string} => typeof field?.name === "string" && typeof field?.value === "string").map(field => ({name:field.name,value:field.value})) : [],
+    workMode:
+      str("workMode") ||
+      (str("jobType").toLowerCase().includes("remote")
+        ? "Remote"
+        : str("jobType").toLowerCase().includes("hybrid")
+          ? "Hybrid"
+          : "On-site"),
+    customFields: Array.isArray(item.customFields)
+      ? item.customFields
+          .filter(
+            (field): field is { name: string; value: string } =>
+              typeof field?.name === "string" && typeof field?.value === "string",
+          )
+          .map((field) => ({ name: field.name, value: field.value }))
+      : [],
     reportingTo: str("reportingTo"),
     vacancies: str("vacancies"),
     ageRange: str("ageRange"),
@@ -324,22 +594,43 @@ const jobLevelOptions = [
   "Director",
   "Executive / C-Level",
 ] as const;
-const experienceOptions = ['No experience required', 'Less than 1 year', '1–2 years', '3–5 years', '6–10 years', '10+ years'];
-const educationOptions = ['No formal education required', 'Matric / O Levels', 'Intermediate / A Levels', 'Diploma / Certification', 'Bachelor’s degree', 'Master’s degree', 'MPhil / MS', 'Doctorate / PhD'];
-const reportingOptions = ['Team Lead', 'Department Manager', 'Department Head', 'Director', 'CEO / Managing Director'];
+const experienceOptions = [
+  "No experience required",
+  "Less than 1 year",
+  "1–2 years",
+  "3–5 years",
+  "6–10 years",
+  "10+ years",
+];
+const educationOptions = [
+  "No formal education required",
+  "Matric / O Levels",
+  "Intermediate / A Levels",
+  "Diploma / Certification",
+  "Bachelor’s degree",
+  "Master’s degree",
+  "MPhil / MS",
+  "Doctorate / PhD",
+];
+const reportingOptions = [
+  "Team Lead",
+  "Department Manager",
+  "Department Head",
+  "Director",
+  "CEO / Managing Director",
+];
 const formatSalaryAmount = (value: string) => {
-  const digits = value.replace(/\D/g, '').slice(0, 12);
-  return digits ? Number(digits).toLocaleString('en-US') : '';
+  const digits = value.replace(/\D/g, "").slice(0, 12);
+  return digits ? Number(digits).toLocaleString("en-US") : "";
 };
-const normalizeList = (value: string) => value.split(/[,\n]+/).map(item => item.trim()).filter(Boolean).join(', ');
+const normalizeList = (value: string) =>
+  value
+    .split(/[,\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .join(", ");
 
-const jobTypeOptions = [
-  "Full-time",
-  "Part-time",
-  "Contract",
-  "Internship",
-] as const;
-
+const jobTypeOptions = ["Full-time", "Part-time", "Contract", "Internship"] as const;
 
 const ageRangeOptions = [
   "Open to all ages",
@@ -380,15 +671,15 @@ function formatTimeline(isoDate: string) {
 function parseBenefits(raw: string) {
   return raw
     .split(/[,\n]+/)
-    .map(item => item.trim())
+    .map((item) => item.trim())
     .filter(Boolean);
 }
 function mergeBenefits(current: string, incoming: string) {
   const items = parseBenefits(current);
   for (const item of parseBenefits(incoming)) {
-    if (!items.some(existing => existing.toLowerCase() === item.toLowerCase())) items.push(item);
+    if (!items.some((existing) => existing.toLowerCase() === item.toLowerCase())) items.push(item);
   }
-  return items.join(', ');
+  return items.join(", ");
 }
 
 function CommaTagInput({
@@ -428,12 +719,21 @@ function CommaTagInput({
     <div
       className="ejp-benefits-input"
       onClick={() => inputRef.current?.focus()}
-      onKeyDown={event => {
-        if (event.nativeEvent.isComposing || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(".ejp-benefit-tag-remove"));
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || !["ArrowLeft", "ArrowRight"].includes(event.key))
+          return;
+        const buttons = Array.from(
+          event.currentTarget.querySelectorAll<HTMLElement>(".ejp-benefit-tag-remove"),
+        );
         const target = event.target;
         if (target === inputRef.current) {
-          if (event.key !== "ArrowLeft" || inputRef.current.selectionStart !== 0 || inputRef.current.selectionEnd !== 0 || !buttons.length) return;
+          if (
+            event.key !== "ArrowLeft" ||
+            inputRef.current.selectionStart !== 0 ||
+            inputRef.current.selectionEnd !== 0 ||
+            !buttons.length
+          )
+            return;
           event.preventDefault();
           buttons[buttons.length - 1].focus();
         } else {
@@ -446,7 +746,7 @@ function CommaTagInput({
         }
       }}
     >
-      {items.map(item => (
+      {items.map((item) => (
         <span className="ejp-benefit-tag" key={item}>
           <span>{item}</span>
           <span
@@ -454,25 +754,32 @@ function CommaTagInput({
             className="ejp-benefit-tag-remove"
             tabIndex={0}
             aria-label={`Remove ${item}`}
-            onMouseDown={event => {
+            onMouseDown={(event) => {
               event.preventDefault();
               event.stopPropagation();
             }}
-            onClick={event => {
+            onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              onChange(items.filter(existing => existing !== item).join(", "));
+              onChange(items.filter((existing) => existing !== item).join(", "));
               inputRef.current?.focus();
             }}
-            onKeyDown={event => {
-              if (event.key === "Enter" || event.key === " " || event.key === "Backspace" || event.key === "Delete") {
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" ||
+                event.key === " " ||
+                event.key === "Backspace" ||
+                event.key === "Delete"
+              ) {
                 event.preventDefault();
                 event.stopPropagation();
-                onChange(items.filter(existing => existing !== item).join(", "));
+                onChange(items.filter((existing) => existing !== item).join(", "));
                 inputRef.current?.focus();
               }
             }}
-          >×</span>
+          >
+            ×
+          </span>
         </span>
       ))}
       <input
@@ -484,7 +791,7 @@ function CommaTagInput({
         required={required && items.length === 0 && !entry.trim()}
         value={entry}
         placeholder={items.length ? addMorePlaceholder : placeholder}
-        onChange={event => {
+        onChange={(event) => {
           const next = event.target.value;
           if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(next)) {
             commit(next);
@@ -497,7 +804,7 @@ function CommaTagInput({
             setEntry(next);
           }
         }}
-        onKeyDown={event => {
+        onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === ",") {
             event.preventDefault();
@@ -514,7 +821,8 @@ function CommaTagInput({
           if (
             event.key === "Backspace" &&
             items.length > 0 &&
-            (!entry || (event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0))
+            (!entry ||
+              (event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0))
           ) {
             event.preventDefault();
             onChange(items.slice(0, -1).join(", "));
@@ -531,11 +839,23 @@ function CommaTagInput({
 
 function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
   // Stored jobs can predate newer fields; never call string helpers on missing data.
-  const draft=Object.fromEntries(Object.entries(emptyJobDraft).map(([key,fallback])=>{
-    const value=rawDraft[key as keyof JobPostDraft];
-    return [key,typeof value==="string"?value:typeof value==="number"?String(value):fallback];
-  })) as JobPostDraft;
-  draft.customFields = Array.isArray(rawDraft.customFields) ? rawDraft.customFields.filter(field => field && typeof field.name === "string" && typeof field.value === "string").map(field => ({name:normalizeCustomFieldName(field.name),value:field.value.trim()})).filter(field => field.name || field.value) : [];
+  const draft = Object.fromEntries(
+    Object.entries(emptyJobDraft).map(([key, fallback]) => {
+      const value = rawDraft[key as keyof JobPostDraft];
+      return [
+        key,
+        typeof value === "string" ? value : typeof value === "number" ? String(value) : fallback,
+      ];
+    }),
+  ) as JobPostDraft;
+  draft.customFields = Array.isArray(rawDraft.customFields)
+    ? rawDraft.customFields
+        .filter(
+          (field) => field && typeof field.name === "string" && typeof field.value === "string",
+        )
+        .map((field) => ({ name: normalizeCustomFieldName(field.name), value: field.value.trim() }))
+        .filter((field) => field.name || field.value)
+    : [];
   return {
     jobTitle: draft.jobTitle.trim(),
     experienceYears: draft.experienceYears.trim(),
@@ -573,8 +893,8 @@ export default function EmployerJobPost({
   onViewAllJobs,
   onJobPosted,
 }: Props) {
-  const [guidedReady,setGuidedReady] = useState(!!editJob);
-  const [guidedComplete,setGuidedComplete] = useState(!!editJob);
+  const [guidedReady, setGuidedReady] = useState(!!editJob);
+  const [guidedComplete, setGuidedComplete] = useState(!!editJob);
   const [formResetNonce, setFormResetNonce] = useState(0);
   const [cloneSource, setCloneSource] = useState("");
   const [step, setStep] = useState<"form" | "preview" | "success">("form");
@@ -607,9 +927,9 @@ export default function EmployerJobPost({
       setCustomFieldNameDraft("");
       return;
     }
-    setDraft(current => {
+    setDraft((current) => {
       const existingIdx = current.customFields.findIndex(
-        item => item.name.toLowerCase() === normalized.toLowerCase(),
+        (item) => item.name.toLowerCase() === normalized.toLowerCase(),
       );
       if (existingIdx >= 0) {
         setFocusCustomIndex(existingIdx);
@@ -622,22 +942,38 @@ export default function EmployerJobPost({
     setCustomFieldNameDraft("");
     setAddingCustomField(false);
   }
-  const [benefitInput, setBenefitInput] = useState('');
+  const [benefitInput, setBenefitInput] = useState("");
   const benefits = parseBenefits(draft.benefits);
   function applyJob(job: PostedJobRecord) {
-    setGuidedComplete(true);setGuidedReady(true);
-    const next = trimDraft(job);setDraft(next);setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");setCloneSource(job.id);setStep("form");
+    setGuidedComplete(true);
+    setGuidedReady(true);
+    const next = trimDraft(job);
+    setDraft(next);
+    setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");
+    setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");
+    setCloneSource(job.id);
+    setStep("form");
   }
-  useEffect(()=>{if(editJob)applyJob(editJob);},[editJob?.id]);
+  useEffect(() => {
+    if (editJob) applyJob(editJob);
+  }, [editJob?.id]);
 
   function addBenefits(value: string) {
-    setDraft(current => ({ ...current, benefits: mergeBenefits(current.benefits, value) }));
-    setBenefitInput('');
+    setDraft((current) => ({ ...current, benefits: mergeBenefits(current.benefits, value) }));
+    setBenefitInput("");
   }
-  const [salaryMinimum, setSalaryMinimum] = useState(() => draft.salaryRange.match(/[\d,]+/g)?.[0] || '');
-  const [salaryMaximum, setSalaryMaximum] = useState(() => draft.salaryRange.match(/[\d,]+/g)?.[1] || '');
-  const salaryError = salaryMinimum && salaryMaximum && Number(salaryMinimum.replace(/,/g, '')) > Number(salaryMaximum.replace(/,/g, ''))
-    ? 'Maximum salary must be greater than or equal to minimum salary.' : '';
+  const [salaryMinimum, setSalaryMinimum] = useState(
+    () => draft.salaryRange.match(/[\d,]+/g)?.[0] || "",
+  );
+  const [salaryMaximum, setSalaryMaximum] = useState(
+    () => draft.salaryRange.match(/[\d,]+/g)?.[1] || "",
+  );
+  const salaryError =
+    salaryMinimum &&
+    salaryMaximum &&
+    Number(salaryMinimum.replace(/,/g, "")) > Number(salaryMaximum.replace(/,/g, ""))
+      ? "Maximum salary must be greater than or equal to minimum salary."
+      : "";
   const [lastPosted, setLastPosted] = useState<PostedJobRecord | null>(null);
 
   const locationOptions = useMemo(() => {
@@ -656,7 +992,7 @@ export default function EmployerJobPost({
   }, [sectorOptions, defaultSector]);
 
   function updateField<K extends keyof JobPostDraft>(key: K, value: JobPostDraft[K]) {
-    setDraft(current => ({ ...current, [key]: value }));
+    setDraft((current) => ({ ...current, [key]: value }));
   }
   const pakistanSelected = draft.country.trim().toLowerCase() === "pakistan";
 
@@ -670,8 +1006,10 @@ export default function EmployerJobPost({
       event.currentTarget.querySelector<HTMLInputElement>('[name="salaryMaximum"]')?.focus();
       return;
     }
-    setDraft(current => trimDraft({ ...current, benefits: mergeBenefits(current.benefits, benefitInput) }));
-    setBenefitInput('');
+    setDraft((current) =>
+      trimDraft({ ...current, benefits: mergeBenefits(current.benefits, benefitInput) }),
+    );
+    setBenefitInput("");
     setGuidedComplete(true);
     setStep("preview");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -683,31 +1021,39 @@ export default function EmployerJobPost({
   }
 
   const [posting, setPosting] = useState(false);
-  const [postError, setPostError] = useState('');
+  const [postError, setPostError] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
   async function handlePost() {
     if (posting) return;
-    setPosting(true); setPostError(''); setNeedsLogin(false);
+    setPosting(true);
+    setPostError("");
+    setNeedsLogin(false);
     try {
-    const clean = trimDraft(draft);
-    const record: PostedJobRecord = {
-      ...clean,
-      id: editJob?.id || (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `job-${Date.now()}`),
-      postedAt: editJob?.postedAt || new Date().toISOString(),
-      companyName: companyName.trim() || "HRwala Employer",
-      status: editJob?.status || "Open",
-      viewedApplicants: editJob?.viewedApplicants ?? 0,
-      newApplicants: editJob?.newApplicants ?? 0,
-    };
-    await onJobPosted(record);
-    sessionStorage.removeItem(draftKey);
-    setLastPosted(record);
-    setStep("success");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (error) { setNeedsLogin(error instanceof JobSessionExpiredError); setPostError(error instanceof Error ? error.message : 'Unable to publish your job.'); }
-    finally { setPosting(false); }
+      const clean = trimDraft(draft);
+      const record: PostedJobRecord = {
+        ...clean,
+        id:
+          editJob?.id ||
+          (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `job-${Date.now()}`),
+        postedAt: editJob?.postedAt || new Date().toISOString(),
+        companyName: companyName.trim() || "HRwala Employer",
+        status: editJob?.status || "Open",
+        viewedApplicants: editJob?.viewedApplicants ?? 0,
+        newApplicants: editJob?.newApplicants ?? 0,
+      };
+      await onJobPosted(record);
+      sessionStorage.removeItem(draftKey);
+      setLastPosted(record);
+      setStep("success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setNeedsLogin(error instanceof JobSessionExpiredError);
+      setPostError(error instanceof Error ? error.message : "Unable to publish your job.");
+    } finally {
+      setPosting(false);
+    }
   }
 
   function handleClearForm() {
@@ -723,7 +1069,7 @@ export default function EmployerJobPost({
     setSalaryMaximum("");
     setPostError("");
     setNeedsLogin(false);
-    setFormResetNonce(current => current + 1);
+    setFormResetNonce((current) => current + 1);
     setStep("form");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -733,18 +1079,25 @@ export default function EmployerJobPost({
   }
 
   function handleViewAllJobs() {
-    setCloneSource("");setGuidedComplete(false);setGuidedReady(false);
+    setCloneSource("");
+    setGuidedComplete(false);
+    setGuidedReady(false);
     setDraft(emptyJobDraft);
-    setBenefitInput('');
-    setSalaryMinimum(''); setSalaryMaximum('');
-    setFormResetNonce(current => current + 1);
+    setBenefitInput("");
+    setSalaryMinimum("");
+    setSalaryMaximum("");
+    setFormResetNonce((current) => current + 1);
     setStep("form");
     onViewAllJobs();
   }
 
   if (step === "preview") {
     const benefitItems = parseBenefits(draft.benefits);
-    const metaLine = [draft.industry, formatLocation(draft.location, draft.country), jobTypeLabel(draft.jobType)]
+    const metaLine = [
+      draft.industry,
+      formatLocation(draft.location, draft.country),
+      jobTypeLabel(draft.jobType),
+    ]
       .filter(Boolean)
       .join("  ·  ");
 
@@ -779,7 +1132,17 @@ export default function EmployerJobPost({
               <dt>Application deadline</dt>
               <dd>{formatTimeline(draft.timeline)}</dd>
             </div>
-            {draft.customFields.filter(field => field.name && field.value && customFieldCategory(field.name)==="details").map(field => <div className="ejp-detail-item" key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>)}
+            {draft.customFields
+              .filter(
+                (field) =>
+                  field.name && field.value && customFieldCategory(field.name) === "details",
+              )
+              .map((field) => (
+                <div className="ejp-detail-item" key={field.name}>
+                  <dt>{field.name}</dt>
+                  <dd>{field.value}</dd>
+                </div>
+              ))}
           </dl>
         </section>
 
@@ -816,8 +1179,23 @@ export default function EmployerJobPost({
               <dt>Age range</dt>
               <dd>{draft.ageRange || "Open to all ages"}</dd>
             </div>
-            {draft.maritalStatus && <div className="ejp-detail-item"><dt>Marital Status</dt><dd>{draft.maritalStatus}</dd></div>}
-            {draft.customFields.filter(field => field.name && field.value && customFieldCategory(field.name)==="requirements").map(field => <div className="ejp-detail-item" key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>)}
+            {draft.maritalStatus && (
+              <div className="ejp-detail-item">
+                <dt>Marital Status</dt>
+                <dd>{draft.maritalStatus}</dd>
+              </div>
+            )}
+            {draft.customFields
+              .filter(
+                (field) =>
+                  field.name && field.value && customFieldCategory(field.name) === "requirements",
+              )
+              .map((field) => (
+                <div className="ejp-detail-item" key={field.name}>
+                  <dt>{field.name}</dt>
+                  <dd>{field.value}</dd>
+                </div>
+              ))}
           </dl>
         </section>
 
@@ -828,13 +1206,23 @@ export default function EmployerJobPost({
               <dt>Salary Range</dt>
               <dd>{draft.salaryRange || "Not specified"}</dd>
             </div>
-            {draft.customFields.filter(field => field.name && field.value && customFieldCategory(field.name)==="compensation").map(field => <div className="ejp-detail-item" key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>)}
+            {draft.customFields
+              .filter(
+                (field) =>
+                  field.name && field.value && customFieldCategory(field.name) === "compensation",
+              )
+              .map((field) => (
+                <div className="ejp-detail-item" key={field.name}>
+                  <dt>{field.name}</dt>
+                  <dd>{field.value}</dd>
+                </div>
+              ))}
             <div className="ejp-detail-item ejp-detail-span-2">
               <dt>Benefits</dt>
               <dd>
                 {benefitItems.length > 0 ? (
                   <div className="ejp-benefit-list">
-                    {benefitItems.map(item => (
+                    {benefitItems.map((item) => (
                       <span key={item} className="ejp-benefit-pill">
                         {item}
                       </span>
@@ -850,17 +1238,28 @@ export default function EmployerJobPost({
 
         <section className="ejp-preview-section" aria-label="Role specifications">
           <h3>Role specifications</h3>
-          <div className="ejp-specs-copy"><RichResponsibilities html={draft.roleSpecs} /></div>
+          <div className="ejp-specs-copy">
+            <RichResponsibilities html={draft.roleSpecs} />
+          </div>
         </section>
 
         {postError && <p role="alert">{postError}</p>}
-        {needsLogin && <a className="ejp-primary-btn" href="/login?intent=post&next=job-post">Sign in to publish</a>}
+        {needsLogin && (
+          <a className="ejp-primary-btn" href="/login?intent=post&next=job-post">
+            Sign in to publish
+          </a>
+        )}
         <div className="ejp-preview-actions">
           <button type="button" className="ejp-outline-btn" onClick={handleBack}>
             Back
           </button>
-          <button type="button" className="ejp-primary-btn" onClick={() => void handlePost()} disabled={posting}>
-            {posting ? (editJob ? "Saving..." : "Publishing...") : (editJob ? "Update job" : "Post")}
+          <button
+            type="button"
+            className="ejp-primary-btn"
+            onClick={() => void handlePost()}
+            disabled={posting}
+          >
+            {posting ? (editJob ? "Saving..." : "Publishing...") : editJob ? "Update job" : "Post"}
           </button>
         </div>
       </section>
@@ -869,28 +1268,49 @@ export default function EmployerJobPost({
 
   if (step === "success") {
     const summaryLine = lastPosted
-      ? [lastPosted.jobTitle, formatLocation(lastPosted.location, lastPosted.country), jobTypeLabel(lastPosted.jobType)]
+      ? [
+          lastPosted.jobTitle,
+          formatLocation(lastPosted.location, lastPosted.country),
+          jobTypeLabel(lastPosted.jobType),
+        ]
           .filter(Boolean)
           .join(" · ")
       : "";
 
     return (
-      <section key="success" className="employer-job-post is-success" aria-label="Job Posted Confirmation">
+      <section
+        key="success"
+        className="employer-job-post is-success"
+        aria-label="Job Posted Confirmation"
+      >
         <div className="ejp-success-card" role="status" aria-live="polite">
           <div className="ejp-success-icon" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </div>
-          <h2>{editJob ? "Your job is updated successfully" : "Your job is posted successfully"}</h2>
+          <h2>
+            {editJob ? "Your job is updated successfully" : "Your job is posted successfully"}
+          </h2>
           {summaryLine ? <p className="ejp-success-meta">{summaryLine}</p> : null}
           <p className="ejp-success-note">
             Candidates can now view and apply to your job listing on HRwala.
           </p>
           <div className="ejp-success-actions">
-            {!editJob && <button type="button" className="ejp-primary-btn" onClick={handlePostAnother}>
-              Post another
-            </button>}
+            {!editJob && (
+              <button type="button" className="ejp-primary-btn" onClick={handlePostAnother}>
+                Post another
+              </button>
+            )}
             <button type="button" className="ejp-outline-btn" onClick={handleViewAllJobs}>
               View all jobs
             </button>
@@ -904,96 +1324,152 @@ export default function EmployerJobPost({
     <section key="form" className="employer-job-post is-form" aria-label="Post a Job">
       <div className="ejp-heading-row">
         <h2>{editJob ? "Edit job" : "HRwala AI Job Post"}</h2>
-        {!editJob && <div className="ejp-clone-select">
-          <SearchableSelect name="cloneJob" label="Clone a Job" value={cloneSource}
-            options={jobs.map(job=>({value:job.id,label:`${job.jobTitle}${job.location ? ` - ${job.location}` : ''} - ${job.status}`}))}
-            placeholder="Clone a Job" allowCustom={false} portalMenu
-            disabled={!jobs.length} onChange={id=>{const job=jobs.find(item=>item.id===id);if(job)applyJob(job);}} />
-          {!jobs.length && <small>No jobs available to clone</small>}
-        </div>}
+        {!editJob && (
+          <div className="ejp-clone-select">
+            <SearchableSelect
+              name="cloneJob"
+              label="Clone a Job"
+              value={cloneSource}
+              options={jobs.map((job) => ({
+                value: job.id,
+                label: `${job.jobTitle}${job.location ? ` - ${job.location}` : ""} - ${job.status}`,
+              }))}
+              placeholder="Clone a Job"
+              allowCustom={false}
+              portalMenu
+              disabled={!jobs.length}
+              onChange={(id) => {
+                const job = jobs.find((item) => item.id === id);
+                if (job) applyJob(job);
+              }}
+            />
+            {!jobs.length && <small>No jobs available to clone</small>}
+          </div>
+        )}
       </div>
-      <form key={formResetNonce} className="ejp-form-card" onSubmit={handleCreate} onSubmitCapture={event=>{if(!guidedReady){event.preventDefault();event.stopPropagation();}}}>
-        <GuidedJobFields key={formResetNonce} complete={guidedComplete} onReady={setGuidedReady} after={
-          <>
-            {draft.customFields.map((field, customIdx) => field.name.trim() ? (
-              <div className="ejp-field ejp-custom-field-item" key={`${field.name}-${customIdx}`}>
-                <div className="ejp-custom-field-head">
-                  <label className="ejp-custom-field-label" htmlFor={`ejp-custom-val-${customIdx}`}>{field.name}</label>
+      <form
+        key={formResetNonce}
+        className="ejp-form-card"
+        onSubmit={handleCreate}
+        onSubmitCapture={(event) => {
+          if (!guidedReady) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+      >
+        <GuidedJobFields
+          key={formResetNonce}
+          complete={guidedComplete}
+          onReady={setGuidedReady}
+          after={
+            <>
+              {draft.customFields.map((field, customIdx) =>
+                field.name.trim() ? (
+                  <div
+                    className="ejp-field ejp-custom-field-item"
+                    key={`${field.name}-${customIdx}`}
+                  >
+                    <div className="ejp-custom-field-head">
+                      <label
+                        className="ejp-custom-field-label"
+                        htmlFor={`ejp-custom-val-${customIdx}`}
+                      >
+                        {field.name}
+                      </label>
+                      <button
+                        type="button"
+                        className="ejp-remove-custom-field"
+                        aria-label={`Remove ${field.name}`}
+                        title={`Remove ${field.name}`}
+                        onClick={() =>
+                          updateField(
+                            "customFields",
+                            draft.customFields.filter((_, idx) => idx !== customIdx),
+                          )
+                        }
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <input
+                      id={`ejp-custom-val-${customIdx}`}
+                      ref={(el) => {
+                        customValueRefs.current[customIdx] = el;
+                      }}
+                      type="text"
+                      maxLength={500}
+                      spellCheck
+                      autoCorrect="on"
+                      placeholder={`Enter ${field.name.toLowerCase()}`}
+                      value={field.value}
+                      onChange={(event) =>
+                        updateField(
+                          "customFields",
+                          draft.customFields.map((item, idx) =>
+                            idx === customIdx ? { ...item, value: event.target.value } : item,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                ) : null,
+              )}
+              <div
+                className={`ejp-custom-field-slot${addingCustomField ? " is-naming" : ""}`}
+                key={`slot-${draft.customFields.length}-${addingCustomField ? "input" : "btn"}`}
+              >
+                {!addingCustomField ? (
                   <button
                     type="button"
-                    className="ejp-remove-custom-field"
-                    aria-label={`Remove ${field.name}`}
-                    title={`Remove ${field.name}`}
-                    onClick={() => updateField("customFields", draft.customFields.filter((_, idx) => idx !== customIdx))}
-                  >×</button>
-                </div>
-                <input
-                  id={`ejp-custom-val-${customIdx}`}
-                  ref={el => { customValueRefs.current[customIdx] = el; }}
-                  type="text"
-                  maxLength={500}
-                  spellCheck
-                  autoCorrect="on"
-                  placeholder={`Enter ${field.name.toLowerCase()}`}
-                  value={field.value}
-                  onChange={event => updateField(
-                    "customFields",
-                    draft.customFields.map((item, idx) => idx === customIdx ? { ...item, value: event.target.value } : item),
-                  )}
-                />
-              </div>
-            ) : null)}
-            <div className={`ejp-custom-field-slot${addingCustomField ? " is-naming" : ""}`} key={`slot-${draft.customFields.length}-${addingCustomField ? "input" : "btn"}`}>
-              {!addingCustomField ? (
-                <button
-                  type="button"
-                  className="ejp-add-custom-field"
-                  onClick={() => {
-                    setCustomFieldNameDraft("");
-                    setAddingCustomField(true);
-                  }}
-                >
-                  Add custom field
-                </button>
-              ) : (
-                <input
-                  ref={customNameInputRef}
-                  type="text"
-                  className="ejp-custom-name-input"
-                  maxLength={60}
-                  spellCheck
-                  autoCorrect="on"
-                  autoCapitalize="words"
-                  aria-label="Enter custom field name"
-                  placeholder="Enter custom field name"
-                  value={customFieldNameDraft}
-                  onChange={event => setCustomFieldNameDraft(event.target.value)}
-                  onKeyDown={event => {
-                    if (event.nativeEvent.isComposing) return;
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      event.stopPropagation();
+                    className="ejp-add-custom-field"
+                    onClick={() => {
+                      setCustomFieldNameDraft("");
+                      setAddingCustomField(true);
+                    }}
+                  >
+                    Add custom field
+                  </button>
+                ) : (
+                  <input
+                    ref={customNameInputRef}
+                    type="text"
+                    className="ejp-custom-name-input"
+                    maxLength={60}
+                    spellCheck
+                    autoCorrect="on"
+                    autoCapitalize="words"
+                    aria-label="Enter custom field name"
+                    placeholder="Enter custom field name"
+                    value={customFieldNameDraft}
+                    onChange={(event) => setCustomFieldNameDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.nativeEvent.isComposing) return;
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (customFieldNameDraft.trim()) {
+                          commitCustomFieldName(customFieldNameDraft);
+                        }
+                      } else if (event.key === "Escape") {
+                        event.preventDefault();
+                        setCustomFieldNameDraft("");
+                        setAddingCustomField(false);
+                      }
+                    }}
+                    onBlur={() => {
                       if (customFieldNameDraft.trim()) {
                         commitCustomFieldName(customFieldNameDraft);
+                      } else {
+                        setAddingCustomField(false);
                       }
-                    } else if (event.key === "Escape") {
-                      event.preventDefault();
-                      setCustomFieldNameDraft("");
-                      setAddingCustomField(false);
-                    }
-                  }}
-                  onBlur={() => {
-                    if (customFieldNameDraft.trim()) {
-                      commitCustomFieldName(customFieldNameDraft);
-                    } else {
-                      setAddingCustomField(false);
-                    }
-                  }}
-                />
-              )}
-            </div>
-          </>
-        }>
+                    }}
+                  />
+                )}
+              </div>
+            </>
+          }
+        >
           <label className="ejp-field">
             <span>Job Title</span>
             <input
@@ -1002,13 +1478,14 @@ export default function EmployerJobPost({
               value={draft.jobTitle}
               placeholder="Enter the job title"
               required
-              onChange={event => updateField("jobTitle", event.target.value)}
+              onChange={(event) => updateField("jobTitle", event.target.value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Experience Required</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="experienceYears"
               label="Experience Required"
               value={draft.experienceYears}
@@ -1016,13 +1493,14 @@ export default function EmployerJobPost({
               placeholder="Select or type required experience"
               required
               customLabel="experience"
-              onChange={value => updateField("experienceYears", value)}
+              onChange={(value) => updateField("experienceYears", value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Education</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="education"
               label="Education"
               value={draft.education}
@@ -1030,92 +1508,169 @@ export default function EmployerJobPost({
               placeholder="Select or type minimum qualification"
               required
               customLabel="qualification"
-              onChange={value => updateField("education", value)}
+              onChange={(value) => updateField("education", value)}
             />
           </label>
 
           <fieldset className="ejp-field ejp-span-2 ejp-benefits-field">
             <legend>Benefits</legend>
-            <div className="ejp-benefits-input" onClick={() => document.getElementById('ejp-benefit-entry')?.focus()}>
-              {benefits.map(benefit => <span className="ejp-benefit-tag" key={benefit}>
-                <span>{benefit}</span>
-                <span
-                  role="button"
-                  className="ejp-benefit-tag-remove"
-                  tabIndex={0}
-                  aria-label={`Remove ${benefit}`}
-                  onMouseDown={event => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                  }}
-                  onClick={event => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }));
-                    document.getElementById('ejp-benefit-entry')?.focus();
-                  }}
-                  onKeyDown={event => {
-                    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Backspace' || event.key === 'Delete') {
+            <div
+              className="ejp-benefits-input"
+              onClick={() => document.getElementById("ejp-benefit-entry")?.focus()}
+            >
+              {benefits.map((benefit) => (
+                <span className="ejp-benefit-tag" key={benefit}>
+                  <span>{benefit}</span>
+                  <span
+                    role="button"
+                    className="ejp-benefit-tag-remove"
+                    tabIndex={0}
+                    aria-label={`Remove ${benefit}`}
+                    onMouseDown={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
-                      setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).filter(item => item !== benefit).join(', ') }));
-                      document.getElementById('ejp-benefit-entry')?.focus();
-                    }
-                  }}
-                >×</span>
-              </span>)}
-              <input id="ejp-benefit-entry" type="text" name="benefitEntry" aria-label="Add a benefit" aria-describedby="ejp-benefit-help" value={benefitInput} placeholder={benefits.length ? 'Add another benefit' : 'Type a benefit and press comma (,)'} onChange={event => {
-                const value = event.target.value;
-                if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(value)) {
-                  addBenefits(value);
-                } else if (!(event.nativeEvent as InputEvent).isComposing && value.includes(',')) {
-                  const parts = value.split(',');
-                  const tail = parts.pop() ?? '';
-                  addBenefits(parts.join(','));
-                  setBenefitInput(tail.trimStart());
-                } else {
-                  setBenefitInput(value);
+                    }}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setDraft((current) => ({
+                        ...current,
+                        benefits: parseBenefits(current.benefits)
+                          .filter((item) => item !== benefit)
+                          .join(", "),
+                      }));
+                      document.getElementById("ejp-benefit-entry")?.focus();
+                    }}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === "Enter" ||
+                        event.key === " " ||
+                        event.key === "Backspace" ||
+                        event.key === "Delete"
+                      ) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setDraft((current) => ({
+                          ...current,
+                          benefits: parseBenefits(current.benefits)
+                            .filter((item) => item !== benefit)
+                            .join(", "),
+                        }));
+                        document.getElementById("ejp-benefit-entry")?.focus();
+                      }
+                    }}
+                  >
+                    ×
+                  </span>
+                </span>
+              ))}
+              <input
+                id="ejp-benefit-entry"
+                type="text"
+                name="benefitEntry"
+                aria-label="Add a benefit"
+                aria-describedby="ejp-benefit-help"
+                value={benefitInput}
+                placeholder={
+                  benefits.length ? "Add another benefit" : "Type a benefit and press comma (,)"
                 }
-              }} onKeyDown={event => {
-                if (event.nativeEvent.isComposing) return;
-                if (event.key === ',' || event.key === 'Enter') {
-                  event.preventDefault(); addBenefits(benefitInput);
-                  return;
-                }
-                if (
-                  event.key === 'Backspace' &&
-                  benefits.length > 0 &&
-                  (!benefitInput || (event.currentTarget.selectionStart === 0 && event.currentTarget.selectionEnd === 0))
-                ) {
-                  event.preventDefault();
-                  setDraft(current => ({ ...current, benefits: parseBenefits(current.benefits).slice(0, -1).join(', ') }));
-                }
-              }} onBlur={() => { if (benefitInput.trim()) addBenefits(benefitInput); }} />
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (!(event.nativeEvent as InputEvent).isComposing && /,$/.test(value)) {
+                    addBenefits(value);
+                  } else if (
+                    !(event.nativeEvent as InputEvent).isComposing &&
+                    value.includes(",")
+                  ) {
+                    const parts = value.split(",");
+                    const tail = parts.pop() ?? "";
+                    addBenefits(parts.join(","));
+                    setBenefitInput(tail.trimStart());
+                  } else {
+                    setBenefitInput(value);
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing) return;
+                  if (event.key === "," || event.key === "Enter") {
+                    event.preventDefault();
+                    addBenefits(benefitInput);
+                    return;
+                  }
+                  if (
+                    event.key === "Backspace" &&
+                    benefits.length > 0 &&
+                    (!benefitInput ||
+                      (event.currentTarget.selectionStart === 0 &&
+                        event.currentTarget.selectionEnd === 0))
+                  ) {
+                    event.preventDefault();
+                    setDraft((current) => ({
+                      ...current,
+                      benefits: parseBenefits(current.benefits).slice(0, -1).join(", "),
+                    }));
+                  }
+                }}
+                onBlur={() => {
+                  if (benefitInput.trim()) addBenefits(benefitInput);
+                }}
+              />
               <input type="hidden" name="benefits" value={draft.benefits} />
             </div>
-            <small id="ejp-benefit-help" className="ejp-benefit-help">Comma (,) or Enter to add a benefit</small>
+            <small id="ejp-benefit-help" className="ejp-benefit-help">
+              Comma (,) or Enter to add a benefit
+            </small>
           </fieldset>
 
           <fieldset className="ejp-field ejp-salary-field">
             <legend>Salary Range (PKR / month)</legend>
             <div className="ejp-salary-inputs">
-              <input type="text" name="salaryMinimum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMinimum} placeholder="Minimum" aria-label="Minimum monthly salary (PKR)" required={!salaryMaximum} onChange={event => {
-                const value = formatSalaryAmount(event.target.value);
-                setSalaryMinimum(value);
-                updateField('salaryRange', monthlySalary(value, salaryMaximum));
-              }} />
-              <input type="text" name="salaryMaximum" inputMode="numeric" pattern="[1-9][0-9,]*" title="Enter a monthly salary greater than zero." value={salaryMaximum} placeholder="Maximum" aria-label="Maximum monthly salary (PKR)" aria-invalid={!!salaryError} aria-describedby={salaryError ? 'ejp-salary-error' : undefined} required={!salaryMinimum} onChange={event => {
-                const value = formatSalaryAmount(event.target.value);
-                setSalaryMaximum(value);
-                updateField('salaryRange', monthlySalary(salaryMinimum, value));
-              }} />
+              <input
+                type="text"
+                name="salaryMinimum"
+                inputMode="numeric"
+                pattern="[1-9][0-9,]*"
+                title="Enter a monthly salary greater than zero."
+                value={salaryMinimum}
+                placeholder="Minimum"
+                aria-label="Minimum monthly salary (PKR)"
+                required={!salaryMaximum}
+                onChange={(event) => {
+                  const value = formatSalaryAmount(event.target.value);
+                  setSalaryMinimum(value);
+                  updateField("salaryRange", monthlySalary(value, salaryMaximum));
+                }}
+              />
+              <input
+                type="text"
+                name="salaryMaximum"
+                inputMode="numeric"
+                pattern="[1-9][0-9,]*"
+                title="Enter a monthly salary greater than zero."
+                value={salaryMaximum}
+                placeholder="Maximum"
+                aria-label="Maximum monthly salary (PKR)"
+                aria-invalid={!!salaryError}
+                aria-describedby={salaryError ? "ejp-salary-error" : undefined}
+                required={!salaryMinimum}
+                onChange={(event) => {
+                  const value = formatSalaryAmount(event.target.value);
+                  setSalaryMaximum(value);
+                  updateField("salaryRange", monthlySalary(salaryMinimum, value));
+                }}
+              />
             </div>
-            {salaryError && <small className="ejp-field-error" id="ejp-salary-error" role="alert">{salaryError}</small>}
+            {salaryError && (
+              <small className="ejp-field-error" id="ejp-salary-error" role="alert">
+                {salaryError}
+              </small>
+            )}
           </fieldset>
 
           <label className="ejp-field">
             <span>Job Level</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="jobLevel"
               label="Job Level"
               value={draft.jobLevel}
@@ -1123,7 +1678,7 @@ export default function EmployerJobPost({
               placeholder="Select or type job level"
               required
               customLabel="job level"
-              onChange={value => updateField("jobLevel", value)}
+              onChange={(value) => updateField("jobLevel", value)}
             />
           </label>
 
@@ -1135,7 +1690,7 @@ export default function EmployerJobPost({
               value={draft.certification}
               placeholder="Certifications, separated by commas"
               addMorePlaceholder="Add another certification"
-              onChange={value => updateField("certification", value)}
+              onChange={(value) => updateField("certification", value)}
             />
           </div>
 
@@ -1148,7 +1703,7 @@ export default function EmployerJobPost({
               placeholder="Skills, separated by commas"
               addMorePlaceholder="Add another skill"
               required
-              onChange={value => updateField("skills", value)}
+              onChange={(value) => updateField("skills", value)}
             />
           </div>
 
@@ -1160,13 +1715,14 @@ export default function EmployerJobPost({
               value={draft.technicalSkills}
               placeholder="Expertise, separated by commas"
               addMorePlaceholder="Add another expertise"
-              onChange={value => updateField("technicalSkills", value)}
+              onChange={(value) => updateField("technicalSkills", value)}
             />
           </div>
 
           <label className="ejp-field">
             <span>Country</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="country"
               label="Country"
               value={draft.country}
@@ -1175,8 +1731,8 @@ export default function EmployerJobPost({
               required
               autoComplete="country-name"
               customLabel="country"
-              onChange={country => {
-                setDraft(current => ({
+              onChange={(country) => {
+                setDraft((current) => ({
                   ...current,
                   country,
                   location: current.location,
@@ -1187,7 +1743,8 @@ export default function EmployerJobPost({
 
           <label className="ejp-field">
             <span>City</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="location"
               label="City"
               value={draft.location}
@@ -1196,13 +1753,14 @@ export default function EmployerJobPost({
               required={pakistanSelected}
 
               customLabel="city"
-              onChange={value => updateField("location", value)}
+              onChange={(value) => updateField("location", value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Industry</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="industry"
               label="Industry"
               value={draft.industry}
@@ -1210,13 +1768,14 @@ export default function EmployerJobPost({
               placeholder="Select or type industry"
               required
               customLabel="industry"
-              onChange={value => updateField("industry", value)}
+              onChange={(value) => updateField("industry", value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Job Type</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="jobType"
               label="Job Type"
               value={draft.jobType}
@@ -1224,26 +1783,28 @@ export default function EmployerJobPost({
               placeholder="Select or type job type"
               required
               customLabel="job type"
-              onChange={value => updateField("jobType", value)}
+              onChange={(value) => updateField("jobType", value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Work Mode</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="workMode"
               label="Work Mode"
               value={draft.workMode}
               options={["On-site", "Hybrid", "Remote"]}
               placeholder="Select work mode"
               required
-              onChange={value => updateField("workMode", value)}
+              onChange={(value) => updateField("workMode", value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Reporting to</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="reportingTo"
               label="Reporting to"
               value={draft.reportingTo}
@@ -1251,7 +1812,7 @@ export default function EmployerJobPost({
               placeholder="Supervisor's role"
               allowEmptyOption="Not specified"
               customLabel="supervisor's role"
-              onChange={value => updateField("reportingTo", value)}
+              onChange={(value) => updateField("reportingTo", value)}
             />
           </label>
 
@@ -1267,47 +1828,74 @@ export default function EmployerJobPost({
               value={draft.vacancies}
               placeholder="Enter number of openings"
               required
-              onChange={event => updateField("vacancies", event.target.value)}
+              onChange={(event) => updateField("vacancies", event.target.value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Age range</span>
-            <SearchableSelect portalMenu
+            <SearchableSelect
+              portalMenu
               name="ageRange"
               label="Age range"
               value={draft.ageRange}
               options={ageRangeOptions}
               placeholder="Select or type age range"
               customLabel="age range"
-              onChange={value => updateField("ageRange", value)}
+              onChange={(value) => updateField("ageRange", value)}
             />
           </label>
 
           <label className="ejp-field">
             <span>Marital Status</span>
-            <SearchableSelect portalMenu name="maritalStatus" label="Marital Status" value={draft.maritalStatus || ""}
-              options={['Any marital status', 'Divorced', 'Married', 'Single', 'Widowed']}
-              placeholder="Select marital status" allowEmptyOption="Not specified" customLabel="marital status"
-              onChange={value=>updateField('maritalStatus',value)} />
+            <SearchableSelect
+              portalMenu
+              name="maritalStatus"
+              label="Marital Status"
+              value={draft.maritalStatus || ""}
+              options={["Any marital status", "Divorced", "Married", "Single", "Widowed"]}
+              placeholder="Select marital status"
+              allowEmptyOption="Not specified"
+              customLabel="marital status"
+              onChange={(value) => updateField("maritalStatus", value)}
+            />
           </label>
           <label className="ejp-field">
             <span>Application Deadline</span>
-            <ThemeDatePicker name="timeline" label="Application Deadline" min={localToday()}
-              value={draft.timeline} required onChange={value => updateField("timeline", value)} />
+            <ThemeDatePicker
+              name="timeline"
+              label="Application Deadline"
+              min={localToday()}
+              value={draft.timeline}
+              required
+              onChange={(value) => updateField("timeline", value)}
+            />
           </label>
 
-          <div className="ejp-field ejp-span-full"><ResponsibilitiesEditor name="roleSpecs" label="Role Description" guidance="" value={draft.roleSpecs} maxChars={5000} required placeholder="Describe the role, key responsibilities and requirements." onChange={value => updateField("roleSpecs", value)} /></div>
+          <div className="ejp-field ejp-span-full">
+            <ResponsibilitiesEditor
+              name="roleSpecs"
+              label="Role Description"
+              guidance=""
+              value={draft.roleSpecs}
+              maxChars={5000}
+              required
+              placeholder="Describe the role, key responsibilities and requirements."
+              onChange={(value) => updateField("roleSpecs", value)}
+            />
+          </div>
         </GuidedJobFields>
 
-        {guidedReady && <div className="ejp-form-actions">
-          <button type="button" className="ejp-outline-btn" onClick={handleClearForm}>
-            Clear
-          </button>
-          <button type="submit" className="ejp-primary-btn">
-            {editJob ? "Review changes" : "Create"}
-          </button>
-        </div>}
+        {guidedReady && (
+          <div className="ejp-form-actions">
+            <button type="button" className="ejp-outline-btn" onClick={handleClearForm}>
+              Clear
+            </button>
+            <button type="submit" className="ejp-primary-btn">
+              {editJob ? "Review changes" : "Create"}
+            </button>
+          </div>
+        )}
       </form>
     </section>
   );

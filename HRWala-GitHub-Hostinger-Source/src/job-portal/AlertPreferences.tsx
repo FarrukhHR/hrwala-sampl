@@ -79,9 +79,22 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
       >
         <header>
           <div className="job-alert-heading">
-            <svg className="job-alert-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" strokeLinejoin="round"/><path d="M10 21h4M12 2V1" strokeLinecap="round"/></svg>
-            <div><h2 id="alert-preferences-title">Set job alert</h2>
-              <p id="alert-preferences-description">Choose the roles and locations that interest you.</p>
+            <svg
+              className="job-alert-heading-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" strokeLinejoin="round" />
+              <path d="M10 21h4M12 2V1" strokeLinecap="round" />
+            </svg>
+            <div>
+              <h2 id="alert-preferences-title">Set job alert</h2>
+              <p id="alert-preferences-description">
+                Choose the roles and locations that interest you.
+              </p>
             </div>
           </div>
           <button type="button" disabled={busy} onClick={onClose} aria-label="Close alert settings">
@@ -114,34 +127,67 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
               ].map(([key, label]) => (
                 <label key={key} className={key === "keywords" ? "job-alert-keywords" : undefined}>
                   {label}
-                  {key === 'country' ? <CountrySelect value={rule.country} onChange={value => field('country', value)} filter /> : <input
-                    type={key.includes("Salary") ? "number" : "text"}
-                    min="0"
-                    placeholder={key === "keywords" ? "e.g. HR Manager, Recruitment" : key === "city" ? "Any city" : "No limit"}
-                    value={String(rule[key as keyof AlertRule])}
-                    onChange={(e) => field(key as keyof AlertRule, e.target.value)}
-                  />}
+                  {key === "country" ? (
+                    <CountrySelect
+                      value={rule.country}
+                      onChange={(value) => field("country", value)}
+                      filter
+                    />
+                  ) : (
+                    <input
+                      type={key.includes("Salary") ? "number" : "text"}
+                      min="0"
+                      placeholder={
+                        key === "keywords"
+                          ? "e.g. HR Manager, Recruitment"
+                          : key === "city"
+                            ? "Any city"
+                            : "No limit"
+                      }
+                      value={String(rule[key as keyof AlertRule])}
+                      onChange={(e) => field(key as keyof AlertRule, e.target.value)}
+                    />
+                  )}
                 </label>
               ))}
               <label>
                 Job type
-                <SearchableSelect label="Job type" value={rule.jobType} onChange={value => field("jobType", value)}
+                <SearchableSelect
+                  label="Job type"
+                  value={rule.jobType}
+                  onChange={(value) => field("jobType", value)}
                   options={["Full-time", "Part-time", "Contract", "Internship", "Remote"]}
-                  placeholder="Any job type" allowEmptyOption="Any job type" allowCustom={false}
-                  disabled={!ready || busy} className="job-alert-dropdown-up" />
+                  placeholder="Any job type"
+                  allowEmptyOption="Any job type"
+                  allowCustom={false}
+                  disabled={!ready || busy}
+                  className="job-alert-dropdown-up"
+                />
               </label>
               <label>
                 Frequency
-                <SearchableSelect label="Alert frequency" value={rule.frequency} onChange={value => field("frequency", value)}
-                  options={["Daily", "Weekly"]} placeholder="Choose frequency" allowCustom={false} required
-                  disabled={!ready || busy} className="job-alert-dropdown-up" />
+                <SearchableSelect
+                  label="Alert frequency"
+                  value={rule.frequency}
+                  onChange={(value) => field("frequency", value)}
+                  options={["Daily", "Weekly"]}
+                  placeholder="Choose frequency"
+                  allowCustom={false}
+                  required
+                  disabled={!ready || busy}
+                  className="job-alert-dropdown-up"
+                />
               </label>
             </div>
           </fieldset>
           {error && <p role="alert">{error}</p>}
           <footer className="job-alert-footer">
-            <button type="button" className="job-alert-cancel" disabled={busy} onClick={onClose}>Cancel</button>
-            <button type="submit" disabled={!ready || busy}>{busy ? "Saving..." : "Save alert"}</button>
+            <button type="button" className="job-alert-cancel" disabled={busy} onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" disabled={!ready || busy}>
+              {busy ? "Saving..." : "Save alert"}
+            </button>
           </footer>
         </form>
       </section>

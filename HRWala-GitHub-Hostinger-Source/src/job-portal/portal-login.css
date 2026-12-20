@@ -111,7 +111,8 @@
 
 .portal-login-content h1 {
   margin: 0;
-  font: 800 clamp(30px, 3.15vw, 45px)/1.45 PortalPoppins,
+  font:
+    800 clamp(30px, 3.15vw, 45px)/1.45 PortalPoppins,
     sans-serif;
   letter-spacing: -1.35px;
   white-space: nowrap;
@@ -142,7 +143,8 @@
 
 .portal-login-form h2 {
   margin: 0;
-  font: 800 26px/1.3 PortalPoppins,
+  font:
+    800 26px/1.3 PortalPoppins,
     sans-serif;
   letter-spacing: -0.68px;
 }
@@ -191,8 +193,14 @@
   padding-right: 65px;
   border-color: #cbd7e7;
 }
-.portal-login-password input.has-login-error{border:1.5px solid #d92d20!important;box-shadow:0 0 0 3px rgba(217,45,32,.12)}
-.portal-login-password input.has-login-error:focus{border-color:#d92d20!important;outline-color:#d92d20}
+.portal-login-password input.has-login-error {
+  border: 1.5px solid #d92d20 !important;
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.12);
+}
+.portal-login-password input.has-login-error:focus {
+  border-color: #d92d20 !important;
+  outline-color: #d92d20;
+}
 
 .portal-login-password button {
   position: absolute;
@@ -259,7 +267,8 @@
   width: 100%;
   height: 42px;
   border-radius: 9px;
-  font: 700 14px PortalPoppins,
+  font:
+    700 14px PortalPoppins,
     sans-serif !important;
 }
 
@@ -373,7 +382,10 @@
   color: #0144ab;
   cursor: pointer;
   text-align: center;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .portal-cv-upload.is-uploaded {
@@ -450,13 +462,13 @@
   line-height: 16px;
   white-space: nowrap;
 }
-.portal-cv-upload strong .portal-cv-required{
-  display:inline;
-  margin:0;
-  color:#d92d20;
-  font-size:inherit;
-  line-height:inherit;
-  vertical-align:baseline;
+.portal-cv-upload strong .portal-cv-required {
+  display: inline;
+  margin: 0;
+  color: #d92d20;
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
 }
 
 .portal-signup-form.is-employer .portal-signup-contact {
@@ -604,8 +616,6 @@
     gap: 14px;
   }
 }
-
-
 
 /* Match reference desktop composition while fitting comfortably in one viewport with zero default scrollbar. */
 @media (min-width: 901px) {
@@ -772,101 +782,472 @@
     font-size: 12px;
     line-height: 1.35;
   }
-
 }
 
-
-
-.portal-signup-form .portal-cv-notice { color: #596579; text-align: left; }
+.portal-signup-form .portal-cv-notice {
+  color: #596579;
+  text-align: left;
+}
 
 /* Give signup text the full mobile field width instead of squeezing it beside CV upload. */
 
-@media(min-width:601px) and (max-width:900px){
-  .portal-signup-contact{grid-template-columns:minmax(0,1fr);gap:0}
-  .portal-signup-form .portal-login-field{font-size:12px}
-  .portal-signup-form .portal-login-field input{font-size:12px}
-  .portal-signup-form h2{font-size:21px;white-space:normal}
-  .portal-cv-upload{margin:0 0 12px;padding:10px;flex-direction:row;gap:8px;flex-wrap:wrap}
-  .portal-cv-upload img{margin:0;width:20px;height:21px}
-  .portal-cv-upload strong{font-size:12px}
-  .portal-cv-upload span{margin:0;font-size:10px;white-space:normal}
+@media (min-width: 601px) and (max-width: 900px) {
+  .portal-signup-contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .portal-signup-form .portal-login-field {
+    font-size: 12px;
+  }
+  .portal-signup-form .portal-login-field input {
+    font-size: 12px;
+  }
+  .portal-signup-form h2 {
+    font-size: 21px;
+    white-space: normal;
+  }
+  .portal-cv-upload {
+    margin: 0 0 12px;
+    padding: 10px;
+    flex-direction: row;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .portal-cv-upload img {
+    margin: 0;
+    width: 20px;
+    height: 21px;
+  }
+  .portal-cv-upload strong {
+    font-size: 12px;
+  }
+  .portal-cv-upload span {
+    margin: 0;
+    font-size: 10px;
+    white-space: normal;
+  }
 }
 
 /* Keep the mobile heading and form together as one centered group. */
-@media(max-width:600px){
-  .portal-login-page{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:12px}
-  .portal-login-page .portal-login-main{display:flex;flex:1;flex-direction:column;justify-content:flex-start;min-height:0;height:auto;margin:0 12px;border-radius:26px}
-  .portal-login-page .portal-login-photo{display:none}
-  .portal-login-page .portal-login-content{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;width:100%;padding:18px 10px}
-  .portal-login-page .portal-login-content h1{width:100%;max-width:400px;margin:0;font-size:clamp(22px,6.2vw,28px);line-height:1.25;letter-spacing:-.6px;text-align:center;white-space:normal;text-wrap:balance}
-  .portal-login-page .portal-login-tagline{display:none}
-  .portal-login-page .portal-login-form{width:100%;max-width:400px;min-height:0;margin:0;padding:16px 16px;border-radius:18px}
-  .portal-login-page .portal-login-form h2{margin:0;font-size:clamp(20px,5.5vw,23px);line-height:1.3;letter-spacing:-.4px;text-align:center;white-space:normal;text-wrap:balance}
-  .portal-login-page .portal-login-intro{display:block;margin:4px 0 12px;font-size:12px;line-height:1.4;text-align:center}
-  .portal-login-page .portal-login-field{gap:4px;margin-bottom:10px;font-size:13px;line-height:1.35}
-  .portal-login-page .portal-login-field input{min-width:0;width:100%;height:42px;padding:0 12px;font-size:14px;letter-spacing:0}
-  .portal-login-page .portal-login-field input::placeholder{font-size:13px}
-  .portal-login-page .portal-login-password{display:block;width:100%}
-  .portal-login-page .portal-login-password input{padding-right:64px}
-  .portal-login-page .portal-login-password button{position:absolute;top:50%;right:6px;display:grid;place-items:center;min-width:0;width:48px;height:44px;padding:0;transform:translateY(-50%);font-size:12px;line-height:1;white-space:nowrap}
-  .portal-login-page .portal-signup-contact{display:flex;flex-direction:column;gap:0;margin:0}
-  .portal-login-page .portal-signup-fields{width:100%;min-width:0}
-  .portal-login-page .portal-cv-upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:82px;margin:0 0 10px;padding:10px;text-align:center}
-  .portal-login-page .portal-cv-upload img{display:block;flex-shrink:0;width:24px;height:25px;margin:0}
-  .portal-login-page .portal-cv-upload strong{margin:0;font-size:14px;line-height:20px;text-align:center}
-  .portal-login-page .portal-cv-upload span{margin:0;font-size:12px;line-height:18px;white-space:normal;text-align:center}
-  .portal-login-page .portal-cv-upload:focus-within{outline:2px solid #0b57d0;outline-offset:2px}
-  .portal-login-page .portal-signup-terms{align-items:flex-start;gap:8px;margin:2px 0 16px;font-size:12px;line-height:1.5}
-  .portal-login-page .portal-signup-terms input{width:18px;height:18px;margin-top:1px}
-  .portal-login-page .portal-login-options{height:auto;min-height:24px;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-  .portal-login-page .portal-login-options label,.portal-login-page .portal-login-options button{font-size:12px;line-height:1.5}
-  .portal-login-page .portal-login-submit,.portal-login-page .portal-login-google{height:46px;font-size:14px!important}
-  .portal-login-page .portal-login-google{margin-top:12px}
-  .portal-login-page .portal-login-switch{margin-top:14px;font-size:12px;line-height:1.6;text-align:center}
-  .portal-login-page .portal-login-switch button{margin-left:5px;font-size:12px;line-height:1.6}
-  .portal-login-page .portal-login-message{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+@media (max-width: 600px) {
+  .portal-login-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: 12px;
+  }
+  .portal-login-page .portal-login-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    height: auto;
+    margin: 0 12px;
+    border-radius: 26px;
+  }
+  .portal-login-page .portal-login-photo {
+    display: none;
+  }
+  .portal-login-page .portal-login-content {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 18px 10px;
+  }
+  .portal-login-page .portal-login-content h1 {
+    width: 100%;
+    max-width: 400px;
+    margin: 0;
+    font-size: clamp(22px, 6.2vw, 28px);
+    line-height: 1.25;
+    letter-spacing: -0.6px;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .portal-login-page .portal-login-tagline {
+    display: none;
+  }
+  .portal-login-page .portal-login-form {
+    width: 100%;
+    max-width: 400px;
+    min-height: 0;
+    margin: 0;
+    padding: 16px 16px;
+    border-radius: 18px;
+  }
+  .portal-login-page .portal-login-form h2 {
+    margin: 0;
+    font-size: clamp(20px, 5.5vw, 23px);
+    line-height: 1.3;
+    letter-spacing: -0.4px;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .portal-login-page .portal-login-intro {
+    display: block;
+    margin: 4px 0 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .portal-login-page .portal-login-field {
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .portal-login-page .portal-login-field input {
+    min-width: 0;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .portal-login-page .portal-login-field input::placeholder {
+    font-size: 13px;
+  }
+  .portal-login-page .portal-login-password {
+    display: block;
+    width: 100%;
+  }
+  .portal-login-page .portal-login-password input {
+    padding-right: 64px;
+  }
+  .portal-login-page .portal-login-password button {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    width: 48px;
+    height: 44px;
+    padding: 0;
+    transform: translateY(-50%);
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .portal-login-page .portal-signup-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+  }
+  .portal-login-page .portal-signup-fields {
+    width: 100%;
+    min-width: 0;
+  }
+  .portal-login-page .portal-cv-upload {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 82px;
+    margin: 0 0 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .portal-login-page .portal-cv-upload img {
+    display: block;
+    flex-shrink: 0;
+    width: 24px;
+    height: 25px;
+    margin: 0;
+  }
+  .portal-login-page .portal-cv-upload strong {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+  }
+  .portal-login-page .portal-cv-upload span {
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: normal;
+    text-align: center;
+  }
+  .portal-login-page .portal-cv-upload:focus-within {
+    outline: 2px solid #0b57d0;
+    outline-offset: 2px;
+  }
+  .portal-login-page .portal-signup-terms {
+    align-items: flex-start;
+    gap: 8px;
+    margin: 2px 0 16px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .portal-login-page .portal-signup-terms input {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
+  .portal-login-page .portal-login-options {
+    height: auto;
+    min-height: 24px;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .portal-login-page .portal-login-options label,
+  .portal-login-page .portal-login-options button {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .portal-login-page .portal-login-submit,
+  .portal-login-page .portal-login-google {
+    height: 46px;
+    font-size: 14px !important;
+  }
+  .portal-login-page .portal-login-google {
+    margin-top: 12px;
+  }
+  .portal-login-page .portal-login-switch {
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .portal-login-page .portal-login-switch button {
+    margin-left: 5px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .portal-login-page .portal-login-message {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
 }
-@media(max-width:600px){
-  .portal-login-page .portal-signup-form .portal-signup-contact{gap:0;margin:0}
-  .portal-login-page .portal-signup-form .portal-signup-fields{display:flex;flex-direction:column;gap:0}
-  .portal-login-page .portal-signup-form .portal-login-field{gap:4px;margin-bottom:8px}
-  .portal-login-page .portal-signup-form .portal-cv-upload{min-height:82px;margin:0 0 8px}
-  .portal-login-page .portal-signup-form .portal-login-password input{height:42px}
-  .portal-login-page .portal-signup-form .portal-signup-terms{margin:0 0 10px}
-  .portal-login-page .portal-signup-form .portal-login-submit{height:46px;margin-top:0}
-  .portal-login-page .portal-signup-form .portal-login-switch{margin-top:10px}
+@media (max-width: 600px) {
+  .portal-login-page .portal-signup-form .portal-signup-contact {
+    gap: 0;
+    margin: 0;
+  }
+  .portal-login-page .portal-signup-form .portal-signup-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .portal-login-page .portal-signup-form .portal-login-field {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .portal-login-page .portal-signup-form .portal-cv-upload {
+    min-height: 82px;
+    margin: 0 0 8px;
+  }
+  .portal-login-page .portal-signup-form .portal-login-password input {
+    height: 42px;
+  }
+  .portal-login-page .portal-signup-form .portal-signup-terms {
+    margin: 0 0 10px;
+  }
+  .portal-login-page .portal-signup-form .portal-login-submit {
+    height: 46px;
+    margin-top: 0;
+  }
+  .portal-login-page .portal-signup-form .portal-login-switch {
+    margin-top: 10px;
+  }
 }
-@media(max-width:360px){
-  .portal-login-page .portal-login-content{padding:22px 10px;gap:16px}
-  .portal-login-page .portal-login-form{padding:20px 14px}
+@media (max-width: 360px) {
+  .portal-login-page .portal-login-content {
+    padding: 22px 10px;
+    gap: 16px;
+  }
+  .portal-login-page .portal-login-form {
+    padding: 20px 14px;
+  }
 }
 
-.portal-verification { color: #173352; padding: 28px; }
-.portal-verification-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto 20px}
-.portal-verification-brand img{display:block;width:176px;height:auto;object-fit:contain}
-.portal-verification-brand span{padding:5px 12px;border-radius:999px;background:#fff5d9;color:#9a6800;font:700 11px/1.4 PortalPoppins,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.portal-verification p { line-height: 1.6; overflow-wrap: anywhere; margin: 16px 0; }
-.portal-verification form { display: grid; gap: 14px; }
-.portal-verification h2 { color: #0144ab; font-size: clamp(24px, 4vw, 32px); font-weight: 800; }
-.portal-otp-entry{position:relative;display:flex;align-items:center;width:100%}
-.portal-otp-input { width: 100%; min-height: 52px; border: 1px solid #bccfe8; border-radius: 12px; padding: 12px 54px 12px 16px; font-size: 20px; color: #173352;letter-spacing:.16em;background:#f8fbff }
-.portal-otp-copy{position:absolute;right:8px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #d5e4f7;border-radius:9px;background:#fff;color:#0144ab;cursor:pointer}
-.portal-otp-copy:hover{background:#eef5ff}
-.portal-otp-copy svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.portal-verification .portal-otp-copy-status{margin:-8px 0 0;color:#16834c;font-size:12px;text-align:right}
-.portal-verification form button { min-height: 50px; border-radius: 12px; background: #0144ab; color: white; font-weight: 700; font-size: 14px; }
-.portal-verification-link { display: block; margin: 16px auto 0; color: #0144ab; cursor: pointer; }
-.portal-verification button:disabled { opacity: .55; cursor: not-allowed; }
+.portal-verification {
+  color: #173352;
+  padding: 28px;
+}
+.portal-verification-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 20px;
+}
+.portal-verification-brand img {
+  display: block;
+  width: 176px;
+  height: auto;
+  object-fit: contain;
+}
+.portal-verification-brand span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff5d9;
+  color: #9a6800;
+  font:
+    700 11px/1.4 PortalPoppins,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.portal-verification p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin: 16px 0;
+}
+.portal-verification form {
+  display: grid;
+  gap: 14px;
+}
+.portal-verification h2 {
+  color: #0144ab;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+}
+.portal-otp-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.portal-otp-input {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #bccfe8;
+  border-radius: 12px;
+  padding: 12px 54px 12px 16px;
+  font-size: 20px;
+  color: #173352;
+  letter-spacing: 0.16em;
+  background: #f8fbff;
+}
+.portal-otp-copy {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d5e4f7;
+  border-radius: 9px;
+  background: #fff;
+  color: #0144ab;
+  cursor: pointer;
+}
+.portal-otp-copy:hover {
+  background: #eef5ff;
+}
+.portal-otp-copy svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.portal-verification .portal-otp-copy-status {
+  margin: -8px 0 0;
+  color: #16834c;
+  font-size: 12px;
+  text-align: right;
+}
+.portal-verification form button {
+  min-height: 50px;
+  border-radius: 12px;
+  background: #0144ab;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+}
+.portal-verification-link {
+  display: block;
+  margin: 16px auto 0;
+  color: #0144ab;
+  cursor: pointer;
+}
+.portal-verification button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
-.portal-login-page .portal-cv-upload .portal-cv-upload-check{color:#fff}
+.portal-login-page .portal-cv-upload .portal-cv-upload-check {
+  color: #fff;
+}
 
-.portal-cv-required{color:#d92d20}
-.portal-cv-scanning{display:flex;align-items:center;flex-direction:column;gap:7px;width:100%;color:#0144ab}
-.portal-cv-scan-document{position:relative;display:block;width:30px;height:36px;border:2px solid #0144ab;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(#fff 0 6px,#e2ebf7 7px 8px)}
-.portal-cv-scan-document::after{content:"";position:absolute;left:0;right:0;height:3px;background:#f6ac04;animation:portal-cv-scan 1s ease-in-out infinite alternate}
-@keyframes portal-cv-scan{from{top:2px}to{top:30px}}
-@media(prefers-reduced-motion:reduce){.portal-cv-scan-document::after{animation:none;top:16px}}
-.portal-cv-retry{align-self:center;border:1px solid #0144ab;border-radius:6px;background:#fff;color:#0144ab;padding:8px 12px;font:600 12px/1.4 DashboardPoppins,sans-serif;cursor:pointer}
-.portal-cv-retry:disabled{opacity:.6;cursor:wait}
+.portal-cv-required {
+  color: #d92d20;
+}
+.portal-cv-scanning {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  color: #0144ab;
+}
+.portal-cv-scan-document {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 36px;
+  border: 2px solid #0144ab;
+  border-radius: 4px;
+  overflow: hidden;
+  background: repeating-linear-gradient(#fff 0 6px, #e2ebf7 7px 8px);
+}
+.portal-cv-scan-document::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #f6ac04;
+  animation: portal-cv-scan 1s ease-in-out infinite alternate;
+}
+@keyframes portal-cv-scan {
+  from {
+    top: 2px;
+  }
+  to {
+    top: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-cv-scan-document::after {
+    animation: none;
+    top: 16px;
+  }
+}
+.portal-cv-retry {
+  align-self: center;
+  border: 1px solid #0144ab;
+  border-radius: 6px;
+  background: #fff;
+  color: #0144ab;
+  padding: 8px 12px;
+  font:
+    600 12px/1.4 DashboardPoppins,
+    sans-serif;
+  cursor: pointer;
+}
+.portal-cv-retry:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
-.portal-login-message.is-success { color: #16834c; }
+.portal-login-message.is-success {
+  color: #16834c;
+}

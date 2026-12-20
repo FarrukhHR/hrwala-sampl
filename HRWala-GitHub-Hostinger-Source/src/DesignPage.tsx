@@ -55,32 +55,32 @@ const featuredPartnerLogos = [
   imgBestWesternLogoOnBlueGradient19,
   imgBestWesternLogoOnBlueGradient21,
   imgBestWesternLogoOnBlueGradient22,
-    `${assetPathPrefix}/Hoverizon Tech Solutions logo.png`,
+  `${assetPathPrefix}/Hoverizon Tech Solutions logo.png`,
 ] as const;
 const partnerSites: Record<string, { name: string; url: string }> = {
   [imgBestWesternLogoOnBlueGradient5]: {
-    name: 'Four Points by Sheraton',
-    url: 'https://www.marriott.com/brands/four-points-by-sheraton.mi',
+    name: "Four Points by Sheraton",
+    url: "https://www.marriott.com/brands/four-points-by-sheraton.mi",
   },
   [imgBestWesternLogoOnBlueGradient7]: {
-    name: 'Khoj Resorts',
-    url: 'https://www.khojresorts.com/',
+    name: "Khoj Resorts",
+    url: "https://www.khojresorts.com/",
   },
   [imgBestWesternLogoOnBlueGradient10]: {
-    name: 'Radisson Blu',
-    url: 'https://www.radissonhotels.com/en-us/brand/radisson-blu',
+    name: "Radisson Blu",
+    url: "https://www.radissonhotels.com/en-us/brand/radisson-blu",
   },
   [imgBestWesternLogoOnBlueGradient17]: {
-    name: 'Ramada',
-    url: 'https://www.wyndhamhotels.com/ramada',
+    name: "Ramada",
+    url: "https://www.wyndhamhotels.com/ramada",
   },
   [imgBestWesternLogoOnBlueGradient22]: {
-    name: 'Riphah International University',
-    url: 'https://riphah.edu.pk/',
+    name: "Riphah International University",
+    url: "https://riphah.edu.pk/",
   },
   [`${assetPathPrefix}/Hoverizon Tech Solutions logo.png`]: {
-    name: 'Hoverizon Tech Solutions',
-    url: 'https://hoverizontechsolutions.com/',
+    name: "Hoverizon Tech Solutions",
+    url: "https://hoverizontechsolutions.com/",
   },
 };
 
@@ -164,14 +164,55 @@ const imgLine26 = `${assetPathPrefix}/83a1b.svg`;
 const imgLine27 = `${assetPathPrefix}/05c93.svg`;
 
 const heroSlides = [
-  { heading: "Job Portal", bullets: ["Find Talent", "Find Opportunity", "Meet Here"], description: ["Verified jobs and qualified candidates.", "Where employers and careers connect."] },
-  { heading: "HRwala Software", bullets: ["Simplify HR", "Automate Payroll", "Empower People"], description: ["One system for every employee record.", "Less paperwork, more progress."] },
-  { heading: "HR All-in-One", bullets: ["Hire Smarter", "Manage Better", "Grow Faster"], description: ["Recruitment, payroll and HR in one place.", "Everything your people need."] },
-  { heading: "Brand Standards", bullets: ["Service Industry", "Serving People", "One Partner"], description: ["From hotels to hospitals to retail.", "HR built around your brand standards."] },
-  { heading: "HR Certification", bullets: ["Get Certified", "Get Noticed", "Get Hired"], description: ["Recognized credentials for working professionals.", "Your next career step starts here."] },
-  { heading: "Your Advisor", bullets: ["Expert HR Advice", "Compliant Workplaces", "Confident Leaders"], description: ["Strategy, policies and labor law support.", "Build an organization that lasts."] },
-  { heading: "Head Hunting", bullets: ["Right People", "Right Roles", "Real Growth"], description: ["Executive search and talent acquisition.", "Your next great hire starts here."] },
-  { heading: "Hospitality Talent", bullets: ["Hoteliers", "Star Performers", "Get Connected"], description: ["A dedicated people platform for hospitality.", "Connecting people with hoteliers."] },
+  {
+    heading: "Job Portal",
+    bullets: ["Find Talent", "Find Opportunity", "Meet Here"],
+    description: [
+      "Verified jobs and qualified candidates.",
+      "Where employers and careers connect.",
+    ],
+  },
+  {
+    heading: "HRwala Software",
+    bullets: ["Simplify HR", "Automate Payroll", "Empower People"],
+    description: ["One system for every employee record.", "Less paperwork, more progress."],
+  },
+  {
+    heading: "HR All-in-One",
+    bullets: ["Hire Smarter", "Manage Better", "Grow Faster"],
+    description: ["Recruitment, payroll and HR in one place.", "Everything your people need."],
+  },
+  {
+    heading: "Brand Standards",
+    bullets: ["Service Industry", "Serving People", "One Partner"],
+    description: ["From hotels to hospitals to retail.", "HR built around your brand standards."],
+  },
+  {
+    heading: "HR Certification",
+    bullets: ["Get Certified", "Get Noticed", "Get Hired"],
+    description: [
+      "Recognized credentials for working professionals.",
+      "Your next career step starts here.",
+    ],
+  },
+  {
+    heading: "Your Advisor",
+    bullets: ["Expert HR Advice", "Compliant Workplaces", "Confident Leaders"],
+    description: ["Strategy, policies and labor law support.", "Build an organization that lasts."],
+  },
+  {
+    heading: "Head Hunting",
+    bullets: ["Right People", "Right Roles", "Real Growth"],
+    description: ["Executive search and talent acquisition.", "Your next great hire starts here."],
+  },
+  {
+    heading: "Hospitality Talent",
+    bullets: ["Hoteliers", "Star Performers", "Get Connected"],
+    description: [
+      "A dedicated people platform for hospitality.",
+      "Connecting people with hoteliers.",
+    ],
+  },
 ];
 
 function HeroCarousel() {
@@ -200,14 +241,11 @@ function HeroCarousel() {
     };
   }, []);
 
-    const slide = heroSlides[activeIndex];
+  const slide = heroSlides[activeIndex];
 
   return (
     <>
-      <div
-        className={`hero-carousel-copy${visible ? "" : " is-hidden"}`}
-        aria-hidden={!visible}
-      >
+      <div className={`hero-carousel-copy${visible ? "" : " is-hidden"}`} aria-hidden={!visible}>
         <h2 className="hero-carousel-heading">{slide.heading}</h2>
 
         <ul className="hero-carousel-bullets">
@@ -226,9 +264,7 @@ function HeroCarousel() {
       <button
         className="hero-carousel-cta"
         type="button"
-        onClick={() =>
-          window.location.assign("https://www.hrwala.net/job-portal")
-        }
+        onClick={() => window.location.assign("https://www.hrwala.net/job-portal")}
       >
         Job Portal
       </button>
@@ -308,9 +344,7 @@ function ContactForm() {
         Get in Touch
       </h2>
 
-      <p className="contact-form-intro">
-        Tell us how we can assist you.
-      </p>
+      <p className="contact-form-intro">Tell us how we can assist you.</p>
 
       <form
         className="contact-form"
@@ -399,11 +433,7 @@ function ContactForm() {
           />
         </label>
 
-        <button
-          className="contact-form-submit"
-          type="submit"
-          disabled={sending}
-        >
+        <button className="contact-form-submit" type="submit" disabled={sending}>
           {sending ? "Submitting..." : "Submit"}
         </button>
 
@@ -437,9 +467,7 @@ function NewsletterForm() {
           setStatus("");
 
           try {
-            const { error } = await supabase
-              .from("newsletter_subscribers")
-              .insert({ email });
+            const { error } = await supabase.from("newsletter_subscribers").insert({ email });
 
             if (error) {
               if (error.code === "23505") {
@@ -483,7 +511,13 @@ function NewsletterForm() {
 }
 
 function VideoProject5() {
-  return <ProfileVideoPlayer src={videoProject5} label="30 second HR video" className="absolute h-[172.057px] left-[1060.71px] rounded-[16.94px] top-[844px] w-[301.6px]" />;
+  return (
+    <ProfileVideoPlayer
+      src={videoProject5}
+      label="30 second HR video"
+      className="absolute h-[172.057px] left-[1060.71px] rounded-[16.94px] top-[844px] w-[301.6px]"
+    />
+  );
 }
 
 function BrandSteps() {
@@ -491,94 +525,90 @@ function BrandSteps() {
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
-  const element = ref.current;
-  if (!element) return;
+    const element = ref.current;
+    if (!element) return;
 
-  const rings = Array.from(
-    element.querySelectorAll<SVGSVGElement>(".brand-timeline-ring")
-  );
-  const lines = Array.from(
-    element.querySelectorAll<HTMLElement>(".brand-timeline-line")
-  );
+    const rings = Array.from(element.querySelectorAll<SVGSVGElement>(".brand-timeline-ring"));
+    const lines = Array.from(element.querySelectorAll<HTMLElement>(".brand-timeline-line"));
 
-  const clamp = (value: number) =>
-    Math.max(0, Math.min(1, value));
+    const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  let frame = 0;
+    let frame = 0;
 
-  const update = () => {
-    frame = 0;
+    const update = () => {
+      frame = 0;
 
-    const rect = element.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
 
-    // Steps ka bottom screen ke 85% tak aaye to sequence complete.
-    const progress = reducedMotion.matches
-      ? 1
-      : clamp(
-          (window.innerHeight * 0.85 - rect.top) /
-          Math.max(rect.height, 1)
+      // Steps ka bottom screen ke 85% tak aaye to sequence complete.
+      const progress = reducedMotion.matches
+        ? 1
+        : clamp((window.innerHeight * 0.85 - rect.top) / Math.max(rect.height, 1));
+
+      [0, 0.36, 0.72].forEach((start, index) => {
+        rings[index]?.style.setProperty(
+          "--ring-progress",
+          String(clamp((progress - start) / 0.16)),
         );
+      });
 
-    [0, 0.36, 0.72].forEach((start, index) => {
-      rings[index]?.style.setProperty(
-        "--ring-progress",
-        String(clamp((progress - start) / 0.16))
+      [0.2, 0.56].forEach((start, index) => {
+        lines[index]?.style.setProperty(
+          "--line-progress",
+          String(clamp((progress - start) / 0.16)),
+        );
+      });
+
+      setPhase(
+        progress >= 0.88
+          ? 8
+          : progress >= 0.72
+            ? 7
+            : progress >= 0.56
+              ? 6
+              : progress >= 0.52
+                ? 5
+                : progress >= 0.36
+                  ? 4
+                  : progress >= 0.2
+                    ? 3
+                    : progress >= 0.16
+                      ? 2
+                      : progress > 0
+                        ? 1
+                        : 0,
       );
-    });
+    };
 
-    [0.2, 0.56].forEach((start, index) => {
-      lines[index]?.style.setProperty(
-        "--line-progress",
-        String(clamp((progress - start) / 0.16))
-      );
-    });
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
 
-    setPhase(
-      progress >= 0.88 ? 8 :
-      progress >= 0.72 ? 7 :
-      progress >= 0.56 ? 6 :
-      progress >= 0.52 ? 5 :
-      progress >= 0.36 ? 4 :
-      progress >= 0.20 ? 3 :
-      progress >= 0.16 ? 2 :
-      progress > 0 ? 1 : 0
-    );
-  };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
 
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(update);
-  };
-
-  update();
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
-
-  return () => {
-    cancelAnimationFrame(frame);
-    window.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", schedule);
-  };
-}, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
   const steps = [
     {
       title: "Assess the Guest Experience",
-      description:
-        "Map each guest touchpoint and identify gaps in service.",
+      description: "Map each guest touchpoint and identify gaps in service.",
     },
     {
       title: "Define the Brand Standards",
-      description:
-        "Create a hospitality blueprint for every guest touchpoint.",
+      description: "Create a hospitality blueprint for every guest touchpoint.",
     },
     {
       title: "Implement and Sustain the Standards",
-      description:
-        "Train staff, redesign the guest journey, and audit service for consistency.",
+      description: "Train staff, redesign the guest journey, and audit service for consistency.",
     },
   ];
 
@@ -590,48 +620,28 @@ function BrandSteps() {
         const lineReady = phase >= index * 3 + 3;
 
         return (
-          <div
-            className="brand-timeline-row"
-            style={{ top: index * 134.59 }}
-            key={step.title}
-          >
+          <div className="brand-timeline-row" style={{ top: index * 134.59 }} key={step.title}>
             <svg
-              className={`brand-timeline-ring ${
-                circleReady ? "is-drawn" : ""
-              }`}
+              className={`brand-timeline-ring ${circleReady ? "is-drawn" : ""}`}
               viewBox="0 0 70 70"
               aria-hidden="true"
             >
               <circle cx="35" cy="35" r="34" pathLength="1" />
             </svg>
 
-            <span
-              className={`brand-timeline-number ${
-                textReady ? "is-shown" : ""
-              }`}
-            >
+            <span className={`brand-timeline-number ${textReady ? "is-shown" : ""}`}>
               {String(index + 1).padStart(2, "0")}
             </span>
 
-            <div
-              className={`brand-timeline-text ${
-                textReady ? "is-shown" : ""
-              }`}
-            >
-              <p className="brand-timeline-label">
-                Step {index + 1}
-              </p>
+            <div className={`brand-timeline-text ${textReady ? "is-shown" : ""}`}>
+              <p className="brand-timeline-label">Step {index + 1}</p>
               <h3>{step.title}</h3>
-              <p className="brand-timeline-description">
-                {step.description}
-              </p>
+              <p className="brand-timeline-description">{step.description}</p>
             </div>
 
             {index < 2 && (
               <div
-                className={`brand-timeline-line ${
-                  lineReady ? "is-drawn" : ""
-                }`}
+                className={`brand-timeline-line ${lineReady ? "is-drawn" : ""}`}
                 aria-hidden="true"
               />
             )}
@@ -642,13 +652,11 @@ function BrandSteps() {
   );
 }
 export default function Desktop1({ className }: { className?: string }) {
-    useEffect(() => {
+  useEffect(() => {
     const page = document.getElementById("home");
     if (!page) return;
 
-    const elements = Array.from(
-      page.querySelectorAll<HTMLElement>("*")
-    );
+    const elements = Array.from(page.querySelectorAll<HTMLElement>("*"));
 
     const changes = elements.flatMap((element) => {
       const css = getComputedStyle(element);
@@ -665,12 +673,14 @@ export default function Desktop1({ className }: { className?: string }) {
         return [];
       }
 
-      return [{
-        element,
-        originalTop: element.style.getPropertyValue("top"),
-        priority: element.style.getPropertyPriority("top"),
-        newTop: top - 110,
-      }];
+      return [
+        {
+          element,
+          originalTop: element.style.getPropertyValue("top"),
+          priority: element.style.getPropertyPriority("top"),
+          newTop: top - 110,
+        },
+      ];
     });
 
     changes.forEach(({ element, newTop }) => {
@@ -689,415 +699,393 @@ export default function Desktop1({ className }: { className?: string }) {
   }, []);
 
   useEffect(() => {
-  const page = document.getElementById("home");
+    const page = document.getElementById("home");
 
-  if (
-    !page ||
-    !("IntersectionObserver" in window) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
-  }
-
-  const items: {
-    element: HTMLElement;
-    trigger: Element;
-    delay: number;
-  }[] = [];
-
-  const addItem = (
-    selector: string,
-    delay: number,
-    isBox = false
-  ) => {
-    const element = page.querySelector<HTMLElement>(selector);
-    if (!element) return;
-
-    items.push({
-      element,
-      // Boxes ke wrappers poore canvas jitne hain:
-      // actual box ko dekh kar animation trigger karein.
-      trigger: isBox
-        ? element.firstElementChild ?? element
-        : element,
-      delay,
-    });
-  };
-
-  addItem('[data-node-id="69:3"]', 0);
-
-  [
-    '[data-node-id="440:14062"]',
-    '[data-node-id="440:14068"]',
-    '[data-name="Straight-on portrait in charcoal suit"]',
-    ".hr-video-preview",
-  ].forEach((selector, index) => {
-    addItem(selector, index * 70);
-  });
-
-  [
-    ".service-card-group--people",
-    ".service-card-group--standards",
-    ".service-card-group--opportunity",
-    ".service-card-group--systems",
-  ].forEach((selector, index) => {
-    addItem(selector, 80 + index * 70, true);
-  });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-
-        const item = items.find(
-          ({ trigger }) => trigger === entry.target
-        );
-
-        item?.element.classList.add("offer-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    {
-      threshold: 0.95,
-      rootMargin: "0px",
+    if (
+      !page ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
     }
-  );
 
-  items.forEach(({ element, trigger, delay }) => {
-    element.style.setProperty("--offer-delay", `${delay}ms`);
-    element.classList.add("offer-reveal");
-    observer.observe(trigger);
-  });
+    const items: {
+      element: HTMLElement;
+      trigger: Element;
+      delay: number;
+    }[] = [];
 
-  return () => {
-    observer.disconnect();
+    const addItem = (selector: string, delay: number, isBox = false) => {
+      const element = page.querySelector<HTMLElement>(selector);
+      if (!element) return;
 
-    items.forEach(({ element }) => {
-      element.classList.remove("offer-reveal", "offer-visible");
-      element.style.removeProperty("--offer-delay");
-    });
-  };
-}, []);
-
-useEffect(() => {
-  const page = document.getElementById("home");
-
-  if (
-    !page ||
-    !("IntersectionObserver" in window) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
-  }
-
-  const find = (id: string) =>
-    page.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
-
-  const groups: {
-    ids: string[];
-    trigger: string;
-    zoom?: boolean;
-    delay?: number;
-  }[] = [
-    // Main heading.
-    { ids: ["242:251"], trigger: "242:251" },
-
-    // Teen text columns: number, heading aur paragraph saath.
-    {
-      ids: ["245:284", "245:286", "247:335"],
-      trigger: "247:335",
-      delay: 0,
-    },
-    {
-      ids: ["247:341", "247:342", "247:343"],
-      trigger: "247:343",
-      delay: 100,
-    },
-    {
-      ids: ["247:347", "247:348", "247:349"],
-      trigger: "247:349",
-      delay: 200,
-    },
-
-    // Certification heading aur description.
-    {
-      ids: ["247:356", "509:723"],
-      trigger: "247:356",
-    },
-
-    // Certificate images.
-    { ids: ["509:726"], trigger: "509:726", zoom: true },
-    {
-      ids: ["509:730"],
-      trigger: "509:730",
-      zoom: true,
-      delay: 100,
-    },
-    {
-      ids: ["509:732"],
-      trigger: "509:732",
-      zoom: true,
-      delay: 200,
-    },
-
-    // Badges heading aur description.
-    {
-      ids: ["256:2", "509:721"],
-      trigger: "256:2",
-    },
-
-    // Badge images.
-    { ids: ["501:711"], trigger: "501:711", zoom: true },
-    {
-      ids: ["502:713"],
-      trigger: "502:713",
-      zoom: true,
-      delay: 100,
-    },
-    {
-      ids: ["502:715"],
-      trigger: "502:715",
-      zoom: true,
-      delay: 200,
-    },
-  ];
-
-  const prepared = groups.map((group) => ({
-    ...group,
-    target: find(group.trigger),
-    elements: group.ids
-      .map(find)
-      .filter((element): element is HTMLElement => !!element),
-  }));
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-
-        prepared
-          .find(({ target }) => target === entry.target)
-          ?.elements.forEach((element) => {
-            element.classList.add("academy-visible");
-          });
-
-        observer.unobserve(entry.target);
+      items.push({
+        element,
+        // Boxes ke wrappers poore canvas jitne hain:
+        // actual box ko dekh kar animation trigger karein.
+        trigger: isBox ? (element.firstElementChild ?? element) : element,
+        delay,
       });
-    },
-    { threshold: 0.15, rootMargin: "0px" }
-  );
+    };
 
-  prepared.forEach(({ target, elements, zoom, delay = 0 }) => {
-    if (!target) return;
+    addItem('[data-node-id="69:3"]', 0);
 
-    elements.forEach((element) => {
-      // Numbers ki original halki opacity preserve karein.
-      element.style.setProperty(
-        "--academy-opacity",
-        getComputedStyle(element).opacity
-      );
-      element.style.setProperty("--academy-delay", `${delay}ms`);
-      element.classList.add(
-        "academy-reveal",
-        zoom ? "academy-zoom" : "academy-up"
-      );
+    [
+      '[data-node-id="440:14062"]',
+      '[data-node-id="440:14068"]',
+      '[data-name="Straight-on portrait in charcoal suit"]',
+      ".hr-video-preview",
+    ].forEach((selector, index) => {
+      addItem(selector, index * 70);
     });
 
-    observer.observe(target);
-  });
+    [
+      ".service-card-group--people",
+      ".service-card-group--standards",
+      ".service-card-group--opportunity",
+      ".service-card-group--systems",
+    ].forEach((selector, index) => {
+      addItem(selector, 80 + index * 70, true);
+    });
 
-  return () => {
-    observer.disconnect();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
 
-    prepared.forEach(({ elements }) => {
+          const item = items.find(({ trigger }) => trigger === entry.target);
+
+          item?.element.classList.add("offer-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.95,
+        rootMargin: "0px",
+      },
+    );
+
+    items.forEach(({ element, trigger, delay }) => {
+      element.style.setProperty("--offer-delay", `${delay}ms`);
+      element.classList.add("offer-reveal");
+      observer.observe(trigger);
+    });
+
+    return () => {
+      observer.disconnect();
+
+      items.forEach(({ element }) => {
+        element.classList.remove("offer-reveal", "offer-visible");
+        element.style.removeProperty("--offer-delay");
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    const page = document.getElementById("home");
+
+    if (
+      !page ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const find = (id: string) => page.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
+
+    const groups: {
+      ids: string[];
+      trigger: string;
+      zoom?: boolean;
+      delay?: number;
+    }[] = [
+      // Main heading.
+      { ids: ["242:251"], trigger: "242:251" },
+
+      // Teen text columns: number, heading aur paragraph saath.
+      {
+        ids: ["245:284", "245:286", "247:335"],
+        trigger: "247:335",
+        delay: 0,
+      },
+      {
+        ids: ["247:341", "247:342", "247:343"],
+        trigger: "247:343",
+        delay: 100,
+      },
+      {
+        ids: ["247:347", "247:348", "247:349"],
+        trigger: "247:349",
+        delay: 200,
+      },
+
+      // Certification heading aur description.
+      {
+        ids: ["247:356", "509:723"],
+        trigger: "247:356",
+      },
+
+      // Certificate images.
+      { ids: ["509:726"], trigger: "509:726", zoom: true },
+      {
+        ids: ["509:730"],
+        trigger: "509:730",
+        zoom: true,
+        delay: 100,
+      },
+      {
+        ids: ["509:732"],
+        trigger: "509:732",
+        zoom: true,
+        delay: 200,
+      },
+
+      // Badges heading aur description.
+      {
+        ids: ["256:2", "509:721"],
+        trigger: "256:2",
+      },
+
+      // Badge images.
+      { ids: ["501:711"], trigger: "501:711", zoom: true },
+      {
+        ids: ["502:713"],
+        trigger: "502:713",
+        zoom: true,
+        delay: 100,
+      },
+      {
+        ids: ["502:715"],
+        trigger: "502:715",
+        zoom: true,
+        delay: 200,
+      },
+    ];
+
+    const prepared = groups.map((group) => ({
+      ...group,
+      target: find(group.trigger),
+      elements: group.ids.map(find).filter((element): element is HTMLElement => !!element),
+    }));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          prepared
+            .find(({ target }) => target === entry.target)
+            ?.elements.forEach((element) => {
+              element.classList.add("academy-visible");
+            });
+
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px" },
+    );
+
+    prepared.forEach(({ target, elements, zoom, delay = 0 }) => {
+      if (!target) return;
+
       elements.forEach((element) => {
-        element.classList.remove(
-          "academy-reveal",
-          "academy-up",
-          "academy-zoom",
-          "academy-visible"
-        );
-        element.style.removeProperty("--academy-opacity");
-        element.style.removeProperty("--academy-delay");
+        // Numbers ki original halki opacity preserve karein.
+        element.style.setProperty("--academy-opacity", getComputedStyle(element).opacity);
+        element.style.setProperty("--academy-delay", `${delay}ms`);
+        element.classList.add("academy-reveal", zoom ? "academy-zoom" : "academy-up");
       });
+
+      observer.observe(target);
     });
-  };
-}, []);
 
-useEffect(() => {
-  const page = document.getElementById("home");
+    return () => {
+      observer.disconnect();
 
-  if (
-    !page ||
-    !("IntersectionObserver" in window) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
-  }
-
-  const moduleIds = [
-    "228:103", "228:111", "228:119", "228:127",
-    "228:137", "228:145", "228:153", "228:161",
-    "228:203", "228:211", "228:219", "228:227",
-  ];
-
-  const selector = [
-    ".service-card-group",
-    ".industry-card-group",
-    ".portal-zoom",
-    ...moduleIds.map((id) => `[data-node-id="${id}"]`),
-  ].join(",");
-
-  const cards = Array.from(
-    page.querySelectorAll<HTMLElement>(selector)
-  );
-
-  const targets = new Map<Element, HTMLElement>();
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-
-        targets.get(entry.target)?.classList.add("card-zoom-visible");
-        observer.unobserve(entry.target);
+      prepared.forEach(({ elements }) => {
+        elements.forEach((element) => {
+          element.classList.remove(
+            "academy-reveal",
+            "academy-up",
+            "academy-zoom",
+            "academy-visible",
+          );
+          element.style.removeProperty("--academy-opacity");
+          element.style.removeProperty("--academy-delay");
+        });
       });
-    },
-    { threshold: 0.5, rootMargin: "0px" }
-  );
+    };
+  }, []);
 
-  cards.forEach((card, index) => {
-    // Industry cards ka existing chhota size preserve karein.
-    const currentScale = Number.parseFloat(
-      getComputedStyle(card).scale
-    );
+  useEffect(() => {
+    const page = document.getElementById("home");
 
-    card.style.setProperty(
-      "--card-rest-scale",
-      String(Number.isFinite(currentScale) ? currentScale : 1)
-    );
-
-    card.style.setProperty(
-      "--card-zoom-delay",
-      `${(index % 4) * 70}ms`
-    );
-
-    card.classList.add("site-card-zoom");
-
-    // Full-canvas wrapper ki jagah actual box observe karein.
-    const target = card.firstElementChild ?? card;
-    targets.set(target, card);
-    observer.observe(target);
-  });
-
-  return () => {
-    observer.disconnect();
-
-    cards.forEach((card) => {
-      card.classList.remove("site-card-zoom", "card-zoom-visible");
-      card.style.removeProperty("--card-rest-scale");
-      card.style.removeProperty("--card-zoom-delay");
-    });
-  };
-}, []);
-
-useEffect(() => {
-  const page = document.getElementById("home");
-
-  if (
-    !page ||
-    !("IntersectionObserver" in window) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
-  }
-
-  const find = (id: string) =>
-    page.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
-
-  const ids = [
-    ["437:13757", "262:37"],
-    ["437:13857", "437:13860"],
-    ["437:13879", "437:13882"],
-    ["437:13901", "437:13904"],
-    ["437:13923", "437:13926"],
-    ["437:13934", "437:13937"],
-    ["437:13945", "437:13948"],
-    ["437:13956", "437:13959"],
-    ["442:14070", "442:14073"],
-    ["437:14011", "437:14014"],
-    ["437:14022", "437:14025"],
-  ];
-
-  const cards: {
-    wrapper: HTMLElement;
-    trigger: HTMLElement;
-    shell: boolean;
-  }[] = [];
-
-  ids.forEach(([wrapperId, backgroundId]) => {
-    const wrapper = find(wrapperId);
-    const trigger = find(backgroundId);
-
-    if (wrapper && trigger) {
-      cards.push({ wrapper, trigger, shell: true });
+    if (
+      !page ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
     }
-  });
 
-  page.querySelectorAll<HTMLElement>(".hussain-team-card").forEach(card => {
-    cards.push({ wrapper: card, trigger: card, shell: false });
-  });
+    const moduleIds = [
+      "228:103",
+      "228:111",
+      "228:119",
+      "228:127",
+      "228:137",
+      "228:145",
+      "228:153",
+      "228:161",
+      "228:203",
+      "228:211",
+      "228:219",
+      "228:227",
+    ];
 
-  // Pehle wrappers prepare karein.
-  cards.forEach(({ wrapper, shell }) => {
-    if (shell) wrapper.classList.add("team-zoom-shell");
-  });
+    const selector = [
+      ".service-card-group",
+      ".industry-card-group",
+      ".portal-zoom",
+      ...moduleIds.map((id) => `[data-node-id="${id}"]`),
+    ].join(",");
 
-  // Poore card ka common zoom center.
-  cards.forEach(({ wrapper, trigger, shell }) => {
-    const origin = shell
-      ? `${trigger.offsetLeft + trigger.offsetWidth / 2}px ` +
-        `${trigger.offsetTop + trigger.offsetHeight / 2}px`
-      : "50% 50%";
+    const cards = Array.from(page.querySelectorAll<HTMLElement>(selector));
 
-    wrapper.style.setProperty("--team-zoom-origin", origin);
-    wrapper.classList.add("team-scroll-zoom");
-  });
+    const targets = new Map<Element, HTMLElement>();
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
 
-        const card = cards.find(
-          ({ trigger }) => trigger === entry.target
-        );
+          targets.get(entry.target)?.classList.add("card-zoom-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.5, rootMargin: "0px" },
+    );
 
-        card?.wrapper.classList.add("team-scroll-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    {
-      threshold: 0.5,
-      rootMargin: "0px",
-    }
-  );
+    cards.forEach((card, index) => {
+      // Industry cards ka existing chhota size preserve karein.
+      const currentScale = Number.parseFloat(getComputedStyle(card).scale);
 
-  cards.forEach(({ trigger }) => observer.observe(trigger));
-
-  return () => {
-    observer.disconnect();
-
-    cards.forEach(({ wrapper }) => {
-      wrapper.classList.remove(
-        "team-zoom-shell",
-        "team-scroll-zoom",
-        "team-scroll-visible"
+      card.style.setProperty(
+        "--card-rest-scale",
+        String(Number.isFinite(currentScale) ? currentScale : 1),
       );
-      wrapper.style.removeProperty("--team-zoom-origin");
+
+      card.style.setProperty("--card-zoom-delay", `${(index % 4) * 70}ms`);
+
+      card.classList.add("site-card-zoom");
+
+      // Full-canvas wrapper ki jagah actual box observe karein.
+      const target = card.firstElementChild ?? card;
+      targets.set(target, card);
+      observer.observe(target);
     });
-  };
-}, []);
+
+    return () => {
+      observer.disconnect();
+
+      cards.forEach((card) => {
+        card.classList.remove("site-card-zoom", "card-zoom-visible");
+        card.style.removeProperty("--card-rest-scale");
+        card.style.removeProperty("--card-zoom-delay");
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    const page = document.getElementById("home");
+
+    if (
+      !page ||
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const find = (id: string) => page.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
+
+    const ids = [
+      ["437:13757", "262:37"],
+      ["437:13857", "437:13860"],
+      ["437:13879", "437:13882"],
+      ["437:13901", "437:13904"],
+      ["437:13923", "437:13926"],
+      ["437:13934", "437:13937"],
+      ["437:13945", "437:13948"],
+      ["437:13956", "437:13959"],
+      ["442:14070", "442:14073"],
+      ["437:14011", "437:14014"],
+      ["437:14022", "437:14025"],
+    ];
+
+    const cards: {
+      wrapper: HTMLElement;
+      trigger: HTMLElement;
+      shell: boolean;
+    }[] = [];
+
+    ids.forEach(([wrapperId, backgroundId]) => {
+      const wrapper = find(wrapperId);
+      const trigger = find(backgroundId);
+
+      if (wrapper && trigger) {
+        cards.push({ wrapper, trigger, shell: true });
+      }
+    });
+
+    page.querySelectorAll<HTMLElement>(".hussain-team-card").forEach((card) => {
+      cards.push({ wrapper: card, trigger: card, shell: false });
+    });
+
+    // Pehle wrappers prepare karein.
+    cards.forEach(({ wrapper, shell }) => {
+      if (shell) wrapper.classList.add("team-zoom-shell");
+    });
+
+    // Poore card ka common zoom center.
+    cards.forEach(({ wrapper, trigger, shell }) => {
+      const origin = shell
+        ? `${trigger.offsetLeft + trigger.offsetWidth / 2}px ` +
+          `${trigger.offsetTop + trigger.offsetHeight / 2}px`
+        : "50% 50%";
+
+      wrapper.style.setProperty("--team-zoom-origin", origin);
+      wrapper.classList.add("team-scroll-zoom");
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || entry.intersectionRatio < 0.5) return;
+
+          const card = cards.find(({ trigger }) => trigger === entry.target);
+
+          card?.wrapper.classList.add("team-scroll-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.5,
+        rootMargin: "0px",
+      },
+    );
+
+    cards.forEach(({ trigger }) => observer.observe(trigger));
+
+    return () => {
+      observer.disconnect();
+
+      cards.forEach(({ wrapper }) => {
+        wrapper.classList.remove("team-zoom-shell", "team-scroll-zoom", "team-scroll-visible");
+        wrapper.style.removeProperty("--team-zoom-origin");
+      });
+    };
+  }, []);
 
   return (
     <div
@@ -1110,98 +1098,127 @@ useEffect(() => {
       data-name="Desktop - 1"
     >
       <div aria-hidden className="absolute bg-white inset-0 pointer-events-none" />
-      <h1 className="sr-only">About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan</h1>
+      <h1 className="sr-only">
+        About HRwala — HR Software, Recruitment &amp; Certifications in Pakistan
+      </h1>
       <article
-  className="hussain-team-card absolute left-[1043px] top-[5841px]"
-  aria-label="Hussain Raza"
->
-
-  <a
-  className="hussain-card-link"
-  href="https://www.linkedin.com/in/hussain-raza-508611336"
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="Hussain Raza ki LinkedIn profile"
-/>
-
-  <div className="hussain-card-lines" aria-hidden="true">
-  <svg
-    width="56.471"
-    height="34"
-    viewBox="0 0 56.471 34"
-    fill="none"
-  >
-    <path
-      d="M0 1H56.471 M0 17H56.471 M0 33H56.471"
-      stroke="black"
-      strokeWidth="1.8"
-    />
-  </svg>
-</div>
-
-  <img
-    className="hussain-card-photo"
-    src={`${assetPathPrefix}/Young executive in silver glasses.png`}
-    alt="Hussain Raza"
-  />
-
-  <h3>Hussain Raza</h3>
-
-  <p className="hussain-card-role">
-    Web &amp; Application Developer
-  </p>
-
-  <p className="hussain-card-description">
-    Web & Application Developer with 3 years of experience in digital solutions. Founder of Hoverizon Tech Solutions, helping businesses strengthen their digital presence.
-  </p>
-</article>
-      <article
-        className="hussain-team-card new-team-card new-team-abdul"
-        aria-label="Abdul Rauf"
+        className="hussain-team-card absolute left-[1043px] top-[5841px]"
+        aria-label="Hussain Raza"
       >
+        <a
+          className="hussain-card-link"
+          href="https://www.linkedin.com/in/hussain-raza-508611336"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Hussain Raza ki LinkedIn profile"
+        />
+
         <div className="hussain-card-lines" aria-hidden="true">
           <svg width="56.471" height="34" viewBox="0 0 56.471 34" fill="none">
             <path d="M0 1H56.471 M0 17H56.471 M0 33H56.471" stroke="black" strokeWidth="1.8" />
           </svg>
         </div>
-        <img className="hussain-card-photo" src={`${assetPathPrefix}/abdul-rauf-gray-suit.png`} alt="Abdul Rauf" />
+
+        <img
+          className="hussain-card-photo"
+          src={`${assetPathPrefix}/Young executive in silver glasses.png`}
+          alt="Hussain Raza"
+        />
+
+        <h3>Hussain Raza</h3>
+
+        <p className="hussain-card-role">Web &amp; Application Developer</p>
+
+        <p className="hussain-card-description">
+          Web & Application Developer with 3 years of experience in digital solutions. Founder of
+          Hoverizon Tech Solutions, helping businesses strengthen their digital presence.
+        </p>
+      </article>
+      <article className="hussain-team-card new-team-card new-team-abdul" aria-label="Abdul Rauf">
+        <div className="hussain-card-lines" aria-hidden="true">
+          <svg width="56.471" height="34" viewBox="0 0 56.471 34" fill="none">
+            <path d="M0 1H56.471 M0 17H56.471 M0 33H56.471" stroke="black" strokeWidth="1.8" />
+          </svg>
+        </div>
+        <img
+          className="hussain-card-photo"
+          src={`${assetPathPrefix}/abdul-rauf-gray-suit.png`}
+          alt="Abdul Rauf"
+        />
         <h3>Abdul Rauf</h3>
         <p className="hussain-card-role">Graphic Designer &amp; Video Editor</p>
         <p className="hussain-card-description">
-          Graphic Designer and Video Editor with 3+ years of experience in visual storytelling. Co-Founder of Hoverizon Tech Solutions, shaping HRwala’s design and brand identity.
+          Graphic Designer and Video Editor with 3+ years of experience in visual storytelling.
+          Co-Founder of Hoverizon Tech Solutions, shaping HRwala’s design and brand identity.
         </p>
       </article>
-      <article
-        className="hussain-team-card new-team-card new-team-tanzeela"
-        aria-label="Tanzeela"
-      >
+      <article className="hussain-team-card new-team-card new-team-tanzeela" aria-label="Tanzeela">
         <div className="hussain-card-lines" aria-hidden="true">
           <svg width="56.471" height="34" viewBox="0 0 56.471 34" fill="none">
             <path d="M0 1H56.471 M0 17H56.471 M0 33H56.471" stroke="black" strokeWidth="1.8" />
           </svg>
         </div>
-        <img className="hussain-card-photo" src={`${assetPathPrefix}/tanzeela.png`} alt="Tanzeela" />
+        <img
+          className="hussain-card-photo"
+          src={`${assetPathPrefix}/tanzeela.png`}
+          alt="Tanzeela"
+        />
         <h3>Tanzeela</h3>
         <p className="hussain-card-role">Digital Marketing Strategist</p>
         <p className="hussain-card-description">
-          Digital Marketing Strategist with 3+ years of experience in growth and brand campaigns. CEO of Hoverizon Tech Solutions, driving HRwala’s digital presence and outreach.
+          Digital Marketing Strategist with 3+ years of experience in growth and brand campaigns.
+          CEO of Hoverizon Tech Solutions, driving HRwala’s digital presence and outreach.
         </p>
       </article>
-      <button className="design-action-button" style={{ left: 82.29, top: 1605.65, width: 157.176, height: 39.529 }} type="button" aria-label="Explore Job Portal" onClick={() => window.location.assign("https://www.hrwala.net/job-portal")} />
-      <button className="design-action-button" style={{ left: 105, top: 1902, width: 157.176, height: 39.529 }} type="button" aria-label="Find Your Dream Job" onClick={() => window.location.assign("https://www.hrwala.net/job-portal")} />
-      <button className="design-action-button" style={{ left: 824, top: 1902, width: 138, height: 39.529 }} type="button" aria-label="Start Hiring" onClick={() => window.location.assign("https://www.hrwala.net/login")} />
-      <button className="design-action-button" style={{ left: 89.76, top: 3273.59, width: 193.613, height: 45.176 }} type="button" aria-label="Explore the Platform" onClick={() => window.location.assign("https://www.hrwala.net/login")} />
+      <button
+        className="design-action-button"
+        style={{ left: 82.29, top: 1605.65, width: 157.176, height: 39.529 }}
+        type="button"
+        aria-label="Explore Job Portal"
+        onClick={() => window.location.assign("https://www.hrwala.net/job-portal")}
+      />
+      <button
+        className="design-action-button"
+        style={{ left: 105, top: 1902, width: 157.176, height: 39.529 }}
+        type="button"
+        aria-label="Find Your Dream Job"
+        onClick={() => window.location.assign("https://www.hrwala.net/job-portal")}
+      />
+      <button
+        className="design-action-button"
+        style={{ left: 824, top: 1902, width: 138, height: 39.529 }}
+        type="button"
+        aria-label="Start Hiring"
+        onClick={() => window.location.assign("https://www.hrwala.net/login")}
+      />
+      <button
+        className="design-action-button"
+        style={{ left: 89.76, top: 3273.59, width: 193.613, height: 45.176 }}
+        type="button"
+        aria-label="Explore the Platform"
+        onClick={() => window.location.assign("https://www.hrwala.net/login")}
+      />
       <div
         className="absolute h-[756px] left-[26.06px] top-[1252.71px] w-[1386px]"
         data-node-id="207:31"
       >
-        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgRectangle12} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className="absolute block inset-0 max-w-none size-full"
+          src={imgRectangle12}
+        />
       </div>
       <div
         className="absolute h-[591px] left-[17.06px] top-[6853.06px] w-[1385px]"
         data-node-id="432:13544"
       >
-        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgRectangle35} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className="absolute block inset-0 max-w-none size-full"
+          src={imgRectangle35}
+        />
       </div>
       <p
         className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[85px] leading-[19.765px] left-[63.06px] not-italic text-[#757575] text-[15.059px] text-justify top-[7002.76px] tracking-[-0.3012px] w-[509px]"
@@ -1246,13 +1263,12 @@ useEffect(() => {
         className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[237.176px] leading-[0] left-[87px] not-italic text-[#757575] text-[0px] text-justify top-[1351.53px] tracking-[-0.2635px] w-[580.706px] whitespace-pre-wrap"
         data-node-id="171:5"
       >
-       <p className="leading-[19.765px] mb-0 text-[13.176px]">
-        Every career move shapes a future. Every hiring decision shapes a business.
-        Whether you are taking your next career step or building your team, find
-        support for every stage. HRwala.net connects professionals with opportunities
-        and employers with talent—making it easier to showcase skills, explore roles
-        and manage hiring in one place.
-      </p>
+        <p className="leading-[19.765px] mb-0 text-[13.176px]">
+          Every career move shapes a future. Every hiring decision shapes a business. Whether you
+          are taking your next career step or building your team, find support for every stage.
+          HRwala.net connects professionals with opportunities and employers with talent—making it
+          easier to showcase skills, explore roles and manage hiring in one place.
+        </p>
         <p className="leading-[19.765px] mb-0 text-[13.176px]">​</p>
         <p className="mb-0 text-[13.176px]">
           <span className="[word-break:break-word] font-['Poppins:ExtraBold'] leading-[19.765px] not-italic text-black">
@@ -1299,7 +1315,12 @@ useEffect(() => {
             data-node-id="118:120"
           >
             <div className="absolute inset-[-14%_-0.26%_-14.01%_-0.26%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup20} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgGroup20}
+              />
             </div>
           </div>
           <div className="absolute contents left-[104.88px] top-[1833px]" data-node-id="118:35">
@@ -1314,7 +1335,12 @@ useEffect(() => {
               data-node-id="118:37"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine2}
+                />
               </div>
             </div>
           </div>
@@ -1330,7 +1356,12 @@ useEffect(() => {
               data-node-id="118:69"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine2}
+                />
               </div>
             </div>
           </div>
@@ -1346,7 +1377,12 @@ useEffect(() => {
               data-node-id="118:60"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine2}
+                />
               </div>
             </div>
           </div>
@@ -1362,7 +1398,12 @@ useEffect(() => {
               data-node-id="118:72"
             >
               <div className="absolute inset-[-0.47px_-3.33%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine2} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine2}
+                />
               </div>
             </div>
           </div>
@@ -1401,7 +1442,12 @@ useEffect(() => {
             data-node-id="118:126"
           >
             <div className="absolute inset-[-14%_-0.26%_-14.01%_-0.26%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup21} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgGroup21}
+              />
             </div>
           </div>
           <div className="absolute contents left-[825.33px] top-[1830px]" data-node-id="118:129">
@@ -1416,7 +1462,12 @@ useEffect(() => {
               data-node-id="118:131"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine3}
+                />
               </div>
             </div>
           </div>
@@ -1432,7 +1483,12 @@ useEffect(() => {
               data-node-id="118:134"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine3}
+                />
               </div>
             </div>
           </div>
@@ -1448,7 +1504,12 @@ useEffect(() => {
               data-node-id="118:137"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine3}
+                />
               </div>
             </div>
           </div>
@@ -1464,7 +1525,12 @@ useEffect(() => {
               data-node-id="118:140"
             >
               <div className="absolute inset-[-0.47px_-3.24%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine3} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine3}
+                />
               </div>
             </div>
           </div>
@@ -1539,7 +1605,12 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine5}
+                />
               </div>
             </div>
           </div>
@@ -1566,7 +1637,7 @@ useEffect(() => {
           className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[421.65px] not-italic text-[#757575] text-[12.235px] text-justify top-[1126.59px] tracking-[-0.2447px] w-[247.529px]"
           data-node-id="101:113"
         >
-           A considered space for candidates and employers to find their next great connection.
+          A considered space for candidates and employers to find their next great connection.
         </p>
         <p
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[66.824px] leading-[normal] left-[617.41px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1043.76px] tracking-[-1.28px] w-[80px]"
@@ -1589,7 +1660,12 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine5}
+                />
               </div>
             </div>
           </div>
@@ -1616,7 +1692,8 @@ useEffect(() => {
           className="[word-break:break-word] absolute font-['Poppins:Medium'] leading-[normal] left-[751.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[1127.53px] tracking-[-0.2447px] w-[247.529px]"
           data-node-id="101:129"
         >
-          Future HR will be shaped by technology. HRwala Software is a cloud-based HRIS that streamlines HR and lets employees manage their own data.
+          Future HR will be shaped by technology. HRwala Software is a cloud-based HRIS that
+          streamlines HR and lets employees manage their own data.
         </p>
         <p
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[66.824px] leading-[normal] left-[944.94px] not-italic opacity-10 text-[#0144ab] text-[64px] text-justify top-[1044.71px] tracking-[-1.28px] w-[80px]"
@@ -1639,7 +1716,12 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine5}
+                />
               </div>
             </div>
           </div>
@@ -1691,7 +1773,12 @@ useEffect(() => {
           <div className="-scale-y-100 flex-none rotate-180">
             <div className="h-[7.438px] relative w-[83.765px]">
               <div className="absolute inset-[-18.98%_-1.69%_-18.99%_-1.69%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine5} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine5}
+                />
               </div>
             </div>
           </div>
@@ -1728,7 +1815,12 @@ useEffect(() => {
           className="absolute h-[603.294px] left-[32px] top-[115.76px] w-[1385.412px]"
           data-node-id="9:4"
         >
-          <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgRectangle2} />
+          <img
+            alt=""
+            aria-hidden="true"
+            className="absolute block inset-0 max-w-none size-full"
+            src={imgRectangle2}
+          />
         </div>
         <div className="absolute contents left-[94.12px] top-[225px]" data-node-id="412:1222">
           <HeroCarousel />
@@ -1744,7 +1836,12 @@ useEffect(() => {
               data-node-id="118:40"
             >
               <div className="absolute inset-[-0.47px_-2.78%]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine1} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine1}
+                />
               </div>
             </div>
           </div>
@@ -1822,16 +1919,12 @@ useEffect(() => {
       <div className="featured-partners-marquee" role="region" aria-label="Featured partners">
         <div className="featured-partners-track">
           {[0, 1].map((setIndex) => (
-            <div
-              className="featured-partners-set"
-              aria-hidden={setIndex === 1}
-              key={setIndex}
-            >
+            <div className="featured-partners-set" aria-hidden={setIndex === 1} key={setIndex}>
               {featuredPartnerLogos.map((logo, logoIndex) => (
                 <div className="featured-partners-item" key={`${setIndex}-${logoIndex}`}>
-                 <div className="featured-partners-card">
-                  <PartnerLogo logo={logo} duplicate={setIndex === 1} />
-                </div>
+                  <div className="featured-partners-card">
+                    <PartnerLogo logo={logo} duplicate={setIndex === 1} />
+                  </div>
                   <div className="featured-partners-connector" aria-hidden="true">
                     <span />
                     <span />
@@ -2018,7 +2111,12 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine47} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine47}
+                  />
                 </div>
               </div>
             </div>
@@ -2034,7 +2132,12 @@ useEffect(() => {
             data-node-id="289:59"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine48} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine48}
+              />
             </div>
           </div>
         </div>
@@ -2052,7 +2155,12 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine49} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine49}
+                  />
                 </div>
               </div>
             </div>
@@ -2068,7 +2176,12 @@ useEffect(() => {
             data-node-id="289:70"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine46}
+              />
             </div>
           </div>
         </div>
@@ -2086,7 +2199,12 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine49} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine49}
+                  />
                 </div>
               </div>
             </div>
@@ -2102,7 +2220,12 @@ useEffect(() => {
             data-node-id="289:82"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine46}
+              />
             </div>
           </div>
         </div>
@@ -2120,7 +2243,12 @@ useEffect(() => {
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[10.464px]">
                 <div className="absolute inset-[-0.47px_0]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine49} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine49}
+                  />
                 </div>
               </div>
             </div>
@@ -2136,7 +2264,12 @@ useEffect(() => {
             data-node-id="289:95"
           >
             <div className="absolute inset-[-0.94px_0_0_0]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine46} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine46}
+              />
             </div>
           </div>
         </div>
@@ -2192,23 +2325,41 @@ useEffect(() => {
           className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Poppins:Medium'] justify-center leading-[0] left-[calc(50%-12.06px)] not-italic text-[12.235px] text-center text-white top-[7678.18px] tracking-[-0.2447px] w-[258.824px]"
           data-node-id="299:19"
         >
-          <p className="leading-[19.765px]">© {new Date().getFullYear()} HRwala.net. All rights reserved.</p>
+          <p className="leading-[19.765px]">
+            © {new Date().getFullYear()} HRwala.net. All rights reserved.
+          </p>
         </div>
       </div>
       <div
         className="[word-break:break-word] absolute contents leading-[19.765px] left-[525.82px] not-italic text-justify top-[7509.12px] whitespace-nowrap"
         data-node-id="299:25"
       >
-        <a href="#home" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7538.29px] tracking-[-0.2259px] design-footer-link" data-node-id="299:22">
+        <a
+          href="#home"
+          className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7538.29px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:22"
+        >
           Discover
         </a>
-        <a href="https://www.hrwala.net/job-portal" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7566.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:23">
+        <a
+          href="https://www.hrwala.net/job-portal"
+          className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7566.53px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:23"
+        >
           Job Portal
         </a>
-        <a href="#software" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7593.82px] tracking-[-0.2259px] design-footer-link" data-node-id="299:24">
+        <a
+          href="#software"
+          className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7593.82px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:24"
+        >
           HRWala Software
         </a>
-        <a href="#certifications" className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7621.12px] tracking-[-0.2259px] design-footer-link" data-node-id="299:34">
+        <a
+          href="#certifications"
+          className="absolute font-['Poppins:Medium'] left-[526.76px] text-[11.294px] text-white top-[7621.12px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:34"
+        >
           Certifications
         </a>
         <p
@@ -2222,13 +2373,25 @@ useEffect(() => {
         className="[word-break:break-word] absolute contents leading-[19.765px] left-[709.35px] not-italic text-justify top-[7513.82px] whitespace-nowrap"
         data-node-id="299:27"
       >
-        <a href="tel:+923008523878" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7543px] tracking-[-0.2259px] design-footer-link" data-node-id="299:28">
+        <a
+          href="tel:+923008523878"
+          className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7543px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:28"
+        >
           +92 300 8523878
         </a>
-        <a href="tel:+923055243737" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7571.24px] tracking-[-0.2259px] design-footer-link" data-node-id="299:29">
+        <a
+          href="tel:+923055243737"
+          className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7571.24px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:29"
+        >
           +92 305 5243737
         </a>
-        <a href="mailto:hello@hrwala.net" className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7598.53px] tracking-[-0.2259px] design-footer-link" data-node-id="299:30">
+        <a
+          href="mailto:hello@hrwala.net"
+          className="absolute font-['Poppins:Medium'] left-[710.29px] text-[11.294px] text-white top-[7598.53px] tracking-[-0.2259px] design-footer-link"
+          data-node-id="299:30"
+        >
           hello@hrwala.net
         </a>
         <p
@@ -2245,7 +2408,12 @@ useEffect(() => {
         <div className="flex-none rotate-90">
           <div className="h-0 relative w-[96.941px]">
             <div className="absolute inset-[-1.88px_0_0_0]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine51} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine51}
+              />
             </div>
           </div>
         </div>
@@ -2271,14 +2439,19 @@ useEffect(() => {
         </div>
       </div>
       <NewsletterForm />
-      <div id="software" className="absolute contents left-[25.65px] top-[2898.06px]" data-node-id="524:746">
+      <div
+        id="software"
+        className="absolute contents left-[25.65px] top-[2898.06px]"
+        data-node-id="524:746"
+      >
         <div className="absolute contents left-[26.59px] top-[2899px]" data-node-id="207:34">
           <div
             className="absolute h-[1040.941px] left-[26.59px] top-[2899px] w-[1385.412px]"
             data-node-id="207:35"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgRectangle3}
             />
@@ -2318,570 +2491,690 @@ useEffect(() => {
           </p>
         </div>
         <div className="hr-module-grid absolute contents" data-node-id="228:235">
-<div
-              className="hr-module-card absolute contents left-[87.88px] top-[3443.94px]"
-              data-node-id="228:103"
+          <div
+            className="hr-module-card absolute contents left-[87.88px] top-[3443.94px]"
+            data-node-id="228:103"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[87.88px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3443.94px] w-[302.118px]"
+              data-node-id="228:104"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[107.65px] not-italic text-[12.235px] text-black text-justify top-[3468.52px] tracking-[-0.2447px] w-[71.529px]"
+              data-node-id="228:105"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[87.88px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3443.94px] w-[302.118px]"
-                data-node-id="228:104"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[107.65px] not-italic text-[12.235px] text-black text-justify top-[3468.52px] tracking-[-0.2447px] w-[71.529px]"
-                data-node-id="228:105"
-              >
-                01 / Finance
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:106"
-              >
-                Budgeting
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[107.65px] not-italic text-[#757575] text-[12.235px] text-justify top-[3523.94px] tracking-[-0.2447px] w-[247.529px]"
-                data-node-id="228:107"
-              >
-                Map workforce budgets, departmental allocations and planned employee costs.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[175.88px] top-[3444.64px] w-[208px]"
-                data-node-id="228:109"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              01 / Finance
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:106"
+            >
+              Budgeting
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[107.65px] not-italic text-[#757575] text-[12.235px] text-justify top-[3523.94px] tracking-[-0.2447px] w-[247.529px]"
+              data-node-id="228:107"
+            >
+              Map workforce budgets, departmental allocations and planned employee costs.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[175.88px] top-[3444.64px] w-[208px]"
+              data-node-id="228:109"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[90.71px] top-[3444.64px] w-[83.765px]"
-                data-node-id="228:110"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[90.71px] top-[3444.64px] w-[83.765px]"
+              data-node-id="228:110"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[410.71px] top-[3443.94px]"
-              data-node-id="228:111"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[410.71px] top-[3443.94px]"
+            data-node-id="228:111"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[410.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3443.94px] w-[302.118px]"
+              data-node-id="228:112"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[430.47px] not-italic text-[12.235px] text-black text-justify top-[3468.52px] tracking-[-0.2447px] w-[66.824px]"
+              data-node-id="228:113"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[410.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3443.94px] w-[302.118px]"
-                data-node-id="228:112"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[430.47px] not-italic text-[12.235px] text-black text-justify top-[3468.52px] tracking-[-0.2447px] w-[66.824px]"
-                data-node-id="228:113"
-              >
-                02 / People
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:114"
-              >
-                Talent Acquisition
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[430.47px] not-italic text-[#757575] text-[12.235px] text-justify top-[3523.94px] tracking-[-0.2447px] w-[247.529px]"
-                data-node-id="228:115"
-              >
-                Organise vacancies, candidate pipelines and hiring stages in one place.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[498.71px] top-[3444.64px] w-[208px]"
-                data-node-id="228:117"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              02 / People
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:114"
+            >
+              Talent Acquisition
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[430.47px] not-italic text-[#757575] text-[12.235px] text-justify top-[3523.94px] tracking-[-0.2447px] w-[247.529px]"
+              data-node-id="228:115"
+            >
+              Organise vacancies, candidate pipelines and hiring stages in one place.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[498.71px] top-[3444.64px] w-[208px]"
+              data-node-id="228:117"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[413.53px] top-[3444.64px] w-[83.765px]"
-                data-node-id="228:118"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[413.53px] top-[3444.64px] w-[83.765px]"
+              data-node-id="228:118"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[742.94px] top-[3443.94px]"
-              data-node-id="228:119"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[742.94px] top-[3443.94px]"
+            data-node-id="228:119"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[742.94px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3443.94px] w-[302.118px]"
+              data-node-id="228:120"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[762.71px] not-italic text-[12.235px] text-black text-justify top-[3468.52px] tracking-[-0.2447px] w-[67.765px]"
+              data-node-id="228:121"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[742.94px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3443.94px] w-[302.118px]"
-                data-node-id="228:120"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[762.71px] not-italic text-[12.235px] text-black text-justify top-[3468.52px] tracking-[-0.2447px] w-[67.765px]"
-                data-node-id="228:121"
-              >
-                03 / People
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[762.71px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:122"
-              >
-                On-boarding
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[23.876px] leading-[normal] left-[762.71px] not-italic text-[#757575] text-[10.353px] text-justify top-[3523.94px] tracking-[-0.2071px] w-[247.529px]"
-                data-node-id="228:123"
-              >
-                Coordinate joining tasks, documentation and an organised welcome for new employees.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[830.94px] top-[3444.64px] w-[208px]"
-                data-node-id="228:125"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              03 / People
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[762.71px] not-italic text-[#0144ab] text-[20.706px] top-[3491px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:122"
+            >
+              On-boarding
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[23.876px] leading-[normal] left-[762.71px] not-italic text-[#757575] text-[10.353px] text-justify top-[3523.94px] tracking-[-0.2071px] w-[247.529px]"
+              data-node-id="228:123"
+            >
+              Coordinate joining tasks, documentation and an organised welcome for new employees.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[830.94px] top-[3444.64px] w-[208px]"
+              data-node-id="228:125"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[745.76px] top-[3444.64px] w-[83.765px]"
-                data-node-id="228:126"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[745.76px] top-[3444.64px] w-[83.765px]"
+              data-node-id="228:126"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[1066.71px] top-[3444.64px]"
-              data-node-id="228:127"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[1066.71px] top-[3444.64px]"
+            data-node-id="228:127"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[1066.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3444.64px] w-[302.118px]"
+              data-node-id="228:128"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[1086.47px] not-italic text-[12.235px] text-black text-justify top-[3469.22px] tracking-[-0.2447px] w-[94.118px]"
+              data-node-id="228:129"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[1066.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3444.64px] w-[302.118px]"
-                data-node-id="228:128"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[1086.47px] not-italic text-[12.235px] text-black text-justify top-[3469.22px] tracking-[-0.2447px] w-[94.118px]"
-                data-node-id="228:129"
-              >
-                04 / Operations
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[20.122px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491.92px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:130"
-              >{`Leaves & Attendance`}</p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[25.28px] leading-[normal] left-[1086.47px] not-italic text-[#757575] text-[11.294px] text-justify top-[3524.64px] tracking-[-0.2259px] w-[247.529px]"
-                dir="auto"
-                data-node-id="228:131"
-              >
-                View attendance, manage leave requests and simplify approval workflows.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[1154.71px] top-[3445.35px] w-[208px]"
-                data-node-id="228:133"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              04 / Operations
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[20.122px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3491.92px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:130"
+            >{`Leaves & Attendance`}</p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[25.28px] leading-[normal] left-[1086.47px] not-italic text-[#757575] text-[11.294px] text-justify top-[3524.64px] tracking-[-0.2259px] w-[247.529px]"
+              dir="auto"
+              data-node-id="228:131"
+            >
+              View attendance, manage leave requests and simplify approval workflows.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[1154.71px] top-[3445.35px] w-[208px]"
+              data-node-id="228:133"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[1069.53px] top-[3445.35px] w-[83.765px]"
-                data-node-id="228:134"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[1069.53px] top-[3445.35px] w-[83.765px]"
+              data-node-id="228:134"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[87.88px] top-[3604.23px]"
-              data-node-id="228:137"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[87.88px] top-[3604.23px]"
+            data-node-id="228:137"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[87.88px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.23px] w-[302.118px]"
+              data-node-id="228:138"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.683px] leading-[normal] left-[107.65px] not-italic text-[12.235px] text-black text-justify top-[3628.93px] tracking-[-0.2447px] w-[79.059px]"
+              data-node-id="228:139"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[87.88px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.23px] w-[302.118px]"
-                data-node-id="228:138"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.683px] leading-[normal] left-[107.65px] not-italic text-[12.235px] text-black text-justify top-[3628.93px] tracking-[-0.2447px] w-[79.059px]"
-                data-node-id="228:139"
-              >
-                05 / Finance
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3648.31px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:140"
-              >
-                Payroll
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[107.65px] not-italic text-[#757575] text-[12.235px] text-justify top-[3685.82px] tracking-[-0.2447px] w-[247.529px]"
-                data-node-id="228:141"
-              >
-                Prepare payroll inputs, salary components and payslip workflows.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[175.88px] top-[3604.93px] w-[208px]"
-                data-node-id="228:143"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              05 / Finance
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[107.65px] not-italic text-[#0144ab] text-[20.706px] top-[3648.31px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:140"
+            >
+              Payroll
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[107.65px] not-italic text-[#757575] text-[12.235px] text-justify top-[3685.82px] tracking-[-0.2447px] w-[247.529px]"
+              data-node-id="228:141"
+            >
+              Prepare payroll inputs, salary components and payslip workflows.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[175.88px] top-[3604.93px] w-[208px]"
+              data-node-id="228:143"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[90.71px] top-[3604.93px] w-[83.765px]"
-                data-node-id="228:144"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[90.71px] top-[3604.93px] w-[83.765px]"
+              data-node-id="228:144"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[410.71px] top-[3604.23px]"
-              data-node-id="228:145"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[410.71px] top-[3604.23px]"
+            data-node-id="228:145"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[410.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.23px] w-[302.118px]"
+              data-node-id="228:146"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.683px] leading-[normal] left-[430.47px] not-italic text-[12.235px] text-black text-justify top-[3628.93px] tracking-[-0.2447px] w-[75.294px]"
+              data-node-id="228:147"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[410.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.23px] w-[302.118px]"
-                data-node-id="228:146"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.683px] leading-[normal] left-[430.47px] not-italic text-[12.235px] text-black text-justify top-[3628.93px] tracking-[-0.2447px] w-[75.294px]"
-                data-node-id="228:147"
-              >
-                06 / People
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[19.317px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3648.18px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:148"
-              >
-                Employee Dashboard
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[23.876px] leading-[normal] left-[430.47px] not-italic text-[#757575] text-[10.353px] text-justify top-[3685.82px] tracking-[-0.2071px] w-[247.529px]"
-                data-node-id="228:149"
-              >
-                Give employees a clear view of their information, requests and everyday HR tasks.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[498.71px] top-[3604.93px] w-[208px]"
-                data-node-id="228:151"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              06 / People
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[19.317px] leading-[normal] left-[430.47px] not-italic text-[#0144ab] text-[20.706px] top-[3648.18px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:148"
+            >
+              Employee Dashboard
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[23.876px] leading-[normal] left-[430.47px] not-italic text-[#757575] text-[10.353px] text-justify top-[3685.82px] tracking-[-0.2071px] w-[247.529px]"
+              data-node-id="228:149"
+            >
+              Give employees a clear view of their information, requests and everyday HR tasks.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[498.71px] top-[3604.93px] w-[208px]"
+              data-node-id="228:151"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[413.53px] top-[3604.93px] w-[83.765px]"
-                data-node-id="228:152"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[413.53px] top-[3604.93px] w-[83.765px]"
+              data-node-id="228:152"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[740.12px] top-[3604.93px]"
-              data-node-id="228:153"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[740.12px] top-[3604.93px]"
+            data-node-id="228:153"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[740.12px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.93px] w-[302.118px]"
+              data-node-id="228:154"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[759.88px] not-italic text-[12.235px] text-black text-justify top-[3629.51px] tracking-[-0.2447px] w-[93.176px]"
+              data-node-id="228:155"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[740.12px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.93px] w-[302.118px]"
-                data-node-id="228:154"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[759.88px] not-italic text-[12.235px] text-black text-justify top-[3629.51px] tracking-[-0.2447px] w-[93.176px]"
-                data-node-id="228:155"
-              >
-                07 / Operations
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[759.88px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:156"
-              >
-                Separation
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[25.28px] leading-[normal] left-[759.88px] not-italic text-[#757575] text-[11.294px] text-justify top-[3686.53px] tracking-[-0.2259px] w-[247.529px]"
-                data-node-id="228:157"
-              >
-                Coordinate exit requests, clearance activities and off-boarding documentation.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[828.12px] top-[3605.63px] w-[208px]"
-                data-node-id="228:159"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              07 / Operations
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[759.88px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:156"
+            >
+              Separation
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[25.28px] leading-[normal] left-[759.88px] not-italic text-[#757575] text-[11.294px] text-justify top-[3686.53px] tracking-[-0.2259px] w-[247.529px]"
+              data-node-id="228:157"
+            >
+              Coordinate exit requests, clearance activities and off-boarding documentation.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[828.12px] top-[3605.63px] w-[208px]"
+              data-node-id="228:159"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[742.94px] top-[3605.63px] w-[83.765px]"
-                data-node-id="228:160"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[742.94px] top-[3605.63px] w-[83.765px]"
+              data-node-id="228:160"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[1066.71px] top-[3604.93px]"
-              data-node-id="228:161"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[1066.71px] top-[3604.93px]"
+            data-node-id="228:161"
+          >
+            <div
+              className="absolute bg-white h-[134.827px] left-[1066.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.93px] w-[302.118px]"
+              data-node-id="228:162"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[1086.47px] not-italic text-[12.235px] text-black text-justify top-[3629.51px] tracking-[-0.2447px] w-[74.353px]"
+              data-node-id="228:163"
             >
-              <div
-                className="absolute bg-white h-[134.827px] left-[1066.71px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3604.93px] w-[302.118px]"
-                data-node-id="228:162"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.044px] leading-[normal] left-[1086.47px] not-italic text-[12.235px] text-black text-justify top-[3629.51px] tracking-[-0.2447px] w-[74.353px]"
-                data-node-id="228:163"
-              >
-                08 / Finance
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:164"
-              >
-                Employee Benefits
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[1086.47px] not-italic text-[#757575] text-[12.235px] text-justify top-[3686.53px] tracking-[-0.2447px] w-[247.529px]"
-                dir="auto"
-                data-node-id="228:165"
-              >
-                Organise benefit records and employee entitlements with a consistent process.
-              </p>
-              <div
-                className="absolute h-[3.511px] left-[1154.71px] top-[3605.63px] w-[208px]"
-                data-node-id="228:167"
-              >
-                <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine6} />
-                </div>
+              08 / Finance
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.173px] leading-[normal] left-[1086.47px] not-italic text-[#0144ab] text-[20.706px] top-[3649.01px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:164"
+            >
+              Employee Benefits
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[28.089px] leading-[normal] left-[1086.47px] not-italic text-[#757575] text-[12.235px] text-justify top-[3686.53px] tracking-[-0.2447px] w-[247.529px]"
+              dir="auto"
+              data-node-id="228:165"
+            >
+              Organise benefit records and employee entitlements with a consistent process.
+            </p>
+            <div
+              className="absolute h-[3.511px] left-[1154.71px] top-[3605.63px] w-[208px]"
+              data-node-id="228:167"
+            >
+              <div className="absolute inset-[-40.2%_-0.68%_-40.21%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine6}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.55px] items-center justify-center left-[1069.53px] top-[3605.63px] w-[83.765px]"
-                data-node-id="228:168"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.55px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.44%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine7} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.55px] items-center justify-center left-[1069.53px] top-[3605.63px] w-[83.765px]"
+              data-node-id="228:168"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.55px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.44%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine7}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[88.29px] top-[3764.88px]"
-              data-node-id="228:203"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[88.29px] top-[3764.88px]"
+            data-node-id="228:203"
+          >
+            <div
+              className="absolute bg-white h-[135.529px] left-[88.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3764.88px] w-[302.118px]"
+              data-node-id="228:204"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.307px] leading-[normal] left-[108.06px] not-italic text-[12.235px] text-black text-justify top-[3789.04px] tracking-[-0.2447px] w-[79.059px]"
+              data-node-id="228:205"
             >
-              <div
-                className="absolute bg-white h-[135.529px] left-[88.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3764.88px] w-[302.118px]"
-                data-node-id="228:204"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[14.307px] leading-[normal] left-[108.06px] not-italic text-[12.235px] text-black text-justify top-[3789.04px] tracking-[-0.2447px] w-[79.059px]"
-                data-node-id="228:205"
-              >
-                09 / Growth
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.051px] leading-[normal] left-[108.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.12px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:206"
-              >
-                360° Performance
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[24.965px] leading-[normal] left-[108.06px] not-italic text-[#757575] text-[11.294px] text-justify top-[3844.88px] tracking-[-0.2259px] w-[247.529px]"
-                data-node-id="228:207"
-              >
-                Structure goals and feedback from multiple perspectives to support development.
-              </p>
-              <div
-                className="absolute h-[3.467px] left-[176.29px] top-[3765.58px] w-[208px]"
-                data-node-id="228:209"
-              >
-                <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
-                </div>
+              09 / Growth
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[23.051px] leading-[normal] left-[108.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.12px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:206"
+            >
+              360° Performance
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[24.965px] leading-[normal] left-[108.06px] not-italic text-[#757575] text-[11.294px] text-justify top-[3844.88px] tracking-[-0.2259px] w-[247.529px]"
+              data-node-id="228:207"
+            >
+              Structure goals and feedback from multiple perspectives to support development.
+            </p>
+            <div
+              className="absolute h-[3.467px] left-[176.29px] top-[3765.58px] w-[208px]"
+              data-node-id="228:209"
+            >
+              <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine8}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.48px] items-center justify-center left-[91.12px] top-[3765.58px] w-[83.765px]"
-                data-node-id="228:210"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.48px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.48px] items-center justify-center left-[91.12px] top-[3765.58px] w-[83.765px]"
+              data-node-id="228:210"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.48px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine9}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[410.29px] top-[3764.88px]"
-              data-node-id="228:211"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[410.29px] top-[3764.88px]"
+            data-node-id="228:211"
+          >
+            <div
+              className="absolute bg-white h-[133.149px] left-[410.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3764.88px] w-[302.118px]"
+              data-node-id="228:212"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.87px] leading-[normal] left-[430.06px] not-italic text-[12.235px] text-black text-justify top-[3789.15px] tracking-[-0.2447px] w-[93.176px]"
+              data-node-id="228:213"
             >
-              <div
-                className="absolute bg-white h-[133.149px] left-[410.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3764.88px] w-[302.118px]"
-                data-node-id="228:212"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.87px] leading-[normal] left-[430.06px] not-italic text-[12.235px] text-black text-justify top-[3789.15px] tracking-[-0.2447px] w-[93.176px]"
-                data-node-id="228:213"
-              >
-                10 / Operations
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[430.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.49px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:214"
-              >
-                HR Dashboards
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[27.739px] leading-[normal] left-[430.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[3844.88px] tracking-[-0.2447px] w-[247.529px]"
-                data-node-id="228:215"
-              >
-                Bring key workforce information together for clearer HR reporting.
-              </p>
-              <div
-                className="absolute h-[3.467px] left-[498.29px] top-[3765.58px] w-[208px]"
-                data-node-id="228:217"
-              >
-                <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
-                </div>
+              10 / Operations
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[430.06px] not-italic text-[#0144ab] text-[20.706px] top-[3809.49px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:214"
+            >
+              HR Dashboards
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[27.739px] leading-[normal] left-[430.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[3844.88px] tracking-[-0.2447px] w-[247.529px]"
+              data-node-id="228:215"
+            >
+              Bring key workforce information together for clearer HR reporting.
+            </p>
+            <div
+              className="absolute h-[3.467px] left-[498.29px] top-[3765.58px] w-[208px]"
+              data-node-id="228:217"
+            >
+              <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine8}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.48px] items-center justify-center left-[413.12px] top-[3765.58px] w-[83.765px]"
-                data-node-id="228:218"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.48px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.48px] items-center justify-center left-[413.12px] top-[3765.58px] w-[83.765px]"
+              data-node-id="228:218"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.48px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine9}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[740.29px] top-[3765.58px]"
-              data-node-id="228:219"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[740.29px] top-[3765.58px]"
+            data-node-id="228:219"
+          >
+            <div
+              className="absolute bg-white h-[133.149px] left-[740.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3765.58px] w-[302.118px]"
+              data-node-id="228:220"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.87px] leading-[normal] left-[760.06px] not-italic text-[12.235px] text-black text-justify top-[3789.85px] tracking-[-0.2447px] w-[70.588px]"
+              data-node-id="228:221"
             >
-              <div
-                className="absolute bg-white h-[133.149px] left-[740.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3765.58px] w-[302.118px]"
-                data-node-id="228:220"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.87px] leading-[normal] left-[760.06px] not-italic text-[12.235px] text-black text-justify top-[3789.85px] tracking-[-0.2447px] w-[70.588px]"
-                data-node-id="228:221"
-              >
-                11 / Growth
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[760.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:222"
-              >
-                E-Learning
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[27.739px] leading-[normal] left-[760.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[3845.58px] tracking-[-0.2447px] w-[247.529px]"
-                data-node-id="228:223"
-              >
-                Organise learning resources and track employee development activities.
-              </p>
-              <div
-                className="absolute h-[3.467px] left-[828.29px] top-[3766.27px] w-[208px]"
-                data-node-id="228:225"
-              >
-                <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
-                </div>
+              11 / Growth
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[760.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:222"
+            >
+              E-Learning
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[27.739px] leading-[normal] left-[760.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[3845.58px] tracking-[-0.2447px] w-[247.529px]"
+              data-node-id="228:223"
+            >
+              Organise learning resources and track employee development activities.
+            </p>
+            <div
+              className="absolute h-[3.467px] left-[828.29px] top-[3766.27px] w-[208px]"
+              data-node-id="228:225"
+            >
+              <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine8}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.48px] items-center justify-center left-[743.12px] top-[3766.27px] w-[83.765px]"
-                data-node-id="228:226"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.48px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.48px] items-center justify-center left-[743.12px] top-[3766.27px] w-[83.765px]"
+              data-node-id="228:226"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.48px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine9}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-<div
-              className="hr-module-card absolute contents left-[1067.29px] top-[3765.58px]"
-              data-node-id="228:227"
+          </div>
+          <div
+            className="hr-module-card absolute contents left-[1067.29px] top-[3765.58px]"
+            data-node-id="228:227"
+          >
+            <div
+              className="absolute bg-white h-[133.149px] left-[1067.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3765.58px] w-[302.118px]"
+              data-node-id="228:228"
+            />
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.87px] leading-[normal] left-[1087.06px] not-italic text-[12.235px] text-black text-justify top-[3789.85px] tracking-[-0.2447px] w-[94.118px]"
+              data-node-id="228:229"
             >
-              <div
-                className="absolute bg-white h-[133.149px] left-[1067.29px] rounded-[16.941px] shadow-[0.941px_1.882px_5.647px_1.882px_rgba(146,144,144,0.25)] top-[3765.58px] w-[302.118px]"
-                data-node-id="228:228"
-              />
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[13.87px] leading-[normal] left-[1087.06px] not-italic text-[12.235px] text-black text-justify top-[3789.85px] tracking-[-0.2447px] w-[94.118px]"
-                data-node-id="228:229"
-              >
-                12 / Operations
-              </p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[1087.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
-                data-node-id="228:230"
-              >{`Discipline & Policies`}</p>
-              <p
-                className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[27.739px] leading-[normal] left-[1087.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[3845.58px] tracking-[-0.2447px] w-[247.529px]"
-                dir="auto"
-                data-node-id="228:231"
-              >
-                Maintain policy resources and structured records for disciplinary processes.
-              </p>
-              <div
-                className="absolute h-[3.467px] left-[1155.29px] top-[3766.27px] w-[208px]"
-                data-node-id="228:233"
-              >
-                <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine8} />
-                </div>
+              12 / Operations
+            </p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Bold'] h-[22.885px] leading-[normal] left-[1087.06px] not-italic text-[#0144ab] text-[20.706px] top-[3810.19px] tracking-[-0.4141px] w-[264px] whitespace-nowrap"
+              data-node-id="228:230"
+            >{`Discipline & Policies`}</p>
+            <p
+              className="[word-break:break-word] absolute font-['Poppins:Medium'] h-[27.739px] leading-[normal] left-[1087.06px] not-italic text-[#757575] text-[12.235px] text-justify top-[3845.58px] tracking-[-0.2447px] w-[247.529px]"
+              dir="auto"
+              data-node-id="228:231"
+            >
+              Maintain policy resources and structured records for disciplinary processes.
+            </p>
+            <div
+              className="absolute h-[3.467px] left-[1155.29px] top-[3766.27px] w-[208px]"
+              data-node-id="228:233"
+            >
+              <div className="absolute inset-[-40.7%_-0.68%_-40.72%_-0.68%]">
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgLine8}
+                />
               </div>
-              <div
-                className="absolute flex h-[5.48px] items-center justify-center left-[1070.12px] top-[3766.27px] w-[83.765px]"
-                data-node-id="228:234"
-              >
-                <div className="-scale-y-100 flex-none rotate-180">
-                  <div className="h-[5.48px] relative w-[83.765px]">
-                    <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
-                      <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine9} />
-                    </div>
+            </div>
+            <div
+              className="absolute flex h-[5.48px] items-center justify-center left-[1070.12px] top-[3766.27px] w-[83.765px]"
+              data-node-id="228:234"
+            >
+              <div className="-scale-y-100 flex-none rotate-180">
+                <div className="h-[5.48px] relative w-[83.765px]">
+                  <div className="absolute inset-[-25.76%_-1.69%_-25.77%_-1.69%]">
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="block max-w-none size-full"
+                      src={imgLine9}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-</div>
+          </div>
+        </div>
         <div className="absolute contents left-[89.76px] top-[3273.59px]" data-node-id="228:27">
           <div
             className="absolute bg-[#0144ab] h-[45.176px] left-[89.76px] rounded-[7.529px] top-[3273.59px] w-[193.613px]"
@@ -2952,7 +3245,12 @@ useEffect(() => {
           className="absolute h-[57.412px] left-[87.88px] top-[3177.59px] w-[400px]"
           data-node-id="224:21"
         >
-          <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgGroup46} />
+          <img
+            alt=""
+            aria-hidden="true"
+            className="absolute block inset-0 max-w-none size-full"
+            src={imgGroup46}
+          />
         </div>
         <p
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] leading-[normal] left-[102px] not-italic text-[#f6ac04] text-[16.941px] top-[3234.06px] tracking-[-1.0165px] whitespace-nowrap"
@@ -2992,24 +3290,51 @@ useEffect(() => {
         />
       </div>
       <nav className="footer-social-links" aria-label="Social media">
-        <a href="https://www.linkedin.com/company/hrwalanet/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+        <a
+          href="https://www.linkedin.com/company/hrwalanet/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="LinkedIn"
+        >
           <img src={imgVector} alt="" aria-hidden="true" />
         </a>
-        <a href="https://www.facebook.com/profile.php?id=61596751557523" target="_blank" rel="noreferrer" aria-label="Facebook">
+        <a
+          href="https://www.facebook.com/profile.php?id=61596751557523"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Facebook"
+        >
           <img src={imgGroup1} alt="" aria-hidden="true" />
         </a>
-        <a href="https://www.instagram.com/hrwala.net.official/" target="_blank" rel="noreferrer" aria-label="Instagram">
+        <a
+          href="https://www.instagram.com/hrwala.net.official/"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Instagram"
+        >
           <img src={imgVector1} alt="" aria-hidden="true" />
         </a>
-        <a href="https://www.youtube.com/@hrwaladotnet" target="_blank" rel="noreferrer" aria-label="YouTube">
+        <a
+          href="https://www.youtube.com/@hrwaladotnet"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="YouTube"
+        >
           <img src={imgVector2} alt="" aria-hidden="true" />
         </a>
-        <a href="https://www.tiktok.com/@hrwala.net" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M16.5 2c.2 2.4 1.6 3.9 4 4.1v3.2a8.3 8.3 0 0 1-4-1.2v6.8a6 6 0 1 1-5.2-5.9v3.3a2.8 2.8 0 1 0 2 2.7V2h3.2Z" />
-        </svg>
-      </a>
-
+        <a
+          href="https://www.tiktok.com/@hrwala.net"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="TikTok"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M16.5 2c.2 2.4 1.6 3.9 4 4.1v3.2a8.3 8.3 0 0 1-4-1.2v6.8a6 6 0 1 1-5.2-5.9v3.3a2.8 2.8 0 1 0 2 2.7V2h3.2Z"
+            />
+          </svg>
+        </a>
       </nav>
       <div className="absolute contents left-[27.06px] top-[4970.06px]" data-node-id="531:1062">
         <div
@@ -3021,27 +3346,14 @@ useEffect(() => {
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[70px] not-italic text-[0px] text-black top-[calc(50%+1347.06px)] tracking-[-2.499px] w-[349.176px]"
           data-node-id="260:32"
         >
-          <span className="leading-[normal] text-[#f6ac04] text-[41.65px]">
-            HRwala
-          </span>
+          <span className="leading-[normal] text-[#f6ac04] text-[41.65px]">HRwala</span>
           <span className="leading-[normal] text-[41.65px]">{` `}</span>
-          <span className="leading-[normal] text-[#0144ab] text-[41.65px]">
-            Team
-          </span>
+          <span className="leading-[normal] text-[#0144ab] text-[41.65px]">Team</span>
         </p>
 
-        <div
-          className="absolute contents left-[119px] top-[5108px]"
-          data-node-id="437:13757"
-        >
-          <div
-            className="absolute contents left-[119px] top-[5108px]"
-            data-node-id="437:13747"
-          >
-            <div
-              className="absolute contents left-[119px] top-[5108px]"
-              data-node-id="263:42"
-            >
+        <div className="absolute contents left-[119px] top-[5108px]" data-node-id="437:13757">
+          <div className="absolute contents left-[119px] top-[5108px]" data-node-id="437:13747">
+            <div className="absolute contents left-[119px] top-[5108px]" data-node-id="263:42">
               <div
                 className="absolute bg-white h-[328px] left-[119px] rounded-[16.941px] top-[5108px] w-[247px]"
                 data-node-id="262:37"
@@ -3074,7 +3386,12 @@ useEffect(() => {
               data-node-id="437:13718"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
           </div>
@@ -3121,7 +3438,12 @@ useEffect(() => {
               data-node-id="437:13929"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
           </div>
@@ -3177,7 +3499,12 @@ useEffect(() => {
               data-node-id="442:14076"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
           </div>
@@ -3227,7 +3554,12 @@ useEffect(() => {
               data-node-id="437:13863"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
           </div>
@@ -3270,7 +3602,12 @@ useEffect(() => {
               data-node-id="437:13940"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
             <div
@@ -3319,7 +3656,12 @@ useEffect(() => {
               data-node-id="437:14017"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
             <div
@@ -3379,7 +3721,12 @@ useEffect(() => {
               data-node-id="437:13885"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
           </div>
@@ -3420,7 +3767,12 @@ useEffect(() => {
               data-node-id="437:13951"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
             <div
@@ -3470,7 +3822,12 @@ useEffect(() => {
               data-node-id="437:14028"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
             <div
@@ -3529,7 +3886,12 @@ useEffect(() => {
               data-node-id="437:13907"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
           </div>
@@ -3570,7 +3932,12 @@ useEffect(() => {
               data-node-id="437:13962"
             >
               <div className="absolute inset-[-5.88%_0_0_0]">
-                <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgGroup86} />
+                <img
+                  alt=""
+                  aria-hidden="true"
+                  className="block max-w-none size-full"
+                  src={imgGroup86}
+                />
               </div>
             </div>
             <div
@@ -3611,13 +3978,23 @@ useEffect(() => {
         className="absolute left-[-660.94px] size-[14.118px] top-[6083.06px]"
         data-node-id="274:166"
       >
-        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgEllipse17} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className="absolute block inset-0 max-w-none size-full"
+          src={imgEllipse17}
+        />
       </div>
       <div
         className="absolute left-[-453.94px] size-[14.118px] top-[6083.06px]"
         data-node-id="431:719"
       >
-        <img alt="" aria-hidden="true" className="absolute block inset-0 max-w-none size-full" src={imgEllipse28} />
+        <img
+          alt=""
+          aria-hidden="true"
+          className="absolute block inset-0 max-w-none size-full"
+          src={imgEllipse28}
+        />
       </div>
       <div className="absolute contents left-[-1966.94px] top-[6051.06px]" data-node-id="431:1586">
         <div className="absolute contents left-[-1928px] top-[6052px]" data-node-id="429:640">
@@ -3868,7 +4245,8 @@ useEffect(() => {
             data-node-id="274:178"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3878,7 +4256,8 @@ useEffect(() => {
             data-node-id="431:728"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3888,7 +4267,8 @@ useEffect(() => {
             data-node-id="431:736"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3898,7 +4278,8 @@ useEffect(() => {
             data-node-id="431:744"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3908,7 +4289,8 @@ useEffect(() => {
             data-node-id="431:752"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3918,7 +4300,8 @@ useEffect(() => {
             data-node-id="431:1461"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3928,7 +4311,8 @@ useEffect(() => {
             data-node-id="431:1473"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3938,7 +4322,8 @@ useEffect(() => {
             data-node-id="431:1485"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3948,7 +4333,8 @@ useEffect(() => {
             data-node-id="431:1497"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3958,7 +4344,8 @@ useEffect(() => {
             data-node-id="431:1509"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3968,7 +4355,8 @@ useEffect(() => {
             data-node-id="431:5280"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3978,7 +4366,8 @@ useEffect(() => {
             data-node-id="431:5292"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3988,7 +4377,8 @@ useEffect(() => {
             data-node-id="431:5304"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -3998,7 +4388,8 @@ useEffect(() => {
             data-node-id="431:5316"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4008,7 +4399,8 @@ useEffect(() => {
             data-node-id="431:5328"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4018,7 +4410,8 @@ useEffect(() => {
             data-node-id="431:5340"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4028,7 +4421,8 @@ useEffect(() => {
             data-node-id="431:7852"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4038,7 +4432,8 @@ useEffect(() => {
             data-node-id="431:7864"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4048,7 +4443,8 @@ useEffect(() => {
             data-node-id="431:7876"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4058,7 +4454,8 @@ useEffect(() => {
             data-node-id="431:7888"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4068,7 +4465,8 @@ useEffect(() => {
             data-node-id="431:7900"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4078,7 +4476,8 @@ useEffect(() => {
             data-node-id="274:167"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4088,7 +4487,8 @@ useEffect(() => {
             data-node-id="431:721"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4098,7 +4498,8 @@ useEffect(() => {
             data-node-id="431:729"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4108,7 +4509,8 @@ useEffect(() => {
             data-node-id="431:737"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4118,7 +4520,8 @@ useEffect(() => {
             data-node-id="431:745"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4128,7 +4531,8 @@ useEffect(() => {
             data-node-id="431:753"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4138,7 +4542,8 @@ useEffect(() => {
             data-node-id="431:1462"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4148,7 +4553,8 @@ useEffect(() => {
             data-node-id="431:1474"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4158,7 +4564,8 @@ useEffect(() => {
             data-node-id="431:1486"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4168,7 +4575,8 @@ useEffect(() => {
             data-node-id="431:1498"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4178,7 +4586,8 @@ useEffect(() => {
             data-node-id="431:1510"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4188,7 +4597,8 @@ useEffect(() => {
             data-node-id="431:5281"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4198,7 +4608,8 @@ useEffect(() => {
             data-node-id="431:5293"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4208,7 +4619,8 @@ useEffect(() => {
             data-node-id="431:5305"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4218,7 +4630,8 @@ useEffect(() => {
             data-node-id="431:5317"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4228,7 +4641,8 @@ useEffect(() => {
             data-node-id="431:5329"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4238,7 +4652,8 @@ useEffect(() => {
             data-node-id="431:5341"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4248,7 +4663,8 @@ useEffect(() => {
             data-node-id="431:7853"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4258,7 +4674,8 @@ useEffect(() => {
             data-node-id="431:7865"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4268,7 +4685,8 @@ useEffect(() => {
             data-node-id="431:7877"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4278,7 +4696,8 @@ useEffect(() => {
             data-node-id="431:7889"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4288,7 +4707,8 @@ useEffect(() => {
             data-node-id="431:7901"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4298,7 +4718,8 @@ useEffect(() => {
             data-node-id="432:13449"
           >
             <img
-              alt="" aria-hidden="true"
+              alt=""
+              aria-hidden="true"
               className="absolute block inset-0 max-w-none size-full"
               src={imgEllipse17}
             />
@@ -4474,7 +4895,7 @@ useEffect(() => {
           src={imgFormalPortraitOnGray1}
         />
       </div>
-      
+
       <div className="absolute contents left-[72.06px] top-[2052.06px]" data-node-id="524:715">
         <p
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[50.824px] leading-[0] left-[82.71px] not-italic text-[0px] text-black top-[calc(50%-1612px)] tracking-[-2.2588px] w-[302.118px]"
@@ -4578,7 +4999,8 @@ useEffect(() => {
         <p
           className="[word-break:break-word] absolute font-['Poppins:ExtraBold'] h-[42.353px] leading-[normal] left-[77.06px] not-italic text-[#f6ac04] text-[25.412px] top-[calc(50%-1325.88px)] tracking-[-1.5247px] w-[313.412px]"
           dir="auto"
-          data-node-id="247:356" id="certifications"
+          data-node-id="247:356"
+          id="certifications"
         >
           Professional Certification
         </p>
@@ -4700,7 +5122,12 @@ useEffect(() => {
             data-node-id="159:43"
           >
             <div className="absolute inset-[-34.47%_-0.72%_-34.48%_-0.72%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine10} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine10}
+              />
             </div>
           </div>
           <div
@@ -4710,7 +5137,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[6.471px] relative w-[79.499px]">
                 <div className="absolute inset-[-21.82%_-1.78%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine11} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine11}
+                  />
                 </div>
               </div>
             </div>
@@ -4737,7 +5169,12 @@ useEffect(() => {
             data-node-id="159:281"
           >
             <div className="absolute inset-[-36.5%_-0.71%_-36.52%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine12} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine12}
+              />
             </div>
           </div>
           <div
@@ -4747,7 +5184,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[6.111px] relative w-[79.573px]">
                 <div className="absolute inset-[-23.1%_-1.77%_-23.11%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine13} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine13}
+                  />
                 </div>
               </div>
             </div>
@@ -4774,7 +5216,12 @@ useEffect(() => {
             data-node-id="159:305"
           >
             <div className="absolute inset-[-36.5%_-0.71%_-36.52%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine12} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine12}
+              />
             </div>
           </div>
           <div
@@ -4784,7 +5231,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[6.111px] relative w-[79.573px]">
                 <div className="absolute inset-[-23.1%_-1.77%_-23.11%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine13} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine13}
+                  />
                 </div>
               </div>
             </div>
@@ -4811,7 +5263,12 @@ useEffect(() => {
             data-node-id="159:51"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine14}
+              />
             </div>
           </div>
           <div
@@ -4821,7 +5278,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine15}
+                  />
                 </div>
               </div>
             </div>
@@ -4847,7 +5309,12 @@ useEffect(() => {
             data-node-id="159:287"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine16} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine16}
+              />
             </div>
           </div>
           <div
@@ -4857,7 +5324,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine17} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine17}
+                  />
                 </div>
               </div>
             </div>
@@ -4884,7 +5356,12 @@ useEffect(() => {
             data-node-id="159:311"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine14}
+              />
             </div>
           </div>
           <div
@@ -4894,7 +5371,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine15}
+                  />
                 </div>
               </div>
             </div>
@@ -4922,7 +5404,12 @@ useEffect(() => {
             data-node-id="159:59"
           >
             <div className="absolute inset-[-40.12%_-0.71%_-40.13%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine18} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine18}
+              />
             </div>
           </div>
           <div
@@ -4932,7 +5419,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.561px] relative w-[79.614px]">
                 <div className="absolute inset-[-25.39%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine19} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine19}
+                  />
                 </div>
               </div>
             </div>
@@ -4958,7 +5450,12 @@ useEffect(() => {
             data-node-id="159:293"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine14}
+              />
             </div>
           </div>
           <div
@@ -4968,7 +5465,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine15}
+                  />
                 </div>
               </div>
             </div>
@@ -4997,7 +5499,12 @@ useEffect(() => {
             data-node-id="159:317"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine14} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine14}
+              />
             </div>
           </div>
           <div
@@ -5007,7 +5514,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine15} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine15}
+                  />
                 </div>
               </div>
             </div>
@@ -5035,7 +5547,12 @@ useEffect(() => {
             data-node-id="159:67"
           >
             <div className="absolute inset-[-40.4%_-0.71%_-40.42%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine20} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine20}
+              />
             </div>
           </div>
           <div
@@ -5045,7 +5562,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.521px] relative w-[79.523px]">
                 <div className="absolute inset-[-25.57%_-1.78%_-25.58%_-1.78%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine21} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine21}
+                  />
                 </div>
               </div>
             </div>
@@ -5073,7 +5595,12 @@ useEffect(() => {
             data-node-id="159:299"
           >
             <div className="absolute inset-[-43.71%_-0.71%_-43.72%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine22} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine22}
+              />
             </div>
           </div>
           <div
@@ -5083,7 +5610,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.104px] relative w-[79.573px]">
                 <div className="absolute inset-[-27.66%_-1.77%_-27.67%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine23} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine23}
+                  />
                 </div>
               </div>
             </div>
@@ -5113,7 +5645,12 @@ useEffect(() => {
             data-node-id="159:323"
           >
             <div className="absolute inset-[-39.48%_-0.71%_-39.49%_-0.71%]">
-              <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine24} />
+              <img
+                alt=""
+                aria-hidden="true"
+                className="block max-w-none size-full"
+                src={imgLine24}
+              />
             </div>
           </div>
           <div
@@ -5123,7 +5660,12 @@ useEffect(() => {
             <div className="-scale-y-100 flex-none rotate-180">
               <div className="h-[5.651px] relative w-[79.573px]">
                 <div className="absolute inset-[-24.98%_-1.77%_-24.99%_-1.77%]">
-                  <img alt="" aria-hidden="true" className="block max-w-none size-full" src={imgLine25} />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="block max-w-none size-full"
+                    src={imgLine25}
+                  />
                 </div>
               </div>
             </div>
@@ -5138,10 +5680,7 @@ useEffect(() => {
             <span className="leading-[normal] text-[37.647px]">{` `}</span>
             <span className="leading-[normal] text-[#0144ab] text-[37.647px]">Your Brand</span>
           </p>
-                    <div
-            className="absolute contents left-[76.88px] top-[4062.18px]"
-            data-node-id="244:253"
-          >
+          <div className="absolute contents left-[76.88px] top-[4062.18px]" data-node-id="244:253">
             <BrandSteps />
           </div>
         </div>

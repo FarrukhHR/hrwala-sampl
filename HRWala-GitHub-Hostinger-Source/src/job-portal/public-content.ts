@@ -183,7 +183,26 @@ export const sectorPages = [
   { slug: "healthcare", sector: "Healthcare", title: "Healthcare Jobs" },
   { slug: "accounting", sector: "Accounting", title: "Accounting Jobs" },
   { slug: "retail", sector: "Retail", title: "Retail Jobs" },
-  ...["Business Development", "Manufacturing", "Recruitment", "Services", "Education", "Insurance", "N.G.O.", "Travel", "Call Center", "Construction", "BPO", "Consultants", "Electronics"].map(sector => ({
-    slug: sector.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), sector, title: `${sector} Jobs`,
+  ...[
+    "Business Development",
+    "Manufacturing",
+    "Recruitment",
+    "Services",
+    "Education",
+    "Insurance",
+    "N.G.O.",
+    "Travel",
+    "Call Center",
+    "Construction",
+    "BPO",
+    "Consultants",
+    "Electronics",
+  ].map((sector) => ({
+    slug: sector
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+    sector,
+    title: `${sector} Jobs`,
   })),
-].map(page => ({ ...page, path: `/jobs/${page.slug}` }));
+].map((page) => ({ ...page, path: `/jobs/${page.slug}` }));

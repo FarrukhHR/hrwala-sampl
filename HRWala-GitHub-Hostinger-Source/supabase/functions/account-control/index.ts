@@ -4,7 +4,12 @@ const admin = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
-const origins = new Set(["https://hrwala.net", "https://www.hrwala.net", "http://localhost:8443", "http://localhost:5173"]);
+const origins = new Set([
+  "https://hrwala.net",
+  "https://www.hrwala.net",
+  "http://localhost:8443",
+  "http://localhost:5173",
+]);
 const hash = async (value: string) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))))
     .map((n) => n.toString(16).padStart(2, "0"))
@@ -39,7 +44,10 @@ Deno.serve(async (req) => {
     if (roleError || !["candidate", "employer"].includes(role))
       return reply({ error: "Your account role could not be verified." }, 403);
     if (body.action === "delete") {
-      return reply({ error: "You cannot delete your profile as this feature is disabled by HRwala Team." }, 403);
+      return reply(
+        { error: "You cannot delete your profile as this feature is disabled by HRwala Team." },
+        403,
+      );
     }
     const { data: link, error: linkError } = await admin
       .from("hrwala_account_links")
@@ -97,17 +105,28 @@ Deno.serve(async (req) => {
         throw Error("The linked account could not be opened.");
       if (body.handoff === "session") {
         // Keep the privileged client stateless: token redemption gets its own client.
-        const login = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        const login = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+          {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+          },
+        );
+        const verified = await login.auth.verifyOtp({
+          token_hash: generated.data.properties.hashed_token,
+          type: "email",
         });
-        const verified = await login.auth.verifyOtp({ token_hash: generated.data.properties.hashed_token, type: "email" });
         if (verified.error || !verified.data.session || verified.data.user?.id !== target) {
           throw Error("Your linked account session could not be created. Please try again.");
         }
-        return reply({ role: targetRole, user_id: target, session: {
-          access_token: verified.data.session.access_token,
-          refresh_token: verified.data.session.refresh_token,
-        } });
+        return reply({
+          role: targetRole,
+          user_id: target,
+          session: {
+            access_token: verified.data.session.access_token,
+            refresh_token: verified.data.session.refresh_token,
+          },
+        });
       }
       return reply({ token_hash: generated.data.properties.hashed_token, role: targetRole });
     }

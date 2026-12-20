@@ -11,7 +11,11 @@ import {
 } from "./dashboard-prefs";
 import "./employer-settings.css";
 
-type NotificationKey = "newApplications" | "candidateMessages" | "interviewUpdates" | "jobListingExpiry";
+type NotificationKey =
+  | "newApplications"
+  | "candidateMessages"
+  | "interviewUpdates"
+  | "jobListingExpiry";
 
 const STORAGE_KEY = "hrwala-employer-settings";
 
@@ -90,7 +94,10 @@ export default function EmployerSettings({
     setBusy(true);
     try {
       const { data, error: userError } = await supabase.auth.getUser();
-      if (userError || !data.user?.email) { setNotice({ error: true, text: "Please sign in again to change your password." }); return; }
+      if (userError || !data.user?.email) {
+        setNotice({ error: true, text: "Please sign in again to change your password." });
+        return;
+      }
       const { error } = await supabase.auth.resetPasswordForEmail(data.user.email, {
         redirectTo: `${window.location.origin}/reset-password?intent=post`,
         captchaToken,
@@ -104,7 +111,7 @@ export default function EmployerSettings({
       setNotice({ error: true, text: "Could not send password reset email. Please try again." });
     } finally {
       setCaptchaToken("");
-      setCaptchaAttempt(n => n + 1);
+      setCaptchaAttempt((n) => n + 1);
       setBusy(false);
     }
   }
@@ -164,7 +171,7 @@ export default function EmployerSettings({
               className="esettings-email-btn"
               aria-expanded={editingEmail}
               onClick={() => {
-                setEditingEmail(current => !current);
+                setEditingEmail((current) => !current);
                 setNotice(null);
               }}
             >
@@ -173,14 +180,17 @@ export default function EmployerSettings({
           </div>
 
           {editingEmail ? (
-            <form className="esettings-email-form" onSubmit={event => void submitChangeEmail(event)}>
+            <form
+              className="esettings-email-form"
+              onSubmit={(event) => void submitChangeEmail(event)}
+            >
               <input
                 type="email"
                 aria-label="New email address"
                 value={newEmail}
                 placeholder="new-email@example.com"
                 required
-                onChange={event => setNewEmail(event.target.value)}
+                onChange={(event) => setNewEmail(event.target.value)}
               />
               <button type="submit" className="esettings-email-save" disabled={busy}>
                 {busy ? "Sending..." : "Save Email"}
@@ -231,7 +241,7 @@ export default function EmployerSettings({
             <button type="button" className="esettings-signout" onClick={() => void signOut()}>
               Sign Out
             </button>
-            <button type="button" className="esettings-delete" onClick={()=>void deleteAccount()}>
+            <button type="button" className="esettings-delete" onClick={() => void deleteAccount()}>
               Delete Account
             </button>
           </div>
@@ -279,7 +289,7 @@ export default function EmployerSettings({
         </div>
 
         <div className="esettings-list">
-          {notificationRows.map(row => (
+          {notificationRows.map((row) => (
             <label className="esettings-row" key={row.key}>
               <span className="esettings-row-text">
                 <strong>{row.title}</strong>
@@ -291,7 +301,7 @@ export default function EmployerSettings({
                   role="switch"
                   checked={settings[row.key]}
                   aria-label={`${row.title} email notifications`}
-                  onChange={event => savePatch({ [row.key]: event.target.checked })}
+                  onChange={(event) => savePatch({ [row.key]: event.target.checked })}
                 />
                 <span aria-hidden="true" />
               </span>
@@ -304,7 +314,7 @@ export default function EmployerSettings({
         conversationNotifications={settings.conversationNotifications}
         notificationSound={settings.notificationSound}
         enterToSend={settings.enterToSend}
-        onChange={patch => savePatch(patch)}
+        onChange={(patch) => savePatch(patch)}
       />
 
       {notice ? (
