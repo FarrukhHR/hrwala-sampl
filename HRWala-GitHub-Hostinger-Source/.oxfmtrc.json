@@ -10,8 +10,8 @@
   "sortPackageJson": false,
   "ignorePatterns": [
     "node_modules/**",
-    "dist/**",
-    "public/assets/**",
+    "public/assets/face-crop/wasm/**",
+    "tmp/pdfs/**",
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock"

@@ -164,8 +164,7 @@ window.HRWALA = {
       level: "Mid-level",
       salary: "PKR 180,000–250,000",
       category: "Human Resources",
-      description:
-        "Lead people operations and help create a thoughtful employee experience.",
+      description: "Lead people operations and help create a thoughtful employee experience.",
       requirements: [
         "Experience managing HR operations and employee relations",
         "Strong communication and team leadership",
@@ -182,8 +181,7 @@ window.HRWALA = {
       level: "Mid-level",
       salary: "PKR 100,000–160,000",
       category: "Recruitment",
-      description:
-        "Connect talented people with meaningful opportunities across a growing team.",
+      description: "Connect talented people with meaningful opportunities across a growing team.",
       requirements: [
         "Experience managing end-to-end recruitment",
         "Clear stakeholder communication",
@@ -200,8 +198,7 @@ window.HRWALA = {
       level: "Mid-level",
       salary: "PKR 120,000–180,000",
       category: "HR Technology",
-      description:
-        "Support reliable HR systems and organised employee information.",
+      description: "Support reliable HR systems and organised employee information.",
       requirements: [
         "Experience supporting HR information systems",
         "Careful data handling and attention to detail",
@@ -218,8 +215,7 @@ window.HRWALA = {
       level: "Senior",
       salary: "PKR 200,000–300,000",
       category: "Learning & Development",
-      description:
-        "Create learning experiences that help employees develop relevant skills.",
+      description: "Create learning experiences that help employees develop relevant skills.",
       requirements: [
         "Experience designing learning programmes",
         "Facilitation and stakeholder management",
@@ -236,8 +232,7 @@ window.HRWALA = {
       level: "Entry-level",
       salary: "PKR 60,000–90,000",
       category: "Human Resources",
-      description:
-        "Support smooth onboarding, employee records and everyday people operations.",
+      description: "Support smooth onboarding, employee records and everyday people operations.",
       requirements: [
         "Strong organisation and communication",
         "Familiarity with spreadsheets",
@@ -254,8 +249,7 @@ window.HRWALA = {
       level: "Mid-level",
       salary: "PKR 80,000–120,000",
       category: "Brand & Compliance",
-      description:
-        "Bring an employer brand to life through thoughtful visual communication.",
+      description: "Bring an employer brand to life through thoughtful visual communication.",
       requirements: [
         "A portfolio of brand and digital work",
         "Understanding of visual identity systems",

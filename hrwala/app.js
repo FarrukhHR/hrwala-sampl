@@ -6,18 +6,14 @@ const C = window.HRWALA,
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
 const isJobs = document.body.dataset.page === "jobs";
 const asset = (s) => (/^(assets\/|https:\/\/)/.test(s || "") ? esc(s) : "");
 const svg = {
   people:
     '<circle cx="9" cy="7" r="3"/><path d="M3 21v-4a6 6 0 0 1 12 0v4M17 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
-  shield:
-    '<path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z"/><path d="m8 12 3 3 5-6"/>',
+  shield: '<path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z"/><path d="m8 12 3 3 5-6"/>',
   briefcase:
     '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12c5 4 13 4 18 0M12 12v4"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -47,9 +43,7 @@ const writeStore = (k, v) => {
     localStorage.setItem(k, JSON.stringify(v));
     return true;
   } catch {
-    toast(
-      "Browser storage is unavailable. Changes cannot be saved on this device.",
-    );
+    toast("Browser storage is unavailable. Changes cannot be saved on this device.");
     return false;
   }
 };
@@ -74,12 +68,7 @@ $$("dialog").forEach((d) => {
   d.addEventListener("click", (e) => {
     if (e.target === d) {
       const r = d.getBoundingClientRect();
-      if (
-        e.clientX < r.left ||
-        e.clientX > r.right ||
-        e.clientY < r.top ||
-        e.clientY > r.bottom
-      )
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
         closeDialog(d);
     }
   });
@@ -140,11 +129,7 @@ function profileView() {
   );
   $("#edit-profile").onclick = profileForm;
   $("#export-profile").onclick = () =>
-    download(
-      "HRWala-Profile.json",
-      JSON.stringify(p, null, 2),
-      "application/json",
-    );
+    download("HRWala-Profile.json", JSON.stringify(p, null, 2), "application/json");
   $("#delete-profile").onclick = () => {
     try {
       localStorage.removeItem("hrwala.profile");
@@ -308,8 +293,7 @@ if (!isJobs) {
           .map(([k, v]) => k.toUpperCase() + ": " + v)
           .join("\n\n"),
       );
-      $("#contact-status").textContent =
-        "Enquiry downloaded. It has not been sent to HR Wala.";
+      $("#contact-status").textContent = "Enquiry downloaded. It has not been sent to HR Wala.";
       return;
     }
     const btn = $("#contact-submit");
@@ -323,8 +307,7 @@ if (!isJobs) {
         body: JSON.stringify(data),
       });
       if (!res.ok) throw Error();
-      $("#contact-status").textContent =
-        "Your enquiry was received by the configured service.";
+      $("#contact-status").textContent = "Your enquiry was received by the configured service.";
       form.reset();
     } catch {
       $("#contact-status").textContent =
@@ -355,7 +338,7 @@ if (!isJobs) {
       p: "Recognized credentials for working professionals.<br>Your next career step starts here.",
     },
     {
-       t: "HR All-in-One",
+      t: "HR All-in-One",
       h: "Hire Smarter<br>Manage Better<br><em>Grow Faster</em>",
       p: "Recruitment, payroll and HR in one place.<br>Everything your people need.",
     },
@@ -370,11 +353,10 @@ if (!isJobs) {
       p: "Executive search and talent acquisition.<br>Your next great hire starts here.",
     },
     {
-        t: "HRwala Software",
+      t: "HRwala Software",
       h: "Simplify HR<br>Automate Payroll<br><em>Empower People</em>",
       p: "One system for every employee record.<br>Less paperwork, more progress.",
     },
-   
   ];
   // HERO_ROTATION_START: 3 seconds hold + 1 second fade out + 1 second fade in.
   let slide = 0,
@@ -420,10 +402,7 @@ if (!isJobs) {
   setHeroPause();
   // HERO_ROTATION_END
   document.addEventListener("visibilitychange", () =>
-    $(".hero-art").classList.toggle(
-      "paused",
-      document.hidden || reduced.matches,
-    ),
+    $(".hero-art").classList.toggle("paused", document.hidden || reduced.matches),
   );
   reduced.addEventListener("change", () => {
     if (reduced.matches) {
@@ -442,10 +421,7 @@ function filteredJobs() {
   return C.jobs.filter(
     (j) =>
       (!q ||
-        [j.title, j.company, j.category, ...j.requirements]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)) &&
+        [j.title, j.company, j.category, ...j.requirements].join(" ").toLowerCase().includes(q)) &&
       (!loc || j.location === loc) &&
       (!mode || j.mode === mode) &&
       (!type || j.type === type) &&
@@ -470,18 +446,14 @@ function renderJobs() {
     (b) =>
       (b.onclick = () => {
         const id = +b.dataset.save,
-          next = saved.includes(id)
-            ? saved.filter((x) => x !== id)
-            : [...saved, id];
+          next = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id];
         if (writeStore("hrwala.saved", next)) {
           saved = next;
           renderJobs();
         }
       }),
   );
-  $$("[data-job]").forEach(
-    (b) => (b.onclick = () => jobDetail(+b.dataset.job)),
-  );
+  $$("[data-job]").forEach((b) => (b.onclick = () => jobDetail(+b.dataset.job)));
   if ($("#empty-reset")) $("#empty-reset").onclick = resetFilters;
 }
 function resetFilters() {

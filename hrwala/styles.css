@@ -1112,13 +1112,7 @@ small {
 .partner-marquee {
   overflow: hidden;
   margin: 38px 0 12px;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 .partner-track {
   display: flex;
@@ -2958,7 +2952,9 @@ dialog::backdrop {
   border-color: #cbd5e5;
   border-radius: 8px;
   background: #fff;
-  box-shadow: 0 10px 26px #18287518, 0 2px 5px #1828750c;
+  box-shadow:
+    0 10px 26px #18287518,
+    0 2px 5px #1828750c;
   font-size: 11px;
   line-height: 1.35;
   gap: 8px;
@@ -3242,9 +3238,7 @@ dialog::backdrop {
 }
 
 .software-section {
-  background:
-    radial-gradient(ellipse at 76% 28%, #1b2d50 0, transparent 38%),
-    #101a2d;
+  background: radial-gradient(ellipse at 76% 28%, #1b2d50 0, transparent 38%), #101a2d;
   padding: 40px 0;
 }
 .software-section-heading {
@@ -3301,7 +3295,9 @@ dialog::backdrop {
   border-radius: 50%;
   border: 7px solid #ffffff;
   background: #e8eef8;
-  box-shadow: 0 0 0 1px #dfc38a, 0 20px 55px #0005;
+  box-shadow:
+    0 0 0 1px #dfc38a,
+    0 20px 55px #0005;
 }
 .software-halo {
   z-index: -1;
@@ -3513,9 +3509,7 @@ dialog::backdrop {
   overflow: hidden;
   padding: 30px;
   border: 0;
-  background:
-    radial-gradient(circle at 100% 0, #294584 0, transparent 45%),
-    #121f38;
+  background: radial-gradient(circle at 100% 0, #294584 0, transparent 45%), #121f38;
   color: #fff;
 }
 .cert-feature .eyebrow {
@@ -3652,9 +3646,7 @@ dialog::backdrop {
   margin-top: 24px;
 }
 .contact-section {
-  background:
-    radial-gradient(ellipse at 8% 10%, #284782 0, transparent 40%),
-    var(--blue-deep);
+  background: radial-gradient(ellipse at 8% 10%, #284782 0, transparent 40%), var(--blue-deep);
 }
 .contact-layout {
   grid-template-columns: 0.55fr 1.45fr;
@@ -3687,9 +3679,7 @@ dialog::backdrop {
   outline-color: #1738b450;
 }
 .site-footer {
-  background:
-    radial-gradient(ellipse at 0 0, #1c2a48 0, transparent 44%),
-    #0e131d;
+  background: radial-gradient(ellipse at 0 0, #1c2a48 0, transparent 44%), #0e131d;
 }
 .footer-brand .brand-name {
   font-family: Poppins, Arial, Helvetica, sans-serif;
@@ -3723,7 +3713,9 @@ dialog::backdrop {
   top: -245px;
   border: 1px solid #dfc38a2b;
   border-radius: 50%;
-  box-shadow: 0 0 0 18px #dfc38a08, 0 0 0 38px #dfc38a06;
+  box-shadow:
+    0 0 0 18px #dfc38a08,
+    0 0 0 38px #dfc38a06;
   pointer-events: none;
 }
 .site-footer .wrap {
@@ -4050,7 +4042,9 @@ dialog::backdrop {
   bottom: -78px;
   border: 1px solid #dfc38a30;
   border-radius: 50%;
-  box-shadow: 0 0 0 14px #dfc38a0b, 0 0 0 30px #dfc38a08;
+  box-shadow:
+    0 0 0 14px #dfc38a0b,
+    0 0 0 30px #dfc38a08;
   pointer-events: none;
 }
 .cert-feature-mark {
@@ -4654,7 +4648,9 @@ body {
   border: 1px solid #e2e8f1;
   border-radius: 9px;
   background: #fff;
-  box-shadow: 0 12px 28px #17274618, 0 2px 6px #1727460a;
+  box-shadow:
+    0 12px 28px #17274618,
+    0 2px 6px #1727460a;
   color: var(--ink);
   font-size: 13px;
   font-weight: 700;
@@ -5261,7 +5257,8 @@ body {
 
 /* Float together so the rows stay aligned */
 @keyframes software-label-float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(-50%);
   }
   50% {

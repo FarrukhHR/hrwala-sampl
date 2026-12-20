@@ -22,13 +22,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   const esc = (value) =>
-    String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    })[char]);
+    String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[char],
+    );
 
   const logo =
     '<a class="brand" href="index.html" aria-label="HR Wala.net Discover"><span class="brand-mark" aria-hidden="true">hr</span><span class="brand-name">HR <b>Wala</b><small>.net</small></span></a>';
@@ -196,7 +200,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const level = jobLevel?.value || "";
 
     return jobs.filter((job) => {
-      const haystack = [job.title, job.company, job.category, ...(job.requirements || [])].join(" ").toLowerCase();
+      const haystack = [job.title, job.company, job.category, ...(job.requirements || [])]
+        .join(" ")
+        .toLowerCase();
       return (
         (!q || haystack.includes(q)) &&
         (!loc || job.location === loc) &&
@@ -267,9 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $$("[data-save]").forEach((button) => {
       button.onclick = () => {
         const id = Number(button.dataset.save);
-        const next = saved.includes(id)
-          ? saved.filter((entry) => entry !== id)
-          : [...saved, id];
+        const next = saved.includes(id) ? saved.filter((entry) => entry !== id) : [...saved, id];
         if (writeStore("hrwala.saved", next)) {
           saved = next;
           renderJobs();
@@ -310,7 +314,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   jobQuery?.addEventListener("input", renderJobs);
-  [jobLocation, jobMode, jobType, jobLevel].forEach((field) => field && field.addEventListener("change", renderJobs));
+  [jobLocation, jobMode, jobType, jobLevel].forEach(
+    (field) => field && field.addEventListener("change", renderJobs),
+  );
   $("#reset-filters").onclick = resetFilters;
   savedToggle.onclick = () => {
     savedOnly = !savedOnly;
