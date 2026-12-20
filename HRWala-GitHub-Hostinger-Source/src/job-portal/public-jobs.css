@@ -1395,6 +1395,58 @@ html:has(.jobs-scroll-layout) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Keep mobile company logos beside the identity, never as full-width card images. */
+@media (max-width: 960px) {
+  .public-job-card .public-job-summary-row {
+    display: block;
+    min-width: 0;
+  }
+
+  .public-job-card .public-job-head {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+
+  .public-job-card .public-job-head:has(.public-job-company-logo) {
+    padding-left: 54px;
+    min-height: 44px;
+  }
+
+  .public-job-card .public-job-head .public-job-company-logo {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    max-height: 42px;
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .public-job-card .public-job-head h3 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .public-job-card .public-job-head p {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .public-job-card .public-job-main .public-job-salary {
+    max-width: 100%;
+    margin: 12px 0;
+    text-align: left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .job-apply-backdrop,
   .job-apply-dialog,
