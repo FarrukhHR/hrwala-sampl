@@ -3743,13 +3743,13 @@
 }
 .jp-page .jp-browse-categories .jp-browse-options a:hover {
   background: #fff;
-  color: var(--jp-gold);
+  color: var(--jp-blue);
   border-color: #aac7ef;
   box-shadow: 0 4px 10px #0144ab0d;
   transform: none;
 }
 .jp-page .jp-browse-categories .jp-browse-options a:hover::after {
-  color: var(--jp-gold);
+  color: var(--jp-blue);
 }
 .jp-page .jp-browse-categories .jp-browse-options a:focus-visible {
   outline: 2px solid var(--jp-blue);
