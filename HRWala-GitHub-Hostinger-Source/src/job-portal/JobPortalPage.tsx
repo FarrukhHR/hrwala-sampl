@@ -1036,7 +1036,7 @@ export default function JobPortalPage({
   // Reserve the shared header and Browse Jobs heading in the initial desktop view.
   const heroScale =
     viewportWidth >= 1024
-      ? Math.min(1, Math.max(0.6, (viewportHeight / (pageWidth / 1440) - 230) / 586))
+      ? Math.min(1, Math.max(0.6, (viewportHeight / (pageWidth / 1440) - 210) / 586))
       : 1;
 
   useLayoutEffect(() => {
