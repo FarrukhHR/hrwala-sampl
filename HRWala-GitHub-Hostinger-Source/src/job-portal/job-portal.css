@@ -4312,3 +4312,19 @@
     font-size: 26px;
   }
 }
+
+/* Plain browse links, retaining the existing panel and tab layout. */
+.jp-page .jp-browse-categories .jp-browse-options a,
+.jp-page .jp-browse-categories .jp-browse-options a:hover,
+.jp-page .jp-browse-categories .jp-browse-options a:focus-visible {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--jp-blue);
+  font-weight: 500;
+  transform: none;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover {
+  color: #003584;
+}
