@@ -4152,7 +4152,15 @@
   flex: 1;
   align-content: center;
 }
+.jp-page .jp-browse-categories .jp-browse-options {
+  background-image: none;
+  padding-right: 0;
+  justify-items: stretch;
+}
 .jp-page .jp-browse-categories .jp-browse-options a {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   --browse-tile-color: #1556b8;
   --browse-tile-hover: #10418d;
   color: #fff;
@@ -4181,8 +4189,8 @@
   --browse-tile-hover: #80344c;
 }
 .jp-page .jp-browse-categories .jp-browse-options a::after {
-  color: #fff;
-  background: transparent;
+  content: none;
+  display: none;
 }
 .jp-page .jp-browse-categories .jp-browse-options a:hover {
   color: #fff;
