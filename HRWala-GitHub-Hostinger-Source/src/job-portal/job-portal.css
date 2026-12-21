@@ -4080,3 +4080,55 @@
 .jp-page .jp-browse-categories .jp-browse-options a::after {
   flex: 0 0 22px;
 }
+
+/* Two columns of Top Jobs and two of Featured Jobs; both use the shared card. */
+.jp-page .jp-job-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.jp-page .jp-job-panels > .jp-job-panel {
+  min-width: 0;
+  min-height: 0;
+  padding: 26px 20px 20px;
+  border-radius: 26px;
+}
+.jp-page #jp-top-jobs .jp-job-grid,
+.jp-page #jp-featured-jobs .jp-job-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.jp-page #jp-featured-jobs .public-job-card.is-featured {
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(to bottom, #0144ab 0 50%, #f6ac04 50% 100%) border-box;
+}
+.jp-page #jp-featured-jobs .public-job-head h3 {
+  color: #000;
+}
+.jp-page #jp-featured-jobs .public-featured-badge {
+  width: 42px;
+  height: 54px;
+  top: -12px;
+  right: 8px;
+}
+.jp-page #jp-featured-jobs .public-job-head {
+  padding-right: 30px;
+}
+@media (max-width: 767px) {
+  .jp-page .jp-job-panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .jp-page .jp-job-panels > .jp-job-panel {
+    padding: 22px 16px 18px;
+  }
+}
+@media (max-width: 480px) {
+  .jp-page #jp-top-jobs .jp-job-grid,
+  .jp-page #jp-featured-jobs .jp-job-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

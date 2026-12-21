@@ -1127,6 +1127,8 @@ export default function JobPortalPage({
         .slice(0, 12),
     [filtered, interestOwner, interestVersion],
   );
+  const topJobCards = topJobs.filter((_, index) => index % 4 < 2);
+  const featuredJobCards = topJobs.filter((_, index) => index % 4 >= 2);
   const browseItems = useMemo(() => {
     if (tab === "City")
       return [
@@ -1539,10 +1541,27 @@ export default function JobPortalPage({
                 <span>Top</span> Jobs
               </h2>
               <div className="jp-job-grid">
-                {topJobs.map((job) => (
+                {topJobCards.map((job) => (
                   <PublicJobCard
                     key={job.id}
-                    job={job}
+                    job={{ ...job, featured: false }}
+                    onOpen={(j) => setModal({ kind: "job", job: j })}
+                  />
+                ))}
+              </div>
+              <button type="button" className="jp-view-all" onClick={showAll}>
+                View all &#8594;
+              </button>
+            </section>
+            <section className="jp-job-panel" aria-label="Featured jobs" id="jp-featured-jobs">
+              <h2>
+                <span>Featured</span> Jobs
+              </h2>
+              <div className="jp-job-grid">
+                {featuredJobCards.map((job) => (
+                  <PublicJobCard
+                    key={job.id}
+                    job={{ ...job, featured: true }}
                     onOpen={(j) => setModal({ kind: "job", job: j })}
                   />
                 ))}
