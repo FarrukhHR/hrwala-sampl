@@ -4034,3 +4034,27 @@
     font-size: 11px;
   }
 }
+
+/* Browse cards follow the same outlined blue treatment as the category tabs. */
+.jp-page .jp-browse-categories .jp-browse-options a {
+  border: 1px solid var(--jp-blue);
+  border-radius: 9px;
+  color: var(--jp-blue);
+  background: #fff;
+  box-shadow: none;
+  font-weight: 600;
+}
+.jp-page .jp-browse-categories .jp-browse-options a::after {
+  background: transparent;
+  color: var(--jp-blue);
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover {
+  background: var(--jp-blue);
+  color: #fff;
+  border-color: var(--jp-blue);
+  box-shadow: none;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover::after {
+  background: transparent;
+  color: #fff;
+}
