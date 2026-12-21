@@ -2368,9 +2368,22 @@ body,
 }
 
 .jp-search:has(input:focus-visible) {
-  background-color: #f7faff;
+  background-color: #fff;
 }
 
 :root :is(input[type="search"], .ecand-keywords input, .jobs-keywords input):focus-visible {
   background-color: #f3f7fd;
+}
+
+/* Keep the search surface white while typing or opening the city list. */
+:root .jp-search,
+:root .jp-search:is(:hover, :focus-within) {
+  background-color: #fff;
+}
+:root .jp-search > input,
+:root .jp-search > input:is(:hover, :focus, :focus-visible),
+:root .jp-search .jp-city,
+:root .jp-search .jp-city input,
+:root .jp-search .jp-city input:is(:hover, :focus, :focus-visible) {
+  background-color: #fff;
 }
