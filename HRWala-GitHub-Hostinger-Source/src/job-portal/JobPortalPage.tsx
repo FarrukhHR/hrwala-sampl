@@ -1,3 +1,4 @@
+import { useJobCardMotion } from "./useJobCardMotion";
 import { useEnhancedSearch } from "./useEnhancedSearch";
 import { supabase } from "../supabase";
 import { interestScore, recordInterest, loadInterests } from "./job-relevance";
@@ -990,6 +991,8 @@ export default function JobPortalPage({
   const [tab, setTab] = useState("Role"),
     [browse, setBrowse] = useState<{ tab: string; value: string } | null>(null),
     [searched, setSearched] = useState(false);
+  const motionRoot = useRef<HTMLDivElement>(null);
+  useJobCardMotion(motionRoot);
   const [modal, setModal] = useState<ModalState>(null);
   const [email, setEmail] = useState(""),
     [newsletterBusy, setNewsletterBusy] = useState(false),
@@ -1239,6 +1242,7 @@ export default function JobPortalPage({
   return (
     <div
       className="jp-page"
+      ref={motionRoot}
       style={
         {
           zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined,
