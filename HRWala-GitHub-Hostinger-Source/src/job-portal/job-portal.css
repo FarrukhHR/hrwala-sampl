@@ -3813,3 +3813,76 @@
     width: calc(100% - 8px);
   }
 }
+
+/* Contained top tabs, aligned panel heights and right-aligned more link. */
+.jp-page .jp-browse-categories {
+  min-height: 342px;
+  padding: 16px 20px 18px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at top left, #f5f9ff, var(--jp-pale) 65%);
+}
+.jp-page .jp-browse-categories .jp-tabs {
+  gap: 0;
+  border-bottom: 1px solid #cad9ed;
+}
+.jp-page .jp-browse-categories .jp-tabs button {
+  height: 36px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-top: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #425a78;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+.jp-page .jp-browse-categories .jp-tabs button:hover {
+  color: var(--jp-blue);
+  background: #ffffff80;
+  border-top-color: #9cbceb;
+}
+.jp-page .jp-browse-categories .jp-tabs button[aria-selected="true"] {
+  color: var(--jp-blue);
+  background: #fff;
+  border-top-color: var(--jp-blue);
+  font-weight: 600;
+}
+.jp-page .jp-browse-categories .jp-browse-panel {
+  min-height: 0;
+  flex: 1;
+  margin-top: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.jp-page .jp-browse-more {
+  align-self: flex-end;
+  text-align: right;
+  padding-top: 16px;
+}
+.jp-page .jp-browse-layout > .jp-employers {
+  margin-top: 0;
+  min-height: 342px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .jp-page .jp-employers .jp-employer-set {
+    height: 300px;
+  }
+}
+@media (max-width: 767px) {
+  .jp-page .jp-browse-categories {
+    padding: 14px;
+  }
+  .jp-page .jp-browse-categories .jp-tabs button {
+    padding: 6px 3px;
+    font-size: 11px;
+  }
+}
