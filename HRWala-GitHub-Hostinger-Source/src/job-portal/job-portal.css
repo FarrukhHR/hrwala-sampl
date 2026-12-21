@@ -3691,3 +3691,18 @@
     gap: 12px;
   }
 }
+
+/* Two subtle vertical dividers between the three employer columns. */
+.jp-page .jp-employers .jp-employer-grid {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(33.333% - 0.5px),
+    #cbd8eb calc(33.333% - 0.5px),
+    #cbd8eb calc(33.333% + 0.5px),
+    transparent calc(33.333% + 0.5px),
+    transparent calc(66.666% - 0.5px),
+    #cbd8eb calc(66.666% - 0.5px),
+    #cbd8eb calc(66.666% + 0.5px),
+    transparent calc(66.666% + 0.5px)
+  );
+}
