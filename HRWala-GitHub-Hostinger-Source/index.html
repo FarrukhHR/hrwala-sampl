@@ -6,21 +6,6 @@
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
     <meta name="google-site-verification" content="SbzEP852qViv5XdkDMNE6Ri62LrQVll53yBsCLISjFE" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script id="hrwala-initial-hero-size">
-      (() => {
-        const updateHeroSize = () => {
-          const width = document.documentElement.clientWidth || window.innerWidth;
-          const scale =
-            window.innerWidth >= 1024
-              ? Math.min(1, Math.max(0.6, (window.innerHeight / (width / 1440) - 210) / 586))
-              : 1;
-          document.documentElement.style.setProperty("--hrwala-hero-scale", String(scale));
-        };
-        updateHeroSize();
-        window.addEventListener("resize", updateHeroSize);
-        document.addEventListener("DOMContentLoaded", updateHeroSize, { once: true });
-      })();
-    </script>
     <link rel="manifest" href="/hrwala.webmanifest" />
     <link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin />
     <meta name="theme-color" content="#0144ab" />

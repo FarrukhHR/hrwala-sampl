@@ -3385,9 +3385,6 @@
 }
 
 /* Keep the full-width hero and its proportions while revealing Browse Jobs on arrival. */
-.jp-page {
-  --jp-hero-scale: var(--hrwala-hero-scale, 1);
-}
 @media (min-width: 1024px) {
   .jp-page > main > .jp-hero {
     min-height: calc(586px * var(--jp-hero-scale, 1));
