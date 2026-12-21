@@ -1392,72 +1392,73 @@ export default function JobPortalPage({
           </h2>
 
           <div className="jp-browse-layout">
-            <div className="jp-tabs" role="tablist" aria-label="Browse jobs by" ref={tabsRef}>
-              <span ref={tabIndicatorRef} className="jp-tabs-indicator" aria-hidden="true" />
+            <div className="jp-browse-categories">
+              <div className="jp-tabs" role="tablist" aria-label="Browse jobs by" ref={tabsRef}>
+                <span ref={tabIndicatorRef} className="jp-tabs-indicator" aria-hidden="true" />
 
-              {["Role", "City", "Company", "Sector", "Job Type", "Experience"].map((t) => (
-                <button
-                  key={t}
-                  id={`jp-tab-${t.replace(" ", "-")}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === t}
-                  aria-controls="jp-browse-panel"
-                  onClick={() => setTab(t)}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === "ArrowDown" ||
-                      e.key === "ArrowRight" ||
-                      e.key === "ArrowLeft" ||
-                      e.key === "ArrowUp"
-                    ) {
-                      e.preventDefault();
-                      const buttons = Array.from(
-                        e.currentTarget.parentElement!.querySelectorAll("button"),
-                      );
-                      const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
-                      const next =
-                        buttons[
-                          (buttons.indexOf(e.currentTarget) + step + buttons.length) %
-                            buttons.length
-                        ];
-                      next.focus();
-                      next.click();
-                    }
-                  }}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-
-            <div
-              className="jp-browse-panel"
-              id="jp-browse-panel"
-              role="tabpanel"
-              aria-labelledby={`jp-tab-${tab.replace(" ", "-")}`}
-            >
-              <h3 key={`title-${tab}`} className="jp-browse-enter">
-                Select {tab}
-              </h3>
-              <div key={tab} className="jp-browse-options jp-browse-enter">
-                {browseItems.map((item) => (
-                  <a
-                    key={item}
-                    href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`}
-                    onClick={(event) => {
-                      if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                        event.preventDefault();
-                        browseSearch(item);
+                {["Role", "City", "Company", "Sector", "Job Type", "Experience"].map((t) => (
+                  <button
+                    key={t}
+                    id={`jp-tab-${t.replace(" ", "-")}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t}
+                    aria-controls="jp-browse-panel"
+                    onClick={() => setTab(t)}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === "ArrowDown" ||
+                        e.key === "ArrowRight" ||
+                        e.key === "ArrowLeft" ||
+                        e.key === "ArrowUp"
+                      ) {
+                        e.preventDefault();
+                        const buttons = Array.from(
+                          e.currentTarget.parentElement!.querySelectorAll("button"),
+                        );
+                        const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+                        const next =
+                          buttons[
+                            (buttons.indexOf(e.currentTarget) + step + buttons.length) %
+                              buttons.length
+                          ];
+                        next.focus();
+                        next.click();
                       }
                     }}
                   >
-                    {item}
-                  </a>
+                    {t}
+                  </button>
                 ))}
               </div>
-            </div>
 
+              <div
+                className="jp-browse-panel"
+                id="jp-browse-panel"
+                role="tabpanel"
+                aria-labelledby={`jp-tab-${tab.replace(" ", "-")}`}
+              >
+                <h3 key={`title-${tab}`} className="jp-browse-enter">
+                  Select {tab}
+                </h3>
+                <div key={tab} className="jp-browse-options jp-browse-enter">
+                  {browseItems.map((item) => (
+                    <a
+                      key={item}
+                      href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`}
+                      onClick={(event) => {
+                        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                          event.preventDefault();
+                          browseSearch(item);
+                        }
+                      }}
+                    >
+                      {item}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
             <aside className="jp-employers">
               <h3>Top Employers</h3>
 

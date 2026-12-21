@@ -3434,3 +3434,92 @@
     font-size: 17px;
   }
 }
+
+/* Two equal Browse Jobs panels, with category tabs contained along the top. */
+.jp-page .jp-browse-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 24px;
+}
+.jp-browse-categories {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 374px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--jp-pale);
+}
+.jp-page .jp-browse-categories .jp-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  flex-direction: row;
+  flex: none;
+  gap: 6px;
+  padding: 0;
+}
+.jp-page .jp-browse-categories .jp-tabs button {
+  height: 36px;
+  min-height: 36px;
+  padding: 6px 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.jp-browse-categories .jp-tabs-indicator {
+  border-radius: 8px;
+}
+.jp-page .jp-browse-categories .jp-browse-panel {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  margin-top: 16px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.jp-page .jp-browse-categories .jp-browse-panel h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.jp-page .jp-browse-categories .jp-browse-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 14px 12px;
+  flex: 1;
+}
+.jp-page .jp-browse-categories .jp-browse-options a {
+  font-size: 12px;
+  line-height: 1.5;
+  min-height: 24px;
+}
+.jp-page .jp-browse-layout > .jp-employers {
+  height: 374px;
+  margin: 0;
+  padding: 16px 24px;
+}
+@media (max-width: 767px) {
+  .jp-page .jp-browse-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .jp-browse-categories {
+    height: 390px;
+    padding: 14px;
+  }
+  .jp-page .jp-browse-categories .jp-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .jp-page .jp-browse-categories .jp-browse-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jp-page .jp-browse-layout > .jp-employers {
+    height: auto;
+    min-height: 320px;
+  }
+}
