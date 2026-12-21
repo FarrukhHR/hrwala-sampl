@@ -3402,3 +3402,28 @@
     object-fit: contain;
   }
 }
+
+@media (min-width: 1024px) {
+  .jp-page .jp-hero .jp-hero-subtitle {
+    font-size: 20px;
+  }
+  .jp-page .jp-hero .jp-hero-description {
+    font-size: 16px;
+  }
+  .jp-page .jp-hero .jp-search {
+    min-height: 70px;
+  }
+  .jp-page .jp-hero .jp-search > input,
+  .jp-page .jp-hero .jp-city-trigger,
+  .jp-page .jp-hero .jp-city-input {
+    font-size: 16px;
+  }
+  .jp-page .jp-hero .jp-popular {
+    font-size: 14px;
+  }
+  .jp-page .jp-hero .jp-primary,
+  .jp-page .jp-hero .jp-app-button {
+    font-size: 15px;
+    min-height: 48px;
+  }
+}
