@@ -4321,10 +4321,20 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--jp-blue);
+  color: #45556c;
   font-weight: 500;
   transform: none;
 }
-.jp-page .jp-browse-categories .jp-browse-options a:hover {
-  color: #003584;
+.jp-page .jp-browse-categories .jp-browse-options a:hover,
+.jp-page .jp-browse-categories .jp-browse-options a:focus-visible {
+  color: var(--jp-blue);
+}
+
+/* Both browse panels share one continuous pale-blue surface. */
+.jp-page .jp-browse-categories,
+.jp-page .jp-browse-layout > .jp-employers {
+  background: #e6f0ff;
+}
+.jp-page .jp-browse-categories .jp-browse-panel {
+  background: transparent;
 }
