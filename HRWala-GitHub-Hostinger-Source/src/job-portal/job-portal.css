@@ -3383,3 +3383,21 @@
     display: none;
   }
 }
+
+/* Keep the full-width hero and its proportions while revealing Browse Jobs on arrival. */
+@media (min-width: 1024px) {
+  .jp-page > main > .jp-hero {
+    min-height: calc(586px * var(--jp-hero-scale, 1));
+    padding: calc(96px * var(--jp-hero-scale, 1)) 30px calc(82px * var(--jp-hero-scale, 1)) 46px;
+  }
+  .jp-page > main > .jp-hero .jp-hero-copy {
+    zoom: var(--jp-hero-scale, 1);
+  }
+  .jp-page > main > .jp-hero .jp-hero-portrait img {
+    width: calc(559px * var(--jp-hero-scale, 1));
+    height: calc(540px * var(--jp-hero-scale, 1));
+    bottom: calc(-88px * var(--jp-hero-scale, 1));
+    right: 0;
+    object-fit: contain;
+  }
+}

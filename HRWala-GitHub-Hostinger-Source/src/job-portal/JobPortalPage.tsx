@@ -13,6 +13,7 @@ import {
   useState,
   type FormEvent,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
 import CitySelect from "./CitySelect";
@@ -1028,19 +1029,28 @@ export default function JobPortalPage({
   const [viewportSize, setViewportSize] = useState(() => ({
     pageWidth: typeof document === "undefined" ? 1440 : document.documentElement.clientWidth,
     viewportWidth: typeof window === "undefined" ? 1440 : window.innerWidth,
+    viewportHeight: typeof window === "undefined" ? 1000 : window.innerHeight,
   }));
 
-  const { pageWidth, viewportWidth } = viewportSize;
+  const { pageWidth, viewportWidth, viewportHeight } = viewportSize;
+  // Reserve the shared header and Browse Jobs heading in the initial desktop view.
+  const heroScale =
+    viewportWidth >= 1024
+      ? Math.min(1, Math.max(0.6, (viewportHeight / (pageWidth / 1440) - 230) / 586))
+      : 1;
 
   useLayoutEffect(() => {
     const updateWidth = () => {
       const next = {
         pageWidth: document.documentElement.clientWidth,
         viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
       };
 
       setViewportSize((current) =>
-        current.pageWidth === next.pageWidth && current.viewportWidth === next.viewportWidth
+        current.pageWidth === next.pageWidth &&
+        current.viewportWidth === next.viewportWidth &&
+        current.viewportHeight === next.viewportHeight
           ? current
           : next,
       );
@@ -1234,7 +1244,15 @@ export default function JobPortalPage({
     window.scrollTo(0, 0);
   }
   return (
-    <div className="jp-page" style={{ zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined }}>
+    <div
+      className="jp-page"
+      style={
+        {
+          zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined,
+          "--jp-hero-scale": heroScale,
+        } as CSSProperties
+      }
+    >
       <a className="jp-skip" href="#jp-job-results">
         Skip to jobs
       </a>
