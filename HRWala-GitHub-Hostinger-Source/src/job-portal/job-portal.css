@@ -3427,3 +3427,10 @@
     min-height: 48px;
   }
 }
+
+@media (min-width: 1024px) {
+  .jp-page .jp-hero .jp-hero-actions .jp-primary,
+  .jp-page .jp-hero .jp-hero-actions .jp-app-button {
+    font-size: 16px;
+  }
+}
