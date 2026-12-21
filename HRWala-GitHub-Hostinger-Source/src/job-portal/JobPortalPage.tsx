@@ -1382,17 +1382,11 @@ export default function JobPortalPage({
           </div>
         </section>
         <section className="jp-browse" aria-labelledby="jp-browse-title">
-          <div className="jp-browse-headings">
-            <h2 id="jp-browse-title">
-              <span>Browse</span> Jobs
-            </h2>
-            <h2 className="jp-employers-desktop-title">
-              <span>Top</span> Employers
-            </h2>
-          </div>
-
           <div className="jp-browse-layout">
             <div className="jp-browse-categories">
+              <h2 id="jp-browse-title" className="jp-browse-panel-title">
+                <span>Browse</span> Jobs
+              </h2>
               <div className="jp-tabs" role="tablist" aria-label="Browse jobs by">
                 {["Role", "City", "Company", "Sector"].map((t) => (
                   <button
@@ -1459,7 +1453,7 @@ export default function JobPortalPage({
               </div>
             </div>
             <aside className="jp-employers">
-              <h2 className="jp-employers-mobile-title">
+              <h2 className="jp-browse-panel-title">
                 <span>Top</span> Employers
               </h2>
 

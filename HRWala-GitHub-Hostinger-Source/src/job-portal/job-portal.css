@@ -4132,3 +4132,76 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Align with the hero and contain each heading in its own taller panel. */
+.jp-page .jp-browse {
+  margin: 34px 28px 28px;
+}
+.jp-page .jp-browse-categories,
+.jp-page .jp-browse-layout > .jp-employers {
+  min-height: 440px;
+  padding: 20px;
+  justify-content: flex-start;
+}
+.jp-page .jp-browse-panel-title {
+  display: block;
+  margin: 0 0 18px;
+  text-align: left;
+}
+.jp-page .jp-employers .jp-employer-grid {
+  flex: 1;
+  align-content: center;
+}
+.jp-page .jp-browse-categories .jp-browse-options a {
+  --browse-tile-color: #1556b8;
+  --browse-tile-hover: #10418d;
+  color: #fff;
+  border-color: var(--browse-tile-color);
+  background: var(--browse-tile-color);
+  box-shadow: 0 3px 9px #173d7412;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:nth-child(6n + 2) {
+  --browse-tile-color: #087e8b;
+  --browse-tile-hover: #06616b;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:nth-child(6n + 3) {
+  --browse-tile-color: #7351b5;
+  --browse-tile-hover: #583b90;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:nth-child(6n + 4) {
+  --browse-tile-color: #476581;
+  --browse-tile-hover: #344d65;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:nth-child(6n + 5) {
+  --browse-tile-color: #287853;
+  --browse-tile-hover: #1c5b3d;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:nth-child(6n + 6) {
+  --browse-tile-color: #a34763;
+  --browse-tile-hover: #80344c;
+}
+.jp-page .jp-browse-categories .jp-browse-options a::after {
+  color: #fff;
+  background: transparent;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover {
+  color: #fff;
+  border-color: var(--browse-tile-hover);
+  background: var(--browse-tile-hover);
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover::after {
+  color: #fff;
+}
+@media (max-width: 767px) {
+  .jp-page .jp-browse {
+    margin: 24px 14px;
+  }
+  .jp-page .jp-browse-categories,
+  .jp-page .jp-browse-layout > .jp-employers {
+    padding: 16px;
+    min-height: 0;
+  }
+  .jp-page .jp-browse-panel-title {
+    font-size: 28px;
+  }
+}
