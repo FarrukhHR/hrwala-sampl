@@ -3767,3 +3767,49 @@
     font-size: 11px;
   }
 }
+
+/* Narrow browse cards use the same soft presentation as employer logo tiles. */
+.jp-page .jp-browse-categories .jp-browse-panel {
+  background: radial-gradient(ellipse at top left, #f5f9ff, var(--jp-pale) 65%);
+}
+.jp-page .jp-browse-categories .jp-browse-options {
+  justify-items: center;
+  gap: 12px 18px;
+  background-image: linear-gradient(
+    to right,
+    transparent calc(33.333% - 0.5px),
+    #cbd8eb calc(33.333% - 0.5px),
+    #cbd8eb calc(33.333% + 0.5px),
+    transparent calc(33.333% + 0.5px),
+    transparent calc(66.666% - 0.5px),
+    #cbd8eb calc(66.666% - 0.5px),
+    #cbd8eb calc(66.666% + 0.5px),
+    transparent calc(66.666% + 0.5px)
+  );
+}
+.jp-page .jp-browse-categories .jp-browse-options a {
+  width: min(155px, calc(100% - 10px));
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 12px #173d7412;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover {
+  box-shadow: 0 8px 18px #173d7420;
+}
+@media (max-width: 767px) {
+  .jp-page .jp-browse-categories .jp-browse-options {
+    gap: 10px 14px;
+    background-image: linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      #cbd8eb calc(50% - 0.5px),
+      #cbd8eb calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+  }
+  .jp-page .jp-browse-categories .jp-browse-options a {
+    width: calc(100% - 8px);
+  }
+}
