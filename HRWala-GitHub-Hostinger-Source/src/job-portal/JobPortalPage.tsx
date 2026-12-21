@@ -3,6 +3,7 @@ import { supabase } from "../supabase";
 import { interestScore, recordInterest, loadInterests } from "./job-relevance";
 import { readPrerenderJobs } from "./prerender-data";
 import PublicJobCard from "./PublicJobCard";
+import HomeCandidatePanels from "./HomeCandidatePanels";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { JOBS_EVENT } from "./live-jobs";
 import {
@@ -1566,6 +1567,8 @@ export default function JobPortalPage({
             </section>
           </div>
         </section>
+
+        <HomeCandidatePanels />
 
         <section className="jp-employees" aria-labelledby="featured-employees-title">
           <h2 id="featured-employees-title">

@@ -1,0 +1,144 @@
+import { useEffect, useState } from "react";
+import CandidateDirectoryCard from "./CandidateDirectoryCard";
+import CandidatePreviewSheet from "./CandidatePreviewSheet";
+import { supabase } from "../supabase";
+import { hasStoredAuthSession } from "./auth-session";
+import { loadEmployerJobs } from "./live-jobs";
+import {
+  CANDIDATES_EVENT,
+  cacheEmployeeDirectory,
+  listCandidateDirectory,
+  readCachedEmployeeDirectory,
+  type CandidateDirectoryRecord,
+} from "./live-candidates";
+
+export default function HomeCandidatePanels() {
+  const [records, setRecords] = useState<CandidateDirectoryRecord[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "restricted" | "error">("loading");
+  const [selected, setSelected] = useState<CandidateDirectoryRecord | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      setStatus("loading");
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (signal.aborted) return;
+        // Match Search Candidates access rather than exposing its cached profiles publicly.
+        if (!session?.user && !hasStoredAuthSession()) {
+          setRecords([]);
+          setStatus("restricted");
+          return;
+        }
+        const jobs = await loadEmployerJobs();
+        if (signal.aborted) return;
+        if (!jobs.length) {
+          setRecords([]);
+          setStatus("restricted");
+          return;
+        }
+        const cached = readCachedEmployeeDirectory();
+        setRecords(cached);
+        if (cached.length) setStatus("ready");
+        const rows = await listCandidateDirectory(signal, (page) => {
+          if (!signal.aborted) {
+            setRecords(page);
+            setStatus("ready");
+          }
+        });
+        if (!signal.aborted) {
+          setRecords(rows);
+          cacheEmployeeDirectory(rows);
+          setStatus("ready");
+        }
+      } catch {
+        if (!signal.aborted) setStatus("error");
+      }
+    }
+    void load();
+    const refresh = () => setAttempt((value) => value + 1);
+    window.addEventListener(CANDIDATES_EVENT, refresh);
+    window.addEventListener("hrwala-auth-changed", refresh);
+    window.addEventListener("online", refresh);
+    const { data: auth } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      setRecords([]);
+      setSelected(null);
+      refresh();
+    });
+    return () => {
+      controller.abort();
+      auth.subscription.unsubscribe();
+      window.removeEventListener(CANDIDATES_EVENT, refresh);
+      window.removeEventListener("hrwala-auth-changed", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [attempt]);
+
+  const complete = records.filter((candidate) => candidate.profileComplete === true);
+  const panels = [
+    {
+      title: "Women",
+      accent: "Women",
+      suffix: "",
+      rows: complete.filter((candidate) => /^(female|woman|women)$/i.test(candidate.gender.trim())),
+    },
+    {
+      title: "Internships",
+      accent: "Internships",
+      suffix: "",
+      rows: complete.filter((candidate) =>
+        /\b(intern|internship|internships)\b/i.test(candidate.headline),
+      ),
+    },
+    { title: "Featured Candidates", accent: "Featured", suffix: " Candidates", rows: complete },
+  ];
+
+  return (
+    <>
+      <section className="jp-home-candidate-panels" aria-label="Explore candidates">
+        {panels.map((panel) => (
+          <section className="jp-home-candidate-panel" aria-label={panel.title} key={panel.title}>
+            <h2>
+              <span>{panel.accent}</span>
+              {panel.suffix}
+            </h2>
+            <div className="jp-home-candidate-list">
+              {panel.rows.slice(0, 3).map((candidate) => (
+                <CandidateDirectoryCard
+                  key={candidate.id}
+                  candidate={candidate}
+                  onOpen={setSelected}
+                />
+              ))}
+              {!panel.rows.length && (
+                <div className="jp-home-candidate-empty" role="status">
+                  {status === "loading"
+                    ? "Loading candidates..."
+                    : status === "restricted"
+                      ? "Sign in with an employer account with a posted job to explore candidates."
+                      : status === "error"
+                        ? "Candidates could not be loaded."
+                        : "No matching candidates available yet."}
+                  {status === "error" && (
+                    <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+                      Try again
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            <a className="jp-view-all" href="/candidates">
+              View all &#8594;
+            </a>
+          </section>
+        ))}
+      </section>
+      {selected && <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />}
+    </>
+  );
+}

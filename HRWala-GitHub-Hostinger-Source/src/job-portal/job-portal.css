@@ -4213,3 +4213,87 @@
     font-size: 28px;
   }
 }
+
+/* Three candidate collections follow the two job panels. */
+.jp-home-candidate-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 28px;
+  align-items: stretch;
+}
+.jp-home-candidate-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 26px 20px 20px;
+  border-radius: 26px;
+  background: var(--jp-pale);
+}
+.jp-page .jp-home-candidate-panel h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 0 0 24px;
+  color: var(--jp-blue);
+}
+.jp-page .jp-home-candidate-panel h2 > span {
+  color: var(--jp-yellow, #f6ac04);
+}
+.jp-home-candidate-list {
+  display: grid;
+  gap: 18px;
+  flex: 1;
+  align-content: start;
+}
+.jp-home-candidate-list .employee-card {
+  width: 100%;
+  min-width: 0;
+}
+.jp-home-candidate-list .employee-card-person h3 {
+  font-size: 16px;
+}
+.jp-home-candidate-panel > .jp-view-all {
+  align-self: flex-end;
+  margin-top: 18px;
+}
+.jp-home-candidate-empty {
+  padding: 24px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #213d64;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.jp-home-candidate-empty button {
+  display: block;
+  margin-top: 12px;
+  color: var(--jp-blue);
+  cursor: pointer;
+}
+@media (max-width: 1023px) {
+  .jp-home-candidate-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jp-home-candidate-panel:last-child {
+    grid-column: 1 / -1;
+  }
+  .jp-home-candidate-panel:last-child .jp-home-candidate-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .jp-home-candidate-panels {
+    margin: 24px 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .jp-home-candidate-panel {
+    padding: 22px 16px 18px;
+  }
+  .jp-home-candidate-panel:last-child .jp-home-candidate-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jp-page .jp-home-candidate-panel h2 {
+    font-size: 27px;
+  }
+}
