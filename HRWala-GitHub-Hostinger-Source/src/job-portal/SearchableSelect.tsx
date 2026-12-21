@@ -76,7 +76,14 @@ export default function SearchableSelect({
   renderOption?: (option: SearchableOption) => ReactNode;
   menuMinWidth?: number;
 }) {
-  const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
+  const normalizedBase = useMemo(() => {
+    const sorted = normalizeOptions(options);
+    if (/country/i.test(label) || autoComplete === "country-name") {
+      const index = sorted.findIndex((option) => option.label === "Pakistan");
+      if (index > 0) sorted.unshift(...sorted.splice(index, 1));
+    }
+    return sorted;
+  }, [options, label, autoComplete]);
 
   const labelForValue = (val: string) => {
     if (!val) return "";

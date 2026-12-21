@@ -1,5 +1,5 @@
 import type { PostedJobRecord } from "./EmployerJobPost";
-import { jobTypeLabel } from "./job-format.ts";
+import { jobTypeLabel, salaryPeriodFromValue } from "./job-format.ts";
 export function cleanJobTitle(title: string) {
   return title
     .replace(/\bR&M Engineeer\b/gi, "R&M Engineer")
@@ -36,9 +36,21 @@ export function jobSchema(job: PostedJobRecord) {
     .filter(Boolean)
     .join("");
   const salary = job.salaryRange
-    ?.replace(/,/g, "")
+    ?.split("/")[0]
+    .replace(/,/g, "")
     .match(/\d+(?:\.\d+)?/g)
     ?.map(Number);
+  const period = job.salaryPeriod || salaryPeriodFromValue(job.salaryRange);
+  const salaryUnits: Record<string, { unit: string; divisor: number }> = {
+    Monthly: { unit: "MONTH", divisor: 1 },
+    Yearly: { unit: "YEAR", divisor: 1 },
+    Quarterly: { unit: "MONTH", divisor: 3 },
+    "Half-yearly": { unit: "MONTH", divisor: 6 },
+    Weekly: { unit: "WEEK", divisor: 1 },
+    Daily: { unit: "DAY", divisor: 1 },
+    Hourly: { unit: "HOUR", divisor: 1 },
+  };
+  const salaryUnit = salaryUnits[period];
   const type: Record<string, string> = {
     "Full-time": "FULL_TIME",
     "Part-time": "PART_TIME",
@@ -74,16 +86,16 @@ export function jobSchema(job: PostedJobRecord) {
           },
         }),
     ...(type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {}),
-    ...(salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0]
+    ...(salaryUnit && salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0]
       ? {
           baseSalary: {
             "@type": "MonetaryAmount",
-            currency: "PKR",
+            currency: job.salaryCurrency || job.salaryRange.match(/^[A-Z]{3}\b/)?.[0] || "PKR",
             value: {
               "@type": "QuantitativeValue",
-              minValue: salary[0],
-              maxValue: salary[1],
-              unitText: "MONTH",
+              minValue: salary[0] / salaryUnit.divisor,
+              maxValue: salary[1] / salaryUnit.divisor,
+              unitText: salaryUnit.unit,
             },
           },
         }

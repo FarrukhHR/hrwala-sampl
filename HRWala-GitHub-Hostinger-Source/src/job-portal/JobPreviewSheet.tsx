@@ -531,7 +531,10 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                   </div>
                 </div>
                 <div className="job-summary-action">
-                  <strong>{salaryLabel(record?.salaryRange) || "Salary not disclosed"}</strong>
+                  <strong>
+                    {salaryLabel(record?.salaryRange, record?.jobType || job.type) ||
+                      "Salary not disclosed"}
+                  </strong>
                   <p>
                     {record?.timeline
                       ? `Apply by ${formatJobDeadline(record.timeline)}`
@@ -625,6 +628,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                       ["Industry", job.sector],
                       ["Job level", record?.jobLevel],
                       ["Age range", record?.ageRange || "Open to all ages"],
+                      ...(record?.gender ? [["Gender", record.gender]] : []),
                       ["Reports to", record?.reportingTo || "Not specified"],
                       ...(record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : []),
                       ...(record?.customFields || [])

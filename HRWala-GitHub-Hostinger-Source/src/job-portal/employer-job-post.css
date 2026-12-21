@@ -895,3 +895,32 @@
     padding: 20px 0;
   }
 }
+
+/* One focus boundary for benefits and all comma-separated tag fields. */
+.employer-job-post .ejp-benefits-input {
+  min-height: 44px;
+  padding: 6px 10px;
+  gap: 7px;
+}
+.employer-job-post .ejp-benefits-input:focus-within {
+  outline: none;
+  border-color: #0144ab;
+  box-shadow: 0 0 0 1px #0144ab;
+}
+.employer-job-post .ejp-benefits-input > input:not([type="hidden"]),
+.employer-job-post
+  .ejp-benefits-input
+  > input:not([type="hidden"]):is(:hover, :focus, :focus-visible) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  margin: 0;
+  padding: 0 3px;
+}
+.employer-job-post .ejp-benefit-tag {
+  max-width: 100%;
+}
+.employer-job-post .ejp-benefit-tag > span:first-child {
+  overflow-wrap: anywhere;
+}

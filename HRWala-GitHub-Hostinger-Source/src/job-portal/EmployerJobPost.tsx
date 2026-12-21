@@ -1,6 +1,12 @@
 import GuidedJobFields from "./GuidedJobFields";
 import { countries as countryOptions } from "./countries";
-import { monthlySalary } from "./job-format";
+import {
+  formatSalary,
+  salaryPeriodOptions,
+  salaryPeriodFromValue,
+  salaryIsOptional,
+  salaryLabel,
+} from "./job-format";
 import ResponsibilitiesEditor, { RichResponsibilities } from "./ResponsibilitiesEditor";
 import ThemeDatePicker from "./ThemeDatePicker";
 import { flushSync } from "react-dom";
@@ -17,6 +23,9 @@ export type JobPostDraft = {
   education: string;
   benefits: string;
   salaryRange: string;
+  salaryPeriod?: string;
+  salaryCurrency?: string;
+  gender?: string;
   jobLevel: string;
   certification: string;
   skills: string;
@@ -499,6 +508,9 @@ export function normalizePostedJob(raw: unknown): PostedJobRecord | null {
     education: str("education"),
     benefits: str("benefits"),
     salaryRange: str("salaryRange"),
+    salaryPeriod: str("salaryPeriod") || salaryPeriodFromValue(str("salaryRange")),
+    salaryCurrency: str("salaryCurrency") || str("salaryRange").match(/^[A-Z]{3}\b/)?.[0] || "",
+    gender: str("gender"),
     jobLevel: str("jobLevel"),
     certification: str("certification"),
     skills: str("skills"),
@@ -564,15 +576,18 @@ const emptyJobDraft: JobPostDraft = {
   education: "",
   benefits: "",
   salaryRange: "",
+  salaryPeriod: "",
+  salaryCurrency: "",
+  gender: "",
   jobLevel: "",
   certification: "",
   skills: "",
   technicalSkills: "",
-  country: "Pakistan",
+  country: "",
   location: "",
   industry: "",
   jobType: "",
-  workMode: "On-site",
+  workMode: "",
   customFields: [],
   reportingTo: "",
   vacancies: "",
@@ -630,21 +645,42 @@ const normalizeList = (value: string) =>
     .filter(Boolean)
     .join(", ");
 
-const jobTypeOptions = ["Full-time", "Part-time", "Contract", "Internship"] as const;
+const jobTypeOptions = [
+  "Full-time",
+  "Part-time",
+  "Contract",
+  "Internship",
+  "Temporary",
+  "Freelance",
+  "Apprenticeship",
+  "Volunteer",
+] as const;
 
 const ageRangeOptions = [
-  "Open to all ages",
-  "16–18 years",
-  "19–20 years",
-  "21–25 years",
-  "26–30 years",
-  "31–35 years",
-  "36–40 years",
-  "41–45 years",
-  "46–50 years",
-  "51–55 years",
-  "56–60 years",
-  "61+ years",
+  "No age restriction",
+  "16\u201317 years",
+  "18\u201320 years",
+  "21\u201325 years",
+  "26\u201330 years",
+  "31\u201335 years",
+  "36\u201340 years",
+  "41\u201345 years",
+  "46\u201350 years",
+  "51\u201355 years",
+  "56\u201360 years",
+  "61\u201365 years",
+  "66\u201370 years",
+  "71+ years",
+  "18+ years",
+  "21+ years",
+  "25+ years",
+  "30+ years",
+  "35+ years",
+  "40+ years",
+  "45+ years",
+  "50+ years",
+  "55+ years",
+  "60+ years",
 ] as const;
 
 function formatLocation(loc: string, country = "Pakistan") {
@@ -862,6 +898,10 @@ function trimDraft(rawDraft: Partial<JobPostDraft>): JobPostDraft {
     education: draft.education.trim(),
     benefits: normalizeList(draft.benefits),
     salaryRange: draft.salaryRange.trim(),
+    salaryPeriod: draft.salaryPeriod?.trim() || salaryPeriodFromValue(draft.salaryRange),
+    salaryCurrency:
+      draft.salaryCurrency?.trim() || draft.salaryRange.match(/^[A-Z]{3}\b/)?.[0] || "",
+    gender: draft.gender?.trim() || "",
     jobLevel: draft.jobLevel.trim(),
     certification: draft.certification.trim(),
     skills: normalizeList(draft.skills),
@@ -949,8 +989,8 @@ export default function EmployerJobPost({
     setGuidedReady(true);
     const next = trimDraft(job);
     setDraft(next);
-    setSalaryMinimum(next.salaryRange.match(/[\d,]+/g)?.[0] || "");
-    setSalaryMaximum(next.salaryRange.match(/[\d,]+/g)?.[1] || "");
+    setSalaryMinimum(next.salaryRange.split("/")[0].match(/[\d,]+/g)?.[0] || "");
+    setSalaryMaximum(next.salaryRange.split("/")[0].match(/[\d,]+/g)?.[1] || "");
     setCloneSource(job.id);
     setStep("form");
   }
@@ -963,11 +1003,12 @@ export default function EmployerJobPost({
     setBenefitInput("");
   }
   const [salaryMinimum, setSalaryMinimum] = useState(
-    () => draft.salaryRange.match(/[\d,]+/g)?.[0] || "",
+    () => draft.salaryRange.split("/")[0].match(/[\d,]+/g)?.[0] || "",
   );
   const [salaryMaximum, setSalaryMaximum] = useState(
-    () => draft.salaryRange.match(/[\d,]+/g)?.[1] || "",
+    () => draft.salaryRange.split("/")[0].match(/[\d,]+/g)?.[1] || "",
   );
+  const salaryOptional = salaryIsOptional(draft.jobType);
   const salaryError =
     salaryMinimum &&
     salaryMaximum &&
@@ -1175,6 +1216,12 @@ export default function EmployerJobPost({
                 <dd>{draft.licenseRegistration.trim()}</dd>
               </div>
             ) : null}
+            {draft.gender && (
+              <div className="ejp-detail-item">
+                <dt>Gender</dt>
+                <dd>{draft.gender}</dd>
+              </div>
+            )}
             <div className="ejp-detail-item">
               <dt>Age range</dt>
               <dd>{draft.ageRange || "Open to all ages"}</dd>
@@ -1204,7 +1251,7 @@ export default function EmployerJobPost({
           <dl className="ejp-detail-grid">
             <div className="ejp-detail-item">
               <dt>Salary Range</dt>
-              <dd>{draft.salaryRange || "Not specified"}</dd>
+              <dd>{salaryLabel(draft.salaryRange, draft.jobType) || "Not specified"}</dd>
             </div>
             {draft.customFields
               .filter(
@@ -1622,23 +1669,58 @@ export default function EmployerJobPost({
             </small>
           </fieldset>
 
-          <fieldset className="ejp-field ejp-salary-field">
-            <legend>Salary Range (PKR / month)</legend>
+          <label className="ejp-field">
+            <span>Job Type</span>
+            <SearchableSelect
+              portalMenu
+              name="jobType"
+              label="Job Type"
+              value={draft.jobType}
+              options={jobTypeOptions}
+              placeholder="Select or type job type"
+              required
+              customLabel="job type"
+              onChange={(value) => updateField("jobType", value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Work Mode</span>
+            <SearchableSelect
+              portalMenu
+              name="workMode"
+              label="Work Mode"
+              value={draft.workMode}
+              options={["On-site", "Hybrid", "Remote"]}
+              placeholder="Select work mode"
+              required
+              onChange={(value) => updateField("workMode", value)}
+            />
+          </label>
+
+          <fieldset
+            className="ejp-field ejp-salary-field"
+            data-guided-title={salaryOptional ? "Salary Range (optional)" : "Salary Range"}
+          >
+            <legend>Salary Range{salaryOptional ? " (optional)" : ""}</legend>
             <div className="ejp-salary-inputs">
               <input
                 type="text"
                 name="salaryMinimum"
                 inputMode="numeric"
                 pattern="[1-9][0-9,]*"
-                title="Enter a monthly salary greater than zero."
+                title="Enter a salary greater than zero."
                 value={salaryMinimum}
                 placeholder="Minimum"
-                aria-label="Minimum monthly salary (PKR)"
-                required={!salaryMaximum}
+                aria-label="Minimum salary"
+                required={!salaryOptional && !salaryMaximum}
                 onChange={(event) => {
                   const value = formatSalaryAmount(event.target.value);
                   setSalaryMinimum(value);
-                  updateField("salaryRange", monthlySalary(value, salaryMaximum));
+                  updateField(
+                    "salaryRange",
+                    formatSalary(value, salaryMaximum, draft.salaryPeriod, draft.salaryCurrency),
+                  );
                 }}
               />
               <input
@@ -1646,17 +1728,20 @@ export default function EmployerJobPost({
                 name="salaryMaximum"
                 inputMode="numeric"
                 pattern="[1-9][0-9,]*"
-                title="Enter a monthly salary greater than zero."
+                title="Enter a salary greater than zero."
                 value={salaryMaximum}
                 placeholder="Maximum"
-                aria-label="Maximum monthly salary (PKR)"
+                aria-label="Maximum salary"
                 aria-invalid={!!salaryError}
                 aria-describedby={salaryError ? "ejp-salary-error" : undefined}
-                required={!salaryMinimum}
+                required={!salaryOptional && !salaryMinimum}
                 onChange={(event) => {
                   const value = formatSalaryAmount(event.target.value);
                   setSalaryMaximum(value);
-                  updateField("salaryRange", monthlySalary(salaryMinimum, value));
+                  updateField(
+                    "salaryRange",
+                    formatSalary(salaryMinimum, value, draft.salaryPeriod, draft.salaryCurrency),
+                  );
                 }}
               />
             </div>
@@ -1666,6 +1751,56 @@ export default function EmployerJobPost({
               </small>
             )}
           </fieldset>
+
+          <label className="ejp-field">
+            <span>Salary Currency</span>
+            <SearchableSelect
+              portalMenu
+              name="salaryCurrency"
+              label="Salary Currency"
+              value={draft.salaryCurrency || ""}
+              options={["PKR", "USD", "EUR", "GBP", "AED", "SAR"]}
+              placeholder="Select currency"
+              allowCustom={false}
+              required={!!(salaryMinimum || salaryMaximum)}
+              onChange={(value) =>
+                setDraft((current) => ({
+                  ...current,
+                  salaryCurrency: value,
+                  salaryRange: formatSalary(
+                    salaryMinimum,
+                    salaryMaximum,
+                    current.salaryPeriod,
+                    value,
+                  ),
+                }))
+              }
+            />
+          </label>
+          <label className="ejp-field">
+            <span>Salary Period</span>
+            <SearchableSelect
+              portalMenu
+              name="salaryPeriod"
+              label="Salary Period"
+              value={draft.salaryPeriod || ""}
+              options={salaryPeriodOptions}
+              placeholder="Select pay period"
+              allowCustom={false}
+              onChange={(value) =>
+                setDraft((current) => ({
+                  ...current,
+                  salaryPeriod: value,
+                  salaryRange: formatSalary(
+                    salaryMinimum,
+                    salaryMaximum,
+                    value,
+                    current.salaryCurrency,
+                  ),
+                }))
+              }
+            />
+          </label>
 
           <label className="ejp-field">
             <span>Job Level</span>
@@ -1773,35 +1908,6 @@ export default function EmployerJobPost({
           </label>
 
           <label className="ejp-field">
-            <span>Job Type</span>
-            <SearchableSelect
-              portalMenu
-              name="jobType"
-              label="Job Type"
-              value={draft.jobType}
-              options={jobTypeOptions}
-              placeholder="Select or type job type"
-              required
-              customLabel="job type"
-              onChange={(value) => updateField("jobType", value)}
-            />
-          </label>
-
-          <label className="ejp-field">
-            <span>Work Mode</span>
-            <SearchableSelect
-              portalMenu
-              name="workMode"
-              label="Work Mode"
-              value={draft.workMode}
-              options={["On-site", "Hybrid", "Remote"]}
-              placeholder="Select work mode"
-              required
-              onChange={(value) => updateField("workMode", value)}
-            />
-          </label>
-
-          <label className="ejp-field">
             <span>Reporting to</span>
             <SearchableSelect
               portalMenu
@@ -1843,6 +1949,21 @@ export default function EmployerJobPost({
               placeholder="Select or type age range"
               customLabel="age range"
               onChange={(value) => updateField("ageRange", value)}
+            />
+          </label>
+
+          <label className="ejp-field">
+            <span>Gender</span>
+            <SearchableSelect
+              portalMenu
+              name="gender"
+              label="Gender"
+              value={draft.gender || ""}
+              options={["Any gender", "Male", "Female", "Other"]}
+              placeholder="Select gender"
+              allowEmptyOption="Not specified"
+              allowCustom={false}
+              onChange={(value) => updateField("gender", value)}
             />
           </label>
 

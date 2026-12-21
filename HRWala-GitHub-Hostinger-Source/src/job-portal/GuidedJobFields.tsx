@@ -11,7 +11,9 @@ import {
 import "./guided-job-fields.css";
 function fieldTitle(node: ReactNode): string {
   if (typeof node === "string") return node;
-  if (!isValidElement<{ children?: ReactNode; label?: string }>(node)) return "";
+  if (!isValidElement<{ children?: ReactNode; label?: string; "data-guided-title"?: string }>(node))
+    return "";
+  if (node.props["data-guided-title"]) return node.props["data-guided-title"];
   if (node.props.label) return node.props.label;
   return Children.toArray(node.props.children).map(fieldTitle).find(Boolean) || "";
 }

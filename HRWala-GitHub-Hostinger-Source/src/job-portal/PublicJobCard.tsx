@@ -90,7 +90,7 @@ export default function PublicJobCard({
             )}
           </div>
           <strong className="public-job-salary">
-            {salaryLabel(job.record?.salaryRange) || "Salary not disclosed"}
+            {salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed"}
           </strong>
         </div>
         {job.record && (

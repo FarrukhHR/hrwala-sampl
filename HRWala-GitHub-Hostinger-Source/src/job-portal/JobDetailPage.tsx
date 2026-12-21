@@ -7,7 +7,7 @@ import { cleanJobTitle, jobIdFromPath, jobPath, jobSchema } from "./job-seo";
 import { jobShareImagePath } from "./job-sharing";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import JobPreviewSheet from "./JobPreviewSheet";
-import { jobTypeLabel } from "./job-format";
+import { jobTypeLabel, salaryLabel } from "./job-format";
 import { localToday } from "./personal-details";
 import "./public-content.css";
 export default function JobDetailPage({
@@ -103,7 +103,7 @@ export default function JobDetailPage({
               {job.companyName} | {[job.country, job.location].filter(Boolean).join(" · ")} |{" "}
               {jobTypeLabel(job.jobType)}
             </p>
-            <p>{job.salaryRange || "Salary not disclosed"}</p>
+            <p>{salaryLabel(job.salaryRange, job.jobType) || "Salary not disclosed"}</p>
             <p>
               Posted: {new Date(job.postedAt).toLocaleDateString("en-GB")}
               {job.timeline && ` | Apply by: ${job.timeline}`}
