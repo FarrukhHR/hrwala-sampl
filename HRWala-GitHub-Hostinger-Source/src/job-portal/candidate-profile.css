@@ -1,9 +1,29 @@
+@font-face {
+  font-family: DashboardPoppins;
+  src: url("/assets/portal-account/poppins-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: DashboardPoppins;
+  src: url("/assets/portal-account/poppins-semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: DashboardPoppins;
+  src: url("/assets/portal-account/poppins-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
 .candidate-dashboard.is-profile-summary .dashboard-shell {
   height: auto;
   min-height: calc(100dvh - 8.194444vw - 24px);
   align-items: start;
 }
 .candidate-profile-card {
+  font-family: DashboardPoppins, sans-serif;
   min-width: 0;
   width: 100%;
   max-width: 100%;

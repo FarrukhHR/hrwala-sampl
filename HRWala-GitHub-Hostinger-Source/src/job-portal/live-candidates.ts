@@ -1,4 +1,5 @@
 import { supabase } from "../supabase";
+import { formatProfileMonth, experiencePeriod } from "./applications";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 import {
   ageFromBirthDate,
@@ -135,28 +136,13 @@ function parseRows(value: unknown, kind = ""): ProfileRow[] {
     if (kind === "profession")
       return [row.profession, row.sector, row.experience].map((cell) => String(cell || ""));
     if (kind === "experience") {
-      const now = new Date();
-      const start = /^(\d{4})-(\d{2})$/.exec(row.from || "");
-      const end =
-        row.to === "Present"
-          ? [String(now.getFullYear()), String(now.getFullYear()), String(now.getMonth() + 1)]
-          : /^(\d{4})-(\d{2})$/.exec(row.to || "");
-      const months =
-        start && end
-          ? Math.max(
-              0,
-              (Number(end[1]) - Number(start[1])) * 12 + Number(end[2]) - Number(start[2]),
-            )
-          : 0;
-      const duration =
-        row.period ||
-        (start && end ? `${Math.floor(months / 12)} years ${months % 12} months` : "");
+      const duration = row.period || experiencePeriod(row.from || "", row.to || "");
       return [
         row.designation,
         row.organization,
         row.city,
-        row.from,
-        row.to,
+        formatProfileMonth(row.from || "") || row.from,
+        formatProfileMonth(row.to || "") || row.to,
         duration,
         row.expertise,
         row.country,
@@ -365,6 +351,24 @@ export async function listCandidateDirectory(
     offset += pageSize;
   }
   return records;
+}
+
+/** Reload only the selected profile through the same viewer-authorized directory. */
+export async function loadCandidateDirectoryProfile(id: string, signal: AbortSignal) {
+  const { data, error } = await supabase
+    .from("hrwala_employee_directory")
+    .select("id,payload,photo_data,updated_at")
+    .eq("id", id)
+    .eq("payload->>profileComplete", "true")
+    .abortSignal(signal)
+    .maybeSingle();
+  if (error || !data) return null;
+  return buildCandidateRecord(
+    String(data.id),
+    data.payload || {},
+    data.photo_data || "",
+    data.updated_at || "",
+  );
 }
 
 /** Restore an account profile, including legacy profiles saved with job applications. */

@@ -1,17 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CandidateDirectoryRecord } from "./live-candidates";
+import { loadCandidateDirectoryProfile, type CandidateDirectoryRecord } from "./live-candidates";
 import CandidateProfile from "./CandidateProfile";
 import { candidateProfileFromRecord } from "./candidate-profile-record";
 import "./employee-directory.css";
 
 export default function CandidatePreviewSheet({
-  candidate,
+  candidate: initialCandidate,
   onClose,
 }: {
   candidate: CandidateDirectoryRecord;
   onClose: () => void;
 }) {
+  const [candidate, setCandidate] = useState(initialCandidate);
+  useEffect(() => {
+    setCandidate(initialCandidate);
+    const controller = new AbortController();
+    void loadCandidateDirectoryProfile(initialCandidate.id, controller.signal)
+      .then((fresh) => {
+        if (fresh && !controller.signal.aborted) setCandidate(fresh);
+      })
+      .catch(() => {
+        /* Retain the supplied profile during temporary network failures. */
+      });
+    return () => controller.abort();
+  }, [initialCandidate]);
   const sheet = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -85,7 +98,7 @@ export default function CandidatePreviewSheet({
         <div className="employee-profile-toolbar">
           <span id="employee-profile-title">Employee profile</span>
           <button type="button" onClick={onClose} aria-label="Close employee profile">
-            Close &times;
+            &times;
           </button>
         </div>
         {status && (
