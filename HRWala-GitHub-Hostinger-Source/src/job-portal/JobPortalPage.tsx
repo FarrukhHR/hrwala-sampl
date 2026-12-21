@@ -19,7 +19,6 @@ import { createPortal } from "react-dom";
 import CitySelect from "./CitySelect";
 import { filterJobs, type Job } from "./jobs";
 import { loadPublishedJobs, sendInquiry, subscribe } from "./backend";
-import { pakistanCities } from "./pakistanCities";
 import { useInstallApp } from "./pwa";
 import "./job-portal.css";
 import SiteHeader from "../SiteHeader";
@@ -991,34 +990,6 @@ export default function JobPortalPage({
   const [tab, setTab] = useState("Role"),
     [browse, setBrowse] = useState<{ tab: string; value: string } | null>(null),
     [searched, setSearched] = useState(false);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const tabIndicatorRef = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const tabs = tabsRef.current;
-    const indicator = tabIndicatorRef.current;
-    if (!tabs || !indicator) return;
-
-    const updateIndicator = () => {
-      const selected = tabs.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
-      if (!selected) return;
-
-      indicator.style.width = `${selected.offsetWidth}px`;
-      indicator.style.height = `${selected.offsetHeight}px`;
-      indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
-      indicator.style.visibility = "visible";
-    };
-
-    updateIndicator();
-    const observer = new ResizeObserver(updateIndicator);
-    observer.observe(tabs);
-    window.addEventListener("resize", updateIndicator);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateIndicator);
-    };
-  }, [tab]);
   const [modal, setModal] = useState<ModalState>(null);
   const [email, setEmail] = useState(""),
     [newsletterBusy, setNewsletterBusy] = useState(false),
@@ -1156,21 +1127,43 @@ export default function JobPortalPage({
         .slice(0, 12),
     [filtered, interestOwner, interestVersion],
   );
-  const browseItems = useMemo(
-    () =>
-      tab === "City"
-        ? pakistanCities
-        : tab === "Company"
-          ? [...new Set(jobs.map((job) => job.company))]
-          : tab === "Role"
-            ? roleTitles
-            : tab === "Sector"
-              ? sectors
-              : tab === "Job Type"
-                ? ["Full-time", "Part-time", "Contract", "Freelance", "Internship", "Remote"]
-                : ["Fresh Graduate", "Entry Level", "Mid Level", "Senior Level", "Management"],
-    [tab, jobs],
-  );
+  const browseItems = useMemo(() => {
+    if (tab === "City")
+      return [
+        "Karachi",
+        "Lahore",
+        "Islamabad",
+        "Rawalpindi",
+        "Faisalabad",
+        "Multan",
+        "Peshawar",
+        "Quetta",
+        "Gujranwala",
+        "Sialkot",
+        "Hyderabad",
+        "Bahawalpur",
+      ];
+    if (tab === "Company")
+      return [...new Set(jobs.map((job) => job.company).filter(Boolean))].slice(0, 12);
+    if (tab === "Sector") return sectors.slice(0, 12);
+    const mainRoles = new Set([
+      "Accounts Officer",
+      "Admin Officer",
+      "Executive Chef",
+      "Finance Officer",
+      "Graphic Designer",
+      "HR Executive",
+      "IT Officer",
+      "Manager Operations",
+      "Marketing Executive",
+      "Restaurant Manager",
+      "Sales Executive",
+      "Software Engineer",
+    ]);
+    return roleTitles.filter((role) => mainRoles.has(role));
+  }, [tab, jobs]);
+  const moreLabel =
+    { Role: "roles", City: "cities", Company: "companies", Sector: "sectors" }[tab] || "jobs";
   function scrollResults() {
     requestAnimationFrame(() =>
       results.current?.scrollIntoView({
@@ -1393,10 +1386,8 @@ export default function JobPortalPage({
 
           <div className="jp-browse-layout">
             <div className="jp-browse-categories">
-              <div className="jp-tabs" role="tablist" aria-label="Browse jobs by" ref={tabsRef}>
-                <span ref={tabIndicatorRef} className="jp-tabs-indicator" aria-hidden="true" />
-
-                {["Role", "City", "Company", "Sector", "Job Type", "Experience"].map((t) => (
+              <div className="jp-tabs" role="tablist" aria-label="Browse jobs by">
+                {["Role", "City", "Company", "Sector"].map((t) => (
                   <button
                     key={t}
                     id={`jp-tab-${t.replace(" ", "-")}`}
@@ -1457,6 +1448,9 @@ export default function JobPortalPage({
                     </a>
                   ))}
                 </div>
+                <a className="jp-browse-more" href="/jobs">
+                  See more {moreLabel} <span aria-hidden="true">&rarr;</span>
+                </a>
               </div>
             </div>
             <aside className="jp-employers">
