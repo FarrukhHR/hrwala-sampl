@@ -1380,9 +1380,14 @@ export default function JobPortalPage({
           </div>
         </section>
         <section className="jp-browse" aria-labelledby="jp-browse-title">
-          <h2 id="jp-browse-title">
-            <span>Browse</span> Jobs
-          </h2>
+          <div className="jp-browse-headings">
+            <h2 id="jp-browse-title">
+              <span>Browse</span> Jobs
+            </h2>
+            <h2 className="jp-employers-desktop-title">
+              <span>Top</span> Employers
+            </h2>
+          </div>
 
           <div className="jp-browse-layout">
             <div className="jp-browse-categories">
@@ -1429,9 +1434,6 @@ export default function JobPortalPage({
                 role="tabpanel"
                 aria-labelledby={`jp-tab-${tab.replace(" ", "-")}`}
               >
-                <h3 key={`title-${tab}`} className="jp-browse-enter">
-                  Select {tab}
-                </h3>
                 <div key={tab} className="jp-browse-options jp-browse-enter">
                   {browseItems.map((item) => (
                     <a
@@ -1454,7 +1456,9 @@ export default function JobPortalPage({
               </div>
             </div>
             <aside className="jp-employers">
-              <h3>Top Employers</h3>
+              <h2 className="jp-employers-mobile-title">
+                <span>Top</span> Employers
+              </h2>
 
               <div className="jp-employer-grid">
                 <div className="jp-employer-set jp-employer-set-first">
