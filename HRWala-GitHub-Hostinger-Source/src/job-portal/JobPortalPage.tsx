@@ -1442,6 +1442,7 @@ export default function JobPortalPage({
                   {browseItems.map((item) => (
                     <a
                       key={item}
+                      title={item}
                       href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`}
                       onClick={(event) => {
                         if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -1450,7 +1451,7 @@ export default function JobPortalPage({
                         }
                       }}
                     >
-                      {item}
+                      <span className="jp-browse-label">{item}</span>
                     </a>
                   ))}
                 </div>
