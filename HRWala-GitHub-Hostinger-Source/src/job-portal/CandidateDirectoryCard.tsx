@@ -69,13 +69,13 @@ export default function CandidateDirectoryCard({
           <span>Experience</span>
           <strong>{candidate.experienceYears || "Not specified"}</strong>
         </div>
-      </div>
-      <div className="employee-card-skills">
-        <span className="employee-field-label">Skills</span>
-        <p>
-          {skills.slice(0, 3).join(" \u00b7 ") || "Not provided"}
-          {skills.length > 3 ? ` +${skills.length - 3}` : ""}
-        </p>
+        <div className="employee-card-skills">
+          <span className="employee-field-label">Skills</span>
+          <p>
+            {skills.slice(0, 3).join(" \u00b7 ") || "Not provided"}
+            {skills.length > 3 ? ` +${skills.length - 3}` : ""}
+          </p>
+        </div>
       </div>
       <span className="employee-card-open">
         View profile <span aria-hidden="true">&rarr;</span>

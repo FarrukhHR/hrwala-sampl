@@ -3818,3 +3818,33 @@ html:has(.jobs-scroll-layout) {
     transform: none;
   }
 }
+
+/* Keep identity intact; group education, experience and skills in one compact panel. */
+.employee-directory .employee-card {
+  min-height: 0;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.employee-directory .employee-card-facts {
+  gap: 6px 12px;
+  padding: 8px 10px;
+}
+.employee-directory .employee-card-facts > .employee-card-skills {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  min-height: 0;
+  border-top: 1px solid #e4ebf6;
+  padding-top: 6px;
+}
+.employee-directory .employee-card-facts .employee-card-skills p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.employee-directory .employee-card-open {
+  padding-top: 6px;
+  border-top: 0;
+}
