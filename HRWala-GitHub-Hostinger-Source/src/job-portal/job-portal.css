@@ -4297,3 +4297,18 @@
     font-size: 27px;
   }
 }
+
+/* Slightly smaller headings for the browse and job panels. */
+.jp-page .jp-browse-panel-title,
+.jp-page #jp-top-jobs > h2,
+.jp-page #jp-featured-jobs > h2 {
+  font-size: 32px;
+  line-height: 1.2;
+}
+@media (max-width: 767px) {
+  .jp-page .jp-browse-panel-title,
+  .jp-page #jp-top-jobs > h2,
+  .jp-page #jp-featured-jobs > h2 {
+    font-size: 26px;
+  }
+}

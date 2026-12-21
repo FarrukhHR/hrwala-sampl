@@ -1455,7 +1455,7 @@ export default function JobPortalPage({
             </div>
             <aside className="jp-employers">
               <h2 className="jp-browse-panel-title">
-                <span>Top</span> Employers
+                <span>Top</span> Companies
               </h2>
 
               <div className="jp-employer-grid">
