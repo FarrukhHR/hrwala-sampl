@@ -3395,9 +3395,9 @@
     zoom: calc(var(--jp-hero-scale, 1) * 1.06);
   }
   .jp-page > main > .jp-hero .jp-hero-portrait img {
-    width: calc(592.54px * var(--jp-hero-scale, 1));
-    height: calc(572.4px * var(--jp-hero-scale, 1));
-    bottom: calc(-76px * var(--jp-hero-scale, 1));
+    width: calc(622.167px * var(--jp-hero-scale, 1));
+    height: calc(601.02px * var(--jp-hero-scale, 1));
+    bottom: calc(-100px * var(--jp-hero-scale, 1));
     right: 0;
     object-fit: contain;
   }
