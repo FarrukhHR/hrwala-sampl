@@ -6,7 +6,7 @@ export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
     const root = rootRef.current;
     if (!root || !window.IntersectionObserver) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const selector = ".jp-job-grid, .all-jobs-grid, .jp-browse-options";
+    const selector = ".jp-job-grid, .all-jobs-grid";
     const states = new Map<
       HTMLElement,
       { active: boolean; next: number; timer: ReturnType<typeof setTimeout> | null }
