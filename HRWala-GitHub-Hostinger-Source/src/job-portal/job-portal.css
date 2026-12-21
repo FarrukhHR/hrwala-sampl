@@ -3886,3 +3886,71 @@
     font-size: 11px;
   }
 }
+
+/* Warm HRwala yellow variant with the dashboard's rounded tab buttons. */
+.jp-page .jp-browse-categories {
+  background: radial-gradient(ellipse at top left, #fffdf6, #fff3d8 70%);
+}
+.jp-page .jp-browse-categories .jp-tabs {
+  gap: 10px;
+  border: 0;
+}
+.jp-page .jp-browse-categories .jp-tabs button {
+  height: 38px;
+  min-height: 38px;
+  border: 1px solid var(--jp-gold);
+  border-radius: 9px;
+  background: #fff;
+  color: #956200;
+  font-weight: 700;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
+}
+.jp-page .jp-browse-categories .jp-tabs button:hover {
+  background: #fff0c7;
+  color: #6f4900;
+  border-color: var(--jp-gold);
+}
+.jp-page .jp-browse-categories .jp-tabs button[aria-selected="true"] {
+  background: var(--jp-gold);
+  color: #17263d;
+  border-color: var(--jp-gold);
+  font-weight: 700;
+}
+.jp-page .jp-browse-categories .jp-browse-options {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(33.333% - 0.5px),
+    #ead9af calc(33.333% - 0.5px),
+    #ead9af calc(33.333% + 0.5px),
+    transparent calc(33.333% + 0.5px),
+    transparent calc(66.666% - 0.5px),
+    #ead9af calc(66.666% - 0.5px),
+    #ead9af calc(66.666% + 0.5px),
+    transparent calc(66.666% + 0.5px)
+  );
+}
+.jp-page .jp-browse-categories .jp-browse-options a {
+  border-color: #efdfbd;
+  box-shadow: 0 4px 12px #9a65000a;
+}
+.jp-page .jp-browse-categories .jp-browse-options a:hover {
+  border-color: var(--jp-gold);
+  box-shadow: 0 6px 15px #9a650014;
+}
+@media (max-width: 767px) {
+  .jp-page .jp-browse-categories .jp-tabs {
+    gap: 6px;
+  }
+  .jp-page .jp-browse-categories .jp-browse-options {
+    background-image: linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      #ead9af calc(50% - 0.5px),
+      #ead9af calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    );
+  }
+}
