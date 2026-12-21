@@ -3848,3 +3848,44 @@ html:has(.jobs-scroll-layout) {
   padding-top: 6px;
   border-top: 0;
 }
+
+/* Plain, aligned profile details with a clear label/value hierarchy. */
+.employee-directory .employee-card-facts {
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid #e8eef6;
+  padding: 9px 0 0;
+  gap: 8px 16px;
+}
+.employee-directory .employee-card-facts > div {
+  gap: 3px;
+}
+.employee-directory .employee-card-facts span {
+  color: #6a778b;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.employee-directory .employee-card-facts strong {
+  color: #17263d;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.employee-directory .employee-card-facts > .employee-card-skills {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+}
+.employee-directory .employee-card-facts .employee-card-skills p {
+  color: #344c69;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.employee-directory .employee-card-open {
+  padding-top: 3px;
+}

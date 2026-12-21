@@ -20,6 +20,18 @@ export default function CandidateDirectoryCard({
     .toUpperCase();
   const qualification = highestQualification(candidate)[0];
   const skills = employeeSkills(candidate);
+  const rawExperience = candidate.experienceYears?.trim() || "";
+  const duration = /^(?:(\d+)\s*years?)?\s*(?:(\d+)\s*months?)?$/i.exec(rawExperience);
+  const experience =
+    duration && rawExperience
+      ? [
+          [Number(duration[1] || 0), "year"],
+          [Number(duration[2] || 0), "month"],
+        ]
+          .filter(([count]) => Number(count) > 0)
+          .map(([count, unit]) => `${count} ${unit}${Number(count) === 1 ? "" : "s"}`)
+          .join(" ") || "0 months"
+      : rawExperience || "Not specified";
   return (
     <button
       type="button"
@@ -62,17 +74,17 @@ export default function CandidateDirectoryCard({
       </div>
       <div className="employee-card-facts">
         <div>
-          <span>Qualification</span>
+          <span>Education</span>
           <strong>{qualification || "Not provided"}</strong>
         </div>
         <div>
           <span>Experience</span>
-          <strong>{candidate.experienceYears || "Not specified"}</strong>
+          <strong>{experience}</strong>
         </div>
         <div className="employee-card-skills">
           <span className="employee-field-label">Skills</span>
           <p>
-            {skills.slice(0, 3).join(" \u00b7 ") || "Not provided"}
+            {skills.slice(0, 3).join(" \u00b7 ") || "Not specified"}
             {skills.length > 3 ? ` +${skills.length - 3}` : ""}
           </p>
         </div>
