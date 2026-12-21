@@ -3887,9 +3887,9 @@
   }
 }
 
-/* Warm HRwala yellow variant with the dashboard's rounded tab buttons. */
+/* Light HRwala blue variant with the dashboard's rounded tab buttons. */
 .jp-page .jp-browse-categories {
-  background: radial-gradient(ellipse at top left, #fffdf6, #fff3d8 70%);
+  background: radial-gradient(ellipse at top left, #f5f9ff, #e6f0ff 70%);
 }
 .jp-page .jp-browse-categories .jp-tabs {
   gap: 10px;
@@ -3898,10 +3898,10 @@
 .jp-page .jp-browse-categories .jp-tabs button {
   height: 38px;
   min-height: 38px;
-  border: 1px solid var(--jp-gold);
+  border: 1px solid var(--jp-blue);
   border-radius: 9px;
   background: #fff;
-  color: #956200;
+  color: #0144ab;
   font-weight: 700;
   transition:
     background-color 220ms ease,
@@ -3909,36 +3909,36 @@
     border-color 220ms ease;
 }
 .jp-page .jp-browse-categories .jp-tabs button:hover {
-  background: #fff0c7;
-  color: #6f4900;
-  border-color: var(--jp-gold);
+  background: #edf4ff;
+  color: #0144ab;
+  border-color: var(--jp-blue);
 }
 .jp-page .jp-browse-categories .jp-tabs button[aria-selected="true"] {
-  background: var(--jp-gold);
+  background: var(--jp-blue);
   color: #17263d;
-  border-color: var(--jp-gold);
+  border-color: var(--jp-blue);
   font-weight: 700;
 }
 .jp-page .jp-browse-categories .jp-browse-options {
   background-image: linear-gradient(
     to right,
     transparent calc(33.333% - 0.5px),
-    #ead9af calc(33.333% - 0.5px),
-    #ead9af calc(33.333% + 0.5px),
+    #cbd8eb calc(33.333% - 0.5px),
+    #cbd8eb calc(33.333% + 0.5px),
     transparent calc(33.333% + 0.5px),
     transparent calc(66.666% - 0.5px),
-    #ead9af calc(66.666% - 0.5px),
-    #ead9af calc(66.666% + 0.5px),
+    #cbd8eb calc(66.666% - 0.5px),
+    #cbd8eb calc(66.666% + 0.5px),
     transparent calc(66.666% + 0.5px)
   );
 }
 .jp-page .jp-browse-categories .jp-browse-options a {
-  border-color: #efdfbd;
-  box-shadow: 0 4px 12px #9a65000a;
+  border-color: #dce7f6;
+  box-shadow: 0 4px 12px #173d7412;
 }
 .jp-page .jp-browse-categories .jp-browse-options a:hover {
-  border-color: var(--jp-gold);
-  box-shadow: 0 6px 15px #9a650014;
+  border-color: var(--jp-blue);
+  box-shadow: 0 6px 15px #173d7420;
 }
 @media (max-width: 767px) {
   .jp-page .jp-browse-categories .jp-tabs {
@@ -3948,23 +3948,23 @@
     background-image: linear-gradient(
       to right,
       transparent calc(50% - 0.5px),
-      #ead9af calc(50% - 0.5px),
-      #ead9af calc(50% + 0.5px),
+      #cbd8eb calc(50% - 0.5px),
+      #cbd8eb calc(50% + 0.5px),
       transparent calc(50% + 0.5px)
     );
   }
 }
 
 .jp-page .jp-browse-layout > .jp-employers {
-  background: radial-gradient(ellipse at top left, #fffdf6, #fff3d8 70%);
+  background: radial-gradient(ellipse at top left, #f5f9ff, #e6f0ff 70%);
 }
 .jp-page .jp-browse-categories .jp-tabs button {
-  color: var(--jp-gold);
-  border-color: var(--jp-gold);
+  color: var(--jp-blue);
+  border-color: var(--jp-blue);
 }
 .jp-page .jp-browse-categories .jp-tabs button:hover,
 .jp-page .jp-browse-categories .jp-tabs button[aria-selected="true"] {
-  background: var(--jp-gold);
-  border-color: var(--jp-gold);
+  background: var(--jp-blue);
+  border-color: var(--jp-blue);
   color: #fff;
 }
