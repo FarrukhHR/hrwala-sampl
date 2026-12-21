@@ -3954,3 +3954,17 @@
     );
   }
 }
+
+.jp-page .jp-browse-layout > .jp-employers {
+  background: radial-gradient(ellipse at top left, #fffdf6, #fff3d8 70%);
+}
+.jp-page .jp-browse-categories .jp-tabs button {
+  color: var(--jp-gold);
+  border-color: var(--jp-gold);
+}
+.jp-page .jp-browse-categories .jp-tabs button:hover,
+.jp-page .jp-browse-categories .jp-tabs button[aria-selected="true"] {
+  background: var(--jp-gold);
+  border-color: var(--jp-gold);
+  color: #fff;
+}
