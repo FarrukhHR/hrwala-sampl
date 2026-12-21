@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 
-/** Animate one or two visible items on section entry, then leave a three-second gap. */
+/** Slide complete visible rows from alternating sides, with a three-second gap. */
 export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const root = rootRef.current;
@@ -12,7 +12,6 @@ export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
     const animations = new Map<HTMLElement, Animation>();
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cursor = 0;
-    let cycle = 0;
     const stop = () => {
       if (timer !== null) clearTimeout(timer);
       timer = null;
@@ -24,35 +23,43 @@ export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
     const tick = () => {
       timer = null;
       if (!visible.size) return;
-      const cards = Array.from(visible).filter(
-        (card) => card.isConnected && !card.matches(":hover, :focus-within"),
-      );
+      const groups = new Map<HTMLElement, Map<number, HTMLElement[]>>();
+      // Layout offsets remain stable while transforms animate; each grid numbers its own rows.
+      for (const card of root.querySelectorAll<HTMLElement>(selector)) {
+        if (!card.isConnected || !card.parentElement) continue;
+        let rows = groups.get(card.parentElement);
+        if (!rows) {
+          rows = new Map();
+          groups.set(card.parentElement, rows);
+        }
+        const top = Math.round(card.offsetTop);
+        const row = rows.get(top) || [];
+        row.push(card);
+        rows.set(top, row);
+      }
+      const rows = Array.from(groups.values())
+        .flatMap((group) =>
+          Array.from(group.entries())
+            .sort(([a], [b]) => a - b)
+            .map(([, cards], index) => ({ cards, direction: index % 2 === 0 ? -1 : 1 })),
+        )
+        .filter(
+          (row) =>
+            row.cards.some((card) => visible.has(card)) &&
+            !row.cards.some((card) => card.matches(":hover, :focus-within")),
+        );
       let duration = 0;
-      if (canMove() && cards.length) {
-        const effects: Keyframe[][] = [
-          [
-            { transform: "translateX(-28px)", opacity: 0.35 },
-            { transform: "translateX(0)", opacity: 1 },
-          ],
-          [
-            { transform: "translateX(28px)", opacity: 0.35 },
-            { transform: "translateX(0)", opacity: 1 },
-          ],
-          [
-            { transform: "scale(0.94)", opacity: 0.4 },
-            { transform: "scale(1)", opacity: 1 },
-          ],
-          [{ opacity: 0.25 }, { opacity: 1 }],
-        ];
-        const count = Math.min(2, cards.length);
-        duration = 850 + (count - 1) * 100;
-        for (let index = 0; index < count; index++) {
-          const card = cards[(cursor + index) % cards.length];
-          const animation = card.animate(effects[(cycle + index * 2) % effects.length], {
-            duration: 850,
-            delay: index * 100,
-            easing: "cubic-bezier(.22,1,.36,1)",
-          });
+      if (canMove() && rows.length) {
+        const row = rows[cursor % rows.length];
+        duration = 850;
+        for (const card of row.cards) {
+          const animation = card.animate(
+            [
+              { transform: `translateX(${row.direction * 42}px)`, opacity: 0.3 },
+              { transform: "translateX(0)", opacity: 1 },
+            ],
+            { duration, easing: "cubic-bezier(.22,1,.36,1)" },
+          );
           animations.set(card, animation);
           const clear = () => {
             if (animations.get(card) === animation) animations.delete(card);
@@ -60,8 +67,7 @@ export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
           animation.onfinish = clear;
           animation.oncancel = clear;
         }
-        cursor += count;
-        cycle++;
+        cursor++;
       }
       timer = setTimeout(tick, 3000 + duration);
     };
@@ -79,8 +85,10 @@ export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
             animations.delete(card);
           }
         }
-        if (!visible.size) stop();
-        else start();
+        if (!visible.size) {
+          stop();
+          cursor = 0;
+        } else start();
       },
       { threshold: [0, 0.15] },
     );
