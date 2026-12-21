@@ -1003,28 +1003,19 @@ export default function JobPortalPage({
   const [viewportSize, setViewportSize] = useState(() => ({
     pageWidth: typeof document === "undefined" ? 1440 : document.documentElement.clientWidth,
     viewportWidth: typeof window === "undefined" ? 1440 : window.innerWidth,
-    viewportHeight: typeof window === "undefined" ? 1000 : window.innerHeight,
   }));
 
-  const { pageWidth, viewportWidth, viewportHeight } = viewportSize;
-  // Reserve the shared header and Browse Jobs heading in the initial desktop view.
-  const heroScale =
-    viewportWidth >= 1024
-      ? Math.min(1, Math.max(0.6, (viewportHeight / (pageWidth / 1440) - 210) / 586))
-      : 1;
+  const { pageWidth, viewportWidth } = viewportSize;
 
   useLayoutEffect(() => {
     const updateWidth = () => {
       const next = {
         pageWidth: document.documentElement.clientWidth,
         viewportWidth: window.innerWidth,
-        viewportHeight: window.innerHeight,
       };
 
       setViewportSize((current) =>
-        current.pageWidth === next.pageWidth &&
-        current.viewportWidth === next.viewportWidth &&
-        current.viewportHeight === next.viewportHeight
+        current.pageWidth === next.pageWidth && current.viewportWidth === next.viewportWidth
           ? current
           : next,
       );
@@ -1246,7 +1237,6 @@ export default function JobPortalPage({
       style={
         {
           zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined,
-          "--jp-hero-scale": heroScale,
         } as CSSProperties
       }
     >
