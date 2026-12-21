@@ -1,137 +1,139 @@
 import { useEffect, type RefObject } from "react";
 
-/** Slide complete visible rows from alternating sides, with a three-second gap. */
+/** Each visible job grid owns its row sequence; card transforms cannot cancel its trigger. */
 export function useJobCardMotion(rootRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !window.IntersectionObserver || !Element.prototype.animate) return;
-    const selector = ".public-job-card, .jp-browse-options > a";
+    if (!root || !window.IntersectionObserver) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const visible = new Set<HTMLElement>();
-    const observed = new Set<HTMLElement>();
-    const animations = new Map<HTMLElement, Animation>();
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let cursor = 0;
-    const stop = () => {
-      if (timer !== null) clearTimeout(timer);
-      timer = null;
-      animations.forEach((animation) => animation.cancel());
-      animations.clear();
+    const selector = ".jp-job-grid, .all-jobs-grid, .jp-browse-options";
+    const states = new Map<
+      HTMLElement,
+      { active: boolean; next: number; timer: ReturnType<typeof setTimeout> | null }
+    >();
+    const moving = new Set<HTMLElement>();
+    const clearCard = (card: HTMLElement) => {
+      card.classList.remove("job-row-sliding");
+      card.style.removeProperty("--job-row-shift");
+      moving.delete(card);
     };
-    const canMove = () =>
-      !preference.matches && !document.hidden && !document.querySelector('[aria-modal="true"]');
-    const tick = () => {
-      timer = null;
-      if (!visible.size) return;
-      const groups = new Map<HTMLElement, Map<number, HTMLElement[]>>();
-      // Layout offsets remain stable while transforms animate; each grid numbers its own rows.
-      for (const card of root.querySelectorAll<HTMLElement>(selector)) {
-        if (!card.isConnected || !card.parentElement) continue;
-        let rows = groups.get(card.parentElement);
-        if (!rows) {
-          rows = new Map();
-          groups.set(card.parentElement, rows);
-        }
+    const clearMotion = () => {
+      for (const card of Array.from(moving)) clearCard(card);
+    };
+    const popupOpen = () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"], dialog[open]')).some(
+        (dialog) => !dialog.hidden && dialog.getClientRects().length > 0,
+      );
+    const schedule = (grid: HTMLElement, delay = 100) => {
+      const state = states.get(grid);
+      if (state?.active && state.timer === null && !document.hidden && !preference.matches) {
+        state.timer = setTimeout(() => tick(grid), delay);
+      }
+    };
+    const tick = (grid: HTMLElement) => {
+      const state = states.get(grid);
+      if (!state) return;
+      state.timer = null;
+      if (!state.active || document.hidden || preference.matches) return;
+      const groups = new Map<number, HTMLElement[]>();
+      for (const card of Array.from(grid.children)) {
+        if (!(card instanceof HTMLElement) || !card.matches(".public-job-card, a")) continue;
         const top = Math.round(card.offsetTop);
-        const row = rows.get(top) || [];
+        const row = groups.get(top) || [];
         row.push(card);
-        rows.set(top, row);
+        groups.set(top, row);
       }
-      const rows = Array.from(groups.values())
-        .flatMap((group) =>
-          Array.from(group.entries())
-            .sort(([a], [b]) => a - b)
-            .map(([, cards], index) => ({ cards, direction: index % 2 === 0 ? -1 : 1 })),
-        )
-        .filter(
-          (row) =>
-            row.cards.some((card) => visible.has(card)) &&
-            !row.cards.some((card) => card.matches(":hover, :focus-within")),
+      const rows = Array.from(groups.entries())
+        .sort(([a], [b]) => a - b)
+        .map(([, cards], index) => ({ cards, index }))
+        .filter(({ cards }) =>
+          cards.some((card) => {
+            const rect = card.getBoundingClientRect();
+            return rect.bottom > 0 && rect.top < window.innerHeight;
+          }),
         );
-      let duration = 0;
-      if (canMove() && rows.length) {
-        const row = rows[cursor % rows.length];
-        duration = 850;
+      let animated = false;
+      if (rows.length && !popupOpen()) {
+        const row = rows.find((item) => item.index >= state.next) || rows[0];
+        clearMotion();
         for (const card of row.cards) {
-          const animation = card.animate(
-            [
-              { transform: `translateX(${row.direction * 42}px)`, opacity: 0.3 },
-              { transform: "translateX(0)", opacity: 1 },
-            ],
-            { duration, easing: "cubic-bezier(.22,1,.36,1)" },
-          );
-          animations.set(card, animation);
-          const clear = () => {
-            if (animations.get(card) === animation) animations.delete(card);
-          };
-          animation.onfinish = clear;
-          animation.oncancel = clear;
+          if (card.matches(":focus-within")) continue;
+          card.style.setProperty("--job-row-shift", row.index % 2 === 0 ? "-80px" : "80px");
+          void card.offsetWidth;
+          card.classList.add("job-row-sliding");
+          moving.add(card);
+          animated = true;
         }
-        cursor++;
+        state.next = row.index + 1;
       }
-      timer = setTimeout(tick, 3000 + duration);
-    };
-    const start = () => {
-      if (visible.size && timer === null && canMove()) timer = setTimeout(tick, 100);
+      schedule(grid, animated ? 3850 : 3000);
     };
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const card = entry.target as HTMLElement;
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.15) visible.add(card);
+          const grid = entry.target as HTMLElement;
+          const state = states.get(grid);
+          if (!state) continue;
+          state.active = entry.isIntersecting;
+          if (state.active) schedule(grid);
           else {
-            visible.delete(card);
-            animations.get(card)?.cancel();
-            animations.delete(card);
+            if (state.timer !== null) clearTimeout(state.timer);
+            state.timer = null;
+            state.next = 0;
+            for (const card of Array.from(moving)) if (grid.contains(card)) clearCard(card);
           }
         }
-        if (!visible.size) {
-          stop();
-          cursor = 0;
-        } else start();
       },
-      { threshold: [0, 0.15] },
+      { threshold: 0 },
     );
     const sync = () => {
-      const cards = new Set(root.querySelectorAll<HTMLElement>(selector));
-      for (const card of observed)
-        if (!cards.has(card)) {
-          observer.unobserve(card);
-          visible.delete(card);
-          observed.delete(card);
-          animations.get(card)?.cancel();
-          animations.delete(card);
+      const grids = new Set(root.querySelectorAll<HTMLElement>(selector));
+      for (const [grid, state] of states)
+        if (!grids.has(grid)) {
+          if (state.timer !== null) clearTimeout(state.timer);
+          observer.unobserve(grid);
+          states.delete(grid);
         }
-      for (const card of cards)
-        if (!observed.has(card)) {
-          observer.observe(card);
-          observed.add(card);
+      for (const grid of grids)
+        if (!states.has(grid)) {
+          states.set(grid, { active: false, next: 0, timer: null });
+          observer.observe(grid);
         }
-      if (!visible.size) stop();
     };
     const pause = (event: Event) => {
       const card =
-        event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
-      if (card) {
-        animations.get(card)?.cancel();
-        animations.delete(card);
-      }
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>(".job-row-sliding")
+          : null;
+      if (card) clearCard(card);
+    };
+    const finished = (event: Event) => {
+      if (event.target instanceof HTMLElement && event.target.classList.contains("job-row-sliding"))
+        clearCard(event.target);
     };
     const resume = () => {
-      if (!canMove()) stop();
-      else start();
+      if (document.hidden || preference.matches) {
+        clearMotion();
+        for (const state of states.values()) {
+          if (state.timer !== null) clearTimeout(state.timer);
+          state.timer = null;
+        }
+      } else for (const grid of states.keys()) schedule(grid);
     };
     sync();
     const mutations = new MutationObserver(sync);
     mutations.observe(root, { childList: true, subtree: true });
+    root.addEventListener("animationend", finished);
     root.addEventListener("pointerover", pause);
     root.addEventListener("focusin", pause);
     document.addEventListener("visibilitychange", resume);
     preference.addEventListener("change", resume);
     return () => {
-      stop();
+      for (const state of states.values()) if (state.timer !== null) clearTimeout(state.timer);
+      clearMotion();
       observer.disconnect();
       mutations.disconnect();
+      root.removeEventListener("animationend", finished);
       root.removeEventListener("pointerover", pause);
       root.removeEventListener("focusin", pause);
       document.removeEventListener("visibilitychange", resume);

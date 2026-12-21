@@ -3889,3 +3889,24 @@ html:has(.jobs-scroll-layout) {
 .employee-directory .employee-card-open {
   padding-top: 3px;
 }
+
+@keyframes job-row-slide-in {
+  from {
+    transform: translateX(var(--job-row-shift, -80px));
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.public-job-card.job-row-sliding,
+.jp-browse-options > a.job-row-sliding {
+  animation: job-row-slide-in 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-job-card.job-row-sliding,
+  .jp-browse-options > a.job-row-sliding {
+    animation: none;
+  }
+}
