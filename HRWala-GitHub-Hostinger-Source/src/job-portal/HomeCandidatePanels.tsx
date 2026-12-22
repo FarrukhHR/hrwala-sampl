@@ -224,7 +224,7 @@ export default function HomeCandidatePanels({
         className="jp-home-candidate-panels"
         aria-label="Explore opportunities and candidates"
       >
-        {jobPanel("Jobs for", "Females", "females", femaleJobs)}
+        {jobPanel("Women", "Empowerment", "females", femaleJobs)}
         {jobPanel("Internship", "Opportunities", "internships", internshipJobs)}
         <section
           className="jp-home-candidate-panel"

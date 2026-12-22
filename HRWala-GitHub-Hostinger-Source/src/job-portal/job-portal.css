@@ -4222,7 +4222,7 @@
   background: var(--jp-pale);
 }
 .jp-page .jp-home-candidate-panel h2 {
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1.2;
   margin: 0 0 24px;
   color: var(--jp-blue);
@@ -4285,7 +4285,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .jp-page .jp-home-candidate-panel h2 {
-    font-size: 27px;
+    font-size: 24px;
   }
 }
 
@@ -4293,14 +4293,14 @@
 .jp-page .jp-browse-panel-title,
 .jp-page #jp-top-jobs > h2,
 .jp-page #jp-featured-jobs > h2 {
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1.2;
 }
 @media (max-width: 767px) {
   .jp-page .jp-browse-panel-title,
   .jp-page #jp-top-jobs > h2,
   .jp-page #jp-featured-jobs > h2 {
-    font-size: 26px;
+    font-size: 24px;
   }
 }
 
@@ -4439,7 +4439,7 @@
 }
 .jp-page .jp-employers-head .jp-browse-panel-title {
   margin: 0;
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1.2;
 }
 .jp-page .jp-employers-dots {
@@ -4559,7 +4559,7 @@
 }
 @media (max-width: 767px) {
   .jp-page .jp-browse-layout > .jp-employers { padding: 16px; }
-  .jp-page .jp-employers-head .jp-browse-panel-title { font-size: 25px; }
+  .jp-page .jp-employers-head .jp-browse-panel-title { font-size: 24px; }
   .jp-page .jp-employers .jp-employer-grid { flex: none; }
   .jp-page .jp-employers-head {
     margin-bottom: 14px;
