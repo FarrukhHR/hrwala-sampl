@@ -4630,7 +4630,10 @@
 .jp-page :is(#jp-top-jobs, #jp-featured-jobs) .public-job-chips {
   gap: 5px;
 }
-.jp-page :is(#jp-top-jobs, #jp-featured-jobs) .public-job-main :is(.public-job-location, .public-job-type) {
+.jp-page
+  :is(#jp-top-jobs, #jp-featured-jobs)
+  .public-job-main
+  :is(.public-job-location, .public-job-type) {
   padding: 2.5px 7px;
   font-size: 10px;
   border-radius: 5px;
@@ -4707,9 +4710,21 @@
   gap: 4px;
 }
 .jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-chips {
+  flex-wrap: nowrap;
+  width: 100%;
   gap: 4px;
 }
-.jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-main :is(.public-job-location, .public-job-type) {
+.jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-main .public-job-location {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-main .public-job-type {
+  flex: 0 0 auto;
+}
+.jp-page
+  .jp-home-candidate-list.jp-home-job-collection-grid
+  .public-job-main
+  :is(.public-job-location, .public-job-type) {
   padding: 2px 6px;
   font-size: 9.2px;
   line-height: 1.25;
@@ -4725,7 +4740,10 @@
   width: 30px;
   height: 37px;
 }
-.jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-card.is-featured .public-job-summary-row {
+.jp-page
+  .jp-home-candidate-list.jp-home-job-collection-grid
+  .public-job-card.is-featured
+  .public-job-summary-row {
   padding-right: 32px;
 }
 .jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-share {
