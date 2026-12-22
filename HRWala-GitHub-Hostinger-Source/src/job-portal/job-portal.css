@@ -4658,7 +4658,7 @@
   height: 15.5px;
 }
 
-/* Jobs for Females & Internship Opportunities: 2 compact cards per row (Featured Candidates unchanged) */
+/* Jobs for Females & Internship Opportunities: one full-width card per row (Featured Candidates unchanged) */
 .jp-page .jp-home-job-collection-panel {
   padding: 22px 16px 18px;
 }
@@ -4666,7 +4666,7 @@
   margin-bottom: 18px;
 }
 .jp-page .jp-home-candidate-list.jp-home-job-collection-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-items: stretch;
   align-content: start;
