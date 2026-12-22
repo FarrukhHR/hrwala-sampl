@@ -322,10 +322,12 @@ export async function syncCandidateProfileToDirectory(
 export async function listCandidateDirectory(
   signal?: AbortSignal,
   onPage?: (records: CandidateDirectoryRecord[]) => void,
+  options: { limit?: number } = {},
 ): Promise<CandidateDirectoryRecord[]> {
   const records: CandidateDirectoryRecord[] = [];
-  for (let offset = 0; ;) {
-    const pageSize = offset === 0 ? 24 : 100;
+  const limit = options.limit === undefined ? Infinity : Math.max(0, Math.floor(options.limit));
+  for (let offset = 0; records.length < limit && !signal?.aborted;) {
+    const pageSize = Math.min(offset === 0 ? 24 : 100, limit - records.length);
     let query = supabase
       .from("hrwala_employee_directory")
       .select("id,payload,photo_data,updated_at")

@@ -11192,35 +11192,6 @@ function readCachedEmployeeDirectory() {
 		return [];
 	}
 }
-function cacheEmployeeDirectory(records) {
-	try {
-		const cards = records.map((row) => ({
-			...row,
-			email: "",
-			contact: "",
-			dob: "",
-			cnic: "",
-			address2: "",
-			country2: "",
-			cvSections: void 0
-		}));
-		const serialized = JSON.stringify({
-			savedAt: Date.now(),
-			records: cards
-		});
-		sessionStorage.setItem(DIRECTORY_CACHE_KEY, serialized);
-		try {
-			const compactCards = cards.slice(0, 200).map((row) => ({
-				...row,
-				photoUrl: row.photoUrl && row.photoUrl.startsWith("data:") && row.photoUrl.length > 35e3 ? "" : row.photoUrl
-			}));
-			localStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({
-				savedAt: Date.now(),
-				records: compactCards
-			}));
-		} catch {}
-	} catch {}
-}
 function parseRows(value, kind = "") {
 	let parsed = value;
 	if (typeof value === "string") try {
@@ -11324,10 +11295,11 @@ function buildCandidateRecord(id, payload, photoUrl = "", updatedAt = (/* @__PUR
 		profileComplete: String(payload.profileComplete || "") === "true"
 	};
 }
-async function listCandidateDirectory(signal, onPage) {
+async function listCandidateDirectory(signal, onPage, options = {}) {
 	const records = [];
-	for (let offset = 0;;) {
-		const pageSize = offset === 0 ? 24 : 100;
+	const limit = options.limit === void 0 ? 1e400 : Math.max(0, Math.floor(options.limit));
+	for (let offset = 0; records.length < limit && !signal?.aborted;) {
+		const pageSize = Math.min(offset === 0 ? 24 : 100, limit - records.length);
 		let query = supabase.from("hrwala_employee_directory").select("id,payload,photo_data,updated_at").eq("payload->>profileComplete", "true").order("updated_at", { ascending: false }).order("id").range(offset, offset + pageSize - 1);
 		if (signal) query = query.abortSignal(signal);
 		const { data, error } = await query;
@@ -12404,32 +12376,29 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		async function load() {
 			setStatus("loading");
 			try {
-				const { data: { session } } = await supabase.auth.getSession();
+				const [{ data: { session } }, employerJobs] = await Promise.all([supabase.auth.getSession(), loadEmployerJobs()]);
 				if (signal.aborted) return;
 				if (!session?.user && !hasStoredAuthSession()) {
 					setRecords([]);
 					setStatus("restricted");
 					return;
 				}
-				const jobs = await loadEmployerJobs();
-				if (signal.aborted) return;
-				if (!jobs.length) {
+				if (!employerJobs.length) {
 					setRecords([]);
 					setStatus("restricted");
 					return;
 				}
 				const cached = readCachedEmployeeDirectory();
-				setRecords(cached);
+				setRecords(cached.slice(0, 3));
 				if (cached.length) setStatus("ready");
 				const rows = await listCandidateDirectory(signal, (page) => {
 					if (!signal.aborted) {
 						setRecords(page);
 						setStatus("ready");
 					}
-				});
+				}, { limit: 3 });
 				if (!signal.aborted) {
 					setRecords(rows);
-					cacheEmployeeDirectory(rows);
 					setStatus("ready");
 				}
 			} catch {
@@ -12456,13 +12425,18 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		};
 	}, [attempt]);
 	const complete = useMemo(() => shuffleListings(records.filter((candidate) => candidate.profileComplete === true), shuffleSeed), [records, shuffleSeed]);
-	function jobPanel(title, category) {
+	function jobPanel(accent, suffix, category) {
+		const title = `${accent} ${suffix}`;
 		const rows = jobs.filter((job) => matchesJobCollection(job, category));
 		return /* @__PURE__ */ jsxs("section", {
 			className: "jp-home-candidate-panel",
 			"aria-label": title,
 			children: [
-				/* @__PURE__ */ jsx("h2", { children: /* @__PURE__ */ jsx("span", { children: title }) }),
+				/* @__PURE__ */ jsxs("h2", { children: [
+					/* @__PURE__ */ jsx("span", { children: accent }),
+					" ",
+					suffix
+				] }),
 				/* @__PURE__ */ jsxs("div", {
 					className: "jp-home-candidate-list",
 					children: [rows.slice(0, 3).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
@@ -12486,8 +12460,8 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		className: "jp-home-candidate-panels",
 		"aria-label": "Explore opportunities and candidates",
 		children: [
-			jobPanel("Jobs for Females", "females"),
-			jobPanel("Internship Opportunities", "internships"),
+			jobPanel("Jobs for", "Females", "females"),
+			jobPanel("Internship", "Opportunities", "internships"),
 			/* @__PURE__ */ jsxs("section", {
 				className: "jp-home-candidate-panel",
 				"aria-label": "Featured Candidates",

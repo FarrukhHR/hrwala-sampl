@@ -14,7 +14,6 @@ import { hasStoredAuthSession } from "./auth-session";
 import { loadEmployerJobs } from "./live-jobs";
 import {
   CANDIDATES_EVENT,
-  cacheEmployeeDirectory,
   listCandidateDirectory,
   readCachedEmployeeDirectory,
   type CandidateDirectoryRecord,
@@ -43,9 +42,12 @@ export default function HomeCandidatePanels({
     async function load() {
       setStatus("loading");
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
+        const [
+          {
+            data: { session },
+          },
+          employerJobs,
+        ] = await Promise.all([supabase.auth.getSession(), loadEmployerJobs()]);
         if (signal.aborted) return;
         // Match Search Candidates access rather than exposing its cached profiles publicly.
         if (!session?.user && !hasStoredAuthSession()) {
@@ -53,25 +55,27 @@ export default function HomeCandidatePanels({
           setStatus("restricted");
           return;
         }
-        const jobs = await loadEmployerJobs();
-        if (signal.aborted) return;
-        if (!jobs.length) {
+        if (!employerJobs.length) {
           setRecords([]);
           setStatus("restricted");
           return;
         }
         const cached = readCachedEmployeeDirectory();
-        setRecords(cached);
+        setRecords(cached.slice(0, 3));
         if (cached.length) setStatus("ready");
-        const rows = await listCandidateDirectory(signal, (page) => {
-          if (!signal.aborted) {
-            setRecords(page);
-            setStatus("ready");
-          }
-        });
+        const rows = await listCandidateDirectory(
+          signal,
+          (page) => {
+            if (!signal.aborted) {
+              setRecords(page);
+              setStatus("ready");
+            }
+          },
+          { limit: 3 },
+        );
         if (!signal.aborted) {
           setRecords(rows);
-          cacheEmployeeDirectory(rows);
+          // A three-card preview must not replace the full Search Candidates cache.
           setStatus("ready");
         }
       } catch {
@@ -106,12 +110,13 @@ export default function HomeCandidatePanels({
       ),
     [records, shuffleSeed],
   );
-  function jobPanel(title: string, category: JobCollection) {
+  function jobPanel(accent: string, suffix: string, category: JobCollection) {
+    const title = `${accent} ${suffix}`;
     const rows = jobs.filter((job) => matchesJobCollection(job, category));
     return (
       <section className="jp-home-candidate-panel" aria-label={title} key={category}>
         <h2>
-          <span>{title}</span>
+          <span>{accent}</span> {suffix}
         </h2>
         <div className="jp-home-candidate-list">
           {rows.slice(0, 3).map((job) => (
@@ -140,8 +145,8 @@ export default function HomeCandidatePanels({
         className="jp-home-candidate-panels"
         aria-label="Explore opportunities and candidates"
       >
-        {jobPanel("Jobs for Females", "females")}
-        {jobPanel("Internship Opportunities", "internships")}
+        {jobPanel("Jobs for", "Females", "females")}
+        {jobPanel("Internship", "Opportunities", "internships")}
         <section className="jp-home-candidate-panel" aria-label="Featured Candidates">
           <h2>
             <span>Featured</span> Candidates
