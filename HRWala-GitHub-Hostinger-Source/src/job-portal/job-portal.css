@@ -3387,17 +3387,17 @@
 /* Keep the full-width hero and its proportions while revealing Browse Jobs on arrival. */
 @media (min-width: 1024px) {
   .jp-page > main > .jp-hero {
-    min-height: calc(586px * var(--jp-hero-scale, 1));
-    height: calc(586px * var(--jp-hero-scale, 1));
-    padding: calc(84px * var(--jp-hero-scale, 1)) 30px calc(70px * var(--jp-hero-scale, 1)) 46px;
+    min-height: calc(586px * var(--jp-hero-scale, 1) * 0.9);
+    height: calc(586px * var(--jp-hero-scale, 1) * 0.9);
+    padding: calc(84px * var(--jp-hero-scale, 1) * 0.9) 30px calc(70px * var(--jp-hero-scale, 1) * 0.9) 46px;
   }
   .jp-page > main > .jp-hero .jp-hero-copy {
-    zoom: calc(var(--jp-hero-scale, 1) * 1.06);
+    zoom: calc(var(--jp-hero-scale, 1) * 0.9 * 1.06);
   }
   .jp-page > main > .jp-hero .jp-hero-portrait img {
-    width: calc(622.167px * var(--jp-hero-scale, 1));
-    height: calc(601.02px * var(--jp-hero-scale, 1));
-    bottom: calc(-100px * var(--jp-hero-scale, 1));
+    width: calc(622.167px * var(--jp-hero-scale, 1) * 0.9);
+    height: calc(601.02px * var(--jp-hero-scale, 1) * 0.9);
+    bottom: calc(-100px * var(--jp-hero-scale, 1) * 0.9);
     right: 0;
     object-fit: contain;
   }
