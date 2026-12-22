@@ -34,9 +34,6 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteBase /
 
-  # Job-specific previews for existing query-string share links.
-  
-
   # Force HTTPS and redirect the bare domain to canonical www domain
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} ^hrwala\.net$ [NC]

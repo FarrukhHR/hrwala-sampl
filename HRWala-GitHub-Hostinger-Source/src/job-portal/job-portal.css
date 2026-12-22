@@ -4585,19 +4585,32 @@
   }
 }
 
-/* Smooth 3s fade-out / fade-in rotation and compact 2-per-row cards on homepage job panels */
+/* Smooth 3s fade-out / fade-in rotation on homepage job & candidate panels */
+@keyframes jp-panel-batch-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(7px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 .jp-page .jp-job-fade-stage {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   transition:
-    opacity 320ms ease-in-out,
-    transform 320ms ease-in-out;
+    opacity 680ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 680ms cubic-bezier(0.4, 0, 0.2, 1);
   will-change: opacity, transform;
 }
 .jp-page .jp-job-fade-stage.is-fading-out {
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(-5px) scale(0.992);
   pointer-events: none;
+}
+.jp-page .jp-job-fade-stage.is-fading-in {
+  animation: jp-panel-batch-fade-in 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Slightly more compact Top Jobs & Featured Jobs cards (2 per row, exact same card layout) */
@@ -4721,7 +4734,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jp-page .jp-job-fade-stage {
+  .jp-page .jp-job-fade-stage,
+  .jp-page .jp-job-fade-stage.is-fading-in {
     transition: none;
+    animation: none;
   }
 }

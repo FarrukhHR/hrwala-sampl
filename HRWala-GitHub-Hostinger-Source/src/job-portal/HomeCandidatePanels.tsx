@@ -99,7 +99,7 @@ export default function HomeCandidatePanels({
     [records, shuffleSeed],
   );
   const [collectionTick, setCollectionTick] = useState(0);
-  const [collectionFading, setCollectionFading] = useState(false);
+  const [collectionPhase, setCollectionPhase] = useState<"idle" | "out" | "in">("idle");
   const [collectionPaused, setCollectionPaused] = useState(false);
 
   const femaleJobs = useMemo(
@@ -114,32 +114,55 @@ export default function HomeCandidatePanels({
     femaleJobs.length > 3 || internshipJobs.length > 3 || complete.length > 3;
 
   useEffect(() => {
-    setCollectionTick(0);
-    setCollectionFading(false);
-  }, [femaleJobs.length, internshipJobs.length, complete.length]);
+    setCollectionPhase("idle");
+  }, [femaleJobs.length, internshipJobs.length]);
 
   useEffect(() => {
     if (!canRotateCollections || collectionPaused || selected !== null) {
-      setCollectionFading(false);
+      setCollectionPhase("idle");
       return;
     }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
 
-    let fadeTimer: number | undefined;
-    const interval = window.setInterval(() => {
-      setCollectionFading(true);
-      fadeTimer = window.setTimeout(() => {
-        setCollectionTick((current) => current + 1);
-        setCollectionFading(false);
-      }, 320);
-    }, 3320);
+    let holdTimer: number | undefined;
+    let swapTimer: number | undefined;
+    let settleTimer: number | undefined;
+    let cancelled = false;
+
+    const scheduleCycle = () => {
+      holdTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setCollectionPhase("out");
+        swapTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setCollectionTick((current) => current + 1);
+          setCollectionPhase("in");
+          settleTimer = window.setTimeout(() => {
+            if (cancelled) return;
+            setCollectionPhase("idle");
+            scheduleCycle();
+          }, 760);
+        }, 680);
+      }, 3000);
+    };
+
+    scheduleCycle();
 
     return () => {
-      window.clearInterval(interval);
-      if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
+      cancelled = true;
+      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
+      if (swapTimer !== undefined) window.clearTimeout(swapTimer);
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
     };
   }, [canRotateCollections, collectionPaused, selected]);
+
+  function fadeStageClass(rotatable: boolean): string {
+    if (!rotatable || collectionPhase === "idle") return "jp-job-fade-stage";
+    return collectionPhase === "out"
+      ? "jp-job-fade-stage is-fading-out"
+      : "jp-job-fade-stage is-fading-in";
+  }
 
   function sliceCollectionBatch<T>(pool: T[], perPage: number): T[] {
     if (pool.length <= perPage) return pool;
@@ -155,7 +178,6 @@ export default function HomeCandidatePanels({
   function jobPanel(accent: string, suffix: string, category: JobCollection, rows: Job[]) {
     const title = `${accent} ${suffix}`;
     const visibleRows = sliceCollectionBatch(rows, 3);
-    const isFading = rows.length > 3 && collectionFading;
     return (
       <section
         className="jp-home-candidate-panel jp-home-job-collection-panel"
@@ -174,7 +196,7 @@ export default function HomeCandidatePanels({
           <span>{accent}</span> {suffix}
         </h2>
         <div
-          className={`jp-home-candidate-list jp-home-job-collection-grid jp-job-fade-stage${isFading ? " is-fading-out" : ""}`}
+          className={`jp-home-candidate-list jp-home-job-collection-grid ${fadeStageClass(rows.length > 3)}`}
         >
           {visibleRows.map((job) => (
             <PublicJobCard key={job.id} job={job} onOpen={onOpenJob} />
@@ -218,9 +240,7 @@ export default function HomeCandidatePanels({
           <h2>
             <span>Featured</span> Candidates
           </h2>
-          <div
-            className={`jp-home-candidate-list jp-job-fade-stage${complete.length > 3 && collectionFading ? " is-fading-out" : ""}`}
-          >
+          <div className={`jp-home-candidate-list ${fadeStageClass(complete.length > 3)}`}>
             {sliceCollectionBatch(complete, 3).map((candidate) => (
               <CandidateDirectoryCard
                 key={candidate.id}

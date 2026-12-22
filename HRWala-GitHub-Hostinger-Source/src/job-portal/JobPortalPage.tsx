@@ -1164,37 +1164,61 @@ export default function JobPortalPage({
   }, [sortedJobs]);
 
   const [jobPageTick, setJobPageTick] = useState(0);
-  const [jobFading, setJobFading] = useState(false);
+  const [jobFadePhase, setJobFadePhase] = useState<"idle" | "out" | "in">("idle");
   const [jobsPaused, setJobsPaused] = useState(false);
   const canRotateMainJobs = topJobsPool.length > 6 || featuredJobsPool.length > 6;
 
   useEffect(() => {
     setJobPageTick(0);
-    setJobFading(false);
-  }, [sortedJobs.length, search.query, search.city, browse?.tab, browse?.value]);
+    setJobFadePhase("idle");
+  }, [search.query, search.city, browse?.tab, browse?.value]);
 
   useEffect(() => {
     if (!canRotateMainJobs || jobsPaused) {
-      setJobFading(false);
+      setJobFadePhase("idle");
       return;
     }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
 
-    let fadeTimer: number | undefined;
-    const interval = window.setInterval(() => {
-      setJobFading(true);
-      fadeTimer = window.setTimeout(() => {
-        setJobPageTick((current) => current + 1);
-        setJobFading(false);
-      }, 320);
-    }, 3320);
+    let holdTimer: number | undefined;
+    let swapTimer: number | undefined;
+    let settleTimer: number | undefined;
+    let cancelled = false;
+
+    const scheduleCycle = () => {
+      holdTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setJobFadePhase("out");
+        swapTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setJobPageTick((current) => current + 1);
+          setJobFadePhase("in");
+          settleTimer = window.setTimeout(() => {
+            if (cancelled) return;
+            setJobFadePhase("idle");
+            scheduleCycle();
+          }, 760);
+        }, 680);
+      }, 3000);
+    };
+
+    scheduleCycle();
 
     return () => {
-      window.clearInterval(interval);
-      if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
+      cancelled = true;
+      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
+      if (swapTimer !== undefined) window.clearTimeout(swapTimer);
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
     };
   }, [canRotateMainJobs, jobsPaused]);
+
+  const mainJobFadeClass = (rotatable: boolean) => {
+    if (!rotatable || jobFadePhase === "idle") return "jp-job-fade-stage";
+    return jobFadePhase === "out"
+      ? "jp-job-fade-stage is-fading-out"
+      : "jp-job-fade-stage is-fading-in";
+  };
 
   const sliceJobBatch = (pool: Job[], perPage: number, tick: number): Job[] => {
     if (pool.length <= perPage) return pool;
@@ -1665,9 +1689,7 @@ export default function JobPortalPage({
               <h2>
                 <span>Top</span> Jobs
               </h2>
-              <div
-                className={`jp-job-grid jp-job-fade-stage${topJobsPool.length > 6 && jobFading ? " is-fading-out" : ""}`}
-              >
+              <div className={`jp-job-grid ${mainJobFadeClass(topJobsPool.length > 6)}`}>
                 {topJobCards.map((job) => (
                   <PublicJobCard
                     key={job.id}
@@ -1684,9 +1706,7 @@ export default function JobPortalPage({
               <h2>
                 <span>Featured</span> Jobs
               </h2>
-              <div
-                className={`jp-job-grid jp-job-fade-stage${featuredJobsPool.length > 6 && jobFading ? " is-fading-out" : ""}`}
-              >
+              <div className={`jp-job-grid ${mainJobFadeClass(featuredJobsPool.length > 6)}`}>
                 {featuredJobCards.map((job) => (
                   <PublicJobCard
                     key={job.id}
