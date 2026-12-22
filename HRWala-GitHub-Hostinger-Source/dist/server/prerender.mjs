@@ -12339,11 +12339,35 @@ function readCachedPublicCandidateCards() {
 		return [];
 	}
 }
+function cachePublicCandidateCards(records) {
+	try {
+		const cards = records.slice(0, 200).map((record) => ({
+			id: record.id,
+			updated_at: record.updatedAt,
+			photo_data: record.photoUrl,
+			payload: {
+				fullName: record.fullName,
+				city: record.city,
+				headline: record.headline,
+				sector: record.sector,
+				experienceYears: record.experienceYears,
+				availability: record.availability,
+				education: record.academics.map((row) => row.slice(0, 2)),
+				certifications: record.certifications.map((row) => row.slice(0, 2)),
+				skills: record.skills.map((row) => row[0] || "")
+			}
+		}));
+		localStorage.setItem(CACHE_KEY, JSON.stringify({
+			savedAt: Date.now(),
+			rows: cards
+		}));
+	} catch {}
+}
 async function listPublicCandidateCards(signal, onPage, options = {}) {
 	const records = [];
 	const limit = options.limit === void 0 ? 1e400 : Math.max(0, Math.floor(options.limit));
 	for (let offset = 0; records.length < limit && !signal?.aborted;) {
-		const pageSize = Math.min(offset === 0 ? 24 : 100, limit - records.length);
+		const pageSize = Math.min(offset === 0 ? Math.min(100, Math.max(1, Math.floor(options.initialPageSize || 24))) : 100, limit - records.length);
 		let query = publicDirectoryClient.rpc("hrwala_public_candidate_cards", {
 			p_limit: pageSize,
 			p_offset: offset
@@ -12375,16 +12399,17 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 			setStatus("loading");
 			try {
 				const cached = readCachedPublicCandidateCards();
-				setRecords(cached.slice(0, 3));
+				setRecords(cached);
 				if (cached.length) setStatus("ready");
 				const rows = await listPublicCandidateCards(signal, (page) => {
 					if (!signal.aborted) {
 						setRecords(page);
 						setStatus("ready");
 					}
-				}, { limit: 3 });
+				}, { initialPageSize: 3 });
 				if (!signal.aborted) {
 					setRecords(rows);
+					cachePublicCandidateCards(rows);
 					setStatus("ready");
 				}
 			} catch {
@@ -12393,6 +12418,11 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		}
 		load();
 		const refresh = () => setAttempt((value) => value + 1);
+		const refreshVisible = () => {
+			if (!document.hidden && navigator.onLine !== false) refresh();
+		};
+		const refreshTimer = window.setInterval(refreshVisible, 6e4);
+		window.addEventListener("focus", refreshVisible);
 		window.addEventListener(CANDIDATES_EVENT, refresh);
 		window.addEventListener("hrwala-auth-changed", refresh);
 		window.addEventListener("online", refresh);
@@ -12403,6 +12433,8 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		});
 		return () => {
 			controller.abort();
+			window.clearInterval(refreshTimer);
+			window.removeEventListener("focus", refreshVisible);
 			auth.subscription.unsubscribe();
 			window.removeEventListener(CANDIDATES_EVENT, refresh);
 			window.removeEventListener("hrwala-auth-changed", refresh);
@@ -12415,13 +12447,17 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 	const [collectionPaused, setCollectionPaused] = useState(false);
 	const femaleJobs = useMemo(() => jobs.filter((job) => matchesJobCollection(job, "females")), [jobs]);
 	const internshipJobs = useMemo(() => jobs.filter((job) => matchesJobCollection(job, "internships")), [jobs]);
-	const canRotateCollections = femaleJobs.length > 6 || internshipJobs.length > 6;
+	const canRotateCollections = femaleJobs.length > 3 || internshipJobs.length > 3 || complete.length > 3;
 	useEffect(() => {
 		setCollectionTick(0);
 		setCollectionFading(false);
-	}, [femaleJobs.length, internshipJobs.length]);
+	}, [
+		femaleJobs.length,
+		internshipJobs.length,
+		complete.length
+	]);
 	useEffect(() => {
-		if (!canRotateCollections || collectionPaused) {
+		if (!canRotateCollections || collectionPaused || selected !== null) {
 			setCollectionFading(false);
 			return;
 		}
@@ -12438,7 +12474,11 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 			window.clearInterval(interval);
 			if (fadeTimer !== void 0) window.clearTimeout(fadeTimer);
 		};
-	}, [canRotateCollections, collectionPaused]);
+	}, [
+		canRotateCollections,
+		collectionPaused,
+		selected
+	]);
 	function sliceCollectionBatch(pool, perPage) {
 		if (pool.length <= perPage) return pool;
 		const totalPages = Math.ceil(pool.length / perPage);
@@ -12449,8 +12489,8 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 	}
 	function jobPanel(accent, suffix, category, rows) {
 		const title = `${accent} ${suffix}`;
-		const visibleRows = sliceCollectionBatch(rows, 6);
-		const isFading = rows.length > 6 && collectionFading;
+		const visibleRows = sliceCollectionBatch(rows, 3);
+		const isFading = rows.length > 3 && collectionFading;
 		return /* @__PURE__ */ jsxs("section", {
 			className: "jp-home-candidate-panel jp-home-job-collection-panel",
 			"aria-label": title,
@@ -12494,11 +12534,17 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 			/* @__PURE__ */ jsxs("section", {
 				className: "jp-home-candidate-panel",
 				"aria-label": "Featured Candidates",
+				onMouseEnter: () => setCollectionPaused(true),
+				onMouseLeave: () => setCollectionPaused(false),
+				onFocusCapture: () => setCollectionPaused(true),
+				onBlurCapture: (event) => {
+					if (!event.currentTarget.contains(event.relatedTarget)) setCollectionPaused(false);
+				},
 				children: [
 					/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Featured" }), " Candidates"] }),
 					/* @__PURE__ */ jsxs("div", {
-						className: "jp-home-candidate-list",
-						children: [complete.slice(0, 3).map((candidate) => /* @__PURE__ */ jsx(CandidateDirectoryCard, {
+						className: `jp-home-candidate-list jp-job-fade-stage${complete.length > 3 && collectionFading ? " is-fading-out" : ""}`,
+						children: [sliceCollectionBatch(complete, 3).map((candidate) => /* @__PURE__ */ jsx(CandidateDirectoryCard, {
 							candidate,
 							featured: true,
 							onOpen: setSelected
@@ -13570,8 +13616,8 @@ function EmployerLogo({ name, image, onBrowse }) {
 	const logo = /* @__PURE__ */ jsx("img", {
 		src: image,
 		alt: name,
-		width: "168",
-		height: "95",
+		width: "126",
+		height: "71",
 		loading: "lazy",
 		decoding: "async"
 	});

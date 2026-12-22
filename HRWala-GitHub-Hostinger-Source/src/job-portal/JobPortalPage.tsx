@@ -808,7 +808,7 @@ function EmployerLogo({
   const url = employerSites[name];
   const bg = darkEmployerTiles[name];
   const style = bg ? { backgroundColor: bg, borderColor: "rgba(255,255,255,0.22)" } : undefined;
-  const logo = <img src={image} alt={name} width="168" height="95" loading="lazy" decoding="async" />;
+  const logo = <img src={image} alt={name} width="126" height="71" loading="lazy" decoding="async" />;
 
   return url ? (
     <a href={url} style={style} target="_blank" rel="noopener noreferrer" title={name} aria-label={`Visit ${name}`}>

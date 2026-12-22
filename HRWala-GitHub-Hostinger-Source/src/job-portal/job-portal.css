@@ -4477,20 +4477,23 @@
   min-height: 0;
   width: 100%;
   background-image: none;
-  align-items: stretch;
-  align-content: stretch;
+  display: grid;
+  align-items: center;
+  align-content: center;
 }
 .jp-page .jp-employers .jp-employer-set {
   grid-area: 1 / 1;
   width: 100%;
-  height: 100%;
-  min-height: 318px;
+  height: auto;
+  min-height: 300px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  align-items: stretch;
-  justify-items: stretch;
+  gap: 28px 34px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-items: center;
   animation: none;
   opacity: 0;
   visibility: hidden;
@@ -4510,19 +4513,18 @@
 .jp-page .jp-employers .jp-employer-grid :is(a, button) {
   box-sizing: border-box;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
+  display: grid;
+  place-items: center;
+  width: min(126px, 100%);
+  height: auto;
   min-height: 0;
-  aspect-ratio: auto;
+  aspect-ratio: 1672 / 941;
   padding: 0;
   border: 1px solid #d5e3f6;
-  border-radius: 12px;
+  border-radius: 11px;
   background: #ffffff;
   box-shadow:
-    0 3px 10px rgba(1, 68, 171, 0.05),
+    0 3px 10px rgba(1, 68, 171, 0.06),
     0 1px 2px rgba(16, 41, 77, 0.03);
   overflow: hidden;
   transition:
@@ -4532,13 +4534,12 @@
 }
 .jp-page .jp-employers .jp-employer-grid img {
   display: block;
-  flex: 0 1 auto;
-  width: auto;
-  height: auto;
-  max-width: calc(100% - 16px);
-  max-height: calc(100% - 12px);
-  aspect-ratio: auto;
-  object-fit: scale-down;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1672 / 941;
+  object-fit: contain;
   border-radius: 0;
 }
 .jp-page .jp-employers .jp-employer-grid :is(a, button):hover {
@@ -4564,11 +4565,13 @@
     margin-bottom: 14px;
   }
   .jp-page .jp-employers .jp-employer-set {
-    height: 288px;
-    min-height: 288px;
-    gap: 14px;
+    height: auto;
+    min-height: 230px;
+    gap: 20px 22px;
+    padding: 4px;
   }
   .jp-page .jp-employers .jp-employer-grid :is(a, button) {
+    width: min(104px, 100%);
     min-height: 0;
     border-radius: 10px;
   }
