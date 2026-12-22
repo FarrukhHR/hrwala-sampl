@@ -174,7 +174,8 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
           </div>
         </form>
         <section className="candidate-settings-section">
-          <h3>Profile Visibility</h3>
+          <h3>Full Profile Visibility</h3>
+          <p>Your basic candidate card is public. Choose who can view your full profile below.</p>
           <div className="candidate-radio-options">
             {[
               ["applications", "Only Employers I Apply to"],

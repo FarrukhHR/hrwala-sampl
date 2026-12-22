@@ -23,6 +23,17 @@ function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise
   return fetch(input, { ...init, signal: AbortSignal.timeout(timeoutMs) });
 }
 
+// Public card reads never wait for, persist, or inherit a signed-in account's JWT.
+export const publicDirectoryClient = createClient(url, key, {
+  auth: {
+    storageKey: `${authStorageKey}:public-directory`,
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+  global: { fetch: fetchWithTimeout },
+});
+
 export const supabase = createClient(url, key, {
   auth: {
     storageKey: authStorageKey,

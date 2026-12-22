@@ -243,8 +243,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
   }, [routePath]);
   const [authProblem, setAuthProblem] = useState(false);
   const [authRetry, setAuthRetry] = useState(0);
-  const privatePage =
-    employerDashboardPath(path) || dashboardPath(path) || candidatesPath(routePath);
+  const privatePage = employerDashboardPath(path) || dashboardPath(path);
   const [access, setAccess] = useState<"checking" | "allowed" | "denied">(() =>
     hasRememberedVerifiedSession() ? "allowed" : "checking",
   );

@@ -17,11 +17,11 @@ html:has(.jobs-scroll-layout) {
   color: #0144ab;
   font-family: HRwalaPoppins, DashboardPoppins, sans-serif;
   animation: none;
-  transition: none;
+  transition: transform 0.2s ease;
 }
 .public-job-card:hover {
   box-shadow: none;
-  transform: none;
+  transform: scale(1.025);
   z-index: 2;
 }
 .public-job-card a.public-job-main {
@@ -3431,7 +3431,7 @@ html:has(.jobs-scroll-layout) {
     transform-origin: center top;
   }
   .jobs-scroll-layout .public-job-card:hover {
-    transform: none;
+    transform: scale(1.025);
     box-shadow: none;
   }
   .jobs-scroll-layout .jobs-filters {

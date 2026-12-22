@@ -10,14 +10,8 @@ import {
 import CandidateDirectoryCard from "./CandidateDirectoryCard";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import { supabase } from "../supabase";
-import { hasStoredAuthSession } from "./auth-session";
-import { loadEmployerJobs } from "./live-jobs";
-import {
-  CANDIDATES_EVENT,
-  listCandidateDirectory,
-  readCachedEmployeeDirectory,
-  type CandidateDirectoryRecord,
-} from "./live-candidates";
+import { CANDIDATES_EVENT, type CandidateDirectoryRecord } from "./live-candidates";
+import { listPublicCandidateCards, readCachedPublicCandidateCards } from "./public-candidates";
 
 export default function HomeCandidatePanels({
   jobs,
@@ -30,8 +24,10 @@ export default function HomeCandidatePanels({
   jobsError?: string;
   onOpenJob: (job: Job) => void;
 }) {
-  const [records, setRecords] = useState<CandidateDirectoryRecord[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "restricted" | "error">("loading");
+  const [records, setRecords] = useState<CandidateDirectoryRecord[]>(
+    readCachedPublicCandidateCards,
+  );
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [selected, setSelected] = useState<CandidateDirectoryRecord | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [shuffleSeed] = useState(() => Math.random().toString(36));
@@ -42,28 +38,10 @@ export default function HomeCandidatePanels({
     async function load() {
       setStatus("loading");
       try {
-        const [
-          {
-            data: { session },
-          },
-          employerJobs,
-        ] = await Promise.all([supabase.auth.getSession(), loadEmployerJobs()]);
-        if (signal.aborted) return;
-        // Match Search Candidates access rather than exposing its cached profiles publicly.
-        if (!session?.user && !hasStoredAuthSession()) {
-          setRecords([]);
-          setStatus("restricted");
-          return;
-        }
-        if (!employerJobs.length) {
-          setRecords([]);
-          setStatus("restricted");
-          return;
-        }
-        const cached = readCachedEmployeeDirectory();
+        const cached = readCachedPublicCandidateCards();
         setRecords(cached.slice(0, 3));
         if (cached.length) setStatus("ready");
-        const rows = await listCandidateDirectory(
+        const rows = await listPublicCandidateCards(
           signal,
           (page) => {
             if (!signal.aborted) {
@@ -89,7 +67,6 @@ export default function HomeCandidatePanels({
     window.addEventListener("online", refresh);
     const { data: auth } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      setRecords([]);
       setSelected(null);
       refresh();
     });
@@ -164,11 +141,9 @@ export default function HomeCandidatePanels({
               <div className="jp-home-candidate-empty" role="status">
                 {status === "loading"
                   ? "Loading candidates..."
-                  : status === "restricted"
-                    ? "Sign in with an employer account with a posted job to explore candidates."
-                    : status === "error"
-                      ? "Candidates could not be loaded."
-                      : "No candidate profiles are available at the moment. Please check back soon."}
+                  : status === "error"
+                    ? "Candidates could not be loaded."
+                    : "No candidate profiles are available at the moment. Please check back soon."}
                 {status === "error" && (
                   <button type="button" onClick={() => setAttempt((value) => value + 1)}>
                     Try again

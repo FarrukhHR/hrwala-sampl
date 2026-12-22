@@ -8,18 +8,15 @@ import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import CitySelect from "./CitySelect";
 import SearchableSelect from "./SearchableSelect";
 import { pakistanCities } from "./pakistan-cities";
+import { CANDIDATES_EVENT, type CandidateDirectoryRecord } from "./live-candidates";
 import {
-  CANDIDATES_EVENT,
-  listCandidateDirectory,
-  readCachedEmployeeDirectory,
-  cacheEmployeeDirectory,
-  type CandidateDirectoryRecord,
-} from "./live-candidates";
+  listPublicCandidateCards as listCandidateDirectory,
+  readCachedPublicCandidateCards as readCachedEmployeeDirectory,
+  cachePublicCandidateCards as cacheEmployeeDirectory,
+} from "./public-candidates";
 import "./job-portal.css";
 import "./public-jobs.css";
 import { supabase } from "../supabase";
-import { hasStoredAuthSession } from "./auth-session";
-import { loadEmployerJobs, readCachedEmployerJobs } from "./live-jobs";
 
 import {
   emptyEmployeeFilters as empty,
@@ -33,9 +30,6 @@ import {
 } from "./employee-search";
 
 export default function AllCandidatesPage() {
-  const [candidateAccess, setCandidateAccess] = useState<"checking" | "allowed" | "disabled">(() =>
-    hasStoredAuthSession() && readCachedEmployerJobs().length > 0 ? "allowed" : "checking",
-  );
   const params = new URLSearchParams(window.location.search);
   const featuredView = params.get("featured") === "1";
   const [shuffleSeed] = useState(() => Math.random().toString(36));
@@ -62,39 +56,10 @@ export default function AllCandidatesPage() {
   const [visible, setVisible] = useState(24);
 
   useEffect(() => {
-    let active = true;
-    async function checkAccess() {
-      const cachedJobs = readCachedEmployerJobs();
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        if (active) {
-          setCandidateAccess(
-            hasStoredAuthSession() && cachedJobs.length > 0 ? "allowed" : "disabled",
-          );
-        }
-        return;
-      }
-      const {
-        data: { session },
-      } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-      if (!active) return;
-      if (!session?.user && !hasStoredAuthSession()) {
-        setCandidateAccess("disabled");
-        return;
-      }
-      try {
-        const jobs = await loadEmployerJobs();
-        if (active) setCandidateAccess(jobs.length > 0 ? "allowed" : "disabled");
-      } catch {
-        if (active) setCandidateAccess(cachedJobs.length > 0 ? "allowed" : "disabled");
-      }
-    }
-    void checkAccess();
-    const onOnline = () => void checkAccess();
-    window.addEventListener("online", onOnline);
-    return () => {
-      active = false;
-      window.removeEventListener("online", onOnline);
-    };
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT" || event === "SIGNED_IN") setSelected(null);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
   async function refresh() {
@@ -131,7 +96,6 @@ export default function AllCandidatesPage() {
   }
 
   useEffect(() => {
-    if (candidateAccess !== "allowed") return;
     void refresh();
     const update = () => {
       if (navigator.onLine !== false) void refresh();
@@ -151,7 +115,7 @@ export default function AllCandidatesPage() {
       window.removeEventListener("hrwala-profile-updated", update);
       window.removeEventListener("focus", update);
     };
-  }, [candidateAccess]);
+  }, []);
 
   const expansions = useEnhancedSearch(search.query);
   const ranked = useMemo<
@@ -260,26 +224,6 @@ export default function AllCandidatesPage() {
       </label>
     );
   };
-
-  if (candidateAccess !== "allowed") {
-    return (
-      <div className="all-jobs-page jobs-scroll-layout employee-directory">
-        <PublicPageHeader />
-        <main className="all-jobs-main">
-          <section className="candidate-access-disabled" role="status" aria-live="polite">
-            <strong>
-              {candidateAccess === "checking"
-                ? "Checking candidate access..."
-                : "Candidate access disabled"}
-            </strong>
-            {candidateAccess === "disabled" && (
-              <p>Post at least one job to unlock candidate search.</p>
-            )}
-          </section>
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="all-jobs-page jobs-scroll-layout employee-directory">

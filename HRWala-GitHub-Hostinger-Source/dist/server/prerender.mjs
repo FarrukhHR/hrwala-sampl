@@ -400,6 +400,15 @@ function fetchWithTimeout(input, init) {
 		signal: AbortSignal.timeout(timeoutMs)
 	});
 }
+var publicDirectoryClient = createClient(url$1, key$3, {
+	auth: {
+		storageKey: `${authStorageKey}:public-directory`,
+		persistSession: false,
+		autoRefreshToken: false,
+		detectSessionInUrl: false
+	},
+	global: { fetch: fetchWithTimeout }
+});
 var supabase = createClient(url$1, key$3, {
 	auth: {
 		storageKey: authStorageKey,
@@ -413,33 +422,6 @@ var supabase = createClient(url$1, key$3, {
 // src/job-portal/live-jobs.ts
 var JOBS_EVENT = "hrwala-jobs-updated";
 var PUBLIC_JOBS_CACHE_KEY = "hrwala-public-jobs-cache-v1";
-var EMPLOYER_JOBS_CACHE_PREFIX = "hrwala-employer-jobs-cache-v1:";
-function readStoredSessionUser() {
-	if (typeof localStorage === "undefined") return null;
-	try {
-		const parsed = JSON.parse(localStorage.getItem(authStorageKey) || "null");
-		const id = typeof parsed?.user?.id === "string" ? parsed.user.id : "";
-		if (!id) return null;
-		return {
-			id,
-			email: typeof parsed?.user?.email === "string" ? parsed.user.email : ""
-		};
-	} catch {
-		return null;
-	}
-}
-async function resolveCurrentUser() {
-	const stored = readStoredSessionUser();
-	if (stored) return stored;
-	try {
-		const { data: { session } } = await supabase.auth.getSession();
-		if (session?.user?.id) return {
-			id: session.user.id,
-			email: session.user.email || ""
-		};
-	} catch {}
-	return null;
-}
 function readCachedPublicJobs() {
 	if (typeof localStorage === "undefined") return [];
 	try {
@@ -457,12 +439,6 @@ function writeCachedPublicJobs(jobs) {
 			savedAt: Date.now(),
 			jobs
 		}));
-	} catch {}
-}
-function writeCachedEmployerJobs(userId, jobs) {
-	if (!userId || typeof localStorage === "undefined") return;
-	try {
-		localStorage.setItem(EMPLOYER_JOBS_CACHE_PREFIX + userId, JSON.stringify(jobs));
 	} catch {}
 }
 var excludedPublicJobIds = /* @__PURE__ */ new Set(["a5dfe0bc-c1ba-481c-8e18-a76eed355088"]);
@@ -516,22 +492,6 @@ if (typeof window !== "undefined") {
 		invalidateSharedReads("employer-jobs:");
 	});
 	window.addEventListener("hrwala-applications-updated", () => invalidateSharedReads("applications:"));
-}
-async function loadEmployerJobs() {
-	const user = await resolveCurrentUser();
-	if (!user) return [];
-	return sharedRead("employer-jobs:" + user.id, async () => {
-		const { data, error } = await supabase.from("hrwala_jobs").select("*").eq("employer_id", user.id).order("created_at", { ascending: false });
-		if (error) throw new Error("Unable to load your posted jobs.");
-		const jobs = (data || []).filter((row) => !row.payload?.deletedAt).map((row) => ({
-			...row.payload,
-			id: row.id,
-			status: row.status,
-			postedAt: row.created_at
-		}));
-		writeCachedEmployerJobs(user.id, jobs);
-		return jobs;
-	}, 5e3);
 }
 // src/job-portal/prerender-data.ts
 function read(id) {
@@ -897,11 +857,6 @@ async function signOutCurrentAccount() {
 	}
 }
 var pendingVerifications = /* @__PURE__ */ new Map();
-/** A UI continuity hint only; backend access still requires a verified session/RLS. */
-function hasStoredAuthSession() {
-	const session = cachedSession();
-	return Boolean(session?.access_token && session.user?.id);
-}
 /** A stored JWT is only a hint. Check that its Auth user still exists. */
 function getVerifiedAuthUser() {
 	const cached = cachedSession();
@@ -11175,25 +11130,6 @@ function CandidateDirectoryCard({ candidate, matchBadge, featured = false, onOpe
 }
 // src/job-portal/live-candidates.ts
 var CANDIDATES_EVENT = "hrwala-candidates-updated";
-var DIRECTORY_CACHE_KEY = "hrwala-employee-cards-v1";
-function readCachedEmployeeDirectory() {
-	try {
-		const raw = sessionStorage.getItem(DIRECTORY_CACHE_KEY) || localStorage.getItem(DIRECTORY_CACHE_KEY);
-		const cached = JSON.parse(raw || "null");
-		if (!cached || !Array.isArray(cached.records)) return [];
-		if ((typeof navigator === "undefined" || navigator.onLine !== false) && Date.now() - cached.savedAt > 36e5) return [];
-		return cached.records.filter((row) => row && typeof row.id === "string" && typeof row.fullName === "string" && row.profileComplete === true && [
-			row.academics,
-			row.certifications,
-			row.professions,
-			row.experiences,
-			row.expertise,
-			row.skills
-		].every(Array.isArray));
-	} catch {
-		return [];
-	}
-}
 function parseRows(value, kind = "") {
 	let parsed = value;
 	if (typeof value === "string") try {
@@ -11296,25 +11232,6 @@ function buildCandidateRecord(id, payload, photoUrl = "", updatedAt = (/* @__PUR
 		updatedAt,
 		profileComplete: String(payload.profileComplete || "") === "true"
 	};
-}
-async function listCandidateDirectory(signal, onPage, options = {}) {
-	const records = [];
-	const limit = options.limit === void 0 ? 1e400 : Math.max(0, Math.floor(options.limit));
-	for (let offset = 0; records.length < limit && !signal?.aborted;) {
-		const pageSize = Math.min(offset === 0 ? 24 : 100, limit - records.length);
-		let query = supabase.from("hrwala_employee_directory").select("id,payload,photo_data,updated_at").eq("payload->>profileComplete", "true").order("updated_at", { ascending: false }).order("id").range(offset, offset + pageSize - 1);
-		if (signal) query = query.abortSignal(signal);
-		const { data, error } = await query;
-		if (error) throw new Error("Employee profiles could not be loaded. Please try again.");
-		for (const row of data || []) {
-			const record = buildCandidateRecord(String(row.id), row.payload || {}, row.photo_data || "", row.updated_at || "", false);
-			if (record) records.push(record);
-		}
-		if (!signal?.aborted) onPage?.([...records]);
-		if (!data || data.length < pageSize) break;
-		offset += pageSize;
-	}
-	return records;
 }
 /** Reload only the selected profile through the same viewer-authorized directory. */
 async function loadCandidateDirectoryProfile(id, signal) {
@@ -12365,9 +12282,65 @@ function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 		})
 	}), document.body);
 }
+// src/job-portal/public-candidates.ts
+var CACHE_KEY = "hrwala-public-candidate-summaries-v1";
+var text = (value) => typeof value === "string" ? value : "";
+var rows = (value) => Array.isArray(value) ? value.filter(Array.isArray).map((row) => [text(row[0]), text(row[1])]) : [];
+function publicCandidateRecord(value) {
+	if (!value || typeof value !== "object") return null;
+	const row = value;
+	const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+	if (!text(row.id) || !text(payload.fullName).trim()) return null;
+	return buildCandidateRecord(text(row.id), {
+		fullName: text(payload.fullName),
+		city: text(payload.city),
+		profileComplete: "true",
+		academics: rows(payload.education),
+		certifications: rows(payload.certifications),
+		professionEntries: [[
+			text(payload.headline),
+			text(payload.sector),
+			text(payload.experienceYears)
+		]],
+		skillEntries: Array.isArray(payload.skills) ? payload.skills.map((skill) => [text(skill)]) : [],
+		availability: text(payload.availability)
+	}, text(row.photo_data), text(row.updated_at));
+}
+function readCachedPublicCandidateCards() {
+	try {
+		const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+		if (!cached || !Array.isArray(cached.rows)) return [];
+		if (navigator.onLine !== false && Date.now() - cached.savedAt > 36e5) return [];
+		return cached.rows.map(publicCandidateRecord).filter((row) => !!row);
+	} catch {
+		return [];
+	}
+}
+async function listPublicCandidateCards(signal, onPage, options = {}) {
+	const records = [];
+	const limit = options.limit === void 0 ? 1e400 : Math.max(0, Math.floor(options.limit));
+	for (let offset = 0; records.length < limit && !signal?.aborted;) {
+		const pageSize = Math.min(offset === 0 ? 24 : 100, limit - records.length);
+		let query = publicDirectoryClient.rpc("hrwala_public_candidate_cards", {
+			p_limit: pageSize,
+			p_offset: offset
+		});
+		if (signal) query = query.abortSignal(signal);
+		const { data, error } = await query;
+		if (error) throw new Error("Candidate cards could not be loaded. Please try again shortly.");
+		for (const row of data || []) {
+			const card = publicCandidateRecord(row);
+			if (card) records.push(card);
+		}
+		if (!signal?.aborted) onPage?.([...records]);
+		if (!data || data.length < pageSize) break;
+		offset += pageSize;
+	}
+	return records;
+}
 // src/job-portal/HomeCandidatePanels.tsx
 function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpenJob }) {
-	const [records, setRecords] = useState([]);
+	const [records, setRecords] = useState(readCachedPublicCandidateCards);
 	const [status, setStatus] = useState("loading");
 	const [selected, setSelected] = useState(null);
 	const [attempt, setAttempt] = useState(0);
@@ -12378,22 +12351,10 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		async function load() {
 			setStatus("loading");
 			try {
-				const [{ data: { session } }, employerJobs] = await Promise.all([supabase.auth.getSession(), loadEmployerJobs()]);
-				if (signal.aborted) return;
-				if (!session?.user && !hasStoredAuthSession()) {
-					setRecords([]);
-					setStatus("restricted");
-					return;
-				}
-				if (!employerJobs.length) {
-					setRecords([]);
-					setStatus("restricted");
-					return;
-				}
-				const cached = readCachedEmployeeDirectory();
+				const cached = readCachedPublicCandidateCards();
 				setRecords(cached.slice(0, 3));
 				if (cached.length) setStatus("ready");
-				const rows = await listCandidateDirectory(signal, (page) => {
+				const rows = await listPublicCandidateCards(signal, (page) => {
 					if (!signal.aborted) {
 						setRecords(page);
 						setStatus("ready");
@@ -12414,7 +12375,6 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		window.addEventListener("online", refresh);
 		const { data: auth } = supabase.auth.onAuthStateChange((event) => {
 			if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-			setRecords([]);
 			setSelected(null);
 			refresh();
 		});
@@ -12478,7 +12438,7 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 						}, candidate.id)), !complete.length && /* @__PURE__ */ jsxs("div", {
 							className: "jp-home-candidate-empty",
 							role: "status",
-							children: [status === "loading" ? "Loading candidates..." : status === "restricted" ? "Sign in with an employer account with a posted job to explore candidates." : status === "error" ? "Candidates could not be loaded." : "No candidate profiles are available at the moment. Please check back soon.", status === "error" && /* @__PURE__ */ jsx("button", {
+							children: [status === "loading" ? "Loading candidates..." : status === "error" ? "Candidates could not be loaded." : "No candidate profiles are available at the moment. Please check back soon.", status === "error" && /* @__PURE__ */ jsx("button", {
 								type: "button",
 								onClick: () => setAttempt((value) => value + 1),
 								children: "Try again"
