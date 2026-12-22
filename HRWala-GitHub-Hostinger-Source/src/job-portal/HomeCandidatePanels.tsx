@@ -87,16 +87,84 @@ export default function HomeCandidatePanels({
       ),
     [records, shuffleSeed],
   );
-  function jobPanel(accent: string, suffix: string, category: JobCollection) {
+  const [collectionTick, setCollectionTick] = useState(0);
+  const [collectionFading, setCollectionFading] = useState(false);
+  const [collectionPaused, setCollectionPaused] = useState(false);
+
+  const femaleJobs = useMemo(
+    () => jobs.filter((job) => matchesJobCollection(job, "females")),
+    [jobs],
+  );
+  const internshipJobs = useMemo(
+    () => jobs.filter((job) => matchesJobCollection(job, "internships")),
+    [jobs],
+  );
+  const canRotateCollections = femaleJobs.length > 6 || internshipJobs.length > 6;
+
+  useEffect(() => {
+    setCollectionTick(0);
+    setCollectionFading(false);
+  }, [femaleJobs.length, internshipJobs.length]);
+
+  useEffect(() => {
+    if (!canRotateCollections || collectionPaused) {
+      setCollectionFading(false);
+      return;
+    }
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
+
+    let fadeTimer: number | undefined;
+    const interval = window.setInterval(() => {
+      setCollectionFading(true);
+      fadeTimer = window.setTimeout(() => {
+        setCollectionTick((current) => current + 1);
+        setCollectionFading(false);
+      }, 320);
+    }, 3320);
+
+    return () => {
+      window.clearInterval(interval);
+      if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
+    };
+  }, [canRotateCollections, collectionPaused]);
+
+  function sliceCollectionBatch(pool: Job[], perPage: number): Job[] {
+    if (pool.length <= perPage) return pool;
+    const totalPages = Math.ceil(pool.length / perPage);
+    const start = (collectionTick % totalPages) * perPage;
+    const slice = pool.slice(start, start + perPage);
+    if (slice.length < perPage) {
+      return [...slice, ...pool.slice(0, perPage - slice.length)];
+    }
+    return slice;
+  }
+
+  function jobPanel(accent: string, suffix: string, category: JobCollection, rows: Job[]) {
     const title = `${accent} ${suffix}`;
-    const rows = jobs.filter((job) => matchesJobCollection(job, category));
+    const visibleRows = sliceCollectionBatch(rows, 6);
+    const isFading = rows.length > 6 && collectionFading;
     return (
-      <section className="jp-home-candidate-panel" aria-label={title} key={category}>
+      <section
+        className="jp-home-candidate-panel jp-home-job-collection-panel"
+        aria-label={title}
+        key={category}
+        onMouseEnter={() => setCollectionPaused(true)}
+        onMouseLeave={() => setCollectionPaused(false)}
+        onFocusCapture={() => setCollectionPaused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setCollectionPaused(false);
+          }
+        }}
+      >
         <h2>
           <span>{accent}</span> {suffix}
         </h2>
-        <div className="jp-home-candidate-list">
-          {rows.slice(0, 3).map((job) => (
+        <div
+          className={`jp-home-candidate-list jp-home-job-collection-grid jp-job-fade-stage${isFading ? " is-fading-out" : ""}`}
+        >
+          {visibleRows.map((job) => (
             <PublicJobCard key={job.id} job={job} onOpen={onOpenJob} />
           ))}
           {!rows.length && (
@@ -122,8 +190,8 @@ export default function HomeCandidatePanels({
         className="jp-home-candidate-panels"
         aria-label="Explore opportunities and candidates"
       >
-        {jobPanel("Jobs for", "Females", "females")}
-        {jobPanel("Internship", "Opportunities", "internships")}
+        {jobPanel("Jobs for", "Females", "females", femaleJobs)}
+        {jobPanel("Internship", "Opportunities", "internships", internshipJobs)}
         <section className="jp-home-candidate-panel" aria-label="Featured Candidates">
           <h2>
             <span>Featured</span> Candidates

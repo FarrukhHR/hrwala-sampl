@@ -1140,22 +1140,82 @@ export default function JobPortalPage({
     window.addEventListener("hrwala-interest-updated", update);
     return () => window.removeEventListener("hrwala-interest-updated", update);
   }, []);
-  const topJobs = useMemo(
+  const sortedJobs = useMemo(
     () =>
-      [...filtered]
-        .sort(
-          (a, b) =>
-            (interestOwner
-              ? interestScore(b, interestOwner) - interestScore(a, interestOwner)
-              : 0) ||
-            (Date.parse(b.record?.postedAt || "") || 0) -
-              (Date.parse(a.record?.postedAt || "") || 0),
-        )
-        .slice(0, 12),
+      [...filtered].sort(
+        (a, b) =>
+          (interestOwner
+            ? interestScore(b, interestOwner) - interestScore(a, interestOwner)
+            : 0) ||
+          (Date.parse(b.record?.postedAt || "") || 0) -
+            (Date.parse(a.record?.postedAt || "") || 0),
+      ),
     [filtered, interestOwner, interestVersion],
   );
-  const topJobCards = topJobs.filter((_, index) => index % 4 < 2);
-  const featuredJobCards = topJobs.filter((_, index) => index % 4 >= 2);
+  const topJobsPool = useMemo(
+    () => sortedJobs.filter((_, index) => index % 2 === 0),
+    [sortedJobs],
+  );
+  const featuredJobsPool = useMemo(() => {
+    const flagged = sortedJobs.filter((job) => job.featured);
+    const alternate = sortedJobs.filter((_, index) => index % 2 === 1);
+    if (flagged.length >= 6 && flagged.length >= alternate.length) return flagged;
+    return alternate.length > 0 ? alternate : sortedJobs;
+  }, [sortedJobs]);
+
+  const [jobPageTick, setJobPageTick] = useState(0);
+  const [jobFading, setJobFading] = useState(false);
+  const [jobsPaused, setJobsPaused] = useState(false);
+  const canRotateMainJobs = topJobsPool.length > 6 || featuredJobsPool.length > 6;
+
+  useEffect(() => {
+    setJobPageTick(0);
+    setJobFading(false);
+  }, [sortedJobs.length, search.query, search.city, browse?.tab, browse?.value]);
+
+  useEffect(() => {
+    if (!canRotateMainJobs || jobsPaused) {
+      setJobFading(false);
+      return;
+    }
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
+
+    let fadeTimer: number | undefined;
+    const interval = window.setInterval(() => {
+      setJobFading(true);
+      fadeTimer = window.setTimeout(() => {
+        setJobPageTick((current) => current + 1);
+        setJobFading(false);
+      }, 320);
+    }, 3320);
+
+    return () => {
+      window.clearInterval(interval);
+      if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
+    };
+  }, [canRotateMainJobs, jobsPaused]);
+
+  const sliceJobBatch = (pool: Job[], perPage: number, tick: number): Job[] => {
+    if (pool.length <= perPage) return pool;
+    const totalPages = Math.ceil(pool.length / perPage);
+    const pageIndex = tick % totalPages;
+    const start = pageIndex * perPage;
+    const slice = pool.slice(start, start + perPage);
+    if (slice.length < perPage) {
+      return [...slice, ...pool.slice(0, perPage - slice.length)];
+    }
+    return slice;
+  };
+
+  const topJobCards = useMemo(
+    () => sliceJobBatch(topJobsPool, 6, jobPageTick),
+    [topJobsPool, jobPageTick],
+  );
+  const featuredJobCards = useMemo(
+    () => sliceJobBatch(featuredJobsPool, 6, jobPageTick),
+    [featuredJobsPool, jobPageTick],
+  );
   const browseItems = useMemo(() => {
     if (tab === "City")
       return [
@@ -1590,12 +1650,24 @@ export default function JobPortalPage({
               </button>
             </div>
           )}
-          <div className="jp-job-panels">
+          <div
+            className="jp-job-panels"
+            onMouseEnter={() => setJobsPaused(true)}
+            onMouseLeave={() => setJobsPaused(false)}
+            onFocusCapture={() => setJobsPaused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setJobsPaused(false);
+              }
+            }}
+          >
             <section className="jp-job-panel" aria-label="Top jobs" id="jp-top-jobs">
               <h2>
                 <span>Top</span> Jobs
               </h2>
-              <div className="jp-job-grid">
+              <div
+                className={`jp-job-grid jp-job-fade-stage${topJobsPool.length > 6 && jobFading ? " is-fading-out" : ""}`}
+              >
                 {topJobCards.map((job) => (
                   <PublicJobCard
                     key={job.id}
@@ -1612,7 +1684,9 @@ export default function JobPortalPage({
               <h2>
                 <span>Featured</span> Jobs
               </h2>
-              <div className="jp-job-grid">
+              <div
+                className={`jp-job-grid jp-job-fade-stage${featuredJobsPool.length > 6 && jobFading ? " is-fading-out" : ""}`}
+              >
                 {featuredJobCards.map((job) => (
                   <PublicJobCard
                     key={job.id}
