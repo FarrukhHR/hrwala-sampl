@@ -4485,12 +4485,12 @@
   grid-area: 1 / 1;
   width: 100%;
   height: auto;
-  min-height: 300px;
+  min-height: 312px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 28px 34px;
-  padding: 6px 10px;
+  gap: 24px 28px;
+  padding: 6px 8px;
   box-sizing: border-box;
   align-items: center;
   justify-items: center;
@@ -4515,13 +4515,13 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(126px, 100%);
+  width: min(146px, 100%);
   height: auto;
   min-height: 0;
   aspect-ratio: 1672 / 941;
   padding: 0;
   border: 1px solid #d5e3f6;
-  border-radius: 11px;
+  border-radius: 12px;
   background: #ffffff;
   box-shadow:
     0 3px 10px rgba(1, 68, 171, 0.06),
@@ -4571,7 +4571,7 @@
     padding: 4px;
   }
   .jp-page .jp-employers .jp-employer-grid :is(a, button) {
-    width: min(104px, 100%);
+    width: min(116px, 100%);
     min-height: 0;
     border-radius: 10px;
   }
