@@ -46,6 +46,19 @@ assert.deepEqual(requests, [
   { p_limit: 24, p_offset: 0 },
   { p_limit: 100, p_offset: 24 },
 ]);
+requests = [];
+const pages = [];
+const progressive = await mod.listPublicCandidateCards(
+  undefined,
+  (rows) => pages.push(rows.length),
+  { initialPageSize: 3 },
+);
+assert.equal(progressive.length, 30);
+assert.deepEqual(pages, [3, 30]);
+assert.deepEqual(requests, [
+  { p_limit: 3, p_offset: 0 },
+  { p_limit: 100, p_offset: 3 },
+]);
 assert.deepEqual(await mod.listPublicCandidateCards(AbortSignal.abort()), []);
 console.log("Public loader passed: preview limit, pagination, private-field allowlist and abort.");
 const config = await readFile("src/supabase.tsx", "utf8");

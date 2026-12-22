@@ -11,7 +11,11 @@ import CandidateDirectoryCard from "./CandidateDirectoryCard";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import { supabase } from "../supabase";
 import { CANDIDATES_EVENT, type CandidateDirectoryRecord } from "./live-candidates";
-import { listPublicCandidateCards, readCachedPublicCandidateCards } from "./public-candidates";
+import {
+  listPublicCandidateCards,
+  readCachedPublicCandidateCards,
+  cachePublicCandidateCards,
+} from "./public-candidates";
 
 export default function HomeCandidatePanels({
   jobs,
@@ -39,7 +43,7 @@ export default function HomeCandidatePanels({
       setStatus("loading");
       try {
         const cached = readCachedPublicCandidateCards();
-        setRecords(cached.slice(0, 3));
+        setRecords(cached);
         if (cached.length) setStatus("ready");
         const rows = await listPublicCandidateCards(
           signal,
@@ -49,11 +53,11 @@ export default function HomeCandidatePanels({
               setStatus("ready");
             }
           },
-          { limit: 3 },
+          { initialPageSize: 3 },
         );
         if (!signal.aborted) {
           setRecords(rows);
-          // A three-card preview must not replace the full Search Candidates cache.
+          cachePublicCandidateCards(rows);
           setStatus("ready");
         }
       } catch {
@@ -62,6 +66,11 @@ export default function HomeCandidatePanels({
     }
     void load();
     const refresh = () => setAttempt((value) => value + 1);
+    const refreshVisible = () => {
+      if (!document.hidden && navigator.onLine !== false) refresh();
+    };
+    const refreshTimer = window.setInterval(refreshVisible, 60000);
+    window.addEventListener("focus", refreshVisible);
     window.addEventListener(CANDIDATES_EVENT, refresh);
     window.addEventListener("hrwala-auth-changed", refresh);
     window.addEventListener("online", refresh);
@@ -72,6 +81,8 @@ export default function HomeCandidatePanels({
     });
     return () => {
       controller.abort();
+      window.clearInterval(refreshTimer);
+      window.removeEventListener("focus", refreshVisible);
       auth.subscription.unsubscribe();
       window.removeEventListener(CANDIDATES_EVENT, refresh);
       window.removeEventListener("hrwala-auth-changed", refresh);
@@ -99,15 +110,16 @@ export default function HomeCandidatePanels({
     () => jobs.filter((job) => matchesJobCollection(job, "internships")),
     [jobs],
   );
-  const canRotateCollections = femaleJobs.length > 6 || internshipJobs.length > 6;
+  const canRotateCollections =
+    femaleJobs.length > 3 || internshipJobs.length > 3 || complete.length > 3;
 
   useEffect(() => {
     setCollectionTick(0);
     setCollectionFading(false);
-  }, [femaleJobs.length, internshipJobs.length]);
+  }, [femaleJobs.length, internshipJobs.length, complete.length]);
 
   useEffect(() => {
-    if (!canRotateCollections || collectionPaused) {
+    if (!canRotateCollections || collectionPaused || selected !== null) {
       setCollectionFading(false);
       return;
     }
@@ -127,9 +139,9 @@ export default function HomeCandidatePanels({
       window.clearInterval(interval);
       if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
     };
-  }, [canRotateCollections, collectionPaused]);
+  }, [canRotateCollections, collectionPaused, selected]);
 
-  function sliceCollectionBatch(pool: Job[], perPage: number): Job[] {
+  function sliceCollectionBatch<T>(pool: T[], perPage: number): T[] {
     if (pool.length <= perPage) return pool;
     const totalPages = Math.ceil(pool.length / perPage);
     const start = (collectionTick % totalPages) * perPage;
@@ -142,8 +154,8 @@ export default function HomeCandidatePanels({
 
   function jobPanel(accent: string, suffix: string, category: JobCollection, rows: Job[]) {
     const title = `${accent} ${suffix}`;
-    const visibleRows = sliceCollectionBatch(rows, 6);
-    const isFading = rows.length > 6 && collectionFading;
+    const visibleRows = sliceCollectionBatch(rows, 3);
+    const isFading = rows.length > 3 && collectionFading;
     return (
       <section
         className="jp-home-candidate-panel jp-home-job-collection-panel"
@@ -192,12 +204,24 @@ export default function HomeCandidatePanels({
       >
         {jobPanel("Jobs for", "Females", "females", femaleJobs)}
         {jobPanel("Internship", "Opportunities", "internships", internshipJobs)}
-        <section className="jp-home-candidate-panel" aria-label="Featured Candidates">
+        <section
+          className="jp-home-candidate-panel"
+          aria-label="Featured Candidates"
+          onMouseEnter={() => setCollectionPaused(true)}
+          onMouseLeave={() => setCollectionPaused(false)}
+          onFocusCapture={() => setCollectionPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              setCollectionPaused(false);
+          }}
+        >
           <h2>
             <span>Featured</span> Candidates
           </h2>
-          <div className="jp-home-candidate-list">
-            {complete.slice(0, 3).map((candidate) => (
+          <div
+            className={`jp-home-candidate-list jp-job-fade-stage${complete.length > 3 && collectionFading ? " is-fading-out" : ""}`}
+          >
+            {sliceCollectionBatch(complete, 3).map((candidate) => (
               <CandidateDirectoryCard
                 key={candidate.id}
                 candidate={candidate}

@@ -76,12 +76,15 @@ export function cachePublicCandidateCards(records: CandidateDirectoryRecord[]) {
 export async function listPublicCandidateCards(
   signal?: AbortSignal,
   onPage?: (records: CandidateDirectoryRecord[]) => void,
-  options: { limit?: number } = {},
+  options: { limit?: number; initialPageSize?: number } = {},
 ) {
   const records: CandidateDirectoryRecord[] = [];
   const limit = options.limit === undefined ? Infinity : Math.max(0, Math.floor(options.limit));
   for (let offset = 0; records.length < limit && !signal?.aborted;) {
-    const pageSize = Math.min(offset === 0 ? 24 : 100, limit - records.length);
+    const pageSize = Math.min(
+      offset === 0 ? Math.min(100, Math.max(1, Math.floor(options.initialPageSize || 24))) : 100,
+      limit - records.length,
+    );
     let query = publicDirectoryClient.rpc("hrwala_public_candidate_cards", {
       p_limit: pageSize,
       p_offset: offset,
