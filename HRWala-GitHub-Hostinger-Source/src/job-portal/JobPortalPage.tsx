@@ -27,6 +27,8 @@ import { cityPages, sectorPages } from "./public-content";
 import VideoPopup from "../VideoPopup";
 const base = "/hrwala-job-portal/assets/";
 const asset = (name: string) => base + name;
+// Re-enable this section by setting this flag to true.
+const SHOW_FEATURED_EMPLOYEES = false;
 const featuredEmployees = [
   [
     "Amaan",
@@ -783,6 +785,17 @@ const employerSites: Record<string, string> = {
   "Riphah International University": "https://riphah.edu.pk/",
 };
 
+const darkEmployerTiles: Record<string, string> = {
+  "Best Western": "#005baa",
+  "Premium employer": "#1b187e",
+  "Four Points by Sheraton": "#023657",
+  "Arch Villas": "#580003",
+  SB: "#000000",
+  "Khoj Resorts": "#052044",
+  "Radisson Blu": "#0c204e",
+  Ramada: "#be1d4b",
+};
+
 function EmployerLogo({
   name,
   image,
@@ -793,14 +806,16 @@ function EmployerLogo({
   onBrowse: () => void;
 }) {
   const url = employerSites[name];
-  const logo = <img src={image} alt={name} width="97" height="55" loading="lazy" />;
+  const bg = darkEmployerTiles[name];
+  const style = bg ? { backgroundColor: bg, borderColor: "rgba(255,255,255,0.22)" } : undefined;
+  const logo = <img src={image} alt={name} width="168" height="95" loading="lazy" decoding="async" />;
 
   return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${name}`}>
+    <a href={url} style={style} target="_blank" rel="noopener noreferrer" title={name} aria-label={`Visit ${name}`}>
       {logo}
     </a>
   ) : (
-    <button type="button" aria-label={`Browse ${name} jobs`} onClick={onBrowse}>
+    <button type="button" style={style} title={name} aria-label={`Browse ${name} jobs`} onClick={onBrowse}>
       {logo}
     </button>
   );
@@ -931,6 +946,17 @@ export default function JobPortalPage({
     track.appendChild(clone);
     return () => clone.remove();
   }, []);
+  const [employerSetIndex, setEmployerSetIndex] = useState<0 | 1>(0);
+  const [employerPaused, setEmployerPaused] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches || employerPaused) return;
+    const timer = window.setInterval(() => {
+      setEmployerSetIndex((current) => (current === 0 ? 1 : 0));
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [employerPaused]);
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroLeaving, setHeroLeaving] = useState(false);
   const wordMeasure = useRef<HTMLSpanElement>(null);
@@ -1449,13 +1475,47 @@ export default function JobPortalPage({
                 </a>
               </div>
             </div>
-            <aside className="jp-employers">
-              <h2 className="jp-browse-panel-title">
-                <span>Top</span> Companies
-              </h2>
+            <aside
+              className="jp-employers"
+              onMouseEnter={() => setEmployerPaused(true)}
+              onMouseLeave={() => setEmployerPaused(false)}
+              onFocusCapture={() => setEmployerPaused(true)}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setEmployerPaused(false);
+                }
+              }}
+            >
+              <div className="jp-employers-head">
+                <h2 className="jp-browse-panel-title">
+                  <span>Top</span> Companies
+                </h2>
+                <div className="jp-employers-dots" role="tablist" aria-label="Company showcase sets">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={employerSetIndex === 0}
+                    aria-label="Show featured companies set 1"
+                    className={`jp-employer-dot${employerSetIndex === 0 ? " is-active" : ""}`}
+                    onClick={() => setEmployerSetIndex(0)}
+                  />
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={employerSetIndex === 1}
+                    aria-label="Show featured companies set 2"
+                    className={`jp-employer-dot${employerSetIndex === 1 ? " is-active" : ""}`}
+                    onClick={() => setEmployerSetIndex(1)}
+                  />
+                </div>
+              </div>
 
               <div className="jp-employer-grid">
-                <div className="jp-employer-set jp-employer-set-first">
+                <div
+                  className={`jp-employer-set jp-employer-set-first${employerSetIndex === 0 ? " is-active" : ""}`}
+                  aria-hidden={employerSetIndex !== 0}
+                  inert={employerSetIndex !== 0 ? true : undefined}
+                >
                   {employerFiles.map((n, i) => (
                     <EmployerLogo
                       key={n}
@@ -1473,7 +1533,11 @@ export default function JobPortalPage({
                   ))}
                 </div>
 
-                <div className="jp-employer-set jp-employer-set-second">
+                <div
+                  className={`jp-employer-set jp-employer-set-second${employerSetIndex === 1 ? " is-active" : ""}`}
+                  aria-hidden={employerSetIndex !== 1}
+                  inert={employerSetIndex !== 1 ? true : undefined}
+                >
                   {otherEmployers.map((employer) => (
                     <EmployerLogo
                       key={employer.name}
@@ -1571,77 +1635,84 @@ export default function JobPortalPage({
           onOpenJob={(job) => setModal({ kind: "job", job })}
         />
 
-        <section className="jp-employees" aria-labelledby="featured-employees-title">
-          <h2 id="featured-employees-title">
-            <span>Featured</span> Employees
-          </h2>
+        {SHOW_FEATURED_EMPLOYEES && (
+          <section className="jp-employees" aria-labelledby="featured-employees-title">
+            <h2 id="featured-employees-title">
+              <span>Featured</span> Employees
+            </h2>
 
-          {[0].map((row) => (
-            <div
-              className="jp-employee-window"
-              key={row}
-              tabIndex={0}
-              role="region"
-              aria-label={`Featured employees row ${row + 1}`}
-            >
-              <div className="jp-employee-track" ref={featuredTrack}>
-                <div className="jp-employee-set">
-                  {featuredEmployees.slice(row * 6, row * 6 + 6).map((employee) => {
-                    const [name, roleOrVideo, imageOrDescription, oldDescription] = employee;
-                    const videoFile =
-                      typeof roleOrVideo === "string" && roleOrVideo.toLowerCase().endsWith(".mp4")
-                        ? roleOrVideo
-                        : undefined;
-                    const role = videoFile
-                      ? oldDescription !== undefined
-                        ? imageOrDescription
-                        : ""
-                      : roleOrVideo;
-                    const description = videoFile
-                      ? (oldDescription ?? imageOrDescription)
-                      : oldDescription;
+            {[0].map((row) => (
+              <div
+                className="jp-employee-window"
+                key={row}
+                tabIndex={0}
+                role="region"
+                aria-label={`Featured employees row ${row + 1}`}
+              >
+                <div className="jp-employee-track" ref={featuredTrack}>
+                  <div className="jp-employee-set">
+                    {featuredEmployees.slice(row * 6, row * 6 + 6).map((employee) => {
+                      const [name, roleOrVideo, imageOrDescription, oldDescription] = employee;
+                      const videoFile =
+                        typeof roleOrVideo === "string" &&
+                        roleOrVideo.toLowerCase().endsWith(".mp4")
+                          ? roleOrVideo
+                          : undefined;
+                      const role = videoFile
+                        ? oldDescription !== undefined
+                          ? imageOrDescription
+                          : ""
+                        : roleOrVideo;
+                      const description = videoFile
+                        ? (oldDescription ?? imageOrDescription)
+                        : oldDescription;
 
-                    return (
-                      <article className="jp-employee-card" key={name}>
-                        {name === "Hussain Raza" && (
-                          <a
-                            className="jp-employee-profile"
-                            href="https://www.linkedin.com/in/hussain-raza-508611336"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Hussain Raza ki LinkedIn profile"
-                          />
-                        )}
-
-                        <div className="jp-employee-photo-wrap">
-                          {videoFile ? (
-                            <VideoPopup
-                              src={`/assets/${encodeURIComponent(videoFile)}`}
-                              title={name ?? "Featured employee"}
-                              previewClassName="jp-employee-video-preview"
+                      return (
+                        <article className="jp-employee-card" key={name}>
+                          {name === "Hussain Raza" && (
+                            <a
+                              className="jp-employee-profile"
+                              href="https://www.linkedin.com/in/hussain-raza-508611336"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label="Hussain Raza ki LinkedIn profile"
                             />
-                          ) : (
-                            <img src={`/assets/${imageOrDescription}`} alt={name} loading="lazy" />
                           )}
-                          <img
-                            className="jp-featured-badge"
-                            src={asset("Yellow Featured badge with thicker white ring.png")}
-                            alt=""
-                            aria-hidden="true"
-                          />
-                        </div>
 
-                        <h3>{name}</h3>
-                        {role && <p className="jp-employee-role">{role}</p>}
-                        <p className="jp-employee-description">{description}</p>
-                      </article>
-                    );
-                  })}
+                          <div className="jp-employee-photo-wrap">
+                            {videoFile ? (
+                              <VideoPopup
+                                src={`/assets/${encodeURIComponent(videoFile)}`}
+                                title={name ?? "Featured employee"}
+                                previewClassName="jp-employee-video-preview"
+                              />
+                            ) : (
+                              <img
+                                src={`/assets/${imageOrDescription}`}
+                                alt={name}
+                                loading="lazy"
+                              />
+                            )}
+                            <img
+                              className="jp-featured-badge"
+                              src={asset("Yellow Featured badge with thicker white ring.png")}
+                              alt=""
+                              aria-hidden="true"
+                            />
+                          </div>
+
+                          <h3>{name}</h3>
+                          {role && <p className="jp-employee-role">{role}</p>}
+                          <p className="jp-employee-description">{description}</p>
+                        </article>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </section>
+            ))}
+          </section>
+        )}
       </main>
       <footer className="jp-footer">
         <div className="jp-footer-grid">

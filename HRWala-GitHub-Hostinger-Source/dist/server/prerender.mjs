@@ -12741,156 +12741,10 @@ function useInstallApp() {
 		install
 	};
 }
-// src/VideoPopup.tsx
-function VideoPopup({ src, title, previewClassName = "" }) {
-	const [open, setOpen] = useState(false);
-	const [failed, setFailed] = useState(false);
-	const previewRef = useRef(null);
-	const previewStartedRef = useRef(false);
-	const videoRef = useRef(null);
-	const triggerRef = useRef(null);
-	const closeRef = useRef(null);
-	useEffect(() => {
-		const video = previewRef.current;
-		if (!video) return;
-		if (!("IntersectionObserver" in window)) return () => video.pause();
-		const observer = new IntersectionObserver(([entry]) => {
-			if (open || !entry.isIntersecting) video.pause();
-			else if (previewStartedRef.current) video.play().catch(() => {});
-		}, { threshold: .25 });
-		observer.observe(video);
-		return () => {
-			observer.disconnect();
-			video.pause();
-		};
-	}, [open, src]);
-	useEffect(() => {
-		if (!open) return;
-		const previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		closeRef.current?.focus();
-		const handleKeyDown = (event) => {
-			if (event.key === "Escape") setOpen(false);
-			if (event.key === "Tab") {
-				if (event.shiftKey && document.activeElement === closeRef.current) {
-					event.preventDefault();
-					videoRef.current?.focus();
-				} else if (!event.shiftKey && document.activeElement === videoRef.current) {
-					event.preventDefault();
-					closeRef.current?.focus();
-				}
-			}
-		};
-		window.addEventListener("keydown", handleKeyDown);
-		return () => {
-			document.body.style.overflow = previousOverflow;
-			window.removeEventListener("keydown", handleKeyDown);
-			triggerRef.current?.focus({ preventScroll: true });
-		};
-	}, [open]);
-	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
-		className: `video-popup-preview ${previewClassName}`,
-		children: [
-			/* @__PURE__ */ jsx("video", {
-				ref: previewRef,
-				src,
-				muted: true,
-				loop: true,
-				playsInline: true,
-				preload: "metadata",
-				"aria-hidden": "true",
-				tabIndex: -1,
-				onError: () => setFailed(true),
-				onContextMenu: (event) => event.preventDefault()
-			}),
-			/* @__PURE__ */ jsx("button", {
-				ref: triggerRef,
-				type: "button",
-				className: "video-popup-trigger",
-				"aria-label": `Play ${title}`,
-				"aria-haspopup": "dialog",
-				onClick: () => {
-					setFailed(false);
-					previewStartedRef.current = false;
-					setOpen(true);
-				},
-				children: /* @__PURE__ */ jsx("span", {
-					className: "video-popup-play",
-					"aria-hidden": "true",
-					children: "▶"
-				})
-			}),
-			failed && /* @__PURE__ */ jsx("span", {
-				className: "video-popup-error",
-				children: "Video load nahi hui."
-			})
-		]
-	}), open && createPortal(/* @__PURE__ */ jsx("div", {
-		className: "hr-video-backdrop",
-		onClick: (event) => {
-			if (event.target === event.currentTarget) setOpen(false);
-		},
-		children: /* @__PURE__ */ jsxs("section", {
-			className: "hr-video-dialog",
-			role: "dialog",
-			"aria-modal": "true",
-			"aria-label": `${title} video`,
-			children: [
-				/* @__PURE__ */ jsx("button", {
-					ref: closeRef,
-					type: "button",
-					className: "hr-video-close",
-					onClick: () => setOpen(false),
-					children: "Close ✕"
-				}),
-				/* @__PURE__ */ jsx("video", {
-					ref: videoRef,
-					src,
-					autoPlay: true,
-					playsInline: true,
-					preload: "metadata",
-					tabIndex: 0,
-					onError: () => setFailed(true),
-					onContextMenu: (event) => event.preventDefault()
-				}),
-				failed && /* @__PURE__ */ jsx("p", {
-					role: "status",
-					children: "Video load nahi hui."
-				})
-			]
-		})
-	}), document.body)] });
-}
 // src/job-portal/JobPortalPage.tsx
 var base = "/hrwala-job-portal/assets/";
 var asset = (name) => base + name;
-var featuredEmployees = [
-	[
-		"Amaan",
-		"Amaan.mp4",
-		"Creative Designer Professional with 6+ years of experience managing international projects, creative teams, client relationships, technical production, and cross-functional delivery operations."
-	],
-	[
-		"Ayesha Tariq",
-		"Ayesha Tariq.mp4",
-		"HR professional with experience in recruitment, onboarding, HRIS, employee records, administration and people management across retail, hospitality, events and technology sectors."
-	],
-	[
-		"Chef Zaheer",
-		"Chef Zaheer.mp4",
-		"Executive Chef with 24+ years leading luxury hotel, resort, and Michelin-starred culinary operations worldwide, driving revenue growth, cost control, and world-class guest experience."
-	],
-	[
-		"Fatma Tariq",
-		"Fatma Tariq.mp4",
-		"Fashion marketing and merchandising graduate with social content experience at LAAM, blending trend insight, data skills, and a self-taught artist's creative eye."
-	],
-	[
-		"Imaan Rao",
-		"Imaan Rao.mp4",
-		"Investment and real estate professional with UAE experience, specializing in strategic advisory, property consultancy, media marketing, client relations, and bilingual communication, seeking new opportunities."
-	]
-];
+var SHOW_FEATURED_EMPLOYEES = false;
 var areaCities = [
 	"Lahore",
 	"Karachi",
@@ -13652,23 +13506,43 @@ var employerSites = {
 	Ramada: "https://www.wyndhamhotels.com/ramada",
 	"Riphah International University": "https://riphah.edu.pk/"
 };
+var darkEmployerTiles = {
+	"Best Western": "#005baa",
+	"Premium employer": "#1b187e",
+	"Four Points by Sheraton": "#023657",
+	"Arch Villas": "#580003",
+	SB: "#000000",
+	"Khoj Resorts": "#052044",
+	"Radisson Blu": "#0c204e",
+	Ramada: "#be1d4b"
+};
 function EmployerLogo({ name, image, onBrowse }) {
 	const url = employerSites[name];
+	const bg = darkEmployerTiles[name];
+	const style = bg ? {
+		backgroundColor: bg,
+		borderColor: "rgba(255,255,255,0.22)"
+	} : void 0;
 	const logo = /* @__PURE__ */ jsx("img", {
 		src: image,
 		alt: name,
-		width: "97",
-		height: "55",
-		loading: "lazy"
+		width: "168",
+		height: "95",
+		loading: "lazy",
+		decoding: "async"
 	});
 	return url ? /* @__PURE__ */ jsx("a", {
 		href: url,
+		style,
 		target: "_blank",
 		rel: "noopener noreferrer",
+		title: name,
 		"aria-label": `Visit ${name}`,
 		children: logo
 	}) : /* @__PURE__ */ jsx("button", {
 		type: "button",
+		style,
+		title: name,
 		"aria-label": `Browse ${name} jobs`,
 		onClick: onBrowse,
 		children: logo
@@ -13796,6 +13670,15 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		track.appendChild(clone);
 		return () => clone.remove();
 	}, []);
+	const [employerSetIndex, setEmployerSetIndex] = useState(0);
+	const [employerPaused, setEmployerPaused] = useState(false);
+	useEffect(() => {
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || employerPaused) return;
+		const timer = window.setInterval(() => {
+			setEmployerSetIndex((current) => current === 0 ? 1 : 0);
+		}, 6e3);
+		return () => window.clearInterval(timer);
+	}, [employerPaused]);
 	const [heroIndex, setHeroIndex] = useState(0);
 	const [heroLeaving, setHeroLeaving] = useState(false);
 	const wordMeasure = useRef(null);
@@ -14317,13 +14200,43 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 							]
 						}), /* @__PURE__ */ jsxs("aside", {
 							className: "jp-employers",
-							children: [/* @__PURE__ */ jsxs("h2", {
-								className: "jp-browse-panel-title",
-								children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Companies"]
+							onMouseEnter: () => setEmployerPaused(true),
+							onMouseLeave: () => setEmployerPaused(false),
+							onFocusCapture: () => setEmployerPaused(true),
+							onBlurCapture: (event) => {
+								if (!event.currentTarget.contains(event.relatedTarget)) setEmployerPaused(false);
+							},
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "jp-employers-head",
+								children: [/* @__PURE__ */ jsxs("h2", {
+									className: "jp-browse-panel-title",
+									children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Companies"]
+								}), /* @__PURE__ */ jsxs("div", {
+									className: "jp-employers-dots",
+									role: "tablist",
+									"aria-label": "Company showcase sets",
+									children: [/* @__PURE__ */ jsx("button", {
+										type: "button",
+										role: "tab",
+										"aria-selected": employerSetIndex === 0,
+										"aria-label": "Show featured companies set 1",
+										className: `jp-employer-dot${employerSetIndex === 0 ? " is-active" : ""}`,
+										onClick: () => setEmployerSetIndex(0)
+									}), /* @__PURE__ */ jsx("button", {
+										type: "button",
+										role: "tab",
+										"aria-selected": employerSetIndex === 1,
+										"aria-label": "Show featured companies set 2",
+										className: `jp-employer-dot${employerSetIndex === 1 ? " is-active" : ""}`,
+										onClick: () => setEmployerSetIndex(1)
+									})]
+								})]
 							}), /* @__PURE__ */ jsxs("div", {
 								className: "jp-employer-grid",
 								children: [/* @__PURE__ */ jsx("div", {
-									className: "jp-employer-set jp-employer-set-first",
+									className: `jp-employer-set jp-employer-set-first${employerSetIndex === 0 ? " is-active" : ""}`,
+									"aria-hidden": employerSetIndex !== 0,
+									inert: employerSetIndex !== 0 ? true : void 0,
 									children: employerFiles.map((n, i) => /* @__PURE__ */ jsx(EmployerLogo, {
 										name: employerNames[i],
 										image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`),
@@ -14340,7 +14253,9 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										}
 									}, n))
 								}), /* @__PURE__ */ jsx("div", {
-									className: "jp-employer-set jp-employer-set-second",
+									className: `jp-employer-set jp-employer-set-second${employerSetIndex === 1 ? " is-active" : ""}`,
+									"aria-hidden": employerSetIndex !== 1,
+									inert: employerSetIndex !== 1 ? true : void 0,
 									children: otherEmployers.map((employer) => /* @__PURE__ */ jsx(EmployerLogo, {
 										name: employer.name,
 										image: employer.image,
@@ -14458,70 +14373,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						job
 					})
 				}),
-				/* @__PURE__ */ jsxs("section", {
-					className: "jp-employees",
-					"aria-labelledby": "featured-employees-title",
-					children: [/* @__PURE__ */ jsxs("h2", {
-						id: "featured-employees-title",
-						children: [/* @__PURE__ */ jsx("span", { children: "Featured" }), " Employees"]
-					}), [0].map((row) => /* @__PURE__ */ jsx("div", {
-						className: "jp-employee-window",
-						tabIndex: 0,
-						role: "region",
-						"aria-label": `Featured employees row ${row + 1}`,
-						children: /* @__PURE__ */ jsx("div", {
-							className: "jp-employee-track",
-							ref: featuredTrack,
-							children: /* @__PURE__ */ jsx("div", {
-								className: "jp-employee-set",
-								children: featuredEmployees.slice(row * 6, row * 6 + 6).map((employee) => {
-									const [name, roleOrVideo, imageOrDescription, oldDescription] = employee;
-									const videoFile = typeof roleOrVideo === "string" && roleOrVideo.toLowerCase().endsWith(".mp4") ? roleOrVideo : void 0;
-									const role = videoFile ? oldDescription !== void 0 ? imageOrDescription : "" : roleOrVideo;
-									const description = videoFile ? oldDescription ?? imageOrDescription : oldDescription;
-									return /* @__PURE__ */ jsxs("article", {
-										className: "jp-employee-card",
-										children: [
-											name === "Hussain Raza" && /* @__PURE__ */ jsx("a", {
-												className: "jp-employee-profile",
-												href: "https://www.linkedin.com/in/hussain-raza-508611336",
-												target: "_blank",
-												rel: "noopener noreferrer",
-												"aria-label": "Hussain Raza ki LinkedIn profile"
-											}),
-											/* @__PURE__ */ jsxs("div", {
-												className: "jp-employee-photo-wrap",
-												children: [videoFile ? /* @__PURE__ */ jsx(VideoPopup, {
-													src: `/assets/${encodeURIComponent(videoFile)}`,
-													title: name ?? "Featured employee",
-													previewClassName: "jp-employee-video-preview"
-												}) : /* @__PURE__ */ jsx("img", {
-													src: `/assets/${imageOrDescription}`,
-													alt: name,
-													loading: "lazy"
-												}), /* @__PURE__ */ jsx("img", {
-													className: "jp-featured-badge",
-													src: asset("Yellow Featured badge with thicker white ring.png"),
-													alt: "",
-													"aria-hidden": "true"
-												})]
-											}),
-											/* @__PURE__ */ jsx("h3", { children: name }),
-											role && /* @__PURE__ */ jsx("p", {
-												className: "jp-employee-role",
-												children: role
-											}),
-											/* @__PURE__ */ jsx("p", {
-												className: "jp-employee-description",
-												children: description
-											})
-										]
-									}, name);
-								})
-							})
-						})
-					}, row))]
-				})
+				SHOW_FEATURED_EMPLOYEES
 			] }),
 			/* @__PURE__ */ jsxs("footer", {
 				className: "jp-footer",
