@@ -56,15 +56,6 @@ export default function PublicJobCard({
       className={`public-job-card${job.featured || forceFeatured ? " is-featured" : ""}`}
       data-job-id={job.id}
     >
-      {(job.featured || forceFeatured) && (
-        <img
-          className="public-featured-badge"
-          width={44}
-          height={54}
-          src="/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png"
-          alt="Featured job"
-        />
-      )}
       <a
         href={job.record ? jobPath(job.record) : `/jobs?q=${encodeURIComponent(job.title)}`}
         className="public-job-main"
@@ -95,6 +86,15 @@ export default function PublicJobCard({
           </div>
           <strong className="public-job-salary">
             {salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed"}
+            {(job.featured || forceFeatured) && (
+              <img
+                className="public-featured-badge"
+                width={44}
+                height={54}
+                src="/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png"
+                alt="Featured job"
+              />
+            )}
           </strong>
         </div>
         {job.record && (
