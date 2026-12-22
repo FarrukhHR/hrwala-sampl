@@ -61,7 +61,6 @@ html:has(.jobs-scroll-layout) {
   line-height: 1.35;
 }
 .public-job-main .public-job-salary {
-  position: relative;
   display: block;
   margin: 10px 0 12px;
   color: #111111;
@@ -106,22 +105,17 @@ html:has(.jobs-scroll-layout) {
 }
 .public-featured-badge {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: 12px;
+  top: 12px;
   width: 44px;
   height: 54px;
   object-fit: contain;
   z-index: 3;
   pointer-events: none;
 }
-.public-job-card.is-featured .public-job-salary {
-  padding-bottom: 62px;
-  margin-bottom: 44px;
-}
-@media (max-width: 960px) {
-  .public-job-card.is-featured .public-job-main .public-job-salary {
-    margin-bottom: 44px;
-  }
+.public-job-card.is-featured .public-job-summary-row {
+  box-sizing: border-box;
+  padding-right: 52px;
 }
 .public-job-share {
   position: absolute;
