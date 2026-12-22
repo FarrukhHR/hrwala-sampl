@@ -3,6 +3,7 @@ import AtsFilters from "./AtsFilters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
 import CandidateDirectoryCard from "./CandidateDirectoryCard";
+import { shuffleListings } from "./listing-collections";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import CitySelect from "./CitySelect";
 import SearchableSelect from "./SearchableSelect";
@@ -36,6 +37,8 @@ export default function AllCandidatesPage() {
     hasStoredAuthSession() && readCachedEmployerJobs().length > 0 ? "allowed" : "checking",
   );
   const params = new URLSearchParams(window.location.search);
+  const featuredView = params.get("featured") === "1";
+  const [shuffleSeed] = useState(() => Math.random().toString(36));
   const initialRelated = readJobMatchSpec(params);
   const [candidates, setCandidates] = useState<CandidateDirectoryRecord[]>(
     readCachedEmployeeDirectory,
@@ -161,10 +164,13 @@ export default function AllCandidatesPage() {
           expansions.some((term) => matchesEmployee(candidate, applied, term, search.city))),
     );
     if (!jobMatch) {
-      return base.map((candidate) => ({ candidate, match: null }));
+      return (featuredView ? shuffleListings(base, shuffleSeed) : base).map((candidate) => ({
+        candidate,
+        match: null,
+      }));
     }
     return rankEmployeesForJobSpec(base, jobMatch);
-  }, [candidates, search, applied, jobMatch, expansions]);
+  }, [candidates, search, applied, jobMatch, expansions, featuredView, shuffleSeed]);
 
   const relatedCount = useMemo(
     () => ranked.filter((item) => item.match && item.match.score > 0).length,
@@ -193,7 +199,7 @@ export default function AllCandidatesPage() {
     setJobMatch(null);
     const url = new URL(window.location.href);
     if (url.search) {
-      history.replaceState({}, "", url.pathname);
+      history.replaceState({}, "", `${url.pathname}${featuredView ? "?featured=1" : ""}`);
     }
   }
 
@@ -347,7 +353,7 @@ export default function AllCandidatesPage() {
             aria-busy={loading && !candidates.length}
           >
             <h2>
-              All <span>Candidates</span>
+              {featuredView ? "Featured" : "All"} <span>Candidates</span>
             </h2>
             {jobMatch && (
               <div className="emp-job-match-banner" role="status">
@@ -402,6 +408,7 @@ export default function AllCandidatesPage() {
                 <CandidateDirectoryCard
                   key={candidate.id}
                   candidate={candidate}
+                  featured={featuredView}
                   matchBadge={
                     match && match.score > 0
                       ? {

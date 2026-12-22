@@ -12,6 +12,12 @@ import { pakistanCities } from "./pakistan-cities";
 import { listPublicJobs, JOBS_EVENT } from "./live-jobs";
 import { listEmployerProfiles } from "./live-employers";
 import type { Job } from "./jobs";
+import {
+  collectionEmptyMessage,
+  matchesJobCollection,
+  readJobCollection,
+  shuffleListings,
+} from "./listing-collections";
 import "./job-portal.css";
 import "./public-jobs.css";
 
@@ -61,6 +67,9 @@ export default function AllJobsPage({
   sharedJobId?: string;
 }) {
   const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
+  const collection = readJobCollection(params);
+  const featuredView = params.get("featured") === "1";
+  const [shuffleSeed] = useState(() => Math.random().toString(36));
   const [jobs, setJobs] = useState<Job[]>(initialJobs),
     [companyLogos, setCompanyLogos] = useState<Record<string, string>>({}),
     [loading, setLoading] = useState(false),
@@ -149,12 +158,13 @@ export default function AllJobsPage({
       if (alphabetQuery) return text.startsWith(queryText);
       return text.startsWith(queryText) || text.includes(` ${queryText}`);
     };
-    const titleResults = jobs.filter((job) => matches(job.title));
+    const collectionJobs = jobs.filter((job) => matchesJobCollection(job, collection));
+    const titleResults = collectionJobs.filter((job) => matches(job.title));
     const candidates =
       alphabetQuery || titleResults.length
         ? titleResults
-        : jobs.filter((job) => matches(job.company));
-    return candidates.filter((job) => {
+        : collectionJobs.filter((job) => matches(job.company));
+    const results = candidates.filter((job) => {
       const r = job.record;
       const has = (source: string | undefined, value: string) =>
         (source || "").toLowerCase().includes(value.toLowerCase());
@@ -168,8 +178,9 @@ export default function AllJobsPage({
         matchesSalary(r?.salaryRange, applied.salary)
       );
     });
-  }, [jobs, search, applied]);
-  useEffect(() => setVisible(24), [search, applied]);
+    return featuredView ? shuffleListings(results, shuffleSeed) : results;
+  }, [jobs, search, applied, collection, featuredView, shuffleSeed]);
+  useEffect(() => setVisible(24), [search, applied, collection, featuredView]);
   useEffect(() => {
     const node = document.getElementById("jobs-more");
     if (!node) return;
@@ -322,6 +333,15 @@ export default function AllJobsPage({
             }}
           />
           <section className="all-jobs-results" aria-label="All jobs">
+            {(collection || featuredView) && (
+              <h2>
+                {collection === "females"
+                  ? "Jobs for Females"
+                  : collection === "internships"
+                    ? "Internship Opportunities"
+                    : "Featured Jobs"}
+              </h2>
+            )}
             {loading && <p role="status">Loading jobs...</p>}
             {error && (
               <div role="alert">
@@ -336,6 +356,7 @@ export default function AllJobsPage({
                 <PublicJobCard
                   key={job.id}
                   job={job}
+                  forceFeatured={featuredView}
                   onOpen={openJob}
                   companyLogo={companyLogos[job.company.trim().toLowerCase()]}
                 />
@@ -343,9 +364,14 @@ export default function AllJobsPage({
             </div>
             {!loading && !error && !filtered.length && (
               <p className="jobs-empty">
-                {jobs.length
-                  ? "No jobs match your search. Try clearing the filters."
-                  : "No open jobs yet. New employer postings will appear here."}
+                {collection &&
+                !search.query &&
+                !search.city &&
+                !Object.values(applied).some(Boolean)
+                  ? collectionEmptyMessage(collection)
+                  : jobs.length
+                    ? "No jobs match your search. Try clearing the filters."
+                    : "No open jobs yet. New employer postings will appear here."}
               </p>
             )}
             {visible < filtered.length && (

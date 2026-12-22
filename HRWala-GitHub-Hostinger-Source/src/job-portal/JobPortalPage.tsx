@@ -1230,12 +1230,8 @@ export default function JobPortalPage({
     const message = await install();
     if (message) setModal({ kind: "info", title: "Install HRwala", message });
   }
-  function showAll() {
-    history.pushState(
-      {},
-      "",
-      `/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}`,
-    );
+  function showAll(featured = false) {
+    history.pushState({}, "", featured ? "/jobs?featured=1" : "/jobs");
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo(0, 0);
   }
@@ -1544,7 +1540,7 @@ export default function JobPortalPage({
                   />
                 ))}
               </div>
-              <button type="button" className="jp-view-all" onClick={showAll}>
+              <button type="button" className="jp-view-all" onClick={() => showAll()}>
                 View all &#8594;
               </button>
             </section>
@@ -1561,14 +1557,19 @@ export default function JobPortalPage({
                   />
                 ))}
               </div>
-              <button type="button" className="jp-view-all" onClick={showAll}>
+              <button type="button" className="jp-view-all" onClick={() => showAll(true)}>
                 View all &#8594;
               </button>
             </section>
           </div>
         </section>
 
-        <HomeCandidatePanels />
+        <HomeCandidatePanels
+          jobs={jobs}
+          jobsLoading={loading}
+          jobsError={loadError}
+          onOpenJob={(job) => setModal({ kind: "job", job })}
+        />
 
         <section className="jp-employees" aria-labelledby="featured-employees-title">
           <h2 id="featured-employees-title">

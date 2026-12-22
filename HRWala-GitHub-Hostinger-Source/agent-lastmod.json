@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "10eda0d8ba810caaad17137cc256977d9b0aa0ba2322b4f6babe1489467b9c75",
-    "lastmod": "2026-12-20T17:58:23.896Z"
+    "hash": "e3c8e61fb4bbde4e3aafb87f8959ddf3a29998b9eac056a7ad20b04d9a128abb",
+    "lastmod": "2026-12-22T06:12:24.769Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "97a4dbc7b23aeb3d83ad84877803044db81732e1faf04f68321c96b4c78e52c0",
-    "lastmod": "2026-12-20T17:58:23.896Z"
+    "hash": "8f961f794d28a0956087c798e5c21aa0bd73c782dae079a3a2c82a32a3d584db",
+    "lastmod": "2026-12-22T06:12:24.769Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -526,5 +526,37 @@
   "https://www.hrwala.net/jobs/restaurant-supervisor-best-western-murree-murree--4a561e12-13ed-4529-a668-349aab808809": {
     "hash": "1acc770f044d97d517e8444609f8f5da035c5e21ef848ac682dfec5c2ccef82d",
     "lastmod": "2026-12-20T17:58:23.898Z"
+  },
+  "https://www.hrwala.net/jobs/hotel-manager-director-hotel-operations-hrwala-networks-pvt-limited-islamabad--08da238d-746e-4031-a871-2edecbf7a931": {
+    "hash": "5cc0dc79d0102057285f510336a1fac9813a3fe5ebc2e8a1cb4ee5ac24b5c0c5",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/graphic-designer-hoverizon-tech-solutions-islamabad--7c086f98-3c5d-4f80-b106-3e924f818fe3": {
+    "hash": "4270e33a3f61c83ea9ed71c42b60b64a4f488f593a06bc295893fc73e82c979c",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/head-of-social-and-digital-media-hoteliers-of-pakistan-lahore--4026ae91-74cf-4213-a227-77c05b4a596b": {
+    "hash": "bcbf334ca719217eca853b114174fbfb0ce3dd5ef7fd4ece736745f7a8fe64d7",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/female-sales-intern-elaan-marketing-islamabad--60d523fd-d986-4241-b0e7-39f25c7f48d3": {
+    "hash": "631dc135c79614cdd1751c513f299a456fc4ec45bacc075f3e589b2ab6c03835",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/apprentice-cooks-chefs-hoteliers-of-pakistan-faisalabad--61f4013f-597a-4585-ae79-2290c2ce25bb": {
+    "hash": "1e4ed051ee53607ceb808935002d74f05eabee8da01b716091b9ff085ae0b10f",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/commi-fast-food-hoteliers-of-pakistan-rawalpindi--b81f6ea3-1e9c-4bdc-845d-44cf39b35cf8": {
+    "hash": "a77f2ce21451a5ebd05eaaa1f4eb8b8b50f261b8ffa4b39e8f01e4090b3c30b0",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/csr-telesales-elaan-marketing-islamabad--56ecb4a7-45e6-43ea-964f-17c801b6951d": {
+    "hash": "83b874251dbc1b76f06c3a588ad0d8e3b75483e4549b9ac60ef59db539b1ff47",
+    "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/business-development-manager-elaan-marketing-islamabad--fb41505d-5695-4301-b4d6-3e50fcc97186": {
+    "hash": "e7ea0dd4c628cceb2f23df8ef87937fa1680eeb89c92581a35f275f9d6d331ef",
+    "lastmod": "2026-12-22T06:12:24.770Z"
   }
 }

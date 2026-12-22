@@ -5,9 +5,11 @@ import "./employee-directory.css";
 export default function CandidateDirectoryCard({
   candidate,
   matchBadge,
+  featured = false,
   onOpen,
 }: {
   candidate: CandidateDirectoryRecord;
+  featured?: boolean;
   matchBadge?: { label: string; reasons: string[]; strong?: boolean };
   onOpen: (candidate: CandidateDirectoryRecord) => void;
 }) {
@@ -35,10 +37,17 @@ export default function CandidateDirectoryCard({
   return (
     <button
       type="button"
-      className="employee-card"
+      className={`employee-card${featured ? " is-featured-candidate" : ""}`}
       onClick={() => onOpen(candidate)}
       aria-label={`View ${candidate.fullName} profile`}
     >
+      {featured && (
+        <img
+          className="employee-featured-badge"
+          src="/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png"
+          alt="Featured candidate"
+        />
+      )}
       {matchBadge && (
         <div className="emp-card-match-row">
           <span className={`emp-card-match-pill${matchBadge.strong ? " is-top" : ""}`}>

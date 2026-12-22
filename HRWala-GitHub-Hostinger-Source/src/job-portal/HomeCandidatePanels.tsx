@@ -1,4 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import PublicJobCard from "./PublicJobCard";
+import type { Job } from "./jobs";
+import {
+  collectionEmptyMessage,
+  matchesJobCollection,
+  shuffleListings,
+  type JobCollection,
+} from "./listing-collections";
 import CandidateDirectoryCard from "./CandidateDirectoryCard";
 import CandidatePreviewSheet from "./CandidatePreviewSheet";
 import { supabase } from "../supabase";
@@ -12,11 +20,22 @@ import {
   type CandidateDirectoryRecord,
 } from "./live-candidates";
 
-export default function HomeCandidatePanels() {
+export default function HomeCandidatePanels({
+  jobs,
+  jobsLoading = false,
+  jobsError = "",
+  onOpenJob,
+}: {
+  jobs: Job[];
+  jobsLoading?: boolean;
+  jobsError?: string;
+  onOpenJob: (job: Job) => void;
+}) {
   const [records, setRecords] = useState<CandidateDirectoryRecord[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "restricted" | "error">("loading");
   const [selected, setSelected] = useState<CandidateDirectoryRecord | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [shuffleSeed] = useState(() => Math.random().toString(36));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,64 +98,84 @@ export default function HomeCandidatePanels() {
     };
   }, [attempt]);
 
-  const complete = records.filter((candidate) => candidate.profileComplete === true);
-  const panels = [
-    {
-      title: "Women",
-      accent: "Women",
-      suffix: "",
-      rows: complete.filter((candidate) => /^(female|woman|women)$/i.test(candidate.gender.trim())),
-    },
-    {
-      title: "Internships",
-      accent: "Internships",
-      suffix: "",
-      rows: complete.filter((candidate) =>
-        /\b(intern|internship|internships)\b/i.test(candidate.headline),
+  const complete = useMemo(
+    () =>
+      shuffleListings(
+        records.filter((candidate) => candidate.profileComplete === true),
+        shuffleSeed,
       ),
-    },
-    { title: "Featured Candidates", accent: "Featured", suffix: " Candidates", rows: complete },
-  ];
+    [records, shuffleSeed],
+  );
+  function jobPanel(title: string, category: JobCollection) {
+    const rows = jobs.filter((job) => matchesJobCollection(job, category));
+    return (
+      <section className="jp-home-candidate-panel" aria-label={title} key={category}>
+        <h2>
+          <span>{title}</span>
+        </h2>
+        <div className="jp-home-candidate-list">
+          {rows.slice(0, 3).map((job) => (
+            <PublicJobCard key={job.id} job={job} onOpen={onOpenJob} />
+          ))}
+          {!rows.length && (
+            <div className="jp-home-candidate-empty" role="status">
+              {jobsLoading
+                ? "Loading opportunities..."
+                : jobsError
+                  ? "Opportunities could not be loaded. Please try again shortly."
+                  : collectionEmptyMessage(category)}
+            </div>
+          )}
+        </div>
+        <a className="jp-view-all" href={`/jobs?category=${category}`}>
+          View all &#8594;
+        </a>
+      </section>
+    );
+  }
 
   return (
     <>
-      <section className="jp-home-candidate-panels" aria-label="Explore candidates">
-        {panels.map((panel) => (
-          <section className="jp-home-candidate-panel" aria-label={panel.title} key={panel.title}>
-            <h2>
-              <span>{panel.accent}</span>
-              {panel.suffix}
-            </h2>
-            <div className="jp-home-candidate-list">
-              {panel.rows.slice(0, 3).map((candidate) => (
-                <CandidateDirectoryCard
-                  key={candidate.id}
-                  candidate={candidate}
-                  onOpen={setSelected}
-                />
-              ))}
-              {!panel.rows.length && (
-                <div className="jp-home-candidate-empty" role="status">
-                  {status === "loading"
-                    ? "Loading candidates..."
-                    : status === "restricted"
-                      ? "Sign in with an employer account with a posted job to explore candidates."
-                      : status === "error"
-                        ? "Candidates could not be loaded."
-                        : "No matching candidates available yet."}
-                  {status === "error" && (
-                    <button type="button" onClick={() => setAttempt((value) => value + 1)}>
-                      Try again
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-            <a className="jp-view-all" href="/candidates">
-              View all &#8594;
-            </a>
-          </section>
-        ))}
+      <section
+        className="jp-home-candidate-panels"
+        aria-label="Explore opportunities and candidates"
+      >
+        {jobPanel("Jobs for Females", "females")}
+        {jobPanel("Internship Opportunities", "internships")}
+        <section className="jp-home-candidate-panel" aria-label="Featured Candidates">
+          <h2>
+            <span>Featured</span> Candidates
+          </h2>
+          <div className="jp-home-candidate-list">
+            {complete.slice(0, 3).map((candidate) => (
+              <CandidateDirectoryCard
+                key={candidate.id}
+                candidate={candidate}
+                featured
+                onOpen={setSelected}
+              />
+            ))}
+            {!complete.length && (
+              <div className="jp-home-candidate-empty" role="status">
+                {status === "loading"
+                  ? "Loading candidates..."
+                  : status === "restricted"
+                    ? "Sign in with an employer account with a posted job to explore candidates."
+                    : status === "error"
+                      ? "Candidates could not be loaded."
+                      : "No candidate profiles are available at the moment. Please check back soon."}
+                {status === "error" && (
+                  <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+                    Try again
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          <a className="jp-view-all" href="/candidates?featured=1">
+            View all &#8594;
+          </a>
+        </section>
       </section>
       {selected && <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />}
     </>

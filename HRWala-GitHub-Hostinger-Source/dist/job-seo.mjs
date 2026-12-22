@@ -1,4 +1,16 @@
 // src/job-portal/job-format.ts
+function salaryPeriodFromValue(value = "") {
+	return {
+		month: "Monthly",
+		year: "Yearly",
+		quarter: "Quarterly",
+		"6 months": "Half-yearly",
+		week: "Weekly",
+		day: "Daily",
+		hour: "Hourly",
+		project: "Per project"
+	}[value.split("/").at(-1)?.trim() || ""] || "";
+}
 function jobTypeLabel(value) {
 	return (value || "").replace(/\s*[,\-–—/·]\s*(on[- ]site|hybrid|remote)\s*$/i, "").replace(/\s+(on[- ]site|hybrid|remote)\s*$/i, "").trim();
 }
@@ -28,7 +40,37 @@ function jobSchema(job) {
 		job.education && `<p>Education: ${html(job.education)}</p>`,
 		job.skills && `<p>Skills: ${html(job.skills)}</p>`
 	].filter(Boolean).join("");
-	const salary = job.salaryRange?.replace(/,/g, "").match(/\d+(?:\.\d+)?/g)?.map(Number);
+	const salary = job.salaryRange?.split("/")[0].replace(/,/g, "").match(/\d+(?:\.\d+)?/g)?.map(Number);
+	const salaryUnit = {
+		Monthly: {
+			unit: "MONTH",
+			divisor: 1
+		},
+		Yearly: {
+			unit: "YEAR",
+			divisor: 1
+		},
+		Quarterly: {
+			unit: "MONTH",
+			divisor: 3
+		},
+		"Half-yearly": {
+			unit: "MONTH",
+			divisor: 6
+		},
+		Weekly: {
+			unit: "WEEK",
+			divisor: 1
+		},
+		Daily: {
+			unit: "DAY",
+			divisor: 1
+		},
+		Hourly: {
+			unit: "HOUR",
+			divisor: 1
+		}
+	}[job.salaryPeriod || salaryPeriodFromValue(job.salaryRange)];
 	const type = {
 		"Full-time": "FULL_TIME",
 		"Part-time": "PART_TIME",
@@ -63,14 +105,14 @@ function jobSchema(job) {
 			}
 		} },
 		...type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {},
-		...salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0] ? { baseSalary: {
+		...salaryUnit && salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0] ? { baseSalary: {
 			"@type": "MonetaryAmount",
-			currency: "PKR",
+			currency: job.salaryCurrency || job.salaryRange.match(/^[A-Z]{3}\b/)?.[0] || "PKR",
 			value: {
 				"@type": "QuantitativeValue",
-				minValue: salary[0],
-				maxValue: salary[1],
-				unitText: "MONTH"
+				minValue: salary[0] / salaryUnit.divisor,
+				maxValue: salary[1] / salaryUnit.divisor,
+				unitText: salaryUnit.unit
 			}
 		} } : {},
 		url: `https://www.hrwala.net${jobPath(job)}`,

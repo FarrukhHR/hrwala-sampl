@@ -1,9 +1,10 @@
 import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@supabase/supabase-js";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
+import { createRoot } from "react-dom/client";
 // \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
 var __exportAll = (all, flags) => {
@@ -412,6 +413,33 @@ var supabase = createClient(url$1, key$3, {
 // src/job-portal/live-jobs.ts
 var JOBS_EVENT = "hrwala-jobs-updated";
 var PUBLIC_JOBS_CACHE_KEY = "hrwala-public-jobs-cache-v1";
+var EMPLOYER_JOBS_CACHE_PREFIX = "hrwala-employer-jobs-cache-v1:";
+function readStoredSessionUser() {
+	if (typeof localStorage === "undefined") return null;
+	try {
+		const parsed = JSON.parse(localStorage.getItem(authStorageKey) || "null");
+		const id = typeof parsed?.user?.id === "string" ? parsed.user.id : "";
+		if (!id) return null;
+		return {
+			id,
+			email: typeof parsed?.user?.email === "string" ? parsed.user.email : ""
+		};
+	} catch {
+		return null;
+	}
+}
+async function resolveCurrentUser() {
+	const stored = readStoredSessionUser();
+	if (stored) return stored;
+	try {
+		const { data: { session } } = await supabase.auth.getSession();
+		if (session?.user?.id) return {
+			id: session.user.id,
+			email: session.user.email || ""
+		};
+	} catch {}
+	return null;
+}
 function readCachedPublicJobs() {
 	if (typeof localStorage === "undefined") return [];
 	try {
@@ -429,6 +457,12 @@ function writeCachedPublicJobs(jobs) {
 			savedAt: Date.now(),
 			jobs
 		}));
+	} catch {}
+}
+function writeCachedEmployerJobs(userId, jobs) {
+	if (!userId || typeof localStorage === "undefined") return;
+	try {
+		localStorage.setItem(EMPLOYER_JOBS_CACHE_PREFIX + userId, JSON.stringify(jobs));
 	} catch {}
 }
 var excludedPublicJobIds = /* @__PURE__ */ new Set(["a5dfe0bc-c1ba-481c-8e18-a76eed355088"]);
@@ -482,6 +516,22 @@ if (typeof window !== "undefined") {
 		invalidateSharedReads("employer-jobs:");
 	});
 	window.addEventListener("hrwala-applications-updated", () => invalidateSharedReads("applications:"));
+}
+async function loadEmployerJobs() {
+	const user = await resolveCurrentUser();
+	if (!user) return [];
+	return sharedRead("employer-jobs:" + user.id, async () => {
+		const { data, error } = await supabase.from("hrwala_jobs").select("*").eq("employer_id", user.id).order("created_at", { ascending: false });
+		if (error) throw new Error("Unable to load your posted jobs.");
+		const jobs = (data || []).filter((row) => !row.payload?.deletedAt).map((row) => ({
+			...row.payload,
+			id: row.id,
+			status: row.status,
+			postedAt: row.created_at
+		}));
+		writeCachedEmployerJobs(user.id, jobs);
+		return jobs;
+	}, 5e3);
 }
 // src/job-portal/prerender-data.ts
 function read(id) {
@@ -847,6 +897,11 @@ async function signOutCurrentAccount() {
 	}
 }
 var pendingVerifications = /* @__PURE__ */ new Map();
+/** A UI continuity hint only; backend access still requires a verified session/RLS. */
+function hasStoredAuthSession() {
+	const session = cachedSession();
+	return Boolean(session?.access_token && session.user?.id);
+}
 /** A stored JWT is only a hint. Check that its Auth user still exists. */
 function getVerifiedAuthUser() {
 	const cached = cachedSession();
@@ -1590,7 +1645,23 @@ function PublicPageHeader() {
 	});
 }
 // src/job-portal/job-format.ts
-function salaryLabel(value) {
+function salaryPeriodFromValue(value = "") {
+	return {
+		month: "Monthly",
+		year: "Yearly",
+		quarter: "Quarterly",
+		"6 months": "Half-yearly",
+		week: "Weekly",
+		day: "Daily",
+		hour: "Hourly",
+		project: "Per project"
+	}[value.split("/").at(-1)?.trim() || ""] || "";
+}
+function salaryLabel(value, jobType) {
+	if (!value?.trim()) {
+		const type = jobTypeLabel(jobType);
+		return /^internship$/i.test(type) ? "Internship" : /^contract$/i.test(type) ? "Contract" : "";
+	}
 	return (value || "").replace(/([\d,]+)\s*[–—-]\s*([\d,]+)/, (match, first, second) => first.replace(/,/g, "") === second.replace(/,/g, "") ? first : match);
 }
 function jobTypeLabel(value) {
@@ -1628,7 +1699,37 @@ function jobSchema(job) {
 		job.education && `<p>Education: ${html(job.education)}</p>`,
 		job.skills && `<p>Skills: ${html(job.skills)}</p>`
 	].filter(Boolean).join("");
-	const salary = job.salaryRange?.replace(/,/g, "").match(/\d+(?:\.\d+)?/g)?.map(Number);
+	const salary = job.salaryRange?.split("/")[0].replace(/,/g, "").match(/\d+(?:\.\d+)?/g)?.map(Number);
+	const salaryUnit = {
+		Monthly: {
+			unit: "MONTH",
+			divisor: 1
+		},
+		Yearly: {
+			unit: "YEAR",
+			divisor: 1
+		},
+		Quarterly: {
+			unit: "MONTH",
+			divisor: 3
+		},
+		"Half-yearly": {
+			unit: "MONTH",
+			divisor: 6
+		},
+		Weekly: {
+			unit: "WEEK",
+			divisor: 1
+		},
+		Daily: {
+			unit: "DAY",
+			divisor: 1
+		},
+		Hourly: {
+			unit: "HOUR",
+			divisor: 1
+		}
+	}[job.salaryPeriod || salaryPeriodFromValue(job.salaryRange)];
 	const type = {
 		"Full-time": "FULL_TIME",
 		"Part-time": "PART_TIME",
@@ -1663,14 +1764,14 @@ function jobSchema(job) {
 			}
 		} },
 		...type[jobTypeLabel(job.jobType)] ? { employmentType: type[jobTypeLabel(job.jobType)] } : {},
-		...salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0] ? { baseSalary: {
+		...salaryUnit && salary?.length === 2 && salary[0] > 0 && salary[1] >= salary[0] ? { baseSalary: {
 			"@type": "MonetaryAmount",
-			currency: "PKR",
+			currency: job.salaryCurrency || job.salaryRange.match(/^[A-Z]{3}\b/)?.[0] || "PKR",
 			value: {
 				"@type": "QuantitativeValue",
-				minValue: salary[0],
-				maxValue: salary[1],
-				unitText: "MONTH"
+				minValue: salary[0] / salaryUnit.divisor,
+				maxValue: salary[1] / salaryUnit.divisor,
+				unitText: salaryUnit.unit
 			}
 		} } : {},
 		url: `https://www.hrwala.net${jobPath(job)}`,
@@ -1683,15 +1784,15 @@ function jobSchema(job) {
 }
 // src/job-portal/job-sharing.ts
 function jobSharePath(job) {
-	return jobPath(job.record || {
+	return `${jobPath(job.record || {
 		id: job.id,
 		jobTitle: job.title,
 		companyName: job.company,
 		location: job.city
-	});
+	})}?share=hrwala-logo-v2`;
 }
-function jobShareImagePath(id) {
-	return `/og/jobs/${encodeURIComponent(id)}.png`;
+function jobShareImagePath(_id) {
+	return "/job-share-logo.png";
 }
 // supabase/functions/_shared/job-matching.ts
 var groups = [
@@ -2111,7 +2212,18 @@ function normalizeOptions(options) {
 	} : opt), (opt) => opt.label);
 }
 function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped, portalMenu = false, selectionLabel, renderOption, menuMinWidth = 0 }) {
-	const normalizedBase = useMemo(() => normalizeOptions(options), [options]);
+	const normalizedBase = useMemo(() => {
+		const sorted = normalizeOptions(options);
+		if (/country/i.test(label) || autoComplete === "country-name") {
+			const index = sorted.findIndex((option) => option.label === "Pakistan");
+			if (index > 0) sorted.unshift(...sorted.splice(index, 1));
+		}
+		return sorted;
+	}, [
+		options,
+		label,
+		autoComplete
+	]);
 	const labelForValue = (val) => {
 		if (!val) return "";
 		const match = normalizedBase.find((opt) => opt.value === val);
@@ -2833,7 +2945,7 @@ function ProfilePhotoPreview({ src, name, className = "candidate-profile-photo" 
 	}), document.body)] });
 }
 // src/job-portal/EmployerProfile.tsx
-var shown = (value) => value?.trim() || "Not provided";
+var shown$1 = (value) => value?.trim() || "Not provided";
 function websiteHref(raw) {
 	const value = raw?.trim() || "";
 	if (!value) return "";
@@ -2870,7 +2982,7 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 		if (mapRef.current) observer.observe(mapRef.current);
 		return () => observer.disconnect();
 	}, []);
-	const name = shown(profile.companyName);
+	const name = shown$1(profile.companyName);
 	const hasNtn = Boolean(profile.ntn?.trim());
 	const initials = profile.companyName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "HR";
 	const subtitle = [profile.sector?.trim(), [profile.city?.trim(), profile.country?.trim()].filter(Boolean).join(", ")].filter(Boolean).join("  ·  ") || "Company profile";
@@ -2965,7 +3077,7 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 						children: [/* @__PURE__ */ jsx("h2", { children: "Business details" }), /* @__PURE__ */ jsxs("dl", { children: [
 							/* @__PURE__ */ jsxs("div", {
 								className: "employer-info-row",
-								children: [/* @__PURE__ */ jsx("dt", { children: "Sector" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.sector) })]
+								children: [/* @__PURE__ */ jsx("dt", { children: "Sector" }), /* @__PURE__ */ jsx("dd", { children: shown$1(profile.sector) })]
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: "employer-info-row",
@@ -2978,7 +3090,7 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: "employer-info-row",
-								children: [/* @__PURE__ */ jsx("dt", { children: "NTN" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.ntn) })]
+								children: [/* @__PURE__ */ jsx("dt", { children: "NTN" }), /* @__PURE__ */ jsx("dd", { children: shown$1(profile.ntn) })]
 							})
 						] })]
 					}),
@@ -3010,7 +3122,7 @@ function EmployerProfile({ profile, logoUrl, bannerUrl, onEdit, onAdjustBanner }
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: "employer-info-row is-compact",
-								children: [/* @__PURE__ */ jsx("dt", { children: "Address" }), /* @__PURE__ */ jsx("dd", { children: shown(profile.address) })]
+								children: [/* @__PURE__ */ jsx("dt", { children: "Address" }), /* @__PURE__ */ jsx("dd", { children: shown$1(profile.address) })]
 							})
 						] })]
 					}),
@@ -3719,7 +3831,7 @@ function JobPreviewSheet({ job, onClose }) {
 							] }), /* @__PURE__ */ jsxs("div", {
 								className: "job-summary-action",
 								children: [
-									/* @__PURE__ */ jsx("strong", { children: salaryLabel(record?.salaryRange) || "Salary not disclosed" }),
+									/* @__PURE__ */ jsx("strong", { children: salaryLabel(record?.salaryRange, record?.jobType || job.type) || "Salary not disclosed" }),
 									/* @__PURE__ */ jsx("p", { children: record?.timeline ? `Apply by ${formatJobDeadline(record.timeline)}` : "Applications open" }),
 									/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("button", {
 										type: "button",
@@ -3780,6 +3892,7 @@ function JobPreviewSheet({ job, onClose }) {
 									["Industry", job.sector],
 									["Job level", record?.jobLevel],
 									["Age range", record?.ageRange || "Open to all ages"],
+									...record?.gender ? [["Gender", record.gender]] : [],
 									["Reports to", record?.reportingTo || "Not specified"],
 									...record?.maritalStatus ? [["Marital Status", record.maritalStatus]] : [],
 									...(record?.customFields || []).filter((field) => field.name && field.value).map((field) => [field.name, field.value])
@@ -4116,7 +4229,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 						" ",
 						jobTypeLabel(job.jobType)
 					] }),
-					/* @__PURE__ */ jsx("p", { children: job.salaryRange || "Salary not disclosed" }),
+					/* @__PURE__ */ jsx("p", { children: salaryLabel(job.salaryRange, job.jobType) || "Salary not disclosed" }),
 					/* @__PURE__ */ jsxs("p", { children: [
 						"Posted: ",
 						new Date(job.postedAt).toLocaleDateString("en-GB"),
@@ -10778,7 +10891,7 @@ function useEnhancedSearch(query) {
 	return result.query === query ? result.expansions : [];
 }
 // src/job-portal/PublicJobCard.tsx
-function PublicJobCard({ job, onOpen, companyLogo }) {
+function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
 	const [shareStatus, setShareStatus] = useState("");
 	const jobMode = jobTypeLabel(job.type);
 	const workMode = job.record?.workMode || jobWorkMode(job.type, job.city);
@@ -10815,10 +10928,10 @@ function PublicJobCard({ job, onOpen, companyLogo }) {
 		}
 	}
 	return /* @__PURE__ */ jsxs("article", {
-		className: `public-job-card${job.featured ? " is-featured" : ""}`,
+		className: `public-job-card${job.featured || forceFeatured ? " is-featured" : ""}`,
 		"data-job-id": job.id,
 		children: [
-			job.featured && /* @__PURE__ */ jsx("img", {
+			(job.featured || forceFeatured) && /* @__PURE__ */ jsx("img", {
 				className: "public-featured-badge",
 				src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
 				alt: "Featured job"
@@ -10854,7 +10967,7 @@ function PublicJobCard({ job, onOpen, companyLogo }) {
 							]
 						}), /* @__PURE__ */ jsx("strong", {
 							className: "public-job-salary",
-							children: salaryLabel(job.record?.salaryRange) || "Salary not disclosed"
+							children: salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed"
 						})]
 					}),
 					job.record && /* @__PURE__ */ jsxs("div", {
@@ -10937,6 +11050,1477 @@ function PublicJobCard({ job, onOpen, companyLogo }) {
 			}), document.body) : null
 		]
 	});
+}
+// src/job-portal/listing-collections.ts
+function listingText(value) {
+	if (typeof value === "string") return value.replace(/<[^>]*>/g, " ");
+	if (Array.isArray(value)) return value.map(listingText).join(" ");
+	if (value && typeof value === "object") return Object.values(value).map(listingText).join(" ");
+	return "";
+}
+function matchesJobCollection(job, collection) {
+	if (!collection) return true;
+	const text = listingText(job);
+	return collection === "females" ? /\b(?:females?|women|woman)\b/i.test(text) : /\bintern(?:ship)?s?\b/i.test(text);
+}
+function readJobCollection(params) {
+	const value = params.get("category");
+	return value === "females" || value === "internships" ? value : "";
+}
+function shuffleListings(rows, seed) {
+	const rank = (id) => {
+		let value = 0x811c9dc5;
+		for (const char of `${seed}:${id}`) value = Math.imul(value ^ char.charCodeAt(0), 16777619);
+		return value >>> 0;
+	};
+	return [...rows].sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
+}
+var collectionEmptyMessage = (collection) => collection === "females" ? "No opportunities for female candidates are available at the moment. Please check back soon." : "No internship opportunities are available at the moment. Please check back soon.";
+// src/job-portal/employee-presentation.ts
+function qualificationRank(value) {
+	const degree = value.toLowerCase().replace(/[.()-]/g, " ").replace(/\s+/g, " ");
+	if (/\b(ph\s?d|dphil|doctorate|doctoral)\b/.test(degree)) return 8;
+	if (/\b(master|masters|mphil|m phil|ms|msc|m sc|mba|ma|mcom|m com|meng|med)\b/.test(degree)) return 7;
+	if (/\b(bachelor|bachelors|bs|bsc|b sc|ba|bba|bcom|b com|beng|b ed|mbbs|bds|acca|aca|ca)\b/.test(degree)) return 6;
+	if (/diploma|associate|hnd/.test(degree)) return 5;
+	if (/a levels?|intermediate|hssc|fsc|f sc|ics|icom|fa\b/.test(degree)) return 4;
+	if (/o levels?|matric|secondary|ssc/.test(degree)) return 3;
+	if (/certificate|certification/.test(degree)) return 2;
+	return value.trim() ? 1 : 0;
+}
+function highestQualification(candidate) {
+	const rows = [...candidate.academics];
+	if (candidate.educationLevel && !rows.some((row) => row[0] === candidate.educationLevel)) rows.push([candidate.educationLevel]);
+	return rows.reduce((highest, row) => qualificationRank(row[0] || "") > qualificationRank(highest[0] || "") ? row : highest, []);
+}
+function employeeSkills(candidate) {
+	const skills = candidate.skills.flatMap((row) => (row[0] || "").split(",")).map((value) => value.trim()).filter(Boolean);
+	return skills.filter((skill, index) => skills.findIndex((value) => value.toLowerCase() === skill.toLowerCase()) === index);
+}
+// src/job-portal/CandidateDirectoryCard.tsx
+function CandidateDirectoryCard({ candidate, matchBadge, featured = false, onOpen }) {
+	const initials = candidate.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+	const qualification = highestQualification(candidate)[0];
+	const skills = employeeSkills(candidate);
+	const rawExperience = candidate.experienceYears?.trim() || "";
+	const duration = /^(?:(\d+)\s*years?)?\s*(?:(\d+)\s*months?)?$/i.exec(rawExperience);
+	const experience = duration && rawExperience ? [[Number(duration[1] || 0), "year"], [Number(duration[2] || 0), "month"]].filter(([count]) => Number(count) > 0).map(([count, unit]) => `${count} ${unit}${Number(count) === 1 ? "" : "s"}`).join(" ") || "0 months" : rawExperience || "Not specified";
+	return /* @__PURE__ */ jsxs("button", {
+		type: "button",
+		className: `employee-card${featured ? " is-featured-candidate" : ""}`,
+		onClick: () => onOpen(candidate),
+		"aria-label": `View ${candidate.fullName} profile`,
+		children: [
+			featured && /* @__PURE__ */ jsx("img", {
+				className: "employee-featured-badge",
+				src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
+				alt: "Featured candidate"
+			}),
+			matchBadge && /* @__PURE__ */ jsxs("div", {
+				className: "emp-card-match-row",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: `emp-card-match-pill${matchBadge.strong ? " is-top" : ""}`,
+					children: matchBadge.label
+				}), matchBadge.reasons.length > 0 && /* @__PURE__ */ jsxs("span", {
+					className: "emp-card-match-reasons",
+					children: ["Matched: ", matchBadge.reasons.join(" · ")]
+				})]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "employee-card-person",
+				children: [candidate.photoUrl ? /* @__PURE__ */ jsx("img", {
+					src: candidate.photoUrl,
+					alt: "",
+					loading: "eager",
+					decoding: "async",
+					width: 48,
+					height: 48
+				}) : /* @__PURE__ */ jsx("span", {
+					className: "employee-avatar-placeholder",
+					children: initials
+				}), /* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsx("h3", { children: candidate.fullName }),
+					/* @__PURE__ */ jsx("p", {
+						className: "employee-card-role",
+						children: candidate.headline !== "Candidate" ? candidate.headline : "Candidate profile"
+					}),
+					/* @__PURE__ */ jsx("p", { children: candidate.city || "City not provided" })
+				] })]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "employee-card-facts",
+				children: [
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", { children: "Education" }), /* @__PURE__ */ jsx("strong", { children: qualification || "Not provided" })] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("span", { children: "Experience" }), /* @__PURE__ */ jsx("strong", { children: experience })] }),
+					/* @__PURE__ */ jsxs("div", {
+						className: "employee-card-skills",
+						children: [/* @__PURE__ */ jsx("span", {
+							className: "employee-field-label",
+							children: "Skills"
+						}), /* @__PURE__ */ jsxs("p", { children: [skills.slice(0, 3).join(" · ") || "Not specified", skills.length > 3 ? ` +${skills.length - 3}` : ""] })]
+					})
+				]
+			}),
+			/* @__PURE__ */ jsxs("span", {
+				className: "employee-card-open",
+				children: ["View profile ", /* @__PURE__ */ jsx("span", {
+					"aria-hidden": "true",
+					children: "→"
+				})]
+			})
+		]
+	});
+}
+// src/job-portal/live-candidates.ts
+var CANDIDATES_EVENT = "hrwala-candidates-updated";
+var DIRECTORY_CACHE_KEY = "hrwala-employee-cards-v1";
+function readCachedEmployeeDirectory() {
+	try {
+		const raw = sessionStorage.getItem(DIRECTORY_CACHE_KEY) || localStorage.getItem(DIRECTORY_CACHE_KEY);
+		const cached = JSON.parse(raw || "null");
+		if (!cached || !Array.isArray(cached.records)) return [];
+		if ((typeof navigator === "undefined" || navigator.onLine !== false) && Date.now() - cached.savedAt > 36e5) return [];
+		return cached.records.filter((row) => row && typeof row.id === "string" && typeof row.fullName === "string" && row.profileComplete === true && [
+			row.academics,
+			row.certifications,
+			row.professions,
+			row.experiences,
+			row.expertise,
+			row.skills
+		].every(Array.isArray));
+	} catch {
+		return [];
+	}
+}
+function cacheEmployeeDirectory(records) {
+	try {
+		const cards = records.map((row) => ({
+			...row,
+			email: "",
+			contact: "",
+			dob: "",
+			cnic: "",
+			address2: "",
+			country2: "",
+			cvSections: void 0
+		}));
+		const serialized = JSON.stringify({
+			savedAt: Date.now(),
+			records: cards
+		});
+		sessionStorage.setItem(DIRECTORY_CACHE_KEY, serialized);
+		try {
+			const compactCards = cards.slice(0, 200).map((row) => ({
+				...row,
+				photoUrl: row.photoUrl && row.photoUrl.startsWith("data:") && row.photoUrl.length > 35e3 ? "" : row.photoUrl
+			}));
+			localStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({
+				savedAt: Date.now(),
+				records: compactCards
+			}));
+		} catch {}
+	} catch {}
+}
+function parseRows(value, kind = "") {
+	let parsed = value;
+	if (typeof value === "string") try {
+		parsed = JSON.parse(value);
+	} catch {
+		return [];
+	}
+	if (!Array.isArray(parsed)) return [];
+	return parsed.map((entry) => {
+		if (Array.isArray(entry)) return entry.map((cell) => String(cell ?? ""));
+		if (!entry || typeof entry !== "object") return [];
+		const row = entry;
+		if (kind === "academic") return [
+			row.degree,
+			row.fieldOfStudy,
+			row.institution,
+			row.completionYear || row.completionTo || row.completionFrom
+		].map((cell) => String(cell || ""));
+		if (kind === "profession") return [
+			row.profession,
+			row.sector,
+			row.experience
+		].map((cell) => String(cell || ""));
+		if (kind === "experience") {
+			const duration = row.period || experiencePeriod(row.from || "", row.to || "");
+			return [
+				row.designation,
+				row.organization,
+				row.city,
+				formatProfileMonth(row.from || "") || row.from,
+				formatProfileMonth(row.to || "") || row.to,
+				duration,
+				row.expertise,
+				row.country
+			].map((cell) => String(cell || ""));
+		}
+		if (kind === "expertise") return [row.responsibility, row.details].map((cell) => String(cell || ""));
+		if (kind === "skill") return [
+			row.skill,
+			row.tools,
+			row.level,
+			row.practiced,
+			row.company
+		].map((cell) => String(cell || ""));
+		return [];
+	});
+}
+function stripMarkup(cell) {
+	return (cell || "").replace(/\u200B/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+function cleanRows(rows) {
+	return rows.filter((row) => row.some((cell) => stripMarkup(cell || "").length > 0));
+}
+function buildCandidateRecord(id, payload, photoUrl = "", updatedAt = (/* @__PURE__ */ new Date()).toISOString(), allowIncomplete = false) {
+	if (!allowIncomplete && String(payload.profileComplete || "") !== "true") return null;
+	const fullName = String(payload.fullName || "").trim();
+	if (!fullName) return null;
+	const academics = cleanRows(parseRows(payload.academics, "academic"));
+	const certifications = cleanRows(parseRows(payload.certifications, "academic"));
+	const professions = cleanRows(parseRows(payload.professionEntries, "profession"));
+	const experiences = cleanRows(parseRows(payload.experiences, "experience"));
+	const expertise = cleanRows(parseRows(payload.expertiseEntries, "expertise"));
+	const skills = cleanRows(parseRows(payload.skillEntries, "skill"));
+	const dob = String(payload.dob || "").trim();
+	const headline = experiences[0]?.[0]?.trim() || professions[0]?.[0]?.trim() || academics[0]?.[1]?.trim() || "Candidate";
+	const sector = professions[0]?.[1]?.trim() || "";
+	const experienceYears = professions[0]?.[2]?.trim() || experiences[0]?.[5]?.trim() || "";
+	const educationLevel = academics[0]?.[0]?.trim() || "";
+	return {
+		id,
+		fullName,
+		email: String(payload.email || "").trim(),
+		contact: formatInternationalPhone(String(payload.contact || "").trim(), String(payload.contactCountry || payload.country || "PK")),
+		city: String(payload.city || "").trim(),
+		country: String(payload.country || "").trim(),
+		address2: String(payload.address2 || "").trim(),
+		country2: String(payload.country2 || "").trim(),
+		contactCountry: String(payload.contactCountry || "").trim(),
+		cvSections: typeof payload.cvSections === "string" ? payload.cvSections : Array.isArray(payload.cvSections) ? JSON.stringify(payload.cvSections) : void 0,
+		gender: String(payload.gender || "").trim(),
+		maritalStatus: String(payload.maritalStatus || "").trim() || void 0,
+		dependents: String(payload.dependents || "").trim() || void 0,
+		dob: displayBirthDate(dob),
+		age: dob ? ageFromBirthDate(dob) : String(payload.age || ""),
+		availability: String(payload.availability || payload.noticePeriod || "").trim(),
+		license: String(payload.license || payload.licenseRegistration || ""),
+		cnic: formatCNIC(String(payload.cnic || "").trim()),
+		photoUrl: photoUrl || String(payload.photoUrl || "").trim(),
+		videoUrl: String(payload.videoUrl || "").trim() || void 0,
+		headline,
+		sector,
+		experienceYears,
+		educationLevel,
+		academics,
+		certifications,
+		professions,
+		experiences,
+		expertise,
+		skills,
+		updatedAt,
+		profileComplete: String(payload.profileComplete || "") === "true"
+	};
+}
+async function listCandidateDirectory(signal, onPage) {
+	const records = [];
+	for (let offset = 0;;) {
+		const pageSize = offset === 0 ? 24 : 100;
+		let query = supabase.from("hrwala_employee_directory").select("id,payload,photo_data,updated_at").eq("payload->>profileComplete", "true").order("updated_at", { ascending: false }).order("id").range(offset, offset + pageSize - 1);
+		if (signal) query = query.abortSignal(signal);
+		const { data, error } = await query;
+		if (error) throw new Error("Employee profiles could not be loaded. Please try again.");
+		for (const row of data || []) {
+			const record = buildCandidateRecord(String(row.id), row.payload || {}, row.photo_data || "", row.updated_at || "", false);
+			if (record) records.push(record);
+		}
+		if (!signal?.aborted) onPage?.([...records]);
+		if (!data || data.length < pageSize) break;
+		offset += pageSize;
+	}
+	return records;
+}
+/** Reload only the selected profile through the same viewer-authorized directory. */
+async function loadCandidateDirectoryProfile(id, signal) {
+	const { data, error } = await supabase.from("hrwala_employee_directory").select("id,payload,photo_data,updated_at").eq("id", id).eq("payload->>profileComplete", "true").abortSignal(signal).maybeSingle();
+	if (error || !data) return null;
+	return buildCandidateRecord(String(data.id), data.payload || {}, data.photo_data || "", data.updated_at || "");
+}
+// src/job-portal/profile-pdf-pagination.ts
+/** Plan contiguous, content-aware image slices without dropping or repeating rows. */
+function paginateProfile(height, capacity, regions) {
+	if (!(height > 0) || !(capacity >= 1)) return [];
+	const limit = Math.floor(capacity);
+	const protectedRegions = regions.map((region) => ({
+		top: Math.max(0, Math.floor(region.top)),
+		bottom: Math.min(height, Math.ceil(region.bottom))
+	})).filter((region) => region.bottom > region.top && region.bottom - region.top <= limit);
+	const pages = [];
+	let start = 0;
+	while (start < height) {
+		let end = Math.min(height, start + limit);
+		while (end < height) {
+			const crossing = protectedRegions.filter((region) => region.top > start && region.top < end && region.bottom > end);
+			if (!crossing.length) break;
+			end = Math.min(...crossing.map((region) => region.top));
+		}
+		end = Math.max(start + 1, end);
+		pages.push({
+			start,
+			end
+		});
+		start = end;
+	}
+	return pages;
+}
+/** Use real text line rectangles, not paragraph heights, for oversized sections. */
+function profilePdfRegions(root) {
+	const doc = root.ownerDocument;
+	const origin = root.getBoundingClientRect().top;
+	const lines = [];
+	const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	let node;
+	while (node = walker.nextNode()) {
+		if (!node.textContent?.trim()) continue;
+		const range = doc.createRange();
+		range.selectNodeContents(node);
+		for (const rect of Array.from(range.getClientRects())) if (rect.width && rect.height) lines.push({
+			top: rect.top - origin,
+			bottom: rect.bottom - origin
+		});
+	}
+	lines.sort((a, b) => a.top - b.top);
+	const regions = lines.map((line) => ({
+		top: line.top - 1,
+		bottom: line.bottom + 1
+	}));
+	root.querySelectorAll("p,li,tr,.candidate-resume-job,.candidate-academic-entry,.candidate-cv-career,.candidate-skillset-item,.candidate-profile-personal dl>div,.candidate-profile-identity,.employee-profile-entry").forEach((entry) => {
+		const rect = entry.getBoundingClientRect();
+		if (rect.height) regions.push({
+			top: rect.top - origin - 1,
+			bottom: rect.bottom - origin + 1
+		});
+	});
+	root.querySelectorAll("h2,h3,h4,.candidate-exec-subheading,.candidate-cv-field-heading").forEach((heading) => {
+		const rect = heading.getBoundingClientRect();
+		if (!rect.height) return;
+		const following = lines.find((line) => line.top >= rect.bottom - origin - .5);
+		regions.push({
+			top: rect.top - origin - 1,
+			bottom: Math.max(rect.bottom - origin, following?.bottom || 0) + 1
+		});
+	});
+	return regions;
+}
+// src/job-portal/profile-downloads.tsx
+function safeDownloadName(value) {
+	return value.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/g, "").trim().slice(0, 100) || "Candidate";
+}
+function saveDownload(blob, name) {
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = name;
+	document.body.append(link);
+	link.click();
+	link.remove();
+	window.setTimeout(() => URL.revokeObjectURL(url), 6e4);
+}
+function profilePdf(props) {
+	return profileDocumentPdf(/* @__PURE__ */ jsx(CandidateProfile, {
+		...props,
+		onEdit: void 0,
+		exportMode: true
+	}));
+}
+async function settleExportAsset(promise, milliseconds = 8e3) {
+	let timer;
+	try {
+		await Promise.race([promise.catch(() => {}), new Promise((resolve) => {
+			timer = setTimeout(resolve, milliseconds);
+		})]);
+	} finally {
+		if (timer) clearTimeout(timer);
+	}
+}
+async function profileDocumentPdf(content, selector = ".candidate-profile-card") {
+	const [{ default: capture }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
+	const stage = document.createElement("div");
+	stage.className = "candidate-pdf-stage";
+	stage.setAttribute("aria-hidden", "true");
+	const exportWidth = 850;
+	stage.style.cssText = `position:fixed;left:-100000px;top:0;width:${exportWidth}px;background:white;font-family:DashboardPoppins,sans-serif;pointer-events:none;z-index:-1`;
+	document.body.append(stage);
+	const root = createRoot(stage);
+	try {
+		flushSync(() => root.render(content));
+		stage.querySelectorAll("*").forEach((element) => {
+			element.style.boxSizing = "border-box";
+		});
+		const profile = stage.querySelector(selector);
+		if (!profile) throw new Error("The profile could not be prepared for download. Please try again.");
+		Object.assign(profile.style, {
+			border: "0",
+			borderRadius: "0",
+			boxShadow: "none",
+			padding: "0"
+		});
+		await settleExportAsset(document.fonts.ready);
+		await Promise.all(Array.from(stage.querySelectorAll("img")).map((image) => typeof image.decode === "function" ? settleExportAsset(image.decode()) : Promise.resolve()));
+		let protectedRows = [];
+		const canvas = await capture(stage, {
+			scale: Math.min(2, 16384 / Math.max(1, stage.scrollHeight), Math.sqrt(16e6 / (exportWidth * Math.max(1, stage.scrollHeight)))),
+			imageTimeout: 8e3,
+			useCORS: true,
+			backgroundColor: "#ffffff",
+			windowWidth: 1600,
+			windowHeight: 1e3,
+			logging: false,
+			onclone: (_document, element) => {
+				protectedRows = profilePdfRegions(element);
+			}
+		});
+		const pdf = new jsPDF({
+			unit: "mm",
+			format: "a4",
+			compress: true
+		});
+		const margin = 12, topMargin = 8, width = 186, pageHeight = 277;
+		const ratio = canvas.width / exportWidth;
+		const pagePixels = pageHeight / width * canvas.width;
+		const pages = paginateProfile(canvas.height, pagePixels, protectedRows.map((row) => ({
+			top: row.top * ratio,
+			bottom: row.bottom * ratio
+		})));
+		for (const [index, { start: offset, end }] of pages.entries()) {
+			const page = document.createElement("canvas");
+			page.width = canvas.width;
+			page.height = end - offset;
+			page.getContext("2d").drawImage(canvas, 0, offset, canvas.width, page.height, 0, 0, page.width, page.height);
+			if (index) pdf.addPage();
+			pdf.addImage(page.toDataURL("image/jpeg", .95), "JPEG", margin, topMargin, width, page.height / page.width * width);
+		}
+		return pdf.output("blob");
+	} finally {
+		root.unmount();
+		stage.remove();
+	}
+}
+async function downloadProfile(props) {
+	saveDownload(await profilePdf(props), `${safeDownloadName(props.draft.fullName || "Candidate")}-Profile.pdf`);
+}
+// src/job-portal/cv-extra-sections.ts
+var cv_extra_sections_exports = /* @__PURE__ */ __exportAll({
+	extractCvSections: () => extractCvSections,
+	readCvSections: () => readCvSections
+});
+function readCvSections(draft) {
+	try {
+		const sections = JSON.parse(draft.cvSections || "[]");
+		if (!Array.isArray(sections)) return [];
+		return sections.filter((section) => section && typeof section.id === "string" && typeof section.title === "string" && Array.isArray(section.fields) && section.fields.every((field) => field && typeof field.id === "string" && typeof field.label === "string" && typeof field.value === "string"));
+	} catch {
+		return [];
+	}
+}
+/** Preserve additional, explicitly headed CV content as editable fields. Never infer facts. */
+function extractCvSections(text) {
+	const sections = [];
+	let active;
+	let standard = true;
+	const existing = /^(?:personal (?:details|information)|contact(?: details| information)?|education|academics?|academic qualifications|qualifications|educational background|education and qualifications|academic details|certifications?|certificates?|licenses?(?: and certifications?)?|courses(?: and certifications?)?|training|(?:professional|work|employment|career|relevant) (?:experience|history)|experience|(?:technical|professional|key|core|soft|hard)?\s*skills?(?: set)?|expertise|(?:areas of |core )?expertise|responsibilities|key responsibilities|competencies)$/i;
+	const extra = /^(?:executive profile|professional profile|professional summary|summary|profile|objective|career objective|about me|core technology based competencies|core competencies|creations? (?:&|and) innovations?|projects?(?: and achievements)?|achievements?|awards?|languages?|interests?|hobbies|publications?|volunteer(?:ing| experience)?|references?|early career|experience (?:&|and) expertise|certifications?, training (?:&|and) achievements|memberships?|additional information|personal projects|research|leadership|people strategy and structure|capacity building|people performance and success|total rewards|people services|hr technology(?:,? gen-ai (?:&|and) leadership)?)$/i;
+	const knownLabels = /^(?:country(?:\s*[12])?|name|full name|email(?: address)?|phone(?: number)?|mobile(?: number| no)?|telephone|tel|contact(?: number| #)?|city|location|current city|gender|dob|date of birth|cnic|marital status|(?:number|no\.?) of dependents|dependents|address [12]|degree|qualification|field of study|major|institution|university|school|completion year|graduation year|designation|job title|position|role|organization|organisation|company|employer|from|to|start(?: date)?|end(?: date)?|skill|tools|level|proficiency|duration|years practiced|certification|certificate|course|title|specialization|issuer|provider|issued by|issuing organization|year)$/i;
+	const newSection = (title) => {
+		const found = sections.find((section) => section.title.toLowerCase() === title.toLowerCase());
+		if (found) return found;
+		const section = {
+			id: `cv-section-${sections.length + 1}`,
+			title,
+			fields: []
+		};
+		sections.push(section);
+		return section;
+	};
+	const lines = text.normalize("NFKC").replace(/\r/g, "").replace(/\s*\|\s*(?=(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*\d*\s*:)/gi, "\n").split("\n");
+	let addressCount = 0;
+	for (const [index, raw] of lines.entries()) {
+		const line = raw.trim();
+		if (!line || /^page \d+(?: of \d+)?$/i.test(line)) continue;
+		const address = /^(?:(?:current|present|permanent|home|postal|mailing|residential)\s+)?address\s*(\d+)?\s*[:\-]\s*(.+)$/i.exec(line);
+		if (address) {
+			const number = address[1] ? Number(address[1]) : addressCount + 1;
+			addressCount = Math.max(addressCount, number);
+			if (number > 2) {
+				const addresses = newSection("Additional Addresses");
+				addresses.fields.push({
+					id: `${addresses.id}-field-${addresses.fields.length + 1}`,
+					label: `Address ${number}`,
+					value: address[2].trim(),
+					multiline: address[2].length > 100
+				});
+			}
+			continue;
+		}
+		const clean = line.replace(/[:|]$/, "").trim();
+		if (existing.test(clean) || /^(?:(?:professional )?(?:certifications?|certificates?|licenses?|courses?|training)(?:\s*(?:,|&|and)\s*(?:certifications?|certificates?|licenses?|courses?|training|achievements?))*)$/i.test(clean)) {
+			active = void 0;
+			standard = true;
+			continue;
+		}
+		const separatedTitle = clean.length < 65 && /^(?:[A-Z][a-zA-Z]*|[&/])(?: (?:[A-Z][a-zA-Z]*|and|of|in|the|[&/])){1,7}$/.test(clean) && index > 2 && !lines[index - 1]?.trim() && !lines[index + 1]?.trim();
+		if (extra.test(clean) || separatedTitle || clean.length < 65 && /^[A-Z][A-Z &/,-]{3,}$/.test(clean) && !/^(?:CV|RESUME|CURRICULUM VITAE)$/.test(clean)) {
+			active = newSection(clean);
+			standard = false;
+			continue;
+		}
+		const labelled = /^(?:https?:|www\.)/i.test(line) ? null : /^([^:]{2,50}):\s*(.+)$/.exec(line);
+		if (standard) {
+			if (!labelled || knownLabels.test(labelled[1])) continue;
+			active = newSection("Additional CV Information");
+		}
+		if (!active) continue;
+		if (labelled) active.fields.push({
+			id: `${active.id}-field-${active.fields.length + 1}`,
+			label: labelled[1].trim(),
+			value: /^(yes|no)$/i.test(labelled[2]) ? labelled[2][0].toUpperCase() + labelled[2].slice(1).toLowerCase() : labelled[2].trim(),
+			multiline: labelled[2].length > 100,
+			.../^(yes|no)$/i.test(labelled[2]) ? { options: ["Yes", "No"] } : {}
+		});
+		else {
+			const previous = active.fields[active.fields.length - 1];
+			if (previous?.label === "Details") {
+				previous.value += "\n" + line;
+				previous.multiline = true;
+			} else active.fields.push({
+				id: `${active.id}-field-${active.fields.length + 1}`,
+				label: "Details",
+				value: line,
+				multiline: true
+			});
+		}
+	}
+	return sections.filter((section) => section.fields.length);
+}
+// src/job-portal/CvProfileContent.tsx
+var EXEC_SECTION_RE = /^(?:executive|professional)?\s*(?:profile|summary)$|objective|about me/i;
+var ROLE_LEAD_RE = /^[^.;:]{2,70}\s+at\s+[^.;:]{2,70}\.?$/i;
+var KEY_SKILLS_RE = /^key skills\s*:\s*(.+)$/i;
+var QUANTIFIED_HIGHLIGHT_RE = /^(?:led|increased|reduced|raised|cut|improved|grew|saved|generated|achieved|launched|built|introduced|delivered|managed|oversaw|directed|spearheaded|established|drove)\b/i;
+function polishExecutiveLine(raw) {
+	let text = raw.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+	if (!text) return "";
+	if (!/[.!?]["')\]]*$/.test(text)) {
+		text = text.replace(/\s+(?:with\s+a\s+proven|with\s+an?|and\s+a|in|of|at|to|for|with|and|or|the|a|an|across|from|by|into|including)\s*$/i, "").trim();
+		text = text.replace(/[,;:\-–—]+$/, "").trim();
+		if (text && !/[.!?]["')\]]*$/.test(text)) text = `${text}.`;
+	}
+	return text;
+}
+function ExecutiveProfileContent({ text }) {
+	const rawLines = text.split(/\r?\n/).flatMap((line) => line.split(/\s*\|\s*(?=[•●▪◦]\s*)/)).map((line) => line.trim()).filter(Boolean);
+	const bullet = /^(?:[•●▪◦*\-]\s*|\d+[.)]\s+)/;
+	let roleLead = "";
+	const overviewSentences = [];
+	const highlights = [];
+	const skills = [];
+	for (const rawLine of rawLines) {
+		const isBullet = bullet.test(rawLine);
+		const cleaned = polishExecutiveLine(isBullet ? rawLine.replace(bullet, "") : rawLine);
+		if (!cleaned) continue;
+		const skillsMatch = KEY_SKILLS_RE.exec(cleaned);
+		if (skillsMatch) {
+			for (const item of skillsMatch[1].split(/[;|]+/)) {
+				const skill = item.replace(/\.+$/, "").trim();
+				if (skill && !skills.some((existing) => existing.toLowerCase() === skill.toLowerCase())) skills.push(skill);
+			}
+			continue;
+		}
+		if (!roleLead && !overviewSentences.length && !highlights.length && !isBullet && ROLE_LEAD_RE.test(cleaned) && cleaned.split(/\s+/).length <= 14) {
+			roleLead = cleaned.replace(/\.$/, "");
+			continue;
+		}
+		if (isBullet || QUANTIFIED_HIGHLIGHT_RE.test(cleaned) && /\d/.test(cleaned)) {
+			highlights.push(cleaned);
+			continue;
+		}
+		overviewSentences.push(cleaned);
+	}
+	const overviewParagraphs = [];
+	if (overviewSentences.length === 1) overviewParagraphs.push(overviewSentences[0]);
+	else if (overviewSentences.length === 2) overviewParagraphs.push(overviewSentences.join(" "));
+	else if (overviewSentences.length > 2) {
+		const splitAt = Math.ceil(overviewSentences.length / 2);
+		overviewParagraphs.push(overviewSentences.slice(0, splitAt).join(" "));
+		overviewParagraphs.push(overviewSentences.slice(splitAt).join(" "));
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "candidate-cv-copy is-executive",
+		children: [
+			roleLead && /* @__PURE__ */ jsx("p", {
+				className: "candidate-exec-lead",
+				children: roleLead
+			}),
+			overviewParagraphs.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "candidate-exec-overview",
+				children: overviewParagraphs.map((paragraph, index) => /* @__PURE__ */ jsx("p", { children: paragraph }, index))
+			}),
+			highlights.length > 0 && /* @__PURE__ */ jsxs("div", {
+				className: "candidate-exec-block",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "candidate-exec-subheading",
+					children: "Key Highlights"
+				}), /* @__PURE__ */ jsx("ul", {
+					className: "candidate-exec-highlights",
+					children: highlights.map((item, index) => /* @__PURE__ */ jsx("li", { children: item }, index))
+				})]
+			}),
+			skills.length > 0 && /* @__PURE__ */ jsxs("div", {
+				className: "candidate-exec-block",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "candidate-exec-subheading",
+					children: "Key Skills"
+				}), /* @__PURE__ */ jsx("div", {
+					className: "candidate-exec-skills",
+					children: skills.map((skill, index) => /* @__PURE__ */ jsx("span", {
+						className: "candidate-exec-skill-pill",
+						children: skill
+					}, index))
+				})]
+			})
+		]
+	});
+}
+/** Format extracted plain text without changing the saved CV fields. */
+function CvProfileContent({ text, title, paragraph = false }) {
+	if (/<(?:p|div|ul|ol|li|strong|b|span|h[1-6])(?:\s|>)/i.test(text)) return /* @__PURE__ */ jsx("div", {
+		className: "candidate-cv-copy",
+		children: /* @__PURE__ */ jsx(RichResponsibilities, {
+			html: text,
+			alignYearColumns: /^creations?\s*(?:&|and)\s*innovations?$/i.test(title)
+		})
+	});
+	if (paragraph) return /* @__PURE__ */ jsx("div", {
+		className: "candidate-cv-copy is-paragraph",
+		children: text.split(/\r?\n\s*\r?\n/).filter((part) => part.trim()).map((part, index) => /* @__PURE__ */ jsx("p", { children: part.split(/\r?\n/).map((line) => line.replace(/^\s*[•●▪◦*\-]\s*/, "").trim()).filter(Boolean).join(" ") }, index))
+	});
+	if (EXEC_SECTION_RE.test(title)) return /* @__PURE__ */ jsx(ExecutiveProfileContent, { text });
+	const lines = text.split(/\r?\n/).flatMap((line) => line.split(/\s*\|\s*(?=[•●▪◦]\s*)/)).map((line) => line.trim()).filter(Boolean);
+	const bullet = /^(?:[•●▪◦*\-]\s*|\d+[.)]\s+)/;
+	const blocks = [];
+	for (const line of lines) {
+		const isBullet = bullet.test(line);
+		const previous = blocks.at(-1);
+		if (isBullet && previous?.list) previous.values.push(line.replace(bullet, ""));
+		else if (!isBullet && previous?.list && !line.includes("|")) previous.values[previous.values.length - 1] += " " + line;
+		else blocks.push({
+			list: isBullet,
+			values: [isBullet ? line.replace(bullet, "") : line]
+		});
+	}
+	return /* @__PURE__ */ jsx("div", {
+		className: `candidate-cv-copy${/competenc/i.test(title) ? " is-competencies" : ""}`,
+		children: blocks.map((block, index) => block.list ? /* @__PURE__ */ jsx("ul", { children: block.values.map((value, i) => /* @__PURE__ */ jsx("li", { children: value }, i)) }, index) : block.values.map((value, i) => {
+			const parts = value.split(/\s*\|\s*/).filter(Boolean);
+			if (/^early career$/i.test(title) && parts.length >= 3) {
+				const tail = parts.at(-1)?.trim() || "";
+				const displayTail = /^(?:19|20)\d{2}$/.test(tail) ? `Year ${tail}` : tail;
+				return /* @__PURE__ */ jsxs("div", {
+					className: "candidate-cv-career",
+					children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: parts[0] }), /* @__PURE__ */ jsx("p", { children: parts.slice(1, -1).join(" · ") })] }), /* @__PURE__ */ jsx("span", { children: displayTail })]
+				}, `${index}-${i}`);
+			}
+			return /* @__PURE__ */ jsx("p", { children: value }, `${index}-${i}`);
+		}))
+	});
+}
+// src/job-portal/ProfileAcademics.tsx
+function formatYearLabel(value) {
+	const trimmed = value?.trim() || "";
+	if (!trimmed) return "";
+	return /\byear\b/i.test(trimmed) ? trimmed : `Year ${trimmed}`;
+}
+function ProfileCredentialEntry({ title, subtitle, detail, year }) {
+	const cleanTitle = title?.trim() || "";
+	const cleanSubtitle = subtitle?.trim() || "";
+	const cleanDetail = detail?.trim() || "";
+	const cleanYear = year?.trim() || "";
+	if (!cleanTitle && !cleanSubtitle && !cleanDetail && !cleanYear) return null;
+	return /* @__PURE__ */ jsxs("article", {
+		className: "candidate-academic-entry",
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "candidate-academic-qualification",
+				children: (cleanTitle || cleanSubtitle) && /* @__PURE__ */ jsxs("h3", { children: [
+					cleanTitle && /* @__PURE__ */ jsx("strong", { children: cleanTitle }),
+					cleanTitle && cleanSubtitle && /* @__PURE__ */ jsxs("span", {
+						className: "candidate-academic-separator",
+						"aria-hidden": "true",
+						children: [
+							" ",
+							"·",
+							" "
+						]
+					}),
+					cleanSubtitle && /* @__PURE__ */ jsx("span", { children: cleanSubtitle })
+				] })
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "candidate-academic-detail",
+				children: cleanDetail ? /* @__PURE__ */ jsx("p", { children: cleanDetail }) : null
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "candidate-academic-year",
+				children: cleanYear ? /* @__PURE__ */ jsx("span", {
+					className: "candidate-academic-year-value",
+					children: formatYearLabel(cleanYear)
+				}) : null
+			})
+		]
+	});
+}
+function ProfileAcademics({ rows, extraContent }) {
+	const entries = rows.filter((row) => row.some((value) => value?.trim()));
+	if (!entries.length && !extraContent) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "candidate-profile-section candidate-profile-academics",
+		"aria-label": "Academics",
+		children: [
+			/* @__PURE__ */ jsx("h2", { children: "Academics" }),
+			entries.map((row, index) => /* @__PURE__ */ jsx(ProfileCredentialEntry, {
+				title: row[0],
+				subtitle: row[1],
+				detail: row[2],
+				year: row[3]
+			}, index)),
+			extraContent
+		]
+	});
+}
+// src/job-portal/CandidateProfile.tsx
+var CANDIDATE_PROFILE_LAYOUT_VERSION = "approved-2026-12-13";
+var shown = (value) => value?.trim() || "";
+function normalizePersonalLabel(label) {
+	return label.trim().toLowerCase().replace(/^(?:no\.?|number)\s+of\s+dependents$/, "number of dependents").replace(/^dependents$/, "number of dependents");
+}
+function ProfileCertifications({ rows, extraContent }) {
+	const entries = rows.filter((row) => row.some((value) => value?.trim()));
+	if (!entries.length && !extraContent) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "candidate-profile-section candidate-profile-certifications",
+		"aria-label": "Certifications",
+		children: [
+			/* @__PURE__ */ jsx("h2", { children: "Certifications" }),
+			entries.map((row, index) => /* @__PURE__ */ jsx(ProfileCredentialEntry, {
+				title: row[0],
+				subtitle: row[1],
+				detail: row[2],
+				year: row[3]
+			}, index)),
+			extraContent
+		]
+	});
+}
+function CandidateProfile(props) {
+	const { draft, photoUrl, videoUrl, academics, certifications, professions, experiences, expertise, skills, onEdit, headerActions, readOnly = false, exportMode = false, hideActions = false } = props;
+	const [downloading, setDownloading] = useState(false);
+	const [downloadError, setDownloadError] = useState("");
+	async function download() {
+		setDownloading(true);
+		setDownloadError("");
+		try {
+			await downloadProfile(props);
+		} catch (error) {
+			setDownloadError(error instanceof Error ? error.message : "Profile download failed. Please try again.");
+		} finally {
+			setDownloading(false);
+		}
+	}
+	const name = shown(draft.fullName);
+	const initials = draft.fullName?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "HR";
+	const headlineParts = [
+		experiences[0]?.[0] || professions[0]?.[0] || draft.headline,
+		...professions.map((row) => row[1]).filter(Boolean),
+		draft.sector
+	].filter(Boolean);
+	const uniqueHeadline = Array.from(new Set(headlineParts)).join(" • ");
+	const phoneText = formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK");
+	const emailText = draft.email?.trim() || "";
+	const personalDetails = [
+		["Gender", draft.gender],
+		["CNIC", formatCNIC(draft.cnic || "")],
+		["Date of birth", displayBirthDate(draft.dob || "")],
+		["Age", ageFromBirthDate(draft.dob || "") || draft.age],
+		["Marital Status", draft.maritalStatus],
+		["Number of Dependents", draft.dependents]
+	].filter(([, value]) => value?.trim());
+	const populatedExperiences = experiences.filter((row) => row.some((cell) => cell?.trim()));
+	const populatedSkills = skills.filter((row) => row.some((cell) => cell?.trim()));
+	const extraExpertise = expertise.slice(populatedExperiences.length).filter((row) => row.some((cell) => richTextToPlainText(cell || "").trim()));
+	const cvGroup = (title) => /^(?:executive|professional)?\s*(?:profile|summary)$|objective|about me/i.test(title) ? "executive" : /^creations?\s*(?:&|and)\s*innovations?$/i.test(title) ? "innovations" : /competenc|skills?|tools|proficiency/i.test(title) ? "core" : /early career|work history|employment|job title|designation|employer|company/i.test(title) ? "experience" : /certificat|training.*achievement|licenses?/i.test(title) ? "certifications" : /academic|education|degree|institution|university|college|graduation|field of study/i.test(title) ? "academics" : /address|additional (?:cv )?information|personal|contact|phone|email|linkedin|nationality|marital|dependents?|passport|gender|birth|cnic|languages?|interests?|hobbies|references?/i.test(title) ? "personal" : "expertise";
+	const cvSections = readCvSections(draft).filter((section) => section.fields.some((field) => richTextToPlainText(field.value).trim())).flatMap((section) => /^additional (?:cv )?information$/i.test(section.title) ? section.fields.filter((field) => richTextToPlainText(field.value).trim()).map((field) => ({
+		...section,
+		id: `${section.id}-${field.id}`,
+		title: field.label,
+		fields: [field],
+		flat: true
+	})) : [{
+		...section,
+		flat: false
+	}]);
+	const personalExtras = cvSections.filter((section) => section.flat && cvGroup(section.title) === "personal").flatMap((section) => section.fields);
+	for (const field of personalExtras) {
+		const normFieldLabel = normalizePersonalLabel(field.label);
+		if (!personalDetails.some(([label, value]) => {
+			const normExisting = normalizePersonalLabel(label || "");
+			if (normExisting === normFieldLabel && (normExisting === "marital status" || normExisting === "number of dependents" || value?.trim() === field.value.trim())) return true;
+			return false;
+		}) && ![draft.city, draft.address2].some((value) => value?.trim() === field.value.trim())) personalDetails.push([field.label, field.value]);
+	}
+	function renderCvSections(group) {
+		const isCredentialGroup = group === "certifications" || group === "academics";
+		return cvSections.filter((section) => cvGroup(section.title) === group && !(section.flat && group === "personal")).map((section) => /* @__PURE__ */ jsxs("div", {
+			className: `candidate-profile-cv-section candidate-cv-subsection candidate-cv-group-${group}${isCredentialGroup ? " is-credential-subsection" : ""}`,
+			children: [!isCredentialGroup && !section.flat && !/^(?:executive profile|summary|professional summary|profile|core competencies|core technology based competencies|areas of expertise|experience & expertise|creations?\s*(?:&|and)\s*innovations?)$/i.test(section.title) && /* @__PURE__ */ jsx("h3", {
+				className: "candidate-cv-subsection-title",
+				children: section.title
+			}), section.fields.filter((field) => field.value.trim()).map((field) => {
+				if (isCredentialGroup) {
+					if (field.label !== "Details" && !/<(?:ul|ol|li)\b/i.test(field.value)) {
+						const labelYear = /\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] || "";
+						const cleanLabel = field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, "").trim();
+						const plainVal = richTextToPlainText(field.value).trim();
+						if (!/^\s*(?:[•●▪◦*\-]\s*|\d+[.)]\s+)/m.test(plainVal)) {
+							const valYear = !labelYear ? /\|\s*((?:19|20)\d{2})\s*$/.exec(plainVal)?.[1] || "" : "";
+							const cleanVal = (valYear ? plainVal.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, "") : plainVal).replace(/\s+/g, " ").trim();
+							return /* @__PURE__ */ jsx(ProfileCredentialEntry, {
+								title: cleanLabel,
+								detail: cleanVal,
+								year: labelYear || valYear
+							}, field.id);
+						}
+					}
+					if (field.label === "Details" && !/<(?:ul|ol|li)\b/i.test(field.value)) {
+						const lines = richTextToPlainText(field.value).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+						if (lines.length > 0 && lines.every((line) => line.includes("|"))) return /* @__PURE__ */ jsx("div", {
+							className: "candidate-credential-lines",
+							children: lines.map((line, i) => {
+								const parts = line.split(/\s*\|\s*/).filter(Boolean);
+								const last = parts.at(-1) || "";
+								const hasYear = /^(?:year\s+)?(?:19|20)\d{2}$/i.test(last);
+								const year = hasYear ? last : "";
+								const bodyParts = hasYear ? parts.slice(0, -1) : parts;
+								return /* @__PURE__ */ jsx(ProfileCredentialEntry, {
+									title: bodyParts[0] || "",
+									detail: bodyParts.slice(1).join(" · "),
+									year
+								}, `${field.id}-${i}`);
+							})
+						}, field.id);
+					}
+				}
+				return /* @__PURE__ */ jsxs("div", {
+					className: "candidate-resume-extra-field",
+					children: [field.label !== "Details" && /* @__PURE__ */ jsxs("div", {
+						className: "candidate-cv-field-heading",
+						children: [/* @__PURE__ */ jsx("h3", { children: field.label.replace(/\s*\|\s*(?:19|20)\d{2}\s*$/, "") }), /\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)?.[1] && /* @__PURE__ */ jsx("span", { children: formatYearLabel(/\|\s*((?:19|20)\d{2})\s*$/.exec(field.label)[1]) })]
+					}), /* @__PURE__ */ jsx(CvProfileContent, {
+						text: field.value,
+						title: section.title,
+						paragraph: group === "expertise"
+					})]
+				}, field.id);
+			})]
+		}, section.id));
+	}
+	return /* @__PURE__ */ jsxs("section", {
+		className: "candidate-profile-card candidate-profile-resume",
+		"aria-label": "Profile",
+		"data-profile-layout": CANDIDATE_PROFILE_LAYOUT_VERSION,
+		"data-node-id": "709:1119",
+		children: [
+			/* @__PURE__ */ jsxs("header", {
+				className: "candidate-profile-identity",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "candidate-profile-person",
+					children: [photoUrl ? exportMode ? /* @__PURE__ */ jsx("img", {
+						className: "candidate-profile-photo",
+						src: photoUrl,
+						alt: `${name} profile`
+					}) : /* @__PURE__ */ jsx(ProfilePhotoPreview, {
+						src: photoUrl,
+						name
+					}) : /* @__PURE__ */ jsx("div", {
+						className: "candidate-profile-initials",
+						"aria-label": "Profile photo not provided",
+						children: initials
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "candidate-profile-name",
+						children: [
+							/* @__PURE__ */ jsxs("div", {
+								className: "candidate-profile-title-row",
+								children: [/* @__PURE__ */ jsx("h1", { children: name }), !exportMode && !hideActions && /* @__PURE__ */ jsxs("div", {
+									className: "candidate-profile-quick-actions",
+									children: [
+										/* @__PURE__ */ jsx("button", {
+											type: "button",
+											title: downloading ? "Preparing download..." : "Download profile",
+											"aria-label": downloading ? "Preparing download" : "Download profile",
+											disabled: downloading,
+											onClick: () => void download(),
+											children: /* @__PURE__ */ jsx("svg", {
+												width: "18",
+												height: "18",
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: "1.8",
+												strokeLinecap: "round",
+												strokeLinejoin: "round",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx("path", { d: "M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" })
+											})
+										}),
+										headerActions,
+										!readOnly && onEdit && /* @__PURE__ */ jsx("button", {
+											type: "button",
+											title: "Edit profile",
+											"aria-label": "Edit profile",
+											onClick: onEdit,
+											children: /* @__PURE__ */ jsx("svg", {
+												width: "18",
+												height: "18",
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: "1.8",
+												strokeLinecap: "round",
+												strokeLinejoin: "round",
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ jsx("path", { d: "m15 4 5 5M4 20l5-1L21 7a2.1 2.1 0 0 0-5-5L4 14z" })
+											})
+										})
+									]
+								})]
+							}),
+							uniqueHeadline && /* @__PURE__ */ jsx("p", {
+								className: "candidate-profile-headline-tags",
+								children: uniqueHeadline
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "candidate-profile-contact",
+								children: [(phoneText || emailText) && /* @__PURE__ */ jsxs("p", {
+									className: "candidate-profile-contact-line",
+									children: [
+										phoneText && /* @__PURE__ */ jsxs("span", {
+											className: "candidate-profile-contact-item",
+											children: [
+												/* @__PURE__ */ jsx("strong", { children: "Contact:" }),
+												" ",
+												/* @__PURE__ */ jsx("a", {
+													href: `tel:${phoneText.replace(/\s/g, "")}`,
+													children: phoneText
+												})
+											]
+										}),
+										phoneText && emailText && /* @__PURE__ */ jsx("span", {
+											className: "candidate-profile-contact-separator",
+											"aria-hidden": "true",
+											children: "•"
+										}),
+										emailText && /* @__PURE__ */ jsx("a", {
+											href: `mailto:${emailText}`,
+											"aria-label": `Email ${emailText}`,
+											children: emailText
+										})
+									]
+								}), (draft.city?.trim() || draft.address2?.trim()) && /* @__PURE__ */ jsxs("p", {
+									className: "candidate-profile-address-line",
+									children: [draft.city?.trim() && /* @__PURE__ */ jsxs("span", { children: [
+										/* @__PURE__ */ jsx("strong", { children: "Address 1:" }),
+										" ",
+										[draft.country?.trim(), draft.city.trim()].filter(Boolean).join(" · ")
+									] }), draft.address2?.trim() && /* @__PURE__ */ jsxs("span", { children: [
+										/* @__PURE__ */ jsx("strong", { children: "Address 2:" }),
+										" ",
+										[draft.country2?.trim(), draft.address2.trim()].filter(Boolean).join(" · ")
+									] })]
+								})]
+							})
+						]
+					})]
+				}), videoUrl && !exportMode && /* @__PURE__ */ jsx("div", {
+					className: "candidate-profile-header-video",
+					children: /* @__PURE__ */ jsx(ProfileVideoPlayer, {
+						src: videoUrl,
+						label: `${name} profile video`,
+						className: "candidate-profile-video-preview"
+					})
+				})]
+			}),
+			downloadError && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				children: downloadError
+			}),
+			cvSections.some((section) => cvGroup(section.title) === "executive") && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section",
+				"aria-label": "Executive Profile",
+				children: [/* @__PURE__ */ jsx("h2", { children: "Executive Profile" }), renderCvSections("executive")]
+			}),
+			cvSections.some((section) => cvGroup(section.title) === "innovations") && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section",
+				"aria-label": "Creations & Innovations",
+				children: [/* @__PURE__ */ jsx("h2", { children: "Creations & Innovations" }), renderCvSections("innovations")]
+			}),
+			populatedSkills.length > 0 && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section candidate-profile-skillset-sec",
+				"aria-label": "Skill Set",
+				children: [/* @__PURE__ */ jsx("h2", { children: "Skill Set" }), /* @__PURE__ */ jsx("div", {
+					className: "candidate-skillset-list",
+					children: populatedSkills.map((row, index) => {
+						const skillItems = (row[0] || "").split(",").map((item) => item.trim()).filter(Boolean);
+						const tools = row[1]?.trim();
+						const level = row[2]?.trim();
+						const practiced = row[3]?.trim();
+						const company = row[4]?.trim();
+						const metaItems = [
+							...level ? [["Skills Level", level]] : [],
+							...practiced ? [["Years Practiced", practiced]] : [],
+							...tools ? [["Tools", tools]] : [],
+							...company ? [["Companies", company]] : []
+						];
+						return /* @__PURE__ */ jsxs("article", {
+							className: "candidate-skillset-item",
+							children: [skillItems.length > 0 && /* @__PURE__ */ jsx("ul", {
+								className: `candidate-skillset-bullets${skillItems.length === 1 ? " is-single" : ""}`,
+								children: skillItems.map((item, i) => /* @__PURE__ */ jsx("li", { children: item }, i))
+							}), metaItems.length > 0 && /* @__PURE__ */ jsx("p", {
+								className: "candidate-skillset-meta",
+								children: metaItems.map(([label, val], i) => /* @__PURE__ */ jsxs("span", { children: [
+									i > 0 && /* @__PURE__ */ jsxs("span", {
+										className: "candidate-skillset-dot",
+										"aria-hidden": "true",
+										children: [
+											" ",
+											"·",
+											" "
+										]
+									}),
+									/* @__PURE__ */ jsxs("strong", { children: [label, ":"] }),
+									" ",
+									val
+								] }, label))
+							})]
+						}, index);
+					})
+				})]
+			}),
+			cvSections.some((section) => cvGroup(section.title) === "core") && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section candidate-profile-competencies-sec",
+				"aria-label": "Core Competencies",
+				children: [/* @__PURE__ */ jsx("h2", { children: "Core Competencies" }), renderCvSections("core")]
+			}),
+			(populatedExperiences.length > 0 || draft.experienceYears?.trim() || cvSections.some((section) => cvGroup(section.title) === "experience")) && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section candidate-profile-experience",
+				"aria-label": "Professional Experience",
+				children: [
+					/* @__PURE__ */ jsx("h2", { children: "Professional Experience" }),
+					!populatedExperiences.length && draft.experienceYears?.trim() && /* @__PURE__ */ jsxs("p", {
+						className: "candidate-resume-description",
+						children: [
+							/* @__PURE__ */ jsx("strong", { children: "Total experience:" }),
+							" ",
+							draft.experienceYears.trim()
+						]
+					}),
+					populatedExperiences.length ? populatedExperiences.map((row, index) => {
+						const location = [row[7]?.trim(), row[2]?.trim()].filter(Boolean).join(" · ");
+						const city = location ? ` (${location})` : "";
+						const dateRange = [row[3], row[4]].filter(Boolean).join(" – ");
+						const period = row[5]?.trim() ? ` · ${row[5].trim()}` : "";
+						const respHtml = expertise[index]?.[0] || "";
+						const respDetails = expertise[index]?.[1] || "";
+						const hasResp = Boolean(richTextToPlainText(respHtml).trim() || respDetails.trim());
+						return /* @__PURE__ */ jsxs("article", {
+							className: "candidate-resume-job",
+							children: [/* @__PURE__ */ jsxs("div", {
+								className: "candidate-resume-job-heading",
+								children: [/* @__PURE__ */ jsxs("div", {
+									className: "candidate-resume-job-identity",
+									children: [row[0]?.trim() && /* @__PURE__ */ jsx("h3", { children: row[0].trim() }), (row[1]?.trim() || city) && /* @__PURE__ */ jsxs("p", {
+										className: "candidate-resume-job-company",
+										children: [row[1]?.trim(), city]
+									})]
+								}), (dateRange || period) && /* @__PURE__ */ jsxs("div", {
+									className: "candidate-resume-job-dates",
+									children: [/* @__PURE__ */ jsx("span", { children: /^(?:19|20)\d{2}$/.test(dateRange.trim()) ? formatYearLabel(dateRange) : dateRange }), row[5]?.trim() && /* @__PURE__ */ jsx("small", { children: row[5].trim() })]
+								})]
+							}), hasResp && /* @__PURE__ */ jsxs("div", {
+								className: "candidate-resume-description",
+								children: [richTextToPlainText(respHtml).trim() ? /* @__PURE__ */ jsx(RichResponsibilities, { html: respHtml }) : null, respDetails.trim() ? /* @__PURE__ */ jsx("p", { children: respDetails.trim() }) : null]
+							})]
+						}, index);
+					}) : null,
+					renderCvSections("experience")
+				]
+			}),
+			(extraExpertise.length > 0 || cvSections.some((section) => cvGroup(section.title) === "expertise")) && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section candidate-profile-expertise",
+				"aria-label": "Areas of Expertise",
+				children: [
+					/* @__PURE__ */ jsx("h2", { children: "Areas of Expertise" }),
+					extraExpertise.map((row, index) => /* @__PURE__ */ jsxs("div", {
+						className: "candidate-resume-extra-field",
+						children: [richTextToPlainText(row[0] || "").trim() ? /* @__PURE__ */ jsx(RichResponsibilities, { html: row[0] }) : null, row[1]?.trim() ? /* @__PURE__ */ jsx("p", { children: row[1].trim() }) : null]
+					}, index)),
+					renderCvSections("expertise")
+				]
+			}),
+			/* @__PURE__ */ jsx(ProfileAcademics, {
+				rows: academics,
+				extraContent: cvSections.some((section) => cvGroup(section.title) === "academics") ? renderCvSections("academics") : void 0
+			}),
+			/* @__PURE__ */ jsx(ProfileCertifications, {
+				rows: certifications,
+				extraContent: cvSections.some((section) => cvGroup(section.title) === "certifications") ? renderCvSections("certifications") : void 0
+			}),
+			(personalDetails.length > 0 || cvSections.some((section) => !section.flat && cvGroup(section.title) === "personal")) && /* @__PURE__ */ jsxs("section", {
+				className: "candidate-profile-section candidate-profile-personal",
+				"aria-label": "Personal Details",
+				children: [
+					/* @__PURE__ */ jsx("h2", { children: "Personal Details" }),
+					personalDetails.length > 0 && /* @__PURE__ */ jsx("dl", { children: personalDetails.map(([label, value]) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: label }), /* @__PURE__ */ jsx("dd", { children: shown(value) })] }, label)) }),
+					renderCvSections("personal")
+				]
+			})
+		]
+	});
+}
+// src/job-portal/candidate-profile-record.ts
+/** Adapt only information already returned for this viewer; never use another account's cache. */
+function candidateProfileFromRecord(candidate) {
+	return {
+		draft: {
+			fullName: candidate.fullName || "",
+			email: candidate.email || "",
+			contact: candidate.contact || "",
+			city: candidate.city || "",
+			country: candidate.country || "",
+			address2: candidate.address2 || "",
+			country2: candidate.country2 || "",
+			contactCountry: candidate.contactCountry || "",
+			cvSections: candidate.cvSections || "",
+			license: candidate.license || "",
+			gender: candidate.gender || "",
+			dob: candidate.dob || "",
+			age: candidate.age || "",
+			cnic: candidate.cnic || "",
+			maritalStatus: candidate.maritalStatus || "",
+			dependents: candidate.dependents || "",
+			headline: candidate.headline === "Candidate" ? "" : candidate.headline || "",
+			sector: candidate.sector || "",
+			experienceYears: candidate.experienceYears || ""
+		},
+		photoUrl: candidate.photoUrl || "",
+		videoUrl: candidate.videoUrl,
+		academics: candidate.academics.length ? candidate.academics : candidate.educationLevel?.trim() ? [[
+			candidate.educationLevel,
+			"",
+			"",
+			""
+		]] : [],
+		certifications: candidate.certifications,
+		professions: candidate.professions,
+		experiences: candidate.experiences,
+		expertise: candidate.expertise,
+		skills: candidate.skills,
+		readOnly: true,
+		hideActions: true
+	};
+}
+// src/job-portal/CandidatePreviewSheet.tsx
+function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
+	const [candidate, setCandidate] = useState(initialCandidate);
+	useEffect(() => {
+		setCandidate(initialCandidate);
+		const controller = new AbortController();
+		loadCandidateDirectoryProfile(initialCandidate.id, controller.signal).then((fresh) => {
+			if (fresh && !controller.signal.aborted) setCandidate(fresh);
+		}).catch(() => {});
+		return () => controller.abort();
+	}, [initialCandidate]);
+	const sheet = useRef(null);
+	const [status, setStatus] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [composer, setComposer] = useState(false);
+	const [message, setMessage] = useState("");
+	const [thread, setThread] = useState("");
+	useEffect(() => {
+		const previous = document.activeElement;
+		const overflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		sheet.current?.focus();
+		const key = (event) => {
+			if (event.key === "Escape") onClose();
+			if (event.key !== "Tab") return;
+			const items = Array.from(sheet.current?.querySelectorAll("button:not(:disabled),a[href],textarea,input") || []).filter((item) => item.getClientRects().length);
+			const first = items[0], last = items[items.length - 1];
+			if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet.current)) {
+				event.preventDefault();
+				last?.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first?.focus();
+			}
+		};
+		window.addEventListener("keydown", key);
+		return () => {
+			document.body.style.overflow = overflow;
+			window.removeEventListener("keydown", key);
+			previous?.focus();
+		};
+	}, [candidate.id]);
+	async function send() {
+		setBusy(true);
+		setStatus("");
+		try {
+			const { startEmployeeConversation } = await import("./assets/direct-messages-m8cQIxBI.js");
+			const id = await startEmployeeConversation(candidate.id, message);
+			setThread(id);
+			setMessage("");
+			setComposer(false);
+			setStatus("Message sent. Continue the conversation in your portal inbox.");
+		} catch (error) {
+			setStatus(error instanceof Error ? error.message : "Message could not be sent.");
+		} finally {
+			setBusy(false);
+		}
+	}
+	return createPortal(/* @__PURE__ */ jsx("div", {
+		className: "employee-profile-backdrop",
+		onClick: (event) => {
+			if (event.target === event.currentTarget) onClose();
+		},
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "employee-profile-modal directory-profile-preview",
+			ref: sheet,
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-labelledby": "employee-profile-title",
+			tabIndex: -1,
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "employee-profile-toolbar",
+					children: [/* @__PURE__ */ jsx("span", {
+						id: "employee-profile-title",
+						children: "Employee profile"
+					}), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Close employee profile",
+						children: "×"
+					})]
+				}),
+				status && /* @__PURE__ */ jsx("p", {
+					className: "employee-profile-notice",
+					role: "status",
+					children: status
+				}),
+				thread && /* @__PURE__ */ jsx("a", {
+					className: "employee-inbox-link",
+					href: `/employer-dashboard?tab=messages&conversation=${encodeURIComponent(thread)}`,
+					children: "Open portal messages →"
+				}),
+				composer && /* @__PURE__ */ jsxs("form", {
+					className: "employee-message-composer",
+					onSubmit: (event) => {
+						event.preventDefault();
+						send();
+					},
+					children: [
+						/* @__PURE__ */ jsxs("label", {
+							htmlFor: "employee-message",
+							children: ["Message to ", candidate.fullName]
+						}),
+						/* @__PURE__ */ jsx("textarea", {
+							id: "employee-message",
+							value: message,
+							onChange: (event) => setMessage(event.target.value),
+							maxLength: 5e3,
+							required: true,
+							autoFocus: true,
+							placeholder: "Introduce yourself and the opportunity..."
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "submit",
+							disabled: busy || !message.trim(),
+							children: busy ? "Sending..." : "Send Message"
+						})
+					]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "employee-profile-document approved-profile-layout",
+					children: /* @__PURE__ */ jsx(CandidateProfile, {
+						...candidateProfileFromRecord(candidate),
+						hideActions: false,
+						headerActions: /* @__PURE__ */ jsx("button", {
+							type: "button",
+							title: "Message candidate",
+							"aria-label": "Message candidate",
+							"aria-expanded": composer,
+							onClick: () => {
+								setComposer((value) => !value);
+								setStatus("");
+							},
+							children: /* @__PURE__ */ jsx("svg", {
+								width: "18",
+								height: "18",
+								viewBox: "0 0 24 24",
+								fill: "none",
+								stroke: "currentColor",
+								strokeWidth: "1.8",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ jsx("path", { d: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z" })
+							})
+						})
+					})
+				})
+			]
+		})
+	}), document.body);
+}
+// src/job-portal/HomeCandidatePanels.tsx
+function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpenJob }) {
+	const [records, setRecords] = useState([]);
+	const [status, setStatus] = useState("loading");
+	const [selected, setSelected] = useState(null);
+	const [attempt, setAttempt] = useState(0);
+	const [shuffleSeed] = useState(() => Math.random().toString(36));
+	useEffect(() => {
+		const controller = new AbortController();
+		const { signal } = controller;
+		async function load() {
+			setStatus("loading");
+			try {
+				const { data: { session } } = await supabase.auth.getSession();
+				if (signal.aborted) return;
+				if (!session?.user && !hasStoredAuthSession()) {
+					setRecords([]);
+					setStatus("restricted");
+					return;
+				}
+				const jobs = await loadEmployerJobs();
+				if (signal.aborted) return;
+				if (!jobs.length) {
+					setRecords([]);
+					setStatus("restricted");
+					return;
+				}
+				const cached = readCachedEmployeeDirectory();
+				setRecords(cached);
+				if (cached.length) setStatus("ready");
+				const rows = await listCandidateDirectory(signal, (page) => {
+					if (!signal.aborted) {
+						setRecords(page);
+						setStatus("ready");
+					}
+				});
+				if (!signal.aborted) {
+					setRecords(rows);
+					cacheEmployeeDirectory(rows);
+					setStatus("ready");
+				}
+			} catch {
+				if (!signal.aborted) setStatus("error");
+			}
+		}
+		load();
+		const refresh = () => setAttempt((value) => value + 1);
+		window.addEventListener(CANDIDATES_EVENT, refresh);
+		window.addEventListener("hrwala-auth-changed", refresh);
+		window.addEventListener("online", refresh);
+		const { data: auth } = supabase.auth.onAuthStateChange((event) => {
+			if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+			setRecords([]);
+			setSelected(null);
+			refresh();
+		});
+		return () => {
+			controller.abort();
+			auth.subscription.unsubscribe();
+			window.removeEventListener(CANDIDATES_EVENT, refresh);
+			window.removeEventListener("hrwala-auth-changed", refresh);
+			window.removeEventListener("online", refresh);
+		};
+	}, [attempt]);
+	const complete = useMemo(() => shuffleListings(records.filter((candidate) => candidate.profileComplete === true), shuffleSeed), [records, shuffleSeed]);
+	function jobPanel(title, category) {
+		const rows = jobs.filter((job) => matchesJobCollection(job, category));
+		return /* @__PURE__ */ jsxs("section", {
+			className: "jp-home-candidate-panel",
+			"aria-label": title,
+			children: [
+				/* @__PURE__ */ jsx("h2", { children: /* @__PURE__ */ jsx("span", { children: title }) }),
+				/* @__PURE__ */ jsxs("div", {
+					className: "jp-home-candidate-list",
+					children: [rows.slice(0, 3).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+						job,
+						onOpen: onOpenJob
+					}, job.id)), !rows.length && /* @__PURE__ */ jsx("div", {
+						className: "jp-home-candidate-empty",
+						role: "status",
+						children: jobsLoading ? "Loading opportunities..." : jobsError ? "Opportunities could not be loaded. Please try again shortly." : collectionEmptyMessage(category)
+					})]
+				}),
+				/* @__PURE__ */ jsx("a", {
+					className: "jp-view-all",
+					href: `/jobs?category=${category}`,
+					children: "View all →"
+				})
+			]
+		}, category);
+	}
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("section", {
+		className: "jp-home-candidate-panels",
+		"aria-label": "Explore opportunities and candidates",
+		children: [
+			jobPanel("Jobs for Females", "females"),
+			jobPanel("Internship Opportunities", "internships"),
+			/* @__PURE__ */ jsxs("section", {
+				className: "jp-home-candidate-panel",
+				"aria-label": "Featured Candidates",
+				children: [
+					/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Featured" }), " Candidates"] }),
+					/* @__PURE__ */ jsxs("div", {
+						className: "jp-home-candidate-list",
+						children: [complete.slice(0, 3).map((candidate) => /* @__PURE__ */ jsx(CandidateDirectoryCard, {
+							candidate,
+							featured: true,
+							onOpen: setSelected
+						}, candidate.id)), !complete.length && /* @__PURE__ */ jsxs("div", {
+							className: "jp-home-candidate-empty",
+							role: "status",
+							children: [status === "loading" ? "Loading candidates..." : status === "restricted" ? "Sign in with an employer account with a posted job to explore candidates." : status === "error" ? "Candidates could not be loaded." : "No candidate profiles are available at the moment. Please check back soon.", status === "error" && /* @__PURE__ */ jsx("button", {
+								type: "button",
+								onClick: () => setAttempt((value) => value + 1),
+								children: "Try again"
+							})]
+						})]
+					}),
+					/* @__PURE__ */ jsx("a", {
+						className: "jp-view-all",
+						href: "/candidates?featured=1",
+						children: "View all →"
+					})
+				]
+			})
+		]
+	}), selected && /* @__PURE__ */ jsx(CandidatePreviewSheet, {
+		candidate: selected,
+		onClose: () => setSelected(null)
+	})] });
 }
 // src/job-portal/CitySelect.tsx
 function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
@@ -12299,45 +13883,25 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		city: ""
 	});
 	const [tab, setTab] = useState("Role"), [browse, setBrowse] = useState(null), [searched, setSearched] = useState(false);
-	const tabsRef = useRef(null);
-	const tabIndicatorRef = useRef(null);
-	useLayoutEffect(() => {
-		const tabs = tabsRef.current;
-		const indicator = tabIndicatorRef.current;
-		if (!tabs || !indicator) return;
-		const updateIndicator = () => {
-			const selected = tabs.querySelector("button[aria-selected=\"true\"]");
-			if (!selected) return;
-			indicator.style.width = `${selected.offsetWidth}px`;
-			indicator.style.height = `${selected.offsetHeight}px`;
-			indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
-			indicator.style.visibility = "visible";
-		};
-		updateIndicator();
-		const observer = new ResizeObserver(updateIndicator);
-		observer.observe(tabs);
-		window.addEventListener("resize", updateIndicator);
-		return () => {
-			observer.disconnect();
-			window.removeEventListener("resize", updateIndicator);
-		};
-	}, [tab]);
 	const [modal, setModal] = useState(null);
 	const [email, setEmail] = useState(""), [newsletterBusy, setNewsletterBusy] = useState(false), [newsletterStatus, setNewsletterStatus] = useState("");
 	const results = useRef(null), queryInput = useRef(null);
 	const { mobile, install } = useInstallApp();
 	const [viewportSize, setViewportSize] = useState(() => ({
 		pageWidth: typeof document === "undefined" ? 1440 : document.documentElement.clientWidth,
-		viewportWidth: typeof window === "undefined" ? 1440 : window.innerWidth
+		viewportWidth: typeof window === "undefined" ? 1440 : window.innerWidth,
+		viewportHeight: typeof window === "undefined" ? 1e3 : window.innerHeight
 	}));
-	const { pageWidth, viewportWidth } = viewportSize;
+	const { pageWidth, viewportWidth, viewportHeight } = viewportSize;
+	const heroScale = viewportWidth >= 1024 ? Math.min(1, Math.max(.6, (viewportHeight / (pageWidth / 1440) - 210) / 586)) : 1;
 	useLayoutEffect(() => {
 		const updateWidth = () => {
 			const next = {
 				pageWidth: document.documentElement.clientWidth,
-				viewportWidth: window.innerWidth
+				viewportWidth: window.innerWidth,
+				viewportHeight: window.innerHeight
 			};
-			setViewportSize((current) => current.pageWidth === next.pageWidth && current.viewportWidth === next.viewportWidth ? current : next);
+			setViewportSize((current) => current.pageWidth === next.pageWidth && current.viewportWidth === next.viewportWidth && current.viewportHeight === next.viewportHeight ? current : next);
 		};
 		const observer = new ResizeObserver(updateWidth);
 		observer.observe(document.documentElement);
@@ -12422,20 +13986,47 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		interestOwner,
 		interestVersion
 	]);
-	const browseItems = useMemo(() => tab === "City" ? pakistanCities : tab === "Company" ? [...new Set(jobs.map((job) => job.company))] : tab === "Role" ? roleTitles : tab === "Sector" ? sectors : tab === "Job Type" ? [
-		"Full-time",
-		"Part-time",
-		"Contract",
-		"Freelance",
-		"Internship",
-		"Remote"
-	] : [
-		"Fresh Graduate",
-		"Entry Level",
-		"Mid Level",
-		"Senior Level",
-		"Management"
-	], [tab, jobs]);
+	const topJobCards = topJobs.filter((_, index) => index % 4 < 2);
+	const featuredJobCards = topJobs.filter((_, index) => index % 4 >= 2);
+	const browseItems = useMemo(() => {
+		if (tab === "City") return [
+			"Karachi",
+			"Lahore",
+			"Islamabad",
+			"Rawalpindi",
+			"Faisalabad",
+			"Multan",
+			"Peshawar",
+			"Quetta",
+			"Gujranwala",
+			"Sialkot",
+			"Hyderabad",
+			"Bahawalpur"
+		];
+		if (tab === "Company") return [...new Set(jobs.map((job) => job.company).filter(Boolean))].slice(0, 12);
+		if (tab === "Sector") return sectors.slice(0, 12);
+		const mainRoles = /* @__PURE__ */ new Set([
+			"Accounts Officer",
+			"Admin Officer",
+			"Executive Chef",
+			"Finance Officer",
+			"Graphic Designer",
+			"HR Executive",
+			"IT Officer",
+			"Manager Operations",
+			"Marketing Executive",
+			"Restaurant Manager",
+			"Sales Executive",
+			"Software Engineer"
+		]);
+		return roleTitles.filter((role) => mainRoles.has(role));
+	}, [tab, jobs]);
+	const moreLabel = {
+		Role: "roles",
+		City: "cities",
+		Company: "companies",
+		Sector: "sectors"
+	}[tab] || "jobs";
 	function scrollResults() {
 		requestAnimationFrame(() => results.current?.scrollIntoView({
 			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -12517,14 +14108,17 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 			message
 		});
 	}
-	function showAll() {
-		history.pushState({}, "", `/jobs?q=${encodeURIComponent(search.query)}&city=${encodeURIComponent(search.city)}`);
+	function showAll(featured = false) {
+		history.pushState({}, "", featured ? "/jobs?featured=1" : "/jobs");
 		window.dispatchEvent(new PopStateEvent("popstate"));
 		window.scrollTo(0, 0);
 	}
 	return /* @__PURE__ */ jsxs("div", {
 		className: "jp-page",
-		style: { zoom: viewportWidth >= 768 ? pageWidth / 1440 : void 0 },
+		style: {
+			zoom: viewportWidth >= 768 ? pageWidth / 1440 : void 0,
+			"--jp-hero-scale": heroScale
+		},
 		children: [
 			/* @__PURE__ */ jsx("a", {
 				className: "jp-skip",
@@ -12684,116 +14278,129 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						})
 					})]
 				}),
-				/* @__PURE__ */ jsxs("section", {
+				/* @__PURE__ */ jsx("section", {
 					className: "jp-browse",
 					"aria-labelledby": "jp-browse-title",
-					children: [/* @__PURE__ */ jsxs("h2", {
-						id: "jp-browse-title",
-						children: [/* @__PURE__ */ jsx("span", { children: "Browse" }), " Jobs"]
-					}), /* @__PURE__ */ jsxs("div", {
+					children: /* @__PURE__ */ jsxs("div", {
 						className: "jp-browse-layout",
-						children: [
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-tabs",
-								role: "tablist",
-								"aria-label": "Browse jobs by",
-								ref: tabsRef,
-								children: [/* @__PURE__ */ jsx("span", {
-									ref: tabIndicatorRef,
-									className: "jp-tabs-indicator",
-									"aria-hidden": "true"
-								}), [
-									"Role",
-									"City",
-									"Company",
-									"Sector",
-									"Job Type",
-									"Experience"
-								].map((t) => /* @__PURE__ */ jsx("button", {
-									id: `jp-tab-${t.replace(" ", "-")}`,
-									type: "button",
-									role: "tab",
-									"aria-selected": tab === t,
-									"aria-controls": "jp-browse-panel",
-									onClick: () => setTab(t),
-									onKeyDown: (e) => {
-										if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
-											e.preventDefault();
-											const buttons = Array.from(e.currentTarget.parentElement.querySelectorAll("button"));
-											const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
-											const next = buttons[(buttons.indexOf(e.currentTarget) + step + buttons.length) % buttons.length];
-											next.focus();
-											next.click();
-										}
-									},
-									children: t
-								}, t))]
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-browse-panel",
-								id: "jp-browse-panel",
-								role: "tabpanel",
-								"aria-labelledby": `jp-tab-${tab.replace(" ", "-")}`,
-								children: [/* @__PURE__ */ jsxs("h3", {
-									className: "jp-browse-enter",
-									children: ["Select ", tab]
-								}, `title-${tab}`), /* @__PURE__ */ jsx("div", {
-									className: "jp-browse-options jp-browse-enter",
-									children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
-										href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
-										onClick: (event) => {
-											if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-												event.preventDefault();
-												browseSearch(item);
+						children: [/* @__PURE__ */ jsxs("div", {
+							className: "jp-browse-categories",
+							children: [
+								/* @__PURE__ */ jsxs("h2", {
+									id: "jp-browse-title",
+									className: "jp-browse-panel-title",
+									children: [/* @__PURE__ */ jsx("span", { children: "Browse" }), " Jobs"]
+								}),
+								/* @__PURE__ */ jsx("div", {
+									className: "jp-tabs",
+									role: "tablist",
+									"aria-label": "Browse jobs by",
+									children: [
+										"Role",
+										"City",
+										"Company",
+										"Sector"
+									].map((t) => /* @__PURE__ */ jsx("button", {
+										id: `jp-tab-${t.replace(" ", "-")}`,
+										type: "button",
+										role: "tab",
+										"aria-selected": tab === t,
+										"aria-controls": "jp-browse-panel",
+										onClick: () => setTab(t),
+										onKeyDown: (e) => {
+											if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
+												e.preventDefault();
+												const buttons = Array.from(e.currentTarget.parentElement.querySelectorAll("button"));
+												const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+												const next = buttons[(buttons.indexOf(e.currentTarget) + step + buttons.length) % buttons.length];
+												next.focus();
+												next.click();
 											}
 										},
-										children: item
-									}, item))
-								}, tab)]
-							}),
-							/* @__PURE__ */ jsxs("aside", {
-								className: "jp-employers",
-								children: [/* @__PURE__ */ jsx("h3", { children: "Top Employers" }), /* @__PURE__ */ jsxs("div", {
-									className: "jp-employer-grid",
+										children: t
+									}, t))
+								}),
+								/* @__PURE__ */ jsxs("div", {
+									className: "jp-browse-panel",
+									id: "jp-browse-panel",
+									role: "tabpanel",
+									"aria-labelledby": `jp-tab-${tab.replace(" ", "-")}`,
 									children: [/* @__PURE__ */ jsx("div", {
-										className: "jp-employer-set jp-employer-set-first",
-										children: employerFiles.map((n, i) => /* @__PURE__ */ jsx(EmployerLogo, {
-											name: employerNames[i],
-											image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`),
-											onBrowse: () => {
-												setQuery(employerNames[i]);
-												setSearch({
-													query: employerNames[i],
-													city: ""
-												});
-												setCity("");
-												setBrowse(null);
-												setSearched(true);
-												scrollResults();
-											}
-										}, n))
-									}), /* @__PURE__ */ jsx("div", {
-										className: "jp-employer-set jp-employer-set-second",
-										children: otherEmployers.map((employer) => /* @__PURE__ */ jsx(EmployerLogo, {
-											name: employer.name,
-											image: employer.image,
-											onBrowse: () => {
-												setQuery(employer.name);
-												setSearch({
-													query: employer.name,
-													city: ""
-												});
-												setCity("");
-												setBrowse(null);
-												setSearched(true);
-												scrollResults();
-											}
-										}, employer.name))
+										className: "jp-browse-options jp-browse-enter",
+										children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
+											title: item,
+											href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
+											onClick: (event) => {
+												if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+													event.preventDefault();
+													browseSearch(item);
+												}
+											},
+											children: /* @__PURE__ */ jsx("span", {
+												className: "jp-browse-label",
+												children: item
+											})
+										}, item))
+									}, tab), /* @__PURE__ */ jsxs("a", {
+										className: "jp-browse-more",
+										href: "/jobs",
+										children: [
+											"See more ",
+											moreLabel,
+											" ",
+											/* @__PURE__ */ jsx("span", {
+												"aria-hidden": "true",
+												children: "→"
+											})
+										]
 									})]
+								})
+							]
+						}), /* @__PURE__ */ jsxs("aside", {
+							className: "jp-employers",
+							children: [/* @__PURE__ */ jsxs("h2", {
+								className: "jp-browse-panel-title",
+								children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Companies"]
+							}), /* @__PURE__ */ jsxs("div", {
+								className: "jp-employer-grid",
+								children: [/* @__PURE__ */ jsx("div", {
+									className: "jp-employer-set jp-employer-set-first",
+									children: employerFiles.map((n, i) => /* @__PURE__ */ jsx(EmployerLogo, {
+										name: employerNames[i],
+										image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`),
+										onBrowse: () => {
+											setQuery(employerNames[i]);
+											setSearch({
+												query: employerNames[i],
+												city: ""
+											});
+											setCity("");
+											setBrowse(null);
+											setSearched(true);
+											scrollResults();
+										}
+									}, n))
+								}), /* @__PURE__ */ jsx("div", {
+									className: "jp-employer-set jp-employer-set-second",
+									children: otherEmployers.map((employer) => /* @__PURE__ */ jsx(EmployerLogo, {
+										name: employer.name,
+										image: employer.image,
+										onBrowse: () => {
+											setQuery(employer.name);
+											setSearch({
+												query: employer.name,
+												city: ""
+											});
+											setCity("");
+											setBrowse(null);
+											setSearched(true);
+											scrollResults();
+										}
+									}, employer.name))
 								})]
-							})
-						]
-					})]
+							})]
+						})]
+					})
 				}),
 				/* @__PURE__ */ jsxs("section", {
 					className: "jp-results",
@@ -12825,9 +14432,9 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 								})
 							]
 						}),
-						/* @__PURE__ */ jsx("div", {
+						/* @__PURE__ */ jsxs("div", {
 							className: "jp-job-panels",
-							children: /* @__PURE__ */ jsxs("section", {
+							children: [/* @__PURE__ */ jsxs("section", {
 								className: "jp-job-panel",
 								"aria-label": "Top jobs",
 								id: "jp-top-jobs",
@@ -12835,8 +14442,11 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Jobs"] }),
 									/* @__PURE__ */ jsx("div", {
 										className: "jp-job-grid",
-										children: topJobs.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-											job,
+										children: topJobCards.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+											job: {
+												...job,
+												featured: false
+											},
 											onOpen: (j) => setModal({
 												kind: "job",
 												job: j
@@ -12846,13 +14456,48 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 									/* @__PURE__ */ jsx("button", {
 										type: "button",
 										className: "jp-view-all",
-										onClick: showAll,
+										onClick: () => showAll(),
 										children: "View all →"
 									})
 								]
-							})
+							}), /* @__PURE__ */ jsxs("section", {
+								className: "jp-job-panel",
+								"aria-label": "Featured jobs",
+								id: "jp-featured-jobs",
+								children: [
+									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Featured" }), " Jobs"] }),
+									/* @__PURE__ */ jsx("div", {
+										className: "jp-job-grid",
+										children: featuredJobCards.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
+											job: {
+												...job,
+												featured: true
+											},
+											onOpen: (j) => setModal({
+												kind: "job",
+												job: j
+											})
+										}, job.id))
+									}),
+									/* @__PURE__ */ jsx("button", {
+										type: "button",
+										className: "jp-view-all",
+										onClick: () => showAll(true),
+										children: "View all →"
+									})
+								]
+							})]
 						})
 					]
+				}),
+				/* @__PURE__ */ jsx(HomeCandidatePanels, {
+					jobs,
+					jobsLoading: loading,
+					jobsError: loadError,
+					onOpenJob: (job) => setModal({
+						kind: "job",
+						job
+					})
 				}),
 				/* @__PURE__ */ jsxs("section", {
 					className: "jp-employees",
@@ -13156,6 +14801,136 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		]
 	});
 }
+// src/job-portal/useJobCardMotion.ts
+/** Each visible job grid owns its row sequence; card transforms cannot cancel its trigger. */
+function useJobCardMotion(rootRef) {
+	useEffect(() => {
+		const root = rootRef.current;
+		if (!root || !window.IntersectionObserver) return;
+		const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const selector = ".jp-job-grid, .all-jobs-grid";
+		const states = /* @__PURE__ */ new Map();
+		const moving = /* @__PURE__ */ new Set();
+		const clearCard = (card) => {
+			card.classList.remove("job-row-sliding");
+			card.style.removeProperty("--job-row-shift");
+			moving.delete(card);
+		};
+		const clearMotion = () => {
+			for (const card of Array.from(moving)) clearCard(card);
+		};
+		const popupOpen = () => Array.from(document.querySelectorAll("[aria-modal=\"true\"], dialog[open]")).some((dialog) => !dialog.hidden && dialog.getClientRects().length > 0);
+		const schedule = (grid, delay = 100) => {
+			const state = states.get(grid);
+			if (state?.active && state.timer === null && !document.hidden && !preference.matches) state.timer = setTimeout(() => tick(grid), delay);
+		};
+		const tick = (grid) => {
+			const state = states.get(grid);
+			if (!state) return;
+			state.timer = null;
+			if (!state.active || document.hidden || preference.matches) return;
+			const groups = /* @__PURE__ */ new Map();
+			for (const card of Array.from(grid.children)) {
+				if (!(card instanceof HTMLElement) || !card.matches(".public-job-card, a")) continue;
+				const top = Math.round(card.offsetTop);
+				const row = groups.get(top) || [];
+				row.push(card);
+				groups.set(top, row);
+			}
+			const rows = Array.from(groups.entries()).sort(([a], [b]) => a - b).map(([, cards], index) => ({
+				cards,
+				index
+			})).filter(({ cards }) => cards.some((card) => {
+				const rect = card.getBoundingClientRect();
+				return rect.bottom > 0 && rect.top < window.innerHeight;
+			}));
+			let animated = false;
+			if (rows.length && !popupOpen()) {
+				const row = rows.find((item) => item.index >= state.next) || rows[0];
+				clearMotion();
+				for (const card of row.cards) {
+					if (card.matches(":focus-within")) continue;
+					card.style.setProperty("--job-row-shift", row.index % 2 === 0 ? "-80px" : "80px");
+					card.offsetWidth;
+					card.classList.add("job-row-sliding");
+					moving.add(card);
+					animated = true;
+				}
+				state.next = row.index + 1;
+			}
+			schedule(grid, animated ? 3850 : 3e3);
+		};
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				const grid = entry.target;
+				const state = states.get(grid);
+				if (!state) continue;
+				state.active = entry.isIntersecting;
+				if (state.active) schedule(grid);
+				else {
+					if (state.timer !== null) clearTimeout(state.timer);
+					state.timer = null;
+					state.next = 0;
+					for (const card of Array.from(moving)) if (grid.contains(card)) clearCard(card);
+				}
+			}
+		}, { threshold: 0 });
+		const sync = () => {
+			const grids = new Set(root.querySelectorAll(selector));
+			for (const [grid, state] of states) if (!grids.has(grid)) {
+				if (state.timer !== null) clearTimeout(state.timer);
+				observer.unobserve(grid);
+				states.delete(grid);
+			}
+			for (const grid of grids) if (!states.has(grid)) {
+				states.set(grid, {
+					active: false,
+					next: 0,
+					timer: null
+				});
+				observer.observe(grid);
+			}
+		};
+		const pause = (event) => {
+			const card = event.target instanceof Element ? event.target.closest(".job-row-sliding") : null;
+			if (card) clearCard(card);
+		};
+		const finished = (event) => {
+			if (event.target instanceof HTMLElement && event.target.classList.contains("job-row-sliding")) clearCard(event.target);
+		};
+		const resume = () => {
+			if (document.hidden || preference.matches) {
+				clearMotion();
+				for (const state of states.values()) {
+					if (state.timer !== null) clearTimeout(state.timer);
+					state.timer = null;
+				}
+			} else for (const grid of states.keys()) schedule(grid);
+		};
+		sync();
+		const mutations = new MutationObserver(sync);
+		mutations.observe(root, {
+			childList: true,
+			subtree: true
+		});
+		root.addEventListener("animationend", finished);
+		root.addEventListener("pointerover", pause);
+		root.addEventListener("focusin", pause);
+		document.addEventListener("visibilitychange", resume);
+		preference.addEventListener("change", resume);
+		return () => {
+			for (const state of states.values()) if (state.timer !== null) clearTimeout(state.timer);
+			clearMotion();
+			observer.disconnect();
+			mutations.disconnect();
+			root.removeEventListener("animationend", finished);
+			root.removeEventListener("pointerover", pause);
+			root.removeEventListener("focusin", pause);
+			document.removeEventListener("visibilitychange", resume);
+			preference.removeEventListener("change", resume);
+		};
+	}, [rootRef]);
+}
 // src/job-portal/AtsFilters.tsx
 function AtsFilters({ fields, coreFields, qualificationFields, keywords = "", activeCount, onKeywordsChange, onApply, onClear }) {
 	return /* @__PURE__ */ jsxs("aside", {
@@ -13254,10 +15029,15 @@ function matchesSalary(range, band) {
 }
 function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), sharedJobId = "" }) {
 	const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
+	const collection = readJobCollection(params);
+	const featuredView = params.get("featured") === "1";
+	const [shuffleSeed] = useState(() => Math.random().toString(36));
 	const [jobs, setJobs] = useState(initialJobs), [companyLogos, setCompanyLogos] = useState({}), [loading, setLoading] = useState(false), [error, setError] = useState(""), [selected, setSelected] = useState(null);
 	const hasJobsRef = useRef(jobs.length > 0);
 	const openedFromCard = useRef(false);
 	const sponsoredPaused = useRef(false);
+	const motionRoot = useRef(null);
+	useJobCardMotion(motionRoot);
 	hasJobsRef.current = jobs.length > 0;
 	const [query, setQuery] = useState(params.get("q") || ""), [city, setCity] = useState(params.get("city") || initialCity), [search, setSearch] = useState({
 		query,
@@ -13318,18 +15098,28 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 			if (alphabetQuery) return text.startsWith(queryText);
 			return text.startsWith(queryText) || text.includes(` ${queryText}`);
 		};
-		const titleResults = jobs.filter((job) => matches(job.title));
-		return (alphabetQuery || titleResults.length ? titleResults : jobs.filter((job) => matches(job.company))).filter((job) => {
+		const collectionJobs = jobs.filter((job) => matchesJobCollection(job, collection));
+		const titleResults = collectionJobs.filter((job) => matches(job.title));
+		const results = (alphabetQuery || titleResults.length ? titleResults : collectionJobs.filter((job) => matches(job.company))).filter((job) => {
 			const r = job.record;
 			const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
 			return has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(job.type, applied.jobType) && matchesSalary(r?.salaryRange, applied.salary);
 		});
+		return featuredView ? shuffleListings(results, shuffleSeed) : results;
 	}, [
 		jobs,
 		search,
-		applied
+		applied,
+		collection,
+		featuredView,
+		shuffleSeed
 	]);
-	useEffect(() => setVisible(24), [search, applied]);
+	useEffect(() => setVisible(24), [
+		search,
+		applied,
+		collection,
+		featuredView
+	]);
 	useEffect(() => {
 		const node = document.getElementById("jobs-more");
 		if (!node) return;
@@ -13437,6 +15227,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 	};
 	return /* @__PURE__ */ jsxs("div", {
 		className: "all-jobs-page jobs-scroll-layout",
+		ref: motionRoot,
 		children: [
 			/* @__PURE__ */ jsx(PublicPageHeader, {}),
 			/* @__PURE__ */ jsxs("main", {
@@ -13503,6 +15294,7 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 							className: "all-jobs-results",
 							"aria-label": "All jobs",
 							children: [
+								(collection || featuredView) && /* @__PURE__ */ jsx("h2", { children: collection === "females" ? "Jobs for Females" : collection === "internships" ? "Internship Opportunities" : "Featured Jobs" }),
 								loading && /* @__PURE__ */ jsx("p", {
 									role: "status",
 									children: "Loading jobs..."
@@ -13519,13 +15311,14 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 									className: "all-jobs-grid",
 									children: filtered.slice(0, visible).map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
 										job,
+										forceFeatured: featuredView,
 										onOpen: openJob,
 										companyLogo: companyLogos[job.company.trim().toLowerCase()]
 									}, job.id))
 								}),
 								!loading && !error && !filtered.length && /* @__PURE__ */ jsx("p", {
 									className: "jobs-empty",
-									children: jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
+									children: collection && !search.query && !search.city && !Object.values(applied).some(Boolean) ? collectionEmptyMessage(collection) : jobs.length ? "No jobs match your search. Try clearing the filters." : "No open jobs yet. New employer postings will appear here."
 								}),
 								visible < filtered.length && /* @__PURE__ */ jsx("button", {
 									id: "jobs-more",
@@ -14626,7 +16419,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				}), Promise.all([
 					import("./assets/cv-profile-parser-BmS-94IZ.js"),
 					import("./assets/cv-executive-profile-Dbyt3zEQ.js"),
-					import("./assets/cv-extra-sections-D24-STuV.js"),
+					Promise.resolve().then(() => cv_extra_sections_exports),
 					Promise.resolve().then(() => personal_details_exports)
 				])]);
 				if (version !== cvReadVersion.current) return {};
@@ -15185,4 +16978,4 @@ function renderPublicRoute(path, jobs = [], job = null, intent = "find") {
 	})] }));
 	return null;
 }
-export { renderPublicRoute };
+export { renderPublicRoute, supabase as t };

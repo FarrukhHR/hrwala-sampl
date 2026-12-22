@@ -10,10 +10,12 @@ export default function PublicJobCard({
   job,
   onOpen,
   companyLogo,
+  forceFeatured = false,
 }: {
   job: Job;
   onOpen: (job: Job) => void;
   companyLogo?: string;
+  forceFeatured?: boolean;
 }) {
   const [shareStatus, setShareStatus] = useState("");
   const jobMode = jobTypeLabel(job.type);
@@ -51,10 +53,10 @@ export default function PublicJobCard({
 
   return (
     <article
-      className={`public-job-card${job.featured ? " is-featured" : ""}`}
+      className={`public-job-card${job.featured || forceFeatured ? " is-featured" : ""}`}
       data-job-id={job.id}
     >
-      {job.featured && (
+      {(job.featured || forceFeatured) && (
         <img
           className="public-featured-badge"
           src="/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png"
