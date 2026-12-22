@@ -10931,6 +10931,13 @@ function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
 		className: `public-job-card${job.featured || forceFeatured ? " is-featured" : ""}`,
 		"data-job-id": job.id,
 		children: [
+			(job.featured || forceFeatured) && /* @__PURE__ */ jsx("img", {
+				className: "public-featured-badge",
+				width: 44,
+				height: 54,
+				src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
+				alt: "Featured job"
+			}),
 			/* @__PURE__ */ jsxs("a", {
 				href: job.record ? jobPath(job.record) : `/jobs?q=${encodeURIComponent(job.title)}`,
 				className: "public-job-main",
@@ -10960,15 +10967,9 @@ function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
 									}
 								})
 							]
-						}), /* @__PURE__ */ jsxs("strong", {
+						}), /* @__PURE__ */ jsx("strong", {
 							className: "public-job-salary",
-							children: [salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed", (job.featured || forceFeatured) && /* @__PURE__ */ jsx("img", {
-								className: "public-featured-badge",
-								width: 44,
-								height: 54,
-								src: "/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png",
-								alt: "Featured job"
-							})]
+							children: salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed"
 						})]
 					}),
 					job.record && /* @__PURE__ */ jsxs("div", {
