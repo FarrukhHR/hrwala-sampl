@@ -11233,11 +11233,13 @@ function buildCandidateRecord(id, payload, photoUrl = "", updatedAt = (/* @__PUR
 		profileComplete: String(payload.profileComplete || "") === "true"
 	};
 }
-/** Reload only the selected profile through the same viewer-authorized directory. */
+/** Load the selected candidate's current original profile; the server applies viewer privacy. */
 async function loadCandidateDirectoryProfile(id, signal) {
-	const { data, error } = await supabase.from("hrwala_employee_directory").select("id,payload,photo_data,updated_at").eq("id", id).eq("payload->>profileComplete", "true").abortSignal(signal).maybeSingle();
-	if (error || !data) return null;
-	return buildCandidateRecord(String(data.id), data.payload || {}, data.photo_data || "", data.updated_at || "");
+	const { data, error } = await supabase.rpc("hrwala_candidate_profile", { p_candidate_id: id }).abortSignal(signal);
+	if (error) throw new Error("The complete profile could not be loaded. Please try again.");
+	const row = data?.[0];
+	if (!row) return null;
+	return buildCandidateRecord(String(row.id), row.payload || {}, row.photo_data || "", row.updated_at || "");
 }
 // src/job-portal/profile-pdf-pagination.ts
 /** Plan contiguous, content-aware image slices without dropping or repeating rows. */
@@ -12134,14 +12136,25 @@ function candidateProfileFromRecord(candidate) {
 // src/job-portal/CandidatePreviewSheet.tsx
 function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 	const [candidate, setCandidate] = useState(initialCandidate);
+	const [profileLoading, setProfileLoading] = useState(true);
+	const [profileError, setProfileError] = useState("");
+	const [profileRetry, setProfileRetry] = useState(0);
 	useEffect(() => {
 		setCandidate(initialCandidate);
+		setProfileLoading(true);
+		setProfileError("");
 		const controller = new AbortController();
 		loadCandidateDirectoryProfile(initialCandidate.id, controller.signal).then((fresh) => {
-			if (fresh && !controller.signal.aborted) setCandidate(fresh);
-		}).catch(() => {});
+			if (controller.signal.aborted) return;
+			if (!fresh) throw new Error("This profile is no longer available.");
+			setCandidate(fresh);
+		}).catch((error) => {
+			if (!controller.signal.aborted) setProfileError(error instanceof Error ? error.message : "The complete profile could not be loaded.");
+		}).finally(() => {
+			if (!controller.signal.aborted) setProfileLoading(false);
+		});
 		return () => controller.abort();
-	}, [initialCandidate]);
+	}, [initialCandidate, profileRetry]);
 	const sheet = useRef(null);
 	const [status, setStatus] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -12253,7 +12266,17 @@ function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 				}),
 				/* @__PURE__ */ jsx("div", {
 					className: "employee-profile-document approved-profile-layout",
-					children: /* @__PURE__ */ jsx(CandidateProfile, {
+					children: profileLoading ? /* @__PURE__ */ jsx("p", {
+						role: "status",
+						children: "Loading complete profile..."
+					}) : profileError ? /* @__PURE__ */ jsxs("div", {
+						role: "alert",
+						children: [/* @__PURE__ */ jsx("p", { children: profileError }), /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => setProfileRetry((value) => value + 1),
+							children: "Try again"
+						})]
+					}) : /* @__PURE__ */ jsx(CandidateProfile, {
 						...candidateProfileFromRecord(candidate),
 						hideActions: false,
 						headerActions: /* @__PURE__ */ jsx("button", {

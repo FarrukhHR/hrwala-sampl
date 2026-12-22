@@ -13,18 +13,31 @@ export default function CandidatePreviewSheet({
   onClose: () => void;
 }) {
   const [candidate, setCandidate] = useState(initialCandidate);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState("");
+  const [profileRetry, setProfileRetry] = useState(0);
   useEffect(() => {
     setCandidate(initialCandidate);
+    setProfileLoading(true);
+    setProfileError("");
     const controller = new AbortController();
     void loadCandidateDirectoryProfile(initialCandidate.id, controller.signal)
       .then((fresh) => {
-        if (fresh && !controller.signal.aborted) setCandidate(fresh);
+        if (controller.signal.aborted) return;
+        if (!fresh) throw new Error("This profile is no longer available.");
+        setCandidate(fresh);
       })
-      .catch(() => {
-        /* Retain the supplied profile during temporary network failures. */
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setProfileError(
+            error instanceof Error ? error.message : "The complete profile could not be loaded.",
+          );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setProfileLoading(false);
       });
     return () => controller.abort();
-  }, [initialCandidate]);
+  }, [initialCandidate, profileRetry]);
   const sheet = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -138,34 +151,45 @@ export default function CandidatePreviewSheet({
           </form>
         )}
         <div className="employee-profile-document approved-profile-layout">
-          <CandidateProfile
-            {...candidateProfileFromRecord(candidate)}
-            hideActions={false}
-            headerActions={
-              <button
-                type="button"
-                title="Message candidate"
-                aria-label="Message candidate"
-                aria-expanded={composer}
-                onClick={() => {
-                  setComposer((value) => !value);
-                  setStatus("");
-                }}
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z" />
-                </svg>
+          {profileLoading ? (
+            <p role="status">Loading complete profile...</p>
+          ) : profileError ? (
+            <div role="alert">
+              <p>{profileError}</p>
+              <button type="button" onClick={() => setProfileRetry((value) => value + 1)}>
+                Try again
               </button>
-            }
-          />
+            </div>
+          ) : (
+            <CandidateProfile
+              {...candidateProfileFromRecord(candidate)}
+              hideActions={false}
+              headerActions={
+                <button
+                  type="button"
+                  title="Message candidate"
+                  aria-label="Message candidate"
+                  aria-expanded={composer}
+                  onClick={() => {
+                    setComposer((value) => !value);
+                    setStatus("");
+                  }}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z" />
+                  </svg>
+                </button>
+              }
+            />
+          )}
         </div>
       </div>
     </div>,

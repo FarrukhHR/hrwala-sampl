@@ -2,6 +2,8 @@ import { downloadApplications, downloadApplicationCv } from "./profile-downloads
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import CandidateProfile from "./CandidateProfile";
+import { loadCandidateDirectoryProfile, type CandidateDirectoryRecord } from "./live-candidates";
+import { candidateProfileFromRecord } from "./candidate-profile-record";
 import { loadApplicationVideo } from "./application-video";
 import { applicationProfileProps } from "./application-profile";
 import {
@@ -370,6 +372,8 @@ export default function EmployerCandidates({
     error?: string;
   } | null>(null);
   const [videoRetry, setVideoRetry] = useState(0);
+  const [originalProfile, setOriginalProfile] = useState<CandidateDirectoryRecord | null>(null);
+  const [originalProfileError, setOriginalProfileError] = useState("");
   const [messageText, setMessageText] = useState("");
   const [messageBusy, setMessageBusy] = useState(false);
   const [messageStatus, setMessageStatus] = useState("");
@@ -417,6 +421,24 @@ export default function EmployerCandidates({
       (profileRequest?.id === activeProfileId ? profileRequest : null),
     [applications, activeProfileId, profileRequest],
   );
+
+  useEffect(() => {
+    setOriginalProfile(null);
+    setOriginalProfileError("");
+    if (!activeApplication?.candidateId) return;
+    const controller = new AbortController();
+    void loadCandidateDirectoryProfile(activeApplication.candidateId, controller.signal)
+      .then((profile) => {
+        if (!controller.signal.aborted) setOriginalProfile(profile);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setOriginalProfileError(
+            "The current profile could not be loaded. Showing the profile shared with this application.",
+          );
+      });
+    return () => controller.abort();
+  }, [activeApplication?.id, activeApplication?.candidateId]);
 
   useEffect(() => {
     if (!profileRequest) return;
@@ -1208,12 +1230,20 @@ export default function EmployerCandidates({
                 ) : null}
 
                 <div className="ecand-modal-body">
+                  {originalProfileError && <p role="status">{originalProfileError}</p>}
                   <CandidateProfile
-                    {...applicationProfileProps(activeApplication, resolvePhoto(activeApplication))}
+                    {...(originalProfile && originalProfile.id === activeApplication.candidateId
+                      ? candidateProfileFromRecord(originalProfile)
+                      : applicationProfileProps(
+                          activeApplication,
+                          resolvePhoto(activeApplication),
+                        ))}
                     videoUrl={
-                      profileVideo?.id === activeApplication.id
-                        ? profileVideo.url
-                        : applicationProfileProps(activeApplication).videoUrl
+                      originalProfile && originalProfile.id === activeApplication.candidateId
+                        ? originalProfile.videoUrl
+                        : profileVideo?.id === activeApplication.id
+                          ? profileVideo.url
+                          : applicationProfileProps(activeApplication).videoUrl
                     }
                     headerActions={
                       <>

@@ -355,24 +355,21 @@ export async function listCandidateDirectory(
   return records;
 }
 
-/** Reload only the selected profile through the same viewer-authorized directory. */
+/** Load the selected candidate's current original profile; the server applies viewer privacy. */
 export async function loadCandidateDirectoryProfile(id: string, signal: AbortSignal) {
   const { data, error } = await supabase
-    .from("hrwala_employee_directory")
-    .select("id,payload,photo_data,updated_at")
-    .eq("id", id)
-    .eq("payload->>profileComplete", "true")
-    .abortSignal(signal)
-    .maybeSingle();
-  if (error || !data) return null;
+    .rpc("hrwala_candidate_profile", { p_candidate_id: id })
+    .abortSignal(signal);
+  if (error) throw new Error("The complete profile could not be loaded. Please try again.");
+  const row = data?.[0];
+  if (!row) return null;
   return buildCandidateRecord(
-    String(data.id),
-    data.payload || {},
-    data.photo_data || "",
-    data.updated_at || "",
+    String(row.id),
+    row.payload || {},
+    row.photo_data || "",
+    row.updated_at || "",
   );
 }
-
 /** Restore an account profile, including legacy profiles saved with job applications. */
 export async function loadOwnCandidateProfile(userId: string) {
   const { data, error } = await supabase
