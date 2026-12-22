@@ -4108,15 +4108,6 @@
 .jp-page #jp-featured-jobs .public-job-head h3 {
   color: #000;
 }
-.jp-page #jp-featured-jobs .public-featured-badge {
-  width: 42px;
-  height: 54px;
-  top: 8px;
-  right: 8px;
-}
-.jp-page #jp-featured-jobs .public-job-head {
-  padding-right: 30px;
-}
 @media (max-width: 767px) {
   .jp-page .jp-job-panels {
     grid-template-columns: minmax(0, 1fr);

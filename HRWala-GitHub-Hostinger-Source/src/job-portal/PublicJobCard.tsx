@@ -59,6 +59,8 @@ export default function PublicJobCard({
       {(job.featured || forceFeatured) && (
         <img
           className="public-featured-badge"
+          width={44}
+          height={54}
           src="/hrwala-job-portal/assets/Yellow Featured badge with thicker white ring.png"
           alt="Featured job"
         />

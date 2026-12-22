@@ -1,4 +1,3 @@
-import { useJobCardMotion } from "./useJobCardMotion";
 import { recordInterest } from "./job-relevance";
 import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
@@ -78,8 +77,6 @@ export default function AllJobsPage({
   const hasJobsRef = useRef(jobs.length > 0);
   const openedFromCard = useRef(false);
   const sponsoredPaused = useRef(false);
-  const motionRoot = useRef<HTMLDivElement>(null);
-  useJobCardMotion(motionRoot);
   hasJobsRef.current = jobs.length > 0;
   const [query, setQuery] = useState(params.get("q") || ""),
     [city, setCity] = useState(params.get("city") || initialCity),
@@ -282,7 +279,7 @@ export default function AllJobsPage({
     );
   };
   return (
-    <div className="all-jobs-page jobs-scroll-layout" ref={motionRoot}>
+    <div className="all-jobs-page jobs-scroll-layout">
       <PublicPageHeader />
       <main className="all-jobs-main">
         <section className="all-jobs-search">
