@@ -4312,3 +4312,90 @@
 .jp-page .jp-browse-categories .jp-browse-panel {
   background: transparent;
 }
+
+/* Keep homepage candidate summaries the same compact size as job summaries. */
+.jp-home-candidate-list > .public-job-card,
+.jp-home-candidate-list > .employee-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 160px;
+  min-height: 160px;
+}
+.jp-home-candidate-list > .employee-card {
+  padding: 12px 18px;
+  gap: 6px;
+  border-radius: 14px;
+}
+.jp-home-candidate-list .employee-card-person {
+  gap: 10px;
+  min-height: 42px;
+}
+.jp-home-candidate-list .employee-card-person img,
+.jp-home-candidate-list .employee-card-person > .employee-avatar-placeholder {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+.jp-home-candidate-list .employee-card-person h3 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.jp-home-candidate-list .employee-card-person p {
+  margin: 1px 0 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.jp-home-candidate-list .employee-card-person h3,
+.jp-home-candidate-list .employee-card-person p,
+.jp-home-candidate-list .employee-card-facts strong,
+.jp-home-candidate-list .employee-card-skills p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jp-home-candidate-list .employee-featured-badge {
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 38px;
+}
+.jp-home-candidate-list .employee-card-facts {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 5px 0;
+}
+.jp-home-candidate-list .employee-card-facts > div {
+  gap: 1px;
+}
+.jp-home-candidate-list .employee-card-facts span {
+  font-size: 10px;
+  line-height: 1.2;
+}
+.jp-home-candidate-list .employee-card-facts strong {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.jp-home-candidate-list .employee-card-facts > .employee-card-skills {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+.jp-home-candidate-list .employee-card-skills p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.jp-home-candidate-list .employee-card-open {
+  padding-top: 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+@media (max-width: 400px) {
+  .jp-home-candidate-list > .public-job-card,
+  .jp-home-candidate-list > .employee-card {
+    height: 180px;
+    min-height: 180px;
+  }
+}
