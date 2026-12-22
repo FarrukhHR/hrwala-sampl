@@ -43,13 +43,13 @@ export default function HomeCandidatePanels({
       setStatus("loading");
       try {
         const cached = readCachedPublicCandidateCards();
-        setRecords(cached);
+        if (cached.length) setRecords(cached);
         if (cached.length) setStatus("ready");
         const rows = await listPublicCandidateCards(
           signal,
           (page) => {
             if (!signal.aborted) {
-              setRecords(page);
+              setRecords((current) => (current.length > page.length ? current : page));
               setStatus("ready");
             }
           },
@@ -142,8 +142,8 @@ export default function HomeCandidatePanels({
             if (cancelled) return;
             setCollectionPhase("idle");
             scheduleCycle();
-          }, 760);
-        }, 680);
+          }, 450);
+        }, 450);
       }, 3000);
     };
 

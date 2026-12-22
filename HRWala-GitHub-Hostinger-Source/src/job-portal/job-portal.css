@@ -4585,33 +4585,18 @@
   }
 }
 
-/* Smooth 3s fade-out / fade-in rotation on homepage job & candidate panels */
-@keyframes jp-panel-batch-fade-in {
-  0% {
-    opacity: 0;
-    transform: translateY(7px) scale(0.992);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.jp-page .jp-job-fade-stage {
+/* Opacity fades keep the document geometry and scroll anchor unchanged. */
+@keyframes jp-panel-batch-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.jp-page .jp-job-fade-stage,
+.jp-page .jp-browse-fade-stage {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  transition:
-    opacity 680ms cubic-bezier(0.4, 0, 0.2, 1),
-    transform 680ms cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: opacity, transform;
+  transform: none;
+  overflow-anchor: none;
+  transition: opacity 450ms ease-in-out;
 }
-.jp-page .jp-job-fade-stage.is-fading-out {
-  opacity: 0;
-  transform: translateY(-5px) scale(0.992);
-  pointer-events: none;
-}
-.jp-page .jp-job-fade-stage.is-fading-in {
-  animation: jp-panel-batch-fade-in 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+.jp-page .jp-job-fade-stage.is-fading-out,
+.jp-page .jp-browse-fade-stage.is-fading-out { opacity: 0; pointer-events: none; }
+.jp-page .jp-job-fade-stage.is-fading-in { animation: jp-panel-batch-fade-in 450ms ease-in-out both; }
 
 /* Slightly more compact Top Jobs & Featured Jobs cards (2 per row, exact same card layout) */
 .jp-page #jp-top-jobs .jp-job-grid,
@@ -4739,4 +4724,31 @@
     transition: none;
     animation: none;
   }
+}
+
+/* Reserve the same card slots through every batch and background refresh. */
+.jp-home-page .jp-job-panels .jp-job-grid { grid-auto-rows: 148px; min-height: 472px; align-content: start; }
+.jp-home-page .jp-home-candidate-list { grid-auto-rows: 160px; min-height: 516px; align-content: start; }
+.jp-home-page .jp-home-job-collection-grid > .public-job-card { height: 100%; }
+.jp-home-page .jp-browse-options { grid-auto-rows: 52px; min-height: 244px; align-content: start; }
+.jp-page.jp-home-page .jp-employers .jp-employer-set { transform: none; transition: opacity 450ms ease-in-out, visibility 450ms; }
+.jp-page.jp-home-page .jp-employers .jp-employer-set.is-active { transform: none; }
+@media (max-width: 480px) {
+  .jp-home-page .jp-job-panels .jp-job-grid { min-height: 958px; }
+}
+@media (max-width: 400px) {
+  .jp-home-page .jp-home-candidate-list { grid-auto-rows: 180px; min-height: 576px; }
+}
+@media (min-width: 1024px) {
+  .jp-home-page {
+    --jp-hero-scale: clamp(0.6, calc((100dvh / (100vw / 1440px) - 210px) / 586px), 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jp-home-page .jp-browse-fade-stage { transition: none; }
+}
+
+/* Match the prerender viewport scale through the client handoff. */
+@media (min-width: 768px) {
+  .jp-home-page { zoom: calc(100vw / 1440px) !important; }
 }

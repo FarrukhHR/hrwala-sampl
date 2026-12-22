@@ -12399,11 +12399,11 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 			setStatus("loading");
 			try {
 				const cached = readCachedPublicCandidateCards();
-				setRecords(cached);
+				if (cached.length) setRecords(cached);
 				if (cached.length) setStatus("ready");
 				const rows = await listPublicCandidateCards(signal, (page) => {
 					if (!signal.aborted) {
-						setRecords(page);
+						setRecords((current) => current.length > page.length ? current : page);
 						setStatus("ready");
 					}
 				}, { initialPageSize: 3 });
@@ -12473,8 +12473,8 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 						if (cancelled) return;
 						setCollectionPhase("idle");
 						scheduleCycle();
-					}, 760);
-				}, 680);
+					}, 450);
+				}, 450);
 			}, 3e3);
 		};
 		scheduleCycle();
@@ -12542,7 +12542,7 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		className: "jp-home-candidate-panels",
 		"aria-label": "Explore opportunities and candidates",
 		children: [
-			jobPanel("Jobs for", "Females", "females", femaleJobs),
+			jobPanel("Women", "Empowerment", "females", femaleJobs),
 			jobPanel("Internship", "Opportunities", "internships", internshipJobs),
 			/* @__PURE__ */ jsxs("section", {
 				className: "jp-home-candidate-panel",
@@ -13779,7 +13779,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || employerPaused) return;
 		const timer = window.setInterval(() => {
 			setEmployerSetIndex((current) => current === 0 ? 1 : 0);
-		}, 6e3);
+		}, 3450);
 		return () => window.clearInterval(timer);
 	}, [employerPaused]);
 	const [heroIndex, setHeroIndex] = useState(0);
@@ -13829,6 +13829,47 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	});
 	const [tab, setTab] = useState("Role"), [browse, setBrowse] = useState(null), [searched, setSearched] = useState(false);
 	const [modal, setModal] = useState(null);
+	const [browsePaused, setBrowsePaused] = useState(false);
+	const [browseFading, setBrowseFading] = useState(false);
+	useEffect(() => {
+		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		if (browsePaused || motion.matches) {
+			setBrowseFading(false);
+			return;
+		}
+		let swapTimer;
+		let holdTimer;
+		let cancelled = false;
+		const cycle = () => {
+			holdTimer = window.setTimeout(() => {
+				if (cancelled || document.hidden) {
+					if (!cancelled) cycle();
+					return;
+				}
+				setBrowseFading(true);
+				swapTimer = window.setTimeout(() => {
+					if (cancelled) return;
+					setTab((current) => {
+						const tabs = [
+							"Role",
+							"City",
+							"Company",
+							"Sector"
+						];
+						return tabs[(tabs.indexOf(current) + 1) % tabs.length];
+					});
+					setBrowseFading(false);
+					cycle();
+				}, 450);
+			}, 3450);
+		};
+		cycle();
+		return () => {
+			cancelled = true;
+			window.clearTimeout(holdTimer);
+			window.clearTimeout(swapTimer);
+		};
+	}, [browsePaused]);
 	const [email, setEmail] = useState(""), [newsletterBusy, setNewsletterBusy] = useState(false), [newsletterStatus, setNewsletterStatus] = useState("");
 	const results = useRef(null), queryInput = useRef(null);
 	const { mobile, install } = useInstallApp();
@@ -13837,8 +13878,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		viewportWidth: typeof window === "undefined" ? 1440 : window.innerWidth,
 		viewportHeight: typeof window === "undefined" ? 1e3 : window.innerHeight
 	}));
-	const { pageWidth, viewportWidth, viewportHeight } = viewportSize;
-	const heroScale = viewportWidth >= 1024 ? Math.min(1, Math.max(.6, (viewportHeight / (pageWidth / 1440) - 210) / 586)) : 1;
+	const { pageWidth, viewportWidth } = viewportSize;
 	useLayoutEffect(() => {
 		const updateWidth = () => {
 			const next = {
@@ -13973,8 +14013,8 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						if (cancelled) return;
 						setJobFadePhase("idle");
 						scheduleCycle();
-					}, 760);
-				}, 680);
+					}, 450);
+				}, 450);
 			}, 3e3);
 		};
 		scheduleCycle();
@@ -14124,11 +14164,8 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		window.scrollTo(0, 0);
 	}
 	return /* @__PURE__ */ jsxs("div", {
-		className: "jp-page",
-		style: {
-			zoom: viewportWidth >= 768 ? pageWidth / 1440 : void 0,
-			"--jp-hero-scale": heroScale
-		},
+		className: "jp-page jp-home-page",
+		style: { zoom: viewportWidth >= 768 ? pageWidth / 1440 : void 0 },
 		children: [
 			/* @__PURE__ */ jsx("a", {
 				className: "jp-skip",
@@ -14295,6 +14332,12 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 						className: "jp-browse-layout",
 						children: [/* @__PURE__ */ jsxs("div", {
 							className: "jp-browse-categories",
+							onMouseEnter: () => setBrowsePaused(true),
+							onMouseLeave: () => setBrowsePaused(false),
+							onFocusCapture: () => setBrowsePaused(true),
+							onBlurCapture: (event) => {
+								if (!event.currentTarget.contains(event.relatedTarget)) setBrowsePaused(false);
+							},
 							children: [
 								/* @__PURE__ */ jsxs("h2", {
 									id: "jp-browse-title",
@@ -14331,12 +14374,12 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 									}, t))
 								}),
 								/* @__PURE__ */ jsxs("div", {
-									className: "jp-browse-panel",
+									className: `jp-browse-panel jp-browse-fade-stage${browseFading ? " is-fading-out" : ""}`,
 									id: "jp-browse-panel",
 									role: "tabpanel",
 									"aria-labelledby": `jp-tab-${tab.replace(" ", "-")}`,
 									children: [/* @__PURE__ */ jsx("div", {
-										className: "jp-browse-options jp-browse-enter",
+										className: "jp-browse-options",
 										children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
 											title: item,
 											href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
@@ -14351,7 +14394,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 												children: item
 											})
 										}, item))
-									}, tab), /* @__PURE__ */ jsxs("a", {
+									}), /* @__PURE__ */ jsxs("a", {
 										className: "jp-browse-more",
 										href: "/jobs",
 										children: [

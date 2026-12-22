@@ -808,14 +808,29 @@ function EmployerLogo({
   const url = employerSites[name];
   const bg = darkEmployerTiles[name];
   const style = bg ? { backgroundColor: bg, borderColor: "rgba(255,255,255,0.22)" } : undefined;
-  const logo = <img src={image} alt={name} width="146" height="82" loading="lazy" decoding="async" />;
+  const logo = (
+    <img src={image} alt={name} width="146" height="82" loading="lazy" decoding="async" />
+  );
 
   return url ? (
-    <a href={url} style={style} target="_blank" rel="noopener noreferrer" title={name} aria-label={`Visit ${name}`}>
+    <a
+      href={url}
+      style={style}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={name}
+      aria-label={`Visit ${name}`}
+    >
       {logo}
     </a>
   ) : (
-    <button type="button" style={style} title={name} aria-label={`Browse ${name} jobs`} onClick={onBrowse}>
+    <button
+      type="button"
+      style={style}
+      title={name}
+      aria-label={`Browse ${name} jobs`}
+      onClick={onBrowse}
+    >
       {logo}
     </button>
   );
@@ -954,7 +969,7 @@ export default function JobPortalPage({
     if (motion.matches || employerPaused) return;
     const timer = window.setInterval(() => {
       setEmployerSetIndex((current) => (current === 0 ? 1 : 0));
-    }, 6000);
+    }, 3450);
     return () => window.clearInterval(timer);
   }, [employerPaused]);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -1018,6 +1033,42 @@ export default function JobPortalPage({
     [browse, setBrowse] = useState<{ tab: string; value: string } | null>(null),
     [searched, setSearched] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
+  const [browsePaused, setBrowsePaused] = useState(false);
+  const [browseFading, setBrowseFading] = useState(false);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (browsePaused || motion.matches) {
+      setBrowseFading(false);
+      return;
+    }
+    let swapTimer: number | undefined;
+    let holdTimer: number | undefined;
+    let cancelled = false;
+    const cycle = () => {
+      holdTimer = window.setTimeout(() => {
+        if (cancelled || document.hidden) {
+          if (!cancelled) cycle();
+          return;
+        }
+        setBrowseFading(true);
+        swapTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setTab((current) => {
+            const tabs = ["Role", "City", "Company", "Sector"];
+            return tabs[(tabs.indexOf(current) + 1) % tabs.length];
+          });
+          setBrowseFading(false);
+          cycle();
+        }, 450);
+      }, 3450);
+    };
+    cycle();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(swapTimer);
+    };
+  }, [browsePaused]);
   const [email, setEmail] = useState(""),
     [newsletterBusy, setNewsletterBusy] = useState(false),
     [newsletterStatus, setNewsletterStatus] = useState("");
@@ -1030,13 +1081,7 @@ export default function JobPortalPage({
     viewportHeight: typeof window === "undefined" ? 1000 : window.innerHeight,
   }));
 
-  const { pageWidth, viewportWidth, viewportHeight } = viewportSize;
-  // Reserve the shared header and Browse Jobs heading in the initial desktop view.
-  const heroScale =
-    viewportWidth >= 1024
-      ? Math.min(1, Math.max(0.6, (viewportHeight / (pageWidth / 1440) - 210) / 586))
-      : 1;
-
+  const { pageWidth, viewportWidth } = viewportSize;
   useLayoutEffect(() => {
     const updateWidth = () => {
       const next = {
@@ -1144,18 +1189,12 @@ export default function JobPortalPage({
     () =>
       [...filtered].sort(
         (a, b) =>
-          (interestOwner
-            ? interestScore(b, interestOwner) - interestScore(a, interestOwner)
-            : 0) ||
-          (Date.parse(b.record?.postedAt || "") || 0) -
-            (Date.parse(a.record?.postedAt || "") || 0),
+          (interestOwner ? interestScore(b, interestOwner) - interestScore(a, interestOwner) : 0) ||
+          (Date.parse(b.record?.postedAt || "") || 0) - (Date.parse(a.record?.postedAt || "") || 0),
       ),
     [filtered, interestOwner, interestVersion],
   );
-  const topJobsPool = useMemo(
-    () => sortedJobs.filter((_, index) => index % 2 === 0),
-    [sortedJobs],
-  );
+  const topJobsPool = useMemo(() => sortedJobs.filter((_, index) => index % 2 === 0), [sortedJobs]);
   const featuredJobsPool = useMemo(() => {
     const flagged = sortedJobs.filter((job) => job.featured);
     const alternate = sortedJobs.filter((_, index) => index % 2 === 1);
@@ -1198,8 +1237,8 @@ export default function JobPortalPage({
             if (cancelled) return;
             setJobFadePhase("idle");
             scheduleCycle();
-          }, 760);
-        }, 680);
+          }, 450);
+        }, 450);
       }, 3000);
     };
 
@@ -1347,11 +1386,10 @@ export default function JobPortalPage({
   }
   return (
     <div
-      className="jp-page"
+      className="jp-page jp-home-page"
       style={
         {
           zoom: viewportWidth >= 768 ? pageWidth / 1440 : undefined,
-          "--jp-hero-scale": heroScale,
         } as CSSProperties
       }
     >
@@ -1490,7 +1528,16 @@ export default function JobPortalPage({
         </section>
         <section className="jp-browse" aria-labelledby="jp-browse-title">
           <div className="jp-browse-layout">
-            <div className="jp-browse-categories">
+            <div
+              className="jp-browse-categories"
+              onMouseEnter={() => setBrowsePaused(true)}
+              onMouseLeave={() => setBrowsePaused(false)}
+              onFocusCapture={() => setBrowsePaused(true)}
+              onBlurCapture={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                  setBrowsePaused(false);
+              }}
+            >
               <h2 id="jp-browse-title" className="jp-browse-panel-title">
                 <span>Browse</span> Jobs
               </h2>
@@ -1532,12 +1579,12 @@ export default function JobPortalPage({
               </div>
 
               <div
-                className="jp-browse-panel"
+                className={`jp-browse-panel jp-browse-fade-stage${browseFading ? " is-fading-out" : ""}`}
                 id="jp-browse-panel"
                 role="tabpanel"
                 aria-labelledby={`jp-tab-${tab.replace(" ", "-")}`}
               >
-                <div key={tab} className="jp-browse-options jp-browse-enter">
+                <div className="jp-browse-options">
                   {browseItems.map((item) => (
                     <a
                       key={item}
@@ -1574,7 +1621,11 @@ export default function JobPortalPage({
                 <h2 className="jp-browse-panel-title">
                   <span>Top</span> Companies
                 </h2>
-                <div className="jp-employers-dots" role="tablist" aria-label="Company showcase sets">
+                <div
+                  className="jp-employers-dots"
+                  role="tablist"
+                  aria-label="Company showcase sets"
+                >
                   <button
                     type="button"
                     role="tab"
