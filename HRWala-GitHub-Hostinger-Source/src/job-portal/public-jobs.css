@@ -3175,53 +3175,42 @@ html:has(.jobs-scroll-layout) {
   }
   .jobs-scroll-layout .all-jobs-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 12px;
   }
   .jobs-scroll-layout .public-job-card a.public-job-main {
-    padding: 20px 22px 18px;
+    padding: 13px 18px 12px;
   }
   .jobs-scroll-layout .public-job-head h3 {
-    font-size: 20px;
+    font-size: 17.5px;
+    line-height: 1.3;
   }
   .jobs-scroll-layout .public-job-head p {
-    font-size: 14px;
+    font-size: 13px;
   }
   .jobs-scroll-layout .public-job-main .public-job-salary {
     font-size: 14px;
+    line-height: 1.35;
+  }
+  .jobs-scroll-layout .public-job-meta {
+    padding-top: 9px;
+    padding-right: 38px;
   }
   .jobs-scroll-layout .public-job-share {
-    bottom: 48px;
+    right: 14px;
+    bottom: 8px;
   }
-}
-.public-job-extra {
-  display: none;
-}
-.jobs-scroll-layout .public-job-extra {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 0 0 14px;
-  color: #526780;
-  font:
-    400 12px/1.5 HRwalaPoppins,
-    DashboardPoppins,
-    sans-serif;
-}
-.jobs-scroll-layout .public-job-extra b {
-  color: #20344e;
-  font-weight: 600;
 }
 @media (max-width: 960px) {
-  .jobs-scroll-layout .public-job-extra {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    margin: 0 0 10px;
-    color: #526780;
-    font-size: 11px;
+  .jobs-scroll-layout .public-job-card a.public-job-main {
+    padding: 13px 15px 11px;
   }
-  .jobs-scroll-layout .public-job-extra b {
-    color: #20344e;
+  .jobs-scroll-layout .public-job-meta {
+    padding-top: 8px;
+    padding-right: 36px;
+  }
+  .jobs-scroll-layout .public-job-share {
+    right: 10px;
+    bottom: 7px;
   }
 }
 /* Keep the public ATS panel as compact as the dashboard filter panel. */
@@ -3323,11 +3312,8 @@ html:has(.jobs-scroll-layout) {
     margin: 0;
   }
   .jobs-scroll-layout .public-job-main .public-job-salary {
-    font-size: 16px;
-  }
-  .jobs-scroll-layout .public-job-extra,
-  .jobs-scroll-layout .public-job-extra b {
-    color: #111;
+    font-size: 14px;
+    line-height: 1.35;
   }
   .jobs-scroll-layout .all-jobs-sponsors {
     position: sticky;
@@ -3395,7 +3381,7 @@ html:has(.jobs-scroll-layout) {
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
   .jobs-scroll-layout .public-job-head {
     display: block;
@@ -3403,24 +3389,25 @@ html:has(.jobs-scroll-layout) {
     min-width: 0;
   }
   .jobs-scroll-layout .public-job-head p {
-    margin-top: 5px;
+    margin-top: 2px;
+    font-size: 13px;
   }
   .jobs-scroll-layout .public-job-main .public-job-salary {
     flex: none;
     margin: 0;
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.35;
     max-width: 42%;
     text-align: right;
   }
   .jobs-scroll-layout .public-job-head:has(.public-job-company-logo) {
-    padding-left: 50px;
-    min-height: 42px;
+    padding-left: 46px;
+    min-height: 36px;
   }
   .jobs-scroll-layout .public-job-company-logo {
-    width: 40px;
-    height: 40px;
-    top: 2px;
+    width: 36px;
+    height: 36px;
+    top: 1px;
   }
   .jobs-scroll-layout .all-jobs-results {
     clip-path: none;

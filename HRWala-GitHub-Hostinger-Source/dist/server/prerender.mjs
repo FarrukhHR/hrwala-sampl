@@ -10913,71 +10913,47 @@ function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
 					}
 				},
 				"aria-label": `View ${job.title} at ${job.company}`,
-				children: [
-					/* @__PURE__ */ jsxs("div", {
-						className: "public-job-summary-row",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "public-job-head",
-							children: [
-								/* @__PURE__ */ jsx("h3", { children: job.title }),
-								/* @__PURE__ */ jsx("p", { children: job.company }),
-								companyLogo && /* @__PURE__ */ jsx("img", {
-									className: "public-job-company-logo",
-									src: companyLogo,
-									alt: `${job.company} logo`,
-									loading: "lazy",
-									onError: (event) => {
-										event.currentTarget.style.display = "none";
-									}
-								})
-							]
-						}), /* @__PURE__ */ jsx("strong", {
-							className: "public-job-salary",
-							children: salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed"
-						})]
-					}),
-					job.record && /* @__PURE__ */ jsxs("div", {
-						className: "public-job-extra",
-						"aria-label": "More job information",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "public-job-summary-row",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "public-job-head",
 						children: [
-							job.record.experienceYears && /* @__PURE__ */ jsxs("span", { children: [
-								/* @__PURE__ */ jsx("b", { children: "Experience:" }),
-								" ",
-								job.record.experienceYears
-							] }),
-							job.record.education && /* @__PURE__ */ jsxs("span", { children: [
-								/* @__PURE__ */ jsx("b", { children: "Education:" }),
-								" ",
-								job.record.education
-							] }),
-							job.record.timeline && /* @__PURE__ */ jsxs("span", { children: [
-								/* @__PURE__ */ jsx("b", { children: "Apply by:" }),
-								" ",
-								formatJobDeadline(job.record.timeline)
-							] })
+							/* @__PURE__ */ jsx("h3", { children: job.title }),
+							/* @__PURE__ */ jsx("p", { children: job.company }),
+							companyLogo && /* @__PURE__ */ jsx("img", {
+								className: "public-job-company-logo",
+								src: companyLogo,
+								alt: `${job.company} logo`,
+								loading: "lazy",
+								onError: (event) => {
+									event.currentTarget.style.display = "none";
+								}
+							})
 						]
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "public-job-meta",
-						children: /* @__PURE__ */ jsxs("div", {
-							className: "public-job-chips",
-							children: [/* @__PURE__ */ jsxs("span", {
-								className: "public-job-location",
-								children: [
-									job.city,
-									/* @__PURE__ */ jsx("span", {
-										"aria-hidden": "true",
-										children: " · "
-									}),
-									job.remote ? "Remote" : workMode
-								]
-							}), jobMode && /* @__PURE__ */ jsx("span", {
-								className: "public-job-type",
-								children: jobMode
-							})]
-						})
+					}), /* @__PURE__ */ jsx("strong", {
+						className: "public-job-salary",
+						children: salaryLabel(job.record?.salaryRange, job.type) || "Salary not disclosed"
+					})]
+				}), /* @__PURE__ */ jsx("div", {
+					className: "public-job-meta",
+					children: /* @__PURE__ */ jsxs("div", {
+						className: "public-job-chips",
+						children: [/* @__PURE__ */ jsxs("span", {
+							className: "public-job-location",
+							children: [
+								job.city,
+								/* @__PURE__ */ jsx("span", {
+									"aria-hidden": "true",
+									children: " · "
+								}),
+								job.remote ? "Remote" : workMode
+							]
+						}), jobMode && /* @__PURE__ */ jsx("span", {
+							className: "public-job-type",
+							children: jobMode
+						})]
 					})
-				]
+				})]
 			}),
 			/* @__PURE__ */ jsx("button", {
 				type: "button",
