@@ -12181,8 +12181,8 @@ var placeholderPhoto = "data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"
 function candidateLastName(name) {
 	return name.trim().split(/\s+/u).at(-1) || "Candidate";
 }
-/** Reuse the canonical layout, but never mount its real values or resource URLs in this preview. */
-function obscureProfileMarkup(markup, lastName) {
+/** Reuse the canonical layout; expose only the permitted name and portrait. */
+function obscureProfileMarkup(markup, lastName, photoUrl = "") {
 	const withoutUrls = markup.replace(/\s(?:src|srcset|href|poster)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
 	const doc = new DOMParser().parseFromString(withoutUrls, "text/html");
 	doc.querySelectorAll("script,style,link,video,audio,source,iframe,object,embed,svg,canvas").forEach((node) => node.remove());
@@ -12195,10 +12195,19 @@ function obscureProfileMarkup(markup, lastName) {
 	doc.body.querySelectorAll("*").forEach((node) => {
 		for (const attribute of Array.from(node.attributes)) if (attribute.name !== "class" && attribute.name !== "data-profile-layout") node.removeAttribute(attribute.name);
 	});
-	doc.querySelectorAll("img").forEach((node) => {
-		node.setAttribute("src", placeholderPhoto);
-		node.setAttribute("alt", "Hidden profile photo");
-		node.classList.add("candidate-private-photo");
+	let portrait = placeholderPhoto;
+	if (photoUrl.trim()) try {
+		const url = new URL(photoUrl, window.location.href);
+		if ([
+			"https:",
+			"http:",
+			"blob:"
+		].includes(url.protocol) || url.protocol === "data:" && /^data:image\//i.test(photoUrl)) portrait = photoUrl;
+	} catch {}
+	doc.querySelectorAll("img").forEach((node, index) => {
+		node.setAttribute("src", index === 0 ? portrait : placeholderPhoto);
+		node.setAttribute("alt", index === 0 ? "Profile photo" : "Hidden image");
+		node.classList.add(index === 0 ? "candidate-visible-profile-photo" : "candidate-private-photo");
 	});
 	const name = doc.querySelector("h1");
 	if (name) {
@@ -12226,7 +12235,7 @@ function obscureProfileMarkup(markup, lastName) {
 	const walker = doc.createTreeWalker(doc.body, 4);
 	while (walker.nextNode()) texts.push(walker.currentNode);
 	for (const text of texts) {
-		if (!text.textContent?.trim() || /^[\s:??|,;??-]+$/u.test(text.textContent)) continue;
+		if (!text.textContent?.trim() || /^[\s:\u2022\u00b7|,;\u2013\u2014-]+$/u.test(text.textContent)) continue;
 		const parent = text.parentElement;
 		if (parent?.closest(".candidate-private-last-name")) continue;
 		if (parent?.closest("h2") && headings.has(text.textContent.trim())) continue;
@@ -12248,7 +12257,7 @@ function ObscuredCandidateProfile(props) {
 			onEdit: void 0,
 			headerActions: void 0,
 			videoUrl: void 0
-		})), candidateLastName(props.draft.fullName || ""));
+		})), candidateLastName(props.draft.fullName || ""), props.photoUrl);
 	}, [props]);
 	return /* @__PURE__ */ jsx("div", {
 		className: "candidate-profile-private",
