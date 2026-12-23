@@ -4728,7 +4728,7 @@
 
 /* Reserve the same card slots through every batch and background refresh. */
 .jp-home-page .jp-job-panels .jp-job-grid { grid-auto-rows: max-content; min-height: 634px; align-content: start; }
-.jp-home-page .jp-job-panels .public-job-card { height: auto; align-self: start; }
+.jp-home-page .jp-job-panels .public-job-card { height: 100%; align-self: stretch; }
 .jp-home-page .jp-home-candidate-list { grid-auto-rows: max-content; min-height: 480px; align-content: start; }
 .jp-home-page .jp-home-job-collection-grid .public-job-card { height: auto; }
 .jp-home-page .jp-browse-options { grid-auto-rows: 52px; min-height: 244px; align-content: start; }
@@ -4771,3 +4771,18 @@
 .jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n) { --browse-tile-color:#a74466; --browse-tile-hover:#8c3755; }
 .jp-page .jp-browse-categories .jp-browse-options .jp-card-flip a { --browse-tile-color:inherit; --browse-tile-hover:inherit; }
 @media (prefers-reduced-motion: reduce) { .jp-home-page .jp-card-flip-inner { transition:none; } }
+
+/* Every row grows to its tallest card, keeping the visible gaps equal. */
+.jp-page.jp-home-page .jp-job-panels .jp-job-grid,
+.jp-page.jp-home-page .jp-home-candidate-list {
+  gap: 14px;
+  align-items: stretch;
+}
+.jp-home-page .jp-job-panels .jp-card-flip,
+.jp-home-page .jp-home-candidate-list .jp-card-flip {
+  align-self: stretch;
+}
+.jp-page.jp-home-page .jp-card-flip-face > :is(.public-job-card, .employee-card) {
+  height: 100%;
+  align-self: stretch;
+}
