@@ -583,17 +583,24 @@ function hrwalaSeoPrerender(): Plugin {
     canonical: string;
     schemas?: object[];
   }) {
+    const viewportMatch = opts.baseHead.match(/<meta\s+name=["']viewport["'][^>]*>/i);
+    const viewportTag = viewportMatch
+      ? viewportMatch[0]
+      : '<meta name="viewport" content="width=device-width, initial-scale=1.0" />';
     const cleanedHead = opts.baseHead
       .replace(/<meta\s+charset=["'][^"']+["'][^>]*>\s*/gi, "")
+      .replace(/<meta\s+name=["']viewport["'][^>]*>\s*/gi, "")
       .replace(/<title>[\s\S]*?<\/title>/gi, "")
       .replace(/<meta\s+name=["']description["'][^>]*>\s*/gi, "")
       .replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, "")
       .replace(/<meta\s+property=["']og:[^"']+["'][^>]*>\s*/gi, "")
       .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*>\s*/gi, "")
       .replace(/<link\s+rel=["']canonical["'][^>]*>\s*/gi, "")
+      .replace(/<link\s+rel=["']image_src["'][^>]*>\s*/gi, "")
       .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
 
     const ogTitle = opts.ogTitle || opts.title;
+    const shareImage = opts.ogImage || ogImage;
     const seoTags = [
       `<title>${esc(opts.title)}</title>`,
       `<meta name="description" content="${esc(opts.description)}" />`,
@@ -601,24 +608,30 @@ function hrwalaSeoPrerender(): Plugin {
       `<link rel="canonical" href="${esc(opts.canonical)}" />`,
       `<meta property="og:type" content="website" />`,
       `<meta property="og:site_name" content="HRwala.net" />`,
+      `<meta property="og:locale" content="en_PK" />`,
       `<meta property="og:title" content="${esc(ogTitle)}" />`,
       `<meta property="og:description" content="${esc(opts.description)}" />`,
       `<meta property="og:url" content="${esc(opts.canonical)}" />`,
-      `<meta property="og:image" content="${esc(opts.ogImage || ogImage)}" />`,
+      `<meta property="og:image" content="${esc(shareImage)}" />`,
+      `<meta property="og:image:secure_url" content="${esc(shareImage)}" />`,
+      `<meta property="og:image:type" content="image/png" />`,
       `<meta property="og:image:width" content="${512}" />`,
       `<meta property="og:image:height" content="${512}" />`,
       `<meta property="og:image:alt" content="${esc(ogTitle)}" />`,
+      `<link rel="image_src" href="${esc(shareImage)}" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
       `<meta name="twitter:title" content="${esc(ogTitle)}" />`,
       `<meta name="twitter:description" content="${esc(opts.description)}" />`,
-      `<meta name="twitter:image" content="${esc(opts.ogImage || ogImage)}" />`,
-      ...(opts.schemas || []).map(
+      `<meta name="twitter:image" content="${esc(shareImage)}" />`,
+    ].join("\n    ");
+    const schemaTags = (opts.schemas || [])
+      .map(
         (schema) =>
           `<script type="application/ld+json" data-hrwala-seo="true">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`,
-      ),
-    ].join("\n    ");
+      )
+      .join("\n    ");
 
-    return `<meta charset="UTF-8" />\n    ${cleanedHead.trim()}\n    ${seoTags}`;
+    return `<meta charset="UTF-8" />\n    ${viewportTag}\n    ${seoTags}\n    ${cleanedHead.trim()}${schemaTags ? `\n    ${schemaTags}` : ""}`;
   }
 
   function renderRouteHtml(opts: {
@@ -822,6 +835,7 @@ function hrwalaSeoPrerender(): Plugin {
       routes.push({
         fileName: "job-detail.html",
         title: "Job Details | HRwala.net",
+        ogImage: `${siteOrigin}/job-share-logo.png`,
         description: "View job requirements and apply on HRwala.net.",
         robots: "noindex, follow",
         canonical: `${siteOrigin}/jobs`,
@@ -1020,6 +1034,12 @@ function hrwalaSeoPrerender(): Plugin {
             ),
         );
       }
+      const listingRouteFiles = new Set([
+        "index.html",
+        "jobs.html",
+        "dashboard.html",
+        ...[...cityPages, ...sectorPages].map((p) => `${p.path.slice(1)}.html`),
+      ]);
       for (const route of routes) {
         const html = renderRouteHtml({
           lang,
@@ -1033,7 +1053,7 @@ function hrwalaSeoPrerender(): Plugin {
           canonical: route.canonical,
           schemas: route.schemas || resolveRouteSeo(new URL(route.canonical).pathname).schema,
           prerenderBody: route.prerenderBody,
-          publicJobs,
+          publicJobs: listingRouteFiles.has(route.fileName) ? publicJobs : [],
           publicJob:
             liveJobs.find((job) => job.id === jobIdFromPath(new URL(route.canonical).pathname)) ||
             null,

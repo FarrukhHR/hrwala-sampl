@@ -1744,7 +1744,11 @@ function jobSharePath(job) {
 		jobTitle: job.title,
 		companyName: job.company,
 		location: job.city
-	})}?share=hrwala-logo-v2`;
+	})}?share=hrwala-v3`;
+}
+function jobShareUrl(job) {
+	const origin = typeof window === "undefined" || window.location.hostname === "hrwala.net" || window.location.hostname === "www.hrwala.net" ? "https://www.hrwala.net" : window.location.origin;
+	return new URL(jobSharePath(job), origin).toString();
 }
 function jobShareImagePath(_id) {
 	return "/job-share-logo.png";
@@ -3430,7 +3434,7 @@ function JobPreviewSheet({ job, onClose }) {
 		closeTimer.current = window.setTimeout(onClose, 230);
 	}
 	function getJobShareUrl() {
-		return new URL(jobSharePath(job), window.location.origin).toString();
+		return jobShareUrl(job);
 	}
 	async function copyJobLink() {
 		const url = getJobShareUrl();
@@ -3734,7 +3738,7 @@ function JobPreviewSheet({ job, onClose }) {
 											const shareUrl = typeof window !== "undefined" ? getJobShareUrl() : "";
 											const shareText = `Job opening on HRwala: ${job.title}${job.company ? ` at ${job.company}` : ""}`;
 											const encUrl = encodeURIComponent(shareUrl);
-											const encText = encodeURIComponent(`${shareText} ${shareUrl}`);
+											const encText = encodeURIComponent(`${shareText}\n${shareUrl}`);
 											return /* @__PURE__ */ jsxs("div", {
 												className: "job-share-apps-menu",
 												role: "menu",
@@ -4146,7 +4150,12 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 	useEffect(() => {
 		if (!job) return;
 		document.title = `${cleanJobTitle(job.jobTitle)} at ${job.companyName} | HRwala`;
-		for (const selector of ["meta[property=\"og:image\"]", "meta[name=\"twitter:image\"]"]) document.querySelector(selector)?.setAttribute("content", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
+		for (const selector of [
+			"meta[property=\"og:image\"]",
+			"meta[property=\"og:image:secure_url\"]",
+			"meta[name=\"twitter:image\"]"
+		]) document.querySelector(selector)?.setAttribute("content", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
+		document.querySelector("link[rel=\"image_src\"]")?.setAttribute("href", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
 		const description = `${cleanJobTitle(job.jobTitle)} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
 		document.querySelector("meta[name=\"description\"]")?.setAttribute("content", description);
 		for (const property of ["og:title", "twitter:title"]) document.querySelector(`meta[property="${property}"],meta[name="${property}"]`)?.setAttribute("content", document.title);
@@ -10853,7 +10862,7 @@ function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
 	async function shareJob(event) {
 		event.preventDefault();
 		event.stopPropagation();
-		const url = new URL(jobSharePath(job), window.location.origin).toString();
+		const url = jobShareUrl(job);
 		try {
 			if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) await navigator.share({
 				title: job.title,

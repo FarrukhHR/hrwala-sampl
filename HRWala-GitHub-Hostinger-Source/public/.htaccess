@@ -63,6 +63,9 @@ ErrorDocument 404 /404.html
 
   # Serve pre-rendered / dedicated HTML shells for valid app routes
   RewriteRule ^discover/?$ discover.html [L]
+  # Live query-string job links get dynamic job previews even for newly posted jobs.
+  RewriteCond %{QUERY_STRING} (^|&)job=([A-Za-z0-9_-]{8,80})(&|$) [NC]
+  RewriteRule ^jobs/?$ job-detail.php?job=%2 [L,QSA]
   RewriteRule ^jobs/?$ jobs.html [L]
   RewriteRule ^candidates/?$ candidates.html [L]
   RewriteRule ^select-profile/?$ select-profile.html [L]
@@ -83,8 +86,8 @@ ErrorDocument 404 /404.html
   RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(jobs/[^/]+)/?$ $1.html [L]
 
-  # Newly posted jobs load through the app until the next static rebuild.
-  # The Node runtime provides live HTML and missing-job status.
+  # Newly posted jobs render live job-specific Open Graph / SEO tags via PHP on Hostinger.
+  RewriteRule ^jobs/([^/]+--[^/]+)/?$ job-detail.php?slug=$1 [L,QSA]
   RewriteRule ^jobs/[^/]+/?$ job-detail.html [L]
 
   # Return a real HTTP 404 for unknown / non-existent routes (prevent soft 404s)

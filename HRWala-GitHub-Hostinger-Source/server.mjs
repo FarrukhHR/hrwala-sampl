@@ -75,38 +75,65 @@ function replaceRoot(html, body) {
   );
 }
 function rewriteJob(html, job) {
-  const title = `${job.jobTitle} at ${job.companyName} | HRwala`;
+  const ogTitle = job.companyName ? `${job.jobTitle} at ${job.companyName}` : job.jobTitle;
+  const title = `${ogTitle} | HRwala`;
   const canonical = `https://www.hrwala.net${jobPath(job)}`;
-  const description = `${job.jobTitle} in ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply."}`;
+  const description = `${ogTitle}${job.location ? `, ${job.location}` : ""}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`;
+  const shareImage = "https://www.hrwala.net/job-share-logo.png";
   html = html
-    .replace(/<meta (?:property="og:image"|name="twitter:image")[^>]*>/g, (match) =>
-      match.replace(/content="[^"]*"/, `content="https://www.hrwala.net/job-share-logo.png"`),
+    .replace(
+      /<meta (?:property="og:image"|property="og:image:secure_url"|name="twitter:image")[^>]*>/g,
+      (match) => match.replace(/content="[^"]*"/, () => `content="${shareImage}"`),
+    )
+    .replace(
+      /<link rel="image_src"[^>]*>/,
+      () => `<link rel="image_src" href="${shareImage}" />`,
+    )
+    .replace(
+      /<meta property="og:image:type"[^>]*>/,
+      '<meta property="og:image:type" content="image/png" />',
     )
     .replace(
       /<meta property="og:image:width"[^>]*>/,
-      '<meta property="og:image:width" content="512">',
+      '<meta property="og:image:width" content="512" />',
     )
     .replace(
       /<meta property="og:image:height"[^>]*>/,
-      '<meta property="og:image:height" content="512">',
+      '<meta property="og:image:height" content="512" />',
+    )
+    .replace(
+      /<meta property="og:image:alt"[^>]*>/,
+      () => `<meta property="og:image:alt" content="${escape(ogTitle)}" />`,
     )
     .replace(/<title>.*?<\/title>/s, () => `<title>${escape(title)}</title>`)
-    .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${canonical}">`)
+    .replace(
+      /<meta name="robots"[^>]*>/,
+      '<meta name="robots" content="index, follow" />',
+    )
+    .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${canonical}" />`)
     .replace(
       /<meta name="description"[^>]*>/,
-      () => `<meta name="description" content="${escape(description)}">`,
+      () => `<meta name="description" content="${escape(description)}" />`,
     )
     .replace(
       /<meta property="og:title"[^>]*>/,
-      () => `<meta property="og:title" content="${escape(title)}">`,
+      () => `<meta property="og:title" content="${escape(ogTitle)}" />`,
     )
     .replace(
       /<meta property="og:url"[^>]*>/,
-      () => `<meta property="og:url" content="${canonical}">`,
+      () => `<meta property="og:url" content="${canonical}" />`,
     )
     .replace(
       /<meta property="og:description"[^>]*>/,
-      () => `<meta property="og:description" content="${escape(description)}">`,
+      () => `<meta property="og:description" content="${escape(description)}" />`,
+    )
+    .replace(
+      /<meta name="twitter:title"[^>]*>/,
+      () => `<meta name="twitter:title" content="${escape(ogTitle)}" />`,
+    )
+    .replace(
+      /<meta name="twitter:description"[^>]*>/,
+      () => `<meta name="twitter:description" content="${escape(description)}" />`,
     );
   html = replaceRoot(html, renderPublicRoute(jobPath(job), [], job));
   html = html.replace(
@@ -319,7 +346,7 @@ export const server = http.createServer(async (req, res) => {
         res.end();
         return;
       }
-      send(200, rewriteJob(await fs.readFile(path.join(dist, "jobs.html"), "utf8"), job));
+      send(200, rewriteJob(await fs.readFile(path.join(dist, "job-detail.html"), "utf8"), job));
       return;
     }
     if (url.pathname.startsWith("/server/")) {

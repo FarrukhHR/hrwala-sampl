@@ -58,10 +58,17 @@ export default function JobDetailPage({
   useEffect(() => {
     if (!job) return;
     document.title = `${cleanJobTitle(job.jobTitle)} at ${job.companyName} | HRwala`;
-    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]'])
+    for (const selector of [
+      'meta[property="og:image"]',
+      'meta[property="og:image:secure_url"]',
+      'meta[name="twitter:image"]',
+    ])
       document
         .querySelector(selector)
         ?.setAttribute("content", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
+    document
+      .querySelector('link[rel="image_src"]')
+      ?.setAttribute("href", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
     const description = `${cleanJobTitle(job.jobTitle)} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     for (const property of ["og:title", "twitter:title"])

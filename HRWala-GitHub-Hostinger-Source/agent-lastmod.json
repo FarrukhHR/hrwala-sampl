@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "715441bac7da8ce5c70f32e4d54fa42ca7368be2a7581a7d868c2228844802b5",
-    "lastmod": "2026-12-23T14:33:44.126Z"
+    "hash": "b9fdf58f19aa6a81c4a1ad52279a6da60973beb5ed741218671c621725603eaf",
+    "lastmod": "2026-12-23T15:57:12.516Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "0bc5c4350e8d8a64e6127926323971b813f9fc9d76fa384ea8b7a579506a763e",
-    "lastmod": "2026-12-23T14:33:44.127Z"
+    "hash": "d6100451d40dcfdcb3fd16fda0513ceebd7ef3e729c87c28727f5ac8c963bd4b",
+    "lastmod": "2026-12-23T15:57:12.517Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -558,5 +558,37 @@
   "https://www.hrwala.net/jobs/business-development-manager-elaan-marketing-islamabad--fb41505d-5695-4301-b4d6-3e50fcc97186": {
     "hash": "e7ea0dd4c628cceb2f23df8ef87937fa1680eeb89c92581a35f275f9d6d331ef",
     "lastmod": "2026-12-22T06:12:24.770Z"
+  },
+  "https://www.hrwala.net/jobs/assistant-manager-finance-fp-a-hoteliers-of-pakistan-islamabad--e0b039d1-a670-4396-bb49-9aee5d02a2f1": {
+    "hash": "d7aebd960295f4ae05daff13d8adf1b27599e4049774996295ebb235991a5e11",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/finance-and-stores-hoteliers-of-pakistan-lahore--980ce697-e21a-4fb7-a47f-5a6fe83e7c87": {
+    "hash": "7ce61d73c434aa13bb466fef90c656f761d5ad6b11da30bc5e47a4266f6d06ab",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/kitchen-production-team-cdp-dcdp-commi-stewards-hoteliers-of-pakistan-lahore--ff697428-6f6a-425c-bc93-9bffe44af32e": {
+    "hash": "4b97c471a4f2391c5e464592f0a94680593c72545ad932969b4d709d658f13b3",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/executive-chef-hoteliers-of-pakistan-lahore--5798b71f-db8e-4dae-9c85-1ff6d84f2e92": {
+    "hash": "8d1ca2b9a0cc627d6b6263e40fae01f5b0346eec0fbf01530145acca15e7e46b",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/restaurant-general-manager-hoteliers-of-pakistan-lahore--6d048733-6858-4e6b-bfea-5df83d66d6ef": {
+    "hash": "4369fa6d3b38a67584e8989d222454f10051f87e6cb91db560b19cec26ebb44d",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/exceutive-assistant-to-ceo-hoteliers-of-pakistan-lahore--6d87ae8c-b098-4df4-9ca0-122f82f78dd2": {
+    "hash": "89c91aa873858bba74b0bfafd361bdf0548ad3837cc71057cc48b30973a8c46e",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/floor-manager-hoteliers-of-pakistan-jhelum--390c2d79-f531-4df2-ba2a-f5ca48e46dc5": {
+    "hash": "8932559a2baaf1206bd4f8915a5ccb232b1c85218a448f394bca113a87bdf708",
+    "lastmod": "2026-12-23T15:57:12.519Z"
+  },
+  "https://www.hrwala.net/jobs/director-food-beverage-hoteliers-of-pakistan-islamabad--d7f1622d-9188-4731-84f0-fd7ce086e7c4": {
+    "hash": "dbc13f05cebe7955be389f5c4a8b39d9d8ac1282a294c4c88b1650b819fe5d82",
+    "lastmod": "2026-12-23T15:57:12.519Z"
   }
 }

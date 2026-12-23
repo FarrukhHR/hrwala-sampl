@@ -167,7 +167,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
     closeTimer.current = window.setTimeout(onClose, 230);
   }
   function getJobShareUrl() {
-    return new URL(jobSharePath(job), window.location.origin).toString();
+    return jobShareUrl(job);
   }
   async function copyJobLink() {
     const url = getJobShareUrl();
@@ -475,7 +475,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                         const shareUrl = typeof window !== "undefined" ? getJobShareUrl() : "";
                         const shareText = `Job opening on HRwala: ${job.title}${job.company ? ` at ${job.company}` : ""}`;
                         const encUrl = encodeURIComponent(shareUrl);
-                        const encText = encodeURIComponent(`${shareText} ${shareUrl}`);
+                        const encText = encodeURIComponent(`${shareText}\n${shareUrl}`);
                         return (
                           <div
                             className="job-share-apps-menu"
@@ -881,4 +881,4 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   );
 }
 import { RichResponsibilities } from "./ResponsibilitiesEditor";
-import { jobSharePath } from "./job-sharing";
+import { jobShareUrl } from "./job-sharing";
