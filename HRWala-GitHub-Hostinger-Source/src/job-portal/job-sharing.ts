@@ -5,7 +5,7 @@ export function jobSharePath(job: Pick<Job, "id" | "title" | "company" | "city" 
   const path = jobPath(
     job.record || { id: job.id, jobTitle: job.title, companyName: job.company, location: job.city },
   );
-  return `${path}?share=hrwala-v3`;
+  return `${path}?share=hrwala-v4`;
 }
 export function jobShareUrl(job: Pick<Job, "id" | "title" | "company" | "city" | "record">) {
   const origin =

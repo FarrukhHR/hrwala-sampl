@@ -197,8 +197,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
   }
   async function openShareApps() {
     const url = getJobShareUrl();
-    const shareTitle = job.company ? `${job.title} — ${job.company}` : job.title;
-    const shareText = `Job opening on HRwala: ${job.title}${job.company ? ` at ${job.company}` : ""}`;
+    const shareTitle = job.title;
+    const shareText = `Job opening on HRwala: ${job.title}`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title: shareTitle, text: shareText, url });
@@ -473,7 +473,7 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                     {shareAppsOpen &&
                       (() => {
                         const shareUrl = typeof window !== "undefined" ? getJobShareUrl() : "";
-                        const shareText = `Job opening on HRwala: ${job.title}${job.company ? ` at ${job.company}` : ""}`;
+                        const shareText = `Job opening on HRwala: ${job.title}`;
                         const encUrl = encodeURIComponent(shareUrl);
                         const encText = encodeURIComponent(`${shareText}\n${shareUrl}`);
                         return (

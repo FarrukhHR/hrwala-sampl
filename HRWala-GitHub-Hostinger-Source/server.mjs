@@ -75,10 +75,10 @@ function replaceRoot(html, body) {
   );
 }
 function rewriteJob(html, job) {
-  const ogTitle = job.companyName ? `${job.jobTitle} at ${job.companyName}` : job.jobTitle;
+  const ogTitle = job.jobTitle;
   const title = `${ogTitle} | HRwala`;
   const canonical = `https://www.hrwala.net${jobPath(job)}`;
-  const description = `${ogTitle}${job.location ? `, ${job.location}` : ""}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`;
+  const description = `${job.jobTitle}${job.location ? `, ${job.location}` : ""}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`;
   const shareImage = "https://www.hrwala.net/job-share-logo.png";
   html = html
     .replace(

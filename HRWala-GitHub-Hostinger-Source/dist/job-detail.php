@@ -149,12 +149,12 @@ if (is_array($job) && !empty($job["jobTitle"])) {
   $jobType = trim((string) ($job["jobType"] ?? ""));
   $salaryRange = trim((string) ($job["salaryRange"] ?? ""));
 
-  $ogTitle = $companyName !== "" ? $jobTitle . " at " . $companyName : $jobTitle;
+  $ogTitle = $jobTitle;
   $pageTitle = $ogTitle . " | HRwala";
   $locationPart = $location !== "" ? ", " . $location : "";
   $typePart = $jobType !== "" ? ". " . $jobType : "";
   $salaryPart = $salaryRange !== "" ? ". " . $salaryRange : ". View details and apply on HRwala.";
-  $description = $ogTitle . $locationPart . $typePart . $salaryPart;
+  $description = $jobTitle . $locationPart . $typePart . $salaryPart;
   $canonical = "https://www.hrwala.net" . hrwala_job_path((string) $job["id"], $jobTitle, $companyName, $location);
   $image = "https://www.hrwala.net/job-share-logo.png";
 

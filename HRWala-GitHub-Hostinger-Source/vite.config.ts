@@ -893,10 +893,10 @@ function hrwalaSeoPrerender(): Plugin {
       for (const job of liveJobs)
         routes.push({
           fileName: `${jobPath(job).slice(1)}.html`,
-          title: `${job.jobTitle} at ${job.companyName} | HRwala`,
-          ogTitle: `${job.jobTitle} at ${job.companyName}`,
+          title: `${job.jobTitle} | HRwala`,
+          ogTitle: job.jobTitle,
           ogImage: `${siteOrigin}${jobShareImagePath(job.id)}`,
-          description: `${job.jobTitle} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,
+          description: `${job.jobTitle}${job.location ? `, ${job.location}` : ""}. ${job.jobType}. ${job.salaryRange || "View details and apply on HRwala."}`,
           robots: "index, follow",
           canonical: `${siteOrigin}${jobPath(job)}`,
           schemas: [jobSchema(job)],

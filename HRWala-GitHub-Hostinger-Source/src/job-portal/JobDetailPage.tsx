@@ -57,7 +57,8 @@ export default function JobDetailPage({
   }, [path]);
   useEffect(() => {
     if (!job) return;
-    document.title = `${cleanJobTitle(job.jobTitle)} at ${job.companyName} | HRwala`;
+    const cleanTitle = cleanJobTitle(job.jobTitle);
+    document.title = `${cleanTitle} | HRwala`;
     for (const selector of [
       'meta[property="og:image"]',
       'meta[property="og:image:secure_url"]',
@@ -69,12 +70,12 @@ export default function JobDetailPage({
     document
       .querySelector('link[rel="image_src"]')
       ?.setAttribute("href", `https://www.hrwala.net${jobShareImagePath(job.id)}`);
-    const description = `${cleanJobTitle(job.jobTitle)} at ${job.companyName}, ${job.location}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
+    const description = `${cleanTitle}${job.location ? `, ${job.location}` : ""}. ${job.jobType}. ${job.salaryRange || "View requirements and apply on HRwala."}`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     for (const property of ["og:title", "twitter:title"])
       document
         .querySelector(`meta[property="${property}"],meta[name="${property}"]`)
-        ?.setAttribute("content", document.title);
+        ?.setAttribute("content", cleanTitle);
     for (const property of ["og:description", "twitter:description"])
       document
         .querySelector(`meta[property="${property}"],meta[name="${property}"]`)
