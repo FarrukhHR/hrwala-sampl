@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PublicJobCard from "./PublicJobCard";
+import FlipPanel from "./FlipPanel";
+import type { CardSequence } from "./useCardSequence";
 import type { Job } from "./jobs";
 import {
   collectionEmptyMessage,
@@ -22,11 +24,15 @@ export default function HomeCandidatePanels({
   jobsLoading = false,
   jobsError = "",
   onOpenJob,
+  rotation,
+  onRotationPause,
 }: {
   jobs: Job[];
   jobsLoading?: boolean;
   jobsError?: string;
   onOpenJob: (job: Job) => void;
+  rotation: CardSequence;
+  onRotationPause: (paused: boolean) => void;
 }) {
   const [records, setRecords] = useState<CandidateDirectoryRecord[]>(
     readCachedPublicCandidateCards,
@@ -98,8 +104,6 @@ export default function HomeCandidatePanels({
       ),
     [records, shuffleSeed],
   );
-  const [collectionTick, setCollectionTick] = useState(0);
-  const [collectionPhase, setCollectionPhase] = useState<"idle" | "out" | "in">("idle");
   const [collectionPaused, setCollectionPaused] = useState(false);
 
   const femaleJobs = useMemo(
@@ -110,64 +114,15 @@ export default function HomeCandidatePanels({
     () => jobs.filter((job) => matchesJobCollection(job, "internships")),
     [jobs],
   );
-  const canRotateCollections =
-    femaleJobs.length > 3 || internshipJobs.length > 3 || complete.length > 3;
-
   useEffect(() => {
-    setCollectionPhase("idle");
-  }, [femaleJobs.length, internshipJobs.length]);
+    onRotationPause(collectionPaused || selected !== null);
+  }, [collectionPaused, selected, onRotationPause]);
+  useEffect(() => () => onRotationPause(false), [onRotationPause]);
 
-  useEffect(() => {
-    if (!canRotateCollections || collectionPaused || selected !== null) {
-      setCollectionPhase("idle");
-      return;
-    }
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
-
-    let holdTimer: number | undefined;
-    let swapTimer: number | undefined;
-    let settleTimer: number | undefined;
-    let cancelled = false;
-
-    const scheduleCycle = () => {
-      holdTimer = window.setTimeout(() => {
-        if (cancelled) return;
-        setCollectionPhase("out");
-        swapTimer = window.setTimeout(() => {
-          if (cancelled) return;
-          setCollectionTick((current) => current + 1);
-          setCollectionPhase("in");
-          settleTimer = window.setTimeout(() => {
-            if (cancelled) return;
-            setCollectionPhase("idle");
-            scheduleCycle();
-          }, 450);
-        }, 450);
-      }, 3000);
-    };
-
-    scheduleCycle();
-
-    return () => {
-      cancelled = true;
-      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
-      if (swapTimer !== undefined) window.clearTimeout(swapTimer);
-      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
-    };
-  }, [canRotateCollections, collectionPaused, selected]);
-
-  function fadeStageClass(rotatable: boolean): string {
-    if (!rotatable || collectionPhase === "idle") return "jp-job-fade-stage";
-    return collectionPhase === "out"
-      ? "jp-job-fade-stage is-fading-out"
-      : "jp-job-fade-stage is-fading-in";
-  }
-
-  function sliceCollectionBatch<T>(pool: T[], perPage: number): T[] {
+  function sliceCollectionBatch<T>(pool: T[], perPage: number, tick: number): T[] {
     if (pool.length <= perPage) return pool;
     const totalPages = Math.ceil(pool.length / perPage);
-    const start = (collectionTick % totalPages) * perPage;
+    const start = (tick % totalPages) * perPage;
     const slice = pool.slice(start, start + perPage);
     if (slice.length < perPage) {
       return [...slice, ...pool.slice(0, perPage - slice.length)];
@@ -177,7 +132,11 @@ export default function HomeCandidatePanels({
 
   function jobPanel(accent: string, suffix: string, category: JobCollection, rows: Job[]) {
     const title = `${accent} ${suffix}`;
-    const visibleRows = sliceCollectionBatch(rows, 3);
+    const visibleRows = sliceCollectionBatch(
+      rows,
+      3,
+      category === "females" ? rotation.top : rotation.featured,
+    );
     return (
       <section
         className="jp-home-candidate-panel jp-home-job-collection-panel"
@@ -195,11 +154,14 @@ export default function HomeCandidatePanels({
         <h2>
           <span>{accent}</span> {suffix}
         </h2>
-        <div
-          className={`jp-home-candidate-list jp-home-job-collection-grid ${fadeStageClass(rows.length > 3)}`}
-        >
-          {visibleRows.map((job) => (
-            <PublicJobCard key={job.id} job={job} onOpen={onOpenJob} />
+        <div className="jp-home-candidate-list jp-home-job-collection-grid">
+          {visibleRows.map((job, index) => (
+            <FlipPanel
+              key={index}
+              contentKey={`${category === "females" ? rotation.top : rotation.featured}:${job.id}`}
+            >
+              <PublicJobCard job={job} onOpen={onOpenJob} />
+            </FlipPanel>
           ))}
           {!rows.length && (
             <div className="jp-home-candidate-empty" role="status">
@@ -240,14 +202,11 @@ export default function HomeCandidatePanels({
           <h2>
             <span>Featured</span> Candidates
           </h2>
-          <div className={`jp-home-candidate-list ${fadeStageClass(complete.length > 3)}`}>
-            {sliceCollectionBatch(complete, 3).map((candidate) => (
-              <CandidateDirectoryCard
-                key={candidate.id}
-                candidate={candidate}
-                featured
-                onOpen={setSelected}
-              />
+          <div className="jp-home-candidate-list">
+            {sliceCollectionBatch(complete, 3, rotation.candidates).map((candidate, index) => (
+              <FlipPanel key={index} contentKey={`${rotation.candidates}:${candidate.id}`}>
+                <CandidateDirectoryCard candidate={candidate} featured onOpen={setSelected} />
+              </FlipPanel>
             ))}
             {!complete.length && (
               <div className="jp-home-candidate-empty" role="status">

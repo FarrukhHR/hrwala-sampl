@@ -52,12 +52,12 @@ export default function FlipPanel({
     setActive(next);
   }, [contentKey, children, active]);
   return (
-    <div className="jp-panel-flip">
-      <div className={`jp-panel-flip-inner${active === 1 ? " is-flipped" : ""}`}>
+    <div className="jp-card-flip">
+      <div className={`jp-card-flip-inner${active === 1 ? " is-flipped" : ""}`}>
         {faces.map((face, index) => (
           <div
             key={index}
-            className={`jp-panel-flip-face jp-panel-flip-face-${index}`}
+            className={`jp-card-flip-face jp-card-flip-face-${index}`}
             aria-hidden={active !== index}
             inert={active !== index ? true : undefined}
           >

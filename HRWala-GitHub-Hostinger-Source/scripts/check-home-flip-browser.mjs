@@ -55,99 +55,153 @@ assert.ok(
   (await page.locator(".jp-hero").boundingBox()).height < 540,
   "Hero must use the compact CSS scale",
 );
-const inactive = page.locator('.jp-panel-flip-face[aria-hidden="true"]');
-assert.equal(await inactive.count(), 2, "Each panel needs a back face");
+
+await page.waitForTimeout(300);
+assert.equal(await page.locator(".jp-panel-flip").count(), 0, "Whole panels must never flip");
 assert.equal(
-  await inactive.locator("[id]").count(),
+  await page
+    .locator(".jp-card-flip h2, .jp-card-flip .jp-tabs, .jp-card-flip .jp-employers-dots")
+    .count(),
   0,
-  "Inactive faces cannot duplicate control IDs",
+  "Headings and controls stay outside flips",
 );
+assert.ok((await page.locator(".jp-card-flip").count()) >= 30, "Individual cards need flip faces");
 assert.equal(
-  await page.locator(".jp-panel-flip-face[inert]").count(),
-  2,
-  "Only visible faces may receive focus",
+  await page.locator('.jp-card-flip-face[aria-hidden="true"] [id]').count(),
+  0,
+  "Inactive faces cannot duplicate IDs",
 );
+const colors = await page
+  .locator('.jp-browse-options > .jp-card-flip .jp-card-flip-face[aria-hidden="false"] a')
+  .evaluateAll((nodes) => [...new Set(nodes.map((n) => getComputedStyle(n).backgroundColor))]);
+assert.equal(colors.length, 6, "Browse cards keep all six colors");
 const samples = [];
-for (let i = 0; i < 190; i++) {
+for (let i = 0; i < 160; i++) {
   samples.push(
     await page.evaluate(() => {
-      const b = (s) => {
+      const box = (s) => {
         const e = document.querySelector(s);
-        return e
-          ? {
-              height: e.getBoundingClientRect().height,
-              top: e.getBoundingClientRect().top + scrollY,
-            }
-          : null;
+        const b = e?.getBoundingClientRect();
+        return b ? { height: b.height, top: b.top + scrollY } : null;
       };
+      const first = (selector) =>
+        document
+          .querySelector(selector + ' .jp-card-flip-face[aria-hidden="false"] .public-job-card')
+          ?.getAttribute("data-job-id");
       return {
-        hero: b(".jp-hero"),
-        main: b("#jp-top-jobs"),
-        lower: b(".jp-home-candidate-panels"),
-        footer: b(".jp-footer"),
-        tab: document.querySelector(
-          '.jp-browse-categories .jp-panel-flip-face[aria-hidden=false] .jp-tabs [aria-selected="true"]',
+        time: performance.now(),
+        hero: box(".jp-hero"),
+        main: box("#jp-top-jobs"),
+        lower: box(".jp-home-candidate-panels"),
+        footer: box(".jp-footer"),
+        top: first("#jp-top-jobs"),
+        featured: first("#jp-featured-jobs"),
+        women: first('[aria-label="Women Empowerment"]'),
+        internship: first('[aria-label="Internship Opportunities"]'),
+        candidates: document.querySelector(
+          '[aria-label="Featured Candidates"] .jp-card-flip-face[aria-hidden="false"] h3',
         )?.textContent,
-        company: document.querySelector(
-          ".jp-employers .jp-panel-flip-face[aria-hidden=false] .jp-employer-set.is-active",
-        )?.className,
-        job: document.querySelector("#jp-top-jobs .public-job-card")?.getAttribute("data-job-id"),
-        candidate: document.querySelector(".employee-card-person h3")?.textContent,
-        phase: document.querySelector("#jp-top-jobs .jp-job-grid")?.className,
+        tab: document.querySelector('.jp-tabs [aria-selected="true"]')?.textContent,
+        company: document
+          .querySelector('.jp-employers .jp-card-flip-face[aria-hidden="false"] img')
+          ?.getAttribute("src"),
+        headingTransform: getComputedStyle(document.querySelector("#jp-browse-title")).transform,
+        flipped: document.querySelectorAll(".jp-card-flip-inner.is-flipped").length,
       };
     }),
   );
   await page.waitForTimeout(100);
 }
-for (const section of ["hero", "main", "lower", "footer"]) {
-  const hs = samples.map((x) => x[section]?.height).filter(Number.isFinite);
-  const tops = samples.map((x) => x[section]?.top).filter(Number.isFinite);
-  assert.ok(
-    Math.max(...hs) - Math.min(...hs) < 2,
-    section + " height changed: " + Math.min(...hs) + " to " + Math.max(...hs),
-  );
-  assert.ok(
-    Math.max(...tops) - Math.min(...tops) < 2,
-    section + " moved: " + Math.min(...tops) + " to " + Math.max(...tops),
-  );
+for (const name of ["hero", "main", "lower", "footer"]) {
+  for (const field of ["height", "top"]) {
+    const values = samples.map((s) => s[name][field]);
+    assert.ok(
+      Math.max(...values) - Math.min(...values) < 2,
+      name + " " + field + " must remain stable",
+    );
+  }
 }
-assert.equal(new Set(samples.map((x) => x.tab)).size, 4, "All browse tabs should cycle");
-assert.ok(new Set(samples.map((x) => x.company)).size > 1, "Company sets should cycle");
-assert.ok(new Set(samples.map((x) => x.job)).size > 1, "Job batches should cycle");
-assert.ok(new Set(samples.map((x) => x.candidate)).size > 1, "Candidates should cycle");
 assert.ok(
-  samples.some((x) => x.phase.includes("is-fading-out")),
-  "Fade-out phase missing",
+  samples.every((s) => s.headingTransform === "none"),
+  "Headings cannot rotate",
 );
-const paused = await page
-  .locator(
-    '.jp-browse-categories .jp-panel-flip-face[aria-hidden=false] .jp-tabs [aria-selected="true"]',
-  )
-  .textContent();
-await page.locator(".jp-browse-categories").hover();
-await page.waitForTimeout(4300);
+assert.ok(
+  samples.some((s) => s.flipped > 0),
+  "Card reverse faces should appear",
+);
+assert.equal(new Set(samples.map((s) => s.tab)).size, 4, "All four browse tabs cycle");
+assert.ok(new Set(samples.map((s) => s.company)).size > 1, "Company logo cards cycle");
+const changes = (key) =>
+  samples.filter((s, i) => i > 0 && s[key] !== samples[i - 1][key]).map((s) => s.time);
+for (const [a, b] of [
+  ["top", "women"],
+  ["featured", "internship"],
+]) {
+  const events = changes(a);
+  assert.ok(events.length > 0, a + " must flip");
+  for (const time of events)
+    assert.ok(
+      changes(b).some((t) => Math.abs(t - time) < 200),
+      a + " and " + b + " must flip together",
+    );
+}
+const top = changes("top")[0];
+const featured = changes("featured").find((t) => t > top + 1000);
+const candidatesAt = changes("candidates").find((t) => t > featured + 1000);
+assert.ok(featured - top > 1750 && featured - top < 2250, "Featured follows Top by two seconds");
+assert.ok(
+  candidatesAt - featured > 1750 && candidatesAt - featured < 2250,
+  "Candidates follow Featured by two seconds",
+);
+await mkdir("work/home-motion-check/artifacts", { recursive: true });
+await writeFile("work/home-motion-check/artifacts/card-sequence.json", JSON.stringify(samples));
+await page.locator("#jp-top-jobs").hover();
+const beforePause = await page
+  .locator('#jp-top-jobs .jp-card-flip-face[aria-hidden="false"] .public-job-card')
+  .first()
+  .getAttribute("data-job-id");
+await page.waitForTimeout(2500);
 assert.equal(
   await page
-    .locator(
-      '.jp-browse-categories .jp-panel-flip-face[aria-hidden=false] .jp-tabs [aria-selected="true"]',
-    )
-    .textContent(),
-  paused,
-  "Hover must pause browse rotation",
+    .locator('#jp-top-jobs .jp-card-flip-face[aria-hidden="false"] .public-job-card')
+    .first()
+    .getAttribute("data-job-id"),
+  beforePause,
+  "Hover pauses sequence",
 );
-assert.deepEqual(errors, [], "Browser errors");
-await mkdir("work/home-motion-check/artifacts", { recursive: true });
-await writeFile("work/home-motion-check/artifacts/samples.json", JSON.stringify(samples));
-await page.screenshot({ path: "work/home-motion-check/artifacts/desktop.png", fullPage: true });
+await page.screenshot({
+  path: "work/home-motion-check/artifacts/card-flips-desktop.png",
+  fullPage: true,
+});
 await page.setViewportSize({ width: 390, height: 844 });
 await page.mouse.move(0, 0);
-await page.waitForTimeout(1200);
+await page.waitForTimeout(1000);
 assert.ok(
   await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
-  "Mobile horizontal overflow",
+  "No mobile overflow",
 );
-await page.screenshot({ path: "work/home-motion-check/artifacts/mobile.png", fullPage: true });
+assert.deepEqual(errors, [], "No browser errors");
 console.log(
-  "Flip browser passed: front/back faces, inactive-face accessibility, all four tabs, company/job/candidate rotation, stable section heights/positions, hover pause, mobile width and no page errors.",
+  "Card flips passed: static panels/headings, colorful browse cards, logo rotation, synchronized Top/Women and Featured/Internship, two-second group delays, candidate flips, stable layout, hover pause and mobile width.",
+);
+jobs.splice(2);
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.mouse.move(0, 0);
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForFunction(
+  () =>
+    document.querySelector("#jp-top-jobs .jp-card-flip-inner.is-flipped") &&
+    document.querySelector('[aria-label="Women Empowerment"] .jp-card-flip-inner.is-flipped'),
+  { timeout: 10000 },
+);
+assert.equal(
+  await page
+    .locator('[aria-label="Women Empowerment"] > .jp-home-candidate-list > .jp-card-flip')
+    .count(),
+  1,
+  "A small pool keeps one real card while flipping",
+);
+console.log(
+  "Small-pool flipping passed: real job count preserved and Top/Women still flip together.",
 );
 await browser.close();

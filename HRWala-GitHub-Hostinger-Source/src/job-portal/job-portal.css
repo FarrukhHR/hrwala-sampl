@@ -4314,14 +4314,14 @@
 }
 
 /* Keep homepage candidate summaries the same compact size as job summaries. */
-.jp-home-candidate-list > .public-job-card,
-.jp-home-candidate-list > .employee-card {
+.jp-home-candidate-list .public-job-card,
+.jp-home-candidate-list .employee-card {
   box-sizing: border-box;
   width: 100%;
   height: 160px;
   min-height: 160px;
 }
-.jp-home-candidate-list > .employee-card {
+.jp-home-candidate-list .employee-card {
   padding: 11px 17px;
   gap: 6px;
   border: 2px solid transparent;
@@ -4332,7 +4332,7 @@
   box-shadow: none;
   transition: transform 0.2s ease;
 }
-.jp-home-candidate-list > .employee-card:hover {
+.jp-home-candidate-list .employee-card:hover {
   border-color: transparent;
   transform: scale(1.025);
   box-shadow: none;
@@ -4405,18 +4405,18 @@
   line-height: 1.3;
 }
 @media (max-width: 400px) {
-  .jp-home-candidate-list > .public-job-card,
-  .jp-home-candidate-list > .employee-card {
+  .jp-home-candidate-list .public-job-card,
+  .jp-home-candidate-list .employee-card {
     height: 180px;
     min-height: 180px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jp-home-candidate-list > .employee-card {
+  .jp-home-candidate-list .employee-card {
     transition: none;
   }
-  .jp-home-candidate-list > .employee-card:hover {
+  .jp-home-candidate-list .employee-card:hover {
     transform: none;
   }
 }
@@ -4691,7 +4691,7 @@
   grid-column: 1 / -1;
 }
 /* Match Top Jobs card content and spacing without reserved blank height. */
-.jp-page .jp-home-candidate-list.jp-home-job-collection-grid > .public-job-card {
+.jp-page .jp-home-candidate-list.jp-home-job-collection-grid .public-job-card {
   height: auto;
   min-height: 0;
 }
@@ -4729,7 +4729,7 @@
 /* Reserve the same card slots through every batch and background refresh. */
 .jp-home-page .jp-job-panels .jp-job-grid { grid-auto-rows: 148px; min-height: 472px; align-content: start; }
 .jp-home-page .jp-home-candidate-list { grid-auto-rows: 160px; min-height: 516px; align-content: start; }
-.jp-home-page .jp-home-job-collection-grid > .public-job-card { height: 100%; }
+.jp-home-page .jp-home-job-collection-grid .public-job-card { height: 100%; }
 .jp-home-page .jp-browse-options { grid-auto-rows: 52px; min-height: 244px; align-content: start; }
 .jp-page.jp-home-page .jp-employers .jp-employer-set { transform: none; transition: opacity 450ms ease-in-out, visibility 450ms; }
 .jp-page.jp-home-page .jp-employers .jp-employer-set.is-active { transform: none; }
@@ -4753,52 +4753,20 @@
   .jp-home-page { zoom: calc(100vw / 1440px) !important; }
 }
 
-/* Each showcase has a real front/back face; its grid slot stays in the layout. */
-.jp-home-page .jp-panel-flip {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  perspective: 1800px;
-  overflow-anchor: none;
-}
-.jp-home-page .jp-panel-flip-inner {
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-  transform-style: preserve-3d;
-  transform: rotateY(0deg);
-  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1);
-}
-.jp-home-page .jp-panel-flip-inner.is-flipped { transform: rotateY(180deg); }
-.jp-home-page .jp-panel-flip-face {
-  grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.jp-home-page .jp-panel-flip-face-0 { transform: rotateY(0deg); }
-.jp-home-page .jp-panel-flip-face-1 { transform: rotateY(180deg); }
-.jp-home-page .jp-panel-flip-face[aria-hidden="true"] { pointer-events: none; }
-.jp-page.jp-home-page .jp-panel-flip-face .jp-employer-set { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .jp-home-page .jp-panel-flip-inner { transition: none; }
-}
 
-/* Move the panel surface onto both faces so the whole card turns, not only its text. */
-.jp-page.jp-home-page .jp-browse-layout > :is(.jp-browse-categories, .jp-employers) {
-  padding: 0;
-  background: transparent;
-}
-.jp-home-page .jp-panel-flip-face {
-  box-sizing: border-box;
-  padding: 20px;
-  border-radius: 26px;
-  background: var(--jp-pale);
-}
-@media (max-width: 767px) {
-  .jp-home-page .jp-panel-flip-face { padding: 16px; border-radius: 22px; }
-}
+/* Only individual cards turn; panel backgrounds, headings and controls stay stationary. */
+.jp-home-page .jp-card-flip { display: grid; min-width: 0; min-height: 0; perspective: 1200px; overflow-anchor: none; }
+.jp-home-page .jp-card-flip-inner { display: grid; min-width: 0; min-height: 0; transform-style: preserve-3d; transition: transform 800ms cubic-bezier(.45,0,.2,1); }
+.jp-home-page .jp-card-flip-inner.is-flipped { transform: rotateY(180deg); }
+.jp-home-page .jp-card-flip-face { grid-area: 1 / 1; display: grid; min-width: 0; min-height: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.jp-home-page .jp-card-flip-face-0 { transform: rotateY(0); }
+.jp-home-page .jp-card-flip-face-1 { transform: rotateY(180deg); }
+.jp-home-page .jp-card-flip-face[aria-hidden="true"] { pointer-events: none; }
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 1) { --browse-tile-color:#1556b8; --browse-tile-hover:#10418d; }
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 2) { --browse-tile-color:#078294; --browse-tile-hover:#066b7a; }
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 3) { --browse-tile-color:#7652b3; --browse-tile-hover:#614398; }
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 4) { --browse-tile-color:#486780; --browse-tile-hover:#3a5368; }
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 5) { --browse-tile-color:#267953; --browse-tile-hover:#1d6142; }
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n) { --browse-tile-color:#a74466; --browse-tile-hover:#8c3755; }
+.jp-page .jp-browse-categories .jp-browse-options .jp-card-flip a { --browse-tile-color:inherit; --browse-tile-hover:inherit; }
+@media (prefers-reduced-motion: reduce) { .jp-home-page .jp-card-flip-inner { transition:none; } }

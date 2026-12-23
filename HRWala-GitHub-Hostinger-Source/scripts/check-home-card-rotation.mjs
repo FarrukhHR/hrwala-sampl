@@ -24,7 +24,7 @@ const { pick } = await import(
     Buffer.from(
       "export function pick(pool,tick){const collectionTick=tick;" +
         code +
-        "return sliceCollectionBatch(pool,3)}",
+        "return sliceCollectionBatch(pool,3,tick)}",
     ).toString("base64")
 );
 for (const count of [0, 1, 2, 3, 4, 7, 10]) {

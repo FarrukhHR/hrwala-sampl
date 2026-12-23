@@ -1,6 +1,6 @@
 import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@supabase/supabase-js";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
@@ -11008,6 +11008,51 @@ function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
 		]
 	});
 }
+// src/job-portal/FlipPanel.tsx
+function inactiveContent(node) {
+	return Children.map(node, (child) => {
+		if (!isValidElement(child)) return child;
+		const element = child;
+		return cloneElement(element, {
+			id: void 0,
+			"aria-controls": void 0,
+			"aria-labelledby": void 0,
+			...element.props.children !== void 0 ? { children: inactiveContent(element.props.children) } : {}
+		});
+	});
+}
+function FlipPanel({ contentKey, children }) {
+	const [faces, setFaces] = useState(() => [children, null]);
+	const [active, setActive] = useState(0);
+	const currentKey = useRef(contentKey);
+	useLayoutEffect(() => {
+		const next = currentKey.current === contentKey ? active : active === 0 ? 1 : 0;
+		currentKey.current = contentKey;
+		setFaces((current) => {
+			if (current[next] === children) return current;
+			const updated = [...current];
+			updated[next] = children;
+			return updated;
+		});
+		setActive(next);
+	}, [
+		contentKey,
+		children,
+		active
+	]);
+	return /* @__PURE__ */ jsx("div", {
+		className: "jp-card-flip",
+		children: /* @__PURE__ */ jsx("div", {
+			className: `jp-card-flip-inner${active === 1 ? " is-flipped" : ""}`,
+			children: faces.map((face, index) => /* @__PURE__ */ jsx("div", {
+				className: `jp-card-flip-face jp-card-flip-face-${index}`,
+				"aria-hidden": active !== index,
+				inert: active !== index ? true : void 0,
+				children: active === index ? face : inactiveContent(face)
+			}, index))
+		})
+	});
+}
 // src/job-portal/listing-collections.ts
 function listingText(value) {
 	if (typeof value === "string") return value.replace(/<[^>]*>/g, " ");
@@ -12386,7 +12431,7 @@ async function listPublicCandidateCards(signal, onPage, options = {}) {
 	return records;
 }
 // src/job-portal/HomeCandidatePanels.tsx
-function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpenJob }) {
+function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpenJob, rotation, onRotationPause }) {
 	const [records, setRecords] = useState(readCachedPublicCandidateCards);
 	const [status, setStatus] = useState("loading");
 	const [selected, setSelected] = useState(null);
@@ -12442,68 +12487,27 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		};
 	}, [attempt]);
 	const complete = useMemo(() => shuffleListings(records.filter((candidate) => candidate.profileComplete === true), shuffleSeed), [records, shuffleSeed]);
-	const [collectionTick, setCollectionTick] = useState(0);
-	const [collectionPhase, setCollectionPhase] = useState("idle");
 	const [collectionPaused, setCollectionPaused] = useState(false);
 	const femaleJobs = useMemo(() => jobs.filter((job) => matchesJobCollection(job, "females")), [jobs]);
 	const internshipJobs = useMemo(() => jobs.filter((job) => matchesJobCollection(job, "internships")), [jobs]);
-	const canRotateCollections = femaleJobs.length > 3 || internshipJobs.length > 3 || complete.length > 3;
 	useEffect(() => {
-		setCollectionPhase("idle");
-	}, [femaleJobs.length, internshipJobs.length]);
-	useEffect(() => {
-		if (!canRotateCollections || collectionPaused || selected !== null) {
-			setCollectionPhase("idle");
-			return;
-		}
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		let holdTimer;
-		let swapTimer;
-		let settleTimer;
-		let cancelled = false;
-		const scheduleCycle = () => {
-			holdTimer = window.setTimeout(() => {
-				if (cancelled) return;
-				setCollectionPhase("out");
-				swapTimer = window.setTimeout(() => {
-					if (cancelled) return;
-					setCollectionTick((current) => current + 1);
-					setCollectionPhase("in");
-					settleTimer = window.setTimeout(() => {
-						if (cancelled) return;
-						setCollectionPhase("idle");
-						scheduleCycle();
-					}, 450);
-				}, 450);
-			}, 3e3);
-		};
-		scheduleCycle();
-		return () => {
-			cancelled = true;
-			if (holdTimer !== void 0) window.clearTimeout(holdTimer);
-			if (swapTimer !== void 0) window.clearTimeout(swapTimer);
-			if (settleTimer !== void 0) window.clearTimeout(settleTimer);
-		};
+		onRotationPause(collectionPaused || selected !== null);
 	}, [
-		canRotateCollections,
 		collectionPaused,
-		selected
+		selected,
+		onRotationPause
 	]);
-	function fadeStageClass(rotatable) {
-		if (!rotatable || collectionPhase === "idle") return "jp-job-fade-stage";
-		return collectionPhase === "out" ? "jp-job-fade-stage is-fading-out" : "jp-job-fade-stage is-fading-in";
-	}
-	function sliceCollectionBatch(pool, perPage) {
+	useEffect(() => () => onRotationPause(false), [onRotationPause]);
+	function sliceCollectionBatch(pool, perPage, tick) {
 		if (pool.length <= perPage) return pool;
-		const totalPages = Math.ceil(pool.length / perPage);
-		const start = collectionTick % totalPages * perPage;
+		const start = tick % Math.ceil(pool.length / perPage) * perPage;
 		const slice = pool.slice(start, start + perPage);
 		if (slice.length < perPage) return [...slice, ...pool.slice(0, perPage - slice.length)];
 		return slice;
 	}
 	function jobPanel(accent, suffix, category, rows) {
 		const title = `${accent} ${suffix}`;
-		const visibleRows = sliceCollectionBatch(rows, 3);
+		const visibleRows = sliceCollectionBatch(rows, 3, category === "females" ? rotation.top : rotation.featured);
 		return /* @__PURE__ */ jsxs("section", {
 			className: "jp-home-candidate-panel jp-home-job-collection-panel",
 			"aria-label": title,
@@ -12520,11 +12524,14 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 					suffix
 				] }),
 				/* @__PURE__ */ jsxs("div", {
-					className: `jp-home-candidate-list jp-home-job-collection-grid ${fadeStageClass(rows.length > 3)}`,
-					children: [visibleRows.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-						job,
-						onOpen: onOpenJob
-					}, job.id)), !rows.length && /* @__PURE__ */ jsx("div", {
+					className: "jp-home-candidate-list jp-home-job-collection-grid",
+					children: [visibleRows.map((job, index) => /* @__PURE__ */ jsx(FlipPanel, {
+						contentKey: `${category === "females" ? rotation.top : rotation.featured}:${job.id}`,
+						children: /* @__PURE__ */ jsx(PublicJobCard, {
+							job,
+							onOpen: onOpenJob
+						})
+					}, index)), !rows.length && /* @__PURE__ */ jsx("div", {
 						className: "jp-home-candidate-empty",
 						role: "status",
 						children: jobsLoading ? "Loading opportunities..." : jobsError ? "Opportunities could not be loaded. Please try again shortly." : collectionEmptyMessage(category)
@@ -12556,12 +12563,15 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 				children: [
 					/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Featured" }), " Candidates"] }),
 					/* @__PURE__ */ jsxs("div", {
-						className: `jp-home-candidate-list ${fadeStageClass(complete.length > 3)}`,
-						children: [sliceCollectionBatch(complete, 3).map((candidate) => /* @__PURE__ */ jsx(CandidateDirectoryCard, {
-							candidate,
-							featured: true,
-							onOpen: setSelected
-						}, candidate.id)), !complete.length && /* @__PURE__ */ jsxs("div", {
+						className: "jp-home-candidate-list",
+						children: [sliceCollectionBatch(complete, 3, rotation.candidates).map((candidate, index) => /* @__PURE__ */ jsx(FlipPanel, {
+							contentKey: `${rotation.candidates}:${candidate.id}`,
+							children: /* @__PURE__ */ jsx(CandidateDirectoryCard, {
+								candidate,
+								featured: true,
+								onOpen: setSelected
+							})
+						}, index)), !complete.length && /* @__PURE__ */ jsxs("div", {
 							className: "jp-home-candidate-empty",
 							role: "status",
 							children: [status === "loading" ? "Loading candidates..." : status === "error" ? "Candidates could not be loaded." : "No candidate profiles are available at the moment. Please check back soon.", status === "error" && /* @__PURE__ */ jsx("button", {
@@ -12583,6 +12593,46 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 		candidate: selected,
 		onClose: () => setSelected(null)
 	})] });
+}
+// src/job-portal/useCardSequence.ts
+var CARD_SEQUENCE_GROUPS = [
+	"top",
+	"featured",
+	"candidates"
+];
+/** One clock keeps upper/lower pairs together and spaces the groups two seconds apart. */
+function useCardSequence(paused) {
+	const [ticks, setTicks] = useState({
+		top: 0,
+		featured: 0,
+		candidates: 0
+	});
+	const nextGroup = useRef(0);
+	useEffect(() => {
+		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let timer;
+		let cancelled = false;
+		const schedule = (delay) => {
+			timer = window.setTimeout(() => {
+				if (cancelled) return;
+				if (!document.hidden && !motion.matches) {
+					const key = CARD_SEQUENCE_GROUPS[nextGroup.current];
+					setTicks((current) => ({
+						...current,
+						[key]: current[key] + 1
+					}));
+					nextGroup.current = (nextGroup.current + 1) % CARD_SEQUENCE_GROUPS.length;
+				}
+				schedule(2e3);
+			}, delay);
+		};
+		if (!paused && !motion.matches) schedule(3e3);
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timer);
+		};
+	}, [paused]);
+	return ticks;
 }
 // src/job-portal/CitySelect.tsx
 function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
@@ -13779,7 +13829,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || employerPaused) return;
 		const timer = window.setInterval(() => {
 			setEmployerSetIndex((current) => current === 0 ? 1 : 0);
-		}, 3450);
+		}, 3800);
 		return () => window.clearInterval(timer);
 	}, [employerPaused]);
 	const [heroIndex, setHeroIndex] = useState(0);
@@ -13830,45 +13880,21 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	const [tab, setTab] = useState("Role"), [browse, setBrowse] = useState(null), [searched, setSearched] = useState(false);
 	const [modal, setModal] = useState(null);
 	const [browsePaused, setBrowsePaused] = useState(false);
-	const [browseFading, setBrowseFading] = useState(false);
 	useEffect(() => {
-		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-		if (browsePaused || motion.matches) {
-			setBrowseFading(false);
-			return;
-		}
-		let swapTimer;
-		let holdTimer;
-		let cancelled = false;
-		const cycle = () => {
-			holdTimer = window.setTimeout(() => {
-				if (cancelled || document.hidden) {
-					if (!cancelled) cycle();
-					return;
-				}
-				setBrowseFading(true);
-				swapTimer = window.setTimeout(() => {
-					if (cancelled) return;
-					setTab((current) => {
-						const tabs = [
-							"Role",
-							"City",
-							"Company",
-							"Sector"
-						];
-						return tabs[(tabs.indexOf(current) + 1) % tabs.length];
-					});
-					setBrowseFading(false);
-					cycle();
-				}, 450);
-			}, 3450);
-		};
-		cycle();
-		return () => {
-			cancelled = true;
-			window.clearTimeout(holdTimer);
-			window.clearTimeout(swapTimer);
-		};
+		if (browsePaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const timer = window.setInterval(() => {
+			if (document.hidden) return;
+			setTab((current) => {
+				const tabs = [
+					"Role",
+					"City",
+					"Company",
+					"Sector"
+				];
+				return tabs[(tabs.indexOf(current) + 1) % tabs.length];
+			});
+		}, 3800);
+		return () => window.clearInterval(timer);
 	}, [browsePaused]);
 	const [email, setEmail] = useState(""), [newsletterBusy, setNewsletterBusy] = useState(false), [newsletterStatus, setNewsletterStatus] = useState("");
 	const results = useRef(null), queryInput = useRef(null);
@@ -13978,57 +14004,9 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		if (flagged.length >= 6 && flagged.length >= alternate.length) return flagged;
 		return alternate.length > 0 ? alternate : sortedJobs;
 	}, [sortedJobs]);
-	const [jobPageTick, setJobPageTick] = useState(0);
-	const [jobFadePhase, setJobFadePhase] = useState("idle");
 	const [jobsPaused, setJobsPaused] = useState(false);
-	const canRotateMainJobs = topJobsPool.length > 6 || featuredJobsPool.length > 6;
-	useEffect(() => {
-		setJobPageTick(0);
-		setJobFadePhase("idle");
-	}, [
-		search.query,
-		search.city,
-		browse?.tab,
-		browse?.value
-	]);
-	useEffect(() => {
-		if (!canRotateMainJobs || jobsPaused) {
-			setJobFadePhase("idle");
-			return;
-		}
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		let holdTimer;
-		let swapTimer;
-		let settleTimer;
-		let cancelled = false;
-		const scheduleCycle = () => {
-			holdTimer = window.setTimeout(() => {
-				if (cancelled) return;
-				setJobFadePhase("out");
-				swapTimer = window.setTimeout(() => {
-					if (cancelled) return;
-					setJobPageTick((current) => current + 1);
-					setJobFadePhase("in");
-					settleTimer = window.setTimeout(() => {
-						if (cancelled) return;
-						setJobFadePhase("idle");
-						scheduleCycle();
-					}, 450);
-				}, 450);
-			}, 3e3);
-		};
-		scheduleCycle();
-		return () => {
-			cancelled = true;
-			if (holdTimer !== void 0) window.clearTimeout(holdTimer);
-			if (swapTimer !== void 0) window.clearTimeout(swapTimer);
-			if (settleTimer !== void 0) window.clearTimeout(settleTimer);
-		};
-	}, [canRotateMainJobs, jobsPaused]);
-	const mainJobFadeClass = (rotatable) => {
-		if (!rotatable || jobFadePhase === "idle") return "jp-job-fade-stage";
-		return jobFadePhase === "out" ? "jp-job-fade-stage is-fading-out" : "jp-job-fade-stage is-fading-in";
-	};
+	const [lowerPaused, setLowerPaused] = useState(false);
+	const cardSequence = useCardSequence(jobsPaused || lowerPaused || modal !== null);
 	const sliceJobBatch = (pool, perPage, tick) => {
 		if (pool.length <= perPage) return pool;
 		const start = tick % Math.ceil(pool.length / perPage) * perPage;
@@ -14036,8 +14014,12 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		if (slice.length < perPage) return [...slice, ...pool.slice(0, perPage - slice.length)];
 		return slice;
 	};
-	const topJobCards = useMemo(() => sliceJobBatch(topJobsPool, 6, jobPageTick), [topJobsPool, jobPageTick]);
-	const featuredJobCards = useMemo(() => sliceJobBatch(featuredJobsPool, 6, jobPageTick), [featuredJobsPool, jobPageTick]);
+	const topJobCards = useMemo(() => sliceJobBatch(topJobsPool, 6, cardSequence.top), [topJobsPool, cardSequence.top]);
+	const featuredJobCards = useMemo(() => sliceJobBatch(featuredJobsPool, 6, cardSequence.featured), [featuredJobsPool, cardSequence.featured]);
+	const companyCards = employerSetIndex === 0 ? employerFiles.map((n, i) => ({
+		name: employerNames[i],
+		image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`)
+	})) : otherEmployers;
 	const browseItems = useMemo(() => {
 		if (tab === "City") return [
 			"Karachi",
@@ -14374,26 +14356,29 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 									}, t))
 								}),
 								/* @__PURE__ */ jsxs("div", {
-									className: `jp-browse-panel jp-browse-fade-stage${browseFading ? " is-fading-out" : ""}`,
+									className: "jp-browse-panel",
 									id: "jp-browse-panel",
 									role: "tabpanel",
 									"aria-labelledby": `jp-tab-${tab.replace(" ", "-")}`,
 									children: [/* @__PURE__ */ jsx("div", {
 										className: "jp-browse-options",
-										children: browseItems.map((item) => /* @__PURE__ */ jsx("a", {
-											title: item,
-											href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
-											onClick: (event) => {
-												if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-													event.preventDefault();
-													browseSearch(item);
-												}
-											},
-											children: /* @__PURE__ */ jsx("span", {
-												className: "jp-browse-label",
-												children: item
+										children: browseItems.map((item, index) => /* @__PURE__ */ jsx(FlipPanel, {
+											contentKey: `${tab}:${item}`,
+											children: /* @__PURE__ */ jsx("a", {
+												title: item,
+												href: `/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`,
+												onClick: (event) => {
+													if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+														event.preventDefault();
+														browseSearch(item);
+													}
+												},
+												children: /* @__PURE__ */ jsx("span", {
+													className: "jp-browse-label",
+													children: item
+												})
 											})
-										}, item))
+										}, index))
 									}), /* @__PURE__ */ jsxs("a", {
 										className: "jp-browse-more",
 										href: "/jobs",
@@ -14442,47 +14427,29 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										onClick: () => setEmployerSetIndex(1)
 									})]
 								})]
-							}), /* @__PURE__ */ jsxs("div", {
+							}), /* @__PURE__ */ jsx("div", {
 								className: "jp-employer-grid",
-								children: [/* @__PURE__ */ jsx("div", {
-									className: `jp-employer-set jp-employer-set-first${employerSetIndex === 0 ? " is-active" : ""}`,
-									"aria-hidden": employerSetIndex !== 0,
-									inert: employerSetIndex !== 0 ? true : void 0,
-									children: employerFiles.map((n, i) => /* @__PURE__ */ jsx(EmployerLogo, {
-										name: employerNames[i],
-										image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`),
-										onBrowse: () => {
-											setQuery(employerNames[i]);
-											setSearch({
-												query: employerNames[i],
-												city: ""
-											});
-											setCity("");
-											setBrowse(null);
-											setSearched(true);
-											scrollResults();
-										}
-									}, n))
-								}), /* @__PURE__ */ jsx("div", {
-									className: `jp-employer-set jp-employer-set-second${employerSetIndex === 1 ? " is-active" : ""}`,
-									"aria-hidden": employerSetIndex !== 1,
-									inert: employerSetIndex !== 1 ? true : void 0,
-									children: otherEmployers.map((employer) => /* @__PURE__ */ jsx(EmployerLogo, {
-										name: employer.name,
-										image: employer.image,
-										onBrowse: () => {
-											setQuery(employer.name);
-											setSearch({
-												query: employer.name,
-												city: ""
-											});
-											setCity("");
-											setBrowse(null);
-											setSearched(true);
-											scrollResults();
-										}
-									}, employer.name))
-								})]
+								children: /* @__PURE__ */ jsx("div", {
+									className: "jp-employer-set is-active",
+									children: companyCards.map((employer, index) => /* @__PURE__ */ jsx(FlipPanel, {
+										contentKey: employer.name,
+										children: /* @__PURE__ */ jsx(EmployerLogo, {
+											name: employer.name,
+											image: employer.image,
+											onBrowse: () => {
+												setQuery(employer.name);
+												setSearch({
+													query: employer.name,
+													city: ""
+												});
+												setCity("");
+												setBrowse(null);
+												setSearched(true);
+												scrollResults();
+											}
+										})
+									}, index))
+								})
 							})]
 						})]
 					})
@@ -14532,17 +14499,20 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 								children: [
 									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Top" }), " Jobs"] }),
 									/* @__PURE__ */ jsx("div", {
-										className: `jp-job-grid ${mainJobFadeClass(topJobsPool.length > 6)}`,
-										children: topJobCards.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-											job: {
-												...job,
-												featured: false
-											},
-											onOpen: (j) => setModal({
-												kind: "job",
-												job: j
+										className: "jp-job-grid",
+										children: topJobCards.map((job, index) => /* @__PURE__ */ jsx(FlipPanel, {
+											contentKey: `${cardSequence.top}:${job.id}`,
+											children: /* @__PURE__ */ jsx(PublicJobCard, {
+												job: {
+													...job,
+													featured: false
+												},
+												onOpen: (j) => setModal({
+													kind: "job",
+													job: j
+												})
 											})
-										}, job.id))
+										}, index))
 									}),
 									/* @__PURE__ */ jsx("button", {
 										type: "button",
@@ -14558,17 +14528,20 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 								children: [
 									/* @__PURE__ */ jsxs("h2", { children: [/* @__PURE__ */ jsx("span", { children: "Featured" }), " Jobs"] }),
 									/* @__PURE__ */ jsx("div", {
-										className: `jp-job-grid ${mainJobFadeClass(featuredJobsPool.length > 6)}`,
-										children: featuredJobCards.map((job) => /* @__PURE__ */ jsx(PublicJobCard, {
-											job: {
-												...job,
-												featured: true
-											},
-											onOpen: (j) => setModal({
-												kind: "job",
-												job: j
+										className: "jp-job-grid",
+										children: featuredJobCards.map((job, index) => /* @__PURE__ */ jsx(FlipPanel, {
+											contentKey: `${cardSequence.featured}:${job.id}`,
+											children: /* @__PURE__ */ jsx(PublicJobCard, {
+												job: {
+													...job,
+													featured: true
+												},
+												onOpen: (j) => setModal({
+													kind: "job",
+													job: j
+												})
 											})
-										}, job.id))
+										}, index))
 									}),
 									/* @__PURE__ */ jsx("button", {
 										type: "button",
@@ -14582,6 +14555,8 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 					]
 				}),
 				/* @__PURE__ */ jsx(HomeCandidatePanels, {
+					rotation: cardSequence,
+					onRotationPause: setLowerPaused,
 					jobs,
 					jobsLoading: loading,
 					jobsError: loadError,
