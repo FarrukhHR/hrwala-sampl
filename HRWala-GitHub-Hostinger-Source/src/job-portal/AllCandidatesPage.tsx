@@ -411,7 +411,13 @@ export default function AllCandidatesPage() {
           </aside>
         </div>
       </main>
-      {selected && <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <CandidatePreviewSheet
+          obscureDetails={featuredView}
+          candidate={selected}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }

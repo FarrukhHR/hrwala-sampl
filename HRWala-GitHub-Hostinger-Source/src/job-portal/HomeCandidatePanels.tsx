@@ -228,7 +228,13 @@ export default function HomeCandidatePanels({
           </a>
         </section>
       </section>
-      {selected && <CandidatePreviewSheet candidate={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <CandidatePreviewSheet
+          obscureDetails={true}
+          candidate={selected}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </>
   );
 }

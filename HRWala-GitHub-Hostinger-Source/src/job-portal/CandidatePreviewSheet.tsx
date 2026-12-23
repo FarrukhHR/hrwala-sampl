@@ -2,15 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { loadCandidateDirectoryProfile, type CandidateDirectoryRecord } from "./live-candidates";
 import CandidateProfile from "./CandidateProfile";
+import ObscuredCandidateProfile from "./ObscuredCandidateProfile";
 import { candidateProfileFromRecord } from "./candidate-profile-record";
 import "./employee-directory.css";
 
 export default function CandidatePreviewSheet({
   candidate: initialCandidate,
   onClose,
+  obscureDetails = false,
 }: {
   candidate: CandidateDirectoryRecord;
   onClose: () => void;
+  obscureDetails?: boolean;
 }) {
   const [candidate, setCandidate] = useState(initialCandidate);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -21,7 +24,7 @@ export default function CandidatePreviewSheet({
     setProfileLoading(true);
     setProfileError("");
     const controller = new AbortController();
-    void loadCandidateDirectoryProfile(initialCandidate.id, controller.signal)
+    void loadCandidateDirectoryProfile(initialCandidate.id, controller.signal, obscureDetails)
       .then((fresh) => {
         if (controller.signal.aborted) return;
         if (!fresh) throw new Error("This profile is no longer available.");
@@ -37,7 +40,7 @@ export default function CandidatePreviewSheet({
         if (!controller.signal.aborted) setProfileLoading(false);
       });
     return () => controller.abort();
-  }, [initialCandidate, profileRetry]);
+  }, [initialCandidate, profileRetry, obscureDetails]);
   const sheet = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -127,7 +130,7 @@ export default function CandidatePreviewSheet({
             Open portal messages &rarr;
           </a>
         )}
-        {composer && (
+        {!obscureDetails && composer && (
           <form
             className="employee-message-composer"
             onSubmit={(event) => {
@@ -160,6 +163,8 @@ export default function CandidatePreviewSheet({
                 Try again
               </button>
             </div>
+          ) : obscureDetails ? (
+            <ObscuredCandidateProfile {...candidateProfileFromRecord(candidate)} />
           ) : (
             <CandidateProfile
               {...candidateProfileFromRecord(candidate)}

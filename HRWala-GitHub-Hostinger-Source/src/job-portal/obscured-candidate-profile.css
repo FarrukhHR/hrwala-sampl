@@ -1,0 +1,19 @@
+.candidate-profile-private .candidate-private-value {
+  display: inline-block;
+  color: #66758c;
+  filter: blur(4px);
+  user-select: none;
+  pointer-events: none;
+}
+.candidate-profile-private .candidate-private-photo {
+  filter: blur(7px);
+  pointer-events: none;
+}
+.candidate-profile-private .candidate-profile-contact-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.candidate-profile-private .candidate-private-last-name {
+  filter: none;
+}

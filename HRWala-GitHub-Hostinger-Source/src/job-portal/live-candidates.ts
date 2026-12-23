@@ -1,4 +1,4 @@
-import { supabase } from "../supabase";
+import { supabase, publicDirectoryClient } from "../supabase";
 import { formatProfileMonth, experiencePeriod } from "./applications";
 import { loadProfilePhoto, profilePhotoUrl } from "./profile-photo";
 import {
@@ -356,8 +356,12 @@ export async function listCandidateDirectory(
 }
 
 /** Load the selected candidate's current original profile; the server applies viewer privacy. */
-export async function loadCandidateDirectoryProfile(id: string, signal: AbortSignal) {
-  const { data, error } = await supabase
+export async function loadCandidateDirectoryProfile(
+  id: string,
+  signal: AbortSignal,
+  publicOnly = false,
+) {
+  const { data, error } = await (publicOnly ? publicDirectoryClient : supabase)
     .rpc("hrwala_candidate_profile", { p_candidate_id: id })
     .abortSignal(signal);
   if (error) throw new Error("The complete profile could not be loaded. Please try again.");

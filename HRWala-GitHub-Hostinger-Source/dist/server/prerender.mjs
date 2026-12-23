@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Children, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { renderToString } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { createRoot } from "react-dom/client";
 // \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
@@ -11288,8 +11288,8 @@ function buildCandidateRecord(id, payload, photoUrl = "", updatedAt = (/* @__PUR
 	};
 }
 /** Load the selected candidate's current original profile; the server applies viewer privacy. */
-async function loadCandidateDirectoryProfile(id, signal) {
-	const { data, error } = await supabase.rpc("hrwala_candidate_profile", { p_candidate_id: id }).abortSignal(signal);
+async function loadCandidateDirectoryProfile(id, signal, publicOnly = false) {
+	const { data, error } = await (publicOnly ? publicDirectoryClient : supabase).rpc("hrwala_candidate_profile", { p_candidate_id: id }).abortSignal(signal);
 	if (error) throw new Error("The complete profile could not be loaded. Please try again.");
 	const row = data?.[0];
 	if (!row) return null;
@@ -12145,6 +12145,116 @@ function CandidateProfile(props) {
 		]
 	});
 }
+// src/job-portal/ObscuredCandidateProfile.tsx
+var labels = /* @__PURE__ */ new Set([
+	"contact",
+	"phone",
+	"email",
+	"address 1",
+	"address 2",
+	"gender",
+	"cnic",
+	"date of birth",
+	"age",
+	"marital status",
+	"number of dependents",
+	"total experience",
+	"skills level",
+	"level",
+	"years practiced",
+	"companies",
+	"responsibilities",
+	"details"
+]);
+var headings = /* @__PURE__ */ new Set([
+	"Executive Profile",
+	"Creations & Innovations",
+	"Skill Set",
+	"Core Competencies",
+	"Professional Experience",
+	"Areas of Expertise",
+	"Academics",
+	"Certifications",
+	"Personal Details"
+]);
+var placeholderPhoto = "data:image/svg+xml," + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"144\" height=\"144\" viewBox=\"0 0 144 144\"><rect width=\"144\" height=\"144\" rx=\"72\" fill=\"#e5eaf1\"/><circle cx=\"72\" cy=\"50\" r=\"25\" fill=\"#99a6b8\"/><path d=\"M24 137v-18a48 48 0 0196 0v18\" fill=\"#99a6b8\"/></svg>");
+function candidateLastName(name) {
+	return name.trim().split(/\s+/u).at(-1) || "Candidate";
+}
+/** Reuse the canonical layout, but never mount its real values or resource URLs in this preview. */
+function obscureProfileMarkup(markup, lastName) {
+	const withoutUrls = markup.replace(/\s(?:src|srcset|href|poster)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+	const doc = new DOMParser().parseFromString(withoutUrls, "text/html");
+	doc.querySelectorAll("script,style,link,video,audio,source,iframe,object,embed,svg,canvas").forEach((node) => node.remove());
+	doc.querySelectorAll("a,button").forEach((node) => {
+		const passive = doc.createElement("span");
+		passive.className = node.className;
+		passive.append(...Array.from(node.childNodes));
+		node.replaceWith(passive);
+	});
+	doc.body.querySelectorAll("*").forEach((node) => {
+		for (const attribute of Array.from(node.attributes)) if (attribute.name !== "class" && attribute.name !== "data-profile-layout") node.removeAttribute(attribute.name);
+	});
+	doc.querySelectorAll("img").forEach((node) => {
+		node.setAttribute("src", placeholderPhoto);
+		node.setAttribute("alt", "Hidden profile photo");
+		node.classList.add("candidate-private-photo");
+	});
+	const name = doc.querySelector("h1");
+	if (name) {
+		name.textContent = lastName;
+		name.classList.add("candidate-private-last-name");
+	}
+	const contact = doc.querySelector(".candidate-profile-contact");
+	if (contact) {
+		contact.replaceChildren();
+		for (const label of [
+			"Contact",
+			"Email",
+			"Address 1",
+			"Address 2"
+		]) {
+			const line = doc.createElement("p");
+			line.className = "candidate-profile-contact-line";
+			const heading = doc.createElement("strong");
+			heading.textContent = `${label}:`;
+			line.append(heading, doc.createTextNode(" Hidden information"));
+			contact.append(line);
+		}
+	}
+	const texts = [];
+	const walker = doc.createTreeWalker(doc.body, 4);
+	while (walker.nextNode()) texts.push(walker.currentNode);
+	for (const text of texts) {
+		if (!text.textContent?.trim() || /^[\s:??|,;??-]+$/u.test(text.textContent)) continue;
+		const parent = text.parentElement;
+		if (parent?.closest(".candidate-private-last-name")) continue;
+		if (parent?.closest("h2") && headings.has(text.textContent.trim())) continue;
+		if ((parent?.tagName === "DT" && parent.closest(".candidate-profile-personal") || parent?.tagName === "STRONG" && text.textContent.trim().endsWith(":")) && labels.has(text.textContent.trim().replace(/:$/, "").toLowerCase())) continue;
+		const masked = doc.createElement("span");
+		masked.className = "candidate-private-value";
+		masked.setAttribute("aria-label", "Hidden information");
+		masked.textContent = "Hidden information";
+		text.replaceWith(masked);
+	}
+	return doc.body.innerHTML;
+}
+function ObscuredCandidateProfile(props) {
+	const html = useMemo(() => {
+		return obscureProfileMarkup(renderToStaticMarkup(/* @__PURE__ */ jsx(CandidateProfile, {
+			...props,
+			hideActions: true,
+			readOnly: true,
+			onEdit: void 0,
+			headerActions: void 0,
+			videoUrl: void 0
+		})), candidateLastName(props.draft.fullName || ""));
+	}, [props]);
+	return /* @__PURE__ */ jsx("div", {
+		className: "candidate-profile-private",
+		dangerouslySetInnerHTML: { __html: html }
+	});
+}
 // src/job-portal/candidate-profile-record.ts
 /** Adapt only information already returned for this viewer; never use another account's cache. */
 function candidateProfileFromRecord(candidate) {
@@ -12188,7 +12298,7 @@ function candidateProfileFromRecord(candidate) {
 	};
 }
 // src/job-portal/CandidatePreviewSheet.tsx
-function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
+function CandidatePreviewSheet({ candidate: initialCandidate, onClose, obscureDetails = false }) {
 	const [candidate, setCandidate] = useState(initialCandidate);
 	const [profileLoading, setProfileLoading] = useState(true);
 	const [profileError, setProfileError] = useState("");
@@ -12198,7 +12308,7 @@ function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 		setProfileLoading(true);
 		setProfileError("");
 		const controller = new AbortController();
-		loadCandidateDirectoryProfile(initialCandidate.id, controller.signal).then((fresh) => {
+		loadCandidateDirectoryProfile(initialCandidate.id, controller.signal, obscureDetails).then((fresh) => {
 			if (controller.signal.aborted) return;
 			if (!fresh) throw new Error("This profile is no longer available.");
 			setCandidate(fresh);
@@ -12208,7 +12318,11 @@ function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 			if (!controller.signal.aborted) setProfileLoading(false);
 		});
 		return () => controller.abort();
-	}, [initialCandidate, profileRetry]);
+	}, [
+		initialCandidate,
+		profileRetry,
+		obscureDetails
+	]);
 	const sheet = useRef(null);
 	const [status, setStatus] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -12291,7 +12405,7 @@ function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 					href: `/employer-dashboard?tab=messages&conversation=${encodeURIComponent(thread)}`,
 					children: "Open portal messages →"
 				}),
-				composer && /* @__PURE__ */ jsxs("form", {
+				!obscureDetails && composer && /* @__PURE__ */ jsxs("form", {
 					className: "employee-message-composer",
 					onSubmit: (event) => {
 						event.preventDefault();
@@ -12330,7 +12444,7 @@ function CandidatePreviewSheet({ candidate: initialCandidate, onClose }) {
 							onClick: () => setProfileRetry((value) => value + 1),
 							children: "Try again"
 						})]
-					}) : /* @__PURE__ */ jsx(CandidateProfile, {
+					}) : obscureDetails ? /* @__PURE__ */ jsx(ObscuredCandidateProfile, { ...candidateProfileFromRecord(candidate) }) : /* @__PURE__ */ jsx(CandidateProfile, {
 						...candidateProfileFromRecord(candidate),
 						hideActions: false,
 						headerActions: /* @__PURE__ */ jsx("button", {
@@ -12599,6 +12713,7 @@ function HomeCandidatePanels({ jobs, jobsLoading = false, jobsError = "", onOpen
 			})
 		]
 	}), selected && /* @__PURE__ */ jsx(CandidatePreviewSheet, {
+		obscureDetails: true,
 		candidate: selected,
 		onClose: () => setSelected(null)
 	})] });
