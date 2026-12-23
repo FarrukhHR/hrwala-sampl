@@ -4,6 +4,7 @@ import { interestScore, recordInterest, loadInterests } from "./job-relevance";
 import { readPrerenderJobs } from "./prerender-data";
 import PublicJobCard from "./PublicJobCard";
 import HomeCandidatePanels from "./HomeCandidatePanels";
+import FlipPanel from "./FlipPanel";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { JOBS_EVENT } from "./live-jobs";
 import {
@@ -969,7 +970,7 @@ export default function JobPortalPage({
     if (motion.matches || employerPaused) return;
     const timer = window.setInterval(() => {
       setEmployerSetIndex((current) => (current === 0 ? 1 : 0));
-    }, 3450);
+    }, 3800);
     return () => window.clearInterval(timer);
   }, [employerPaused]);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -1034,40 +1035,16 @@ export default function JobPortalPage({
     [searched, setSearched] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [browsePaused, setBrowsePaused] = useState(false);
-  const [browseFading, setBrowseFading] = useState(false);
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (browsePaused || motion.matches) {
-      setBrowseFading(false);
-      return;
-    }
-    let swapTimer: number | undefined;
-    let holdTimer: number | undefined;
-    let cancelled = false;
-    const cycle = () => {
-      holdTimer = window.setTimeout(() => {
-        if (cancelled || document.hidden) {
-          if (!cancelled) cycle();
-          return;
-        }
-        setBrowseFading(true);
-        swapTimer = window.setTimeout(() => {
-          if (cancelled) return;
-          setTab((current) => {
-            const tabs = ["Role", "City", "Company", "Sector"];
-            return tabs[(tabs.indexOf(current) + 1) % tabs.length];
-          });
-          setBrowseFading(false);
-          cycle();
-        }, 450);
-      }, 3450);
-    };
-    cycle();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(holdTimer);
-      window.clearTimeout(swapTimer);
-    };
+    if (browsePaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setTab((current) => {
+        const tabs = ["Role", "City", "Company", "Sector"];
+        return tabs[(tabs.indexOf(current) + 1) % tabs.length];
+      });
+    }, 3800);
+    return () => window.clearInterval(timer);
   }, [browsePaused]);
   const [email, setEmail] = useState(""),
     [newsletterBusy, setNewsletterBusy] = useState(false),
@@ -1538,73 +1515,75 @@ export default function JobPortalPage({
                   setBrowsePaused(false);
               }}
             >
-              <h2 id="jp-browse-title" className="jp-browse-panel-title">
-                <span>Browse</span> Jobs
-              </h2>
-              <div className="jp-tabs" role="tablist" aria-label="Browse jobs by">
-                {["Role", "City", "Company", "Sector"].map((t) => (
-                  <button
-                    key={t}
-                    id={`jp-tab-${t.replace(" ", "-")}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === t}
-                    aria-controls="jp-browse-panel"
-                    onClick={() => setTab(t)}
-                    onKeyDown={(e) => {
-                      if (
-                        e.key === "ArrowDown" ||
-                        e.key === "ArrowRight" ||
-                        e.key === "ArrowLeft" ||
-                        e.key === "ArrowUp"
-                      ) {
-                        e.preventDefault();
-                        const buttons = Array.from(
-                          e.currentTarget.parentElement!.querySelectorAll("button"),
-                        );
-                        const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
-                        const next =
-                          buttons[
-                            (buttons.indexOf(e.currentTarget) + step + buttons.length) %
-                              buttons.length
-                          ];
-                        next.focus();
-                        next.click();
-                      }
-                    }}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                className={`jp-browse-panel jp-browse-fade-stage${browseFading ? " is-fading-out" : ""}`}
-                id="jp-browse-panel"
-                role="tabpanel"
-                aria-labelledby={`jp-tab-${tab.replace(" ", "-")}`}
-              >
-                <div className="jp-browse-options">
-                  {browseItems.map((item) => (
-                    <a
-                      key={item}
-                      title={item}
-                      href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`}
-                      onClick={(event) => {
-                        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                          event.preventDefault();
-                          browseSearch(item);
+              <FlipPanel contentKey={tab}>
+                <h2 id="jp-browse-title" className="jp-browse-panel-title">
+                  <span>Browse</span> Jobs
+                </h2>
+                <div className="jp-tabs" role="tablist" aria-label="Browse jobs by">
+                  {["Role", "City", "Company", "Sector"].map((t) => (
+                    <button
+                      key={t}
+                      id={`jp-tab-${t.replace(" ", "-")}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={tab === t}
+                      aria-controls="jp-browse-panel"
+                      onClick={() => setTab(t)}
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "ArrowDown" ||
+                          e.key === "ArrowRight" ||
+                          e.key === "ArrowLeft" ||
+                          e.key === "ArrowUp"
+                        ) {
+                          e.preventDefault();
+                          const buttons = Array.from(
+                            e.currentTarget.parentElement!.querySelectorAll("button"),
+                          );
+                          const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+                          const next =
+                            buttons[
+                              (buttons.indexOf(e.currentTarget) + step + buttons.length) %
+                                buttons.length
+                            ];
+                          next.focus();
+                          next.click();
                         }
                       }}
                     >
-                      <span className="jp-browse-label">{item}</span>
-                    </a>
+                      {t}
+                    </button>
                   ))}
                 </div>
-                <a className="jp-browse-more" href="/jobs">
-                  See more {moreLabel} <span aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
+
+                <div
+                  className="jp-browse-panel"
+                  id="jp-browse-panel"
+                  role="tabpanel"
+                  aria-labelledby={`jp-tab-${tab.replace(" ", "-")}`}
+                >
+                  <div className="jp-browse-options">
+                    {browseItems.map((item) => (
+                      <a
+                        key={item}
+                        title={item}
+                        href={`/jobs?${tab === "City" ? "city" : "q"}=${encodeURIComponent(item)}`}
+                        onClick={(event) => {
+                          if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                            event.preventDefault();
+                            browseSearch(item);
+                          }
+                        }}
+                      >
+                        <span className="jp-browse-label">{item}</span>
+                      </a>
+                    ))}
+                  </div>
+                  <a className="jp-browse-more" href="/jobs">
+                    See more {moreLabel} <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
+              </FlipPanel>
             </div>
             <aside
               className="jp-employers"
@@ -1617,79 +1596,81 @@ export default function JobPortalPage({
                 }
               }}
             >
-              <div className="jp-employers-head">
-                <h2 className="jp-browse-panel-title">
-                  <span>Top</span> Companies
-                </h2>
-                <div
-                  className="jp-employers-dots"
-                  role="tablist"
-                  aria-label="Company showcase sets"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={employerSetIndex === 0}
-                    aria-label="Show featured companies set 1"
-                    className={`jp-employer-dot${employerSetIndex === 0 ? " is-active" : ""}`}
-                    onClick={() => setEmployerSetIndex(0)}
-                  />
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={employerSetIndex === 1}
-                    aria-label="Show featured companies set 2"
-                    className={`jp-employer-dot${employerSetIndex === 1 ? " is-active" : ""}`}
-                    onClick={() => setEmployerSetIndex(1)}
-                  />
-                </div>
-              </div>
-
-              <div className="jp-employer-grid">
-                <div
-                  className={`jp-employer-set jp-employer-set-first${employerSetIndex === 0 ? " is-active" : ""}`}
-                  aria-hidden={employerSetIndex !== 0}
-                  inert={employerSetIndex !== 0 ? true : undefined}
-                >
-                  {employerFiles.map((n, i) => (
-                    <EmployerLogo
-                      key={n}
-                      name={employerNames[i]}
-                      image={asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`)}
-                      onBrowse={() => {
-                        setQuery(employerNames[i]);
-                        setSearch({ query: employerNames[i], city: "" });
-                        setCity("");
-                        setBrowse(null);
-                        setSearched(true);
-                        scrollResults();
-                      }}
+              <FlipPanel contentKey={employerSetIndex}>
+                <div className="jp-employers-head">
+                  <h2 className="jp-browse-panel-title">
+                    <span>Top</span> Companies
+                  </h2>
+                  <div
+                    className="jp-employers-dots"
+                    role="tablist"
+                    aria-label="Company showcase sets"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={employerSetIndex === 0}
+                      aria-label="Show featured companies set 1"
+                      className={`jp-employer-dot${employerSetIndex === 0 ? " is-active" : ""}`}
+                      onClick={() => setEmployerSetIndex(0)}
                     />
-                  ))}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={employerSetIndex === 1}
+                      aria-label="Show featured companies set 2"
+                      className={`jp-employer-dot${employerSetIndex === 1 ? " is-active" : ""}`}
+                      onClick={() => setEmployerSetIndex(1)}
+                    />
+                  </div>
                 </div>
 
-                <div
-                  className={`jp-employer-set jp-employer-set-second${employerSetIndex === 1 ? " is-active" : ""}`}
-                  aria-hidden={employerSetIndex !== 1}
-                  inert={employerSetIndex !== 1 ? true : undefined}
-                >
-                  {otherEmployers.map((employer) => (
-                    <EmployerLogo
-                      key={employer.name}
-                      name={employer.name}
-                      image={employer.image}
-                      onBrowse={() => {
-                        setQuery(employer.name);
-                        setSearch({ query: employer.name, city: "" });
-                        setCity("");
-                        setBrowse(null);
-                        setSearched(true);
-                        scrollResults();
-                      }}
-                    />
-                  ))}
+                <div className="jp-employer-grid">
+                  <div
+                    className={`jp-employer-set jp-employer-set-first${employerSetIndex === 0 ? " is-active" : ""}`}
+                    aria-hidden={employerSetIndex !== 0}
+                    inert={employerSetIndex !== 0 ? true : undefined}
+                  >
+                    {employerFiles.map((n, i) => (
+                      <EmployerLogo
+                        key={n}
+                        name={employerNames[i]}
+                        image={asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`)}
+                        onBrowse={() => {
+                          setQuery(employerNames[i]);
+                          setSearch({ query: employerNames[i], city: "" });
+                          setCity("");
+                          setBrowse(null);
+                          setSearched(true);
+                          scrollResults();
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <div
+                    className={`jp-employer-set jp-employer-set-second${employerSetIndex === 1 ? " is-active" : ""}`}
+                    aria-hidden={employerSetIndex !== 1}
+                    inert={employerSetIndex !== 1 ? true : undefined}
+                  >
+                    {otherEmployers.map((employer) => (
+                      <EmployerLogo
+                        key={employer.name}
+                        name={employer.name}
+                        image={employer.image}
+                        onBrowse={() => {
+                          setQuery(employer.name);
+                          setSearch({ query: employer.name, city: "" });
+                          setCity("");
+                          setBrowse(null);
+                          setSearched(true);
+                          scrollResults();
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </FlipPanel>
             </aside>
           </div>
         </section>

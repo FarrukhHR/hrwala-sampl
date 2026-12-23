@@ -4752,3 +4752,53 @@
 @media (min-width: 768px) {
   .jp-home-page { zoom: calc(100vw / 1440px) !important; }
 }
+
+/* Each showcase has a real front/back face; its grid slot stays in the layout. */
+.jp-home-page .jp-panel-flip {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  perspective: 1800px;
+  overflow-anchor: none;
+}
+.jp-home-page .jp-panel-flip-inner {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.jp-home-page .jp-panel-flip-inner.is-flipped { transform: rotateY(180deg); }
+.jp-home-page .jp-panel-flip-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.jp-home-page .jp-panel-flip-face-0 { transform: rotateY(0deg); }
+.jp-home-page .jp-panel-flip-face-1 { transform: rotateY(180deg); }
+.jp-home-page .jp-panel-flip-face[aria-hidden="true"] { pointer-events: none; }
+.jp-page.jp-home-page .jp-panel-flip-face .jp-employer-set { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .jp-home-page .jp-panel-flip-inner { transition: none; }
+}
+
+/* Move the panel surface onto both faces so the whole card turns, not only its text. */
+.jp-page.jp-home-page .jp-browse-layout > :is(.jp-browse-categories, .jp-employers) {
+  padding: 0;
+  background: transparent;
+}
+.jp-home-page .jp-panel-flip-face {
+  box-sizing: border-box;
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--jp-pale);
+}
+@media (max-width: 767px) {
+  .jp-home-page .jp-panel-flip-face { padding: 16px; border-radius: 22px; }
+}
