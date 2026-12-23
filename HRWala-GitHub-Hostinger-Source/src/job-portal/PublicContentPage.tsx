@@ -16,7 +16,9 @@ export default function PublicContentPage({ path }: { path: string }) {
           {page.sections.map((section) => (
             <section key={section.heading}>
               <h2>{section.heading}</h2>
-              <p>{section.text}</p>
+              {section.text.split("\n\n").map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </section>
           ))}
           {path === "/blog" && (

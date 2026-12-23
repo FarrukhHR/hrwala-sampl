@@ -813,7 +813,7 @@ function hrwalaSeoPrerender(): Plugin {
           description: page.description,
           robots: "index, follow",
           canonical: `${siteOrigin}${page.path}`,
-          prerenderBody: `${sharedNav}<main><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p>${page.sections.map((section) => `<section><h2>${esc(section.heading)}</h2><p>${esc(section.text)}</p></section>`).join("")}${
+          prerenderBody: `${sharedNav}<main><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p>${page.sections.map((section) => `<section><h2>${esc(section.heading)}</h2>${section.text.split("\n\n").map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</section>`).join("")}${
             page.path === "/blog"
               ? `<ul>${publicPages
                   .filter((p) => p.path.startsWith("/blog/"))

@@ -39,35 +39,69 @@ export const publicPages: PublicPage[] = [
   {
     path: "/privacy-policy",
     title: "Privacy Policy",
-    description: "How HRwala uses account, profile, CV and application information.",
+    description:
+      "Candidate privacy notice and data protection policy explaining how HRwala.net collects, uses, protects, and retains your personal information.",
     sections: [
       {
-        heading: "Information you provide",
-        text: "HRwala processes the email address and account details you enter, profile information, photos, uploaded CVs, employer profiles, job posts, applications and messages. Provide only information needed for your job search or hiring activity.",
+        heading: "Data Privacy & Consent",
+        text: "By creating an account, completing your profile, or submitting a job application on HRwala.net, you consent to our processing of the personal information and any non-essential or optional sensitive details you voluntarily provide. This Privacy Policy explains how HRwala.net collects, uses, shares, and protects your personal information throughout the recruitment and application process.\n\nWhere you apply for opportunities with international employers or cross-border recruitment teams, you also agree that your submitted application information may be transferred and used for cross-border recruitment activity under the safeguards described below.",
       },
       {
-        heading: "How information is used and shared",
-        text: "Information supports account access, email verification, profiles, job publishing, applications and conversations. When you send your profile or CV to an employer, that employer receives the submitted information. Your selected profile visibility and contact settings control the options available in your account. Hosting, authentication and storage providers process data to operate these features.",
+        heading: "Candidate Privacy Notice",
+        text: "HRwala.net respects your privacy and handles personal information in accordance with applicable data protection laws in Pakistan and internationally accepted data protection standards.\n\nThis Privacy Policy applies to all candidates, job seekers, and users who create a profile or apply for roles through HRwala.net. It explains what personal information we collect, why we process it, who it may be shared with, and your rights over your data.",
       },
       {
-        heading: "Your choices",
-        text: "You can edit profile information and privacy preferences in your dashboard. Use Account & Privacy to manage your account, or email hello@hrwala.net about access, correction or deletion. Records may need to be retained to resolve disputes or meet applicable obligations. Do not share your password or email verification code.",
+        heading: "Why We Collect Your Personal Information",
+        text: "During the recruitment and job-matching process, we collect your personal information so employers can evaluate your suitability for a role and potentially offer you a contract of employment following a competitive recruitment and interview process.\n\nWhen you create a profile or submit an application, we ask for details such as your contact information, work experience, dates of employment, educational qualifications, skills, CV, and eligibility to work in the location where a role is advertised. We process this information as necessary to take steps at your request prior to entering into an employment relationship.\n\nIf you voluntarily share information regarding a disability or request reasonable adjustments to participate fairly in an interview or assessment, we process that sensitive information strictly with your explicit consent to support a fair and accessible recruitment process.\n\nWhere optional demographic or equal-opportunity details are provided, sharing such information is entirely voluntary. Any optional equality information is kept separate from hiring evaluations, is not used to inform recruitment or selection decisions, and declining to provide it will never affect your application. Aggregated and anonymised insights may be used to monitor fairness and improve diversity.",
+      },
+      {
+        heading: "Shortlisting, Matching & Assessment",
+        text: "Employers and recruiters consider the relevant career and qualification information gathered during your application. HRwala.net may use automated matching tools to help match job roles to candidate profiles. These tools serve strictly as an aid to recruiters and hiring managers — shortlisting and hiring decisions are always made by human recruiters. Matching features are designed to prevent discrimination and do not use protected characteristics such as gender, age, or ethnicity.\n\nIf any AI-assisted interview transcription or note-taking feature is ever offered during an interview, it is enabled only with your explicit prior consent, recordings are used solely to verify accuracy and deleted securely under applicable retention schedules, and summarised notes are retained only as permitted by policy.",
+      },
+      {
+        heading: "Pre-Employment Screening",
+        text: "If an employer extends a conditional offer of employment, the hiring employer (or an authorised third-party screening provider acting on their behalf) may conduct pre-employment screening and background verification checks to confirm your eligibility for employment in line with their policies and applicable local regulations.\n\nFull details of any required screening checks and how your personal data will be processed for that purpose are provided at the stage when a conditional offer is made.",
+      },
+      {
+        heading: "Unsuccessful Candidates & Talent Pool",
+        text: "If an application for a specific vacancy is unsuccessful, your HRwala.net profile can remain active in our talent pool if you choose, allowing employers and recruiters to contact you when further suitable opportunities arise. If you do not wish to remain discoverable, you may update your profile visibility settings or request removal as explained in the Data Retention section below.",
+      },
+      {
+        heading: "Disclosure of Your Personal Information",
+        text: "HRwala.net treats your personal information as confidential and shares only what is necessary with employers you apply to (or employers permitted under your profile visibility settings) and trusted third-party service providers who support our recruitment platform — such as hosting, authentication, storage, assessment, and pre-employment verification providers acting as data processors under contractual obligations.\n\nWe may also disclose personal information to law enforcement agencies, government bodies, regulatory authorities, or courts where required by law. Where an application is successful, contractual and payroll records are handled directly by the hiring employer in the country where the role is based.\n\nCertain platform usage and matching data may be fully anonymised so it can no longer identify any individual before being used to improve HRwala's recruitment matching quality, reduce bias, and enhance platform reliability.",
+      },
+      {
+        heading: "International Transfers of Personal Information",
+        text: "Because HRwala.net connects talent with employers in Pakistan and internationally (including the UAE, Saudi Arabia, Qatar, Bahrain, Malaysia, and remote global teams), we may need to transfer your personal information to employers or infrastructure providers located outside your country of residence. We protect such transfers using appropriate contractual, technical, and organisational security measures in line with applicable law.",
       },
       {
         heading: "Messaging Safety & Restricted Contact Sharing",
-        text: "To protect candidates and employers from off-platform spam, harassment, identity theft, and fake recruitment fees, HRwala automatically checks job-application messages for restricted personal details. Sharing or requesting phone numbers, WhatsApp numbers, personal email addresses, external social or chat links, CNIC numbers, OTP or verification codes, and fee or wallet transfers is automatically masked and blurred for both parties with a policy violation notice. Keep recruitment communication inside your HRwala Messages tab.",
+        text: "To protect candidates and employers from off-platform spam, harassment, identity theft, and fraudulent recruitment fees, HRwala.net automatically screens in-platform job-application messages for restricted personal details (such as phone or WhatsApp numbers, personal email addresses, external chat/social links, CNIC numbers, OTP codes, and payment requests). Restricted messages are masked and blurred for both parties with a policy violation notice.",
       },
       {
-        heading: "Browser storage and questions",
-        text: "The site uses browser storage for login sessions, remembered preferences and drafts. Clearing browser storage can remove locally saved drafts and uploads. Contact hello@hrwala.net with privacy questions. This policy should be reviewed whenever data collection or third-party integrations change.",
+        heading: "Your Rights",
+        text: "You have the right to access and request a copy of the personal information we hold about you, the right to correct any inaccuracies through your dashboard or by contacting us, and the right to request deletion of your personal data. If you have concerns about how your personal information has been handled, you may also raise a complaint with a relevant data protection regulator.\n\nFor privacy inquiries or requests, visit www.hrwala.net/privacy-policy or contact our team at hello@hrwala.net.",
+      },
+      {
+        heading: "Data Retention",
+        text: "If you apply for a role and are unsuccessful, we retain application records only as long as needed for legitimate recruitment purposes and permanently and securely delete inactive application data two years after the recruitment decision, unless you choose to keep your profile active in HRwala's talent pool. You may request removal of your personal data at any time prior to this by contacting hello@hrwala.net or using your Account settings.\n\nIf an application is successful, information submitted to the hiring employer becomes part of that employer's HR records in line with their retention policies. The site also uses browser storage for login sessions, preferences, and drafts.",
       },
     ],
   },
   {
     path: "/terms",
     title: "Terms & Conditions",
-    description: "Terms and policies for using HRwala job search, hiring and messaging features.",
+    description:
+      "Applicant declaration, data consent, and platform rules for using HRwala.net job search, hiring, and messaging features.",
     sections: [
+      {
+        heading: "Applicant Declaration",
+        text: "By creating a profile or submitting a job application on HRwala.net, you declare that all information provided in support of your profile and application is, to the best of your knowledge and belief, true, accurate, and complete.\n\nWarning: If you include any details that you know to be false, or if you withhold relevant information, you may be disqualified from the recruitment process, have your HRwala.net account restricted, or — if appointed — be subject to dismissal by the hiring employer.",
+      },
+      {
+        heading: "Data Privacy Consent",
+        text: "By accepting these Terms & Conditions and using HRwala.net, you agree to the HRwala.net Privacy Policy and consent to the processing of your personal information (and any optional sensitive information you voluntarily provide), including cross-border recruitment transfers where you apply to international employers.",
+      },
       {
         heading: "Using HRwala",
         text: "Use an email address you control and provide accurate information. Keep your account credentials private. Use the platform for lawful job search, recruitment and professional communication.",
