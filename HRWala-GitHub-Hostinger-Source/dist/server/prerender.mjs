@@ -14001,7 +14001,7 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 	const featuredJobsPool = useMemo(() => {
 		const flagged = sortedJobs.filter((job) => job.featured);
 		const alternate = sortedJobs.filter((_, index) => index % 2 === 1);
-		if (flagged.length >= 6 && flagged.length >= alternate.length) return flagged;
+		if (flagged.length >= 8 && flagged.length >= alternate.length) return flagged;
 		return alternate.length > 0 ? alternate : sortedJobs;
 	}, [sortedJobs]);
 	const [jobsPaused, setJobsPaused] = useState(false);
@@ -14014,8 +14014,8 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		if (slice.length < perPage) return [...slice, ...pool.slice(0, perPage - slice.length)];
 		return slice;
 	};
-	const topJobCards = useMemo(() => sliceJobBatch(topJobsPool, 6, cardSequence.top), [topJobsPool, cardSequence.top]);
-	const featuredJobCards = useMemo(() => sliceJobBatch(featuredJobsPool, 6, cardSequence.featured), [featuredJobsPool, cardSequence.featured]);
+	const topJobCards = useMemo(() => sliceJobBatch(topJobsPool, 8, cardSequence.top), [topJobsPool, cardSequence.top]);
+	const featuredJobCards = useMemo(() => sliceJobBatch(featuredJobsPool, 8, cardSequence.featured), [featuredJobsPool, cardSequence.featured]);
 	const companyCards = employerSetIndex === 0 ? employerFiles.map((n, i) => ({
 		name: employerNames[i],
 		image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`)
