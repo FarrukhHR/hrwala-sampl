@@ -4727,7 +4727,8 @@
 }
 
 /* Reserve the same card slots through every batch and background refresh. */
-.jp-home-page .jp-job-panels .jp-job-grid { grid-auto-rows: 148px; min-height: 472px; align-content: start; }
+.jp-home-page .jp-job-panels .jp-job-grid { grid-auto-rows: max-content; min-height: 472px; align-content: start; }
+.jp-home-page .jp-job-panels .public-job-card { height: auto; align-self: start; }
 .jp-home-page .jp-home-candidate-list { grid-auto-rows: max-content; min-height: 480px; align-content: start; }
 .jp-home-page .jp-home-job-collection-grid .public-job-card { height: auto; }
 .jp-home-page .jp-browse-options { grid-auto-rows: 52px; min-height: 244px; align-content: start; }
