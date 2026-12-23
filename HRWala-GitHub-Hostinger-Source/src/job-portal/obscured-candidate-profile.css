@@ -17,3 +17,7 @@
 .candidate-profile-private .candidate-private-last-name {
   filter: none;
 }
+
+.candidate-profile-private .candidate-visible-profile-photo {
+  filter: none;
+}

@@ -75,10 +75,10 @@ await page.route("https://*.supabase.co/**", (route) => {
   if (url.includes("hrwala_jobs")) return route.fulfill({ json: [] });
   return route.fulfill({ json: [] });
 });
-async function checkMasked() {
+async function checkMasked(expectedName = "ClearSurname") {
   const dialog = page.getByRole("dialog");
   await dialog.locator(".candidate-profile-private h1").waitFor();
-  assert.equal(await dialog.locator("h1").textContent(), "ClearSurname");
+  assert.equal(await dialog.locator("h1").textContent(), expectedName);
   const html = await dialog.innerHTML();
   for (const secret of [
     "PrivateFirst",
@@ -96,7 +96,6 @@ async function checkMasked() {
     "Secret Skill",
     "Secret Expertise",
     "Secret executive biography",
-    "private-portrait-secret.png",
   ])
     assert.ok(!html.includes(secret), "No real value in masked DOM: " + secret);
   for (const heading of [
@@ -134,7 +133,19 @@ async function checkMasked() {
   assert.ok(
     (await dialog.locator(".candidate-profile-personal dt").allTextContents()).includes("Gender"),
   );
-  assert.equal(secretPhotoRequests, 0, "Actual portraits are not requested for masked preview");
+  assert.equal(
+    await dialog.locator(".candidate-visible-profile-photo").getAttribute("src"),
+    "/private-portrait-secret.png",
+    "Original portrait remains visible",
+  );
+  assert.equal(
+    await dialog
+      .locator(".candidate-visible-profile-photo")
+      .evaluate((node) => getComputedStyle(node).filter),
+    "none",
+    "Portrait must not be blurred",
+  );
+  assert.ok(secretPhotoRequests > 0, "The real portrait is loaded");
 }
 try {
   await page.goto("http://127.0.0.1:8445", { waitUntil: "domcontentloaded", timeout: 90000 });
@@ -154,6 +165,14 @@ try {
   await page.locator(".employee-card").first().click();
   await checkMasked();
   await page.getByRole("button", { name: "Close employee profile" }).click();
+  summary.payload.fullName = "Prince";
+  profile.payload.fullName = "Prince";
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".employee-card").first().click();
+  await checkMasked("Prince");
+  await page.getByRole("button", { name: "Close employee profile" }).click();
+  summary.payload.fullName = "PrivateFirst ClearSurname";
+  profile.payload.fullName = "PrivateFirst ClearSurname";
   await page.goto("http://127.0.0.1:8445/candidates", {
     waitUntil: "domcontentloaded",
     timeout: 90000,
@@ -171,7 +190,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Featured privacy passed: surname only, headings retained, all supplied values/attributes removed, blur applied, no download/contact links or original photo requests; home and featured directory protected, normal directory unchanged.",
+    "Featured privacy passed: surname/single name and portrait clear, headings retained, all remaining supplied values removed, blur applied and no download/contact links; home and featured directory protected, normal directory unchanged.",
   );
 } finally {
   await browser.close();
