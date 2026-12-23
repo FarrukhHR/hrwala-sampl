@@ -1176,7 +1176,7 @@ export default function JobPortalPage({
   const featuredJobsPool = useMemo(() => {
     const flagged = sortedJobs.filter((job) => job.featured);
     const alternate = sortedJobs.filter((_, index) => index % 2 === 1);
-    if (flagged.length >= 6 && flagged.length >= alternate.length) return flagged;
+    if (flagged.length >= 8 && flagged.length >= alternate.length) return flagged;
     return alternate.length > 0 ? alternate : sortedJobs;
   }, [sortedJobs]);
 
@@ -1197,11 +1197,11 @@ export default function JobPortalPage({
   };
 
   const topJobCards = useMemo(
-    () => sliceJobBatch(topJobsPool, 6, cardSequence.top),
+    () => sliceJobBatch(topJobsPool, 8, cardSequence.top),
     [topJobsPool, cardSequence.top],
   );
   const featuredJobCards = useMemo(
-    () => sliceJobBatch(featuredJobsPool, 6, cardSequence.featured),
+    () => sliceJobBatch(featuredJobsPool, 8, cardSequence.featured),
     [featuredJobsPool, cardSequence.featured],
   );
   const companyCards =
