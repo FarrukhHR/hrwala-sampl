@@ -1,4 +1,5 @@
 import { handleMcp } from "./agent-mcp.mjs";
+import { handleManagementStore } from "./management-store.mjs";
 import { renderPublicRoute } from "./dist/server/prerender.mjs";
 import http from "node:http";
 import fs from "node:fs/promises";
@@ -217,6 +218,10 @@ export const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
       await handleMcp(req, res, () => fs.readFile(path.join(dist, "llms.txt"), "utf8"));
+      return;
+    }
+    if (url.pathname === "/api/management-store" || url.pathname === "/api/management-store/") {
+      await handleManagementStore(req, res);
       return;
     }
     if (url.pathname === "/.well-known/mcp/server-card.json")

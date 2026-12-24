@@ -10,6 +10,7 @@ const MANAGER_CRED_HASH = "97e2598ab2c09ecd232d6c1bf9557ac13fa91f79bec7eb7fe0b66
 const SESSION_KEY = "hrwala-management-session-v1";
 const ACCOUNTS_KEY = "hrwala-management-accounts-v1";
 const RETURN_KEY = "hrwala-management-return";
+const STORE_ENDPOINT = "/api/management-store";
 
 const supabaseUrl =
   import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
@@ -37,6 +38,13 @@ export class CaptchaRequiredError extends Error {
   constructor(message = "Please complete the security verification to continue.") {
     super(message);
     this.name = "CaptchaRequiredError";
+  }
+}
+
+export class ManagementSessionExpiredError extends Error {
+  constructor(message = "Your management session expired. Please log in again.") {
+    super(message);
+    this.name = "ManagementSessionExpiredError";
   }
 }
 
@@ -153,21 +161,34 @@ export async function verifyManagerCredentials(email: string, password: string):
   return hex === MANAGER_CRED_HASH;
 }
 
-export function isManagementSessionActive(): boolean {
+export function readManagementSessionToken(): string {
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    return Boolean(raw && raw.active === true && raw.email === MANAGER_EMAIL);
+    if (raw && raw.active === true && raw.email === MANAGER_EMAIL && typeof raw.token === "string") {
+      return raw.token;
+    }
+    return "";
   } catch {
-    return false;
+    return "";
   }
 }
 
-export function setManagementSession(active: boolean): void {
+export function isManagementSessionActive(): boolean {
+  const token = readManagementSessionToken();
+  return token.length > 20;
+}
+
+export function setManagementSession(active: boolean, token = ""): void {
   try {
     if (active) {
       localStorage.setItem(
         SESSION_KEY,
-        JSON.stringify({ active: true, email: MANAGER_EMAIL, signedInAt: new Date().toISOString() }),
+        JSON.stringify({
+          active: true,
+          email: MANAGER_EMAIL,
+          token,
+          signedInAt: new Date().toISOString(),
+        }),
       );
     } else {
       localStorage.removeItem(SESSION_KEY);
@@ -175,6 +196,140 @@ export function setManagementSession(active: boolean): void {
     }
   } catch {
     // Ignore storage errors
+  }
+}
+
+async function callManagementStore<T extends { ok?: boolean; error?: string }>(
+  payload: Record<string, unknown>,
+  requireAuth = true,
+): Promise<T | null> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (requireAuth) {
+    const token = readManagementSessionToken();
+    if (!token || token.startsWith("local-offline-")) {
+      return null;
+    }
+    headers.Authorization = `Bearer ${token}`;
+  }
+  let response: Response;
+  try {
+    response = await fetch(STORE_ENDPOINT, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return null;
+  }
+  if (response.status === 401 && requireAuth) {
+    setManagementSession(false);
+    throw new ManagementSessionExpiredError();
+  }
+  if (response.status === 404 || response.status === 405 || response.status === 501) {
+    return null;
+  }
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    return null;
+  }
+  const data = (await response.json().catch(() => null)) as T | null;
+  if (!data) return null;
+  if (!response.ok || data.ok === false) {
+    if (response.status === 401 && !requireAuth) {
+      return data;
+    }
+    throw new Error(data.error || "Server sync request failed.");
+  }
+  return data;
+}
+
+function sanitizeLocalList(value: unknown): ManagedAccount[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is ManagedAccount =>
+      Boolean(
+        item &&
+          typeof item === "object" &&
+          typeof (item as ManagedAccount).email === "string" &&
+          ((item as ManagedAccount).type === "candidate" ||
+            (item as ManagedAccount).type === "company"),
+      ),
+  );
+}
+
+export async function loginManagementSession(
+  email: string,
+  password: string,
+): Promise<{ ok: boolean; synced: boolean; accounts: ManagedAccount[] }> {
+  const valid = await verifyManagerCredentials(email, password);
+  if (!valid) return { ok: false, synced: false, accounts: [] };
+
+  const localBefore = readManagedAccounts();
+  const loginRes = await callManagementStore<{
+    ok: boolean;
+    token?: string;
+    accounts?: ManagedAccount[];
+    error?: string;
+  }>({ action: "login", email: email.trim().toLowerCase(), password }, false);
+
+  if (loginRes && loginRes.ok === false) {
+    return { ok: false, synced: false, accounts: [] };
+  }
+
+  if (loginRes && loginRes.ok && loginRes.token) {
+    setManagementSession(true, loginRes.token);
+    let serverAccounts = sanitizeLocalList(loginRes.accounts);
+    if (localBefore.length > 0) {
+      try {
+        const mergedRes = await callManagementStore<{ ok: boolean; accounts?: ManagedAccount[] }>({
+          action: "merge",
+          accounts: localBefore,
+        });
+        if (mergedRes?.ok && Array.isArray(mergedRes.accounts)) {
+          serverAccounts = sanitizeLocalList(mergedRes.accounts);
+        }
+      } catch {
+        // Keep server accounts if merge transiently fails
+      }
+    }
+    writeManagedAccounts(serverAccounts);
+    return { ok: true, synced: true, accounts: serverAccounts };
+  }
+
+  // Fallback only if the server vault endpoint is unreachable (e.g. offline static preview)
+  setManagementSession(true, `local-offline-${crypto.randomUUID()}`);
+  return { ok: true, synced: false, accounts: localBefore };
+}
+
+export async function syncManagedAccountsFromServer(): Promise<{
+  accounts: ManagedAccount[];
+  synced: boolean;
+}> {
+  const res = await callManagementStore<{ ok: boolean; accounts?: ManagedAccount[] }>({
+    action: "list",
+  });
+  if (res?.ok && Array.isArray(res.accounts)) {
+    const accounts = sanitizeLocalList(res.accounts);
+    writeManagedAccounts(accounts);
+    return { accounts, synced: true };
+  }
+  return { accounts: readManagedAccounts(), synced: false };
+}
+
+async function pushAccountUpsert(account: ManagedAccount): Promise<void> {
+  try {
+    const res = await callManagementStore<{ ok: boolean; accounts?: ManagedAccount[] }>({
+      action: "upsert",
+      account,
+    });
+    if (res?.ok && Array.isArray(res.accounts)) {
+      writeManagedAccounts(sanitizeLocalList(res.accounts));
+    }
+  } catch (err) {
+    if (err instanceof ManagementSessionExpiredError) throw err;
+    // Local cache still holds the account; next login/sync will merge it.
   }
 }
 
@@ -258,7 +413,17 @@ function updateManagedAccountTokens(
       refreshToken: encodeSecret(session.refresh_token || ""),
     };
   });
-  if (changed) writeManagedAccounts(next);
+  if (changed) {
+    writeManagedAccounts(next);
+    void callManagementStore({
+      action: "tokens",
+      id: match.id || "",
+      userId: match.userId || "",
+      email: targetEmail,
+      accessToken: encodeSecret(session.access_token || ""),
+      refreshToken: encodeSecret(session.refresh_token || ""),
+    }).catch(() => {});
+  }
 }
 
 export async function syncActiveBrowserSessionToManagedAccounts(): Promise<void> {
@@ -289,7 +454,21 @@ function findStoredRefreshToken(account: ManagedAccount): string {
 }
 
 export async function deleteManagedAccount(account: ManagedAccount): Promise<ManagedAccount[]> {
-  const next = removeManagedAccount(account.id);
+  let next = removeManagedAccount(account.id);
+  try {
+    const res = await callManagementStore<{ ok: boolean; accounts?: ManagedAccount[] }>({
+      action: "delete",
+      id: account.id,
+      email: account.email,
+    });
+    if (res?.ok && Array.isArray(res.accounts)) {
+      next = sanitizeLocalList(res.accounts);
+      writeManagedAccounts(next);
+    }
+  } catch (err) {
+    if (err instanceof ManagementSessionExpiredError) throw err;
+    // Local removal completed; server delete will retry if offline.
+  }
   try {
     const {
       data: { user },
@@ -432,6 +611,7 @@ export async function createManagedCandidate({
     emailConfirmed: Boolean(data.user?.email_confirmed_at || data.session),
   };
   saveManagedAccount(account);
+  await pushAccountUpsert(account);
   return account;
 }
 
@@ -514,6 +694,7 @@ export async function createManagedCompany({
     emailConfirmed: Boolean(data.user?.email_confirmed_at || data.session),
   };
   saveManagedAccount(account);
+  await pushAccountUpsert(account);
   return account;
 }
 
@@ -600,6 +781,7 @@ export async function importManagedAccount({
       emailConfirmed: Boolean(data.user.email_confirmed_at),
     };
     saveManagedAccount(account);
+    await pushAccountUpsert(account);
     return account;
   } finally {
     await client.auth.signOut({ scope: "local" }).catch(() => {});

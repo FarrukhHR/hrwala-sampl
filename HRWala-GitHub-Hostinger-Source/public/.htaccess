@@ -52,6 +52,8 @@ ErrorDocument 404 /404.html
   RewriteRule ^server(?:/|$) - [R=404,L,NC]
 
   RewriteRule ^mcp/?$ mcp.php [L]
+  RewriteRule ^\.hrwala-mgmt-private(?:/|$) - [R=404,L]
+  RewriteRule ^api/management-store/?$ management-store.php [L]
   RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
   RewriteCond %{HTTP_ACCEPT} !text/markdown[[:space:]]*;[[:space:]]*q=0([.]0*)?([,[:space:]]|$) [NC]
   RewriteRule ^$ index.md [L]

@@ -8,6 +8,7 @@ import type { CvDraft } from "./cv-profile-parser";
 import {
   CaptchaRequiredError,
   MANAGER_EMAIL,
+  ManagementSessionExpiredError,
   createManagedCandidate,
   createManagedCompany,
   deleteManagedAccount,
@@ -16,10 +17,11 @@ import {
   fetchCompanyProgress,
   importManagedAccount,
   isManagementSessionActive,
+  loginManagementSession,
   readManagedAccounts,
   setManagementSession,
   syncActiveBrowserSessionToManagedAccounts,
-  verifyManagerCredentials,
+  syncManagedAccountsFromServer,
   type CandidateProgressReport,
   type CompanyProgressReport,
   type ManagedAccount,
@@ -384,6 +386,7 @@ export default function ManagementDashboard() {
 
   const [activeTab, setActiveTab] = useState<MgmtTab>(() => readTabFromSearch());
   const [accounts, setAccounts] = useState<ManagedAccount[]>(() => readManagedAccounts());
+  const [syncingAccounts, setSyncingAccounts] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [enteringId, setEnteringId] = useState("");
 
@@ -451,14 +454,56 @@ export default function ManagementDashboard() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  async function refreshAccountsFromServer(silent = true) {
+    setSyncingAccounts(true);
+    try {
+      const { accounts: synced, synced: ok } = await syncManagedAccountsFromServer();
+      setAccounts(synced);
+      if (!silent) {
+        setBanner({
+          kind: ok ? "success" : "error",
+          text: ok
+            ? `Accounts synced from server (${synced.length} total).`
+            : "Server sync is temporarily unavailable. Showing locally cached accounts.",
+        });
+      }
+    } catch (error) {
+      if (error instanceof ManagementSessionExpiredError) {
+        setAuthenticated(false);
+        setLoginError("Your session expired. Please log in again.");
+        return;
+      }
+      if (!silent) {
+        setBanner({
+          kind: "error",
+          text: error instanceof Error ? error.message : "Could not sync accounts from server.",
+        });
+      }
+    } finally {
+      setSyncingAccounts(false);
+    }
+  }
+
   useEffect(() => {
     if (!authenticated) return;
     let active = true;
-    void syncActiveBrowserSessionToManagedAccounts().then(() => {
-      if (active) setAccounts(readManagedAccounts());
-    });
+    void (async () => {
+      await syncActiveBrowserSessionToManagedAccounts();
+      if (!active) return;
+      await refreshAccountsFromServer(true);
+    })();
+    const onFocus = () => {
+      void refreshAccountsFromServer(true);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refreshAccountsFromServer(true);
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [authenticated]);
 
@@ -503,6 +548,7 @@ export default function ManagementDashboard() {
     url.searchParams.set("tab", next);
     history.replaceState({}, "", url.pathname + url.search);
     if (mobileMenuRef.current) mobileMenuRef.current.open = false;
+    if (authenticated) void refreshAccountsFromServer(true);
   }
 
   async function handleManagerLogin(event: FormEvent<HTMLFormElement>) {
@@ -511,15 +557,20 @@ export default function ManagementDashboard() {
     setLoginBusy(true);
     setLoginError("");
     try {
-      const ok = await verifyManagerCredentials(loginEmail, loginPassword);
-      if (!ok) {
+      const result = await loginManagementSession(loginEmail, loginPassword);
+      if (!result.ok) {
         setLoginError("Invalid email or password.");
         return;
       }
-      setManagementSession(true);
       setLoginPassword("");
+      setAccounts(result.accounts);
       setAuthenticated(true);
-      setAccounts(readManagedAccounts());
+      if (!result.synced) {
+        setBanner({
+          kind: "error",
+          text: "Logged in locally. Server sync endpoint is unreachable right now.",
+        });
+      }
     } finally {
       setLoginBusy(false);
     }
@@ -1087,6 +1138,14 @@ export default function ManagementDashboard() {
                 <div className="mgmt-head-actions">
                   <button
                     type="button"
+                    className="mgmt-btn-outline"
+                    disabled={syncingAccounts}
+                    onClick={() => void refreshAccountsFromServer(false)}
+                  >
+                    {syncingAccounts ? "Syncing..." : "Sync"}
+                  </button>
+                  <button
+                    type="button"
                     className="mgmt-btn-gold"
                     onClick={() => openModal({ kind: "import" })}
                   >
@@ -1110,10 +1169,11 @@ export default function ManagementDashboard() {
 
               {accounts.length === 0 ? (
                 <div className="mgmt-empty">
-                  <h3>No accounts added yet</h3>
+                  <h3>{syncingAccounts ? "Syncing accounts..." : "No accounts added yet"}</h3>
                   <p>
-                    Click Create to register a new Candidate or Company account, or Import to add an
-                    existing account.
+                    {syncingAccounts
+                      ? "Loading your synced accounts from the server."
+                      : "Click Create to register a new Candidate or Company account, or Import to add an existing account."}
                   </p>
                   <div className="mgmt-head-actions" style={{ justifyContent: "center" }}>
                     <button

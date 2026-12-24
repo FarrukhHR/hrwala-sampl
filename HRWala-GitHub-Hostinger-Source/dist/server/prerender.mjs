@@ -15845,7 +15845,15 @@ function SelectProfilePage() {
 var MANAGER_EMAIL = "farrukhchohdary@gmail.com";
 var MANAGER_CRED_HASH = "97e2598ab2c09ecd232d6c1bf9557ac13fa91f79bec7eb7fe0b669cd3faed175";
 var SESSION_KEY = "hrwala-management-session-v1";
+var ACCOUNTS_KEY = "hrwala-management-accounts-v1";
 var RETURN_KEY = "hrwala-management-return";
+var STORE_ENDPOINT = "/api/management-store";
+var ManagementSessionExpiredError = class extends Error {
+	constructor(message = "Your management session expired. Please log in again.") {
+		super(message);
+		this.name = "ManagementSessionExpiredError";
+	}
+};
 async function verifyManagerCredentials(email, password) {
 	const normalizedEmail = email.trim().toLowerCase();
 	if (normalizedEmail !== "farrukhchohdary@gmail.com") return false;
@@ -15853,17 +15861,117 @@ async function verifyManagerCredentials(email, password) {
 	const digest = await crypto.subtle.digest("SHA-256", payload);
 	return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("") === MANAGER_CRED_HASH;
 }
-function setManagementSession(active) {
+function readManagementSessionToken() {
+	try {
+		const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+		if (raw && raw.active === true && raw.email === "farrukhchohdary@gmail.com" && typeof raw.token === "string") return raw.token;
+		return "";
+	} catch {
+		return "";
+	}
+}
+function setManagementSession(active, token = "") {
 	try {
 		if (active) localStorage.setItem(SESSION_KEY, JSON.stringify({
 			active: true,
 			email: MANAGER_EMAIL,
+			token,
 			signedInAt: (/* @__PURE__ */ new Date()).toISOString()
 		}));
 		else {
 			localStorage.removeItem(SESSION_KEY);
 			sessionStorage.removeItem(RETURN_KEY);
 		}
+	} catch {}
+}
+async function callManagementStore(payload, requireAuth = true) {
+	const headers = { "Content-Type": "application/json" };
+	if (requireAuth) {
+		const token = readManagementSessionToken();
+		if (!token || token.startsWith("local-offline-")) return null;
+		headers.Authorization = `Bearer ${token}`;
+	}
+	let response;
+	try {
+		response = await fetch(STORE_ENDPOINT, {
+			method: "POST",
+			headers,
+			body: JSON.stringify(payload)
+		});
+	} catch {
+		return null;
+	}
+	if (response.status === 401 && requireAuth) {
+		setManagementSession(false);
+		throw new ManagementSessionExpiredError();
+	}
+	if (response.status === 404 || response.status === 405 || response.status === 501) return null;
+	if (!(response.headers.get("content-type") || "").includes("application/json")) return null;
+	const data = await response.json().catch(() => null);
+	if (!data) return null;
+	if (!response.ok || data.ok === false) {
+		if (response.status === 401 && !requireAuth) return data;
+		throw new Error(data.error || "Server sync request failed.");
+	}
+	return data;
+}
+function sanitizeLocalList(value) {
+	if (!Array.isArray(value)) return [];
+	return value.filter((item) => Boolean(item && typeof item === "object" && typeof item.email === "string" && (item.type === "candidate" || item.type === "company")));
+}
+async function loginManagementSession(email, password) {
+	if (!await verifyManagerCredentials(email, password)) return {
+		ok: false,
+		synced: false,
+		accounts: []
+	};
+	const localBefore = readManagedAccounts();
+	const loginRes = await callManagementStore({
+		action: "login",
+		email: email.trim().toLowerCase(),
+		password
+	}, false);
+	if (loginRes && loginRes.ok === false) return {
+		ok: false,
+		synced: false,
+		accounts: []
+	};
+	if (loginRes && loginRes.ok && loginRes.token) {
+		setManagementSession(true, loginRes.token);
+		let serverAccounts = sanitizeLocalList(loginRes.accounts);
+		if (localBefore.length > 0) try {
+			const mergedRes = await callManagementStore({
+				action: "merge",
+				accounts: localBefore
+			});
+			if (mergedRes?.ok && Array.isArray(mergedRes.accounts)) serverAccounts = sanitizeLocalList(mergedRes.accounts);
+		} catch {}
+		writeManagedAccounts(serverAccounts);
+		return {
+			ok: true,
+			synced: true,
+			accounts: serverAccounts
+		};
+	}
+	setManagementSession(true, `local-offline-${crypto.randomUUID()}`);
+	return {
+		ok: true,
+		synced: false,
+		accounts: localBefore
+	};
+}
+function readManagedAccounts() {
+	try {
+		const parsed = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter((item) => Boolean(item && typeof item === "object" && typeof item.email === "string" && (item.type === "candidate" || item.type === "company")));
+	} catch {
+		return [];
+	}
+}
+function writeManagedAccounts(accounts) {
+	try {
+		localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
 	} catch {}
 }
 // node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url
@@ -16346,8 +16454,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		setBusy(true);
 		setMessage("");
 		try {
-			if (await verifyManagerCredentials(email, password)) {
-				setManagementSession(true);
+			if ((await loginManagementSession(email, password)).ok) {
 				history.pushState({}, "", "/management-dashboard");
 				window.dispatchEvent(new PopStateEvent("popstate"));
 				window.scrollTo({
