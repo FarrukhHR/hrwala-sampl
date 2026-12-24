@@ -219,6 +219,24 @@ export function removeManagedAccount(id: string): ManagedAccount[] {
   return next;
 }
 
+export async function deleteManagedAccount(account: ManagedAccount): Promise<ManagedAccount[]> {
+  const next = removeManagedAccount(account.id);
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const activeEmail = (user?.email || "").trim().toLowerCase();
+    const targetEmail = account.email.trim().toLowerCase();
+    if (user && (user.id === account.userId || (activeEmail && activeEmail === targetEmail))) {
+      await supabase.auth.signOut().catch(() => {});
+      setManagementReturnFlag(false);
+    }
+  } catch {
+    // Active session lookup failed; local removal already completed.
+  }
+  return next;
+}
+
 function createEphemeralClient(): SupabaseClient {
   return createClient(supabaseUrl, supabaseKey, {
     auth: {

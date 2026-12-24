@@ -8,13 +8,13 @@ import {
   MANAGER_EMAIL,
   createManagedCandidate,
   createManagedCompany,
+  deleteManagedAccount,
   enterManagedAccount,
   fetchCandidateProgress,
   fetchCompanyProgress,
   importManagedAccount,
   isManagementSessionActive,
   readManagedAccounts,
-  removeManagedAccount,
   setManagementSession,
   verifyManagerCredentials,
   type CandidateProgressReport,
@@ -34,7 +34,8 @@ type ModalState =
   | { kind: "create-candidate" }
   | { kind: "create-company" }
   | { kind: "import" }
-  | { kind: "success"; account: ManagedAccount };
+  | { kind: "success"; account: ManagedAccount }
+  | { kind: "delete-confirm"; account: ManagedAccount };
 
 const SIDEBAR_TABS: Array<{ key: MgmtTab; label: string }> = [
   { key: "accounts", label: "Accounts" },
@@ -715,17 +716,32 @@ export default function ManagementDashboard() {
     }
   }
 
-  function handleRemoveAccount(account: ManagedAccount) {
-    if (!window.confirm(`Remove ${account.email} from this management list?`)) return;
-    const next = removeManagedAccount(account.id);
-    setAccounts(next);
-    if (selectedCompanyEmail === account.email) {
-      setSelectedCompanyEmail("");
-      setCompanyReport(null);
-    }
-    if (selectedCandidateEmail === account.email) {
-      setSelectedCandidateEmail("");
-      setCandidateReport(null);
+  async function confirmDeleteAccount(account: ManagedAccount) {
+    if (modalBusy) return;
+    setModalBusy(true);
+    setModalError("");
+    try {
+      const next = await deleteManagedAccount(account);
+      setAccounts(next);
+      if (selectedCompanyEmail === account.email) {
+        setSelectedCompanyEmail("");
+        setCompanyReport(null);
+      }
+      if (selectedCandidateEmail === account.email) {
+        setSelectedCandidateEmail("");
+        setCandidateReport(null);
+      }
+      setModal(null);
+      setBanner({
+        kind: "success",
+        text: `Deleted ${account.email} from your Management Dashboard.`,
+      });
+    } catch (error) {
+      setModalError(
+        error instanceof Error ? error.message : "Could not delete this account.",
+      );
+    } finally {
+      setModalBusy(false);
     }
   }
 
@@ -1050,12 +1066,30 @@ export default function ManagementDashboard() {
                         </button>
                         <button
                           type="button"
-                          className="mgmt-remove-btn"
-                          title={`Remove ${acc.email}`}
-                          aria-label={`Remove ${acc.email}`}
-                          onClick={() => handleRemoveAccount(acc)}
+                          className="mgmt-delete-btn"
+                          disabled={enteringId === acc.id}
+                          title={`Delete ${acc.email}`}
+                          aria-label={`Delete ${acc.email}`}
+                          onClick={() => openModal({ kind: "delete-confirm", account: acc })}
                         >
-                          &times;
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6" />
+                            <path d="M14 11v6" />
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                          </svg>
+                          <span>Delete</span>
                         </button>
                       </div>
                     </article>
@@ -1778,6 +1812,62 @@ export default function ManagementDashboard() {
                     }}
                   >
                     Enter Account
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {modal.kind === "delete-confirm" && (
+              <div className="mgmt-success-box">
+                <div className="mgmt-danger-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                  </svg>
+                </div>
+                <h3>Delete Account</h3>
+                <p className="mgmt-modal-subtitle" style={{ marginBottom: 8 }}>
+                  Are you sure you want to delete this account from your Management Dashboard?
+                </p>
+                <div className="mgmt-success-meta">
+                  <span>{modal.account.email}</span>
+                  <span className={`mgmt-type-badge is-${modal.account.type}`}>
+                    {(modal.account.type as ManagedAccountType) === "company"
+                      ? "Company"
+                      : "Candidate"}
+                  </span>
+                </div>
+                {modalError && (
+                  <p className="mgmt-auth-error" role="alert" style={{ marginTop: 12 }}>
+                    {modalError}
+                  </p>
+                )}
+                <div className="mgmt-modal-actions" style={{ justifyContent: "center" }}>
+                  <button
+                    type="button"
+                    className="mgmt-btn-outline"
+                    disabled={modalBusy}
+                    onClick={() => closeModal()}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="mgmt-btn-danger"
+                    disabled={modalBusy}
+                    onClick={() => void confirmDeleteAccount(modal.account)}
+                  >
+                    {modalBusy ? "Deleting..." : "Delete Account"}
                   </button>
                 </div>
               </div>

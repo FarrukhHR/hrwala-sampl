@@ -227,6 +227,7 @@
 .mgmt-btn-primary,
 .mgmt-btn-gold,
 .mgmt-btn-outline,
+.mgmt-btn-danger,
 .mgmt-enter-btn {
   display: inline-flex;
   align-items: center;
@@ -276,9 +277,21 @@
   border-color: #0144ab;
 }
 
+.mgmt-btn-danger {
+  background: #d92d20;
+  border: 1px solid #d92d20;
+  color: #fff;
+}
+
+.mgmt-btn-danger:hover:not(:disabled) {
+  background: #b42318;
+  border-color: #b42318;
+}
+
 .mgmt-btn-primary:disabled,
 .mgmt-btn-gold:disabled,
 .mgmt-btn-outline:disabled,
+.mgmt-btn-danger:disabled,
 .mgmt-enter-btn:disabled {
   opacity: 0.58;
   cursor: not-allowed;
@@ -319,7 +332,7 @@
 /* Accounts bar table — styled like Company Jobs tab */
 .mgmt-accounts-col-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px 180px;
+  grid-template-columns: minmax(0, 1fr) 150px 220px;
   gap: 14px;
   align-items: center;
   padding: 12px 22px;
@@ -349,7 +362,7 @@
 
 .mgmt-account-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px 180px;
+  grid-template-columns: minmax(0, 1fr) 150px 220px;
   gap: 14px;
   align-items: center;
   padding: 14px 22px;
@@ -429,24 +442,32 @@
   font-size: 13px;
 }
 
-.mgmt-remove-btn {
-  width: 34px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
+.mgmt-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #fecdca;
   background: #fff;
-  color: #64748b;
-  font: 700 16px/1 DashboardPoppins, sans-serif;
+  color: #b42318;
+  font: 700 13px/1.2 DashboardPoppins, sans-serif;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.mgmt-remove-btn:hover {
-  color: #b42318;
-  border-color: #fecdca;
+.mgmt-delete-btn:hover:not(:disabled) {
+  color: #912018;
+  border-color: #f97066;
   background: #fef3f2;
+}
+
+.mgmt-delete-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
 }
 
 .mgmt-empty {
@@ -652,6 +673,23 @@
 .mgmt-success-icon svg {
   width: 28px;
   height: 28px;
+}
+
+.mgmt-danger-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  display: grid;
+  place-items: center;
+  color: #d92d20;
+}
+
+.mgmt-danger-icon svg {
+  width: 26px;
+  height: 26px;
 }
 
 .mgmt-success-meta {
