@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import DashboardNavIcon from "./DashboardNavIcon";
 import SearchableSelect from "./SearchableSelect";
@@ -422,6 +422,8 @@ export default function ManagementDashboard() {
   const [candidateError, setCandidateError] = useState("");
 
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+  const sidebarNavRef = useRef<HTMLElement>(null);
+  const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
 
   const companyAccounts = useMemo(
     () => accounts.filter((acc) => acc.type === "company"),
@@ -437,6 +439,41 @@ export default function ManagementDashboard() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  useLayoutEffect(() => {
+    const nav = sidebarNavRef.current;
+    const indicator = sidebarIndicatorRef.current;
+    if (!authenticated || !nav || !indicator || window.innerWidth <= 800) {
+      if (indicator) indicator.dataset.positioned = "false";
+      return;
+    }
+    const active = nav.querySelector<HTMLButtonElement>('button[aria-current="page"]');
+    if (!active) {
+      indicator.dataset.positioned = "false";
+      return;
+    }
+    const update = () => {
+      const firstPosition = indicator.dataset.positioned !== "true";
+      if (firstPosition) indicator.style.transition = "none";
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.height = `${active.offsetHeight}px`;
+      indicator.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      indicator.style.visibility = "visible";
+      if (firstPosition) {
+        indicator.getBoundingClientRect();
+        indicator.dataset.positioned = "true";
+        indicator.style.transition = "";
+      }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [authenticated, activeTab]);
 
   function switchTab(next: MgmtTab) {
     setActiveTab(next);
@@ -819,31 +856,72 @@ export default function ManagementDashboard() {
 
       <main className="dashboard-shell">
         <aside className="dashboard-sidebar">
-          <div className="dashboard-sidebar-heading">
-            <h1>My Dashboard</h1>
-          </div>
+          <h1>My Dashboard</h1>
 
-          <details className="dashboard-mobile-menu" ref={mobileMenuRef}>
-            <summary>{activeTabLabel}</summary>
-            <div className="dashboard-mobile-options">
+          <details className="dashboard-mobile-navigation" ref={mobileMenuRef}>
+            <summary>
+              <span className="dashboard-menu-current">
+                <strong>{activeTabLabel}</strong>
+              </span>
+              <svg
+                className="dashboard-menu-chevron"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div className="dashboard-menu-panel">
               {SIDEBAR_TABS.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   className={activeTab === item.key ? "is-active" : ""}
+                  aria-current={activeTab === item.key ? "page" : undefined}
                   onClick={() => switchTab(item.key)}
                 >
-                  <DashboardNavIcon item={item.label} />
-                  <span>{item.label}</span>
+                  <span className="dashboard-nav-label">
+                    <DashboardNavIcon item={item.label} />
+                    <span>{item.label}</span>
+                  </span>
+                  {activeTab === item.key ? (
+                    <span className="dashboard-menu-check" aria-hidden="true">
+                      &#10003;
+                    </span>
+                  ) : null}
                 </button>
               ))}
-              <button type="button" onClick={handleSignOut}>
-                <span>Sign out</span>
+              <button type="button" className="mgmt-signout-btn" onClick={handleSignOut}>
+                <span className="dashboard-nav-label">
+                  <svg
+                    className="dashboard-nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Sign out</span>
+                </span>
               </button>
             </div>
           </details>
 
-          <nav className="dashboard-nav" aria-label="Management navigation">
+          <nav aria-label="Dashboard navigation" ref={sidebarNavRef}>
+            <span
+              className="dashboard-sidebar-indicator"
+              ref={sidebarIndicatorRef}
+              aria-hidden="true"
+            />
             {SIDEBAR_TABS.map((item) => (
               <button
                 key={item.key}
@@ -852,26 +930,30 @@ export default function ManagementDashboard() {
                 aria-current={activeTab === item.key ? "page" : undefined}
                 onClick={() => switchTab(item.key)}
               >
-                <DashboardNavIcon item={item.label} />
-                <span>{item.label}</span>
+                <span className="dashboard-nav-label">
+                  <DashboardNavIcon item={item.label} />
+                  <span>{item.label}</span>
+                </span>
               </button>
             ))}
             <button type="button" className="mgmt-signout-btn" onClick={handleSignOut}>
-              <svg
-                className="dashboard-nav-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-              <span>Sign out</span>
+              <span className="dashboard-nav-label">
+                <svg
+                  className="dashboard-nav-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Sign out</span>
+              </span>
             </button>
           </nav>
         </aside>

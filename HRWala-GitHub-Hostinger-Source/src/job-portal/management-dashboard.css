@@ -131,15 +131,45 @@
 }
 
 /* Dashboard shell overrides */
-.management-dashboard .dashboard-nav .mgmt-signout-btn {
-  margin-top: 10px;
-  border-top: 1px solid #e6edf6;
-  padding-top: 12px;
-  color: #b42318;
+@media (min-width: 801px) {
+  .management-dashboard[data-dashboard-section] main.dashboard-shell > .dashboard-sidebar {
+    --sidebar-items: 4;
+  }
+}
+
+.management-dashboard .dashboard-sidebar nav button.is-active {
+  color: #ffffff;
   font-weight: 700;
 }
 
-.management-dashboard .dashboard-nav .mgmt-signout-btn:hover {
+.management-dashboard .dashboard-sidebar nav button.is-active .dashboard-nav-icon {
+  color: #ffffff;
+}
+
+.management-dashboard .dashboard-sidebar > nav > .mgmt-signout-btn {
+  position: relative;
+  margin-top: 6px;
+  color: #b42318;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.management-dashboard .dashboard-sidebar > nav > .mgmt-signout-btn::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: #e6edf6;
+  pointer-events: none;
+}
+
+.management-dashboard .dashboard-sidebar > nav > .mgmt-signout-btn .dashboard-nav-icon {
+  color: #b42318;
+}
+
+.management-dashboard .dashboard-sidebar > nav > .mgmt-signout-btn:hover {
   background: #fff1f0;
   color: #912018;
 }
