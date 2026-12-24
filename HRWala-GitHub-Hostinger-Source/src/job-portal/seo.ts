@@ -204,6 +204,15 @@ export function resolveRouteSeo(pathname: string): RouteSeoConfig {
     };
   }
 
+  if (clean === "/management-dashboard") {
+    return {
+      title: "Management Dashboard | HRwala.net",
+      description: "Private management dashboard on HRwala.net.",
+      robots: "noindex, nofollow",
+      canonical: `${SITE_ORIGIN}/management-dashboard`,
+    };
+  }
+
   if (clean === "/admin-dashboard" || clean === "/admin-session")
     return {
       title: "Admin Dashboard | HRwala.net",
