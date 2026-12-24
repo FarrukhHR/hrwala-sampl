@@ -28,8 +28,25 @@ export type ManagedAccount = {
   type: ManagedAccountType;
   createdAt: string;
   secret: string;
+  accessToken?: string;
+  refreshToken?: string;
   emailConfirmed?: boolean;
 };
+
+export class CaptchaRequiredError extends Error {
+  constructor(message = "Please complete the security verification to continue.") {
+    super(message);
+    this.name = "CaptchaRequiredError";
+  }
+}
+
+function isCaptchaError(error: { message?: string; code?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return (
+    error.code === "captcha_failed" ||
+    /captcha|turnstile|security verification/i.test(error.message || "")
+  );
+}
 
 export type MonthlyActivityPoint = {
   label: string;
@@ -219,6 +236,58 @@ export function removeManagedAccount(id: string): ManagedAccount[] {
   return next;
 }
 
+function updateManagedAccountTokens(
+  match: { id?: string; userId?: string; email?: string },
+  session: { access_token?: string; refresh_token?: string } | null | undefined,
+): void {
+  if (!session?.refresh_token) return;
+  const targetEmail = (match.email || "").trim().toLowerCase();
+  const list = readManagedAccounts();
+  let changed = false;
+  const next = list.map((item) => {
+    const matches =
+      (match.id && item.id === match.id) ||
+      (match.userId && item.userId && item.userId === match.userId) ||
+      (targetEmail && item.email.trim().toLowerCase() === targetEmail);
+    if (!matches) return item;
+    changed = true;
+    return {
+      ...item,
+      ...(match.userId && !item.userId ? { userId: match.userId } : {}),
+      accessToken: encodeSecret(session.access_token || ""),
+      refreshToken: encodeSecret(session.refresh_token || ""),
+    };
+  });
+  if (changed) writeManagedAccounts(next);
+}
+
+export async function syncActiveBrowserSessionToManagedAccounts(): Promise<void> {
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (session?.user && session.refresh_token) {
+      updateManagedAccountTokens(
+        { userId: session.user.id, email: session.user.email || "" },
+        session,
+      );
+    }
+  } catch {
+    // Ignore session sync errors
+  }
+}
+
+function findStoredRefreshToken(account: ManagedAccount): string {
+  const fresh = readManagedAccounts().find(
+    (item) =>
+      item.id === account.id ||
+      (account.userId && item.userId === account.userId) ||
+      item.email.trim().toLowerCase() === account.email.trim().toLowerCase(),
+  );
+  const encoded = fresh?.refreshToken || account.refreshToken || "";
+  return encoded ? decodeSecret(encoded) : "";
+}
+
 export async function deleteManagedAccount(account: ManagedAccount): Promise<ManagedAccount[]> {
   const next = removeManagedAccount(account.id);
   try {
@@ -276,12 +345,14 @@ export async function createManagedCandidate({
   password,
   cvFile,
   cvDraft,
+  captchaToken,
 }: {
   fullName: string;
   email: string;
   password: string;
   cvFile: File | null;
   cvDraft: CvDraft;
+  captchaToken?: string;
 }): Promise<ManagedAccount> {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = fullName.trim();
@@ -292,6 +363,7 @@ export async function createManagedCandidate({
     options: {
       data: { portal_role: "candidate", full_name: cleanName },
       emailRedirectTo: `${window.location.origin}/login?intent=find`,
+      ...(captchaToken ? { captchaToken } : {}),
     },
   });
 
@@ -302,6 +374,11 @@ export async function createManagedCandidate({
     throw new Error("An account already exists with this email. Use Import to add it.");
   }
   if (error) {
+    if (isCaptchaError(error)) {
+      throw new Error(
+        "Security verification failed or expired. Please complete the verification and try again.",
+      );
+    }
     throw new Error(error.message || "Could not create candidate account.");
   }
 
@@ -312,6 +389,11 @@ export async function createManagedCandidate({
       // CV upload can be completed after entering the dashboard
     }
   }
+
+  const accessToken = data.session?.access_token ? encodeSecret(data.session.access_token) : undefined;
+  const refreshToken = data.session?.refresh_token
+    ? encodeSecret(data.session.refresh_token)
+    : undefined;
 
   if (data.session && data.user) {
     try {
@@ -345,6 +427,8 @@ export async function createManagedCandidate({
     type: "candidate",
     createdAt: new Date().toISOString(),
     secret: encodeSecret(password),
+    ...(accessToken ? { accessToken } : {}),
+    ...(refreshToken ? { refreshToken } : {}),
     emailConfirmed: Boolean(data.user?.email_confirmed_at || data.session),
   };
   saveManagedAccount(account);
@@ -355,10 +439,12 @@ export async function createManagedCompany({
   companyName,
   email,
   password,
+  captchaToken,
 }: {
   companyName: string;
   email: string;
   password: string;
+  captchaToken?: string;
 }): Promise<ManagedAccount> {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = companyName.trim();
@@ -369,6 +455,7 @@ export async function createManagedCompany({
     options: {
       data: { portal_role: "employer", company_name: cleanName, full_name: cleanName },
       emailRedirectTo: `${window.location.origin}/login?intent=post`,
+      ...(captchaToken ? { captchaToken } : {}),
     },
   });
 
@@ -379,8 +466,18 @@ export async function createManagedCompany({
     throw new Error("An account already exists with this email. Use Import to add it.");
   }
   if (error) {
+    if (isCaptchaError(error)) {
+      throw new Error(
+        "Security verification failed or expired. Please complete the verification and try again.",
+      );
+    }
     throw new Error(error.message || "Could not create company account.");
   }
+
+  const accessToken = data.session?.access_token ? encodeSecret(data.session.access_token) : undefined;
+  const refreshToken = data.session?.refresh_token
+    ? encodeSecret(data.session.refresh_token)
+    : undefined;
 
   if (data.session && data.user) {
     try {
@@ -412,6 +509,8 @@ export async function createManagedCompany({
     type: "company",
     createdAt: new Date().toISOString(),
     secret: encodeSecret(password),
+    ...(accessToken ? { accessToken } : {}),
+    ...(refreshToken ? { refreshToken } : {}),
     emailConfirmed: Boolean(data.user?.email_confirmed_at || data.session),
   };
   saveManagedAccount(account);
@@ -421,21 +520,44 @@ export async function createManagedCompany({
 export async function importManagedAccount({
   email,
   password,
+  captchaToken,
 }: {
   email: string;
   password: string;
+  captchaToken?: string;
 }): Promise<ManagedAccount> {
   const cleanEmail = email.trim().toLowerCase();
   const client = createEphemeralClient();
-  const { data, error } = await client.auth.signInWithPassword({ email: cleanEmail, password });
+  const { data, error } = await client.auth.signInWithPassword({
+    email: cleanEmail,
+    password,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
+  });
   if (error || !data.user) {
     if (error?.code === "email_not_confirmed") {
       throw new Error("This account email is not confirmed yet.");
     }
-    throw new Error("Invalid email or password.");
+    if (isCaptchaError(error)) {
+      throw new Error(
+        "Security verification failed or expired. Please complete the verification and try again.",
+      );
+    }
+    if (/invalid login credentials/i.test(error?.message || "")) {
+      throw new Error("Invalid email or password.");
+    }
+    throw new Error(
+      error?.message || "Could not import account. Please check your credentials and try again.",
+    );
   }
 
   try {
+    const accessToken = data.session?.access_token
+      ? encodeSecret(data.session.access_token)
+      : undefined;
+    const refreshToken = data.session?.refresh_token
+      ? encodeSecret(data.session.refresh_token)
+      : undefined;
+
     const [employerRes, candidateRes] = await Promise.all([
       client.from("hrwala_employer_profiles").select("id, payload").eq("id", data.user.id).maybeSingle(),
       client.from("hrwala_candidate_profiles").select("id, payload").eq("id", data.user.id).maybeSingle(),
@@ -473,6 +595,8 @@ export async function importManagedAccount({
       type,
       createdAt: data.user.created_at || new Date().toISOString(),
       secret: encodeSecret(password),
+      ...(accessToken ? { accessToken } : {}),
+      ...(refreshToken ? { refreshToken } : {}),
       emailConfirmed: Boolean(data.user.email_confirmed_at),
     };
     saveManagedAccount(account);
@@ -482,22 +606,68 @@ export async function importManagedAccount({
   }
 }
 
-export async function enterManagedAccount(account: ManagedAccount): Promise<void> {
-  const password = decodeSecret(account.secret);
-  if (!password) {
-    throw new Error("Account credentials are missing. Please re-import this account.");
+export async function enterManagedAccount(
+  account: ManagedAccount,
+  captchaToken?: string,
+): Promise<void> {
+  await syncActiveBrowserSessionToManagedAccounts();
+
+  const targetEmail = account.email.trim().toLowerCase();
+  let user: { id: string; user_metadata?: Record<string, unknown> } | null = null;
+
+  const {
+    data: { session: currentSession },
+  } = await supabase.auth.getSession();
+  const currentEmail = (currentSession?.user?.email || "").trim().toLowerCase();
+  if (
+    currentSession?.user &&
+    ((account.userId && currentSession.user.id === account.userId) || currentEmail === targetEmail)
+  ) {
+    user = currentSession.user;
   }
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: account.email,
-    password,
-  });
-  if (error || !data.user) {
-    if (error?.code === "email_not_confirmed") {
-      throw new Error(
-        "This account still needs email confirmation in Supabase before opening its dashboard.",
-      );
+
+  if (!user && !captchaToken) {
+    const storedRefresh = findStoredRefreshToken(account);
+    if (storedRefresh) {
+      const refreshed = await supabase.auth.refreshSession({ refresh_token: storedRefresh });
+      if (!refreshed.error && refreshed.data.session && refreshed.data.user) {
+        updateManagedAccountTokens(
+          { id: account.id, userId: refreshed.data.user.id, email: targetEmail },
+          refreshed.data.session,
+        );
+        user = refreshed.data.user;
+      }
     }
-    throw new Error(error?.message || "Could not log in to this account.");
+  }
+
+  if (!user) {
+    const password = decodeSecret(account.secret);
+    if (!password) {
+      throw new Error("Account credentials are missing. Please re-import this account.");
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: targetEmail,
+      password,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
+    if (error || !data.user) {
+      if (isCaptchaError(error)) {
+        throw new CaptchaRequiredError(
+          "Please complete the security verification to enter this account.",
+        );
+      }
+      if (error?.code === "email_not_confirmed") {
+        throw new Error(
+          "This account still needs email confirmation in Supabase before opening its dashboard.",
+        );
+      }
+      throw new Error(error?.message || "Could not log in to this account.");
+    }
+    updateManagedAccountTokens(
+      { id: account.id, userId: data.user.id, email: targetEmail },
+      data.session,
+    );
+    user = data.user;
   }
 
   const portalRole = account.type === "company" ? "employer" : "candidate";
@@ -520,7 +690,7 @@ export async function enterManagedAccount(account: ManagedAccount): Promise<void
         companyName:
           (same && existing.companyName) ||
           account.name ||
-          String(data.user.user_metadata?.company_name || ""),
+          String(user.user_metadata?.company_name || ""),
         email: (same && existing.email) || account.email,
         accountEmail: account.email.toLowerCase(),
       }),
@@ -546,7 +716,7 @@ export async function enterManagedAccount(account: ManagedAccount): Promise<void
         fullName:
           (same && existing.fullName) ||
           account.name ||
-          String(data.user.user_metadata?.full_name || ""),
+          String(user.user_metadata?.full_name || ""),
         email: account.email,
       }),
     );
@@ -556,6 +726,65 @@ export async function enterManagedAccount(account: ManagedAccount): Promise<void
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }
+}
+
+async function authenticateForProgress(
+  account: ManagedAccount,
+  captchaToken?: string,
+): Promise<{ client: SupabaseClient; userId: string; shared: boolean }> {
+  const targetEmail = account.email.trim().toLowerCase();
+
+  const {
+    data: { session: activeSession },
+  } = await supabase.auth.getSession();
+  const activeEmail = (activeSession?.user?.email || "").trim().toLowerCase();
+  if (
+    activeSession?.user &&
+    ((account.userId && activeSession.user.id === account.userId) || activeEmail === targetEmail)
+  ) {
+    return { client: supabase, userId: activeSession.user.id, shared: true };
+  }
+
+  const client = createEphemeralClient();
+  if (!captchaToken) {
+    const storedRefresh = findStoredRefreshToken(account);
+    if (storedRefresh) {
+      const refreshed = await client.auth.refreshSession({ refresh_token: storedRefresh });
+      if (!refreshed.error && refreshed.data.session && refreshed.data.user) {
+        updateManagedAccountTokens(
+          { id: account.id, userId: refreshed.data.user.id, email: targetEmail },
+          refreshed.data.session,
+        );
+        return { client, userId: refreshed.data.user.id, shared: false };
+      }
+    }
+  }
+
+  const password = decodeSecret(account.secret);
+  if (!password) {
+    throw new Error("Account credentials are missing. Re-import this account.");
+  }
+  const { data: authData, error: authError } = await client.auth.signInWithPassword({
+    email: targetEmail,
+    password,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
+  });
+  if (authError || !authData.user) {
+    if (isCaptchaError(authError)) {
+      throw new CaptchaRequiredError(
+        "Please complete the security verification to load progress for this account.",
+      );
+    }
+    if (authError?.code === "email_not_confirmed") {
+      throw new Error("This account email is not confirmed yet.");
+    }
+    throw new Error(authError?.message || "Could not access progress for this account.");
+  }
+  updateManagedAccountTokens(
+    { id: account.id, userId: authData.user.id, email: targetEmail },
+    authData.session,
+  );
+  return { client, userId: authData.user.id, shared: false };
 }
 
 async function fetchMessagesForApps(
@@ -598,26 +827,11 @@ async function fetchDirectMessagesForThreads(
 
 export async function fetchCompanyProgress(
   account: ManagedAccount,
+  captchaToken?: string,
 ): Promise<CompanyProgressReport> {
-  const password = decodeSecret(account.secret);
-  if (!password) {
-    throw new Error("Account credentials are missing. Re-import this company account.");
-  }
-  const client = createEphemeralClient();
-  const { data: authData, error: authError } = await client.auth.signInWithPassword({
-    email: account.email,
-    password,
-  });
-  if (authError || !authData.user) {
-    throw new Error(
-      authError?.code === "email_not_confirmed"
-        ? "This company account email is not confirmed yet."
-        : "Could not access progress for this company account.",
-    );
-  }
+  const { client, userId, shared } = await authenticateForProgress(account, captchaToken);
 
   try {
-    const userId = authData.user.id;
     const { data: jobsData, error: jobsError } = await client
       .from("hrwala_jobs")
       .select("id, status, created_at, payload")
@@ -725,32 +939,17 @@ export async function fetchCompanyProgress(
       monthlyActivity: months.map((m) => monthlyMap.get(m.key)!),
     };
   } finally {
-    await client.auth.signOut({ scope: "local" }).catch(() => {});
+    if (!shared) await client.auth.signOut({ scope: "local" }).catch(() => {});
   }
 }
 
 export async function fetchCandidateProgress(
   account: ManagedAccount,
+  captchaToken?: string,
 ): Promise<CandidateProgressReport> {
-  const password = decodeSecret(account.secret);
-  if (!password) {
-    throw new Error("Account credentials are missing. Re-import this candidate account.");
-  }
-  const client = createEphemeralClient();
-  const { data: authData, error: authError } = await client.auth.signInWithPassword({
-    email: account.email,
-    password,
-  });
-  if (authError || !authData.user) {
-    throw new Error(
-      authError?.code === "email_not_confirmed"
-        ? "This candidate account email is not confirmed yet."
-        : "Could not access progress for this candidate account.",
-    );
-  }
+  const { client, userId, shared } = await authenticateForProgress(account, captchaToken);
 
   try {
-    const userId = authData.user.id;
     const [appsRes, profileRes, directThreadsRes] = await Promise.all([
       client
         .from("hrwala_job_applications")
@@ -835,6 +1034,6 @@ export async function fetchCandidateProgress(
       monthlyActivity: months.map((m) => monthlyMap.get(m.key)!),
     };
   } finally {
-    await client.auth.signOut({ scope: "local" }).catch(() => {});
+    if (!shared) await client.auth.signOut({ scope: "local" }).catch(() => {});
   }
 }

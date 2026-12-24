@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
+import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
 import DashboardNavIcon from "./DashboardNavIcon";
 import SearchableSelect from "./SearchableSelect";
 import { readCvText } from "./cv-text";
 import type { CvDraft } from "./cv-profile-parser";
 import {
+  CaptchaRequiredError,
   MANAGER_EMAIL,
   createManagedCandidate,
   createManagedCompany,
@@ -16,6 +18,7 @@ import {
   isManagementSessionActive,
   readManagedAccounts,
   setManagementSession,
+  syncActiveBrowserSessionToManagedAccounts,
   verifyManagerCredentials,
   type CandidateProgressReport,
   type CompanyProgressReport,
@@ -34,6 +37,7 @@ type ModalState =
   | { kind: "create-candidate" }
   | { kind: "create-company" }
   | { kind: "import" }
+  | { kind: "verify-enter"; account: ManagedAccount }
   | { kind: "success"; account: ManagedAccount }
   | { kind: "delete-confirm"; account: ManagedAccount };
 
@@ -388,6 +392,8 @@ export default function ManagementDashboard() {
   const [modalError, setModalError] = useState("");
   const [modalBusy, setModalBusy] = useState(false);
   const [showModalPw, setShowModalPw] = useState(false);
+  const [modalCaptchaToken, setModalCaptchaToken] = useState("");
+  const [modalCaptchaAttempt, setModalCaptchaAttempt] = useState(0);
 
   // Create Candidate fields
   const [candName, setCandName] = useState("");
@@ -416,11 +422,15 @@ export default function ManagementDashboard() {
   const [companyReport, setCompanyReport] = useState<CompanyProgressReport | null>(null);
   const [companyLoading, setCompanyLoading] = useState(false);
   const [companyError, setCompanyError] = useState("");
+  const [companyCaptchaNeeded, setCompanyCaptchaNeeded] = useState(false);
+  const [companyCaptchaAttempt, setCompanyCaptchaAttempt] = useState(0);
 
   const [selectedCandidateEmail, setSelectedCandidateEmail] = useState("");
   const [candidateReport, setCandidateReport] = useState<CandidateProgressReport | null>(null);
   const [candidateLoading, setCandidateLoading] = useState(false);
   const [candidateError, setCandidateError] = useState("");
+  const [candidateCaptchaNeeded, setCandidateCaptchaNeeded] = useState(false);
+  const [candidateCaptchaAttempt, setCandidateCaptchaAttempt] = useState(0);
 
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
@@ -440,6 +450,17 @@ export default function ManagementDashboard() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    void syncActiveBrowserSessionToManagedAccounts().then(() => {
+      if (active) setAccounts(readManagedAccounts());
+    });
+    return () => {
+      active = false;
+    };
+  }, [authenticated]);
 
   useLayoutEffect(() => {
     const nav = sidebarNavRef.current;
@@ -515,10 +536,16 @@ export default function ManagementDashboard() {
     setSelectedCandidateEmail("");
   }
 
+  function resetModalCaptcha() {
+    setModalCaptchaToken("");
+    setModalCaptchaAttempt((n) => n + 1);
+  }
+
   function resetModalForms() {
     setModalError("");
     setModalBusy(false);
     setShowModalPw(false);
+    resetModalCaptcha();
     setCandName("");
     setCandEmail("");
     setCandPassword("");
@@ -619,6 +646,10 @@ export default function ManagementDashboard() {
       setModalError("Please accept the Terms & Conditions before creating the account.");
       return;
     }
+    if (captchaEnabled && !modalCaptchaToken) {
+      setModalError("Please complete the security verification.");
+      return;
+    }
     setModalBusy(true);
     try {
       const created = await createManagedCandidate({
@@ -627,10 +658,13 @@ export default function ManagementDashboard() {
         password: candPassword,
         cvFile: candCvFile,
         cvDraft: candCvDraft.current,
+        captchaToken: modalCaptchaToken,
       });
       setAccounts(readManagedAccounts());
+      resetModalCaptcha();
       setModal({ kind: "success", account: created });
     } catch (error) {
+      resetModalCaptcha();
       setModalError(error instanceof Error ? error.message : "Could not create candidate account.");
     } finally {
       setModalBusy(false);
@@ -657,16 +691,23 @@ export default function ManagementDashboard() {
       setModalError("Please accept the Terms & Conditions before creating the account.");
       return;
     }
+    if (captchaEnabled && !modalCaptchaToken) {
+      setModalError("Please complete the security verification.");
+      return;
+    }
     setModalBusy(true);
     try {
       const created = await createManagedCompany({
         companyName: compName,
         email: compEmail,
         password: compPassword,
+        captchaToken: modalCaptchaToken,
       });
       setAccounts(readManagedAccounts());
+      resetModalCaptcha();
       setModal({ kind: "success", account: created });
     } catch (error) {
+      resetModalCaptcha();
       setModalError(error instanceof Error ? error.message : "Could not create company account.");
     } finally {
       setModalBusy(false);
@@ -681,38 +722,73 @@ export default function ManagementDashboard() {
       setModalError("Please enter both email and password.");
       return;
     }
+    if (captchaEnabled && !modalCaptchaToken) {
+      setModalError("Please complete the security verification.");
+      return;
+    }
     setModalBusy(true);
     try {
       const imported = await importManagedAccount({
         email: importEmail,
         password: importPassword,
+        captchaToken: modalCaptchaToken,
       });
       setAccounts(readManagedAccounts());
+      resetModalCaptcha();
       setModal(null);
       setBanner({
         kind: "success",
         text: `Imported ${imported.type === "company" ? "Company" : "Candidate"} account: ${imported.email}`,
       });
     } catch (error) {
+      resetModalCaptcha();
       setModalError(error instanceof Error ? error.message : "Invalid email or password.");
     } finally {
       setModalBusy(false);
     }
   }
 
-  async function handleEnterAccount(account: ManagedAccount) {
+  async function handleEnterAccount(account: ManagedAccount, captchaToken?: string) {
     if (enteringId) return;
     setEnteringId(account.id);
     setBanner(null);
     try {
-      await enterManagedAccount(account);
+      await enterManagedAccount(account, captchaToken);
     } catch (error) {
+      if (error instanceof CaptchaRequiredError) {
+        openModal({ kind: "verify-enter", account });
+        return;
+      }
       setBanner({
         kind: "error",
         text: error instanceof Error ? error.message : "Unable to enter account dashboard.",
       });
     } finally {
       setEnteringId("");
+    }
+  }
+
+  async function handleVerifyEnter(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (modalBusy || modal?.kind !== "verify-enter") return;
+    setModalError("");
+    if (captchaEnabled && !modalCaptchaToken) {
+      setModalError("Please complete the security verification.");
+      return;
+    }
+    setModalBusy(true);
+    try {
+      await enterManagedAccount(modal.account, modalCaptchaToken);
+      setAccounts(readManagedAccounts());
+      resetModalCaptcha();
+      setModal(null);
+    } catch (error) {
+      resetModalCaptcha();
+      setModalError(
+        error instanceof Error ? error.message : "Unable to verify and enter this account.",
+      );
+    } finally {
+      setModalBusy(false);
     }
   }
 
@@ -745,9 +821,10 @@ export default function ManagementDashboard() {
     }
   }
 
-  async function loadCompanyReport(emailValue: string) {
+  async function loadCompanyReport(emailValue: string, captchaToken?: string) {
     setSelectedCompanyEmail(emailValue);
     setCompanyError("");
+    setCompanyCaptchaNeeded(false);
     if (!emailValue) {
       setCompanyReport(null);
       return;
@@ -759,10 +836,16 @@ export default function ManagementDashboard() {
     }
     setCompanyLoading(true);
     try {
-      const report = await fetchCompanyProgress(account);
+      const report = await fetchCompanyProgress(account, captchaToken);
+      setAccounts(readManagedAccounts());
       setCompanyReport(report);
     } catch (error) {
       setCompanyReport(null);
+      if (error instanceof CaptchaRequiredError) {
+        setCompanyCaptchaNeeded(true);
+        setCompanyCaptchaAttempt((n) => n + 1);
+        return;
+      }
       setCompanyError(
         error instanceof Error ? error.message : "Could not load company progress.",
       );
@@ -771,9 +854,10 @@ export default function ManagementDashboard() {
     }
   }
 
-  async function loadCandidateReport(emailValue: string) {
+  async function loadCandidateReport(emailValue: string, captchaToken?: string) {
     setSelectedCandidateEmail(emailValue);
     setCandidateError("");
+    setCandidateCaptchaNeeded(false);
     if (!emailValue) {
       setCandidateReport(null);
       return;
@@ -785,10 +869,16 @@ export default function ManagementDashboard() {
     }
     setCandidateLoading(true);
     try {
-      const report = await fetchCandidateProgress(account);
+      const report = await fetchCandidateProgress(account, captchaToken);
+      setAccounts(readManagedAccounts());
       setCandidateReport(report);
     } catch (error) {
       setCandidateReport(null);
+      if (error instanceof CaptchaRequiredError) {
+        setCandidateCaptchaNeeded(true);
+        setCandidateCaptchaAttempt((n) => n + 1);
+        return;
+      }
       setCandidateError(
         error instanceof Error ? error.message : "Could not load candidate progress.",
       );
@@ -1140,7 +1230,21 @@ export default function ManagementDashboard() {
                 </div>
               )}
 
-              {!selectedCompanyEmail ? (
+              {companyCaptchaNeeded && selectedCompanyEmail ? (
+                <div className="mgmt-captcha-box">
+                  <h3>Security Verification Required</h3>
+                  <p>
+                    Complete the verification below to load live progress for{" "}
+                    <strong>{selectedCompanyEmail}</strong>.
+                  </p>
+                  <AuthCaptcha
+                    key={`company-progress:${selectedCompanyEmail}:${companyCaptchaAttempt}`}
+                    onToken={(token) => {
+                      if (token) void loadCompanyReport(selectedCompanyEmail, token);
+                    }}
+                  />
+                </div>
+              ) : !selectedCompanyEmail ? (
                 <div className="mgmt-empty">
                   <h3>Select a company account</h3>
                   <p>
@@ -1318,7 +1422,21 @@ export default function ManagementDashboard() {
                 </div>
               )}
 
-              {!selectedCandidateEmail ? (
+              {candidateCaptchaNeeded && selectedCandidateEmail ? (
+                <div className="mgmt-captcha-box">
+                  <h3>Security Verification Required</h3>
+                  <p>
+                    Complete the verification below to load live progress for{" "}
+                    <strong>{selectedCandidateEmail}</strong>.
+                  </p>
+                  <AuthCaptcha
+                    key={`candidate-progress:${selectedCandidateEmail}:${candidateCaptchaAttempt}`}
+                    onToken={(token) => {
+                      if (token) void loadCandidateReport(selectedCandidateEmail, token);
+                    }}
+                  />
+                </div>
+              ) : !selectedCandidateEmail ? (
                 <div className="mgmt-empty">
                   <h3>Select a candidate account</h3>
                   <p>
@@ -1608,6 +1726,10 @@ export default function ManagementDashboard() {
                       .
                     </span>
                   </label>
+                  <AuthCaptcha
+                    key={`create-candidate:${modalCaptchaAttempt}`}
+                    onToken={setModalCaptchaToken}
+                  />
                   {modalError && (
                     <p className="mgmt-auth-error" role="alert">
                       {modalError}
@@ -1624,7 +1746,7 @@ export default function ManagementDashboard() {
                     <button
                       type="submit"
                       className="mgmt-btn-primary"
-                      disabled={modalBusy || candCvScanning}
+                      disabled={modalBusy || candCvScanning || (captchaEnabled && !modalCaptchaToken)}
                     >
                       {modalBusy ? "Creating..." : "Create"}
                     </button>
@@ -1697,6 +1819,10 @@ export default function ManagementDashboard() {
                       .
                     </span>
                   </label>
+                  <AuthCaptcha
+                    key={`create-company:${modalCaptchaAttempt}`}
+                    onToken={setModalCaptchaToken}
+                  />
                   {modalError && (
                     <p className="mgmt-auth-error" role="alert">
                       {modalError}
@@ -1710,7 +1836,11 @@ export default function ManagementDashboard() {
                     >
                       Back
                     </button>
-                    <button type="submit" className="mgmt-btn-primary" disabled={modalBusy}>
+                    <button
+                      type="submit"
+                      className="mgmt-btn-primary"
+                      disabled={modalBusy || (captchaEnabled && !modalCaptchaToken)}
+                    >
                       {modalBusy ? "Creating..." : "Create"}
                     </button>
                   </div>
@@ -1755,6 +1885,10 @@ export default function ManagementDashboard() {
                       </button>
                     </span>
                   </label>
+                  <AuthCaptcha
+                    key={`import:${modalCaptchaAttempt}`}
+                    onToken={setModalCaptchaToken}
+                  />
                   {modalError && (
                     <p className="mgmt-auth-error" role="alert">
                       {modalError}
@@ -1764,8 +1898,44 @@ export default function ManagementDashboard() {
                     <button type="button" className="mgmt-btn-outline" onClick={() => closeModal()}>
                       Cancel
                     </button>
-                    <button type="submit" className="mgmt-btn-gold" disabled={modalBusy}>
+                    <button
+                      type="submit"
+                      className="mgmt-btn-gold"
+                      disabled={modalBusy || (captchaEnabled && !modalCaptchaToken)}
+                    >
                       {modalBusy ? "Importing..." : "Import"}
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
+
+            {modal.kind === "verify-enter" && (
+              <>
+                <h3>Security Verification</h3>
+                <p className="mgmt-modal-subtitle">
+                  Complete the verification below to open <strong>{modal.account.email}</strong>.
+                </p>
+                <form className="mgmt-modal-form" onSubmit={(e) => void handleVerifyEnter(e)}>
+                  <AuthCaptcha
+                    key={`verify-enter:${modalCaptchaAttempt}`}
+                    onToken={setModalCaptchaToken}
+                  />
+                  {modalError && (
+                    <p className="mgmt-auth-error" role="alert">
+                      {modalError}
+                    </p>
+                  )}
+                  <div className="mgmt-modal-actions">
+                    <button type="button" className="mgmt-btn-outline" onClick={() => closeModal()}>
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="mgmt-btn-primary"
+                      disabled={modalBusy || (captchaEnabled && !modalCaptchaToken)}
+                    >
+                      {modalBusy ? "Verifying..." : "Verify & Enter"}
                     </button>
                   </div>
                 </form>

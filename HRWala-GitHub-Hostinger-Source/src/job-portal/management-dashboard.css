@@ -491,6 +491,33 @@
   color: #5b6d85;
 }
 
+.mgmt-captcha-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border: 1px solid #d7e5f7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.mgmt-captcha-box h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0144ab;
+}
+
+.mgmt-captcha-box > p {
+  margin: 0 0 6px;
+  max-width: 420px;
+  font-size: 13px;
+  color: #5b6d85;
+  line-height: 1.45;
+}
+
 /* Modals */
 .mgmt-modal-backdrop {
   position: fixed;
