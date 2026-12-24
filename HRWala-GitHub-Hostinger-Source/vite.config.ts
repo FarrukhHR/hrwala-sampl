@@ -11,7 +11,6 @@ import { jobPath, jobSchema, jobIdFromPath } from "./src/job-portal/job-seo.ts";
 import { jobShareImagePath } from "./src/job-portal/job-sharing.ts";
 import {
   build as buildSsr,
-  createServer,
   defineConfig,
   type HtmlTagDescriptor,
   type Plugin,
@@ -20,6 +19,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import siteConfiguration from "./.figma/make/site.json" with { type: "json" };
 
@@ -804,6 +804,14 @@ function hrwalaSeoPrerender(): Plugin {
           canonical: `${siteOrigin}/support-admin`,
           prerenderBody: "<main><h1>HRwala Support Desk</h1></main>",
         },
+        {
+          fileName: "management-dashboard.html",
+          title: "Management Dashboard | HRwala.net",
+          description: "HRwala account management and progress analytics dashboard.",
+          robots: "noindex, nofollow",
+          canonical: `${siteOrigin}/management-dashboard`,
+          prerenderBody: "<main><h1>Management Dashboard</h1></main>",
+        },
       ];
 
       for (const page of publicPages) {
@@ -956,14 +964,18 @@ function hrwalaSeoPrerender(): Plugin {
           rollupOptions: { output: { entryFileNames: "job-seo.mjs" } },
         },
       });
-      const ssrServer = await createServer({
+      await buildSsr({
         root: import.meta.dirname,
         configFile: false,
-        cacheDir: path.join(import.meta.dirname, "node_modules/.vite-prerender"),
         plugins: [react()],
-        optimizeDeps: { noDiscovery: true, include: [] },
-        server: { middlewareMode: true },
-        appType: "custom",
+        logLevel: "warn",
+        build: {
+          ssr: path.resolve(import.meta.dirname, "src/prerender.tsx"),
+          copyPublicDir: false,
+          outDir: path.join(distDir, "server"),
+          emptyOutDir: true,
+          rollupOptions: { output: { entryFileNames: "prerender.mjs" } },
+        },
       });
       const publicJobs = liveJobs.map((record) => ({
         id: record.id,
@@ -979,35 +991,31 @@ function hrwalaSeoPrerender(): Plugin {
         description: record.roleSpecs,
         record,
       }));
-      let renderPublicRoute: (
+      const prerenderEntry = path.join(distDir, "server", "prerender.mjs");
+      const module = await import(`${pathToFileURL(prerenderEntry).href}?v=${Date.now()}`);
+      const renderPublicRoute: (
         path: string,
         jobs: unknown[],
         job: unknown,
         intent?: "find" | "post",
-      ) => string | null;
-      try {
-        const module = await ssrServer.ssrLoadModule("/src/prerender.tsx");
-        renderPublicRoute = module.renderPublicRoute;
-        for (const route of routes) {
-          const snapshotPath = new URL(route.canonical).pathname;
-          if (
-            !snapshot.available &&
-            (snapshotPath === "/" ||
-              snapshotPath === "/jobs" ||
-              [...cityPages, ...sectorPages].some((page) => page.path === snapshotPath))
-          )
-            continue;
-          const styledBody = renderPublicRoute(
-            new URL(route.canonical).pathname,
-            publicJobs,
-            liveJobs.find((job) => job.id === jobIdFromPath(new URL(route.canonical).pathname)) ||
-              null,
-            route.fileName.includes("-employer") ? "post" : "find",
-          );
-          if (styledBody !== null) route.prerenderBody = styledBody;
-        }
-      } finally {
-        await ssrServer.close();
+      ) => string | null = module.renderPublicRoute;
+      for (const route of routes) {
+        const snapshotPath = new URL(route.canonical).pathname;
+        if (
+          !snapshot.available &&
+          (snapshotPath === "/" ||
+            snapshotPath === "/jobs" ||
+            [...cityPages, ...sectorPages].some((page) => page.path === snapshotPath))
+        )
+          continue;
+        const styledBody = renderPublicRoute(
+          new URL(route.canonical).pathname,
+          publicJobs,
+          liveJobs.find((job) => job.id === jobIdFromPath(new URL(route.canonical).pathname)) ||
+            null,
+          route.fileName.includes("-employer") ? "post" : "find",
+        );
+        if (styledBody !== null) route.prerenderBody = styledBody;
       }
       fs.mkdirSync(path.join(distDir, "og/jobs"), { recursive: true });
       for (const job of liveJobs)
@@ -1071,19 +1079,6 @@ function hrwalaSeoPrerender(): Plugin {
         }
       }
 
-      await buildSsr({
-        root: import.meta.dirname,
-        configFile: false,
-        plugins: [react()],
-        logLevel: "warn",
-        build: {
-          ssr: path.resolve(import.meta.dirname, "src/prerender.tsx"),
-          copyPublicDir: false,
-          outDir: path.join(distDir, "server"),
-          emptyOutDir: true,
-          rollupOptions: { output: { entryFileNames: "prerender.mjs" } },
-        },
-      });
       const notFoundHtml = `<!doctype html>
 <html lang="en">
   <head>

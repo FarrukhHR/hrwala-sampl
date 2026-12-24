@@ -20,6 +20,8 @@ const EmployerDashboard = lazyRoute(() => import("./EmployerDashboard"));
 const AdminDashboard = lazyRoute(() => import("./AdminDashboard"));
 const AdminSession = lazyRoute(() => import("./AdminSession"));
 const SupportAdminPage = lazyRoute(() => import("./SupportAdminPage"));
+const ManagementDashboard = lazyRoute(() => import("./ManagementDashboard"));
+import { hasManagementReturnFlag } from "./management-api";
 import { supabase, authStorageKey } from "../supabase";
 import { hasStoredAuthSession, getVerifiedAuthUser } from "./auth-session";
 import { resolveUserRole } from "./auth-role";
@@ -37,6 +39,7 @@ const signupPath = (path: string) => /^\/signup\/?$/.test(path);
 const dashboardPath = (path: string) => /^\/dashboard\/?$/.test(path);
 const employerDashboardPath = (path: string) => /^\/employer-dashboard\/?$/.test(path);
 const supportAdminPath = (path: string) => /^\/support-admin\/?$/.test(path);
+const managementDashboardPath = (path: string) => /^\/management-dashboard\/?$/.test(path);
 const legacyLoginPath = (path: string) => /^\/job-portal\/login\/?$/.test(path);
 function hasRememberedVerifiedSession() {
   try {
@@ -236,6 +239,7 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
         dashboardPath(routePath) ||
         employerDashboardPath(routePath) ||
         supportAdminPath(routePath) ||
+        managementDashboardPath(routePath) ||
         /^\/admin-(dashboard|session)\/?$/.test(routePath) ||
         legacyLoginPath(routePath),
     );
@@ -352,6 +356,8 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
             <AdminSession />
           ) : supportAdminPath(routePath) ? (
             <SupportAdminPage />
+          ) : managementDashboardPath(routePath) ? (
+            <ManagementDashboard />
           ) : employerDashboardPath(path) ? (
             <EmployerDashboard />
           ) : dashboardPath(path) ? (
@@ -452,6 +458,20 @@ export default function JobPortalGate({ children }: { children: ReactNode }) {
           </button>
         </aside>
       )}
+      {hasManagementReturnFlag() &&
+        (dashboardPath(routePath) || employerDashboardPath(routePath)) && (
+          <button
+            type="button"
+            className="mgmt-return-fab"
+            onClick={() => {
+              history.pushState({}, "", "/management-dashboard");
+              window.dispatchEvent(new PopStateEvent("popstate"));
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }}
+          >
+            &larr; Back to Management Dashboard
+          </button>
+        )}
       {employeePostNotice && (
         <div
           className="portal-role-dialog-backdrop"

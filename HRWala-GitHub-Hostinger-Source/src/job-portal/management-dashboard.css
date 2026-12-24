@@ -1,0 +1,955 @@
+/* Management Dashboard — matches Employee & Employer dashboard interface */
+.mgmt-auth-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(155deg, #eaf2ff 0%, #f6f9ff 50%, #fff9eb 100%);
+  font-family: DashboardPoppins, PortalPoppins, system-ui, sans-serif;
+  color: #162844;
+}
+
+.mgmt-auth-card {
+  width: min(440px, 100%);
+  background: #ffffff;
+  border: 1px solid #d7e4f5;
+  border-radius: 22px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 55px rgba(1, 68, 171, 0.1);
+}
+
+.mgmt-auth-logo {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+
+.mgmt-auth-logo img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+.mgmt-auth-card h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #0144ab;
+  letter-spacing: -0.4px;
+}
+
+.mgmt-auth-card > p {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  color: #5b6d85;
+  line-height: 1.5;
+}
+
+.mgmt-auth-form {
+  display: grid;
+  gap: 14px;
+}
+
+.mgmt-auth-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f3352;
+}
+
+.mgmt-auth-field input {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd9ed;
+  border-radius: 10px;
+  padding: 0 14px;
+  background: #f9fbff;
+  color: #111827;
+  font: 500 14px/1.3 DashboardPoppins, sans-serif;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mgmt-auth-field input:focus {
+  border-color: #0144ab;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(1, 68, 171, 0.12);
+}
+
+.mgmt-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mgmt-password-wrap input {
+  padding-right: 64px;
+}
+
+.mgmt-pw-toggle {
+  position: absolute;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: #0144ab;
+  font: 700 12px/1 DashboardPoppins, sans-serif;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.mgmt-auth-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mgmt-auth-submit {
+  height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: #0144ab;
+  color: #fff;
+  font: 700 14px/1 DashboardPoppins, sans-serif;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background-color 0.16s ease;
+}
+
+.mgmt-auth-submit:hover:not(:disabled) {
+  background: #003587;
+}
+
+.mgmt-auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dashboard shell overrides */
+.management-dashboard .dashboard-nav .mgmt-signout-btn {
+  margin-top: 10px;
+  border-top: 1px solid #e6edf6;
+  padding-top: 12px;
+  color: #b42318;
+  font-weight: 700;
+}
+
+.management-dashboard .dashboard-nav .mgmt-signout-btn:hover {
+  background: #fff1f0;
+  color: #912018;
+}
+
+.management-dashboard .dashboard-content-transition {
+  min-height: calc(100dvh - 8.194444vw - 48px);
+}
+
+.mgmt-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #192d49;
+  font-family: DashboardPoppins, sans-serif;
+}
+
+.mgmt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2eaf5;
+}
+
+.mgmt-head h2 {
+  margin: 0;
+  font: 700 28px/1.25 DashboardPoppins, sans-serif;
+  letter-spacing: -0.5px;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mgmt-total-pill {
+  font: 700 12px/1 DashboardPoppins, sans-serif;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #0144ab;
+  border: 1px solid #cfe0fa;
+}
+
+.mgmt-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mgmt-btn-primary,
+.mgmt-btn-gold,
+.mgmt-btn-outline,
+.mgmt-enter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font: 700 13.5px/1.2 DashboardPoppins, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.mgmt-btn-primary,
+.mgmt-enter-btn {
+  background: #0144ab;
+  border: 1px solid #0144ab;
+  color: #fff;
+}
+
+.mgmt-btn-primary:hover:not(:disabled),
+.mgmt-enter-btn:hover:not(:disabled) {
+  background: #003587;
+  border-color: #003587;
+}
+
+.mgmt-btn-gold {
+  background: #f6ac04;
+  border: 1px solid #f6ac04;
+  color: #fff;
+}
+
+.mgmt-btn-gold:hover:not(:disabled) {
+  background: #de9b00;
+  border-color: #de9b00;
+}
+
+.mgmt-btn-outline {
+  background: #fff;
+  border: 1px solid #c9d8ec;
+  color: #0144ab;
+}
+
+.mgmt-btn-outline:hover:not(:disabled) {
+  background: #f2f7ff;
+  border-color: #0144ab;
+}
+
+.mgmt-btn-primary:disabled,
+.mgmt-btn-gold:disabled,
+.mgmt-btn-outline:disabled,
+.mgmt-enter-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.mgmt-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mgmt-banner.is-success {
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+  color: #067647;
+}
+
+.mgmt-banner.is-error {
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+}
+
+.mgmt-banner button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* Accounts bar table — styled like Company Jobs tab */
+.mgmt-accounts-col-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 180px;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: #0144ab;
+  color: #fff;
+  font: 700 13px/1.2 DashboardPoppins, sans-serif;
+}
+
+.mgmt-accounts-col-head .is-center {
+  text-align: center;
+}
+
+.mgmt-accounts-col-head .is-right {
+  text-align: right;
+  padding-right: 12px;
+}
+
+.mgmt-accounts-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dde6f1;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.mgmt-account-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 180px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 22px;
+  border-bottom: 1px solid #e9f0f8;
+  transition: background-color 0.15s ease;
+}
+
+.mgmt-account-row:last-child {
+  border-bottom: 0;
+}
+
+.mgmt-account-row:hover {
+  background: #f8fbff;
+}
+
+.mgmt-account-email {
+  min-width: 0;
+}
+
+.mgmt-account-email strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mgmt-account-email span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mgmt-account-type-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.mgmt-type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font: 700 12px/1.2 DashboardPoppins, sans-serif;
+}
+
+.mgmt-type-badge.is-company {
+  background: #fff6e0;
+  color: #9e6a00;
+  border: 1px solid #f7d88b;
+}
+
+.mgmt-type-badge.is-candidate {
+  background: #ebf3ff;
+  color: #0144ab;
+  border: 1px solid #c6dbfa;
+}
+
+.mgmt-account-action-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mgmt-enter-btn {
+  height: 36px;
+  padding: 0 20px;
+  font-size: 13px;
+}
+
+.mgmt-remove-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+  font: 700 16px/1 DashboardPoppins, sans-serif;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mgmt-remove-btn:hover {
+  color: #b42318;
+  border-color: #fecdca;
+  background: #fef3f2;
+}
+
+.mgmt-empty {
+  padding: 46px 24px;
+  text-align: center;
+  border: 1px dashed #c8d8ee;
+  border-radius: 14px;
+  background: #f9fbff;
+}
+
+.mgmt-empty h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mgmt-empty p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: #5b6d85;
+}
+
+/* Modals */
+.mgmt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(10, 22, 42, 0.56);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.mgmt-modal {
+  position: relative;
+  width: min(490px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 24px 64px rgba(10, 22, 42, 0.28);
+  font-family: DashboardPoppins, sans-serif;
+  color: #162844;
+}
+
+.mgmt-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #475569;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mgmt-modal-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.mgmt-modal h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0144ab;
+}
+
+.mgmt-modal-subtitle {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: #5b6d85;
+  line-height: 1.45;
+}
+
+.mgmt-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mgmt-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 16px;
+  border: 2px solid #d5e3f5;
+  border-radius: 14px;
+  background: #f8fbff;
+  color: #0144ab;
+  font: 700 16px/1.2 DashboardPoppins, sans-serif;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.mgmt-choice-card:hover {
+  border-color: #0144ab;
+  background: #edf4ff;
+  transform: translateY(-2px);
+}
+
+.mgmt-choice-card span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #5b6d85;
+  text-align: center;
+}
+
+.mgmt-choice-card svg {
+  width: 34px;
+  height: 34px;
+  stroke: #0144ab;
+}
+
+.mgmt-modal-form {
+  display: grid;
+  gap: 14px;
+}
+
+.mgmt-cv-upload {
+  border: 1.5px dashed #9cb8df;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f8fbff;
+  display: grid;
+  gap: 6px;
+}
+
+.mgmt-cv-upload input[type="file"] {
+  font: 500 12.5px/1.3 DashboardPoppins, sans-serif;
+  color: #334155;
+}
+
+.mgmt-cv-status {
+  margin: 0;
+  font-size: 12px;
+  color: #0144ab;
+  font-weight: 500;
+}
+
+.mgmt-cv-status.is-error {
+  color: #b42318;
+}
+
+.mgmt-terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #334155;
+  cursor: pointer;
+}
+
+.mgmt-terms-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: #0144ab;
+  flex-shrink: 0;
+}
+
+.mgmt-terms-check a {
+  color: #0144ab;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.mgmt-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.mgmt-success-box {
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+.mgmt-success-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #ecfdf3;
+  border: 2px solid #abefc6;
+  display: grid;
+  place-items: center;
+  color: #067647;
+}
+
+.mgmt-success-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.mgmt-success-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  margin: 8px 0 20px;
+  border-radius: 999px;
+  background: #f1f6fd;
+  color: #162844;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Progress Tabs */
+.mgmt-selector-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #f3f8ff;
+  border: 1px solid #d7e5f7;
+}
+
+.mgmt-selector-field {
+  flex: 1 1 280px;
+  max-width: 440px;
+  display: grid;
+  gap: 6px;
+}
+
+.mgmt-selector-field > label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0144ab;
+}
+
+.mgmt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mgmt-kpi-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #dce7f5;
+  border-top: 3px solid #0144ab;
+  box-shadow: 0 3px 12px rgba(1, 68, 171, 0.04);
+}
+
+.mgmt-kpi-card.is-gold {
+  border-top-color: #f6ac04;
+}
+
+.mgmt-kpi-card.is-purple {
+  border-top-color: #7e22ce;
+}
+
+.mgmt-kpi-card.is-green {
+  border-top-color: #15803d;
+}
+
+.mgmt-kpi-card.is-orange {
+  border-top-color: #ea580c;
+}
+
+.mgmt-kpi-card span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.mgmt-kpi-card strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #0f172a;
+}
+
+.mgmt-kpi-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.mgmt-charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.mgmt-chart-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #dce7f5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mgmt-chart-card.is-wide {
+  grid-column: 1 / -1;
+}
+
+.mgmt-chart-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mgmt-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mgmt-donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.mgmt-donut-legend {
+  flex: 1 1 150px;
+  display: grid;
+  gap: 8px;
+}
+
+.mgmt-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+.mgmt-legend-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mgmt-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mgmt-trend-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.mgmt-trend-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Breakdown tables */
+.mgmt-data-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #dce7f5;
+  overflow-x: auto;
+}
+
+.mgmt-data-card h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.mgmt-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+  font-size: 13px;
+}
+
+.mgmt-data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #0144ab;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mgmt-data-table th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.mgmt-data-table th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.mgmt-data-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #eef2f7;
+  color: #1e293b;
+}
+
+.mgmt-data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.mgmt-status-pill {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mgmt-status-pill.is-open,
+.mgmt-status-pill.is-hired {
+  background: #e5f4eb;
+  color: #216540;
+}
+
+.mgmt-status-pill.is-closed,
+.mgmt-status-pill.is-rejected {
+  background: #edf0f4;
+  color: #556372;
+}
+
+.mgmt-status-pill.is-applied {
+  background: #fde8e8;
+  color: #b91c1c;
+}
+
+.mgmt-status-pill.is-viewed {
+  background: #e0eaff;
+  color: #0144ab;
+}
+
+.mgmt-status-pill.is-shortlisted {
+  background: #f4e5f3;
+  color: #6b21a8;
+}
+
+.mgmt-status-pill.is-interviewed {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+/* Floating return button when inside a managed Candidate/Company dashboard */
+.mgmt-return-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 2px solid #f6ac04;
+  border-radius: 999px;
+  background: #0144ab;
+  color: #fff;
+  font: 700 13px/1 DashboardPoppins, sans-serif;
+  box-shadow: 0 10px 26px rgba(1, 68, 171, 0.28);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.mgmt-return-fab:hover {
+  background: #003587;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1024px) {
+  .mgmt-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mgmt-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  .mgmt-accounts-col-head {
+    display: none;
+  }
+  .mgmt-account-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .mgmt-account-type-cell {
+    justify-content: flex-start;
+  }
+  .mgmt-account-action-cell {
+    justify-content: flex-start;
+  }
+  .mgmt-choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mgmt-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mgmt-head h2 {
+    font-size: 22px;
+  }
+}

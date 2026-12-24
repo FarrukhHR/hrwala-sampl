@@ -1,0 +1,822 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { supabase } from "../supabase";
+import { resolveUserRole } from "./auth-role";
+import { saveCandidateCvs } from "./candidate-cv-storage";
+import type { CvDraft } from "./cv-profile-parser";
+import type { ApplicationStatus } from "./applications";
+
+export const MANAGER_EMAIL = "farrukhchohdary@gmail.com";
+const MANAGER_CRED_HASH = "97e2598ab2c09ecd232d6c1bf9557ac13fa91f79bec7eb7fe0b669cd3faed175";
+const SESSION_KEY = "hrwala-management-session-v1";
+const ACCOUNTS_KEY = "hrwala-management-accounts-v1";
+const RETURN_KEY = "hrwala-management-return";
+
+const supabaseUrl =
+  import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
+const supabaseKey =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
+
+export type ManagedAccountType = "candidate" | "company";
+
+export type ManagedAccount = {
+  id: string;
+  userId: string;
+  email: string;
+  name: string;
+  type: ManagedAccountType;
+  createdAt: string;
+  secret: string;
+  emailConfirmed?: boolean;
+};
+
+export type MonthlyActivityPoint = {
+  label: string;
+  jobs: number;
+  applications: number;
+  messages: number;
+};
+
+export type JobProgressRow = {
+  id: string;
+  title: string;
+  status: string;
+  location: string;
+  createdAt: string;
+  candidates: number;
+  viewed: number;
+  shortlisted: number;
+  interviewed: number;
+  hired: number;
+  rejected: number;
+  messages: number;
+};
+
+export type CompanyProgressReport = {
+  accountEmail: string;
+  accountName: string;
+  updatedAt: string;
+  totalJobs: number;
+  openJobs: number;
+  closedJobs: number;
+  totalCandidates: number;
+  applied: number;
+  viewed: number;
+  shortlisted: number;
+  interviewed: number;
+  hired: number;
+  rejected: number;
+  totalMessages: number;
+  activeConversations: number;
+  jobBreakdown: JobProgressRow[];
+  monthlyActivity: MonthlyActivityPoint[];
+};
+
+export type CandidateApplicationRow = {
+  id: string;
+  jobId: string;
+  jobTitle: string;
+  companyName: string;
+  location: string;
+  status: ApplicationStatus;
+  createdAt: string;
+  messages: number;
+};
+
+export type CandidateProgressReport = {
+  accountEmail: string;
+  accountName: string;
+  updatedAt: string;
+  totalApplied: number;
+  applied: number;
+  viewed: number;
+  shortlisted: number;
+  interviewed: number;
+  hired: number;
+  rejected: number;
+  totalMessages: number;
+  activeConversations: number;
+  profileComplete: boolean;
+  hasCv: boolean;
+  applications: CandidateApplicationRow[];
+  monthlyActivity: MonthlyActivityPoint[];
+};
+
+function encodeSecret(value: string): string {
+  try {
+    const bytes = new TextEncoder().encode(value);
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  } catch {
+    return "";
+  }
+}
+
+function decodeSecret(value: string): string {
+  try {
+    const binary = atob(value);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return "";
+  }
+}
+
+export async function verifyManagerCredentials(email: string, password: string): Promise<boolean> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (normalizedEmail !== MANAGER_EMAIL) return false;
+  const payload = new TextEncoder().encode(`hrwala-mgmt:${normalizedEmail}:${password}`);
+  const digest = await crypto.subtle.digest("SHA-256", payload);
+  const hex = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  return hex === MANAGER_CRED_HASH;
+}
+
+export function isManagementSessionActive(): boolean {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    return Boolean(raw && raw.active === true && raw.email === MANAGER_EMAIL);
+  } catch {
+    return false;
+  }
+}
+
+export function setManagementSession(active: boolean): void {
+  try {
+    if (active) {
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({ active: true, email: MANAGER_EMAIL, signedInAt: new Date().toISOString() }),
+      );
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(RETURN_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function setManagementReturnFlag(active: boolean): void {
+  try {
+    if (active) sessionStorage.setItem(RETURN_KEY, "1");
+    else sessionStorage.removeItem(RETURN_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function hasManagementReturnFlag(): boolean {
+  try {
+    return sessionStorage.getItem(RETURN_KEY) === "1" && isManagementSessionActive();
+  } catch {
+    return false;
+  }
+}
+
+export function readManagedAccounts(): ManagedAccount[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is ManagedAccount =>
+        Boolean(
+          item &&
+            typeof item === "object" &&
+            typeof item.email === "string" &&
+            (item.type === "candidate" || item.type === "company"),
+        ),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeManagedAccounts(accounts: ManagedAccount[]): void {
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function saveManagedAccount(account: ManagedAccount): ManagedAccount[] {
+  const existing = readManagedAccounts();
+  const normalized = account.email.trim().toLowerCase();
+  const filtered = existing.filter((item) => item.email.trim().toLowerCase() !== normalized);
+  const next = [{ ...account, email: normalized }, ...filtered];
+  writeManagedAccounts(next);
+  return next;
+}
+
+export function removeManagedAccount(id: string): ManagedAccount[] {
+  const next = readManagedAccounts().filter((item) => item.id !== id);
+  writeManagedAccounts(next);
+  return next;
+}
+
+function createEphemeralClient(): SupabaseClient {
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      storageKey: `hrwala-mgmt-ephemeral-${crypto.randomUUID()}`,
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
+function formatMonthKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function buildLastSixMonths(): Array<{ key: string; label: string }> {
+  const months: Array<{ key: string; label: string }> = [];
+  const now = new Date();
+  const formatter = new Intl.DateTimeFormat("en-US", { month: "short" });
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    months.push({ key: formatMonthKey(date), label: formatter.format(date) });
+  }
+  return months;
+}
+
+function toMonthKey(iso: string | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return formatMonthKey(date);
+}
+
+export async function createManagedCandidate({
+  fullName,
+  email,
+  password,
+  cvFile,
+  cvDraft,
+}: {
+  fullName: string;
+  email: string;
+  password: string;
+  cvFile: File | null;
+  cvDraft: CvDraft;
+}): Promise<ManagedAccount> {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = fullName.trim();
+  const client = createEphemeralClient();
+  const { data, error } = await client.auth.signUp({
+    email: cleanEmail,
+    password,
+    options: {
+      data: { portal_role: "candidate", full_name: cleanName },
+      emailRedirectTo: `${window.location.origin}/login?intent=find`,
+    },
+  });
+
+  const alreadyRegistered =
+    (error && /already.*(registered|exists|in use)/i.test(error.message)) ||
+    (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+  if (alreadyRegistered) {
+    throw new Error("An account already exists with this email. Use Import to add it.");
+  }
+  if (error) {
+    throw new Error(error.message || "Could not create candidate account.");
+  }
+
+  if (cvFile) {
+    try {
+      await saveCandidateCvs(cleanEmail, [cvFile]);
+    } catch {
+      // CV upload can be completed after entering the dashboard
+    }
+  }
+
+  if (data.session && data.user) {
+    try {
+      const { mergeCvDraft } = await import("./cv-profile-parser");
+      const merged = mergeCvDraft({ fullName: cleanName, email: cleanEmail }, cvDraft, true);
+      await client.from("hrwala_candidate_profiles").upsert(
+        {
+          id: data.user.id,
+          payload: {
+            ...merged,
+            cvFetched: cvDraft.cvFetched || "",
+            fullName: cleanName,
+            email: cleanEmail,
+          },
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "id" },
+      );
+    } catch {
+      // Initial draft is still synced when entering dashboard
+    } finally {
+      await client.auth.signOut({ scope: "local" }).catch(() => {});
+    }
+  }
+
+  const account: ManagedAccount = {
+    id: crypto.randomUUID(),
+    userId: data.user?.id || "",
+    email: cleanEmail,
+    name: cleanName,
+    type: "candidate",
+    createdAt: new Date().toISOString(),
+    secret: encodeSecret(password),
+    emailConfirmed: Boolean(data.user?.email_confirmed_at || data.session),
+  };
+  saveManagedAccount(account);
+  return account;
+}
+
+export async function createManagedCompany({
+  companyName,
+  email,
+  password,
+}: {
+  companyName: string;
+  email: string;
+  password: string;
+}): Promise<ManagedAccount> {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = companyName.trim();
+  const client = createEphemeralClient();
+  const { data, error } = await client.auth.signUp({
+    email: cleanEmail,
+    password,
+    options: {
+      data: { portal_role: "employer", company_name: cleanName, full_name: cleanName },
+      emailRedirectTo: `${window.location.origin}/login?intent=post`,
+    },
+  });
+
+  const alreadyRegistered =
+    (error && /already.*(registered|exists|in use)/i.test(error.message)) ||
+    (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+  if (alreadyRegistered) {
+    throw new Error("An account already exists with this email. Use Import to add it.");
+  }
+  if (error) {
+    throw new Error(error.message || "Could not create company account.");
+  }
+
+  if (data.session && data.user) {
+    try {
+      await client.from("hrwala_employer_profiles").upsert(
+        {
+          id: data.user.id,
+          payload: {
+            companyName: cleanName,
+            email: cleanEmail,
+            accountEmail: cleanEmail,
+            profileComplete: "false",
+          },
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "id" },
+      );
+    } catch {
+      // Initial draft is still synced when entering dashboard
+    } finally {
+      await client.auth.signOut({ scope: "local" }).catch(() => {});
+    }
+  }
+
+  const account: ManagedAccount = {
+    id: crypto.randomUUID(),
+    userId: data.user?.id || "",
+    email: cleanEmail,
+    name: cleanName,
+    type: "company",
+    createdAt: new Date().toISOString(),
+    secret: encodeSecret(password),
+    emailConfirmed: Boolean(data.user?.email_confirmed_at || data.session),
+  };
+  saveManagedAccount(account);
+  return account;
+}
+
+export async function importManagedAccount({
+  email,
+  password,
+}: {
+  email: string;
+  password: string;
+}): Promise<ManagedAccount> {
+  const cleanEmail = email.trim().toLowerCase();
+  const client = createEphemeralClient();
+  const { data, error } = await client.auth.signInWithPassword({ email: cleanEmail, password });
+  if (error || !data.user) {
+    if (error?.code === "email_not_confirmed") {
+      throw new Error("This account email is not confirmed yet.");
+    }
+    throw new Error("Invalid email or password.");
+  }
+
+  try {
+    const [employerRes, candidateRes] = await Promise.all([
+      client.from("hrwala_employer_profiles").select("id, payload").eq("id", data.user.id).maybeSingle(),
+      client.from("hrwala_candidate_profiles").select("id, payload").eq("id", data.user.id).maybeSingle(),
+    ]);
+
+    const roleHint = resolveUserRole(data.user);
+    const hasEmployer = Boolean(employerRes.data?.id);
+    const hasCandidate = Boolean(candidateRes.data?.id);
+    const type: ManagedAccountType =
+      roleHint === "employer" || (hasEmployer && !hasCandidate) ? "company" : "candidate";
+
+    const employerPayload = (employerRes.data?.payload || {}) as Record<string, unknown>;
+    const candidatePayload = (candidateRes.data?.payload || {}) as Record<string, unknown>;
+
+    const name =
+      type === "company"
+        ? String(
+            employerPayload.companyName ||
+              data.user.user_metadata?.company_name ||
+              data.user.user_metadata?.full_name ||
+              cleanEmail,
+          )
+        : String(
+            candidatePayload.fullName ||
+              data.user.user_metadata?.full_name ||
+              data.user.user_metadata?.name ||
+              cleanEmail,
+          );
+
+    const account: ManagedAccount = {
+      id: crypto.randomUUID(),
+      userId: data.user.id,
+      email: cleanEmail,
+      name,
+      type,
+      createdAt: data.user.created_at || new Date().toISOString(),
+      secret: encodeSecret(password),
+      emailConfirmed: Boolean(data.user.email_confirmed_at),
+    };
+    saveManagedAccount(account);
+    return account;
+  } finally {
+    await client.auth.signOut({ scope: "local" }).catch(() => {});
+  }
+}
+
+export async function enterManagedAccount(account: ManagedAccount): Promise<void> {
+  const password = decodeSecret(account.secret);
+  if (!password) {
+    throw new Error("Account credentials are missing. Please re-import this account.");
+  }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: account.email,
+    password,
+  });
+  if (error || !data.user) {
+    if (error?.code === "email_not_confirmed") {
+      throw new Error(
+        "This account still needs email confirmation in Supabase before opening its dashboard.",
+      );
+    }
+    throw new Error(error?.message || "Could not log in to this account.");
+  }
+
+  const portalRole = account.type === "company" ? "employer" : "candidate";
+  localStorage.setItem("hrwala-portal-role", portalRole);
+
+  if (account.type === "company") {
+    let existing: Record<string, string> = {};
+    try {
+      const parsed = JSON.parse(localStorage.getItem("hrwala-employer-draft") || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) existing = parsed;
+    } catch {
+      existing = {};
+    }
+    const existingOwner = String(existing.accountEmail || existing.email || "").toLowerCase();
+    const same = existingOwner === account.email.toLowerCase();
+    localStorage.setItem(
+      "hrwala-employer-draft",
+      JSON.stringify({
+        ...(same ? existing : {}),
+        companyName:
+          (same && existing.companyName) ||
+          account.name ||
+          String(data.user.user_metadata?.company_name || ""),
+        email: (same && existing.email) || account.email,
+        accountEmail: account.email.toLowerCase(),
+      }),
+    );
+    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+    setManagementReturnFlag(true);
+    history.pushState({}, "", "/employer-dashboard");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  } else {
+    let existing: Record<string, string> = {};
+    try {
+      const parsed = JSON.parse(localStorage.getItem("hrwala-candidate-draft") || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) existing = parsed;
+    } catch {
+      existing = {};
+    }
+    const same = String(existing.email || "").toLowerCase() === account.email.toLowerCase();
+    localStorage.setItem(
+      "hrwala-candidate-draft",
+      JSON.stringify({
+        ...(same ? existing : {}),
+        fullName:
+          (same && existing.fullName) ||
+          account.name ||
+          String(data.user.user_metadata?.full_name || ""),
+        email: account.email,
+      }),
+    );
+    window.dispatchEvent(new CustomEvent("hrwala-profile-updated"));
+    setManagementReturnFlag(true);
+    history.pushState({}, "", "/dashboard");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+}
+
+async function fetchMessagesForApps(
+  client: SupabaseClient,
+  appIds: string[],
+): Promise<Array<{ id: string; application_id: string; sender_id: string; created_at: string }>> {
+  const results: Array<{
+    id: string;
+    application_id: string;
+    sender_id: string;
+    created_at: string;
+  }> = [];
+  for (let i = 0; i < appIds.length; i += 100) {
+    const batch = appIds.slice(i, i + 100);
+    const { data } = await client
+      .from("hrwala_messages")
+      .select("id, application_id, sender_id, created_at")
+      .in("application_id", batch);
+    if (Array.isArray(data)) results.push(...data);
+  }
+  return results;
+}
+
+async function fetchDirectMessagesForThreads(
+  client: SupabaseClient,
+  threadIds: string[],
+): Promise<Array<{ id: string; thread_id: string; sender_id: string; created_at: string }>> {
+  const results: Array<{ id: string; thread_id: string; sender_id: string; created_at: string }> =
+    [];
+  for (let i = 0; i < threadIds.length; i += 100) {
+    const batch = threadIds.slice(i, i + 100);
+    const { data } = await client
+      .from("hrwala_direct_messages")
+      .select("id, thread_id, sender_id, created_at")
+      .in("thread_id", batch);
+    if (Array.isArray(data)) results.push(...data);
+  }
+  return results;
+}
+
+export async function fetchCompanyProgress(
+  account: ManagedAccount,
+): Promise<CompanyProgressReport> {
+  const password = decodeSecret(account.secret);
+  if (!password) {
+    throw new Error("Account credentials are missing. Re-import this company account.");
+  }
+  const client = createEphemeralClient();
+  const { data: authData, error: authError } = await client.auth.signInWithPassword({
+    email: account.email,
+    password,
+  });
+  if (authError || !authData.user) {
+    throw new Error(
+      authError?.code === "email_not_confirmed"
+        ? "This company account email is not confirmed yet."
+        : "Could not access progress for this company account.",
+    );
+  }
+
+  try {
+    const userId = authData.user.id;
+    const { data: jobsData, error: jobsError } = await client
+      .from("hrwala_jobs")
+      .select("id, status, created_at, payload")
+      .eq("employer_id", userId)
+      .order("created_at", { ascending: false });
+    if (jobsError) throw new Error("Could not load company jobs.");
+    const jobs = jobsData || [];
+    const jobIds = jobs.map((job) => String(job.id));
+
+    let apps: Array<{
+      id: string;
+      job_id: string;
+      status: string;
+      created_at: string;
+      payload?: Record<string, unknown>;
+    }> = [];
+    for (let i = 0; i < jobIds.length; i += 100) {
+      const batch = jobIds.slice(i, i + 100);
+      const { data: appsData } = await client
+        .from("hrwala_job_applications")
+        .select("id, job_id, status, created_at, payload")
+        .in("job_id", batch);
+      if (Array.isArray(appsData)) apps = apps.concat(appsData);
+    }
+
+    const appIds = apps.map((app) => String(app.id));
+    const appMessages = appIds.length ? await fetchMessagesForApps(client, appIds) : [];
+
+    const { data: directThreads } = await client
+      .from("hrwala_direct_threads")
+      .select("id")
+      .eq("employer_id", userId);
+    const threadIds = (directThreads || []).map((t) => String(t.id));
+    const directMessages = threadIds.length
+      ? await fetchDirectMessagesForThreads(client, threadIds)
+      : [];
+
+    const appToJob = new Map<string, string>();
+    apps.forEach((app) => appToJob.set(String(app.id), String(app.job_id)));
+
+    const msgCountByJob = new Map<string, number>();
+    const activeAppThreads = new Set<string>();
+    for (const msg of appMessages) {
+      activeAppThreads.add(String(msg.application_id));
+      const jobId = appToJob.get(String(msg.application_id));
+      if (jobId) msgCountByJob.set(jobId, (msgCountByJob.get(jobId) || 0) + 1);
+    }
+    const activeDirectThreads = new Set(directMessages.map((msg) => String(msg.thread_id)));
+
+    const countStatus = (status: string) => apps.filter((app) => app.status === status).length;
+
+    const jobBreakdown: JobProgressRow[] = jobs.map((job) => {
+      const payload = (job.payload || {}) as Record<string, unknown>;
+      const jobApps = apps.filter((app) => String(app.job_id) === String(job.id));
+      return {
+        id: String(job.id),
+        title: String(payload.jobTitle || "Untitled Job"),
+        status: String(job.status || "Open"),
+        location: String(payload.location || "—"),
+        createdAt: String(job.created_at || ""),
+        candidates: jobApps.length,
+        viewed: jobApps.filter((a) => a.status === "Viewed").length,
+        shortlisted: jobApps.filter((a) => a.status === "Shortlisted").length,
+        interviewed: jobApps.filter((a) => a.status === "Interviewed").length,
+        hired: jobApps.filter((a) => a.status === "Hired").length,
+        rejected: jobApps.filter((a) => a.status === "Rejected").length,
+        messages: msgCountByJob.get(String(job.id)) || 0,
+      };
+    });
+
+    const months = buildLastSixMonths();
+    const monthlyMap = new Map<string, MonthlyActivityPoint>(
+      months.map((m) => [m.key, { label: m.label, jobs: 0, applications: 0, messages: 0 }]),
+    );
+    for (const job of jobs) {
+      const bucket = monthlyMap.get(toMonthKey(String(job.created_at || "")));
+      if (bucket) bucket.jobs += 1;
+    }
+    for (const app of apps) {
+      const bucket = monthlyMap.get(toMonthKey(String(app.created_at || "")));
+      if (bucket) bucket.applications += 1;
+    }
+    for (const msg of [...appMessages, ...directMessages]) {
+      const bucket = monthlyMap.get(toMonthKey(String(msg.created_at || "")));
+      if (bucket) bucket.messages += 1;
+    }
+
+    return {
+      accountEmail: account.email,
+      accountName: account.name,
+      updatedAt: new Date().toISOString(),
+      totalJobs: jobs.length,
+      openJobs: jobs.filter((job) => job.status === "Open").length,
+      closedJobs: jobs.filter((job) => job.status === "Closed").length,
+      totalCandidates: apps.length,
+      applied: countStatus("Applied"),
+      viewed: countStatus("Viewed"),
+      shortlisted: countStatus("Shortlisted"),
+      interviewed: countStatus("Interviewed"),
+      hired: countStatus("Hired"),
+      rejected: countStatus("Rejected"),
+      totalMessages: appMessages.length + directMessages.length,
+      activeConversations: activeAppThreads.size + activeDirectThreads.size,
+      jobBreakdown,
+      monthlyActivity: months.map((m) => monthlyMap.get(m.key)!),
+    };
+  } finally {
+    await client.auth.signOut({ scope: "local" }).catch(() => {});
+  }
+}
+
+export async function fetchCandidateProgress(
+  account: ManagedAccount,
+): Promise<CandidateProgressReport> {
+  const password = decodeSecret(account.secret);
+  if (!password) {
+    throw new Error("Account credentials are missing. Re-import this candidate account.");
+  }
+  const client = createEphemeralClient();
+  const { data: authData, error: authError } = await client.auth.signInWithPassword({
+    email: account.email,
+    password,
+  });
+  if (authError || !authData.user) {
+    throw new Error(
+      authError?.code === "email_not_confirmed"
+        ? "This candidate account email is not confirmed yet."
+        : "Could not access progress for this candidate account.",
+    );
+  }
+
+  try {
+    const userId = authData.user.id;
+    const [appsRes, profileRes, directThreadsRes] = await Promise.all([
+      client
+        .from("hrwala_job_applications")
+        .select("id, job_id, status, created_at, payload")
+        .eq("candidate_id", userId)
+        .order("created_at", { ascending: false }),
+      client
+        .from("hrwala_candidate_profiles")
+        .select("payload, updated_at")
+        .eq("id", userId)
+        .maybeSingle(),
+      client.from("hrwala_direct_threads").select("id").eq("candidate_id", userId),
+    ]);
+
+    if (appsRes.error) throw new Error("Could not load candidate applications.");
+    const apps = appsRes.data || [];
+    const appIds = apps.map((app) => String(app.id));
+    const appMessages = appIds.length ? await fetchMessagesForApps(client, appIds) : [];
+
+    const threadIds = (directThreadsRes.data || []).map((t) => String(t.id));
+    const directMessages = threadIds.length
+      ? await fetchDirectMessagesForThreads(client, threadIds)
+      : [];
+
+    const msgCountByApp = new Map<string, number>();
+    const activeAppThreads = new Set<string>();
+    for (const msg of appMessages) {
+      activeAppThreads.add(String(msg.application_id));
+      msgCountByApp.set(
+        String(msg.application_id),
+        (msgCountByApp.get(String(msg.application_id)) || 0) + 1,
+      );
+    }
+    const activeDirectThreads = new Set(directMessages.map((msg) => String(msg.thread_id)));
+
+    const profilePayload = (profileRes.data?.payload || {}) as Record<string, unknown>;
+    const countStatus = (status: string) => apps.filter((app) => app.status === status).length;
+
+    const applications: CandidateApplicationRow[] = apps.map((app) => {
+      const payload = (app.payload || {}) as Record<string, unknown>;
+      return {
+        id: String(app.id),
+        jobId: String(app.job_id),
+        jobTitle: String(payload.jobTitle || "Job Application"),
+        companyName: String(payload.companyName || "—"),
+        location: String(payload.jobLocation || payload.location || "—"),
+        status: (app.status as ApplicationStatus) || "Applied",
+        createdAt: String(app.created_at || ""),
+        messages: msgCountByApp.get(String(app.id)) || 0,
+      };
+    });
+
+    const months = buildLastSixMonths();
+    const monthlyMap = new Map<string, MonthlyActivityPoint>(
+      months.map((m) => [m.key, { label: m.label, jobs: 0, applications: 0, messages: 0 }]),
+    );
+    for (const app of apps) {
+      const bucket = monthlyMap.get(toMonthKey(String(app.created_at || "")));
+      if (bucket) bucket.applications += 1;
+    }
+    for (const msg of [...appMessages, ...directMessages]) {
+      const bucket = monthlyMap.get(toMonthKey(String(msg.created_at || "")));
+      if (bucket) bucket.messages += 1;
+    }
+
+    return {
+      accountEmail: account.email,
+      accountName: account.name,
+      updatedAt: new Date().toISOString(),
+      totalApplied: apps.length,
+      applied: countStatus("Applied"),
+      viewed: countStatus("Viewed"),
+      shortlisted: countStatus("Shortlisted"),
+      interviewed: countStatus("Interviewed"),
+      hired: countStatus("Hired"),
+      rejected: countStatus("Rejected"),
+      totalMessages: appMessages.length + directMessages.length,
+      activeConversations: activeAppThreads.size + activeDirectThreads.size,
+      profileComplete: profilePayload.profileComplete === "true",
+      hasCv: Boolean(profilePayload.cvFetched === "true" || apps.some((a) => Boolean(a.payload))),
+      applications,
+      monthlyActivity: months.map((m) => monthlyMap.get(m.key)!),
+    };
+  } finally {
+    await client.auth.signOut({ scope: "local" }).catch(() => {});
+  }
+}

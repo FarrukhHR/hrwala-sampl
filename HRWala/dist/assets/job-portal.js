@@ -16,7 +16,7 @@ const seedJobs = [
     exp: 3,
     logo: "ds",
     featured: true,
-    skills: "Figma, UI Design, Prototyping",
+  skills: "Figma, UI Design, Prototyping",
     description:
       "Create thoughtful digital experiences with a collaborative product team. Own the design process from research and wireframes through polished interfaces and developer handoff.",
     requirements:

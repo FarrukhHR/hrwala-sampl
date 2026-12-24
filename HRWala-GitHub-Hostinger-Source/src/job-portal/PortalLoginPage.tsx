@@ -1,6 +1,7 @@
 import { getVerifiedAuthUser } from "./auth-session";
 import { saveOAuthIntent, clearOAuthIntent } from "./auth-intent";
 import { redirectPlatformAdmin } from "./admin-api";
+import { setManagementSession, verifyManagerCredentials } from "./management-api";
 import { readCvText } from "./cv-text";
 import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -236,6 +237,13 @@ export default function PortalLoginPage({
     setBusy(true);
     setMessage("");
     try {
+      if (await verifyManagerCredentials(email, password)) {
+        setManagementSession(true);
+        history.pushState({}, "", "/management-dashboard");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
       const emailCheck =
         email.trim().toLowerCase() === "adminhrwala@gmail.com"
           ? { ok: true as const }

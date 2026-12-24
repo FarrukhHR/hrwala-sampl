@@ -6,5 +6,6 @@ Disallow: /employer-dashboard
 Disallow: /login
 Disallow: /signup
 Disallow: /select-profile
+Disallow: /management-dashboard
 
 Sitemap: https://www.hrwala.net/sitemap.xml

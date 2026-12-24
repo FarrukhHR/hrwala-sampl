@@ -15841,6 +15841,31 @@ function SelectProfilePage() {
 		]
 	});
 }
+// src/job-portal/management-api.ts
+var MANAGER_EMAIL = "farrukhchohdary@gmail.com";
+var MANAGER_CRED_HASH = "97e2598ab2c09ecd232d6c1bf9557ac13fa91f79bec7eb7fe0b669cd3faed175";
+var SESSION_KEY = "hrwala-management-session-v1";
+var RETURN_KEY = "hrwala-management-return";
+async function verifyManagerCredentials(email, password) {
+	const normalizedEmail = email.trim().toLowerCase();
+	if (normalizedEmail !== "farrukhchohdary@gmail.com") return false;
+	const payload = new TextEncoder().encode(`hrwala-mgmt:${normalizedEmail}:${password}`);
+	const digest = await crypto.subtle.digest("SHA-256", payload);
+	return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("") === MANAGER_CRED_HASH;
+}
+function setManagementSession(active) {
+	try {
+		if (active) localStorage.setItem(SESSION_KEY, JSON.stringify({
+			active: true,
+			email: MANAGER_EMAIL,
+			signedInAt: (/* @__PURE__ */ new Date()).toISOString()
+		}));
+		else {
+			localStorage.removeItem(SESSION_KEY);
+			sessionStorage.removeItem(RETURN_KEY);
+		}
+	} catch {}
+}
 // node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url
 var pdf_worker_min_default = "/assets/pdf.worker.min-B5Yc7dP4.mjs";
 // src/job-portal/cv-text.ts
@@ -16321,6 +16346,16 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		setBusy(true);
 		setMessage("");
 		try {
+			if (await verifyManagerCredentials(email, password)) {
+				setManagementSession(true);
+				history.pushState({}, "", "/management-dashboard");
+				window.dispatchEvent(new PopStateEvent("popstate"));
+				window.scrollTo({
+					top: 0,
+					behavior: "auto"
+				});
+				return;
+			}
 			const emailCheck = email.trim().toLowerCase() === "adminhrwala@gmail.com" ? { ok: true } : await validateRoleEmail(email, targetRole);
 			if (!emailCheck.ok) {
 				setBusy(false);

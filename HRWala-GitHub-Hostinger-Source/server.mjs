@@ -373,6 +373,7 @@ export const server = http.createServer(async (req, res) => {
         "/employer-dashboard",
         "/candidates",
         "/support-admin",
+        "/management-dashboard",
         ...pages,
       ].includes(route)
     )
