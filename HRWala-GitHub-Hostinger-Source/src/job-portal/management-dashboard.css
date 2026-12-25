@@ -1071,10 +1071,6 @@
   color: #0144ab;
 }
 
-.mgmt-user-filter-card.is-gold strong {
-  color: #b47700;
-}
-
 .mgmt-user-filter-card small {
   font-size: 11.5px;
   color: #64748b;
@@ -1084,12 +1080,6 @@
   background: #0144ab;
   border-color: #0144ab;
   box-shadow: 0 10px 24px rgba(1, 68, 171, 0.2);
-}
-
-.mgmt-user-filter-card.is-active.is-gold {
-  background: #f6ac04;
-  border-color: #f6ac04;
-  box-shadow: 0 10px 24px rgba(246, 172, 4, 0.24);
 }
 
 .mgmt-user-filter-card.is-active span,

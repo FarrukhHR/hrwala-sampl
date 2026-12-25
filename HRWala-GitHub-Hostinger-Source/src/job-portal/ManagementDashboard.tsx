@@ -1785,7 +1785,7 @@ export default function ManagementDashboard() {
                   type="button"
                   role="tab"
                   aria-selected={userFilter === "company"}
-                  className={`mgmt-user-filter-card is-gold${userFilter === "company" ? " is-active" : ""}`}
+                  className={`mgmt-user-filter-card${userFilter === "company" ? " is-active" : ""}`}
                   onClick={() => setUserFilter("company")}
                 >
                   <span>Companies / Employers</span>
