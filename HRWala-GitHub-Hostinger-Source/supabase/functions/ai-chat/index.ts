@@ -1,6 +1,11 @@
 import { runAISearch } from "../_shared/ai-job-search.ts";
 import {
   corsHeaders,
+  claimGuestChat,
+  releaseGuestChat,
+  guestChatKey,
+  getSupabasePublicKey,
+  type GuestChatQuota,
   claimAIRequest,
   createAdminClient,
   CHAT_MODEL,
@@ -59,27 +64,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const token = getBearerToken(req);
-  if (!token) {
-    return jsonResponse({ error: "Missing bearer token." }, 401);
+  const isPublicToken =
+    !token || token.startsWith("sb_publishable_") || token === getSupabasePublicKey();
+  const supabase = createSupabaseClient(isPublicToken ? undefined : token);
+  let userId = "";
+  if (!isPublicToken) {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser(token!);
+    if (error || !user) return jsonResponse({ error: "Please sign in again." }, 401);
+    userId = user.id;
   }
+  const isGuest = !userId;
+  const maxLength = isGuest ? 50 : MAX_MESSAGE_LENGTH;
+  let guestQuota: GuestChatQuota | undefined;
+  let guestKey: string | undefined;
+  let guestReserved = false;
 
-  let supabase;
-  try {
-    supabase = createSupabaseClient(token);
-  } catch (err) {
-    console.error("ai-chat client init error:", err instanceof Error ? err.message : "unknown");
-    return jsonResponse({ error: "Server configuration error." }, 500);
-  }
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser(token);
-  if (authError || !user) {
-    return jsonResponse({ error: "Unauthorized." }, 401);
-  }
-
-  let body: { message?: unknown };
+  let body: { message?: unknown; history?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -87,34 +90,62 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!message || message.length > MAX_MESSAGE_LENGTH) {
-    return jsonResponse(
-      { error: `Message must be between 1 and ${MAX_MESSAGE_LENGTH} characters.` },
-      400,
-    );
+  if (!message || message.length > maxLength) {
+    return jsonResponse({ error: `Message must be between 1 and ${maxLength} characters.` }, 400);
   }
 
   try {
-    if (!(await claimAIRequest(req, "chat", user.id)))
-      return jsonResponse({ error: "Message limit reached. Please try again shortly." }, 429);
-    const { data: historyRows, error: historyError } = await supabase
-      .from("chat_messages")
-      .select("role, content, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(HISTORY_LIMIT);
-
-    if (historyError) {
-      console.error("ai-chat history error:", historyError.message);
-      return jsonResponse({ error: "Failed to load conversation history." }, 500);
+    let history: StoredMessage[] = [];
+    if (isGuest) {
+      guestKey = await guestChatKey(req);
+      guestQuota = await claimGuestChat(guestKey);
+      if (!guestQuota.allowed)
+        return jsonResponse(
+          {
+            error: "Your 4 free messages are used. Sign in to continue.",
+            guest: true,
+            quota: guestQuota,
+          },
+          429,
+        );
+      guestReserved = true;
+      if (Array.isArray(body.history)) {
+        history = body.history
+          .slice(-HISTORY_LIMIT)
+          .filter(
+            (row) =>
+              row &&
+              (row.role === "user" || row.role === "assistant") &&
+              typeof row.content === "string",
+          )
+          .map((row) => ({
+            role: row.role,
+            content: row.content.slice(0, row.role === "user" ? 50 : 2000),
+            created_at: "",
+          }));
+      }
+    } else {
+      if (!(await claimAIRequest(req, "chat", userId)))
+        return jsonResponse({ error: "Message limit reached. Please try again shortly." }, 429);
+      const { data: historyRows, error: historyError } = await supabase
+        .from("chat_messages")
+        .select("role,content,created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(HISTORY_LIMIT);
+      if (historyError) throw new Error("Failed to load conversation history.");
+      history = ((historyRows || []) as StoredMessage[]).reverse();
     }
-
-    const history = ((historyRows ?? []) as StoredMessage[]).reverse();
 
     let relatedJobs: JobSummary[] = [];
     const retrieved = shouldRetrieveJobs(message);
     if (retrieved) {
-      const result = await runAISearch(message.slice(0, 400), RELATED_JOBS_LIMIT, "jobs", token);
+      const result = await runAISearch(
+        message.slice(0, 400),
+        RELATED_JOBS_LIMIT,
+        "jobs",
+        isGuest ? undefined : token!,
+      );
       relatedJobs = result.jobs;
     }
 
@@ -145,23 +176,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const reply = (response.output_text ?? "").trim();
     if (!reply) {
-      return jsonResponse({ error: "Empty model response." }, 502);
+      throw new Error("Empty model response.");
     }
 
-    const admin = createAdminClient();
-    const { error: saveError } = await admin.from("chat_messages").insert([
-      { user_id: user.id, role: "user", content: message, created_at: new Date().toISOString() },
-      {
-        user_id: user.id,
-        role: "assistant",
-        content: reply,
-        created_at: new Date(Date.now() + 1).toISOString(),
-      },
-    ]);
-    if (saveError) console.error("AI history could not be saved.");
-
-    return jsonResponse({ reply, related_jobs: relatedJobs });
+    if (!isGuest) {
+      const admin = createAdminClient();
+      const { error: saveError } = await admin.from("chat_messages").insert([
+        { user_id: userId, role: "user", content: message, created_at: new Date().toISOString() },
+        {
+          user_id: userId,
+          role: "assistant",
+          content: reply,
+          created_at: new Date(Date.now() + 1).toISOString(),
+        },
+      ]);
+      if (saveError) console.error("AI history could not be saved.");
+    }
+    guestReserved = false;
+    return jsonResponse({
+      reply,
+      related_jobs: relatedJobs,
+      guest: isGuest,
+      ...(guestQuota ? { quota: guestQuota } : {}),
+    });
   } catch (err) {
+    if (guestReserved && guestKey) await releaseGuestChat(guestKey);
     console.error("ai-chat error:", err instanceof Error ? err.message : "unknown");
     return jsonResponse({ error: "AI chat failed." }, 500);
   }

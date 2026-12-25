@@ -157,3 +157,19 @@
     padding: 10px 16px;
   }
 }
+
+.hrwala-ai-guest-note {
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  border-radius: 10px;
+  background: #e6f0ff;
+  color: #213d64;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.hrwala-ai-character-count {
+  padding: 6px 14px 0;
+  color: #526782;
+  font-size: 11px;
+  text-align: right;
+}

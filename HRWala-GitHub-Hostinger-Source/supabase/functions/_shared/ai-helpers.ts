@@ -180,3 +180,29 @@ export async function claimAIRequest(
   if (error) throw new Error("AI rate limit service is unavailable.");
   return data === true;
 }
+
+export async function guestChatKey(req: Request): Promise<string> {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    req.headers.get("cf-connecting-ip") ||
+    "unknown";
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode("guest-chat:" + ip),
+  );
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+export type GuestChatQuota = { allowed: boolean; used: number; remaining: number };
+export async function claimGuestChat(key: string): Promise<GuestChatQuota> {
+  const { data, error } = await createAdminClient().rpc("hrwala_claim_ai_guest_chat", {
+    guest_key: key,
+  });
+  if (error || !data) throw new Error("Guest chat limit service is unavailable.");
+  return data as GuestChatQuota;
+}
+export async function releaseGuestChat(key: string): Promise<void> {
+  const { error } = await createAdminClient().rpc("hrwala_release_ai_guest_chat", {
+    guest_key: key,
+  });
+  if (error) console.error("Guest chat request could not be released.");
+}

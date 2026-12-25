@@ -3,8 +3,8 @@
 ## Current wiring
 - Main job searches (homepage and /jobs) and /candidates use `ai-search`.
 - `AIChatbot` mounts once in `main.tsx`, outside scaled page layouts.
-- Chat requires a real Supabase user session. Candidate profiles remain governed by their existing access rules.
-- Search accepts up to 400 characters; chat accepts up to 2000. Off-topic search can transfer the prompt to the assistant.
+- Guests can send 4 messages total, each up to 50 characters, before signing in. A persistent server-side hashed-IP budget prevents reloads from resetting this trial. Guests sharing a public IP share this budget. Guest history is session-only; no guest messages are written to account history. Candidate profiles retain existing access rules.
+- Search accepts up to 400 characters; signed-in chat accepts up to 2000. Off-topic search can transfer the prompt to the assistant.
 - The database rate limiter allows 40 searches per IP/hour and 20 chat requests per user/hour. It fails closed if the limiter is missing.
 - AI unavailable: ordinary search stays available. No account actions are performed automatically.
 
@@ -26,7 +26,7 @@ Never prefix OpenAI or service-role credentials with VITE_.
 Keep OPENAI_API_KEY in Edge Function secrets. Optional SEARCH_AI_MODEL and CHAT_AI_MODEL override the default model. Built-in SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are backend-only.
 
 The existing `20261225_ai_hybrid_search_and_chat.sql` migration provides the hybrid search and chat history. Apply `20261225_ai_rate_limits.sql` after it. This also prevents clients from forging assistant history; the authenticated backend writes paired messages.
-`ai-chat` verifies the JWT with auth.getUser in its handler. Function gateway JWT checks are disabled to support the project's current key configuration; the handler's user check remains mandatory.
+`ai-chat` verifies the JWT with auth.getUser in its handler. Guest chat uses only public job data. Apply `20261225_ai_guest_chat.sql` for guest limits. Function gateway JWT checks are disabled to support the project's current key configuration; the handler's user check remains mandatory.
 
 Deploy only the AI functions:
 ```powershell

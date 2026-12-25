@@ -3,10 +3,23 @@ import { createPortal } from "react-dom";
 import { supabase } from "../supabase";
 import "./ai-chatbot.css";
 type Message = { role: "user" | "assistant"; content: string };
+const GUEST_USAGE_KEY = "hrwala-ai-guest-messages-used";
+function readGuestUsage() {
+  try {
+    return Math.max(0, Math.min(4, Number(localStorage.getItem(GUEST_USAGE_KEY)) || 0));
+  } catch {
+    return 0;
+  }
+}
 type RelatedJob = { id: string; title: string; company: string };
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState("");
+  const [guestUsed, setGuestUsed] = useState(readGuestUsage);
+  const maxLength = userId ? 2000 : 50;
+  const guestExhausted = !userId && guestUsed >= 4;
+  const limitRef = useRef(maxLength);
+  limitRef.current = maxLength;
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +32,7 @@ export default function AIChatbot() {
     const onOpen = (event: Event) => {
       setOpen(true);
       if (typeof (event as CustomEvent).detail === "string")
-        setDraft((event as CustomEvent).detail.slice(0, 2000));
+        setDraft((event as CustomEvent).detail.slice(0, limitRef.current));
     };
     window.addEventListener("hrwala-open-ai", onOpen);
     void supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id || ""));
@@ -54,6 +67,9 @@ export default function AIChatbot() {
     };
   }, [open, userId]);
   useEffect(() => {
+    setDraft((current) => current.slice(0, maxLength));
+  }, [maxLength]);
+  useEffect(() => {
     if (open) input.current?.focus();
   }, [open, userId]);
   useEffect(() => {
@@ -70,7 +86,7 @@ export default function AIChatbot() {
   async function send(event: FormEvent) {
     event.preventDefault();
     const message = draft.trim();
-    if (!message || busy || !userId) return;
+    if (!message || busy || guestExhausted || message.length > maxLength) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
@@ -80,14 +96,27 @@ export default function AIChatbot() {
     setMessages((current) => [...current, { role: "user", content: message }]);
     try {
       const { data, error } = await supabase.functions.invoke("ai-chat", {
-        body: { message },
+        body: { message, ...(!userId ? { history: messages.slice(-6) } : {}) },
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
+      const applyQuota = (payload: { quota?: { used?: unknown } } | null) => {
+        if (userId || typeof payload?.quota?.used !== "number") return;
+        const used = Math.max(0, Math.min(4, payload.quota.used));
+        setGuestUsed(used);
+        try {
+          localStorage.setItem(GUEST_USAGE_KEY, String(used));
+        } catch {
+          /* Server still enforces the allowance. */
+        }
+      };
+      applyQuota(data);
       if (error || data?.error || !data?.reply) {
         let detail = data?.error;
         if (!detail && error && "context" in error && error.context instanceof Response) {
-          detail = (await error.context.json().catch(() => ({}))).error;
+          const payload = await error.context.json().catch(() => ({}));
+          applyQuota(payload);
+          detail = payload.error;
         }
         throw new Error(detail || "HRwala AI could not reply. Please try again.");
       }
@@ -118,7 +147,7 @@ export default function AIChatbot() {
               <small>Your jobs &amp; career assistant</small>
             </div>
             <button type="button" aria-label="Close AI assistant" onClick={() => setOpen(false)}>
-              ?
+              &times;
             </button>
           </header>
           <div className="hrwala-ai-messages" aria-live="polite" aria-busy={busy}>
@@ -126,18 +155,26 @@ export default function AIChatbot() {
               Ask about jobs, improve your CV, prepare for interviews or get help with HRwala. Check
               important details before acting.
             </p>
-            {!userId ? (
-              <p>
-                <a href="/login">Sign in</a> to chat with HRwala AI.
+            {!userId && (
+              <p className="hrwala-ai-guest-note">
+                {guestExhausted ? (
+                  <>
+                    <a href="/login">Sign in</a> to continue. Your 4 free messages are used.
+                  </>
+                ) : (
+                  <>
+                    Guest chat: {4 - guestUsed} of 4 messages remaining. Maximum 50 characters per
+                    message.
+                  </>
+                )}
               </p>
-            ) : (
-              messages.map((message, index) => (
-                <div key={index} className={"hrwala-ai-message " + message.role}>
-                  <small>{message.role === "user" ? "You" : "HRwala AI"}</small>
-                  <p>{message.content}</p>
-                </div>
-              ))
             )}
+            {messages.map((message, index) => (
+              <div key={index} className={"hrwala-ai-message " + message.role}>
+                <small>{message.role === "user" ? "You" : "HRwala AI"}</small>
+                <p>{message.content}</p>
+              </div>
+            ))}
             {related.length > 0 && (
               <div className="hrwala-ai-related">
                 <strong>Related jobs</strong>
@@ -157,12 +194,15 @@ export default function AIChatbot() {
             )}
             <div ref={bottom} />
           </div>
+          <div className="hrwala-ai-character-count" aria-live="polite">
+            {draft.length}/{maxLength} characters
+          </div>
           <form onSubmit={send}>
             <textarea
               ref={input}
               value={draft}
-              maxLength={2000}
-              disabled={!userId}
+              maxLength={maxLength}
+              disabled={guestExhausted}
               aria-label="Message HRwala AI"
               placeholder="Ask HRwala AI..."
               rows={2}
@@ -174,7 +214,10 @@ export default function AIChatbot() {
                 }
               }}
             />
-            <button type="submit" disabled={!userId || busy || !draft.trim()}>
+            <button
+              type="submit"
+              disabled={guestExhausted || busy || !draft.trim() || draft.length > maxLength}
+            >
               Send
             </button>
           </form>

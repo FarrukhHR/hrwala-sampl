@@ -52,9 +52,9 @@ if (!process.argv.includes("--auth-only")) {
   assert.equal(candidate.data.filters.city?.toLowerCase(), "lahore");
   assert.deepEqual(candidate.data.jobs, []);
   console.log("PASS candidate search interprets criteria without retrieving private profile data.");
-  const anonymous = await call("/functions/v1/ai-chat", { message: "Hello" });
-  assert.equal(anonymous.status, 401);
-  console.log("PASS chatbot requires a valid signed-in user.");
+  const anonymous = await call("/functions/v1/ai-chat", { message: "x".repeat(51) });
+  assert.equal(anonymous.status, 400);
+  console.log("PASS anonymous messages over 50 characters are rejected.");
 }
 if (process.argv.includes("--authenticated")) {
   let userId;

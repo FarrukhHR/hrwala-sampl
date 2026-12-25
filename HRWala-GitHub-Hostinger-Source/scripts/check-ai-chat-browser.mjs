@@ -21,8 +21,9 @@ await writeFile(
   path.join(fixtureRoot, "mock-supabase.js"),
   `
 let notify;
-window.qaSignIn=()=>notify('SIGNED_IN',{user:{id:'qa-user'}});
-export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>({data:[],error:null})}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'A clear CV summary for your design career.',related_jobs:[]},error:null}}}};
+let guestCount=0;
+window.qaSignIn=()=>{window.signedIn=true;notify('SIGNED_IN',{user:{id:'qa-user'}})};
+export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>({data:[],error:null})}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'A clear CV summary for your design career.',related_jobs:[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
 `,
 );
 await writeFile(
@@ -135,11 +136,40 @@ try {
   assert(await evaluate('!!document.querySelector(".hrwala-ai-launch")'));
   await evaluate('document.querySelector(".hrwala-ai-launch").click()');
   await sleep(100);
-  assert(
-    await evaluate('document.querySelector(".hrwala-ai-chat a").getAttribute("href")==="/login"'),
+  assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat textarea").maxLength'), 50);
+  assert.equal(
+    await evaluate('document.querySelector(".hrwala-ai-chat textarea").disabled'),
+    false,
   );
+  await evaluate(`window.dispatchEvent(new CustomEvent('hrwala-open-ai',{detail:'x'.repeat(70)}))`);
+  await sleep(100);
+  assert.equal(
+    await evaluate('document.querySelector(".hrwala-ai-chat textarea").value.length'),
+    50,
+  );
+  for (let count = 0; count < 4; count++) {
+    await evaluate(`window.dispatchEvent(new CustomEvent('hrwala-open-ai',{detail:'Hello'}))`);
+    await sleep(60);
+    await evaluate('document.querySelector(".hrwala-ai-chat form button").click()');
+    await sleep(100);
+  }
+  assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat textarea").disabled'), true);
+  assert.equal(await evaluate('localStorage.getItem("hrwala-ai-guest-messages-used")'), "4");
+  assert.equal(
+    await evaluate('document.querySelectorAll(".hrwala-ai-message.assistant").length'),
+    4,
+  );
+  await call("Page.reload");
+  await sleep(350);
+  await evaluate('document.querySelector(".hrwala-ai-launch").click()');
+  await sleep(100);
+  assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat textarea").disabled'), true);
   await evaluate("window.qaSignIn()");
   await sleep(150);
+  assert.equal(
+    await evaluate('document.querySelector(".hrwala-ai-chat textarea").maxLength'),
+    2000,
+  );
   await evaluate(
     `window.dispatchEvent(new CustomEvent('hrwala-open-ai',{detail:'Improve my CV'}))`,
   );
@@ -184,7 +214,7 @@ try {
   await sleep(100);
   assert.equal(await evaluate('!!document.querySelector(".hrwala-ai-chat")'), false);
   console.log(
-    "PASS chatbot browser: sign-in gate, prompt transfer, send/reply, mobile fit, server errors and close.",
+    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit and errors.",
   );
 } finally {
   socket?.close();
