@@ -99,32 +99,44 @@ as $$
         p.f_city is null
         or coalesce(j.payload ->> 'location', '') ilike '%' || p.f_city || '%'
       )
+      -- FIX 1: 'On-site' / 'onsite' / 'on site' sab match honge
       and (
         p.f_mode is null
-        or pg_catalog.lower(
-          coalesce(
-            nullif(pg_catalog.btrim(j.payload ->> 'workMode'), ''),
-            case
-              when coalesce(j.payload ->> 'jobType', '') ~* 'remote'
-                or pg_catalog.lower(coalesce(j.payload ->> 'location', '')) = 'remote'
-                then 'Remote'
-              when coalesce(j.payload ->> 'jobType', '') ~* 'hybrid'
-                then 'Hybrid'
-              else 'On-site'
-            end
-          )
-        ) = pg_catalog.lower(p.f_mode)
+        or pg_catalog.regexp_replace(
+          pg_catalog.lower(
+            coalesce(
+              nullif(pg_catalog.btrim(j.payload ->> 'workMode'), ''),
+              case
+                when coalesce(j.payload ->> 'jobType', '') ~* 'remote'
+                  or pg_catalog.lower(coalesce(j.payload ->> 'location', '')) = 'remote'
+                  then 'Remote'
+                when coalesce(j.payload ->> 'jobType', '') ~* 'hybrid'
+                  then 'Hybrid'
+                else 'On-site'
+              end
+            )
+          ),
+          '[[:space:]-]+',
+          '',
+          'g'
+        ) = pg_catalog.regexp_replace(pg_catalog.lower(p.f_mode), '[[:space:]-]+', '', 'g')
       )
+      -- FIX 2: 1-2 digits only (integer overflow aur phone/year noise se safe)
       and (
         filter_min_experience_years is null
         or coalesce(
           (
             select max(m[1]::integer)
-            from pg_catalog.regexp_matches(coalesce(j.payload ->> 'experienceYears', ''), '(\d+)', 'g') as m
+            from pg_catalog.regexp_matches(
+              coalesce(j.payload ->> 'experienceYears', ''),
+              '(?<!\d)(\d{1,2})(?!\d)',
+              'g'
+            ) as m
           ),
           0
         ) >= filter_min_experience_years
       )
+      -- FIX 3: k / lac / lakh / m multipliers + $, €, £, INR detection
       and (
         filter_min_salary_pkr is null
         or (
@@ -132,7 +144,7 @@ as $$
             coalesce(
               nullif(pg_catalog.btrim(j.payload ->> 'salaryCurrency'), ''),
               case
-                when coalesce(j.payload ->> 'salaryRange', '') ~* '\m(USD|EUR|GBP|AED|SAR|CAD|AUD)\M'
+                when coalesce(j.payload ->> 'salaryRange', '') ~* '\m(USD|EUR|GBP|AED|SAR|CAD|AUD|INR)\M|[\$€£]'
                   then 'NON_PKR'
                 else 'PKR'
               end
@@ -140,8 +152,20 @@ as $$
           ) = 'PKR'
           and coalesce(
             (
-              select max(pg_catalog.replace(m[1], ',', '')::numeric)
-              from pg_catalog.regexp_matches(coalesce(j.payload ->> 'salaryRange', ''), '[0-9][0-9,]*', 'g') as m
+              select max(
+                pg_catalog.replace(m[1], ',', '')::numeric *
+                case
+                  when m[2] ~* '^k$' then 1000
+                  when m[2] ~* '^l(ac|akh)s?$' then 100000
+                  when m[2] ~* '^(m|million)$' then 1000000
+                  else 1
+                end
+              )
+              from pg_catalog.regexp_matches(
+                coalesce(j.payload ->> 'salaryRange', ''),
+                '([0-9][0-9,]*(?:\.[0-9]+)?)(?:\s*(k|lacs?|lakhs?|million|m)(?![a-z]))?',
+                'gi'
+              ) as m
             ),
             0
           ) >= filter_min_salary_pkr
@@ -163,6 +187,7 @@ as $$
       and f.fts @@ pg_catalog.websearch_to_tsquery('english', p.q_text)
     limit (select lim * 2 from params)
   ),
+  -- FIX 4: explicit order by for deterministic ordering + HNSW friendliness
   semantic as (
     select
       f.id,
@@ -172,6 +197,7 @@ as $$
     from filtered f
     where query_embedding is not null
       and f.embedding is not null
+    order by f.embedding operator(extensions.<=>) query_embedding asc
     limit (select lim * 2 from params)
   ),
   combined as (
@@ -258,8 +284,3 @@ create policy "Users delete own chat messages" on public.chat_messages
 notify pgrst, 'reload schema';
 
 commit;
-
--- Run AFTER bulk indexing (`node scripts/index-jobs.js`) completes:
--- create index concurrently if not exists hrwala_jobs_embedding_hnsw_idx
---   on public.hrwala_jobs
---   using hnsw (embedding extensions.vector_cosine_ops);
