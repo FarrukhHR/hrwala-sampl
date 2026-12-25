@@ -2334,7 +2334,15 @@ body,
     select,
     textarea
   ):not(
-    :is(input[type="search"], .jp-search input, .ecand-keywords input, .jobs-keywords input)
+    :is(
+      input[type="search"],
+      .jp-search input,
+      .ecand-keywords input,
+      .jobs-keywords input,
+      .dashboard-tools-input input,
+      .ejp-benefits-input input,
+      .international-phone-field input
+    )
   ):is(:focus, :focus-visible) {
   outline: none !important;
   outline-offset: 0 !important;
@@ -2342,22 +2350,31 @@ body,
   box-shadow: 0 0 0 1px #0144ab !important;
 }
 :root
-  :is(.candidate-dashboard, .employer-dashboard)
-  :is(.dashboard-tools-input, .ejp-benefits-input):focus-within {
+  :is(.candidate-dashboard, .employer-dashboard, body)
+  :is(.dashboard-tools-input, .ejp-benefits-input, .international-phone-field):focus-within {
   outline: none !important;
+  outline-offset: 0 !important;
   border-color: #0144ab !important;
   box-shadow: 0 0 0 1px #0144ab !important;
 }
 :root
-  :is(.candidate-dashboard, .employer-dashboard)
-  :is(.dashboard-tools-input, .ejp-benefits-input)
-  > input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):is(
+  :is(.candidate-dashboard, .employer-dashboard, body)
+  :is(.dashboard-tools-input, .ejp-benefits-input, .international-phone-field)
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root
+  :is(.candidate-dashboard, .employer-dashboard, body)
+  :is(.dashboard-tools-input, .ejp-benefits-input, .international-phone-field)
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):is(
+    :hover,
     :focus,
     :focus-visible
   ) {
   border: 0 !important;
+  border-radius: 0 !important;
   outline: none !important;
+  outline-offset: 0 !important;
   box-shadow: none !important;
+  background: transparent !important;
 }
 
 /* Search bars use their shared container rather than an inner input border. */

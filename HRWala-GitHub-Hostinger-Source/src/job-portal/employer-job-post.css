@@ -911,7 +911,10 @@
 .employer-job-post
   .ejp-benefits-input
   > input:not([type="hidden"]):is(:hover, :focus, :focus-visible) {
+  height: 30px;
+  min-height: 30px;
   border: 0 !important;
+  border-radius: 0;
   outline: none !important;
   box-shadow: none !important;
   background: transparent;
