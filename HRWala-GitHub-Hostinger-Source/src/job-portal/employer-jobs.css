@@ -136,6 +136,10 @@
   border-color: #df9a00;
   color: #fff;
 }
+.employer-jobs .ejobs-search-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .employer-jobs .ejobs-post-btn {
   background: #0144ab;
   color: #fff;

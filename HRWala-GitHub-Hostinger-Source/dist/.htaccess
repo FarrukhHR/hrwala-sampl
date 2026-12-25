@@ -173,12 +173,6 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_URI} !^/jobs/hvac-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db/?$ [NC]
   RewriteRule ^jobs/[^/]+--069d8f19-82c2-4104-881e-7467e1ad20db/?$ /jobs/hvac-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
 
-  RewriteCond %{QUERY_STRING} (^|&)job=a6118a4e-cd55-41e4-951f-ac3464ef9153(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/chef-waiter-server-faisaltown-group-rawalpindi--a6118a4e-cd55-41e4-951f-ac3464ef9153 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/chef-waiter-server-faisaltown-group-rawalpindi--a6118a4e-cd55-41e4-951f-ac3464ef9153/?$ [NC]
-  RewriteRule ^jobs/[^/]+--a6118a4e-cd55-41e4-951f-ac3464ef9153/?$ /jobs/chef-waiter-server-faisaltown-group-rawalpindi--a6118a4e-cd55-41e4-951f-ac3464ef9153 [R=302,L,NE,QSD]
-
   RewriteCond %{QUERY_STRING} (^|&)job=c3982286-c7a6-4e8c-84f1-0af0556a3464(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/cost-controller-four-points-by-sheraton-marriott-international-lahore--c3982286-c7a6-4e8c-84f1-0af0556a3464 [R=302,L,NE,QSD]
 
@@ -238,36 +232,6 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{REQUEST_URI} !^/jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e/?$ [NC]
   RewriteRule ^jobs/[^/]+--57354bad-a549-4c90-bc29-c68ae148633e/?$ /jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=4aa60a18-0003-4fd7-aa9c-049274dbde12(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/tandoorchi-faletties-residences-top-city-islamabad-islamabad--4aa60a18-0003-4fd7-aa9c-049274dbde12 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/tandoorchi-faletties-residences-top-city-islamabad-islamabad--4aa60a18-0003-4fd7-aa9c-049274dbde12/?$ [NC]
-  RewriteRule ^jobs/[^/]+--4aa60a18-0003-4fd7-aa9c-049274dbde12/?$ /jobs/tandoorchi-faletties-residences-top-city-islamabad-islamabad--4aa60a18-0003-4fd7-aa9c-049274dbde12 [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=c9bbd311-e452-4b05-bb9b-da0279e82d2e(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/r-m-engineer-faletties-residences-top-city-islamabad-islamabad--c9bbd311-e452-4b05-bb9b-da0279e82d2e [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/r-m-engineer-faletties-residences-top-city-islamabad-islamabad--c9bbd311-e452-4b05-bb9b-da0279e82d2e/?$ [NC]
-  RewriteRule ^jobs/[^/]+--c9bbd311-e452-4b05-bb9b-da0279e82d2e/?$ /jobs/r-m-engineer-faletties-residences-top-city-islamabad-islamabad--c9bbd311-e452-4b05-bb9b-da0279e82d2e [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=a056ebd9-8d91-47fc-8e38-1771aeb9faa5(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/restaurant-manager-faletties-residences-top-city-islamabad-islamabad--a056ebd9-8d91-47fc-8e38-1771aeb9faa5 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/restaurant-manager-faletties-residences-top-city-islamabad-islamabad--a056ebd9-8d91-47fc-8e38-1771aeb9faa5/?$ [NC]
-  RewriteRule ^jobs/[^/]+--a056ebd9-8d91-47fc-8e38-1771aeb9faa5/?$ /jobs/restaurant-manager-faletties-residences-top-city-islamabad-islamabad--a056ebd9-8d91-47fc-8e38-1771aeb9faa5 [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=0408c04c-31b6-4d56-8d57-f081c75ca5be(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/guest-service-officer-faletties-residences-top-city-islamabad-islamabad--0408c04c-31b6-4d56-8d57-f081c75ca5be [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/guest-service-officer-faletties-residences-top-city-islamabad-islamabad--0408c04c-31b6-4d56-8d57-f081c75ca5be/?$ [NC]
-  RewriteRule ^jobs/[^/]+--0408c04c-31b6-4d56-8d57-f081c75ca5be/?$ /jobs/guest-service-officer-faletties-residences-top-city-islamabad-islamabad--0408c04c-31b6-4d56-8d57-f081c75ca5be [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=a9eeefe3-4cf5-40fa-b656-bc46a4922055(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/duty-manager-faletties-residences-top-city-islamabad-islamabad--a9eeefe3-4cf5-40fa-b656-bc46a4922055 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/duty-manager-faletties-residences-top-city-islamabad-islamabad--a9eeefe3-4cf5-40fa-b656-bc46a4922055/?$ [NC]
-  RewriteRule ^jobs/[^/]+--a9eeefe3-4cf5-40fa-b656-bc46a4922055/?$ /jobs/duty-manager-faletties-residences-top-city-islamabad-islamabad--a9eeefe3-4cf5-40fa-b656-bc46a4922055 [R=302,L,NE,QSD]
 
   RewriteCond %{QUERY_STRING} (^|&)job=299378d5-96f0-4e7d-9480-6a23b16a00ca(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/ai-automation-specialist-scaleup-connect-karachi-central--299378d5-96f0-4e7d-9480-6a23b16a00ca [R=302,L,NE,QSD]

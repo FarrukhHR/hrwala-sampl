@@ -1884,19 +1884,7 @@ export default function EmployerDashboard() {
                 setNewPostVersion((version) => version + 1);
                 selectSection(1);
               }}
-              onSearchCandidates={() => {
-                if (!candidateAccessEnabled) {
-                  setNotice({
-                    error: true,
-                    text: "Post at least one job to unlock candidate search.",
-                  });
-                  selectSection(1);
-                  return;
-                }
-                history.pushState({}, "", "/candidates");
-                window.dispatchEvent(new PopStateEvent("popstate"));
-                window.scrollTo({ top: 0, behavior: "auto" });
-              }}
+              onSearchCandidates={() => {}}
               onSelectJob={openJobCandidates}
               onChangeStatus={handleJobStatusChange}
             />

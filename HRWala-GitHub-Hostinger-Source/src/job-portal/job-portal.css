@@ -4205,10 +4205,10 @@
   }
 }
 
-/* Three candidate collections follow the two job panels. */
+/* Two opportunity collections follow the two job panels. */
 .jp-home-candidate-panels {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin: 28px;
   align-items: stretch;
@@ -4261,17 +4261,6 @@
   color: var(--jp-blue);
   cursor: pointer;
 }
-@media (max-width: 1023px) {
-  .jp-home-candidate-panels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .jp-home-candidate-panel:last-child {
-    grid-column: 1 / -1;
-  }
-  .jp-home-candidate-panel:last-child .jp-home-candidate-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 767px) {
   .jp-home-candidate-panels {
     margin: 24px 14px;
@@ -4280,9 +4269,6 @@
   }
   .jp-home-candidate-panel {
     padding: 22px 16px 18px;
-  }
-  .jp-home-candidate-panel:last-child .jp-home-candidate-list {
-    grid-template-columns: minmax(0, 1fr);
   }
   .jp-page .jp-home-candidate-panel h2 {
     font-size: 24px;

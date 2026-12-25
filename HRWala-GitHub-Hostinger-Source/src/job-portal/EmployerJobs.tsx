@@ -133,13 +133,9 @@ export default function EmployerJobs({
             <button
               type="button"
               className="ejobs-search-btn"
-              onClick={onSearchCandidates}
-              disabled={!candidateAccessEnabled}
-              title={
-                candidateAccessEnabled
-                  ? "Search Candidates"
-                  : "Post at least one job to unlock candidate search"
-              }
+              disabled
+              aria-disabled="true"
+              title="Candidate search is currently disabled"
             >
               Search Candidates
             </button>
