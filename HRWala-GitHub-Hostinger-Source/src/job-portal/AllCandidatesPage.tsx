@@ -1,4 +1,5 @@
-import { useEnhancedSearch } from "./useEnhancedSearch";
+import AISearchStatus from "./AISearchStatus";
+import { useAISearch } from "./useEnhancedSearch";
 import AtsFilters from "./AtsFilters";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PublicPageHeader from "./PublicPageHeader";
@@ -117,15 +118,32 @@ export default function AllCandidatesPage() {
     };
   }, []);
 
-  const expansions = useEnhancedSearch(search.query);
+  const aiSearch = useAISearch(search.query, "candidates");
+  const ai = aiSearch.result;
+  const searchText = ai?.is_search_intent ? ai.filters.keyword_query || "" : search.query;
   const ranked = useMemo<
     Array<{ candidate: CandidateDirectoryRecord; match: JobMatchResult | null }>
   >(() => {
+    const aiFilters = {
+      ...applied,
+      experience:
+        applied.experience ||
+        (ai?.filters.min_experience_years != null ? String(ai.filters.min_experience_years) : ""),
+    };
     const base = candidates.filter(
       (candidate) =>
         candidate.profileComplete === true &&
-        (matchesEmployee(candidate, applied, search.query, search.city) ||
-          expansions.some((term) => matchesEmployee(candidate, applied, term, search.city))),
+        (!ai || ai.is_search_intent) &&
+        (!ai?.filters.city ||
+          candidate.city.toLowerCase().includes(ai.filters.city.toLowerCase())) &&
+        (matchesEmployee(candidate, aiFilters, searchText, search.city) ||
+          ai?.expansions.some((term) =>
+            matchesEmployee(candidate, aiFilters, term, search.city),
+          )) &&
+        (ai?.filters.max_experience_years == null ||
+          (candidate.experienceYears.match(/\d+/)?.[0] != null &&
+            Number(candidate.experienceYears.match(/\d+/)?.[0]) <=
+              ai.filters.max_experience_years)),
     );
     if (!jobMatch) {
       return (featuredView ? shuffleListings(base, shuffleSeed) : base).map((candidate) => ({
@@ -134,7 +152,7 @@ export default function AllCandidatesPage() {
       }));
     }
     return rankEmployeesForJobSpec(base, jobMatch);
-  }, [candidates, search, applied, jobMatch, expansions, featuredView, shuffleSeed]);
+  }, [candidates, search, applied, jobMatch, ai, searchText, featuredView, shuffleSeed]);
 
   const relatedCount = useMemo(
     () => ranked.filter((item) => item.match && item.match.score > 0).length,
@@ -333,6 +351,7 @@ export default function AllCandidatesPage() {
                 </button>
               </div>
             )}
+            <AISearchStatus query={search.query} {...aiSearch} />
             <div className="all-jobs-grid">
               {loading &&
                 !candidates.length &&

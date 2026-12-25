@@ -1,14 +1,14 @@
+import { runAISearch } from "../_shared/ai-job-search.ts";
 import {
   corsHeaders,
-  createEmbedding,
+  claimAIRequest,
+  createAdminClient,
+  CHAT_MODEL,
   createSupabaseClient,
   getBearerToken,
   getOpenAI,
-  type HybridJobRow,
   type JobSummary,
   jsonResponse,
-  RESPONSES_MODEL,
-  summarizeJob,
 } from "../_shared/ai-helpers.ts";
 
 const MAX_MESSAGE_LENGTH = 2000;
@@ -31,7 +31,12 @@ const TRIVIAL_MESSAGE_RE =
 function shouldRetrieveJobs(message: string): boolean {
   const trimmed = message.trim();
   if (trimmed.length < 4) return false;
-  return !TRIVIAL_MESSAGE_RE.test(trimmed);
+  return (
+    !TRIVIAL_MESSAGE_RE.test(trimmed) &&
+    /job|vacanc|opening|position|salary|hiring|naukri|nokri|kaam|intern|role|career opportunity/i.test(
+      trimmed,
+    )
+  );
 }
 
 type InputMessage = {
@@ -90,6 +95,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
+    if (!(await claimAIRequest(req, "chat", user.id)))
+      return jsonResponse({ error: "Message limit reached. Please try again shortly." }, 429);
     const { data: historyRows, error: historyError } = await supabase
       .from("chat_messages")
       .select("role, content, created_at")
@@ -107,17 +114,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     let relatedJobs: JobSummary[] = [];
     const retrieved = shouldRetrieveJobs(message);
     if (retrieved) {
-      const queryEmbedding = await createEmbedding(message);
-      const { data: jobRows, error: searchError } = await supabase.rpc("hybrid_search_jobs", {
-        query_text: message,
-        query_embedding: queryEmbedding,
-        match_count: RELATED_JOBS_LIMIT,
-      });
-      if (searchError) {
-        console.error("ai-chat search error:", searchError.message);
-      } else {
-        relatedJobs = ((Array.isArray(jobRows) ? jobRows : []) as HybridJobRow[]).map(summarizeJob);
-      }
+      const result = await runAISearch(message.slice(0, 400), RELATED_JOBS_LIMIT, "jobs", token);
+      relatedJobs = result.jobs;
     }
 
     const input: InputMessage[] = history.map((row) => ({
@@ -138,9 +136,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     input.push({ role: "user", content: message });
 
     const response = await getOpenAI().responses.create({
-      model: RESPONSES_MODEL,
+      model: CHAT_MODEL,
       store: false,
-      reasoning: { effort: "none" },
+      max_output_tokens: 1400,
       instructions: CHAT_INSTRUCTIONS,
       input,
     });
@@ -150,25 +148,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return jsonResponse({ error: "Empty model response." }, 502);
     }
 
-    const { error: insertUserError } = await supabase.from("chat_messages").insert({
-      user_id: user.id,
-      role: "user",
-      content: message,
-    });
-    if (insertUserError) {
-      console.error("ai-chat user insert error:", insertUserError.message);
-      return jsonResponse({ error: "Failed to save user message." }, 500);
-    }
-
-    const { error: insertAssistantError } = await supabase.from("chat_messages").insert({
-      user_id: user.id,
-      role: "assistant",
-      content: reply,
-    });
-    if (insertAssistantError) {
-      console.error("ai-chat assistant insert error:", insertAssistantError.message);
-      return jsonResponse({ error: "Failed to save assistant message." }, 500);
-    }
+    const admin = createAdminClient();
+    const { error: saveError } = await admin.from("chat_messages").insert([
+      { user_id: user.id, role: "user", content: message, created_at: new Date().toISOString() },
+      {
+        user_id: user.id,
+        role: "assistant",
+        content: reply,
+        created_at: new Date(Date.now() + 1).toISOString(),
+      },
+    ]);
+    if (saveError) console.error("AI history could not be saved.");
 
     return jsonResponse({ reply, related_jobs: relatedJobs });
   } catch (err) {

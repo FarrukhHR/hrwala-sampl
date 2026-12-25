@@ -1,2 +1,7 @@
 /node_modules/
 /tmp/pdfs/
+
+.env
+.env.local
+.env.*.local
+supabase/.env

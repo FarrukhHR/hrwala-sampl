@@ -1,0 +1,125 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import { randomUUID, randomBytes } from "node:crypto";
+const env = {};
+for (const file of [".env", ".env.local"]) {
+  for (const match of fs
+    .readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+    .matchAll(/^\s*([A-Z_]+)\s*=\s*(.*)$/gm))
+    env[match[1]] = match[2].trim().replace(/^['"]|['"]$/g, "");
+}
+const base = env.SUPABASE_URL;
+const publicKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY;
+const service = env.SUPABASE_SERVICE_ROLE_KEY;
+async function call(path, body, token, admin = false, method = "POST") {
+  const r = await fetch(base + path, {
+    method,
+    headers: {
+      apikey: admin ? service : publicKey,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "application/json",
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  return { status: r.status, data };
+}
+if (!process.argv.includes("--auth-only")) {
+  const search = await call("/functions/v1/ai-search", {
+    query: "Islamabad mein graphic designer ki jobs",
+    scope: "jobs",
+  });
+  assert.equal(search.status, 200, JSON.stringify(search.data));
+  assert.equal(search.data.filters.city?.toLowerCase(), "islamabad");
+  assert(search.data.jobs.every((job) => job.city.toLowerCase().includes("islamabad")));
+  assert(search.data.jobs.length > 0, "Expected a real graphic design job in Islamabad.");
+  console.log(
+    `PASS live Roman Urdu job search: structured city and ${search.data.jobs.length} matching jobs.`,
+  );
+  const offTopic = await call("/functions/v1/ai-search", {
+    query: "write a bedtime story about a cat",
+    scope: "jobs",
+  });
+  assert.equal(offTopic.status, 200);
+  assert.equal(offTopic.data.is_search_intent, false);
+  assert.deepEqual(offTopic.data.jobs, []);
+  console.log("PASS off-topic search is routed away from job results.");
+  const candidate = await call("/functions/v1/ai-search", {
+    query: "Lahore mein HR manager 3 saal se zyada experience",
+    scope: "candidates",
+  });
+  assert.equal(candidate.status, 200);
+  assert.equal(candidate.data.filters.city?.toLowerCase(), "lahore");
+  assert.deepEqual(candidate.data.jobs, []);
+  console.log("PASS candidate search interprets criteria without retrieving private profile data.");
+  const anonymous = await call("/functions/v1/ai-chat", { message: "Hello" });
+  assert.equal(anonymous.status, 401);
+  console.log("PASS chatbot requires a valid signed-in user.");
+}
+if (process.argv.includes("--authenticated")) {
+  let userId;
+  try {
+    const email = `hrwala-ai-qa-${randomUUID()}@example.invalid`;
+    const password = randomBytes(32).toString("base64url");
+    const created = await call(
+      "/auth/v1/admin/users",
+      {
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { role: "candidate", full_name: "AI Integration QA" },
+      },
+      service,
+      true,
+    );
+    assert([200, 201].includes(created.status), "Unable to create isolated QA account.");
+    userId = created.data.id;
+    const link = await call(
+      "/auth/v1/admin/generate_link",
+      { type: "magiclink", email },
+      service,
+      true,
+    );
+    assert.equal(link.status, 200, "Unable to generate an isolated QA sign-in token.");
+    const session = await call("/auth/v1/verify", {
+      token_hash: link.data.hashed_token || link.data.properties?.hashed_token,
+      type: "magiclink",
+    });
+    assert.equal(session.status, 200, "QA token verification failed.");
+    const token = session.data.access_token;
+    const chat = await call(
+      "/functions/v1/ai-chat",
+      {
+        message:
+          "Help me write a two sentence CV summary for an entry level graphic designer. Do not invent experience.",
+      },
+      token,
+    );
+    assert.equal(chat.status, 200, JSON.stringify(chat.data));
+    assert(chat.data.reply?.length > 10);
+    const history = await call(
+      `/rest/v1/chat_messages?user_id=eq.${userId}&select=role,content`,
+      null,
+      token,
+      false,
+      "GET",
+    );
+    assert.equal(history.status, 200);
+    assert.equal(history.data.length, 2);
+    const forged = await call(
+      "/rest/v1/chat_messages",
+      { user_id: userId, role: "assistant", content: "forged" },
+      token,
+    );
+    assert(forged.status >= 400);
+    console.log(
+      "PASS authenticated chatbot replies, stores private history, and blocks forged assistant history.",
+    );
+  } finally {
+    if (userId) {
+      const cleanup = await call(`/auth/v1/admin/users/${userId}`, null, service, true, "DELETE");
+      assert([200, 204].includes(cleanup.status), "QA account cleanup failed.");
+      console.log("PASS isolated QA account removed.");
+    }
+  }
+}

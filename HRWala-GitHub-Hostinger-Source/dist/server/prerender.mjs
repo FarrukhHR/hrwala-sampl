@@ -10861,30 +10861,92 @@ function App() {
 	})] });
 }
 // src/job-portal/useEnhancedSearch.ts
-function useEnhancedSearch(query) {
-	const [result, setResult] = useState({
-		query: "",
-		expansions: []
-	});
+var cache = /* @__PURE__ */ new Map();
+function useAISearch(query, scope = "jobs") {
+	const [state, setState] = useState({ key: "" });
+	const key = scope + ":" + query.trim();
 	useEffect(() => {
-		let active = true;
-		if (!query.trim() || true) return;
+		if (!query.trim() || query.trim().length < 2 || false) return;
 		const controller = new AbortController();
-		supabase.functions.invoke("search-expansion", {
-			body: { query: query.slice(0, 160) },
-			signal: controller.signal
-		}).then(({ data }) => {
-			if (active) setResult({
-				query,
-				expansions: Array.isArray(data?.expansions) ? data.expansions : []
+		const existing = cache.get(key);
+		if (existing && Date.now() - existing.saved < 3e5) {
+			setState({
+				key,
+				result: existing.result
 			});
-		}).catch(() => {});
+			return;
+		}
+		const timer = setTimeout(async () => {
+			setState({
+				key,
+				loading: true
+			});
+			try {
+				const { data, error } = await supabase.functions.invoke("ai-search", {
+					body: {
+						query: query.trim().slice(0, 400),
+						scope
+					},
+					signal: controller.signal
+				});
+				if (controller.signal.aborted) return;
+				if (error || data?.error) throw new Error("AI search is temporarily unavailable. Standard search is still available.");
+				if (!data || typeof data.is_search_intent !== "boolean" || !data.filters) throw new Error("Invalid search response.");
+				const result = {
+					...data,
+					expansions: Array.isArray(data.expansions) ? data.expansions : []
+				};
+				if (cache.size > 50) cache.delete(cache.keys().next().value);
+				cache.set(key, {
+					saved: Date.now(),
+					result
+				});
+				setState({
+					key,
+					result
+				});
+			} catch (error) {
+				if (!controller.signal.aborted) setState({
+					key,
+					error: error instanceof Error ? error.message : "AI search unavailable."
+				});
+			}
+		}, 650);
 		return () => {
-			active = false;
+			clearTimeout(timer);
 			controller.abort();
 		};
-	}, [query]);
-	return result.query === query ? result.expansions : [];
+	}, [
+		key,
+		query,
+		scope
+	]);
+	return state.key === key && query.trim() ? state : { key };
+}
+function matchesAIJob(job, result) {
+	if (!result?.is_search_intent) return !result;
+	const f = result.filters;
+	if (f.city && !job.city.toLowerCase().includes(f.city.toLowerCase())) return false;
+	const record = job.record;
+	if (f.job_type && job.type.toLowerCase() !== f.job_type.toLowerCase()) return false;
+	if (f.max_experience_years != null) {
+		const years = job.experience.match(/\d+/g)?.map(Number) || [];
+		if (!years.length || Math.min(...years) > f.max_experience_years) return false;
+	}
+	if (f.work_mode && (record?.workMode || (job.remote ? "Remote" : "On-site")).toLowerCase().replace(/[ -]/g, "") !== f.work_mode.toLowerCase().replace(/[ -]/g, "")) return false;
+	if (f.min_experience_years != null) {
+		const years = job.experience.match(/\d+/g)?.map(Number) || [];
+		if (!years.length || Math.max(...years) < f.min_experience_years) return false;
+	}
+	if (f.min_salary_pkr != null) {
+		const salary = record?.salaryRange || "";
+		if (record?.salaryCurrency && record.salaryCurrency !== "PKR") return false;
+		if (record?.salaryPeriod && record.salaryPeriod !== "Monthly") return false;
+		if (/USD|EUR|GBP|AED|SAR|year|hour|week|day|quarter|project/i.test(salary)) return false;
+		const values = salary.split("/")[0].match(/[\d,]+/g)?.map((v) => Number(v.replace(/,/g, ""))) || [];
+		if (!values.length || Math.max(...values) < f.min_salary_pkr) return false;
+	}
+	return true;
 }
 // src/job-portal/PublicJobCard.tsx
 function PublicJobCard({ job, onOpen, companyLogo, forceFeatured = false }) {
@@ -11400,7 +11462,11 @@ var config = {
 	"DEV": false,
 	"MODE": "production",
 	"PROD": true,
-	"SSR": true
+	"SSR": true,
+	"VITE_AI_CHAT_ENABLED": "true",
+	"VITE_AI_SEARCH_ENABLED": "true",
+	"VITE_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_",
+	"VITE_SUPABASE_URL": "https://tuoefnaaroqhguyuwson.supabase.co"
 };
 var url = config.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
 var key = config.VITE_SUPABASE_PUBLISHABLE_KEY || config.VITE_SUPABASE_ANON_KEY || "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
@@ -12537,12 +12603,14 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 			window.removeEventListener("focus", update);
 		};
 	}, []);
-	const expansions = useEnhancedSearch(search.query);
-	const filtered = useMemo(() => jobs.filter((job) => filterJobs([job], search.query, search.city, browse).length || expansions.some((term) => filterJobs([job], term, search.city, browse).length)), [
+	const ai = useAISearch(search.query).result;
+	const searchText = ai?.is_search_intent ? ai.filters.keyword_query || "" : search.query;
+	const filtered = useMemo(() => jobs.filter((job) => matchesAIJob(job, ai) && (filterJobs([job], searchText, search.city, browse).length || ai?.expansions.some((term) => filterJobs([job], term, search.city, browse).length) || ai?.jobs?.some((match) => match.id === job.id) && filterJobs([job], "", search.city, browse).length)), [
 		jobs,
 		search,
 		browse,
-		expansions
+		ai,
+		searchText
 	]);
 	const [interestOwner, setInterestOwner] = useState("");
 	const [interestVersion, setInterestVersion] = useState(0);
@@ -13367,6 +13435,33 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		]
 	});
 }
+// src/job-portal/AISearchStatus.tsx
+function AISearchStatus({ query, loading, error, result }) {
+	if (!query.trim()) return null;
+	return /* @__PURE__ */ jsx("div", {
+		className: "hrwala-ai-search-status",
+		role: "status",
+		style: {
+			fontSize: 13,
+			lineHeight: 1.6,
+			color: "#45556c",
+			padding: "8px 0"
+		},
+		children: loading ? "Understanding your search..." : error ? error : result && !result.is_search_intent ? /* @__PURE__ */ jsxs(Fragment, { children: [
+			"This search is for jobs, skills, companies and locations.",
+			" ",
+			/* @__PURE__ */ jsx("button", {
+				type: "button",
+				style: {
+					color: "#0144ab",
+					cursor: "pointer"
+				},
+				onClick: () => window.dispatchEvent(new CustomEvent("hrwala-open-ai", { detail: query })),
+				children: "Ask HRwala AI instead"
+			})
+		] }) : result ? "AI search applied. Your selected filters still apply." : null
+	});
+}
 // src/job-portal/AtsFilters.tsx
 function AtsFilters({ fields, coreFields, qualificationFields, keywords = "", activeCount, onKeywordsChange, onApply, onClear }) {
 	return /* @__PURE__ */ jsxs("aside", {
@@ -13522,9 +13617,11 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 			window.removeEventListener("focus", update);
 		};
 	}, []);
+	const aiSearch = useAISearch(search.query);
+	const ai = aiSearch.result;
 	const normalizeSearch = (value) => value.toLowerCase().replace(/\bf\s*(?:&|and|\/)\s*b\b/g, "food beverage").replace(/\bfood\s+(?:and\s+)?beverages?\b/g, "food beverage").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 	const filtered = useMemo(() => {
-		const queryText = normalizeSearch(search.query);
+		const queryText = normalizeSearch(ai?.is_search_intent ? ai.filters.keyword_query || "" : search.query);
 		const alphabetQuery = /^[\p{L}]$/u.test(queryText);
 		const matches = (value) => {
 			const text = normalizeSearch(value);
@@ -13533,11 +13630,15 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 			return text.startsWith(queryText) || text.includes(` ${queryText}`);
 		};
 		const collectionJobs = jobs.filter((job) => matchesJobCollection(job, collection));
-		const titleResults = collectionJobs.filter((job) => matches(job.title));
+		const titleResults = collectionJobs.filter((job) => matches(job.title) || ai?.expansions.some((term) => [
+			job.title,
+			job.record?.skills,
+			job.record?.technicalSkills
+		].join(" ").toLowerCase().includes(term.toLowerCase())) || ai?.jobs?.some((match) => match.id === job.id));
 		const results = (alphabetQuery || titleResults.length ? titleResults : collectionJobs.filter((job) => matches(job.company))).filter((job) => {
 			const r = job.record;
 			const has = (source, value) => (source || "").toLowerCase().includes(value.toLowerCase());
-			return has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(job.type, applied.jobType) && matchesSalary(r?.salaryRange, applied.salary);
+			return matchesAIJob(job, ai) && has(job.city, search.city) && has(job.role, applied.role) && has(job.experience, applied.experience) && has(job.sector, applied.sector) && has(job.city, applied.city) && has(job.type, applied.jobType) && matchesSalary(r?.salaryRange, applied.salary);
 		});
 		return featuredView ? shuffleListings(results, shuffleSeed) : results;
 	}, [
@@ -13546,7 +13647,8 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 		applied,
 		collection,
 		featuredView,
-		shuffleSeed
+		shuffleSeed,
+		ai
 	]);
 	useEffect(() => setVisible(24), [
 		search,
@@ -13728,6 +13830,10 @@ function AllJobsPage({ initialCity = "", initialJobs = readPrerenderJobs(), shar
 							"aria-label": "All jobs",
 							children: [
 								(collection || featuredView) && /* @__PURE__ */ jsx("h2", { children: collection === "females" ? "Jobs for Females" : collection === "internships" ? "Internship Opportunities" : "Featured Jobs" }),
+								/* @__PURE__ */ jsx(AISearchStatus, {
+									query: search.query,
+									...aiSearch
+								}),
 								loading && /* @__PURE__ */ jsx("p", {
 									role: "status",
 									children: "Loading jobs..."

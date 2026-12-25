@@ -6,7 +6,8 @@ export { corsHeaders };
 
 export const EMBEDDING_MODEL = "text-embedding-3-small";
 export const EMBEDDING_DIMENSIONS = 1536;
-export const RESPONSES_MODEL = "gpt-6-luna";
+export const RESPONSES_MODEL = Deno.env.get("SEARCH_AI_MODEL") || "gpt-6-luna";
+export const CHAT_MODEL = Deno.env.get("CHAT_AI_MODEL") || RESPONSES_MODEL;
 
 let openaiClient: OpenAI | null = null;
 
@@ -16,16 +17,12 @@ export function getOpenAI(): OpenAI {
     if (!apiKey) {
       throw new Error("OPENAI_API_KEY is not configured.");
     }
-    openaiClient = new OpenAI({ apiKey });
+    openaiClient = new OpenAI({ apiKey, timeout: 25000, maxRetries: 1 });
   }
   return openaiClient;
 }
 
-export function jsonResponse(
-  body: unknown,
-  status = 200,
-  extraHeaders?: HeadersInit,
-): Response {
+export function jsonResponse(body: unknown, status = 200, extraHeaders?: HeadersInit): Response {
   const headers = new Headers(corsHeaders);
   headers.set("Content-Type", "application/json");
   headers.set("Cache-Control", "no-store");
@@ -67,9 +64,7 @@ export function getSupabasePublicKey(): string {
 export function createSupabaseClient(accessToken?: string): SupabaseClient {
   return createClient(getSupabaseUrl(), getSupabasePublicKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
-    ...(accessToken
-      ? { global: { headers: { Authorization: `Bearer ${accessToken}` } } }
-      : {}),
+    ...(accessToken ? { global: { headers: { Authorization: `Bearer ${accessToken}` } } } : {}),
   });
 }
 
@@ -158,4 +153,30 @@ export function summarizeJob(row: HybridJobRow): JobSummary {
     rrf_score: Number(row.rrf_score ?? 0),
     url: `https://www.hrwala.net/jobs?job=${encodeURIComponent(row.id)}`,
   };
+}
+
+export function createAdminClient(): SupabaseClient {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!key) throw new Error("Server credentials missing.");
+  return createClient(getSupabaseUrl(), key, { auth: { persistSession: false } });
+}
+export async function claimAIRequest(
+  req: Request,
+  scope: "search" | "chat",
+  userId?: string,
+): Promise<boolean> {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+    req.headers.get("cf-connecting-ip") ||
+    "unknown";
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(userId || ip));
+  const key = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  const { data, error } = await createAdminClient().rpc("hrwala_claim_ai_request", {
+    request_key: key,
+    request_scope: scope,
+  });
+  if (error) throw new Error("AI rate limit service is unavailable.");
+  return data === true;
 }

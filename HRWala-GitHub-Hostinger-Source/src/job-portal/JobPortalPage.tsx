@@ -1,4 +1,5 @@
-import { useEnhancedSearch } from "./useEnhancedSearch";
+import AISearchStatus from "./AISearchStatus";
+import { useAISearch, matchesAIJob } from "./useEnhancedSearch";
 import { supabase } from "../supabase";
 import { interestScore, recordInterest, loadInterests } from "./job-relevance";
 import { readPrerenderJobs } from "./prerender-data";
@@ -1142,15 +1143,20 @@ export default function JobPortalPage({
       window.removeEventListener("focus", update);
     };
   }, []);
-  const expansions = useEnhancedSearch(search.query);
+  const aiSearch = useAISearch(search.query);
+  const ai = aiSearch.result;
+  const searchText = ai?.is_search_intent ? ai.filters.keyword_query || "" : search.query;
   const filtered = useMemo(
     () =>
       jobs.filter(
         (job) =>
-          filterJobs([job], search.query, search.city, browse).length ||
-          expansions.some((term) => filterJobs([job], term, search.city, browse).length),
+          matchesAIJob(job, ai) &&
+          (filterJobs([job], searchText, search.city, browse).length ||
+            ai?.expansions.some((term) => filterJobs([job], term, search.city, browse).length) ||
+            (ai?.jobs?.some((match) => match.id === job.id) &&
+              filterJobs([job], "", search.city, browse).length)),
       ),
-    [jobs, search, browse, expansions],
+    [jobs, search, browse, ai, searchText],
   );
   const [interestOwner, setInterestOwner] = useState("");
   const [interestVersion, setInterestVersion] = useState(0);

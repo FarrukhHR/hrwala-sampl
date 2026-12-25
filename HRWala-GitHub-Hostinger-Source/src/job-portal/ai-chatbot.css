@@ -1,0 +1,159 @@
+.hrwala-ai-widget {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10020;
+  font-family: Poppins, Arial, sans-serif;
+  color: #17263d;
+  font-size: 14px;
+}
+.hrwala-ai-launch {
+  display: block;
+  margin-left: auto;
+  border: 1px solid #0144ab;
+  border-radius: 24px;
+  background: #0144ab;
+  color: #fff;
+  padding: 12px 20px;
+  font-weight: 700;
+  box-shadow: 0 6px 24px #0144ab33;
+  cursor: pointer;
+}
+.hrwala-ai-launch span,
+.hrwala-ai-chat header span {
+  color: #f6ac04;
+}
+.hrwala-ai-chat {
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  height: min(610px, calc(100dvh - 110px));
+  margin-bottom: 12px;
+  border: 1px solid #cbdcf4;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 12px 50px #10284933;
+}
+.hrwala-ai-chat header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0144ab;
+  color: #fff;
+  padding: 16px 18px;
+}
+.hrwala-ai-chat header strong {
+  font-size: 19px;
+}
+.hrwala-ai-chat small {
+  display: block;
+  font-size: 11px;
+}
+.hrwala-ai-chat header button {
+  cursor: pointer;
+  font-size: 26px;
+  color: #fff;
+  padding: 0 6px;
+}
+.hrwala-ai-messages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  background: #f5f9ff;
+  overscroll-behavior: contain;
+}
+.hrwala-ai-intro {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #526782;
+  margin-bottom: 16px;
+}
+.hrwala-ai-message {
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #dce7f6;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.hrwala-ai-message.user {
+  background: #e6f0ff;
+  margin-left: 24px;
+}
+.hrwala-ai-message.assistant {
+  margin-right: 12px;
+}
+.hrwala-ai-message small {
+  font-weight: 700;
+  color: #0144ab;
+  margin-bottom: 5px;
+}
+.hrwala-ai-message p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  margin: 0;
+}
+.hrwala-ai-chat form {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  border-top: 1px solid #dce7f6;
+  padding: 12px;
+}
+.hrwala-ai-chat textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 1px solid #cbdcf4;
+  border-radius: 10px;
+  padding: 10px;
+  font: inherit;
+}
+.hrwala-ai-chat form button {
+  background: #0144ab;
+  border-radius: 10px;
+  color: #fff;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.hrwala-ai-chat form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hrwala-ai-error {
+  color: #b42318;
+  line-height: 1.5;
+}
+.hrwala-ai-chat a {
+  color: #0144ab;
+  text-decoration: underline;
+}
+.hrwala-ai-related a {
+  display: block;
+  padding: 10px;
+  border: 1px solid #dce7f6;
+  border-radius: 10px;
+  background: #fff;
+  margin: 8px 0;
+  text-decoration: none;
+}
+.hrwala-ai-launch:hover,
+.hrwala-ai-chat form button:hover:not(:disabled) {
+  background: #003584;
+}
+@media (max-width: 480px) {
+  .hrwala-ai-widget {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .hrwala-ai-chat {
+    width: calc(100vw - 24px);
+    height: min(580px, calc(100dvh - 100px));
+  }
+  .hrwala-ai-launch {
+    padding: 10px 16px;
+  }
+}

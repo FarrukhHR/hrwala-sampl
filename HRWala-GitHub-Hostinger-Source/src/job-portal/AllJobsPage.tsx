@@ -1,3 +1,5 @@
+import AISearchStatus from "./AISearchStatus";
+import { useAISearch, matchesAIJob } from "./useEnhancedSearch";
 import { recordInterest } from "./job-relevance";
 import AtsFilters from "./AtsFilters";
 import { readPrerenderJobs } from "./prerender-data";
@@ -139,6 +141,8 @@ export default function AllJobsPage({
       window.removeEventListener("focus", update);
     };
   }, []);
+  const aiSearch = useAISearch(search.query);
+  const ai = aiSearch.result;
   const normalizeSearch = (value: string) =>
     value
       .toLowerCase()
@@ -147,7 +151,9 @@ export default function AllJobsPage({
       .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
   const filtered = useMemo(() => {
-    const queryText = normalizeSearch(search.query);
+    const queryText = normalizeSearch(
+      ai?.is_search_intent ? ai.filters.keyword_query || "" : search.query,
+    );
     const alphabetQuery = /^[\p{L}]$/u.test(queryText);
     const matches = (value: string) => {
       const text = normalizeSearch(value);
@@ -156,7 +162,17 @@ export default function AllJobsPage({
       return text.startsWith(queryText) || text.includes(` ${queryText}`);
     };
     const collectionJobs = jobs.filter((job) => matchesJobCollection(job, collection));
-    const titleResults = collectionJobs.filter((job) => matches(job.title));
+    const titleResults = collectionJobs.filter(
+      (job) =>
+        matches(job.title) ||
+        ai?.expansions.some((term) =>
+          [job.title, job.record?.skills, job.record?.technicalSkills]
+            .join(" ")
+            .toLowerCase()
+            .includes(term.toLowerCase()),
+        ) ||
+        ai?.jobs?.some((match) => match.id === job.id),
+    );
     const candidates =
       alphabetQuery || titleResults.length
         ? titleResults
@@ -166,6 +182,7 @@ export default function AllJobsPage({
       const has = (source: string | undefined, value: string) =>
         (source || "").toLowerCase().includes(value.toLowerCase());
       return (
+        matchesAIJob(job, ai) &&
         has(job.city, search.city) &&
         has(job.role, applied.role) &&
         has(job.experience, applied.experience) &&
@@ -176,7 +193,7 @@ export default function AllJobsPage({
       );
     });
     return featuredView ? shuffleListings(results, shuffleSeed) : results;
-  }, [jobs, search, applied, collection, featuredView, shuffleSeed]);
+  }, [jobs, search, applied, collection, featuredView, shuffleSeed, ai]);
   useEffect(() => setVisible(24), [search, applied, collection, featuredView]);
   useEffect(() => {
     const node = document.getElementById("jobs-more");
@@ -339,6 +356,7 @@ export default function AllJobsPage({
                     : "Featured Jobs"}
               </h2>
             )}
+            <AISearchStatus query={search.query} {...aiSearch} />
             {loading && <p role="status">Loading jobs...</p>}
             {error && (
               <div role="alert">
