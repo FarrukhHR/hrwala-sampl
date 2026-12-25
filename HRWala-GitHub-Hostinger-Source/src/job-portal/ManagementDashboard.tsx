@@ -1,3 +1,4 @@
+import { readDirectorySummary, saveDirectorySummary } from "./management-directory-summary";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
@@ -82,7 +83,14 @@ function PipelineBarChart({ title, data }: { title: string; data: BarDatum[] }) 
           const tickVal = Math.round(step * maxVal);
           return (
             <g key={step}>
-              <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="#e6eef8" strokeWidth="1" />
+              <line
+                x1={padLeft}
+                x2={width - padRight}
+                y1={y}
+                y2={y}
+                stroke="#e6eef8"
+                strokeWidth="1"
+              />
               <text
                 x={padLeft - 8}
                 y={y + 4}
@@ -258,10 +266,7 @@ function MonthlyTrendChart({
         { key: "messages" as const, label: "Messages", color: "#f6ac04" },
       ];
 
-  const maxVal = Math.max(
-    1,
-    ...points.flatMap((p) => series.map((s) => p[s.key])),
-  );
+  const maxVal = Math.max(1, ...points.flatMap((p) => series.map((s) => p[s.key])));
 
   const width = 920;
   const height = 240;
@@ -306,7 +311,14 @@ function MonthlyTrendChart({
           const y = padTop + plotH - step * plotH;
           return (
             <g key={step}>
-              <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="#e6eef8" strokeWidth="1" />
+              <line
+                x1={padLeft}
+                x2={width - padRight}
+                y1={y}
+                y2={y}
+                stroke="#e6eef8"
+                strokeWidth="1"
+              />
               <text
                 x={padLeft - 8}
                 y={y + 4}
@@ -441,7 +453,8 @@ export default function ManagementDashboard() {
 
   // Total Users directory state
   const [directory, setDirectory] = useState<PortalUsersDirectoryResult | null>(null);
-  const [directoryLoading, setDirectoryLoading] = useState(false);
+  const [directorySummary, setDirectorySummary] = useState(readDirectorySummary);
+  const [directoryLoading, setDirectoryLoading] = useState(true);
   const [directoryError, setDirectoryError] = useState("");
   const [userFilter, setUserFilter] = useState<"all" | "company" | "candidate">("all");
   const [userSearch, setUserSearch] = useState("");
@@ -459,28 +472,16 @@ export default function ManagementDashboard() {
     [accounts],
   );
 
-  const effectiveDirectory = useMemo<PortalUsersDirectoryResult>(() => {
-    if (directory && directory.source === "portal") return directory;
-    const mapped = accounts.map((acc) => ({
-      id: acc.id,
-      name: (acc.name || acc.email).trim(),
-      email: acc.email.trim().toLowerCase(),
-      type: acc.type,
-      city: "",
-      createdAt: acc.createdAt || "",
-    }));
-    let companies = 0;
-    let candidates = 0;
-    for (const u of mapped) {
-      if (u.type === "company") companies += 1;
-      else candidates += 1;
-    }
-    return {
-      source: "managed",
-      stats: { total: companies + candidates, companies, candidates },
-      users: mapped,
-    };
-  }, [directory, accounts]);
+  const effectiveDirectory = useMemo<PortalUsersDirectoryResult>(
+    () =>
+      directory || {
+        source: "portal",
+        stats: directorySummary?.stats || { total: 0, companies: 0, candidates: 0 },
+        users: [],
+      },
+    [directory, directorySummary],
+  );
+  const hasDirectoryCounts = directory !== null || directorySummary !== null;
 
   const filteredDirectoryUsers = useMemo(() => {
     const base =
@@ -510,7 +511,7 @@ export default function ManagementDashboard() {
         }
         return { user, score };
       })
-      .filter((entry): entry is { user: typeof base[number]; score: number } => entry !== null);
+      .filter((entry): entry is { user: (typeof base)[number]; score: number } => entry !== null);
 
     scored.sort((a, b) => {
       if (a.score !== b.score) return a.score - b.score;
@@ -525,6 +526,7 @@ export default function ManagementDashboard() {
     try {
       const result = await fetchPortalUsersDirectory();
       setDirectory(result);
+      setDirectorySummary(saveDirectorySummary(result));
     } catch (error) {
       if (error instanceof ManagementSessionExpiredError) {
         setAuthenticated(false);
@@ -964,9 +966,7 @@ export default function ManagementDashboard() {
         text: `Deleted ${account.email} from your Management Dashboard.`,
       });
     } catch (error) {
-      setModalError(
-        error instanceof Error ? error.message : "Could not delete this account.",
-      );
+      setModalError(error instanceof Error ? error.message : "Could not delete this account.");
     } finally {
       setModalBusy(false);
     }
@@ -997,9 +997,7 @@ export default function ManagementDashboard() {
         setCompanyCaptchaAttempt((n) => n + 1);
         return;
       }
-      setCompanyError(
-        error instanceof Error ? error.message : "Could not load company progress.",
-      );
+      setCompanyError(error instanceof Error ? error.message : "Could not load company progress.");
     } finally {
       setCompanyLoading(false);
     }
@@ -1364,7 +1362,10 @@ export default function ManagementDashboard() {
                     onChange={(val) => void loadCompanyReport(val)}
                     options={companyAccounts.map((acc) => ({
                       value: acc.email,
-                      label: acc.name && acc.name !== acc.email ? `${acc.name} (${acc.email})` : acc.email,
+                      label:
+                        acc.name && acc.name !== acc.email
+                          ? `${acc.name} (${acc.email})`
+                          : acc.email,
                     }))}
                     placeholder="Select account"
                     allowCustom={false}
@@ -1440,7 +1441,9 @@ export default function ManagementDashboard() {
                     <div className="mgmt-kpi-card is-gold">
                       <span>Total Candidates</span>
                       <strong>{companyReport.totalCandidates}</strong>
-                      <small>{companyReport.viewed} Viewed · {companyReport.applied} New</small>
+                      <small>
+                        {companyReport.viewed} Viewed · {companyReport.applied} New
+                      </small>
                     </div>
                     <div className="mgmt-kpi-card is-purple">
                       <span>Shortlisted</span>
@@ -1469,8 +1472,16 @@ export default function ManagementDashboard() {
                       title="Recruitment Overview"
                       data={[
                         { label: "Jobs", value: companyReport.totalJobs, color: "#0144ab" },
-                        { label: "Candidates", value: companyReport.totalCandidates, color: "#2563eb" },
-                        { label: "Shortlisted", value: companyReport.shortlisted, color: "#7e22ce" },
+                        {
+                          label: "Candidates",
+                          value: companyReport.totalCandidates,
+                          color: "#2563eb",
+                        },
+                        {
+                          label: "Shortlisted",
+                          value: companyReport.shortlisted,
+                          color: "#7e22ce",
+                        },
                         { label: "Interviews", value: companyReport.interviewed, color: "#ea580c" },
                         { label: "Hired", value: companyReport.hired, color: "#15803d" },
                         { label: "Messages", value: companyReport.totalMessages, color: "#f6ac04" },
@@ -1483,8 +1494,16 @@ export default function ManagementDashboard() {
                       segments={[
                         { label: "Applied", value: companyReport.applied, color: "#dc2626" },
                         { label: "Viewed", value: companyReport.viewed, color: "#0144ab" },
-                        { label: "Shortlisted", value: companyReport.shortlisted, color: "#7e22ce" },
-                        { label: "Interviewed", value: companyReport.interviewed, color: "#ea580c" },
+                        {
+                          label: "Shortlisted",
+                          value: companyReport.shortlisted,
+                          color: "#7e22ce",
+                        },
+                        {
+                          label: "Interviewed",
+                          value: companyReport.interviewed,
+                          color: "#ea580c",
+                        },
                         { label: "Hired", value: companyReport.hired, color: "#15803d" },
                         { label: "Rejected", value: companyReport.rejected, color: "#64748b" },
                       ]}
@@ -1556,7 +1575,10 @@ export default function ManagementDashboard() {
                     onChange={(val) => void loadCandidateReport(val)}
                     options={candidateAccounts.map((acc) => ({
                       value: acc.email,
-                      label: acc.name && acc.name !== acc.email ? `${acc.name} (${acc.email})` : acc.email,
+                      label:
+                        acc.name && acc.name !== acc.email
+                          ? `${acc.name} (${acc.email})`
+                          : acc.email,
                     }))}
                     placeholder="Select account"
                     allowCustom={false}
@@ -1662,10 +1684,22 @@ export default function ManagementDashboard() {
                       data={[
                         { label: "Applied", value: candidateReport.totalApplied, color: "#0144ab" },
                         { label: "Viewed", value: candidateReport.viewed, color: "#2563eb" },
-                        { label: "Shortlisted", value: candidateReport.shortlisted, color: "#7e22ce" },
-                        { label: "Interviews", value: candidateReport.interviewed, color: "#ea580c" },
+                        {
+                          label: "Shortlisted",
+                          value: candidateReport.shortlisted,
+                          color: "#7e22ce",
+                        },
+                        {
+                          label: "Interviews",
+                          value: candidateReport.interviewed,
+                          color: "#ea580c",
+                        },
                         { label: "Hired", value: candidateReport.hired, color: "#15803d" },
-                        { label: "Messages", value: candidateReport.totalMessages, color: "#f6ac04" },
+                        {
+                          label: "Messages",
+                          value: candidateReport.totalMessages,
+                          color: "#f6ac04",
+                        },
                       ]}
                     />
                     <StatusDonutChart
@@ -1675,8 +1709,16 @@ export default function ManagementDashboard() {
                       segments={[
                         { label: "Applied", value: candidateReport.applied, color: "#dc2626" },
                         { label: "Viewed", value: candidateReport.viewed, color: "#0144ab" },
-                        { label: "Shortlisted", value: candidateReport.shortlisted, color: "#7e22ce" },
-                        { label: "Interviewed", value: candidateReport.interviewed, color: "#ea580c" },
+                        {
+                          label: "Shortlisted",
+                          value: candidateReport.shortlisted,
+                          color: "#7e22ce",
+                        },
+                        {
+                          label: "Interviewed",
+                          value: candidateReport.interviewed,
+                          color: "#ea580c",
+                        },
                         { label: "Hired", value: candidateReport.hired, color: "#15803d" },
                         { label: "Rejected", value: candidateReport.rejected, color: "#64748b" },
                       ]}
@@ -1778,7 +1820,7 @@ export default function ManagementDashboard() {
                   onClick={() => setUserFilter("all")}
                 >
                   <span>Total Users</span>
-                  <strong>{effectiveDirectory.stats.total}</strong>
+                  <strong>{hasDirectoryCounts ? effectiveDirectory.stats.total : "\u2014"}</strong>
                   <small>All registered accounts</small>
                 </button>
                 <button
@@ -1789,7 +1831,9 @@ export default function ManagementDashboard() {
                   onClick={() => setUserFilter("company")}
                 >
                   <span>Companies / Employers</span>
-                  <strong>{effectiveDirectory.stats.companies}</strong>
+                  <strong>
+                    {hasDirectoryCounts ? effectiveDirectory.stats.companies : "\u2014"}
+                  </strong>
                   <small>Click to view all companies</small>
                 </button>
                 <button
@@ -1800,7 +1844,9 @@ export default function ManagementDashboard() {
                   onClick={() => setUserFilter("candidate")}
                 >
                   <span>Candidates</span>
-                  <strong>{effectiveDirectory.stats.candidates}</strong>
+                  <strong>
+                    {hasDirectoryCounts ? effectiveDirectory.stats.candidates : "\u2014"}
+                  </strong>
                   <small>Click to view all candidates</small>
                 </button>
               </div>
@@ -1846,12 +1892,22 @@ export default function ManagementDashboard() {
                   )}
                 </div>
                 <span className="mgmt-user-count-pill">
-                  Showing {filteredDirectoryUsers.length} of{" "}
-                  {userFilter === "all"
-                    ? effectiveDirectory.stats.total
-                    : userFilter === "company"
-                      ? effectiveDirectory.stats.companies
-                      : effectiveDirectory.stats.candidates}
+                  {!directory ? (
+                    directoryError ? (
+                      "Users unavailable"
+                    ) : (
+                      "Loading users..."
+                    )
+                  ) : (
+                    <>
+                      Showing {filteredDirectoryUsers.length} of{" "}
+                      {userFilter === "all"
+                        ? effectiveDirectory.stats.total
+                        : userFilter === "company"
+                          ? effectiveDirectory.stats.companies
+                          : effectiveDirectory.stats.candidates}
+                    </>
+                  )}
                 </span>
               </div>
 
@@ -1862,7 +1918,12 @@ export default function ManagementDashboard() {
                 <span className="is-right">Registered</span>
               </div>
 
-              {directoryLoading && !directory ? (
+              {!directory && directoryError ? (
+                <div className="mgmt-empty">
+                  <h3>Users directory unavailable</h3>
+                  <p>Please use Refresh to try again.</p>
+                </div>
+              ) : directoryLoading && !directory ? (
                 <div className="mgmt-empty" role="status">
                   <h3>Loading users directory...</h3>
                   <p>Fetching registered companies and candidates.</p>
@@ -1916,11 +1977,7 @@ export default function ManagementDashboard() {
       </main>
 
       {modal && (
-        <div
-          className="mgmt-modal-backdrop"
-          role="presentation"
-          onClick={() => closeModal()}
-        >
+        <div className="mgmt-modal-backdrop" role="presentation" onClick={() => closeModal()}>
           <div
             className="mgmt-modal"
             role="dialog"
@@ -2089,7 +2146,9 @@ export default function ManagementDashboard() {
                     <button
                       type="submit"
                       className="mgmt-btn-primary"
-                      disabled={modalBusy || candCvScanning || (captchaEnabled && !modalCaptchaToken)}
+                      disabled={
+                        modalBusy || candCvScanning || (captchaEnabled && !modalCaptchaToken)
+                      }
                     >
                       {modalBusy ? "Creating..." : "Create"}
                     </button>
