@@ -15,6 +15,7 @@ import {
   enterManagedAccount,
   fetchCandidateProgress,
   fetchCompanyProgress,
+  fetchPortalUsersDirectory,
   importManagedAccount,
   isManagementSessionActive,
   loginManagementSession,
@@ -27,12 +28,13 @@ import {
   type ManagedAccount,
   type ManagedAccountType,
   type MonthlyActivityPoint,
+  type PortalUsersDirectoryResult,
 } from "./management-api";
 import "./candidate-dashboard.css";
 import "./employer-dashboard.css";
 import "./management-dashboard.css";
 
-type MgmtTab = "accounts" | "progress" | "candidate-progress";
+type MgmtTab = "accounts" | "progress" | "candidate-progress" | "total-users";
 type ModalState =
   | null
   | { kind: "choice" }
@@ -47,6 +49,7 @@ const SIDEBAR_TABS: Array<{ key: MgmtTab; label: string }> = [
   { key: "accounts", label: "Accounts" },
   { key: "progress", label: "Progress" },
   { key: "candidate-progress", label: "Candidate Progress" },
+  { key: "total-users", label: "Total Users" },
 ];
 
 type BarDatum = { label: string; value: number; color: string };
@@ -369,6 +372,7 @@ function readTabFromSearch(): MgmtTab {
   const tab = new URLSearchParams(window.location.search).get("tab");
   if (tab === "progress") return "progress";
   if (tab === "candidate-progress") return "candidate-progress";
+  if (tab === "total-users") return "total-users";
   return "accounts";
 }
 
@@ -435,6 +439,13 @@ export default function ManagementDashboard() {
   const [candidateCaptchaNeeded, setCandidateCaptchaNeeded] = useState(false);
   const [candidateCaptchaAttempt, setCandidateCaptchaAttempt] = useState(0);
 
+  // Total Users directory state
+  const [directory, setDirectory] = useState<PortalUsersDirectoryResult | null>(null);
+  const [directoryLoading, setDirectoryLoading] = useState(false);
+  const [directoryError, setDirectoryError] = useState("");
+  const [userFilter, setUserFilter] = useState<"all" | "company" | "candidate">("all");
+  const [userSearch, setUserSearch] = useState("");
+
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
   const sidebarNavRef = useRef<HTMLElement>(null);
   const sidebarIndicatorRef = useRef<HTMLSpanElement>(null);
@@ -447,6 +458,92 @@ export default function ManagementDashboard() {
     () => accounts.filter((acc) => acc.type === "candidate"),
     [accounts],
   );
+
+  const effectiveDirectory = useMemo<PortalUsersDirectoryResult>(() => {
+    if (directory && directory.source === "portal") return directory;
+    const mapped = accounts.map((acc) => ({
+      id: acc.id,
+      name: (acc.name || acc.email).trim(),
+      email: acc.email.trim().toLowerCase(),
+      type: acc.type,
+      city: "",
+      createdAt: acc.createdAt || "",
+    }));
+    let companies = 0;
+    let candidates = 0;
+    for (const u of mapped) {
+      if (u.type === "company") companies += 1;
+      else candidates += 1;
+    }
+    return {
+      source: "managed",
+      stats: { total: companies + candidates, companies, candidates },
+      users: mapped,
+    };
+  }, [directory, accounts]);
+
+  const filteredDirectoryUsers = useMemo(() => {
+    const base =
+      userFilter === "all"
+        ? effectiveDirectory.users
+        : effectiveDirectory.users.filter((u) => u.type === userFilter);
+    const query = userSearch.trim().toLowerCase();
+    if (!query) return base;
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const scored = base
+      .map((user) => {
+        const nameLower = user.name.toLowerCase();
+        const emailLower = user.email.toLowerCase();
+        const cityLower = user.city.toLowerCase();
+        const typeText = user.type === "company" ? "company employer" : "candidate employee";
+        const haystack = `${nameLower} ${emailLower} ${cityLower} ${typeText}`;
+        if (!tokens.every((tok) => haystack.includes(tok))) return null;
+
+        let score = 3;
+        if (emailLower === query || nameLower === query) score = 0;
+        else if (nameLower.startsWith(query) || emailLower.startsWith(query)) score = 1;
+        else if (
+          nameLower.split(/\s+/).some((word) => word.startsWith(tokens[0])) ||
+          emailLower.split(/[.@_-]/).some((part) => part.startsWith(tokens[0]))
+        ) {
+          score = 2;
+        }
+        return { user, score };
+      })
+      .filter((entry): entry is { user: typeof base[number]; score: number } => entry !== null);
+
+    scored.sort((a, b) => {
+      if (a.score !== b.score) return a.score - b.score;
+      return (b.user.createdAt || "").localeCompare(a.user.createdAt || "");
+    });
+    return scored.map((entry) => entry.user);
+  }, [effectiveDirectory.users, userFilter, userSearch]);
+
+  async function loadUsersDirectory() {
+    setDirectoryLoading(true);
+    setDirectoryError("");
+    try {
+      const result = await fetchPortalUsersDirectory();
+      setDirectory(result);
+    } catch (error) {
+      if (error instanceof ManagementSessionExpiredError) {
+        setAuthenticated(false);
+        setLoginError("Your session expired. Please log in again.");
+        return;
+      }
+      setDirectoryError(
+        error instanceof Error ? error.message : "Could not load portal users directory.",
+      );
+    } finally {
+      setDirectoryLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (authenticated && activeTab === "total-users") {
+      void loadUsersDirectory();
+    }
+  }, [authenticated, activeTab]);
 
   useEffect(() => {
     const onPop = () => setActiveTab(readTabFromSearch());
@@ -585,6 +682,9 @@ export default function ManagementDashboard() {
     setCandidateReport(null);
     setSelectedCompanyEmail("");
     setSelectedCandidateEmail("");
+    setDirectory(null);
+    setUserFilter("all");
+    setUserSearch("");
   }
 
   function resetModalCaptcha() {
@@ -1627,6 +1727,189 @@ export default function ManagementDashboard() {
                   </div>
                 </>
               ) : null}
+            </div>
+          )}
+
+          {activeTab === "total-users" && (
+            <div className="mgmt-section">
+              <header className="mgmt-head">
+                <h2>
+                  Total Users{" "}
+                  <span className="mgmt-total-pill">
+                    {effectiveDirectory.source === "portal"
+                      ? "Live Portal Directory"
+                      : "Managed Accounts"}
+                  </span>
+                </h2>
+                <div className="mgmt-head-actions">
+                  <button
+                    type="button"
+                    className="mgmt-btn-outline"
+                    disabled={directoryLoading}
+                    onClick={() => void loadUsersDirectory()}
+                  >
+                    {directoryLoading ? "Refreshing..." : "Refresh"}
+                  </button>
+                </div>
+              </header>
+
+              {effectiveDirectory.source === "managed" && !directoryLoading && (
+                <div className="mgmt-banner is-info" role="status">
+                  <span>
+                    Showing synced Management Dashboard accounts. Deploy{" "}
+                    <code>npm run deploy:mgmt-users</code> to load all registered HRwala portal
+                    users live.
+                  </span>
+                </div>
+              )}
+
+              {directoryError && (
+                <div className="mgmt-banner is-error" role="alert">
+                  <span>{directoryError}</span>
+                </div>
+              )}
+
+              <div className="mgmt-user-filter-grid" role="tablist" aria-label="Filter users">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={userFilter === "all"}
+                  className={`mgmt-user-filter-card${userFilter === "all" ? " is-active" : ""}`}
+                  onClick={() => setUserFilter("all")}
+                >
+                  <span>Total Users</span>
+                  <strong>{effectiveDirectory.stats.total}</strong>
+                  <small>All registered accounts</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={userFilter === "company"}
+                  className={`mgmt-user-filter-card is-gold${userFilter === "company" ? " is-active" : ""}`}
+                  onClick={() => setUserFilter("company")}
+                >
+                  <span>Companies / Employers</span>
+                  <strong>{effectiveDirectory.stats.companies}</strong>
+                  <small>Click to view all companies</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={userFilter === "candidate"}
+                  className={`mgmt-user-filter-card${userFilter === "candidate" ? " is-active" : ""}`}
+                  onClick={() => setUserFilter("candidate")}
+                >
+                  <span>Candidates</span>
+                  <strong>{effectiveDirectory.stats.candidates}</strong>
+                  <small>Click to view all candidates</small>
+                </button>
+              </div>
+
+              <div className="mgmt-user-search-bar">
+                <div className="mgmt-user-search-input-wrap">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="17"
+                    height="17"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder={
+                      userFilter === "company"
+                        ? "Search company by name or email..."
+                        : userFilter === "candidate"
+                          ? "Search candidate by name or email..."
+                          : "Search by name or email..."
+                    }
+                    aria-label="Search users by name or email"
+                  />
+                  {userSearch && (
+                    <button
+                      type="button"
+                      className="mgmt-user-search-clear"
+                      aria-label="Clear search"
+                      onClick={() => setUserSearch("")}
+                    >
+                      &times;
+                    </button>
+                  )}
+                </div>
+                <span className="mgmt-user-count-pill">
+                  Showing {filteredDirectoryUsers.length} of{" "}
+                  {userFilter === "all"
+                    ? effectiveDirectory.stats.total
+                    : userFilter === "company"
+                      ? effectiveDirectory.stats.companies
+                      : effectiveDirectory.stats.candidates}
+                </span>
+              </div>
+
+              <div className="mgmt-users-col-head" aria-hidden="true">
+                <span>Name</span>
+                <span>Email</span>
+                <span className="is-center">Type</span>
+                <span className="is-right">Registered</span>
+              </div>
+
+              {directoryLoading && !directory ? (
+                <div className="mgmt-empty" role="status">
+                  <h3>Loading users directory...</h3>
+                  <p>Fetching registered companies and candidates.</p>
+                </div>
+              ) : filteredDirectoryUsers.length === 0 ? (
+                <div className="mgmt-empty">
+                  <h3>No matching accounts found</h3>
+                  <p>
+                    {userSearch.trim()
+                      ? `No results matched "${userSearch.trim()}". Try searching with another name or email.`
+                      : userFilter === "company"
+                        ? "No company accounts found."
+                        : userFilter === "candidate"
+                          ? "No candidate accounts found."
+                          : "No registered accounts available yet."}
+                  </p>
+                  {userSearch.trim() && (
+                    <button
+                      type="button"
+                      className="mgmt-btn-outline"
+                      onClick={() => setUserSearch("")}
+                    >
+                      Clear Search
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="mgmt-accounts-table">
+                  {filteredDirectoryUsers.map((user) => (
+                    <article className="mgmt-user-row" key={`${user.type}-${user.id}`}>
+                      <div className="mgmt-account-email">
+                        <strong title={user.name}>{user.name}</strong>
+                        {user.city && <span>{user.city}</span>}
+                      </div>
+                      <div className="mgmt-user-email-cell" title={user.email}>
+                        {user.email}
+                      </div>
+                      <div className="mgmt-account-type-cell">
+                        <span className={`mgmt-type-badge is-${user.type}`}>
+                          {user.type === "company" ? "Company" : "Candidate"}
+                        </span>
+                      </div>
+                      <div className="mgmt-user-date-cell">{formatDate(user.createdAt)}</div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>

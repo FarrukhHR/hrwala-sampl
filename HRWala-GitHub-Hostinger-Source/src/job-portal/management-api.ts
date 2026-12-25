@@ -1219,3 +1219,103 @@ export async function fetchCandidateProgress(
     if (!shared) await client.auth.signOut({ scope: "local" }).catch(() => {});
   }
 }
+
+export type PortalDirectoryUser = {
+  id: string;
+  name: string;
+  email: string;
+  type: ManagedAccountType;
+  city: string;
+  createdAt: string;
+};
+
+export type PortalUsersDirectoryResult = {
+  source: "portal" | "managed";
+  stats: { total: number; companies: number; candidates: number };
+  users: PortalDirectoryUser[];
+};
+
+function buildManagedDirectoryFallback(): PortalUsersDirectoryResult {
+  const users: PortalDirectoryUser[] = readManagedAccounts().map((acc) => ({
+    id: acc.id,
+    name: (acc.name || acc.email).trim(),
+    email: acc.email.trim().toLowerCase(),
+    type: acc.type,
+    city: "",
+    createdAt: acc.createdAt || "",
+  }));
+  let companies = 0;
+  let candidates = 0;
+  for (const user of users) {
+    if (user.type === "company") companies += 1;
+    else candidates += 1;
+  }
+  return {
+    source: "managed",
+    stats: { total: companies + candidates, companies, candidates },
+    users,
+  };
+}
+
+export async function fetchPortalUsersDirectory(): Promise<PortalUsersDirectoryResult> {
+  const token = readManagementSessionToken();
+  if (token && !token.startsWith("local-offline-")) {
+    try {
+      const response = await fetch(`${supabaseUrl}/functions/v1/management-users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: supabaseKey,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: "list" }),
+      });
+      if (response.status === 401) {
+        setManagementSession(false);
+        throw new ManagementSessionExpiredError();
+      }
+      if (response.ok) {
+        const data = (await response.json().catch(() => null)) as {
+          ok?: boolean;
+          stats?: { total?: number; companies?: number; candidates?: number };
+          users?: PortalDirectoryUser[];
+        } | null;
+        if (data?.ok && Array.isArray(data.users)) {
+          const cleanUsers: PortalDirectoryUser[] = data.users
+            .filter(
+              (u): u is PortalDirectoryUser =>
+                Boolean(u && typeof u.email === "string" && (u.type === "company" || u.type === "candidate")),
+            )
+            .map((u) => ({
+              id: String(u.id || u.email),
+              name: String(u.name || u.email).trim() || u.email,
+              email: u.email.trim().toLowerCase(),
+              type: u.type,
+              city: String(u.city || "").trim(),
+              createdAt: String(u.createdAt || ""),
+            }));
+          let companies = 0;
+          let candidates = 0;
+          for (const u of cleanUsers) {
+            if (u.type === "company") companies += 1;
+            else candidates += 1;
+          }
+          return {
+            source: "portal",
+            stats: {
+              total: typeof data.stats?.total === "number" ? data.stats.total : companies + candidates,
+              companies: typeof data.stats?.companies === "number" ? data.stats.companies : companies,
+              candidates:
+                typeof data.stats?.candidates === "number" ? data.stats.candidates : candidates,
+            },
+            users: cleanUsers,
+          };
+        }
+      }
+    } catch (err) {
+      if (err instanceof ManagementSessionExpiredError) throw err;
+      // Fall back to locally synced managed accounts if Edge Function is not deployed or offline.
+    }
+  }
+  return buildManagedDirectoryFallback();
+}

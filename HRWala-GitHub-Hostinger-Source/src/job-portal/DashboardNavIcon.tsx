@@ -145,6 +145,15 @@ export default function DashboardNavIcon({ item }: { item: string }) {
           <circle cx="19" cy="7" r="1.5" />
         </svg>
       );
+    case "Total Users":
+      return (
+        <svg {...props}>
+          <circle cx="8.5" cy="8" r="3" />
+          <path d="M2.5 19a6 6 0 0 1 12 0" />
+          <circle cx="17" cy="8.5" r="2.5" />
+          <path d="M16 14.2a4.8 4.8 0 0 1 5.5 4.8" />
+        </svg>
+      );
     default:
       return (
         <svg {...props}>

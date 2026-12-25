@@ -3389,7 +3389,8 @@
   .jp-page > main > .jp-hero {
     min-height: calc(586px * var(--jp-hero-scale, 1) * 0.9);
     height: calc(586px * var(--jp-hero-scale, 1) * 0.9);
-    padding: calc(84px * var(--jp-hero-scale, 1) * 0.9) 30px calc(70px * var(--jp-hero-scale, 1) * 0.9) 46px;
+    padding: calc(84px * var(--jp-hero-scale, 1) * 0.9) 30px
+      calc(70px * var(--jp-hero-scale, 1) * 0.9) 46px;
   }
   .jp-page > main > .jp-hero .jp-hero-copy {
     zoom: calc(var(--jp-hero-scale, 1) * 0.9 * 1.06);
@@ -4544,9 +4545,15 @@
   border-color: var(--jp-blue);
 }
 @media (max-width: 767px) {
-  .jp-page .jp-browse-layout > .jp-employers { padding: 16px; }
-  .jp-page .jp-employers-head .jp-browse-panel-title { font-size: 24px; }
-  .jp-page .jp-employers .jp-employer-grid { flex: none; }
+  .jp-page .jp-browse-layout > .jp-employers {
+    padding: 16px;
+  }
+  .jp-page .jp-employers-head .jp-browse-panel-title {
+    font-size: 24px;
+  }
+  .jp-page .jp-employers .jp-employer-grid {
+    flex: none;
+  }
   .jp-page .jp-employers-head {
     margin-bottom: 14px;
   }
@@ -4572,7 +4579,14 @@
 }
 
 /* Opacity fades keep the document geometry and scroll anchor unchanged. */
-@keyframes jp-panel-batch-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jp-panel-batch-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .jp-page .jp-job-fade-stage,
 .jp-page .jp-browse-fade-stage {
   opacity: 1;
@@ -4581,8 +4595,13 @@
   transition: opacity 450ms ease-in-out;
 }
 .jp-page .jp-job-fade-stage.is-fading-out,
-.jp-page .jp-browse-fade-stage.is-fading-out { opacity: 0; pointer-events: none; }
-.jp-page .jp-job-fade-stage.is-fading-in { animation: jp-panel-batch-fade-in 450ms ease-in-out both; }
+.jp-page .jp-browse-fade-stage.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.jp-page .jp-job-fade-stage.is-fading-in {
+  animation: jp-panel-batch-fade-in 450ms ease-in-out both;
+}
 
 /* Slightly more compact Top Jobs & Featured Jobs cards (2 per row, exact same card layout) */
 .jp-page #jp-top-jobs .jp-job-grid,
@@ -4600,7 +4619,10 @@
 .jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-card {
   border-radius: 12px;
 }
-.jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-card a.public-job-main {
+.jp-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-card
+  a.public-job-main {
   padding: 12px 14px 11px;
 }
 .jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-head h3 {
@@ -4619,7 +4641,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-main .public-job-salary {
+.jp-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-main
+  .public-job-salary {
   margin: 7px 0 9px;
   font-size: 11.5px;
   line-height: 1.3;
@@ -4649,7 +4674,10 @@
   width: 36px;
   height: 44px;
 }
-.jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-card.is-featured .public-job-summary-row {
+.jp-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-card.is-featured
+  .public-job-summary-row {
   padding-right: 40px;
 }
 .jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-share {
@@ -4725,14 +4753,20 @@
   flex-wrap: nowrap;
   width: 100%;
 }
-.jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-main .public-job-location {
+.jp-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-main
+  .public-job-location {
   flex: 0 1 auto;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.jp-page :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid) .public-job-main .public-job-type {
+.jp-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-main
+  .public-job-type {
   flex: 0 0 auto;
 }
 
@@ -4753,25 +4787,58 @@
 }
 
 /* Reserve the same card slots through every batch and background refresh. */
-.jp-home-page .jp-job-panels .jp-job-grid { grid-auto-rows: 146px; min-height: 466px; align-content: start; }
-.jp-home-page .jp-results[data-filtered="true"] .jp-job-panels .jp-job-grid { min-height: 0; }
-.jp-home-page .jp-job-panels .public-job-card { height: 100%; align-self: stretch; }
-.jp-home-page .jp-home-candidate-list { grid-auto-rows: 150px; min-height: 478px; align-content: start; }
-.jp-home-page .jp-home-candidate-empty { align-self: start; }
-.jp-home-page .jp-home-job-collection-grid .public-job-card { height: auto; }
+.jp-home-page .jp-job-panels .jp-job-grid {
+  grid-auto-rows: 146px;
+  min-height: 466px;
+  align-content: start;
+}
+.jp-home-page .jp-results[data-filtered="true"] .jp-job-panels .jp-job-grid {
+  min-height: 0;
+}
+.jp-home-page .jp-job-panels .public-job-card {
+  height: 100%;
+  align-self: stretch;
+}
+.jp-home-page .jp-home-candidate-list {
+  grid-auto-rows: 150px;
+  min-height: 478px;
+  align-content: start;
+}
+.jp-home-page .jp-home-candidate-empty {
+  align-self: start;
+}
+.jp-home-page .jp-home-job-collection-grid .public-job-card {
+  height: auto;
+}
 .jp-page.jp-home-page .jp-job-panel > .jp-view-all,
 .jp-page.jp-home-page .jp-home-candidate-panel > .jp-view-all {
   margin-top: auto;
   padding-top: 16px !important;
 }
-.jp-home-page .jp-browse-options { grid-auto-rows: 52px; min-height: 244px; align-content: start; }
-.jp-page.jp-home-page .jp-employers .jp-employer-set { transform: none; transition: opacity 450ms ease-in-out, visibility 450ms; }
-.jp-page.jp-home-page .jp-employers .jp-employer-set.is-active { transform: none; }
+.jp-home-page .jp-browse-options {
+  grid-auto-rows: 52px;
+  min-height: 244px;
+  align-content: start;
+}
+.jp-page.jp-home-page .jp-employers .jp-employer-set {
+  transform: none;
+  transition:
+    opacity 450ms ease-in-out,
+    visibility 450ms;
+}
+.jp-page.jp-home-page .jp-employers .jp-employer-set.is-active {
+  transform: none;
+}
 @media (max-width: 480px) {
-  .jp-home-page .jp-job-panels .jp-job-grid { min-height: 946px; }
+  .jp-home-page .jp-job-panels .jp-job-grid {
+    min-height: 946px;
+  }
 }
 @media (max-width: 400px) {
-  .jp-home-page .jp-home-candidate-list { grid-auto-rows: 150px; min-height: 478px; }
+  .jp-home-page .jp-home-candidate-list {
+    grid-auto-rows: 150px;
+    min-height: 478px;
+  }
 }
 @media (min-width: 1024px) {
   .jp-home-page {
@@ -4779,31 +4846,86 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jp-home-page .jp-browse-fade-stage { transition: none; }
+  .jp-home-page .jp-browse-fade-stage {
+    transition: none;
+  }
 }
 
 /* Match the prerender viewport scale through the client handoff. */
 @media (min-width: 768px) {
-  .jp-home-page { zoom: calc(100vw / 1440px) !important; }
+  .jp-home-page {
+    zoom: calc(100vw / 1440px) !important;
+  }
 }
 
-
 /* Only individual cards turn; panel backgrounds, headings and controls stay stationary. */
-.jp-home-page .jp-card-flip { display: grid; min-width: 0; min-height: 0; perspective: 1200px; overflow-anchor: none; }
-.jp-home-page .jp-card-flip-inner { display: grid; min-width: 0; min-height: 0; transform-style: preserve-3d; transition: transform 800ms cubic-bezier(.45,0,.2,1); }
-.jp-home-page .jp-card-flip-inner.is-flipped { transform: rotateY(180deg); }
-.jp-home-page .jp-card-flip-face { grid-area: 1 / 1; display: grid; min-width: 0; min-height: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.jp-home-page .jp-card-flip-face-0 { transform: rotateY(0); }
-.jp-home-page .jp-card-flip-face-1 { transform: rotateY(180deg); }
-.jp-home-page .jp-card-flip-face[aria-hidden="true"] { pointer-events: none; }
-.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 1) { --browse-tile-color:#1556b8; --browse-tile-hover:#10418d; }
-.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 2) { --browse-tile-color:#078294; --browse-tile-hover:#066b7a; }
-.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 3) { --browse-tile-color:#7652b3; --browse-tile-hover:#614398; }
-.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 4) { --browse-tile-color:#486780; --browse-tile-hover:#3a5368; }
-.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 5) { --browse-tile-color:#267953; --browse-tile-hover:#1d6142; }
-.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n) { --browse-tile-color:#a74466; --browse-tile-hover:#8c3755; }
-.jp-page .jp-browse-categories .jp-browse-options .jp-card-flip a { --browse-tile-color:inherit; --browse-tile-hover:inherit; }
-@media (prefers-reduced-motion: reduce) { .jp-home-page .jp-card-flip-inner { transition:none; } }
+.jp-home-page .jp-card-flip {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  perspective: 1200px;
+  overflow-anchor: none;
+}
+.jp-home-page .jp-card-flip-inner {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  transform-style: preserve-3d;
+  transition: transform 800ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.jp-home-page .jp-card-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.jp-home-page .jp-card-flip-face {
+  grid-area: 1 / 1;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.jp-home-page .jp-card-flip-face-0 {
+  transform: rotateY(0);
+}
+.jp-home-page .jp-card-flip-face-1 {
+  transform: rotateY(180deg);
+}
+.jp-home-page .jp-card-flip-face[aria-hidden="true"] {
+  pointer-events: none;
+}
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 1) {
+  --browse-tile-color: #1556b8;
+  --browse-tile-hover: #10418d;
+}
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 2) {
+  --browse-tile-color: #078294;
+  --browse-tile-hover: #066b7a;
+}
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 3) {
+  --browse-tile-color: #7652b3;
+  --browse-tile-hover: #614398;
+}
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 4) {
+  --browse-tile-color: #486780;
+  --browse-tile-hover: #3a5368;
+}
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n + 5) {
+  --browse-tile-color: #267953;
+  --browse-tile-hover: #1d6142;
+}
+.jp-home-page .jp-browse-options > .jp-card-flip:nth-child(6n) {
+  --browse-tile-color: #a74466;
+  --browse-tile-hover: #8c3755;
+}
+.jp-page .jp-browse-categories .jp-browse-options .jp-card-flip a {
+  --browse-tile-color: inherit;
+  --browse-tile-hover: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jp-home-page .jp-card-flip-inner {
+    transition: none;
+  }
+}
 
 /* Every row grows to its tallest card, keeping the visible gaps equal. */
 .jp-page.jp-home-page .jp-job-panels .jp-job-grid,
@@ -4818,4 +4940,119 @@
 .jp-page.jp-home-page .jp-card-flip-face > :is(.public-job-card, .employee-card) {
   height: 100%;
   align-self: stretch;
+}
+
+/* Equal compact three-card rows across all homepage job collections. */
+.jp-page.jp-home-page #jp-top-jobs .jp-job-grid,
+.jp-page.jp-home-page #jp-featured-jobs .jp-job-grid,
+.jp-page.jp-home-page .jp-home-candidate-list.jp-home-job-collection-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 136px;
+  min-height: 0;
+  gap: 12px;
+  align-content: start;
+}
+.jp-page.jp-home-page .jp-home-job-collection-panel {
+  min-height: 0;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-card {
+  height: 100%;
+  min-height: 0;
+  border-radius: 11px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  a.public-job-main {
+  padding: 10px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-summary-row {
+  display: block;
+  padding-right: 0;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-head {
+  padding-right: 0;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .is-featured
+  .public-job-head {
+  padding-right: 26px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-head
+  h3 {
+  font-size: 13px;
+  line-height: 1.25;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-head
+  p {
+  font-size: 10.5px;
+  margin-top: 3px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-main
+  .public-job-salary {
+  font-size: 10.5px;
+  line-height: 1.3;
+  margin: 6px 0;
+  padding-right: 20px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-meta {
+  padding-top: 7px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-main
+  :is(.public-job-location, .public-job-type) {
+  padding: 3px 5px;
+  font-size: 9px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-share {
+  right: 6px;
+  bottom: 38px;
+  width: 23px;
+  height: 23px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-job-share
+  svg {
+  width: 14px;
+  height: 14px;
+}
+.jp-page.jp-home-page
+  :is(#jp-top-jobs, #jp-featured-jobs, .jp-home-job-collection-grid)
+  .public-featured-badge {
+  width: 27px;
+  height: 34px;
+  top: 7px;
+  right: 6px;
+}
+@media (max-width: 767px) {
+  .jp-page.jp-home-page #jp-top-jobs .jp-job-grid,
+  .jp-page.jp-home-page #jp-featured-jobs .jp-job-grid,
+  .jp-page.jp-home-page .jp-home-candidate-list.jp-home-job-collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .jp-page.jp-home-page #jp-top-jobs .jp-job-grid,
+  .jp-page.jp-home-page #jp-featured-jobs .jp-job-grid,
+  .jp-page.jp-home-page .jp-home-candidate-list.jp-home-job-collection-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

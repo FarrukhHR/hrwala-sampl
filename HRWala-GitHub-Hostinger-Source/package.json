@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "deploy:admin": "npx --yes supabase functions deploy admin-control --project-ref tuoefnaaroqhguyuwson --use-api",
+    "deploy:mgmt-users": "npx --yes supabase functions deploy management-users --project-ref tuoefnaaroqhguyuwson --use-api --no-verify-jwt",
     "check:admin:live": "node scripts/check-admin-deployment.mjs",
     "check:admin": "tsc -p supabase/functions/admin-control/tsconfig.json && node scripts/check-platform-admin.mjs",
     "check:cv": "node scripts/check-cv-autofill.mjs",
