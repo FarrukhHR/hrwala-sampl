@@ -8,3 +8,16 @@ entrypoint = "./functions/admin-control/index.ts"
 [functions.account-control]
 verify_jwt = false
 entrypoint = "./functions/account-control/index.ts"
+
+# Login-protected RAG chatbot; handler also verifies Bearer JWT via auth.getUser(token).
+[functions.ai-chat]
+verify_jwt = true
+entrypoint = "./functions/ai-chat/index.ts"
+
+# Public AI job search endpoint.
+# TODO: Add server-side CAPTCHA verification (Turnstile config in .env.captcha.example;
+# no shared Edge Function CAPTCHA helper exists in supabase/functions/_shared/ yet)
+# and per-IP/per-user rate limiting before opening this endpoint to anonymous traffic.
+[functions.ai-search]
+verify_jwt = false
+entrypoint = "./functions/ai-search/index.ts"
