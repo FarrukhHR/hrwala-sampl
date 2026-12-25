@@ -109,6 +109,7 @@ Deno.serve(async (req) => {
       createdAt: string;
     }> = [];
 
+    let rpcFailed = false;
     for (let offset = 0; offset < MAX_USERS; offset += 100) {
       const { data, error } = await service.rpc("hrwala_admin_user_page", {
         search_text: "",
@@ -117,10 +118,9 @@ Deno.serve(async (req) => {
         page_size: 100,
       });
       if (error) {
-        return reply(
-          { ok: false, error: "Could not load portal user directory from database." },
-          503,
-        );
+        rpcFailed = true;
+        collected.length = 0;
+        break;
       }
       const rows = Array.isArray(data?.users) ? data.users : [];
       for (const row of rows) {
@@ -138,6 +138,74 @@ Deno.serve(async (req) => {
         });
       }
       if (rows.length < 100) break;
+    }
+
+    if (rpcFailed) {
+      const [empRes, candRes] = await Promise.all([
+        service.from("hrwala_employer_profiles").select("id, payload"),
+        service.from("hrwala_candidate_profiles").select("id, payload"),
+      ]);
+      const empMap = new Map<string, Record<string, unknown>>();
+      const candMap = new Map<string, Record<string, unknown>>();
+      for (const row of empRes.data || []) {
+        empMap.set(String(row.id), (row.payload || {}) as Record<string, unknown>);
+      }
+      for (const row of candRes.data || []) {
+        candMap.set(String(row.id), (row.payload || {}) as Record<string, unknown>);
+      }
+
+      const excludedEmails = new Set(["adminhrwala@gmail.com", MANAGER_EMAIL]);
+      for (let page = 1; page <= 5; page += 1) {
+        const { data: listData, error: listError } = await service.auth.admin.listUsers({
+          page,
+          perPage: 1000,
+        });
+        if (listError) {
+          return reply(
+            { ok: false, error: "Could not load portal user directory from database." },
+            503,
+          );
+        }
+        const users = listData?.users || [];
+        for (const u of users) {
+          if ((u as { deleted_at?: string | null }).deleted_at) continue;
+          const email = String(u.email || "").trim().toLowerCase();
+          if (!email || excludedEmails.has(email)) continue;
+
+          const emp = empMap.get(u.id);
+          const cand = candMap.get(u.id);
+          const meta = (u.user_metadata || {}) as Record<string, unknown>;
+          const metaRole = String(meta.portal_role || "");
+
+          let role: "employer" | "candidate" | "" = "";
+          if (emp && !cand) role = "employer";
+          else if (cand && !emp) role = "candidate";
+          else if (metaRole === "employer" || metaRole === "candidate") role = metaRole;
+          else if (emp) role = "employer";
+          else if (cand) role = "candidate";
+          if (!role) continue;
+
+          const name =
+            role === "employer"
+              ? String(emp?.companyName || meta.company_name || meta.full_name || email).trim()
+              : String(cand?.fullName || meta.full_name || meta.name || email).trim();
+          const city = String(
+            role === "employer" ? emp?.city || "" : cand?.city || "",
+          ).trim();
+
+          collected.push({
+            id: u.id,
+            name: name || email,
+            email,
+            type: role === "employer" ? "company" : "candidate",
+            city,
+            createdAt: String(u.created_at || ""),
+          });
+        }
+        if (users.length < 1000) break;
+      }
+
+      collected.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     }
 
     let companies = 0;
