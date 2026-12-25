@@ -5056,3 +5056,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Give the full search prompt room without clipping the company label. */
+@media (min-width: 768px) {
+  .jp-page .jp-hero .jp-search {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) 140px;
+    gap: 8px;
+  }
+}
+.jp-page .jp-hero .jp-search > input {
+  min-width: 0;
+  padding-inline: 8px;
+}
+.jp-page .jp-hero .jp-search > input::placeholder {
+  font-size: 14px;
+}
