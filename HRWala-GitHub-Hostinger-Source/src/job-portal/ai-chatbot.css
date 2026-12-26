@@ -476,21 +476,21 @@
 /* Roomi AI — executive HRwala theme (royal blue, gold ring, soft-blue surface). */
 @font-face {
   font-family: RoomiPoppins;
-  src: url('/assets/portal-account/poppins-regular.ttf') format('truetype');
+  src: url("/assets/portal-account/poppins-regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: RoomiPoppins;
-  src: url('/assets/portal-account/poppins-semibold.ttf') format('truetype');
+  src: url("/assets/portal-account/poppins-semibold.ttf") format("truetype");
   font-style: normal;
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: RoomiPoppins;
-  src: url('/assets/portal-account/poppins-bold.ttf') format('truetype');
+  src: url("/assets/portal-account/poppins-bold.ttf") format("truetype");
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -903,4 +903,54 @@
   color: #5b6f8c;
   font-size: 12px;
   font-weight: 400;
+}
+
+/* Clean blue header and a welcome screen that fits before the chat begins. */
+.hrwala-ai-widget .hrwala-ai-chat header {
+  border-bottom: 0;
+  padding: 12px 15px;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.hrwala-ai-widget .hrwala-ai-messages {
+  padding: 14px 15px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.hrwala-ai-widget .roomi-welcome {
+  padding: 0;
+}
+.hrwala-ai-widget .roomi-welcome h3 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.hrwala-ai-widget .roomi-welcome p {
+  margin: 0 0 14px;
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.hrwala-ai-widget .roomi-prompts {
+  gap: 7px;
+}
+.hrwala-ai-widget .roomi-prompts button {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.hrwala-ai-widget .roomi-prompts button span {
+  width: 21px;
+  height: 21px;
+  flex-basis: 21px;
+}
+.roomi-signin-note {
+  margin: 0 0 10px;
+  color: #7386a1;
+  font-size: 10px;
 }

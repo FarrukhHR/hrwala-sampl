@@ -172,6 +172,9 @@ try {
   await sleep(400);
   assert.equal(await evaluate('!!document.querySelector(".roomi-history-loading")'), false);
   assert(await evaluate('!!document.querySelector(".roomi-welcome")'));
+  assert(await evaluate('(() => { const area=document.querySelector(".hrwala-ai-messages"); return area.scrollHeight <= area.clientHeight + 1; })()'), "Welcome suggestions should fit without scrolling");
+  assert.equal(await evaluate('!!document.querySelector(".roomi-ai-badge, .hrwala-ai-guest-note")'), false);
+
   assert.equal(await evaluate('document.querySelector(".roomi-header-identity small").textContent'), "Online");
   assert.equal(await evaluate('document.querySelector(".roomi-header-mark img").getAttribute("src")'), "/images/roomi-profile.png");
   assert.equal(

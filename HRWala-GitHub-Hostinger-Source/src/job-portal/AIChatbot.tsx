@@ -204,13 +204,8 @@ export default function AIChatbot() {
                 <img src="/images/roomi-profile.png" alt="" />
               </span>
               <div className="roomi-header-identity">
-                <strong>
-                  Roomi <span className="roomi-ai-badge">AI</span>
-                </strong>
-                <small>
-                  <span className="roomi-online-dot" aria-hidden="true" />
-                  Online &middot; HRwala Assistant
-                </small>
+                <strong>Roomi</strong>
+                <small>Online</small>
               </div>
             </div>
             <button type="button" aria-label="Close Roomi" onClick={closeChat}>
@@ -224,23 +219,16 @@ export default function AIChatbot() {
               </div>
             ) : (
               <>
-                {!userId && (
-                  <p className="hrwala-ai-guest-note">
-                    {guestExhausted ? (
-                      <>
-                        <a href="/login">Sign in</a> to continue. Your 4 free messages are used.
-                      </>
-                    ) : (
-                      <>
-                        {4 - guestUsed} free messages remaining.{" "}
-                        <a href="/login">Sign in for more</a>
-                      </>
-                    )}
+                {guestExhausted && (
+                  <p className="roomi-signin-note">
+                    <a href="/login">Sign in to continue chatting</a>
                   </p>
                 )}
                 {messages.length === 0 && (
                   <div className="roomi-welcome">
-                    <h3>Hi, I&#39;m <span>Roomi</span>.</h3>
+                    <h3>
+                      Hi, I&#39;m <span>Roomi</span>.
+                    </h3>
                     <p>Your next opportunity starts with a conversation.</p>
                     <div className="roomi-prompts">
                       {[
