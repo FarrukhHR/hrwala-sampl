@@ -5061,7 +5061,7 @@
 @media (min-width: 768px) {
   .jp-page .jp-hero .jp-search {
     grid-template-columns: minmax(0, 1fr) 205px 140px;
-    width: 820px;
+    width: 702px;
     max-width: 100%;
     box-sizing: border-box;
     gap: 8px;
@@ -5087,5 +5087,11 @@
     padding-inline: 12px;
     white-space: nowrap;
     box-sizing: border-box;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .jp-page .jp-hero .jp-search {
+    width: 650px;
   }
 }
