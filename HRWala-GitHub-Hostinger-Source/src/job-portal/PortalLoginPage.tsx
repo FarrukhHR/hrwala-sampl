@@ -100,6 +100,8 @@ export default function PortalLoginPage({
   const [cvScanNotice, setCvScanNotice] = useState("");
   const cvReadVersion = useRef(0);
   const cvAutofill = useRef<CvDraft>({});
+  const cvAiRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => cvAiRequest.current?.abort(), []);
   const [cvError, setCvError] = useState(false);
   const [message, setMessage] = useState(() =>
     typeof window !== "undefined" &&
@@ -356,6 +358,7 @@ export default function PortalLoginPage({
     setLoginPassword("");
     setCvFile(null);
     cvReadVersion.current += 1;
+    cvAiRequest.current?.abort();
     cvAutofill.current = {};
     setCvReading(false);
     setCvError(false);
@@ -368,6 +371,9 @@ export default function PortalLoginPage({
   async function handleCvChange(file?: File) {
     if (!file) return;
     const version = ++cvReadVersion.current;
+    cvAiRequest.current?.abort();
+    const aiController = new AbortController();
+    cvAiRequest.current = aiController;
     cvAutofill.current = {};
     setCvReading(false);
     setCvError(false);
@@ -406,7 +412,17 @@ export default function PortalLoginPage({
           throw new Error(
             "This CV has no readable text. Please upload a text-based PDF or DOCX CV.",
           );
-        const extracted = parseCvText(text, profileCities, true);
+        let extracted = parseCvText(text, profileCities, true);
+        setCvScanNotice("Checking your CV fields with AI...");
+        const { refineCvWithAI } = await import("./cv-ai");
+        const refined = await refineCvWithAI(text, extracted, aiController.signal);
+        if (version !== cvReadVersion.current) return {};
+        extracted = refined.draft;
+        setCvScanNotice(
+          refined.enhanced
+            ? "AI-assisted scan complete. Review your details."
+            : "Standard scan complete. AI check unavailable; review your details.",
+        );
         const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
         if (sections.length) extracted.cvSections = JSON.stringify(sections);
         if (!Object.keys(extracted).length)
@@ -420,7 +436,7 @@ export default function PortalLoginPage({
       const extracted = await scan();
       if (version !== cvReadVersion.current) return;
       cvAutofill.current = { ...extracted, cvFetched: "true" };
-      setCvScanNotice("Scan complete");
+      // Keep the completion notice that identifies AI-assisted or standard scanning.
     } catch (error) {
       if (version === cvReadVersion.current) {
         cvAutofill.current = {};
@@ -702,6 +718,12 @@ export default function PortalLoginPage({
                       </>
                     )}
                   </label>
+                )}
+                {!employer && (
+                  <p className="portal-cv-ai-note">
+                    CV text is processed with AI to help autofill your profile. Please review all
+                    details before saving.
+                  </p>
                 )}
                 {!employer && cvFile && cvError && !cvReading && (
                   <button

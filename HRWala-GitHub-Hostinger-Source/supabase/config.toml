@@ -18,3 +18,8 @@ entrypoint = "./functions/ai-chat/index.ts"
 [functions.ai-search]
 verify_jwt = false
 entrypoint = "./functions/ai-search/index.ts"
+
+# Pre-signup CV extraction; server enforces a separate per-IP scan quota.
+[functions.ai-cv-extract]
+verify_jwt = false
+entrypoint = "./functions/ai-cv-extract/index.ts"

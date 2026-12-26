@@ -35,6 +35,12 @@ ErrorDocument 404 /404.html
   RewriteBase /
 
   # Job-specific previews for existing query-string share links.
+  RewriteCond %{QUERY_STRING} (^|&)job=d84b91c1-2a72-4341-944a-52814bea280d(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d/?$ [NC]
+  RewriteRule ^jobs/[^/]+--d84b91c1-2a72-4341-944a-52814bea280d/?$ /jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d [R=302,L,NE,QSD]
+
   RewriteCond %{QUERY_STRING} (^|&)job=e0b039d1-a670-4396-bb49-9aee5d02a2f1(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/assistant-manager-finance-fp-a-hoteliers-of-pakistan-islamabad--e0b039d1-a670-4396-bb49-9aee5d02a2f1 [R=302,L,NE,QSD]
 
@@ -245,24 +251,6 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_URI} !^/jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599/?$ [NC]
   RewriteRule ^jobs/[^/]+--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599/?$ /jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599 [R=302,L,NE,QSD]
 
-  RewriteCond %{QUERY_STRING} (^|&)job=e55bc993-4f25-4943-bcf3-1ddb1fc56612(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/chief-financial-officer-howdy-group-pakistan-lahore--e55bc993-4f25-4943-bcf3-1ddb1fc56612 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/chief-financial-officer-howdy-group-pakistan-lahore--e55bc993-4f25-4943-bcf3-1ddb1fc56612/?$ [NC]
-  RewriteRule ^jobs/[^/]+--e55bc993-4f25-4943-bcf3-1ddb1fc56612/?$ /jobs/chief-financial-officer-howdy-group-pakistan-lahore--e55bc993-4f25-4943-bcf3-1ddb1fc56612 [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=65acaaa9-0da3-486a-9a0c-1c2cee1f75fa(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/head-of-marketing-howdy-group-pakistan-lahore--65acaaa9-0da3-486a-9a0c-1c2cee1f75fa [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/head-of-marketing-howdy-group-pakistan-lahore--65acaaa9-0da3-486a-9a0c-1c2cee1f75fa/?$ [NC]
-  RewriteRule ^jobs/[^/]+--65acaaa9-0da3-486a-9a0c-1c2cee1f75fa/?$ /jobs/head-of-marketing-howdy-group-pakistan-lahore--65acaaa9-0da3-486a-9a0c-1c2cee1f75fa [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=8e7fb12a-ed03-4e3f-8447-fb0a5271d03d(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/catering-manager-howdy-group-pakistan-lahore--8e7fb12a-ed03-4e3f-8447-fb0a5271d03d [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/catering-manager-howdy-group-pakistan-lahore--8e7fb12a-ed03-4e3f-8447-fb0a5271d03d/?$ [NC]
-  RewriteRule ^jobs/[^/]+--8e7fb12a-ed03-4e3f-8447-fb0a5271d03d/?$ /jobs/catering-manager-howdy-group-pakistan-lahore--8e7fb12a-ed03-4e3f-8447-fb0a5271d03d [R=302,L,NE,QSD]
-
   RewriteCond %{QUERY_STRING} (^|&)job=ff8b8929-2a0a-4ef2-99f7-725b77edf585(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/chief-security-officer-khoj-resorts-allana-hub--ff8b8929-2a0a-4ef2-99f7-725b77edf585 [R=302,L,NE,QSD]
 
@@ -316,12 +304,6 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{REQUEST_URI} !^/jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0/?$ [NC]
   RewriteRule ^jobs/[^/]+--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0/?$ /jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0 [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=278cd520-7617-4c1e-948e-d5ce0043d448(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448/?$ [NC]
-  RewriteRule ^jobs/[^/]+--278cd520-7617-4c1e-948e-d5ce0043d448/?$ /jobs/assistant-director-sales-hrwala-islamabad--278cd520-7617-4c1e-948e-d5ce0043d448 [R=302,L,NE,QSD]
 
   RewriteCond %{QUERY_STRING} (^|&)job=710c9843-492d-4063-8301-9b28ed8e5f0f(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f [R=302,L,NE,QSD]

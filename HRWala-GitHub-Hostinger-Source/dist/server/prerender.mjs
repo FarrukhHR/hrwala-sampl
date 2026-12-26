@@ -1,20 +1,10 @@
+import { t as __exportAll } from "./assets/rolldown-runtime-D3KUYPsf.js";
 import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@supabase/supabase-js";
 import { Children, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { renderToString } from "react-dom/server";
-// \0rolldown/runtime.js
-var __defProp = Object.defineProperty;
-var __exportAll = (all, flags) => {
-	let target = Object.setPrototypeOf({}, null);
-	for (var name in all) __defProp(target, name, {
-		get: all[name],
-		enumerable: true
-	});
-	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
-	return flags & 2 ? target : Object.preventExtensions(target);
-};
 // src/job-portal/shared-read.ts
 var reads = /* @__PURE__ */ new Map();
 /** Deduplicate concurrent reads; only public callers opt into short-lived caching. */
@@ -14884,6 +14874,8 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	const [cvScanNotice, setCvScanNotice] = useState("");
 	const cvReadVersion = useRef(0);
 	const cvAutofill = useRef({});
+	const cvAiRequest = useRef(null);
+	useEffect(() => () => cvAiRequest.current?.abort(), []);
 	const [cvError, setCvError] = useState(false);
 	const [message, setMessage] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("password") === "updated" ? "Password updated. Please log in with your new password." : "");
 	const [busy, setBusy] = useState(false);
@@ -15066,6 +15058,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 		setLoginPassword("");
 		setCvFile(null);
 		cvReadVersion.current += 1;
+		cvAiRequest.current?.abort();
 		cvAutofill.current = {};
 		setCvReading(false);
 		setCvError(false);
@@ -15080,6 +15073,9 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 	async function handleCvChange(file) {
 		if (!file) return;
 		const version = ++cvReadVersion.current;
+		cvAiRequest.current?.abort();
+		const aiController = new AbortController();
+		cvAiRequest.current = aiController;
 		cvAutofill.current = {};
 		setCvReading(false);
 		setCvError(false);
@@ -15098,7 +15094,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				const [text, [{ parseCvText }, { applyExecutiveProfile }, { extractCvSections }, { profileCities }]] = await Promise.all([readCvText(file, (message) => {
 					if (version === cvReadVersion.current) setCvScanNotice(message);
 				}), Promise.all([
-					import("./assets/cv-profile-parser-BmS-94IZ.js"),
+					import("./assets/cv-profile-parser-C5T_q07F.js").then((n) => n.t),
 					import("./assets/cv-executive-profile-Dbyt3zEQ.js"),
 					import("./assets/cv-extra-sections-D24-STuV.js"),
 					Promise.resolve().then(() => personal_details_exports)
@@ -15107,7 +15103,13 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				setCvScanNotice("Matching your profile fields...");
 				await new Promise((resolve) => window.setTimeout(resolve, 0));
 				if (text.trim().length < 20) throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
-				const extracted = parseCvText(text, profileCities, true);
+				let extracted = parseCvText(text, profileCities, true);
+				setCvScanNotice("Checking your CV fields with AI...");
+				const { refineCvWithAI } = await import("./assets/cv-ai-f2H6Fuk1.js");
+				const refined = await refineCvWithAI(text, extracted, aiController.signal);
+				if (version !== cvReadVersion.current) return {};
+				extracted = refined.draft;
+				setCvScanNotice(refined.enhanced ? "AI-assisted scan complete. Review your details." : "Standard scan complete. AI check unavailable; review your details.");
 				const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
 				if (sections.length) extracted.cvSections = JSON.stringify(sections);
 				if (!Object.keys(extracted).length) throw new Error("No profile information could be identified in this CV. Please choose a readable CV with clear section headings.");
@@ -15119,7 +15121,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				...extracted,
 				cvFetched: "true"
 			};
-			setCvScanNotice("Scan complete");
 		} catch (error) {
 			if (version === cvReadVersion.current) {
 				cvAutofill.current = {};
@@ -15205,7 +15206,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 				if (cvFile) try {
 					await saveCandidateCvs(email, [cvFile]);
 				} catch {}
-				const { mergeCvDraft } = await import("./assets/cv-profile-parser-BmS-94IZ.js");
+				const { mergeCvDraft } = await import("./assets/cv-profile-parser-C5T_q07F.js").then((n) => n.t);
 				localStorage.setItem("hrwala-candidate-draft", JSON.stringify({
 					...mergeCvDraft({
 						fullName,
@@ -15357,6 +15358,10 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 											})] }),
 											/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
 										] })]
+									}),
+									!employer && /* @__PURE__ */ jsx("p", {
+										className: "portal-cv-ai-note",
+										children: "CV text is processed with AI to help autofill your profile. Please review all details before saving."
 									}),
 									!employer && cvFile && cvError && !cvReading && /* @__PURE__ */ jsx("button", {
 										type: "button",
@@ -15659,4 +15664,4 @@ function renderPublicRoute(path, jobs = [], job = null, intent = "find") {
 	})] }));
 	return null;
 }
-export { renderPublicRoute };
+export { renderPublicRoute, supabase as t };

@@ -660,3 +660,9 @@ export function mergeCvDraft(
   }
   return merged;
 }
+
+/** Apply the same date and field normalization to grounded AI extraction. */
+export function normalizeCvFieldValue(key: string, value: string): string {
+  if (key === "to" && /^(present|current|till date|ongoing)$/i.test(value.trim())) return "Present";
+  return valueFor(key, value.trim());
+}

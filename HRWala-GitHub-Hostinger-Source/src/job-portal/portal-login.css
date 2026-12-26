@@ -1251,3 +1251,10 @@
 .portal-login-message.is-success {
   color: #16834c;
 }
+
+.portal-cv-ai-note {
+  margin: 6px 0 12px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}

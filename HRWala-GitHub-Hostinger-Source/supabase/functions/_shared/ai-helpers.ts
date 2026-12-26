@@ -162,7 +162,7 @@ export function createAdminClient(): SupabaseClient {
 }
 export async function claimAIRequest(
   req: Request,
-  scope: "search" | "chat",
+  scope: "search" | "chat" | "cv",
   userId?: string,
 ): Promise<boolean> {
   const ip =
