@@ -5169,3 +5169,31 @@
     font-size: 14px;
   }
 }
+
+/* Simple invitation: opposite rounded corners, no icons or hover change. */
+.jp-page .jp-roomi-talk,
+.jp-page .jp-roomi-talk:hover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 164px;
+  padding: 14px 23px;
+  border: 0;
+  border-radius: 22px 0 22px 0;
+  background: #0144ab;
+  color: #fff;
+  box-shadow: 0 6px 18px #0144ab14;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: none;
+  transform: none;
+}
+@media (max-width: 480px) {
+  .jp-page .jp-roomi-talk,
+  .jp-page .jp-roomi-talk:hover {
+    min-width: 148px;
+    padding: 12px 19px;
+    font-size: 14px;
+  }
+}

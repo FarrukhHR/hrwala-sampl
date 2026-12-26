@@ -1469,10 +1469,7 @@ export default function JobPortalPage({
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("hrwala-open-ai"))}
             >
-              <span className="jp-roomi-spark" aria-hidden="true">
-                &#10022;
-              </span>
-              Talk to Roomi <span aria-hidden="true">&#8599;</span>
+              Talk to Roomi
             </button>
             <div id="roomi-banner-chat" />
           </div>
