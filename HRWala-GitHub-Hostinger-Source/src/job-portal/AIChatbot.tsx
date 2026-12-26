@@ -183,10 +183,12 @@ export default function AIChatbot() {
           <header>
             <div>
               <span className="roomi-header-mark" aria-hidden="true">
-                &#10022;
+                <img src="/images/hrwala-ai-assistant.png" alt="" />
               </span>
               <strong>Talk to Roomi</strong>
-              <small>Jobs. Careers. New possibilities.</small>
+              <small>
+                <span className="roomi-status-dot" aria-hidden="true" /> HRwala career assistant
+              </small>
             </div>
             <button type="button" aria-label="Close Roomi" onClick={closeChat}>
               &times;
@@ -249,7 +251,16 @@ export default function AIChatbot() {
                 ))}
               </div>
             )}
-            {busy && <p role="status">Roomi is replying...</p>}
+            {busy && (
+              <p className="roomi-typing" role="status">
+                <span aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>{" "}
+                Roomi is replying...
+              </p>
+            )}
             {error && (
               <p className="hrwala-ai-error" role="alert">
                 {error}
@@ -265,7 +276,7 @@ export default function AIChatbot() {
               disabled={guestExhausted}
               aria-label="Message Roomi"
               placeholder="Ask Roomi..."
-              rows={2}
+              rows={1}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -276,9 +287,23 @@ export default function AIChatbot() {
             />
             <button
               type="submit"
+              aria-label="Send message"
+              title="Send message"
               disabled={guestExhausted || busy || !draft.trim() || draft.length > maxLength}
             >
-              Send
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m5 12 7-7 7 7M12 5v14" />
+              </svg>
             </button>
           </form>
         </section>
