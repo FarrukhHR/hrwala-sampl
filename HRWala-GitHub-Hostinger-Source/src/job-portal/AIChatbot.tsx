@@ -43,6 +43,9 @@ export default function AIChatbot() {
     setOpen(false);
   }
   const [userId, setUserId] = useState("");
+  const [authReady, setAuthReady] = useState(false);
+  const [historyFor, setHistoryFor] = useState<string | null>(null);
+  const historyPending = !authReady || (!!userId && historyFor !== userId);
   const [guestUsed, setGuestUsed] = useState(readGuestUsage);
   const maxLength = userId ? 2000 : 50;
   const guestExhausted = !userId && guestUsed >= 4;
@@ -63,11 +66,19 @@ export default function AIChatbot() {
         setDraft((event as CustomEvent).detail.slice(0, limitRef.current));
     };
     window.addEventListener("hrwala-open-ai", onOpen);
-    void supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id || ""));
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        setUserId(data.session?.user.id || "");
+        setAuthReady(true);
+      })
+      .catch(() => setAuthReady(true));
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       request.current?.abort();
       setBusy(false);
       setUserId(session?.user.id || "");
+      setAuthReady(true);
+      setHistoryFor(null);
       setMessages([]);
       setRelated([]);
       setError("");
@@ -79,7 +90,7 @@ export default function AIChatbot() {
     };
   }, []);
   useEffect(() => {
-    if (!open || !userId) return;
+    if (!open || !userId || historyFor === userId) return;
     let active = true;
     void supabase
       .from("chat_messages")
@@ -87,19 +98,26 @@ export default function AIChatbot() {
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(20)
-      .then(({ data, error }) => {
-        if (active && !error && data) setMessages(data.reverse() as Message[]);
-      });
+      .then(
+        ({ data, error }) => {
+          if (!active) return;
+          if (!error && data) setMessages(data.reverse() as Message[]);
+          setHistoryFor(userId);
+        },
+        () => {
+          if (active) setHistoryFor(userId);
+        },
+      );
     return () => {
       active = false;
     };
-  }, [open, userId]);
+  }, [open, userId, historyFor]);
   useEffect(() => {
     setDraft((current) => current.slice(0, maxLength));
   }, [maxLength]);
   useEffect(() => {
-    if (open) input.current?.focus();
-  }, [open, userId]);
+    if (open && !historyPending) input.current?.focus();
+  }, [open, userId, historyPending]);
   useEffect(() => {
     if (open) bottom.current?.scrollIntoView({ block: "nearest" });
   }, [messages, busy, open]);
@@ -114,7 +132,7 @@ export default function AIChatbot() {
   async function send(event: FormEvent) {
     event.preventDefault();
     const message = draft.trim();
-    if (!message || busy || guestExhausted || message.length > maxLength) return;
+    if (!message || busy || historyPending || guestExhausted || message.length > maxLength) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
@@ -183,83 +201,99 @@ export default function AIChatbot() {
           <header>
             <div>
               <span className="roomi-header-mark" aria-hidden="true">
-                <img src="/images/hrwala-ai-assistant.png" alt="" />
+                <img src="/images/roomi-profile.png" alt="" />
               </span>
-              <strong>Roomi</strong>
-
+              <div className="roomi-header-identity">
+                <strong>Roomi</strong>
+                <small>
+                  <span className="roomi-online-dot" aria-hidden="true" />
+                  Online
+                </small>
+              </div>
             </div>
             <button type="button" aria-label="Close Roomi" onClick={closeChat}>
               &times;
             </button>
           </header>
-          <div className="hrwala-ai-messages" aria-live="polite" aria-busy={busy}>
-            {!userId && (
-              <p className="hrwala-ai-guest-note">
-                {guestExhausted ? (
-                  <>
-                    <a href="/login">Sign in</a> to continue. Your 4 free messages are used.
-                  </>
-                ) : (
-                  <>
-                    {4 - guestUsed} free messages remaining. <a href="/login">Sign in for more</a>
-                  </>
+          <div className="hrwala-ai-messages" aria-live="polite" aria-busy={busy || historyPending}>
+            {historyPending ? (
+              <div className="roomi-history-loading" role="status">
+                Loading your conversation...
+              </div>
+            ) : (
+              <>
+                {!userId && (
+                  <p className="hrwala-ai-guest-note">
+                    {guestExhausted ? (
+                      <>
+                        <a href="/login">Sign in</a> to continue. Your 4 free messages are used.
+                      </>
+                    ) : (
+                      <>
+                        {4 - guestUsed} free messages remaining.{" "}
+                        <a href="/login">Sign in for more</a>
+                      </>
+                    )}
+                  </p>
                 )}
-              </p>
-            )}
-            {messages.length === 0 && (
-              <div className="roomi-welcome">
-                <h3>Hi, I&#39;m Roomi.</h3>
-                <p>Your next opportunity starts with a conversation.</p>
-                <div className="roomi-prompts">
-                  {["Find jobs in Lahore", "Help me improve my CV", "Prepare for an interview"].map(
-                    (prompt) => (
-                      <button
-                        type="button"
-                        key={prompt}
-                        disabled={guestExhausted}
-                        onClick={() => {
-                          setDraft(prompt.slice(0, maxLength));
-                          input.current?.focus();
-                        }}
-                      >
-                        {prompt} <span aria-hidden="true">&#8599;</span>
-                      </button>
-                    ),
-                  )}
-                </div>
-              </div>
-            )}
-            {messages.map((message, index) => (
-              <div key={index} className={"hrwala-ai-message " + message.role}>
-                <small>{message.role === "user" ? "You" : "Roomi"}</small>
-                <p>{message.content}</p>
-              </div>
-            ))}
-            {related.length > 0 && (
-              <div className="hrwala-ai-related">
-                <strong>Related jobs</strong>
-                {related.map((job) => (
-                  <a key={job.id} href={"/jobs?job=" + encodeURIComponent(job.id)}>
-                    {job.title}
-                    <small>{job.company}</small>
-                  </a>
+                {messages.length === 0 && (
+                  <div className="roomi-welcome">
+                    <h3>Hi, I&#39;m Roomi.</h3>
+                    <p>Your next opportunity starts with a conversation.</p>
+                    <div className="roomi-prompts">
+                      {[
+                        "Find jobs in Lahore",
+                        "Help me improve my CV",
+                        "Prepare for an interview",
+                      ].map((prompt) => (
+                        <button
+                          type="button"
+                          key={prompt}
+                          disabled={guestExhausted || historyPending}
+                          onClick={() => {
+                            setDraft(prompt.slice(0, maxLength));
+                            input.current?.focus();
+                          }}
+                        >
+                          {prompt} <span aria-hidden="true">&#8599;</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {messages.map((message, index) => (
+                  <div key={index} className={"hrwala-ai-message " + message.role}>
+                    <small>{message.role === "user" ? "You" : "Roomi"}</small>
+                    <p>{message.content}</p>
+                  </div>
                 ))}
-              </div>
-            )}
-            {busy && (
-              <p className="roomi-typing" role="status">
-                <span aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>{" "}
-                Roomi is replying...
-              </p>
-            )}
-            {error && (
-              <p className="hrwala-ai-error" role="alert">
-                {error}
-              </p>
+                {related.length > 0 && (
+                  <div className="hrwala-ai-related">
+                    <strong>Related jobs</strong>
+                    {related.map((job) => (
+                      <a key={job.id} href={"/jobs?job=" + encodeURIComponent(job.id)}>
+                        {job.title}
+                        <small>{job.company}</small>
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {busy && (
+                  <p className="roomi-typing" role="status">
+                    <span aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>{" "}
+                    Roomi is replying...
+                  </p>
+                )}
+                {error && (
+                  <p className="hrwala-ai-error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </>
             )}
             <div ref={bottom} />
           </div>
@@ -268,7 +302,7 @@ export default function AIChatbot() {
               ref={input}
               value={draft}
               maxLength={maxLength}
-              disabled={guestExhausted}
+              disabled={guestExhausted || historyPending}
               aria-label="Message Roomi"
               placeholder="Ask Roomi..."
               rows={1}
@@ -284,7 +318,13 @@ export default function AIChatbot() {
               type="submit"
               aria-label="Send message"
               title="Send message"
-              disabled={guestExhausted || busy || !draft.trim() || draft.length > maxLength}
+              disabled={
+                guestExhausted ||
+                historyPending ||
+                busy ||
+                !draft.trim() ||
+                draft.length > maxLength
+              }
             >
               <svg
                 width="18"

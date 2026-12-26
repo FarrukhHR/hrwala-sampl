@@ -23,7 +23,7 @@ await writeFile(
 let notify;
 let guestCount=0;
 window.qaSignIn=()=>{window.signedIn=true;notify('SIGNED_IN',{user:{id:'qa-user'}})};
-export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>({data:[],error:null})}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'A clear CV summary for your design career.',related_jobs:[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
+export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>{await new Promise(resolve=>setTimeout(resolve,window.historyDelay||0));return {data:[],error:null}}}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'A clear CV summary for your design career.',related_jobs:[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
 `,
 );
 await writeFile(
@@ -164,8 +164,16 @@ try {
   await evaluate('document.querySelector(".hrwala-ai-launch").click()');
   await sleep(100);
   assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat textarea").disabled'), true);
-  await evaluate("window.qaSignIn()");
-  await sleep(150);
+  await evaluate("window.historyDelay=350; window.qaSignIn()");
+  await sleep(80);
+  assert(await evaluate('!!document.querySelector(".roomi-history-loading")'));
+  assert.equal(await evaluate('!!document.querySelector(".roomi-welcome")'), false);
+  assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat textarea").disabled'), true);
+  await sleep(400);
+  assert.equal(await evaluate('!!document.querySelector(".roomi-history-loading")'), false);
+  assert(await evaluate('!!document.querySelector(".roomi-welcome")'));
+  assert.equal(await evaluate('document.querySelector(".roomi-header-identity small").textContent'), "Online");
+  assert.equal(await evaluate('document.querySelector(".roomi-header-mark img").getAttribute("src")'), "/images/roomi-profile.png");
   assert.equal(
     await evaluate('document.querySelector(".hrwala-ai-chat textarea").maxLength'),
     2000,
@@ -255,7 +263,7 @@ try {
   await sleep(100);
   assert(await evaluate('!!document.querySelector(".hrwala-ai-launch")'));
   console.log(
-    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit, Roomi identity, compact panel, mascot transition, animated closing, embedded banner chat and hidden counter.",
+    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit, Roomi identity, compact panel, mascot transition, animated closing, embedded banner chat, hidden counter, profile portrait and stable delayed-history loading.",
   );
 } finally {
   socket?.close();
