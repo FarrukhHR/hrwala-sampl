@@ -873,3 +873,41 @@
   font-size: 11px;
   font-weight: 400;
 }
+
+@font-face {
+  font-family: RoomiPoppins;
+  src: url('/assets/portal-account/poppins-regular.ttf') format('truetype');
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: RoomiPoppins;
+  src: url('/assets/portal-account/poppins-semibold.ttf') format('truetype');
+  font-style: normal; font-weight: 600; font-display: swap;
+}
+@font-face {
+  font-family: RoomiPoppins;
+  src: url('/assets/portal-account/poppins-bold.ttf') format('truetype');
+  font-style: normal; font-weight: 700; font-display: swap;
+}
+.hrwala-ai-widget,
+.hrwala-ai-widget .hrwala-ai-chat *,
+.hrwala-ai-widget .hrwala-ai-chat textarea::placeholder {
+  font-family: RoomiPoppins, Poppins, sans-serif;
+}
+.hrwala-ai-widget .hrwala-ai-chat header strong {
+  font-family: RoomiPoppins, Poppins, sans-serif;
+  font-weight: 700;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
+  object-fit: contain;
+  object-position: center;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-identity small {
+  font-family: RoomiPoppins, Poppins, sans-serif;
+  font-weight: 400;
+}

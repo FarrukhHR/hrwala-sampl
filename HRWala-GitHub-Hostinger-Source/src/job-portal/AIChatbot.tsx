@@ -206,7 +206,6 @@ export default function AIChatbot() {
               <div className="roomi-header-identity">
                 <strong>Roomi</strong>
                 <small>
-                  <span className="roomi-online-dot" aria-hidden="true" />
                   Online
                 </small>
               </div>
