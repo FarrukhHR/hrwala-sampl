@@ -235,6 +235,7 @@ export default function AIChatbot() {
                         "Find jobs in Lahore",
                         "Help me improve my CV",
                         "Prepare for an interview",
+                        "Write a cover letter",
                       ].map((prompt) => (
                         <button
                           type="button"

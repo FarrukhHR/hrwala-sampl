@@ -954,3 +954,19 @@
   color: #7386a1;
   font-size: 10px;
 }
+
+/* Keep Roomi's transparent portrait on a clean white profile circle. */
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
+  background: #fff;
+  border-radius: 50%;
+  border: 0;
+  box-shadow: none;
+}
+.hrwala-ai-widget .roomi-welcome p { margin-bottom: 12px; }
+.hrwala-ai-widget .roomi-prompts { gap: 6px; }
+.hrwala-ai-widget .roomi-prompts button { min-height: 34px; padding-block: 7px; }
+
+.hrwala-ai-widget .roomi-welcome h3 { font-size: 20px; margin-bottom: 5px; }
+.hrwala-ai-widget .roomi-welcome p { font-size: 10px; line-height: 1.5; margin-bottom: 11px; }
+.hrwala-ai-widget .roomi-prompts button { min-height: 32px; padding-block: 6px; }
+.hrwala-ai-widget .roomi-prompts button span { width: 18px; height: 18px; flex-basis: 18px; }
