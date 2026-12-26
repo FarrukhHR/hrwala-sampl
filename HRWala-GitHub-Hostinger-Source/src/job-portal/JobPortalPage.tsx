@@ -1454,14 +1454,27 @@ export default function JobPortalPage({
               </button>
             </div>
           </div>
-          <div className="jp-hero-portrait">
-            <img
-              src={asset("Businesswoman with laptop on transparent background.png")}
-              alt="Career advisor with a laptop"
-              width="559"
-              height="540"
-              fetchPriority="high"
-            />
+          <div className="jp-hero-portrait jp-roomi-banner">
+            <div className="jp-roomi-art" aria-hidden="true">
+              <img
+                src="/images/hrwala-ai-assistant.png"
+                alt=""
+                width="1024"
+                height="1536"
+                fetchPriority="high"
+              />
+            </div>
+            <button
+              className="jp-roomi-talk"
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("hrwala-open-ai"))}
+            >
+              <span className="jp-roomi-spark" aria-hidden="true">
+                &#10022;
+              </span>
+              Talk to Roomi <span aria-hidden="true">&#8599;</span>
+            </button>
+            <div id="roomi-banner-chat" />
           </div>
         </section>
         <section className="jp-browse" aria-labelledby="jp-browse-title">

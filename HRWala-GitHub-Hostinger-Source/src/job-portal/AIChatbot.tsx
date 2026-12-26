@@ -14,18 +14,34 @@ function readGuestUsage() {
 type RelatedJob = { id: string; title: string; company: string };
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
+  const [bannerHost, setBannerHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const findHost = () => setBannerHost(document.getElementById("roomi-banner-chat"));
+    findHost();
+    const observer = new MutationObserver(findHost);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const [closing, setClosing] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (open) { setClosing(false); return; }
+    if (open) {
+      setClosing(false);
+      return;
+    }
     if (!closing) return;
     const timer = window.setTimeout(() => {
       setClosing(false);
-      launcher.current?.focus({ preventScroll: true });
+      if (bannerHost)
+        document.querySelector<HTMLButtonElement>(".jp-roomi-talk")?.focus({ preventScroll: true });
+      else launcher.current?.focus({ preventScroll: true });
     }, 240);
     return () => window.clearTimeout(timer);
-  }, [open, closing]);
-  function closeChat() { setClosing(true); setOpen(false); }
+  }, [open, closing, bannerHost]);
+  function closeChat() {
+    setClosing(true);
+    setOpen(false);
+  }
   const [userId, setUserId] = useState("");
   const [guestUsed, setGuestUsed] = useState(readGuestUsage);
   const maxLength = userId ? 2000 : 50;
@@ -148,23 +164,35 @@ export default function AIChatbot() {
   }
   if (import.meta.env.VITE_AI_CHAT_ENABLED === "false") return null;
   return createPortal(
-    <div className={"hrwala-ai-widget" + (open ? " is-open" : closing ? " is-closing" : "")}>
+    <div
+      className={
+        "hrwala-ai-widget" +
+        (bannerHost ? " roomi-embedded" : "") +
+        (open ? " is-open" : closing ? " is-closing" : "")
+      }
+    >
       {(open || closing) && (
-        <section id="roomi-chat" className="hrwala-ai-chat" role="dialog" aria-label="Talk to Roomi" aria-hidden={!open} inert={!open}>
+        <section
+          id="roomi-chat"
+          className="hrwala-ai-chat"
+          role="dialog"
+          aria-label="Talk to Roomi"
+          aria-hidden={!open}
+          inert={!open}
+        >
           <header>
             <div>
+              <span className="roomi-header-mark" aria-hidden="true">
+                &#10022;
+              </span>
               <strong>Talk to Roomi</strong>
-              <small>Your jobs &amp; career companion</small>
+              <small>Jobs. Careers. New possibilities.</small>
             </div>
             <button type="button" aria-label="Close Roomi" onClick={closeChat}>
               &times;
             </button>
           </header>
           <div className="hrwala-ai-messages" aria-live="polite" aria-busy={busy}>
-            <p className="hrwala-ai-intro">
-              Ask about jobs, improve your CV, prepare for interviews or get help with HRwala. Check
-              important details before acting.
-            </p>
             {!userId && (
               <p className="hrwala-ai-guest-note">
                 {guestExhausted ? (
@@ -173,11 +201,36 @@ export default function AIChatbot() {
                   </>
                 ) : (
                   <>
-                    Guest chat: {4 - guestUsed} of 4 messages remaining. Maximum 50 characters per
-                    message.
+                    {4 - guestUsed} free messages remaining. <a href="/login">Sign in for more</a>
                   </>
                 )}
               </p>
+            )}
+            {messages.length === 0 && (
+              <div className="roomi-welcome">
+                <span className="roomi-welcome-spark" aria-hidden="true">
+                  &#10022;
+                </span>
+                <h3>Hi, I&#39;m Roomi.</h3>
+                <p>Your next opportunity starts with a conversation.</p>
+                <div className="roomi-prompts">
+                  {["Find jobs in Lahore", "Help me improve my CV", "Prepare for an interview"].map(
+                    (prompt) => (
+                      <button
+                        type="button"
+                        key={prompt}
+                        disabled={guestExhausted}
+                        onClick={() => {
+                          setDraft(prompt.slice(0, maxLength));
+                          input.current?.focus();
+                        }}
+                      >
+                        {prompt} <span aria-hidden="true">&#8599;</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
             )}
             {messages.map((message, index) => (
               <div key={index} className={"hrwala-ai-message " + message.role}>
@@ -203,9 +256,6 @@ export default function AIChatbot() {
               </p>
             )}
             <div ref={bottom} />
-          </div>
-          <div className="hrwala-ai-character-count" aria-live="polite">
-            {draft.length}/{maxLength} characters
           </div>
           <form onSubmit={send}>
             <textarea
@@ -233,26 +283,30 @@ export default function AIChatbot() {
           </form>
         </section>
       )}
-      <button
-        ref={launcher}
-        className="hrwala-ai-launch"
-        type="button"
-        aria-controls="roomi-chat"
-        aria-expanded={open}
-        aria-label={open ? "Close Roomi" : "Open Roomi"}
-        onClick={() => open ? closeChat() : setOpen(true)}
-      >
-        <span className="roomi-invitation">Talk to Roomi</span>
-        <span className="roomi-close-icon" aria-hidden="true">&times;</span>
-        <img
-          src="/images/hrwala-ai-assistant.png"
-          alt=""
-          width="144"
-          height="180"
-          draggable={false}
-        />
-      </button>
+      {!bannerHost && (
+        <button
+          ref={launcher}
+          className="hrwala-ai-launch"
+          type="button"
+          aria-controls="roomi-chat"
+          aria-expanded={open}
+          aria-label={open ? "Close Roomi" : "Open Roomi"}
+          onClick={() => (open ? closeChat() : setOpen(true))}
+        >
+          <span className="roomi-invitation">Talk to Roomi</span>
+          <span className="roomi-close-icon" aria-hidden="true">
+            &times;
+          </span>
+          <img
+            src="/images/hrwala-ai-assistant.png"
+            alt=""
+            width="144"
+            height="180"
+            draggable={false}
+          />
+        </button>
+      )}
     </div>,
-    document.body,
+    bannerHost || document.body,
   );
 }
