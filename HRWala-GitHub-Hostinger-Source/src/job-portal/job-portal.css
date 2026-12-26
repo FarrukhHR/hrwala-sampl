@@ -5128,3 +5128,44 @@
   .jp-roomi-art { left: 0; }
   .jp-roomi-talk { left: 0; font-size: 14px; padding: 11px 14px; }
 }
+
+/* Roomi's invitation stays calm and consistent, including on hover. */
+.jp-page .jp-roomi-talk,
+.jp-page .jp-roomi-talk:hover {
+  top: 32%;
+  gap: 9px;
+  padding: 12px 17px;
+  border: 1px solid #d5e3fb;
+  border-bottom: 3px solid #f6ac04;
+  border-radius: 19px 19px 19px 5px;
+  background: #fff;
+  color: #0144ab;
+  box-shadow: 0 6px 20px #0144ab0d;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: none;
+  transform: none;
+}
+.jp-page .jp-roomi-talk .jp-roomi-spark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff7df;
+  color: #f6ac04;
+  font-size: 21px;
+}
+.jp-page .jp-roomi-talk > span:last-child {
+  color: #0144ab;
+  font-size: 16px;
+}
+@media (max-width: 480px) {
+  .jp-page .jp-roomi-talk,
+  .jp-page .jp-roomi-talk:hover {
+    top: 30%;
+    padding: 10px 13px;
+    font-size: 14px;
+  }
+}
