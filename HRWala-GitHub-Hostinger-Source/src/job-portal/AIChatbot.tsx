@@ -230,7 +230,13 @@ export default function AIChatbot() {
         aria-label={open ? "Close HRwala AI" : "Open HRwala AI"}
         onClick={() => setOpen((value) => !value)}
       >
-        HRwala <span>AI</span>
+        <img
+          src="/images/hrwala-ai-assistant.png"
+          alt=""
+          width="144"
+          height="180"
+          draggable={false}
+        />
       </button>
     </div>,
     document.body,
