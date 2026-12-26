@@ -12917,15 +12917,28 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 								]
 							})
 						]
-					}), /* @__PURE__ */ jsx("div", {
-						className: "jp-hero-portrait",
-						children: /* @__PURE__ */ jsx("img", {
-							src: asset("Businesswoman with laptop on transparent background.png"),
-							alt: "Career advisor with a laptop",
-							width: "559",
-							height: "540",
-							fetchPriority: "high"
-						})
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "jp-hero-portrait jp-roomi-banner",
+						children: [
+							/* @__PURE__ */ jsx("div", {
+								className: "jp-roomi-art",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ jsx("img", {
+									src: "/images/hrwala-ai-assistant.png",
+									alt: "",
+									width: "1024",
+									height: "1536",
+									fetchPriority: "high"
+								})
+							}),
+							/* @__PURE__ */ jsx("button", {
+								className: "jp-roomi-talk",
+								type: "button",
+								onClick: () => window.dispatchEvent(new CustomEvent("hrwala-open-ai")),
+								children: "Talk to Roomi"
+							}),
+							/* @__PURE__ */ jsx("div", { id: "roomi-banner-chat" })
+						]
 					})]
 				}),
 				/* @__PURE__ */ jsx("section", {
@@ -13447,7 +13460,7 @@ function AISearchStatus({ query, loading, error, result }) {
 					cursor: "pointer"
 				},
 				onClick: () => window.dispatchEvent(new CustomEvent("hrwala-open-ai", { detail: query })),
-				children: "Ask HRwala AI instead"
+				children: "Ask Roomi instead"
 			})
 		] }) : result ? "AI search applied. Your selected filters still apply." : null
 	});

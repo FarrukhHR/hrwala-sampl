@@ -174,10 +174,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^jobs/[^/]+--638ced85-14b6-4a4e-a760-40fb86b00f2a/?$ /jobs/repair-maintenance-engineer-four-points-by-sheraton-marriott-international-lahore--638ced85-14b6-4a4e-a760-40fb86b00f2a [R=302,L,NE,QSD]
 
   RewriteCond %{QUERY_STRING} (^|&)job=069d8f19-82c2-4104-881e-7467e1ad20db(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/hvac-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/hvac-technician-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
 
-  RewriteCond %{REQUEST_URI} !^/jobs/hvac-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db/?$ [NC]
-  RewriteRule ^jobs/[^/]+--069d8f19-82c2-4104-881e-7467e1ad20db/?$ /jobs/hvac-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
+  RewriteCond %{REQUEST_URI} !^/jobs/hvac-technician-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db/?$ [NC]
+  RewriteRule ^jobs/[^/]+--069d8f19-82c2-4104-881e-7467e1ad20db/?$ /jobs/hvac-technician-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
 
   RewriteCond %{QUERY_STRING} (^|&)job=c3982286-c7a6-4e8c-84f1-0af0556a3464(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/cost-controller-four-points-by-sheraton-marriott-international-lahore--c3982286-c7a6-4e8c-84f1-0af0556a3464 [R=302,L,NE,QSD]

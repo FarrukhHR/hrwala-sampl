@@ -473,83 +473,260 @@
   }
 }
 
-/* Roomi messenger: restrained chrome, readable conversation, compact composer. */
+/* Roomi AI — executive HRwala theme (royal blue, gold ring, soft-blue surface). */
+@font-face {
+  font-family: RoomiPoppins;
+  src: url('/assets/portal-account/poppins-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: RoomiPoppins;
+  src: url('/assets/portal-account/poppins-semibold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: RoomiPoppins;
+  src: url('/assets/portal-account/poppins-bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.hrwala-ai-widget,
+.hrwala-ai-widget .hrwala-ai-chat *,
+.hrwala-ai-widget .hrwala-ai-chat textarea::placeholder {
+  font-family: RoomiPoppins, Poppins, sans-serif;
+}
 .hrwala-ai-widget .hrwala-ai-chat {
   border-radius: 20px;
-  border: 1px solid #d8e5f6;
+  border: 1px solid #cfe0f5;
   background: #fff;
-  box-shadow: 0 16px 42px #17396a12;
+  box-shadow: 0 18px 46px rgba(1, 68, 171, 0.14);
 }
 .hrwala-ai-widget .hrwala-ai-chat header {
-  padding: 13px 16px;
-  background: #fff;
-  border-bottom: 1px solid #edf1f7;
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #0144ab 0%, #0b58cf 100%);
+  border-bottom: 2.5px solid #f6ac04;
+  color: #fff;
 }
 .hrwala-ai-widget .hrwala-ai-chat header > div {
-  grid-template-columns: 41px 1fr;
-  column-gap: 10px;
-}
-.hrwala-ai-widget .roomi-header-mark {
-  position: relative;
-  width: 41px;
-  height: 41px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #eaf2ff;
-  border: 1px solid #dbe7fa;
-}
-.roomi-header-mark img {
-  position: absolute;
-  top: -2px;
-  left: -7px;
-  width: 62px;
-  max-width: none;
-  height: auto;
-}
-.hrwala-ai-widget .hrwala-ai-chat header strong {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.2px;
-  color: #123c77;
-}
-.hrwala-ai-widget .hrwala-ai-chat header small {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 3px;
-  color: #8090a7;
-  font-size: 9px;
-  font-weight: 400;
+  gap: 11px;
+  min-width: 0;
 }
-.roomi-status-dot {
-  width: 5px;
-  height: 5px;
-  background: #f6ac04;
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
+  position: relative;
+  display: block;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #e7f0ff 100%);
+  border: 2px solid #f6ac04;
+  box-shadow: 0 3px 10px rgba(0, 24, 68, 0.24);
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  object-fit: cover;
+  object-position: center 18%;
+  transform: none;
+  opacity: 1;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hrwala-ai-widget .hrwala-ai-chat header strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #fff;
+  font-family: RoomiPoppins, Poppins, sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.25px;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(246, 172, 4, 0.22);
+  border: 1px solid rgba(246, 172, 4, 0.55);
+  color: #ffe08a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-identity small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #dbeafe;
+  font-family: RoomiPoppins, Poppins, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.roomi-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.28);
+  flex-shrink: 0;
 }
 .hrwala-ai-widget .hrwala-ai-chat header button {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  color: #7890b1;
-  background: transparent;
-  font-size: 22px;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 20px;
   font-weight: 400;
+  line-height: 1;
+  transition: background-color 160ms ease;
 }
 .hrwala-ai-widget .hrwala-ai-chat header button:hover {
-  color: #0144ab;
-  background: #f0f5fd;
+  background: rgba(255, 255, 255, 0.26);
+  color: #fff;
 }
 .hrwala-ai-widget .hrwala-ai-messages {
-  background: #fcfdff;
-  padding: 18px 16px;
+  background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%);
+  padding: 14px 15px;
+  scrollbar-width: thin;
+  scrollbar-color: #c5d9f4 transparent;
+}
+.hrwala-ai-widget .hrwala-ai-messages::-webkit-scrollbar {
+  width: 5px;
+}
+.hrwala-ai-widget .hrwala-ai-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+.hrwala-ai-widget .hrwala-ai-messages::-webkit-scrollbar-thumb {
+  background: #c5d9f4;
+  border-radius: 999px;
+}
+.hrwala-ai-widget .hrwala-ai-messages::-webkit-scrollbar-thumb:hover {
+  background: #9bbbe9;
+}
+.hrwala-ai-widget .hrwala-ai-messages::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.hrwala-ai-widget .hrwala-ai-guest-note {
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  border: 1px solid #f7dc94;
+  border-radius: 10px;
+  background: #fff8e6;
+  color: #7a5200;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.hrwala-ai-widget .hrwala-ai-guest-note a {
+  color: #0144ab;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hrwala-ai-widget .hrwala-ai-guest-note a:hover {
+  text-decoration: underline;
+}
+.hrwala-ai-widget .roomi-welcome {
+  padding: 2px 0 4px;
+}
+.hrwala-ai-widget .roomi-welcome h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.45px;
+  color: #102442;
+}
+.hrwala-ai-widget .roomi-welcome h3 span {
+  color: #0144ab;
+}
+.hrwala-ai-widget .roomi-welcome p {
+  max-width: 280px;
+  margin: 0 0 13px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #5b6f8c;
+}
+.hrwala-ai-widget .roomi-prompts {
+  display: grid;
+  gap: 8px;
+}
+.hrwala-ai-widget .roomi-prompts button {
+  min-height: 40px;
+  padding: 9px 11px 9px 13px;
+  border: 1px solid #d8e5f7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(1, 68, 171, 0.04);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #17345e;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.hrwala-ai-widget .roomi-prompts button span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #edf4ff;
+  color: #0144ab;
+  font-size: 13px;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.hrwala-ai-widget .roomi-prompts button:hover:not(:disabled) {
+  border-color: #0144ab;
+  background: #f5f9ff;
+  color: #0144ab;
+  box-shadow: 0 4px 12px rgba(1, 68, 171, 0.08);
+}
+.hrwala-ai-widget .roomi-prompts button:hover:not(:disabled) span {
+  background: #0144ab;
+  color: #fff;
 }
 .hrwala-ai-widget .hrwala-ai-message {
   width: fit-content;
   max-width: 88%;
   padding: 10px 13px;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   box-shadow: none;
 }
 .hrwala-ai-widget .hrwala-ai-message.user {
@@ -557,7 +734,7 @@
   margin-right: 0;
   background: #0144ab;
   border: 1px solid #0144ab;
-  border-radius: 14px 14px 3px 14px;
+  border-radius: 14px 14px 4px 14px;
   color: #fff;
 }
 .hrwala-ai-widget .hrwala-ai-message.user small {
@@ -566,112 +743,141 @@
 .hrwala-ai-widget .hrwala-ai-message.assistant {
   margin-left: 0;
   margin-right: auto;
-  background: #f1f5fc;
-  border: 1px solid #e8eef7;
-  border-radius: 3px 14px 14px 14px;
+  background: #fff;
+  border: 1px solid #dce7f7;
+  border-radius: 4px 14px 14px 14px;
+  color: #1e3352;
+  box-shadow: 0 2px 8px rgba(1, 68, 171, 0.04);
 }
 .hrwala-ai-widget .hrwala-ai-message small {
-  margin: 0 0 5px;
-  font-size: 9px;
-  font-weight: 600;
-  color: #5275a4;
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0144ab;
   letter-spacing: 0.2px;
 }
 .hrwala-ai-widget .hrwala-ai-message p {
   color: inherit;
   font-size: 12px;
-  line-height: 1.75;
+  line-height: 1.65;
   font-weight: 400;
   letter-spacing: 0;
 }
+.hrwala-ai-widget .hrwala-ai-related {
+  margin: 4px 0 12px;
+}
+.hrwala-ai-widget .hrwala-ai-related > strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #102442;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+}
+.hrwala-ai-widget .hrwala-ai-related a {
+  display: block;
+  padding: 9px 11px;
+  margin: 6px 0;
+  border: 1px solid #dce7f7;
+  border-left: 3px solid #f6ac04;
+  border-radius: 10px;
+  background: #fff;
+  color: #0144ab;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.hrwala-ai-widget .hrwala-ai-related a:hover {
+  border-color: #0144ab;
+  border-left-color: #f6ac04;
+  background: #f5f9ff;
+}
+.hrwala-ai-widget .hrwala-ai-related a small {
+  margin-top: 2px;
+  color: #5b6f8c;
+  font-size: 10.5px;
+  font-weight: 400;
+}
 .hrwala-ai-widget .hrwala-ai-chat form {
   position: relative;
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px;
-  border-top: 1px solid #edf1f7;
+  padding: 10px 12px;
+  border-top: 1px solid #e3ecf8;
   background: #fff;
 }
 .hrwala-ai-widget .hrwala-ai-chat textarea {
-  min-height: 44px;
-  max-height: 100px;
-  height: 44px;
-  padding: 12px;
-  border: 1px solid #e0e8f3;
-  border-radius: 13px;
-  background: #f8faff;
+  min-height: 42px;
+  max-height: 96px;
+  height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #cfdcf0;
+  border-radius: 12px;
+  background: #f8fbff;
+  color: #102442;
   box-shadow: none;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 20px;
   font-weight: 400;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
 }
 .hrwala-ai-widget .hrwala-ai-chat textarea:focus {
   outline: 0;
-  border-color: #9abbed;
-  box-shadow: 0 0 0 2px #0144ab08;
+  border-color: #0144ab;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(1, 68, 171, 0.1);
 }
 .hrwala-ai-widget .hrwala-ai-chat textarea::placeholder {
   font-size: 12px;
-  color: #96a3b6;
+  color: #8b9bb4;
   font-weight: 400;
 }
 .hrwala-ai-widget .hrwala-ai-chat form button {
-  flex: 0 0 40px;
+  flex: 0 0 42px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 12px;
   background: #0144ab;
   color: #fff;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+}
+.hrwala-ai-widget .hrwala-ai-chat form button:hover:not(:disabled) {
+  background: #003587;
 }
 .hrwala-ai-widget .hrwala-ai-chat form button:disabled {
   opacity: 1;
-  background: #eef3fb;
-  color: #a1b2ca;
-}
-.hrwala-ai-widget .hrwala-ai-guest-note {
-  background: transparent;
-  border: 0;
-  padding: 0 2px 12px;
-  color: #8a98ad;
-  font-size: 9px;
-}
-.hrwala-ai-widget .roomi-welcome {
-  padding: 8px 2px 4px;
-}
-.hrwala-ai-widget .roomi-welcome h3 {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-}
-.hrwala-ai-widget .roomi-welcome p {
-  font-size: 11px;
-  font-weight: 400;
-}
-.hrwala-ai-widget .roomi-prompts button {
-  background: #fff;
-  border-radius: 12px;
-  font-weight: 400;
-  padding: 10px 12px;
+  background: #e9f1fc;
+  color: #83a0ca;
 }
 .roomi-typing {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 9px;
-  color: #8b9bb1;
+  margin: 2px 0 8px;
+  font-size: 10.5px;
+  color: #5b6f8c;
 }
 .roomi-typing > span {
   display: flex;
   gap: 3px;
 }
 .roomi-typing i {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: #7f9bc1;
+  background: #0144ab;
   animation: roomi-dot 1.2s ease-in-out infinite;
 }
 .roomi-typing i:nth-child(2) {
@@ -684,230 +890,17 @@
   0%,
   70%,
   100% {
-    opacity: 0.35;
+    opacity: 0.3;
   }
   35% {
     opacity: 1;
   }
 }
-
-/* Keep the portrait independent of banner image sizing rules. */
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
-  width: 42px;
-  height: 42px;
-  background: #eaf2ff;
-  border: 1px solid #d8e6fa;
-  overflow: hidden;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
-  display: block;
-  position: absolute;
-  width: 76px;
-  max-width: none;
-  height: auto;
-  min-height: 0;
-  top: -2px;
-  left: -14px;
-  right: auto;
-  bottom: auto;
-  margin: 0;
-  padding: 0;
-  object-fit: contain;
-  object-position: center top;
-  transform: none;
-  opacity: 1;
-}
-.hrwala-ai-widget .hrwala-ai-chat header strong {
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.5px;
-  line-height: 1.2;
-  color: #0144ab;
-}
-.hrwala-ai-widget .hrwala-ai-chat header {
-  padding: 13px 16px;
-}
-.hrwala-ai-widget .hrwala-ai-chat header small {
-  margin-top: 5px;
-  font-size: 9px;
-}
-.hrwala-ai-widget .hrwala-ai-messages {
-  padding: 17px 16px;
-  background: #fbfcff;
-}
-.hrwala-ai-widget .roomi-welcome {
-  padding: 2px 0 6px;
-}
-.hrwala-ai-widget .roomi-welcome h3 {
-  margin: 2px 0 7px;
-  font-size: 22px;
-  line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -0.65px;
-  color: #173b6c;
-}
-.hrwala-ai-widget .roomi-welcome p {
-  max-width: 245px;
-  margin: 0 0 19px;
-  font-size: 11px;
-  line-height: 1.7;
-  font-weight: 400;
-  color: #8190a5;
-}
-.hrwala-ai-widget .roomi-prompts {
-  gap: 8px;
-}
-.hrwala-ai-widget .roomi-prompts button {
-  min-height: 40px;
-  padding: 10px 12px;
-  border: 1px solid #e4ebf5;
-  border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 2px 5px #183b7003;
-  font-size: 11px;
-  font-weight: 450;
-  line-height: 1.5;
-  color: #49617e;
-}
-.hrwala-ai-widget .roomi-prompts button span {
-  display: grid;
-  place-items: center;
-  flex: 0 0 21px;
-  height: 21px;
-  background: #f0f5ff;
-  color: #0144ab;
-  border-radius: 7px;
-}
-.hrwala-ai-widget .roomi-prompts button:hover {
-  border-color: #b9cfee;
-  background: #fcfdff;
-}
-.hrwala-ai-widget .hrwala-ai-chat form {
-  padding: 11px 12px;
-  gap: 8px;
-  background: #fff;
-  border-top: 1px solid #edf1f7;
-}
-.hrwala-ai-widget .hrwala-ai-chat textarea {
-  border-radius: 12px;
-  border-color: #e2e9f3;
-  background: #f8faff;
-  padding: 12px;
-  font-size: 12px;
-}
-.hrwala-ai-widget .hrwala-ai-chat form button {
-  border-radius: 12px;
-}
-
-/* Face-only portrait and a quieter Poppins wordmark. */
-.hrwala-ai-widget .hrwala-ai-chat header > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
-  display: block;
-  flex: 0 0 42px;
-  position: relative;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
-  width: 160px;
-  height: auto;
-  max-width: none;
-  top: -7px;
-  left: -58px;
-  right: auto;
-  bottom: auto;
-  object-fit: contain;
-}
-.hrwala-ai-widget .hrwala-ai-chat header strong {
-  font-family: Poppins, Arial, sans-serif;
-  color: #171717;
-  font-weight: 500;
-  font-size: 19px;
-  letter-spacing: -0.35px;
-}
-
-/* Dedicated face portrait and compact online identity. */
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center 32%;
-  transform: none;
-}
-.hrwala-ai-widget .hrwala-ai-chat header strong {
-  font-family: Poppins, Arial, sans-serif;
-  font-weight: 600;
-  color: #171717;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-identity {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-identity small {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  font-size: 9px;
-  font-weight: 400;
-  line-height: 1.3;
-  color: #8492a6;
-}
-.roomi-online-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #37a77c;
-}
 .roomi-history-loading {
   display: grid;
   min-height: 130px;
   place-items: center;
-  color: #8a9ab1;
-  font-size: 11px;
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: RoomiPoppins;
-  src: url('/assets/portal-account/poppins-regular.ttf') format('truetype');
-  font-style: normal; font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: RoomiPoppins;
-  src: url('/assets/portal-account/poppins-semibold.ttf') format('truetype');
-  font-style: normal; font-weight: 600; font-display: swap;
-}
-@font-face {
-  font-family: RoomiPoppins;
-  src: url('/assets/portal-account/poppins-bold.ttf') format('truetype');
-  font-style: normal; font-weight: 700; font-display: swap;
-}
-.hrwala-ai-widget,
-.hrwala-ai-widget .hrwala-ai-chat *,
-.hrwala-ai-widget .hrwala-ai-chat textarea::placeholder {
-  font-family: RoomiPoppins, Poppins, sans-serif;
-}
-.hrwala-ai-widget .hrwala-ai-chat header strong {
-  font-family: RoomiPoppins, Poppins, sans-serif;
-  font-weight: 700;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
-  object-fit: contain;
-  object-position: center;
-}
-.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-identity small {
-  font-family: RoomiPoppins, Poppins, sans-serif;
+  color: #5b6f8c;
+  font-size: 12px;
   font-weight: 400;
 }

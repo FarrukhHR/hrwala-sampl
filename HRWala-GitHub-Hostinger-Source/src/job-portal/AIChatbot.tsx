@@ -204,9 +204,12 @@ export default function AIChatbot() {
                 <img src="/images/roomi-profile.png" alt="" />
               </span>
               <div className="roomi-header-identity">
-                <strong>Roomi</strong>
+                <strong>
+                  Roomi <span className="roomi-ai-badge">AI</span>
+                </strong>
                 <small>
-                  Online
+                  <span className="roomi-online-dot" aria-hidden="true" />
+                  Online &middot; HRwala Assistant
                 </small>
               </div>
             </div>
@@ -237,7 +240,7 @@ export default function AIChatbot() {
                 )}
                 {messages.length === 0 && (
                   <div className="roomi-welcome">
-                    <h3>Hi, I&#39;m Roomi.</h3>
+                    <h3>Hi, I&#39;m <span>Roomi</span>.</h3>
                     <p>Your next opportunity starts with a conversation.</p>
                     <div className="roomi-prompts">
                       {[
