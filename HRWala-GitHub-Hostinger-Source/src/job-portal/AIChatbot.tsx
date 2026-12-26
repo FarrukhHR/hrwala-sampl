@@ -185,7 +185,7 @@ export default function AIChatbot() {
               <span className="roomi-header-mark" aria-hidden="true">
                 <img src="/images/hrwala-ai-assistant.png" alt="" />
               </span>
-              <strong>Talk to Roomi</strong>
+              <strong>Roomi</strong>
               <small>
                 <span className="roomi-status-dot" aria-hidden="true" /> HRwala career assistant
               </small>
@@ -210,9 +210,6 @@ export default function AIChatbot() {
             )}
             {messages.length === 0 && (
               <div className="roomi-welcome">
-                <span className="roomi-welcome-spark" aria-hidden="true">
-                  &#10022;
-                </span>
                 <h3>Hi, I&#39;m Roomi.</h3>
                 <p>Your next opportunity starts with a conversation.</p>
                 <div className="roomi-prompts">

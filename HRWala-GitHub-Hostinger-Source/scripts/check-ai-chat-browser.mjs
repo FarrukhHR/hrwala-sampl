@@ -212,7 +212,7 @@ try {
   );
   assert.equal(
     await evaluate('document.querySelector(".hrwala-ai-chat header strong").textContent'),
-    "Talk to Roomi",
+    "Roomi",
   );
   assert.equal(
     await evaluate('getComputedStyle(document.querySelector(".hrwala-ai-launch img")).opacity'),
