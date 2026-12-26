@@ -186,9 +186,7 @@ export default function AIChatbot() {
                 <img src="/images/hrwala-ai-assistant.png" alt="" />
               </span>
               <strong>Roomi</strong>
-              <small>
-                <span className="roomi-status-dot" aria-hidden="true" /> HRwala career assistant
-              </small>
+
             </div>
             <button type="button" aria-label="Close Roomi" onClick={closeChat}>
               &times;

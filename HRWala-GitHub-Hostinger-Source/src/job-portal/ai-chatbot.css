@@ -798,3 +798,32 @@
 .hrwala-ai-widget .hrwala-ai-chat form button {
   border-radius: 12px;
 }
+
+/* Face-only portrait and a quieter Poppins wordmark. */
+.hrwala-ai-widget .hrwala-ai-chat header > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
+  display: block;
+  flex: 0 0 42px;
+  position: relative;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark img {
+  width: 160px;
+  height: auto;
+  max-width: none;
+  top: -7px;
+  left: -58px;
+  right: auto;
+  bottom: auto;
+  object-fit: contain;
+}
+.hrwala-ai-widget .hrwala-ai-chat header strong {
+  font-family: Poppins, Arial, sans-serif;
+  color: #171717;
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: -.35px;
+}
