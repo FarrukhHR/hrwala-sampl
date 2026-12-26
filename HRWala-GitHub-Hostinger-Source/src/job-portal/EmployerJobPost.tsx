@@ -1370,7 +1370,7 @@ export default function EmployerJobPost({
   return (
     <section key="form" className="employer-job-post is-form" aria-label="Post a Job">
       <div className="ejp-heading-row">
-        <h2>{editJob ? "Edit job" : "HRwala AI Job Post"}</h2>
+        <h2>{editJob ? "Edit job" : "Roomi Job Post"}</h2>
         {!editJob && (
           <div className="ejp-clone-select">
             <SearchableSelect

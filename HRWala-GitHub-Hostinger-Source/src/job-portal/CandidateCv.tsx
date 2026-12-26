@@ -118,28 +118,28 @@ export default function CandidateCv({ owner }: { owner: string }) {
           className="candidate-cv-option candidate-cv-builder-option candidate-cv-ai-profile-option"
           aria-labelledby="candidate-ai-profile-title"
         >
-          <h3 id="candidate-ai-profile-title">HRwala AI Profile</h3>
+          <h3 id="candidate-ai-profile-title">Roomi Profile</h3>
           <p>Build or refine your HRwala profile using AI.</p>
           <button
             type="button"
-            onClick={() => setNotice("HRwala AI Profile builder is coming soon.")}
+            onClick={() => setNotice("Roomi Profile builder is coming soon.")}
           >
-            Create Your Profile with HRwala AI
+            Create Your Profile with Roomi
           </button>
         </section>
         <section
           className="candidate-cv-option candidate-cv-builder-option"
           aria-labelledby="candidate-cv-builder-title"
         >
-          <h3 id="candidate-cv-builder-title">HRwala AI CV</h3>
+          <h3 id="candidate-cv-builder-title">Roomi CV</h3>
           <p>Start with your profile and edit the details.</p>
           <button
             type="button"
             onClick={() =>
-              setNotice("HRwala AI CV builder is coming soon. You can upload your CV now.")
+              setNotice("Roomi CV builder is coming soon. You can upload your CV now.")
             }
           >
-            Create your CV with HRwala AI
+            Create your CV with Roomi
           </button>
         </section>
       </div>

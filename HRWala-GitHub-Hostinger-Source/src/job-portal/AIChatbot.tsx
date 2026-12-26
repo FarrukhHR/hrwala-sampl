@@ -14,6 +14,18 @@ function readGuestUsage() {
 type RelatedJob = { id: string; title: string; company: string };
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) { setClosing(false); return; }
+    if (!closing) return;
+    const timer = window.setTimeout(() => {
+      setClosing(false);
+      launcher.current?.focus({ preventScroll: true });
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [open, closing]);
+  function closeChat() { setClosing(true); setOpen(false); }
   const [userId, setUserId] = useState("");
   const [guestUsed, setGuestUsed] = useState(readGuestUsage);
   const maxLength = userId ? 2000 : 50;
@@ -78,7 +90,7 @@ export default function AIChatbot() {
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeChat();
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
@@ -118,7 +130,7 @@ export default function AIChatbot() {
           applyQuota(payload);
           detail = payload.error;
         }
-        throw new Error(detail || "HRwala AI could not reply. Please try again.");
+        throw new Error(detail || "Roomi could not reply. Please try again.");
       }
       setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
       setRelated(Array.isArray(data.related_jobs) ? data.related_jobs : []);
@@ -136,17 +148,15 @@ export default function AIChatbot() {
   }
   if (import.meta.env.VITE_AI_CHAT_ENABLED === "false") return null;
   return createPortal(
-    <div className="hrwala-ai-widget">
-      {open && (
-        <section className="hrwala-ai-chat" role="dialog" aria-label="HRwala AI Assistant">
+    <div className={"hrwala-ai-widget" + (open ? " is-open" : closing ? " is-closing" : "")}>
+      {(open || closing) && (
+        <section id="roomi-chat" className="hrwala-ai-chat" role="dialog" aria-label="Talk to Roomi" aria-hidden={!open} inert={!open}>
           <header>
             <div>
-              <strong>
-                HRwala <span>AI</span>
-              </strong>
-              <small>Your jobs &amp; career assistant</small>
+              <strong>Talk to Roomi</strong>
+              <small>Your jobs &amp; career companion</small>
             </div>
-            <button type="button" aria-label="Close AI assistant" onClick={() => setOpen(false)}>
+            <button type="button" aria-label="Close Roomi" onClick={closeChat}>
               &times;
             </button>
           </header>
@@ -171,7 +181,7 @@ export default function AIChatbot() {
             )}
             {messages.map((message, index) => (
               <div key={index} className={"hrwala-ai-message " + message.role}>
-                <small>{message.role === "user" ? "You" : "HRwala AI"}</small>
+                <small>{message.role === "user" ? "You" : "Roomi"}</small>
                 <p>{message.content}</p>
               </div>
             ))}
@@ -186,7 +196,7 @@ export default function AIChatbot() {
                 ))}
               </div>
             )}
-            {busy && <p role="status">HRwala AI is replying...</p>}
+            {busy && <p role="status">Roomi is replying...</p>}
             {error && (
               <p className="hrwala-ai-error" role="alert">
                 {error}
@@ -203,8 +213,8 @@ export default function AIChatbot() {
               value={draft}
               maxLength={maxLength}
               disabled={guestExhausted}
-              aria-label="Message HRwala AI"
-              placeholder="Ask HRwala AI..."
+              aria-label="Message Roomi"
+              placeholder="Ask Roomi..."
               rows={2}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
@@ -224,12 +234,16 @@ export default function AIChatbot() {
         </section>
       )}
       <button
+        ref={launcher}
         className="hrwala-ai-launch"
         type="button"
+        aria-controls="roomi-chat"
         aria-expanded={open}
-        aria-label={open ? "Close HRwala AI" : "Open HRwala AI"}
-        onClick={() => setOpen((value) => !value)}
+        aria-label={open ? "Close Roomi" : "Open Roomi"}
+        onClick={() => open ? closeChat() : setOpen(true)}
       >
+        <span className="roomi-invitation">Talk to Roomi</span>
+        <span className="roomi-close-icon" aria-hidden="true">&times;</span>
         <img
           src="/images/hrwala-ai-assistant.png"
           alt=""

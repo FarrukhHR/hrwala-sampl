@@ -31,7 +31,7 @@ export default function AISearchStatus({
               window.dispatchEvent(new CustomEvent("hrwala-open-ai", { detail: query }))
             }
           >
-            Ask HRwala AI instead
+            Ask Roomi instead
           </button>
         </>
       ) : result ? (

@@ -210,11 +210,17 @@ try {
     await evaluate('document.querySelector(".hrwala-ai-error").textContent'),
     "Message limit reached.",
   );
+  assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat header strong").textContent'), "Talk to Roomi");
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".hrwala-ai-launch img")).opacity'), "0");
+  assert(await evaluate('document.querySelector(".hrwala-ai-chat").getBoundingClientRect().width <= 340'));
   await evaluate('document.querySelector(".hrwala-ai-chat header button").click()');
-  await sleep(100);
+  await sleep(50);
+  assert(await evaluate('document.querySelector(".hrwala-ai-widget").classList.contains("is-closing")'));
+  assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat").getAttribute("aria-hidden")'), "true");
+  await sleep(300);
   assert.equal(await evaluate('!!document.querySelector(".hrwala-ai-chat")'), false);
   console.log(
-    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit and errors.",
+    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit, Roomi identity, compact panel, mascot transition and animated closing.",
   );
 } finally {
   socket?.close();
