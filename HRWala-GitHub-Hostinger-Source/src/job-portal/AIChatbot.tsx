@@ -205,7 +205,10 @@ export default function AIChatbot() {
               </span>
               <div className="roomi-header-identity">
                 <strong>Roomi</strong>
-                <small>Online</small>
+                <small>
+                  <span className="roomi-online-dot" aria-hidden="true" />
+                  Online
+                </small>
               </div>
             </div>
             <button type="button" aria-label="Close Roomi" onClick={closeChat}>
@@ -246,7 +249,21 @@ export default function AIChatbot() {
                             input.current?.focus();
                           }}
                         >
-                          {prompt} <span aria-hidden="true">&#8599;</span>
+                          <span className="roomi-prompt-label">{prompt}</span>
+                          <svg
+                            className="roomi-prompt-chevron"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="m9 18 6-6-6-6" />
+                          </svg>
                         </button>
                       ))}
                     </div>
