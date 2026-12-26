@@ -1135,3 +1135,25 @@
   border-color: #a8c4ee;
   background: #f5f9ff;
 }
+
+/* Restore the straightforward one-option-per-row layout. */
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button,
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
+  justify-content: flex-start;
+  min-height: 34px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 11px;
+  text-align: left;
+}
+
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts { gap: 6px; }
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button,
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
+  min-height: 30px;
+  padding-block: 6px;
+}
