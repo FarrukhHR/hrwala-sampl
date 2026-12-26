@@ -239,7 +239,7 @@ export default function AIChatbot() {
                         "Help me improve my CV",
                         "Prepare for an interview",
                         "Write a cover letter",
-                      ].map((prompt) => (
+                      ].map((prompt, index) => (
                         <button
                           type="button"
                           key={prompt}
@@ -249,21 +249,56 @@ export default function AIChatbot() {
                             input.current?.focus();
                           }}
                         >
-                          <span className="roomi-prompt-label">{prompt}</span>
-                          <svg
-                            className="roomi-prompt-chevron"
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="m9 18 6-6-6-6" />
-                          </svg>
+                          <span className="roomi-prompt-icon" aria-hidden="true">
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              {index === 0 ? (
+                                <>
+                                  <rect x="3" y="7" width="18" height="14" rx="3" />
+                                  <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a23 23 0 0 0 18 0M12 12v3" />
+                                </>
+                              ) : index === 1 ? (
+                                <>
+                                  <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5" />
+                                </>
+                              ) : index === 2 ? (
+                                <>
+                                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-3 2v-9.5A8.5 8.5 0 0 1 10.5 4h2a8.5 8.5 0 0 1 8.5 7.5Z" />
+                                  <path d="M8 11h8M8 15h5" />
+                                </>
+                              ) : (
+                                <>
+                                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                                  <path d="m3 7 9 6 9-6" />
+                                </>
+                              )}
+                            </svg>
+                          </span>
+                          <span className="roomi-prompt-label">
+                            {
+                              ["Find a job", "Improve my CV", "Interview prep", "Cover letter"][
+                                index
+                              ]
+                            }
+                          </span>
+                          <span className="roomi-prompt-description">
+                            {
+                              [
+                                "Explore opportunities",
+                                "Polish your profile",
+                                "Practise with Roomi",
+                                "Make an impression",
+                              ][index]
+                            }
+                          </span>
                         </button>
                       ))}
                     </div>
