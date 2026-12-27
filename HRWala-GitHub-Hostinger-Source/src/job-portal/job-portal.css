@@ -5352,3 +5352,29 @@
     animation: none;
   }
 }
+
+/* Stable solid-color Roomi button, with matching geometry in every state. */
+.jp-page .jp-hero .jp-roomi-talk,
+.jp-page .jp-hero .jp-roomi-talk:hover,
+.jp-page .jp-hero .jp-roomi-talk:active {
+  margin-left: -18px;
+  border-radius: 999px;
+  background: #0144ab;
+  color: #fff;
+  transform: none;
+  translate: 0 0;
+  animation: none;
+  border-color: rgba(246, 172, 4, .72);
+  box-shadow: 0 8px 22px #0144ab24, 0 0 0 3px #f6ac041a;
+  transition: background-color 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+.jp-page .jp-hero .jp-roomi-talk:hover {
+  background: #003b96;
+  border-color: #f6ac04;
+  box-shadow: 0 10px 25px #0144ab30, 0 0 0 3px #f6ac0426;
+}
+.jp-page .jp-hero .jp-roomi-talk::after {
+  content: none;
+  display: none;
+  animation: none;
+}
