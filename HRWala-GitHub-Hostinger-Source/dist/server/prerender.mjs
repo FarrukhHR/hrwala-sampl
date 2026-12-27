@@ -12931,11 +12931,33 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 									fetchPriority: "high"
 								})
 							}),
-							/* @__PURE__ */ jsx("button", {
+							/* @__PURE__ */ jsxs("button", {
 								className: "jp-roomi-talk",
 								type: "button",
 								onClick: () => window.dispatchEvent(new CustomEvent("hrwala-open-ai")),
-								children: "Talk to Roomi"
+								children: [
+									/* @__PURE__ */ jsx("span", {
+										className: "jp-roomi-pulse",
+										"aria-hidden": "true"
+									}),
+									/* @__PURE__ */ jsx("span", {
+										className: "jp-roomi-label",
+										children: "Talk to Roomi"
+									}),
+									/* @__PURE__ */ jsxs("svg", {
+										className: "jp-roomi-arrow",
+										width: "16",
+										height: "16",
+										viewBox: "0 0 24 24",
+										fill: "none",
+										stroke: "currentColor",
+										strokeWidth: "2.3",
+										strokeLinecap: "round",
+										strokeLinejoin: "round",
+										"aria-hidden": "true",
+										children: [/* @__PURE__ */ jsx("path", { d: "M5 12h14" }), /* @__PURE__ */ jsx("path", { d: "m13 6 6 6-6 6" })]
+									})
+								]
 							}),
 							/* @__PURE__ */ jsx("div", { id: "roomi-banner-chat" })
 						]
