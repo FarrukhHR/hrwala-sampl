@@ -5378,3 +5378,51 @@
   display: none;
   animation: none;
 }
+
+/* Keep Roomi on the right and reveal her conversation in the center. */
+.jp-page .jp-hero .jp-roomi-art {
+  opacity: 1;
+  transform: none;
+}
+.jp-page .jp-hero .jp-roomi-art img {
+  transition: opacity 360ms ease, transform 460ms cubic-bezier(.2,.75,.25,1);
+}
+.jp-page .jp-hero .jp-roomi-art .jp-roomi-listening { opacity: 0; transform: translateX(16px); }
+.jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-idle { opacity: 0; transform: translateX(12px); }
+.jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-listening { opacity: 1; transform: translateX(0); }
+.jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-talk,
+.jp-page .jp-hero:has(#roomi-banner-chat .is-closing) .jp-roomi-talk { visibility: hidden; }
+.jp-page .jp-hero #roomi-banner-chat {
+  inset: 20px auto 16px 44%;
+  width: 27%;
+  z-index: 20;
+}
+.jp-page .jp-hero #roomi-banner-chat .roomi-embedded .hrwala-ai-chat {
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  animation: roomi-center-enter 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+.jp-page .jp-hero #roomi-banner-chat .roomi-embedded.is-closing .hrwala-ai-chat {
+  animation: roomi-center-exit 240ms ease both;
+}
+@media (min-width: 1024px) {
+  .jp-page .jp-hero .jp-hero-copy { transform-origin: left center; transition: transform 420ms cubic-bezier(.2,.75,.25,1); }
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-hero-copy { transform: scale(.78); }
+  .jp-page .jp-hero .jp-roomi-banner { transition: right 420ms cubic-bezier(.2,.75,.25,1); }
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-banner { right: 10px; }
+}
+@media (max-width: 1023px) {
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-open),
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-closing) { padding-bottom: 460px; }
+  .jp-page .jp-hero #roomi-banner-chat { inset: auto 20px 20px; width: auto; height: 420px; }
+  .jp-page .jp-hero #roomi-banner-chat .roomi-embedded .hrwala-ai-chat { width: min(380px, 100%); margin-inline: auto; }
+}
+@keyframes roomi-center-enter { from { opacity: 0; transform: translateX(32px) scale(.97); } to { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes roomi-center-exit { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(24px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .jp-page .jp-hero .jp-roomi-art img,
+  .jp-page .jp-hero .jp-hero-copy,
+  .jp-page .jp-hero .jp-roomi-banner { transition: none; }
+  .jp-page .jp-hero #roomi-banner-chat .hrwala-ai-chat { animation-duration: 1ms !important; }
+}

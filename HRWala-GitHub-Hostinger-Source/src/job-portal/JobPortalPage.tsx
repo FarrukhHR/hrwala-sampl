@@ -1457,12 +1457,14 @@ export default function JobPortalPage({
           <div className="jp-hero-portrait jp-roomi-banner">
             <div className="jp-roomi-art" aria-hidden="true">
               <img
+                className="jp-roomi-idle"
                 src="/images/hrwala-ai-assistant.png"
                 alt=""
                 width="1024"
                 height="1536"
                 fetchPriority="high"
               />
+              <img className="jp-roomi-listening" src="/images/roomi-listening.png" alt="" width="1024" height="1536" />
             </div>
             <button
               className="jp-roomi-talk"
@@ -1487,8 +1489,8 @@ export default function JobPortalPage({
                 <path d="m13 6 6 6-6 6" />
               </svg>
             </button>
-            <div id="roomi-banner-chat" />
           </div>
+          <div id="roomi-banner-chat" />
         </section>
         <section className="jp-browse" aria-labelledby="jp-browse-title">
           <div className="jp-browse-layout">
