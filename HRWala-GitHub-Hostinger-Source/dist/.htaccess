@@ -35,6 +35,12 @@ ErrorDocument 404 /404.html
   RewriteBase /
 
   # Job-specific previews for existing query-string share links.
+  RewriteCond %{QUERY_STRING} (^|&)job=591d86c0-2c49-412e-ad8a-90e1a7efd3e8(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/receptionist-shajar-e-subah-lahore--591d86c0-2c49-412e-ad8a-90e1a7efd3e8 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/receptionist-shajar-e-subah-lahore--591d86c0-2c49-412e-ad8a-90e1a7efd3e8/?$ [NC]
+  RewriteRule ^jobs/[^/]+--591d86c0-2c49-412e-ad8a-90e1a7efd3e8/?$ /jobs/receptionist-shajar-e-subah-lahore--591d86c0-2c49-412e-ad8a-90e1a7efd3e8 [R=302,L,NE,QSD]
+
   RewriteCond %{QUERY_STRING} (^|&)job=d84b91c1-2a72-4341-944a-52814bea280d(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d [R=302,L,NE,QSD]
 
@@ -149,18 +155,6 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_URI} !^/jobs/laundry-supervisor-male-four-points-by-sheraton-lahore--9a53bfd6-083a-47ad-b36d-4c992586694f/?$ [NC]
   RewriteRule ^jobs/[^/]+--9a53bfd6-083a-47ad-b36d-4c992586694f/?$ /jobs/laundry-supervisor-male-four-points-by-sheraton-lahore--9a53bfd6-083a-47ad-b36d-4c992586694f [R=302,L,NE,QSD]
 
-  RewriteCond %{QUERY_STRING} (^|&)job=edcb8db9-b015-483c-94ca-543c1051ebb5(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/barista-shajar-e-subah-lahore--edcb8db9-b015-483c-94ca-543c1051ebb5 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/barista-shajar-e-subah-lahore--edcb8db9-b015-483c-94ca-543c1051ebb5/?$ [NC]
-  RewriteRule ^jobs/[^/]+--edcb8db9-b015-483c-94ca-543c1051ebb5/?$ /jobs/barista-shajar-e-subah-lahore--edcb8db9-b015-483c-94ca-543c1051ebb5 [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=1e4e48b6-4dbd-4176-a59d-0f68a76c2af5(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/italian-chef-shajar-e-subah-lahore--1e4e48b6-4dbd-4176-a59d-0f68a76c2af5 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/italian-chef-shajar-e-subah-lahore--1e4e48b6-4dbd-4176-a59d-0f68a76c2af5/?$ [NC]
-  RewriteRule ^jobs/[^/]+--1e4e48b6-4dbd-4176-a59d-0f68a76c2af5/?$ /jobs/italian-chef-shajar-e-subah-lahore--1e4e48b6-4dbd-4176-a59d-0f68a76c2af5 [R=302,L,NE,QSD]
-
   RewriteCond %{QUERY_STRING} (^|&)job=1890a6f8-b6b8-4d77-8f70-3882688bcac3(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/store-and-procurement-assistant-best-western-murree-murree--1890a6f8-b6b8-4d77-8f70-3882688bcac3 [R=302,L,NE,QSD]
 
@@ -239,12 +233,6 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_URI} !^/jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e/?$ [NC]
   RewriteRule ^jobs/[^/]+--57354bad-a549-4c90-bc29-c68ae148633e/?$ /jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e [R=302,L,NE,QSD]
 
-  RewriteCond %{QUERY_STRING} (^|&)job=299378d5-96f0-4e7d-9480-6a23b16a00ca(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/ai-automation-specialist-scaleup-connect-karachi-central--299378d5-96f0-4e7d-9480-6a23b16a00ca [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/ai-automation-specialist-scaleup-connect-karachi-central--299378d5-96f0-4e7d-9480-6a23b16a00ca/?$ [NC]
-  RewriteRule ^jobs/[^/]+--299378d5-96f0-4e7d-9480-6a23b16a00ca/?$ /jobs/ai-automation-specialist-scaleup-connect-karachi-central--299378d5-96f0-4e7d-9480-6a23b16a00ca [R=302,L,NE,QSD]
-
   RewriteCond %{QUERY_STRING} (^|&)job=78ce33b6-96c5-4b2e-9b8a-2b59af3fc599(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599 [R=302,L,NE,QSD]
 
@@ -268,12 +256,6 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{REQUEST_URI} !^/jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5/?$ [NC]
   RewriteRule ^jobs/[^/]+--a1181704-08db-4a06-abd6-241f2e3d32c5/?$ /jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5 [R=302,L,NE,QSD]
-
-  RewriteCond %{QUERY_STRING} (^|&)job=92dc0b09-ef1e-4e57-a594-08e6b55c6fb6(&|$) [NC]
-  RewriteRule ^jobs(?:\.html)?/?$ /jobs/ecommerce-operations-manager-talentbridge-consulting-karachi--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6 [R=302,L,NE,QSD]
-
-  RewriteCond %{REQUEST_URI} !^/jobs/ecommerce-operations-manager-talentbridge-consulting-karachi--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6/?$ [NC]
-  RewriteRule ^jobs/[^/]+--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6/?$ /jobs/ecommerce-operations-manager-talentbridge-consulting-karachi--92dc0b09-ef1e-4e57-a594-08e6b55c6fb6 [R=302,L,NE,QSD]
 
   RewriteCond %{QUERY_STRING} (^|&)job=5523f41e-8735-4c9c-b388-daae70e6d541(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541 [R=302,L,NE,QSD]

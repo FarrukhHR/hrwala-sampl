@@ -1157,3 +1157,155 @@
   min-height: 30px;
   padding-block: 6px;
 }
+
+/* Smooth, restrained Roomi widget animations. */
+@keyframes roomi-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes roomi-avatar-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes roomi-online-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(74, 222, 128, 0);
+  }
+}
+@keyframes roomi-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes roomi-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.hrwala-ai-widget .hrwala-ai-chat {
+  animation: roomi-chat-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-header-mark {
+  animation: roomi-avatar-pop 380ms cubic-bezier(0.16, 1, 0.3, 1) 50ms backwards;
+}
+.hrwala-ai-widget .hrwala-ai-chat header .roomi-online-dot {
+  animation: roomi-online-pulse 2.2s ease-in-out infinite;
+}
+.hrwala-ai-widget .hrwala-ai-chat header button {
+  transition:
+    background-color 160ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hrwala-ai-widget .hrwala-ai-chat header button:hover {
+  transform: rotate(90deg);
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-welcome h3 {
+  animation: roomi-fade-up 340ms cubic-bezier(0.16, 1, 0.3, 1) 70ms backwards;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-welcome p {
+  animation: roomi-fade-up 340ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button {
+  position: relative;
+  overflow: hidden;
+  animation: roomi-fade-up 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:nth-child(1) {
+  animation-delay: 160ms;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:nth-child(2) {
+  animation-delay: 215ms;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:nth-child(3) {
+  animation-delay: 270ms;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:nth-child(4) {
+  animation-delay: 325ms;
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #0144ab;
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
+  transform: translateX(3px);
+  border-color: #0144ab;
+  background: #f3f8ff;
+  color: #0144ab;
+  box-shadow: 0 3px 10px rgba(1, 68, 171, 0.08);
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled)::before {
+  transform: scaleY(1);
+}
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:active:not(:disabled) {
+  transform: translateX(1px) scale(0.99);
+}
+.hrwala-ai-widget .hrwala-ai-chat .hrwala-ai-message,
+.hrwala-ai-widget .hrwala-ai-chat .hrwala-ai-related {
+  animation: roomi-msg-in 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.hrwala-ai-widget .hrwala-ai-chat form button {
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.hrwala-ai-widget .hrwala-ai-chat form button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(1, 68, 171, 0.22);
+}
+.hrwala-ai-widget .hrwala-ai-chat form button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.hrwala-ai-widget:not(.is-open) .hrwala-ai-launch img {
+  animation: roomi-float 3.6s ease-in-out infinite;
+}
+.hrwala-ai-widget:not(.is-open) .roomi-invitation {
+  animation: roomi-float 3.6s ease-in-out 0.25s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hrwala-ai-widget *,
+  .hrwala-ai-widget *::before,
+  .hrwala-ai-widget *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
