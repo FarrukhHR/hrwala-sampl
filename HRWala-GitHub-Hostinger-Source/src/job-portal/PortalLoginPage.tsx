@@ -659,7 +659,7 @@ export default function PortalLoginPage({
                       id="login-email"
                       name="email"
                       autoComplete="email"
-                      placeholder={"Enter your email (e.g. name@gmail.com)"}
+                      placeholder="Your email address"
                       required
                     />
                   </label>
@@ -718,12 +718,6 @@ export default function PortalLoginPage({
                       </>
                     )}
                   </label>
-                )}
-                {!employer && (
-                  <p className="portal-cv-ai-note">
-                    CV text is processed with AI to help autofill your profile. Please review all
-                    details before saving.
-                  </p>
                 )}
                 {!employer && cvFile && cvError && !cvReading && (
                   <button

@@ -1252,9 +1252,10 @@
   color: #16834c;
 }
 
-.portal-cv-ai-note {
-  margin: 6px 0 12px;
-  color: #64748b;
-  font-size: 11px;
+
+
+.portal-login-page .portal-signup-form input[type="email"],
+.portal-login-page .portal-signup-form input[type="email"]::placeholder {
+  font-size: 12px;
   line-height: 1.5;
 }
