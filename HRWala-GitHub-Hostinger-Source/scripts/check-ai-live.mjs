@@ -112,6 +112,22 @@ if (process.argv.includes("--authenticated")) {
       token,
     );
     assert(forged.status >= 400);
+    const personaStarted = performance.now();
+    const persona = await call("/functions/v1/ai-chat", {message: "Apna naam aur apni AI persona ka gender ek chhote jumlay mein batao."}, token);
+    assert.equal(persona.status, 200, JSON.stringify(persona.data));
+    assert(/Roomi/i.test(persona.data.reply));
+    assert(/female|khatoon|larki|ladki|aurat/i.test(persona.data.reply), persona.data.reply);
+    assert(persona.data.reply.split(/\s+/).length <= 70, persona.data.reply);
+    assert(!/\*\*|\[[^\]]+\]\(/.test(persona.data.reply));
+    console.log(`PASS live Roomi female persona and concise reply (${Math.round(performance.now()-personaStarted)} ms).`);
+    const jobsStarted = performance.now();
+    const jobs = await call("/functions/v1/ai-chat", {message: "Find graphic designer jobs in Islamabad"}, token);
+    assert.equal(jobs.status,200,JSON.stringify(jobs.data));
+    assert(jobs.data.reply.length < 180);
+    assert(!/\*\*|https?:/.test(jobs.data.reply));
+    assert(Array.isArray(jobs.data.related_jobs) && jobs.data.related_jobs.length <= 3);
+    console.log(`PASS live concise job cards without duplicate long listings (${Math.round(performance.now()-jobsStarted)} ms).`);
+
     console.log(
       "PASS authenticated chatbot replies, stores private history, and blocks forged assistant history.",
     );

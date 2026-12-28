@@ -18,11 +18,12 @@ import {
 
 const MAX_MESSAGE_LENGTH = 2000;
 const HISTORY_LIMIT = 6;
-const RELATED_JOBS_LIMIT = 4;
+const RELATED_JOBS_LIMIT = 3;
 
 const CHAT_INSTRUCTIONS = [
-  "You are Roomi, the HRwala.net AI assistant, helping job seekers and employers with HRwala.net job listings and general career guidance.",
-  "Answer briefly and clearly in the user's language (Roman Urdu if the user writes Roman Urdu, otherwise English).",
+  "Your permanent name is Roomi. You are HRwala.net's female AI career assistant, not a human. Keep this identity consistent in every conversation. In Urdu/Roman Urdu refer to yourself with feminine wording, such as 'main madad kar sakti hoon'. Do not repeat your identity unless relevant or asked.",
+  "Answer directly in the user's language (Roman Urdu if they write Roman Urdu, otherwise English). Default to 1-3 short sentences, preferably under 45 words. No filler, repeated introductions, long explanations or closing offers. Ask at most one essential question. Only write a longer answer when the user explicitly requests a draft or detailed explanation.",
+  "Use plain text and short lines. Do not emit Markdown formatting, tables, raw URLs, or link syntax. Matching job cards are rendered separately by the interface; do not repeat their full details in your reply.",
   "When discussing specific job openings, titles, companies, cities, or salaries, use ONLY the live HRwala.net listings provided in the context message.",
   "Never invent job listings, salaries, deadlines, company details, or platform policies.",
   "If no matching live listings or policy details are provided, say so plainly and suggest refining the search.",
@@ -138,6 +139,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     let relatedJobs: JobSummary[] = [];
+    let listingReply: string | null = null;
     const retrieved = shouldRetrieveJobs(message);
     if (retrieved) {
       const result = await runAISearch(
@@ -147,6 +149,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
         isGuest ? undefined : token!,
       );
       relatedJobs = result.jobs;
+      if (result.is_search_intent) {
+        const romanUrdu =
+          /\b(mein|main|mujhe|mujhy|chahiye|chahye|dikhao|dikhayein|hain|karo|naukri|nokri|ki|koi|ka)\b/i.test(
+            message,
+          );
+        listingReply = relatedJobs.length
+          ? romanUrdu
+            ? "Yeh matching jobs hain. Details dekhne ke liye kisi job par tap karein."
+            : "Here are matching jobs. Tap a card to view the details."
+          : romanUrdu
+            ? "Abhi matching job nahi mili. Role ya city badal kar try karein."
+            : "No matching jobs found right now. Try a different role or city.";
+      }
     }
 
     const input: InputMessage[] = history.map((row) => ({
@@ -166,15 +181,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     input.push({ role: "user", content: message });
 
-    const response = await getOpenAI().responses.create({
-      model: CHAT_MODEL,
-      store: false,
-      max_output_tokens: 1400,
-      instructions: CHAT_INSTRUCTIONS,
-      input,
-    });
+    let reply = listingReply || "";
+    if (listingReply === null) {
+      const response = await getOpenAI().responses.create({
+        model: CHAT_MODEL,
+        store: false,
+        max_output_tokens: 700,
+        text: { verbosity: "low" },
+        instructions: CHAT_INSTRUCTIONS,
+        input,
+      });
+      if (response.status !== "completed") throw new Error("Incomplete model response.");
+      reply = (response.output_text ?? "").trim();
+    }
 
-    const reply = (response.output_text ?? "").trim();
     if (!reply) {
       throw new Error("Empty model response.");
     }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "../supabase";
 import "./ai-chatbot.css";
+import RoomiMessage from "./RoomiMessage";
 type Message = { role: "user" | "assistant"; content: string };
 const GUEST_USAGE_KEY = "hrwala-ai-guest-messages-used";
 function readGuestUsage() {
@@ -258,7 +259,11 @@ export default function AIChatbot() {
                 {messages.map((message, index) => (
                   <div key={index} className={"hrwala-ai-message " + message.role}>
                     <small>{message.role === "user" ? "You" : "Roomi"}</small>
-                    <p>{message.content}</p>
+                    {message.role === "assistant" ? (
+                      <RoomiMessage content={message.content} />
+                    ) : (
+                      <p>{message.content}</p>
+                    )}
                   </div>
                 ))}
                 {related.length > 0 && (

@@ -14,6 +14,7 @@ const chrome = [
 assert(chrome, "Chrome or Edge is required");
 let source = await readFile("src/job-portal/AIChatbot.tsx", "utf8");
 source = source
+  .replace('from "./RoomiMessage"', 'from "../../src/job-portal/RoomiMessage"')
   .replace('from "../supabase"', 'from "./mock-supabase"')
   .replace('import "./ai-chatbot.css"', 'import "../../src/job-portal/ai-chatbot.css"');
 await writeFile(path.join(fixtureRoot, "AIChatbot.tsx"), source);
