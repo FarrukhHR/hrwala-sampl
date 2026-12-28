@@ -4,6 +4,12 @@ import CandidateProfile, { type CandidateProfileProps } from "./CandidateProfile
 import "./obscured-candidate-profile.css";
 
 const labels = new Set([
+  "full name",
+  "contact #",
+  "whatsapp number",
+  "email address",
+  "country",
+  "country (address 2)",
   "contact",
   "phone",
   "email",

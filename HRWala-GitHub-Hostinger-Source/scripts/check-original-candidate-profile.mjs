@@ -17,6 +17,9 @@ const migration = await readFile(
 );
 await db.exec(migration);
 await db.exec(migration);
+const personalMigration=await readFile('supabase/migrations/20261228_candidate_personal_details.sql','utf8');
+await db.exec(personalMigration);
+await db.exec(personalMigration);
 const id = "11111111-1111-4111-8111-111111111111";
 const section = (title, label, value) => ({
   id: title,
@@ -30,6 +33,8 @@ const payload = {
   academics: [["MBA", "Finance", "Original institution", "2018"]],
   skillEntries: [["Finance", "Excel", "Expert", "10 Years", "Original company"]],
   cnic: "PRIVATE_ID",
+  whatsapp: "PRIVATE_WHATSAPP",
+  whatsappCountry: "PRIVATE_WHATSAPP_COUNTRY",
   address2: "PRIVATE_ADDRESS",
   email: "RAW_EMAIL",
   contact: "RAW_PHONE",
@@ -71,6 +76,8 @@ await db.exec("set test.full_access='true';set role authenticated");
 const authorized = (await db.query("select * from public.hrwala_candidate_profile($1)", [id]))
   .rows[0];
 assert.equal(authorized.payload.cnic, "PRIVATE_ID");
+assert.equal(authorized.payload.whatsapp, "PRIVATE_WHATSAPP");
+assert.equal(authorized.payload.whatsappCountry, "PRIVATE_WHATSAPP_COUNTRY");
 assert.equal(authorized.payload.email, "AUTHORIZED_EMAIL");
 assert.equal(authorized.payload.contact, "AUTHORIZED_PHONE");
 assert.equal(authorized.payload.cvSections.length, 4);

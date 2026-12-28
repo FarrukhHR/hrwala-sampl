@@ -20,6 +20,8 @@ export type CandidateDirectoryRecord = {
   address2?: string;
   country2?: string;
   contactCountry?: string;
+  whatsapp?: string;
+  whatsappCountry?: string;
   cvSections?: string;
   gender: string;
   maritalStatus?: string;
@@ -211,6 +213,8 @@ export function buildCandidateRecord(
     address2: String(payload.address2 || "").trim(),
     country2: String(payload.country2 || "").trim(),
     contactCountry: String(payload.contactCountry || "").trim(),
+    whatsapp: String(payload.whatsapp || "").trim(),
+    whatsappCountry: String(payload.whatsappCountry || "").trim(),
     cvSections:
       typeof payload.cvSections === "string"
         ? payload.cvSections
@@ -219,7 +223,7 @@ export function buildCandidateRecord(
           : undefined,
     gender: String(payload.gender || "").trim(),
     maritalStatus: String(payload.maritalStatus || "").trim() || undefined,
-    dependents: String(payload.dependents || "").trim() || undefined,
+    dependents: String(payload.dependents ?? "").trim() || undefined,
     dob: displayBirthDate(dob),
     age: dob ? ageFromBirthDate(dob) : String(payload.age || ""),
     availability: String(payload.availability || payload.noticePeriod || "").trim(),

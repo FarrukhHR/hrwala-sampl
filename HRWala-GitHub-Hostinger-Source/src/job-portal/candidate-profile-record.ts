@@ -15,6 +15,8 @@ export function candidateProfileFromRecord(
       address2: candidate.address2 || "",
       country2: candidate.country2 || "",
       contactCountry: candidate.contactCountry || "",
+      whatsapp: candidate.whatsapp || "",
+      whatsappCountry: candidate.whatsappCountry || "",
       cvSections: candidate.cvSections || "",
       license: candidate.license || "",
       gender: candidate.gender || "",

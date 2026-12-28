@@ -120,6 +120,18 @@ export default function CandidateProfile(props: CandidateProfileProps) {
   );
   const emailText = draft.email?.trim() || "";
   const personalDetails = [
+    ["Contact #", phoneText],
+    [
+      "WhatsApp number",
+      draft.whatsapp?.trim()
+        ? formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || "PK")
+        : "",
+    ],
+    ["Email address", emailText],
+    ["Country", draft.country],
+    ["Address 1", draft.city],
+    ["Country (Address 2)", draft.country2],
+    ["Address 2", draft.address2],
     ["Gender", draft.gender],
     ["CNIC", formatCNIC(draft.cnic || "")],
     ["Date of birth", displayBirthDate(draft.dob || "")],

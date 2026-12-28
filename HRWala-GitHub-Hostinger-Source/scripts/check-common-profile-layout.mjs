@@ -198,3 +198,11 @@ assert.ok(
 console.log(
   "Existing directory records preserve authorized CV sections and second addresses in the shared template.",
 );
+
+const personalRecord={...empty,email:'personal@example.invalid',contact:'+923001234567',whatsapp:'+923009876543',whatsappCountry:'PK',country:'Pakistan',city:'Lahore',country2:'United Arab Emirates',address2:'Dubai',gender:'Female',cnic:'35202-1234567-1',dob:'1990-01-01',age:'36',maritalStatus:'Single',dependents:'0'};
+const personalHtml=render(personalRecord);
+const personalSection=personalHtml.match(/<section[^>]*aria-label="Personal Details"[^>]*>([\s\S]*?)<\/section>/)?.[1]||'';
+for(const value of ['personal@example.invalid','+923001234567','+923009876543','Pakistan','Lahore','United Arab Emirates','Dubai','Female','35202-1234567-1','1990-01-01','Single','<dd>0</dd>']) assert(personalSection.includes(value),'Missing personal field: '+value);
+assert.equal(adapt(personalRecord).draft.whatsapp,'+923009876543');
+assert(!render({...empty,whatsapp:''}).includes('WhatsApp number'));
+console.log('PASS populated personal details, WhatsApp adapter, both addresses and zero dependents; empty fields remain hidden.');

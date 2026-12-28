@@ -1800,7 +1800,7 @@ export default function CandidateDashboard() {
       const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
       if (!emailCheck.ok) return emailCheck.message;
       if (!draft.city?.trim()) return "Please select Address 1.";
-      if (!/^\d{5}-\d{7}-\d$/.test(formatCNIC(draft.cnic || ""))) {
+      if (draft.cnic?.trim() && !/^\d{5}-\d{7}-\d$/.test(formatCNIC(draft.cnic))) {
         return "Please enter a valid 13-digit CNIC.";
       }
       if (!draft.gender?.trim()) return "Please select your gender.";
@@ -2221,7 +2221,7 @@ export default function CandidateDashboard() {
           min={dob ? "1900-01-01" : undefined}
           max={dob ? localToday() : undefined}
           readOnly={age}
-          required={!age}
+          required={!age && !cnic}
           onKeyDown={(event) => {
             if (!phone && !cnic) return;
             const field = event.currentTarget,
