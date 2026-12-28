@@ -14,6 +14,7 @@ const chrome = [
 assert(chrome, "Chrome or Edge is required");
 let source = await readFile("src/job-portal/AIChatbot.tsx", "utf8");
 source = source
+  .replace('from "./RoomiJobCards"', 'from "../../src/job-portal/RoomiJobCards"')
   .replace('from "./RoomiMessage"', 'from "../../src/job-portal/RoomiMessage"')
   .replace('from "../supabase"', 'from "./mock-supabase"')
   .replace('import "./ai-chatbot.css"', 'import "../../src/job-portal/ai-chatbot.css"');
@@ -24,7 +25,7 @@ await writeFile(
 let notify;
 let guestCount=0;
 window.qaSignIn=()=>{window.signedIn=true;notify('SIGNED_IN',{user:{id:'qa-user'}})};
-export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>{await new Promise(resolve=>setTimeout(resolve,window.historyDelay||0));return {data:[],error:null}}}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'**Designer**: [View job](https://www.hrwala.net/jobs?job=qa)',related_jobs:[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
+export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>{await new Promise(resolve=>setTimeout(resolve,window.historyDelay||0));return {data:window.aiHistory||[],error:null}}}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'**Designer**: [View job](https://www.hrwala.net/jobs?job=qa)',related_jobs:window.aiJobs||[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
 `,
 );
 await writeFile(
@@ -182,6 +183,7 @@ try {
     await evaluate('document.querySelector(".hrwala-ai-chat textarea").maxLength'),
     2000,
   );
+  await evaluate(`window.aiJobs=Array.from({length:4},(_,i)=>({id:'job-'+i,title:'Designer '+i,company:'Example Studio',city:'Lahore',work_mode:'On-site',job_type:'Full-time',salary_range:'PKR 40,000 / month'}))`);
   await evaluate(
     `window.dispatchEvent(new CustomEvent('hrwala-open-ai',{detail:'Improve my CV'}))`,
   );
@@ -193,6 +195,10 @@ try {
   await evaluate('document.querySelector(".hrwala-ai-chat form button").click()');
   await sleep(200);
   assert.equal(await evaluate("window.lastAIRequest.name"), "ai-chat");
+  assert.equal(await evaluate('document.querySelectorAll(".roomi-job-card").length'), 3);
+  assert.equal(await evaluate('document.querySelector(".roomi-view-all").getAttribute("href")'), '/jobs');
+  assert.equal(await evaluate('document.querySelector(".roomi-job-card").getAttribute("href")'), '/jobs?job=job-0');
+
   assert.equal(await evaluate('document.querySelector(".roomi-message-content strong").textContent'), 'Designer');
   assert.equal(await evaluate('document.querySelector(".roomi-message-content a").getAttribute("href")'), 'https://www.hrwala.net/jobs?job=qa');
   assert.equal(await evaluate('document.querySelector(".roomi-message-content").textContent.includes("**")'), false);
@@ -270,8 +276,12 @@ try {
   await evaluate('document.getElementById("roomi-banner-chat").remove()');
   await sleep(100);
   assert(await evaluate('!!document.querySelector(".hrwala-ai-launch")'));
+  await evaluate(`window.aiHistory=[{role:'assistant',content:'Here are matching jobs.',related_jobs:window.aiJobs.slice(0,3)}]; window.qaSignIn(); document.querySelector('.hrwala-ai-launch').click()`);
+  await sleep(500);
+  assert.equal(await evaluate('document.querySelectorAll(".roomi-job-card").length'),3);
+  assert.equal(await evaluate('document.querySelector(".roomi-view-all").getAttribute("href")'),'/jobs');
   console.log(
-    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit, Roomi identity, compact panel, mascot transition, animated closing, embedded banner chat, hidden counter, profile portrait and stable delayed-history loading.",
+    "PASS chatbot browser: 4-message guest cap, 50-character limit, refresh persistence, signed-in limits, send/reply, mobile fit, Roomi identity, compact panel, mascot transition, animated closing, embedded banner chat, hidden counter, profile portrait, stable history, three job cards, View all jobs and restored card history.",
   );
 } finally {
   socket?.close();

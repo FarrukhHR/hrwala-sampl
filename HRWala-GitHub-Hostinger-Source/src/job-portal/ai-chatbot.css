@@ -1208,3 +1208,112 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+.hrwala-ai-widget .hrwala-ai-message.assistant:has(.roomi-job-results) {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hrwala-ai-widget .hrwala-ai-message.assistant:has(.roomi-job-results) > small {
+  margin-bottom: 5px;
+}
+.hrwala-ai-widget .hrwala-ai-message.assistant:has(.roomi-job-results) .roomi-message-content {
+  margin-bottom: 10px;
+}
+.roomi-job-results {
+  width: 100%;
+}
+.roomi-job-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #17385f;
+  font-size: 11px;
+  font-weight: 600;
+}
+.roomi-job-results-heading > span {
+  color: #8b9ab0;
+  font-size: 9px;
+  font-weight: 400;
+}
+.roomi-job-cards {
+  display: grid;
+  gap: 9px;
+}
+.hrwala-ai-widget .roomi-job-cards .roomi-job-card {
+  display: block;
+  padding: 12px;
+  border: 1px solid #0144ab;
+  border-bottom: 2px solid #f6ac04;
+  border-radius: 12px;
+  background: #fff;
+  color: #17385f;
+  text-decoration: none;
+  box-shadow: 0 3px 10px #163c7005;
+  transition: background-color 180ms ease;
+}
+.hrwala-ai-widget .roomi-job-card:hover {
+  background: #f9fbff;
+}
+.hrwala-ai-widget .roomi-job-card > strong {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: #17385f;
+  overflow-wrap: anywhere;
+}
+.roomi-job-company {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #7b8da7;
+}
+.roomi-job-salary {
+  display: block;
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #263d5c;
+}
+.roomi-job-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  border-top: 1px solid #edf2fa;
+  margin-top: 9px;
+  padding-top: 8px;
+  font-size: 9px;
+  color: #54749e;
+}
+.roomi-job-type {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #fff7e3;
+  color: #9c6d0b;
+}
+.hrwala-ai-widget .roomi-view-all {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 4px 0;
+  color: #0144ab;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hrwala-ai-widget .roomi-view-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { supabase } from "../supabase";
 import "./ai-chatbot.css";
 import RoomiMessage from "./RoomiMessage";
-type Message = { role: "user" | "assistant"; content: string };
+import RoomiJobCards, { type RoomiJob } from "./RoomiJobCards";
+type Message = { role: "user" | "assistant"; content: string; related_jobs?: RoomiJob[] };
 const GUEST_USAGE_KEY = "hrwala-ai-guest-messages-used";
 function readGuestUsage() {
   try {
@@ -12,7 +13,7 @@ function readGuestUsage() {
     return 0;
   }
 }
-type RelatedJob = { id: string; title: string; company: string };
+
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
   const [bannerHost, setBannerHost] = useState<HTMLElement | null>(null);
@@ -56,7 +57,6 @@ export default function AIChatbot() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [related, setRelated] = useState<RelatedJob[]>([]);
   const request = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -81,7 +81,6 @@ export default function AIChatbot() {
       setAuthReady(true);
       setHistoryFor(null);
       setMessages([]);
-      setRelated([]);
       setError("");
     });
     return () => {
@@ -95,7 +94,7 @@ export default function AIChatbot() {
     let active = true;
     void supabase
       .from("chat_messages")
-      .select("role,content,created_at")
+      .select("role,content,created_at,related_jobs")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(20)
@@ -139,7 +138,6 @@ export default function AIChatbot() {
     setBusy(true);
     setError("");
     setDraft("");
-    setRelated([]);
     setMessages((current) => [...current, { role: "user", content: message }]);
     try {
       const { data, error } = await supabase.functions.invoke("ai-chat", {
@@ -167,8 +165,14 @@ export default function AIChatbot() {
         }
         throw new Error(detail || "Roomi could not reply. Please try again.");
       }
-      setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
-      setRelated(Array.isArray(data.related_jobs) ? data.related_jobs : []);
+      setMessages((current) => [
+        ...current,
+        {
+          role: "assistant",
+          content: data.reply,
+          related_jobs: Array.isArray(data.related_jobs) ? data.related_jobs.slice(0, 3) : [],
+        },
+      ]);
     } catch (error) {
       if (!controller.signal.aborted) {
         setError(error instanceof Error ? error.message : "Unable to send message.");
@@ -264,19 +268,11 @@ export default function AIChatbot() {
                     ) : (
                       <p>{message.content}</p>
                     )}
+                    {message.role === "assistant" && Array.isArray(message.related_jobs) && (
+                      <RoomiJobCards jobs={message.related_jobs} />
+                    )}
                   </div>
                 ))}
-                {related.length > 0 && (
-                  <div className="hrwala-ai-related">
-                    <strong>Related jobs</strong>
-                    {related.map((job) => (
-                      <a key={job.id} href={"/jobs?job=" + encodeURIComponent(job.id)}>
-                        {job.title}
-                        <small>{job.company}</small>
-                      </a>
-                    ))}
-                  </div>
-                )}
                 {busy && (
                   <p className="roomi-typing" role="status">
                     <span aria-hidden="true">

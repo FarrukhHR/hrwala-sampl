@@ -87,6 +87,11 @@ if (process.argv.includes("--authenticated")) {
     });
     assert.equal(session.status, 200, "QA token verification failed.");
     const token = session.data.access_token;
+    const profile = await call('/rest/v1/hrwala_candidate_profiles', {id:userId,payload:{professionEntries:JSON.stringify([{profession:'Graphic Designer',sector:'Design',experience:'1 Year'}]),skillEntries:JSON.stringify([{skill:'Graphic Design',tools:'Photoshop Illustrator'}]),city:'Islamabad'}}, service, true);
+    assert([200,201].includes(profile.status), JSON.stringify(profile.data));
+    const interests = await call('/rest/v1/hrwala_search_interests', {id:userId,queries:['graphic design jobs Islamabad']}, service, true);
+    assert([200,201].includes(interests.status), JSON.stringify(interests.data));
+
     const chat = await call(
       "/functions/v1/ai-chat",
       {
@@ -126,6 +131,14 @@ if (process.argv.includes("--authenticated")) {
     assert(jobs.data.reply.length < 180);
     assert(!/\*\*|https?:/.test(jobs.data.reply));
     assert(Array.isArray(jobs.data.related_jobs) && jobs.data.related_jobs.length <= 3);
+    const recommended = await call('/functions/v1/ai-chat', {message:'Recommend jobs for me'}, token);
+    assert.equal(recommended.status,200,JSON.stringify(recommended.data));
+    assert(recommended.data.related_jobs.length>0 && recommended.data.related_jobs.length<=3,JSON.stringify(recommended.data));
+    assert(recommended.data.related_jobs.every(job=>/design/i.test(job.title) && /islamabad/i.test(job.city)),JSON.stringify(recommended.data));
+    const savedCards = await call(`/rest/v1/chat_messages?user_id=eq.${userId}&role=eq.assistant&select=related_jobs&order=created_at.desc&limit=1`,null,token,false,'GET');
+    assert.equal(savedCards.status,200);
+    assert.deepEqual(savedCards.data[0].related_jobs.map(job=>job.id),recommended.data.related_jobs.map(job=>job.id));
+    console.log('PASS live own-profile role/city preferences, up to three real matching jobs and persisted card history.');
     console.log(`PASS live concise job cards without duplicate long listings (${Math.round(performance.now()-jobsStarted)} ms).`);
 
     console.log(

@@ -35,7 +35,263 @@ ErrorDocument 404 /404.html
   RewriteBase /
 
   # Job-specific previews for existing query-string share links.
-  
+  RewriteCond %{QUERY_STRING} (^|&)job=591d86c0-2c49-412e-ad8a-90e1a7efd3e8(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/receptionist-shajar-e-subah-lahore--591d86c0-2c49-412e-ad8a-90e1a7efd3e8 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/receptionist-shajar-e-subah-lahore--591d86c0-2c49-412e-ad8a-90e1a7efd3e8/?$ [NC]
+  RewriteRule ^jobs/[^/]+--591d86c0-2c49-412e-ad8a-90e1a7efd3e8/?$ /jobs/receptionist-shajar-e-subah-lahore--591d86c0-2c49-412e-ad8a-90e1a7efd3e8 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=d84b91c1-2a72-4341-944a-52814bea280d(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d/?$ [NC]
+  RewriteRule ^jobs/[^/]+--d84b91c1-2a72-4341-944a-52814bea280d/?$ /jobs/security-supervisor-best-western-premier-lahore--d84b91c1-2a72-4341-944a-52814bea280d [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=e0b039d1-a670-4396-bb49-9aee5d02a2f1(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/assistant-manager-finance-fp-a-hoteliers-of-pakistan-islamabad--e0b039d1-a670-4396-bb49-9aee5d02a2f1 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/assistant-manager-finance-fp-a-hoteliers-of-pakistan-islamabad--e0b039d1-a670-4396-bb49-9aee5d02a2f1/?$ [NC]
+  RewriteRule ^jobs/[^/]+--e0b039d1-a670-4396-bb49-9aee5d02a2f1/?$ /jobs/assistant-manager-finance-fp-a-hoteliers-of-pakistan-islamabad--e0b039d1-a670-4396-bb49-9aee5d02a2f1 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=980ce697-e21a-4fb7-a47f-5a6fe83e7c87(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/finance-and-stores-hoteliers-of-pakistan-lahore--980ce697-e21a-4fb7-a47f-5a6fe83e7c87 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/finance-and-stores-hoteliers-of-pakistan-lahore--980ce697-e21a-4fb7-a47f-5a6fe83e7c87/?$ [NC]
+  RewriteRule ^jobs/[^/]+--980ce697-e21a-4fb7-a47f-5a6fe83e7c87/?$ /jobs/finance-and-stores-hoteliers-of-pakistan-lahore--980ce697-e21a-4fb7-a47f-5a6fe83e7c87 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=ff697428-6f6a-425c-bc93-9bffe44af32e(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/kitchen-production-team-cdp-dcdp-commi-stewards-hoteliers-of-pakistan-lahore--ff697428-6f6a-425c-bc93-9bffe44af32e [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/kitchen-production-team-cdp-dcdp-commi-stewards-hoteliers-of-pakistan-lahore--ff697428-6f6a-425c-bc93-9bffe44af32e/?$ [NC]
+  RewriteRule ^jobs/[^/]+--ff697428-6f6a-425c-bc93-9bffe44af32e/?$ /jobs/kitchen-production-team-cdp-dcdp-commi-stewards-hoteliers-of-pakistan-lahore--ff697428-6f6a-425c-bc93-9bffe44af32e [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=5798b71f-db8e-4dae-9c85-1ff6d84f2e92(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/executive-chef-hoteliers-of-pakistan-lahore--5798b71f-db8e-4dae-9c85-1ff6d84f2e92 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/executive-chef-hoteliers-of-pakistan-lahore--5798b71f-db8e-4dae-9c85-1ff6d84f2e92/?$ [NC]
+  RewriteRule ^jobs/[^/]+--5798b71f-db8e-4dae-9c85-1ff6d84f2e92/?$ /jobs/executive-chef-hoteliers-of-pakistan-lahore--5798b71f-db8e-4dae-9c85-1ff6d84f2e92 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=6d048733-6858-4e6b-bfea-5df83d66d6ef(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/restaurant-general-manager-hoteliers-of-pakistan-lahore--6d048733-6858-4e6b-bfea-5df83d66d6ef [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/restaurant-general-manager-hoteliers-of-pakistan-lahore--6d048733-6858-4e6b-bfea-5df83d66d6ef/?$ [NC]
+  RewriteRule ^jobs/[^/]+--6d048733-6858-4e6b-bfea-5df83d66d6ef/?$ /jobs/restaurant-general-manager-hoteliers-of-pakistan-lahore--6d048733-6858-4e6b-bfea-5df83d66d6ef [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=6d87ae8c-b098-4df4-9ca0-122f82f78dd2(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/exceutive-assistant-to-ceo-hoteliers-of-pakistan-lahore--6d87ae8c-b098-4df4-9ca0-122f82f78dd2 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/exceutive-assistant-to-ceo-hoteliers-of-pakistan-lahore--6d87ae8c-b098-4df4-9ca0-122f82f78dd2/?$ [NC]
+  RewriteRule ^jobs/[^/]+--6d87ae8c-b098-4df4-9ca0-122f82f78dd2/?$ /jobs/exceutive-assistant-to-ceo-hoteliers-of-pakistan-lahore--6d87ae8c-b098-4df4-9ca0-122f82f78dd2 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=390c2d79-f531-4df2-ba2a-f5ca48e46dc5(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/floor-manager-hoteliers-of-pakistan-jhelum--390c2d79-f531-4df2-ba2a-f5ca48e46dc5 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/floor-manager-hoteliers-of-pakistan-jhelum--390c2d79-f531-4df2-ba2a-f5ca48e46dc5/?$ [NC]
+  RewriteRule ^jobs/[^/]+--390c2d79-f531-4df2-ba2a-f5ca48e46dc5/?$ /jobs/floor-manager-hoteliers-of-pakistan-jhelum--390c2d79-f531-4df2-ba2a-f5ca48e46dc5 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=d7f1622d-9188-4731-84f0-fd7ce086e7c4(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/director-food-beverage-hoteliers-of-pakistan-islamabad--d7f1622d-9188-4731-84f0-fd7ce086e7c4 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/director-food-beverage-hoteliers-of-pakistan-islamabad--d7f1622d-9188-4731-84f0-fd7ce086e7c4/?$ [NC]
+  RewriteRule ^jobs/[^/]+--d7f1622d-9188-4731-84f0-fd7ce086e7c4/?$ /jobs/director-food-beverage-hoteliers-of-pakistan-islamabad--d7f1622d-9188-4731-84f0-fd7ce086e7c4 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=08da238d-746e-4031-a871-2edecbf7a931(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/hotel-manager-director-hotel-operations-hrwala-networks-pvt-limited-islamabad--08da238d-746e-4031-a871-2edecbf7a931 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/hotel-manager-director-hotel-operations-hrwala-networks-pvt-limited-islamabad--08da238d-746e-4031-a871-2edecbf7a931/?$ [NC]
+  RewriteRule ^jobs/[^/]+--08da238d-746e-4031-a871-2edecbf7a931/?$ /jobs/hotel-manager-director-hotel-operations-hrwala-networks-pvt-limited-islamabad--08da238d-746e-4031-a871-2edecbf7a931 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=7c086f98-3c5d-4f80-b106-3e924f818fe3(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/graphic-designer-hoverizon-tech-solutions-islamabad--7c086f98-3c5d-4f80-b106-3e924f818fe3 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/graphic-designer-hoverizon-tech-solutions-islamabad--7c086f98-3c5d-4f80-b106-3e924f818fe3/?$ [NC]
+  RewriteRule ^jobs/[^/]+--7c086f98-3c5d-4f80-b106-3e924f818fe3/?$ /jobs/graphic-designer-hoverizon-tech-solutions-islamabad--7c086f98-3c5d-4f80-b106-3e924f818fe3 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=4026ae91-74cf-4213-a227-77c05b4a596b(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/head-of-social-and-digital-media-hoteliers-of-pakistan-lahore--4026ae91-74cf-4213-a227-77c05b4a596b [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/head-of-social-and-digital-media-hoteliers-of-pakistan-lahore--4026ae91-74cf-4213-a227-77c05b4a596b/?$ [NC]
+  RewriteRule ^jobs/[^/]+--4026ae91-74cf-4213-a227-77c05b4a596b/?$ /jobs/head-of-social-and-digital-media-hoteliers-of-pakistan-lahore--4026ae91-74cf-4213-a227-77c05b4a596b [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=60d523fd-d986-4241-b0e7-39f25c7f48d3(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/female-sales-intern-elaan-marketing-islamabad--60d523fd-d986-4241-b0e7-39f25c7f48d3 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/female-sales-intern-elaan-marketing-islamabad--60d523fd-d986-4241-b0e7-39f25c7f48d3/?$ [NC]
+  RewriteRule ^jobs/[^/]+--60d523fd-d986-4241-b0e7-39f25c7f48d3/?$ /jobs/female-sales-intern-elaan-marketing-islamabad--60d523fd-d986-4241-b0e7-39f25c7f48d3 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=61f4013f-597a-4585-ae79-2290c2ce25bb(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/apprentice-cooks-chefs-hoteliers-of-pakistan-faisalabad--61f4013f-597a-4585-ae79-2290c2ce25bb [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/apprentice-cooks-chefs-hoteliers-of-pakistan-faisalabad--61f4013f-597a-4585-ae79-2290c2ce25bb/?$ [NC]
+  RewriteRule ^jobs/[^/]+--61f4013f-597a-4585-ae79-2290c2ce25bb/?$ /jobs/apprentice-cooks-chefs-hoteliers-of-pakistan-faisalabad--61f4013f-597a-4585-ae79-2290c2ce25bb [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=b81f6ea3-1e9c-4bdc-845d-44cf39b35cf8(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/commi-fast-food-hoteliers-of-pakistan-rawalpindi--b81f6ea3-1e9c-4bdc-845d-44cf39b35cf8 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/commi-fast-food-hoteliers-of-pakistan-rawalpindi--b81f6ea3-1e9c-4bdc-845d-44cf39b35cf8/?$ [NC]
+  RewriteRule ^jobs/[^/]+--b81f6ea3-1e9c-4bdc-845d-44cf39b35cf8/?$ /jobs/commi-fast-food-hoteliers-of-pakistan-rawalpindi--b81f6ea3-1e9c-4bdc-845d-44cf39b35cf8 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=56ecb4a7-45e6-43ea-964f-17c801b6951d(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/csr-telesales-elaan-marketing-islamabad--56ecb4a7-45e6-43ea-964f-17c801b6951d [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/csr-telesales-elaan-marketing-islamabad--56ecb4a7-45e6-43ea-964f-17c801b6951d/?$ [NC]
+  RewriteRule ^jobs/[^/]+--56ecb4a7-45e6-43ea-964f-17c801b6951d/?$ /jobs/csr-telesales-elaan-marketing-islamabad--56ecb4a7-45e6-43ea-964f-17c801b6951d [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=fb41505d-5695-4301-b4d6-3e50fcc97186(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/business-development-manager-elaan-marketing-islamabad--fb41505d-5695-4301-b4d6-3e50fcc97186 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/business-development-manager-elaan-marketing-islamabad--fb41505d-5695-4301-b4d6-3e50fcc97186/?$ [NC]
+  RewriteRule ^jobs/[^/]+--fb41505d-5695-4301-b4d6-3e50fcc97186/?$ /jobs/business-development-manager-elaan-marketing-islamabad--fb41505d-5695-4301-b4d6-3e50fcc97186 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=4a561e12-13ed-4529-a668-349aab808809(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/restaurant-supervisor-best-western-murree-murree--4a561e12-13ed-4529-a668-349aab808809 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/restaurant-supervisor-best-western-murree-murree--4a561e12-13ed-4529-a668-349aab808809/?$ [NC]
+  RewriteRule ^jobs/[^/]+--4a561e12-13ed-4529-a668-349aab808809/?$ /jobs/restaurant-supervisor-best-western-murree-murree--4a561e12-13ed-4529-a668-349aab808809 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=9a53bfd6-083a-47ad-b36d-4c992586694f(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/laundry-supervisor-male-four-points-by-sheraton-lahore--9a53bfd6-083a-47ad-b36d-4c992586694f [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/laundry-supervisor-male-four-points-by-sheraton-lahore--9a53bfd6-083a-47ad-b36d-4c992586694f/?$ [NC]
+  RewriteRule ^jobs/[^/]+--9a53bfd6-083a-47ad-b36d-4c992586694f/?$ /jobs/laundry-supervisor-male-four-points-by-sheraton-lahore--9a53bfd6-083a-47ad-b36d-4c992586694f [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=1890a6f8-b6b8-4d77-8f70-3882688bcac3(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/store-and-procurement-assistant-best-western-murree-murree--1890a6f8-b6b8-4d77-8f70-3882688bcac3 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/store-and-procurement-assistant-best-western-murree-murree--1890a6f8-b6b8-4d77-8f70-3882688bcac3/?$ [NC]
+  RewriteRule ^jobs/[^/]+--1890a6f8-b6b8-4d77-8f70-3882688bcac3/?$ /jobs/store-and-procurement-assistant-best-western-murree-murree--1890a6f8-b6b8-4d77-8f70-3882688bcac3 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=638ced85-14b6-4a4e-a760-40fb86b00f2a(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/repair-maintenance-engineer-four-points-by-sheraton-marriott-international-lahore--638ced85-14b6-4a4e-a760-40fb86b00f2a [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/repair-maintenance-engineer-four-points-by-sheraton-marriott-international-lahore--638ced85-14b6-4a4e-a760-40fb86b00f2a/?$ [NC]
+  RewriteRule ^jobs/[^/]+--638ced85-14b6-4a4e-a760-40fb86b00f2a/?$ /jobs/repair-maintenance-engineer-four-points-by-sheraton-marriott-international-lahore--638ced85-14b6-4a4e-a760-40fb86b00f2a [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=069d8f19-82c2-4104-881e-7467e1ad20db(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/hvac-technician-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/hvac-technician-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db/?$ [NC]
+  RewriteRule ^jobs/[^/]+--069d8f19-82c2-4104-881e-7467e1ad20db/?$ /jobs/hvac-technician-four-points-by-sheraton-marriott-international-lahore--069d8f19-82c2-4104-881e-7467e1ad20db [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=c3982286-c7a6-4e8c-84f1-0af0556a3464(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/cost-controller-four-points-by-sheraton-marriott-international-lahore--c3982286-c7a6-4e8c-84f1-0af0556a3464 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/cost-controller-four-points-by-sheraton-marriott-international-lahore--c3982286-c7a6-4e8c-84f1-0af0556a3464/?$ [NC]
+  RewriteRule ^jobs/[^/]+--c3982286-c7a6-4e8c-84f1-0af0556a3464/?$ /jobs/cost-controller-four-points-by-sheraton-marriott-international-lahore--c3982286-c7a6-4e8c-84f1-0af0556a3464 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=e0d2287b-7fdc-4d5e-9a37-e0b70d176882(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/waiter-best-western-murree-rawalpindi--e0d2287b-7fdc-4d5e-9a37-e0b70d176882 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/waiter-best-western-murree-rawalpindi--e0d2287b-7fdc-4d5e-9a37-e0b70d176882/?$ [NC]
+  RewriteRule ^jobs/[^/]+--e0d2287b-7fdc-4d5e-9a37-e0b70d176882/?$ /jobs/waiter-best-western-murree-rawalpindi--e0d2287b-7fdc-4d5e-9a37-e0b70d176882 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=2180956a-bfc3-42ff-bee5-63dd10393fb9(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/housekeeping-supervisor-hotel-sunway-murree-murree--2180956a-bfc3-42ff-bee5-63dd10393fb9 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/housekeeping-supervisor-hotel-sunway-murree-murree--2180956a-bfc3-42ff-bee5-63dd10393fb9/?$ [NC]
+  RewriteRule ^jobs/[^/]+--2180956a-bfc3-42ff-bee5-63dd10393fb9/?$ /jobs/housekeeping-supervisor-hotel-sunway-murree-murree--2180956a-bfc3-42ff-bee5-63dd10393fb9 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=1ec0e852-5d28-418e-8d86-08569128d994(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/executive-secretary-magnus-mall-top-city-islamabad--1ec0e852-5d28-418e-8d86-08569128d994 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/executive-secretary-magnus-mall-top-city-islamabad--1ec0e852-5d28-418e-8d86-08569128d994/?$ [NC]
+  RewriteRule ^jobs/[^/]+--1ec0e852-5d28-418e-8d86-08569128d994/?$ /jobs/executive-secretary-magnus-mall-top-city-islamabad--1ec0e852-5d28-418e-8d86-08569128d994 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=83330c55-7fa9-4bbc-aa52-407abbbca72e(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/assistant-manager-business-development-magnus-mall-top-city-islamabad--83330c55-7fa9-4bbc-aa52-407abbbca72e [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/assistant-manager-business-development-magnus-mall-top-city-islamabad--83330c55-7fa9-4bbc-aa52-407abbbca72e/?$ [NC]
+  RewriteRule ^jobs/[^/]+--83330c55-7fa9-4bbc-aa52-407abbbca72e/?$ /jobs/assistant-manager-business-development-magnus-mall-top-city-islamabad--83330c55-7fa9-4bbc-aa52-407abbbca72e [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=d369cd65-f5e7-4cc1-b3e6-9e11f448d80c(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/manager-business-development-magnus-mall-top-city-islamabad--d369cd65-f5e7-4cc1-b3e6-9e11f448d80c [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/manager-business-development-magnus-mall-top-city-islamabad--d369cd65-f5e7-4cc1-b3e6-9e11f448d80c/?$ [NC]
+  RewriteRule ^jobs/[^/]+--d369cd65-f5e7-4cc1-b3e6-9e11f448d80c/?$ /jobs/manager-business-development-magnus-mall-top-city-islamabad--d369cd65-f5e7-4cc1-b3e6-9e11f448d80c [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=c1a03279-b01a-4fc7-8e26-d1958f1116af(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/sales-executive-magnus-mall-top-city-islamabad--c1a03279-b01a-4fc7-8e26-d1958f1116af [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/sales-executive-magnus-mall-top-city-islamabad--c1a03279-b01a-4fc7-8e26-d1958f1116af/?$ [NC]
+  RewriteRule ^jobs/[^/]+--c1a03279-b01a-4fc7-8e26-d1958f1116af/?$ /jobs/sales-executive-magnus-mall-top-city-islamabad--c1a03279-b01a-4fc7-8e26-d1958f1116af [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=4d05b8a5-7a35-4c99-a524-c7eb04a58cd3(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/assistant-manager-sales-b2b-b2c-magnus-mall-top-city-islamabad--4d05b8a5-7a35-4c99-a524-c7eb04a58cd3 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/assistant-manager-sales-b2b-b2c-magnus-mall-top-city-islamabad--4d05b8a5-7a35-4c99-a524-c7eb04a58cd3/?$ [NC]
+  RewriteRule ^jobs/[^/]+--4d05b8a5-7a35-4c99-a524-c7eb04a58cd3/?$ /jobs/assistant-manager-sales-b2b-b2c-magnus-mall-top-city-islamabad--4d05b8a5-7a35-4c99-a524-c7eb04a58cd3 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=d8b537aa-00fe-4bb1-a662-77b83af40616(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/manager-sales-b2b-b2c-corporate-magnus-mall-top-city-islamabad--d8b537aa-00fe-4bb1-a662-77b83af40616 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/manager-sales-b2b-b2c-corporate-magnus-mall-top-city-islamabad--d8b537aa-00fe-4bb1-a662-77b83af40616/?$ [NC]
+  RewriteRule ^jobs/[^/]+--d8b537aa-00fe-4bb1-a662-77b83af40616/?$ /jobs/manager-sales-b2b-b2c-corporate-magnus-mall-top-city-islamabad--d8b537aa-00fe-4bb1-a662-77b83af40616 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=57354bad-a549-4c90-bc29-c68ae148633e(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e/?$ [NC]
+  RewriteRule ^jobs/[^/]+--57354bad-a549-4c90-bc29-c68ae148633e/?$ /jobs/gm-real-estate-magnus-mall-top-city-islamabad--57354bad-a549-4c90-bc29-c68ae148633e [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=78ce33b6-96c5-4b2e-9b8a-2b59af3fc599(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599/?$ [NC]
+  RewriteRule ^jobs/[^/]+--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599/?$ /jobs/business-development-manager-scaleup-connect-karachi--78ce33b6-96c5-4b2e-9b8a-2b59af3fc599 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=ff8b8929-2a0a-4ef2-99f7-725b77edf585(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/chief-security-officer-khoj-resorts-allana-hub--ff8b8929-2a0a-4ef2-99f7-725b77edf585 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/chief-security-officer-khoj-resorts-allana-hub--ff8b8929-2a0a-4ef2-99f7-725b77edf585/?$ [NC]
+  RewriteRule ^jobs/[^/]+--ff8b8929-2a0a-4ef2-99f7-725b77edf585/?$ /jobs/chief-security-officer-khoj-resorts-allana-hub--ff8b8929-2a0a-4ef2-99f7-725b77edf585 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=b511a7d9-d421-4859-b995-128cdc642648(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/sales-executive-elaan-marketing-islamabad--b511a7d9-d421-4859-b995-128cdc642648 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/sales-executive-elaan-marketing-islamabad--b511a7d9-d421-4859-b995-128cdc642648/?$ [NC]
+  RewriteRule ^jobs/[^/]+--b511a7d9-d421-4859-b995-128cdc642648/?$ /jobs/sales-executive-elaan-marketing-islamabad--b511a7d9-d421-4859-b995-128cdc642648 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=a1181704-08db-4a06-abd6-241f2e3d32c5(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5/?$ [NC]
+  RewriteRule ^jobs/[^/]+--a1181704-08db-4a06-abd6-241f2e3d32c5/?$ /jobs/f-b-team-21-hrwala-networks-pvt-limited-lahore--a1181704-08db-4a06-abd6-241f2e3d32c5 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=5523f41e-8735-4c9c-b388-daae70e6d541(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541/?$ [NC]
+  RewriteRule ^jobs/[^/]+--5523f41e-8735-4c9c-b388-daae70e6d541/?$ /jobs/room-boy-peshawarbarracks-peshawar--5523f41e-8735-4c9c-b388-daae70e6d541 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=46d11222-f605-4cb7-bde4-f4c463ae1efe(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe/?$ [NC]
+  RewriteRule ^jobs/[^/]+--46d11222-f605-4cb7-bde4-f4c463ae1efe/?$ /jobs/manager-people-services-hrwala-networks-pvt-limited-murree--46d11222-f605-4cb7-bde4-f4c463ae1efe [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=afab49ad-17ef-49fe-9c84-bfae36352e1b(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b/?$ [NC]
+  RewriteRule ^jobs/[^/]+--afab49ad-17ef-49fe-9c84-bfae36352e1b/?$ /jobs/inventory-controller-hrwala-lahore--afab49ad-17ef-49fe-9c84-bfae36352e1b [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=d6343afa-e304-407f-8c47-c4d6cd2bbf2c(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c/?$ [NC]
+  RewriteRule ^jobs/[^/]+--d6343afa-e304-407f-8c47-c4d6cd2bbf2c/?$ /jobs/manager-people-services-hrwala-peshawar--d6343afa-e304-407f-8c47-c4d6cd2bbf2c [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=3ab9c305-e44b-44f1-bee8-2b27bfea1fe0(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0/?$ [NC]
+  RewriteRule ^jobs/[^/]+--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0/?$ /jobs/manager-business-development-hrwala-islamabad--3ab9c305-e44b-44f1-bee8-2b27bfea1fe0 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=710c9843-492d-4063-8301-9b28ed8e5f0f(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f/?$ [NC]
+  RewriteRule ^jobs/[^/]+--710c9843-492d-4063-8301-9b28ed8e5f0f/?$ /jobs/chief-financial-officer-hrwala-islamabad--710c9843-492d-4063-8301-9b28ed8e5f0f [R=302,L,NE,QSD]
 
   # Force HTTPS and redirect the bare domain to canonical www domain
   RewriteCond %{HTTPS} !=on [OR]

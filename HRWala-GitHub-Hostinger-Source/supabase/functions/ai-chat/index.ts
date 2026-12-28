@@ -1,3 +1,4 @@
+import { careerPreferences, rankCareerJobs } from "../_shared/roomi-recommendations.ts";
 import { runAISearch } from "../_shared/ai-job-search.ts";
 import {
   corsHeaders,
@@ -142,13 +143,32 @@ Deno.serve(async (req: Request): Promise<Response> => {
     let listingReply: string | null = null;
     const retrieved = shouldRetrieveJobs(message);
     if (retrieved) {
+      const preferences = userId
+        ? await Promise.all([
+            supabase
+              .from("hrwala_candidate_profiles")
+              .select("payload")
+              .eq("id", userId)
+              .maybeSingle(),
+            supabase
+              .from("hrwala_search_interests")
+              .select("queries")
+              .eq("id", userId)
+              .maybeSingle(),
+          ]).then(([profile, interests]) =>
+            careerPreferences(profile.data?.payload || {}, interests.data?.queries || []),
+          )
+        : careerPreferences();
+      const hasPreferences =
+        preferences.roles.length + preferences.skills.length + preferences.interests.length > 0;
       const result = await runAISearch(
         message.slice(0, 400),
-        RELATED_JOBS_LIMIT,
+        12,
         "jobs",
         isGuest ? undefined : token!,
+        hasPreferences ? preferences : undefined,
       );
-      relatedJobs = result.jobs;
+      relatedJobs = rankCareerJobs(result.jobs, preferences).slice(0, RELATED_JOBS_LIMIT);
       if (result.is_search_intent) {
         const romanUrdu =
           /\b(mein|main|mujhe|mujhy|chahiye|chahye|dikhao|dikhayein|hain|karo|naukri|nokri|ki|koi|ka)\b/i.test(
@@ -202,11 +222,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!isGuest) {
       const admin = createAdminClient();
       const { error: saveError } = await admin.from("chat_messages").insert([
-        { user_id: userId, role: "user", content: message, created_at: new Date().toISOString() },
+        { user_id: userId, role: "user", content: message, related_jobs: [], created_at: new Date().toISOString() },
         {
           user_id: userId,
           role: "assistant",
           content: reply,
+          related_jobs: relatedJobs,
           created_at: new Date(Date.now() + 1).toISOString(),
         },
       ]);

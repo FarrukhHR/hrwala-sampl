@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import fs from 'node:fs';
+const code=ts.transpileModule(fs.readFileSync('supabase/functions/_shared/roomi-recommendations.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {careerPreferences,rankCareerJobs}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const preferences=careerPreferences({city:'Islamabad',fullName:'Private Name',email:'private@example.invalid',gender:'Female',dob:'1990-01-01',professionEntries:JSON.stringify([{profession:'Graphic Designer',sector:'Design',experience:'2 Years'}]),skillEntries:JSON.stringify([{skill:'Illustrator',tools:'Photoshop'}])},['design jobs','female only jobs']);
+assert.deepEqual(preferences.roles,['Graphic Designer']);assert.equal(preferences.city,'Islamabad');
+assert(!JSON.stringify(preferences).includes('private@'));assert(!JSON.stringify(preferences).includes('Private Name'));assert(!JSON.stringify(preferences).includes('Female'));assert.deepEqual(preferences.interests,['design jobs']);
+const ranked=rankCareerJobs([{title:'Cashier',skills:'Cash handling',industry:'Retail'},{title:'Graphic Designer',skills:'Illustrator Photoshop',industry:'Design'}],preferences);
+assert.equal(ranked[0].title,'Graphic Designer');assert.deepEqual(careerPreferences().roles,[]);
+console.log('PASS Roomi preferences: own career fields only, no protected/contact fields, relevant roles/skills/interests ranking and empty-profile fallback.');
