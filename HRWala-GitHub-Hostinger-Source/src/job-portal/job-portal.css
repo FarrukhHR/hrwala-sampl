@@ -5436,3 +5436,32 @@
     right: -85px;
   }
 }
+
+/* Raised Roomi CTA with a subtle bevel and tactile press. */
+.jp-page .jp-hero .jp-roomi-talk {
+  border: 1.5px solid #edba49;
+  background: #0144ab;
+  box-shadow:
+    0 5px 0 #00317d,
+    0 11px 20px #003b962b,
+    0 2px 5px #00317d24,
+    inset 0 1px 0 #ffffff38;
+  transition: background-color 220ms ease, box-shadow 220ms ease, transform 180ms ease;
+}
+.jp-page .jp-hero .jp-roomi-talk:hover {
+  background: #003b96;
+  box-shadow:
+    0 5px 0 #00296d,
+    0 13px 24px #003b9633,
+    0 2px 5px #00317d24,
+    inset 0 1px 0 #ffffff38;
+  transform: none;
+}
+.jp-page .jp-hero .jp-roomi-talk:active {
+  background: #003b96;
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #00317d, 0 5px 10px #003b9626, inset 0 1px 3px #00296d33;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jp-page .jp-hero .jp-roomi-talk { transition: none; }
+}
