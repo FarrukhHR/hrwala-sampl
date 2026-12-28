@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "../supabase";
 import "./ai-chatbot.css";
 import RoomiMessage from "./RoomiMessage";
+import { roomiShortName } from "./roomi-name";
 import RoomiJobCards, { type RoomiJob } from "./RoomiJobCards";
 type Message = { role: "user" | "assistant"; content: string; related_jobs?: RoomiJob[] };
 const GUEST_USAGE_KEY = "hrwala-ai-guest-messages-used";
@@ -45,6 +46,8 @@ export default function AIChatbot() {
     setOpen(false);
   }
   const [userId, setUserId] = useState("");
+  const [preferredName, setPreferredName] = useState("");
+  const accountName = useRef("");
   const [authReady, setAuthReady] = useState(false);
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   const historyPending = !authReady || (!!userId && historyFor !== userId);
@@ -71,6 +74,7 @@ export default function AIChatbot() {
       .getSession()
       .then(({ data }) => {
         setUserId(data.session?.user.id || "");
+        accountName.current = data.session?.user.user_metadata?.full_name || data.session?.user.user_metadata?.name || "";
         setAuthReady(true);
       })
       .catch(() => setAuthReady(true));
@@ -78,8 +82,10 @@ export default function AIChatbot() {
       request.current?.abort();
       setBusy(false);
       setUserId(session?.user.id || "");
+      accountName.current = session?.user.user_metadata?.full_name || session?.user.user_metadata?.name || "";
       setAuthReady(true);
       setHistoryFor(null);
+      setPreferredName("");
       setMessages([]);
       setError("");
     });
@@ -92,22 +98,26 @@ export default function AIChatbot() {
   useEffect(() => {
     if (!open || !userId || historyFor === userId) return;
     let active = true;
-    void supabase
-      .from("chat_messages")
-      .select("role,content,created_at,related_jobs")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(20)
-      .then(
-        ({ data, error }) => {
-          if (!active) return;
-          if (!error && data) setMessages(data.reverse() as Message[]);
-          setHistoryFor(userId);
-        },
-        () => {
-          if (active) setHistoryFor(userId);
-        },
-      );
+    void Promise.all([
+      supabase
+        .from("chat_messages")
+        .select("role,content,created_at,related_jobs")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase.from("hrwala_candidate_profiles").select("payload").eq("id", userId).maybeSingle(),
+    ]).then(
+      ([historyResult, profileResult]) => {
+        if (!active) return;
+        if (!historyResult.error && historyResult.data)
+          setMessages(historyResult.data.reverse() as Message[]);
+        setPreferredName(roomiShortName(profileResult.data?.payload?.fullName || accountName.current));
+        setHistoryFor(userId);
+      },
+      () => {
+        if (active) setHistoryFor(userId);
+      },
+    );
     return () => {
       active = false;
     };
@@ -235,7 +245,15 @@ export default function AIChatbot() {
                 {messages.length === 0 && (
                   <div className="roomi-welcome">
                     <h3>
-                      Hi, I&#39;m <span>Roomi</span>.
+                      {preferredName ? (
+                        <>
+                          Hi, <span>{preferredName}</span>.
+                        </>
+                      ) : (
+                        <>
+                          Hi, I&#39;m <span>Roomi</span>.
+                        </>
+                      )}
                     </h3>
                     <p>Your next opportunity starts with a conversation.</p>
                     <div className="roomi-prompts">

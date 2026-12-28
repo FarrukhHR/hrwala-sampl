@@ -14,6 +14,7 @@ const chrome = [
 assert(chrome, "Chrome or Edge is required");
 let source = await readFile("src/job-portal/AIChatbot.tsx", "utf8");
 source = source
+  .replace('from "./roomi-name"', 'from "../../src/job-portal/roomi-name"')
   .replace('from "./RoomiJobCards"', 'from "../../src/job-portal/RoomiJobCards"')
   .replace('from "./RoomiMessage"', 'from "../../src/job-portal/RoomiMessage"')
   .replace('from "../supabase"', 'from "./mock-supabase"')
@@ -25,7 +26,7 @@ await writeFile(
 let notify;
 let guestCount=0;
 window.qaSignIn=()=>{window.signedIn=true;notify('SIGNED_IN',{user:{id:'qa-user'}})};
-export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({select(){return this},eq(){return this},order(){return this},limit:async()=>{await new Promise(resolve=>setTimeout(resolve,window.historyDelay||0));return {data:window.aiHistory||[],error:null}}}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'**Designer**: [View job](https://www.hrwala.net/jobs?job=qa)',related_jobs:window.aiJobs||[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
+export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:(callback)=>{notify=callback;return {data:{subscription:{unsubscribe(){}}}}}},from:()=>({maybeSingle:async()=>({data:{payload:window.aiProfile||{}},error:null}),select(){return this},eq(){return this},order(){return this},limit:async()=>{await new Promise(resolve=>setTimeout(resolve,window.historyDelay||0));return {data:window.aiHistory||[],error:null}}}),functions:{invoke:async(name,options)=>{window.lastAIRequest={name,body:options.body};return window.aiFail ? {data:null,error:{context:new Response(JSON.stringify({error:'Message limit reached.'}),{status:429})}} : {data:{reply:'**Designer**: [View job](https://www.hrwala.net/jobs?job=qa)',related_jobs:window.aiJobs||[],...(!window.signedIn?{quota:{used:++guestCount,remaining:4-guestCount}}:{})},error:null}}}};
 `,
 );
 await writeFile(
@@ -166,7 +167,7 @@ try {
   await evaluate('document.querySelector(".hrwala-ai-launch").click()');
   await sleep(100);
   assert.equal(await evaluate('document.querySelector(".hrwala-ai-chat textarea").disabled'), true);
-  await evaluate("window.historyDelay=350; window.qaSignIn()");
+  await evaluate("window.aiProfile={fullName:'Ayesha Demo Candidate'}; window.historyDelay=350; window.qaSignIn()");
   await sleep(80);
   assert(await evaluate('!!document.querySelector(".roomi-history-loading")'));
   assert.equal(await evaluate('!!document.querySelector(".roomi-welcome")'), false);
@@ -174,6 +175,8 @@ try {
   await sleep(400);
   assert.equal(await evaluate('!!document.querySelector(".roomi-history-loading")'), false);
   assert(await evaluate('!!document.querySelector(".roomi-welcome")'));
+  assert.equal(await evaluate('document.querySelector(".roomi-welcome h3").textContent'), 'Hi, Ayesha.');
+
   assert(await evaluate('(() => { const area=document.querySelector(".hrwala-ai-messages"); return area.scrollHeight <= area.clientHeight + 1; })()'), "Welcome suggestions should fit without scrolling");
   assert.equal(await evaluate('!!document.querySelector(".roomi-ai-badge, .hrwala-ai-guest-note")'), false);
 

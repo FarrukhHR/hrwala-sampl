@@ -58,6 +58,7 @@ if (!process.argv.includes("--auth-only")) {
 }
 if (process.argv.includes("--authenticated")) {
   let userId;
+  let secondUserId;
   try {
     const email = `hrwala-ai-qa-${randomUUID()}@example.invalid`;
     const password = randomBytes(32).toString("base64url");
@@ -87,7 +88,7 @@ if (process.argv.includes("--authenticated")) {
     });
     assert.equal(session.status, 200, "QA token verification failed.");
     const token = session.data.access_token;
-    const profile = await call('/rest/v1/hrwala_candidate_profiles', {id:userId,payload:{professionEntries:JSON.stringify([{profession:'Graphic Designer',sector:'Design',experience:'1 Year'}]),skillEntries:JSON.stringify([{skill:'Graphic Design',tools:'Photoshop Illustrator'}]),city:'Islamabad'}}, service, true);
+    const profile = await call('/rest/v1/hrwala_candidate_profiles', {id:userId,payload:{fullName:'Ayesha Demo Candidate',professionEntries:JSON.stringify([{profession:'Graphic Designer',sector:'Design',experience:'1 Year'}]),skillEntries:JSON.stringify([{skill:'Graphic Design',tools:'Photoshop Illustrator'}]),city:'Islamabad'}}, service, true);
     assert([200,201].includes(profile.status), JSON.stringify(profile.data));
     const interests = await call('/rest/v1/hrwala_search_interests', {id:userId,queries:['graphic design jobs Islamabad']}, service, true);
     assert([200,201].includes(interests.status), JSON.stringify(interests.data));
@@ -102,6 +103,7 @@ if (process.argv.includes("--authenticated")) {
     );
     assert.equal(chat.status, 200, JSON.stringify(chat.data));
     assert(chat.data.reply?.length > 10);
+    assert(/Ayesha/i.test(chat.data.reply),'First contact should use the short profile name');
     const history = await call(
       `/rest/v1/chat_messages?user_id=eq.${userId}&select=role,content`,
       null,
@@ -139,12 +141,39 @@ if (process.argv.includes("--authenticated")) {
     assert.equal(savedCards.status,200);
     assert.deepEqual(savedCards.data[0].related_jobs.map(job=>job.id),recommended.data.related_jobs.map(job=>job.id));
     console.log('PASS live own-profile role/city preferences, up to three real matching jobs and persisted card history.');
+    const remembered = await call(`/rest/v1/hrwala_roomi_memory?user_id=eq.${userId}&select=memory,greeted_at`,null,token,false,'GET');
+    assert.equal(remembered.status,200);assert.equal(remembered.data.length,1);
+    assert(remembered.data[0].greeted_at);
+    assert(remembered.data[0].memory.topics.includes('cv_help'));
+    assert(remembered.data[0].memory.topics.includes('job_search'));
+    assert(remembered.data[0].memory.search_terms.length>0);
+    assert(!JSON.stringify(remembered.data[0].memory).includes('two sentence CV summary'));
+    const forgedMemory=await call('/rest/v1/hrwala_roomi_memory',{user_id:userId,memory:{search_terms:['forged']}},token);
+    assert(forgedMemory.status>=400,'Clients must not forge preference memory');
+    const emailB=`roomi-memory-qa-${randomUUID()}@example.invalid`;
+    const createdB=await call('/auth/v1/admin/users',{email:emailB,password:randomBytes(32).toString('base64url'),email_confirm:true,user_metadata:{role:'candidate',full_name:'Bilal Demo'}},service,true);
+    assert([200,201].includes(createdB.status));secondUserId=createdB.data.id;
+    const linkB=await call('/auth/v1/admin/generate_link',{type:'magiclink',email:emailB},service,true);
+    const sessionB=await call('/auth/v1/verify',{token_hash:linkB.data.hashed_token||linkB.data.properties?.hashed_token,type:'magiclink'});
+    assert.equal(sessionB.status,200);const tokenB=sessionB.data.access_token;
+    const foreignMemory=await call(`/rest/v1/hrwala_roomi_memory?user_id=eq.${userId}&select=memory`,null,tokenB,false,'GET');
+    assert.equal(foreignMemory.status,200);assert.deepEqual(foreignMemory.data,[]);
+    const helloB=await call('/functions/v1/ai-chat',{message:'Hello'},tokenB);
+    assert.equal(helloB.status,200,JSON.stringify(helloB.data));assert(/Bilal/i.test(helloB.data.reply));assert(!/Ayesha/i.test(helloB.data.reply));
+    const memoryB=await call(`/rest/v1/hrwala_roomi_memory?user_id=eq.${secondUserId}&select=memory`,null,tokenB,false,'GET');
+    assert.deepEqual(memoryB.data[0].memory.search_terms,[]);
+    console.log('PASS live per-user compact memory, short-name greeting, career topics, server-only writes and two-account isolation.');
+
     console.log(`PASS live concise job cards without duplicate long listings (${Math.round(performance.now()-jobsStarted)} ms).`);
 
     console.log(
       "PASS authenticated chatbot replies, stores private history, and blocks forged assistant history.",
     );
   } finally {
+    if (secondUserId) {
+      const cleanupB=await call(`/auth/v1/admin/users/${secondUserId}`,null,service,true,'DELETE');
+      assert([200,204].includes(cleanupB.status),'Second QA account cleanup failed');
+    }
     if (userId) {
       const cleanup = await call(`/auth/v1/admin/users/${userId}`, null, service, true, "DELETE");
       assert([200, 204].includes(cleanup.status), "QA account cleanup failed.");
