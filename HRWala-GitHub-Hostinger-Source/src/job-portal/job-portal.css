@@ -5426,3 +5426,13 @@
   .jp-page .jp-hero .jp-roomi-banner { transition: none; }
   .jp-page .jp-hero #roomi-banner-chat .hrwala-ai-chat { animation-duration: 1ms !important; }
 }
+
+/* Balance the opened chat and Roomi a little closer together. */
+@media (min-width: 1024px) {
+  .jp-page .jp-hero #roomi-banner-chat {
+    left: calc(max(44%, 46px + 702px * var(--jp-hero-scale, 1) * .954 + 18px) + 20px);
+  }
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-banner {
+    right: -85px;
+  }
+}
