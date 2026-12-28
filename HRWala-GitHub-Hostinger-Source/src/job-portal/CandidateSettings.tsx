@@ -1,3 +1,4 @@
+import { requestPasswordReset } from "./password-recovery";
 import {
   loadApplicationEmailPreference,
   saveApplicationEmailPreference,
@@ -117,13 +118,14 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
         setNotice("Please sign in again to change your password.");
         return;
       }
-      const { error } = await supabase.auth.resetPasswordForEmail(data.user.email, {
-        redirectTo: `${window.location.origin}/reset-password?intent=find`,
-        captchaToken,
-      });
-      setNotice(error ? error.message : "Password reset link sent to your email.");
-    } catch {
-      setNotice("Unable to send the reset email. Check your connection and try again.");
+      await requestPasswordReset(data.user.email, window.location.origin, "find", captchaToken);
+      setNotice("Password reset email requested. Check your inbox and spam folder.");
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Unable to send the reset email. Check your connection and try again.",
+      );
     } finally {
       setPasswordBusy(false);
       setCaptchaToken("");

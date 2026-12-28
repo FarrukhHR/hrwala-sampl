@@ -15374,7 +15374,7 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 												id: "login-email",
 												name: "email",
 												autoComplete: "email",
-												placeholder: "Enter your email (e.g. name@gmail.com)",
+												placeholder: "Your email address",
 												required: true
 											})]
 										})]
@@ -15444,10 +15444,6 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 											})] }),
 											/* @__PURE__ */ jsx("span", { children: "Max 4 MB" })
 										] })]
-									}),
-									!employer && /* @__PURE__ */ jsx("p", {
-										className: "portal-cv-ai-note",
-										children: "CV text is processed with AI to help autofill your profile. Please review all details before saving."
 									}),
 									!employer && cvFile && cvError && !cvReading && /* @__PURE__ */ jsx("button", {
 										type: "button",

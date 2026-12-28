@@ -1,3 +1,4 @@
+import { requestPasswordReset } from "./password-recovery";
 import AccountSwitch from "./AccountSwitch";
 import MessagingPreferences from "./MessagingPreferences";
 import { useState, type FormEvent } from "react";
@@ -98,17 +99,19 @@ export default function EmployerSettings({
         setNotice({ error: true, text: "Please sign in again to change your password." });
         return;
       }
-      const { error } = await supabase.auth.resetPasswordForEmail(data.user.email, {
-        redirectTo: `${window.location.origin}/reset-password?intent=post`,
-        captchaToken,
+      await requestPasswordReset(data.user.email, window.location.origin, "post", captchaToken);
+      setNotice({
+        error: false,
+        text: "Password reset email requested. Check your inbox and spam folder.",
       });
-      setNotice(
-        error
-          ? { error: true, text: error.message }
-          : { error: false, text: "Password reset link sent to your email." },
-      );
-    } catch {
-      setNotice({ error: true, text: "Could not send password reset email. Please try again." });
+    } catch (error) {
+      setNotice({
+        error: true,
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not send password reset email. Please try again.",
+      });
     } finally {
       setCaptchaToken("");
       setCaptchaAttempt((n) => n + 1);

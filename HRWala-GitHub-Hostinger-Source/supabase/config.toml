@@ -23,3 +23,18 @@ entrypoint = "./functions/ai-search/index.ts"
 [functions.ai-cv-extract]
 verify_jwt = false
 entrypoint = "./functions/ai-cv-extract/index.ts"
+
+# Keep password-recovery redirects valid on both public domain variants.
+[auth]
+additional_redirect_urls = [
+  "https://www.hrwala.net",
+  "https://www.hrwala.net/login",
+  "https://www.hrwala.net/signup",
+  "https://www.hrwala.net/dashboard",
+  "https://www.hrwala.net/employer-dashboard",
+  "https://www.hrwala.net/employer-dashboard?tab=job-post",
+  "https://www.hrwala.net/reset-password?intent=find",
+  "https://www.hrwala.net/reset-password?intent=post",
+  "https://hrwala.net/reset-password?intent=find",
+  "https://hrwala.net/reset-password?intent=post",
+]

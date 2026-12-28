@@ -102,7 +102,7 @@ export default function PasswordRecoveryPage({ mode }: { mode: "request" | "rese
           </h1>
           <p className="portal-login-intro">
             {sent
-              ? "If an account exists for this email, a password reset link will arrive shortly."
+              ? "If an account exists for this email, a password reset link will arrive shortly. Check your inbox and spam folder."
               : mode === "request"
                 ? "Enter your account email to receive a reset link."
                 : "Choose a new password for your HRWala account."}
@@ -130,6 +130,18 @@ export default function PasswordRecoveryPage({ mode }: { mode: "request" | "rese
                 {busy ? "Sending reset email..." : "Send reset email"}
               </button>
             </>
+          )}
+          {mode === "request" && sent && (
+            <button
+              className="portal-login-submit"
+              type="button"
+              onClick={() => {
+                setSent(false);
+                setError("");
+              }}
+            >
+              Resend or change email
+            </button>
           )}
           {mode === "reset" && !ready && !error && (
             <p className="portal-recovery-status" role="status">
