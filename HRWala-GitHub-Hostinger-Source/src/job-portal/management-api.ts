@@ -1227,6 +1227,8 @@ export type PortalDirectoryUser = {
   type: ManagedAccountType;
   city: string;
   createdAt: string;
+  jobsPosted?: number;
+  openJobs?: number;
 };
 
 export type PortalUsersDirectoryResult = {
@@ -1293,6 +1295,12 @@ export async function fetchPortalUsersDirectory(): Promise<PortalUsersDirectoryR
               type: u.type,
               city: String(u.city || "").trim(),
               createdAt: String(u.createdAt || ""),
+              ...(typeof u.jobsPosted === "number" && Number.isFinite(u.jobsPosted)
+                ? { jobsPosted: Math.max(0, Math.floor(u.jobsPosted)) }
+                : {}),
+              ...(typeof u.openJobs === "number" && Number.isFinite(u.openJobs)
+                ? { openJobs: Math.max(0, Math.floor(u.openJobs)) }
+                : {}),
             }));
           let companies = 0;
           let candidates = 0;

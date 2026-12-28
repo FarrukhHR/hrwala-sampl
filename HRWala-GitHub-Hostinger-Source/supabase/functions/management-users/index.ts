@@ -107,6 +107,8 @@ Deno.serve(async (req) => {
       type: "company" | "candidate";
       city: string;
       createdAt: string;
+      jobsPosted?: number;
+      openJobs?: number;
     }> = [];
 
     let rpcFailed = false;
@@ -208,11 +210,37 @@ Deno.serve(async (req) => {
       collected.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     }
 
+    const jobCountsByEmployer = new Map<string, { total: number; open: number }>();
+    let totalJobs = 0;
+    for (let offset = 0; offset < 10000; offset += 1000) {
+      const { data: jobRows, error: jobsError } = await service
+        .from("hrwala_jobs")
+        .select("id, employer_id, status")
+        .range(offset, offset + 999);
+      if (jobsError || !Array.isArray(jobRows)) break;
+      for (const job of jobRows) {
+        const empId = String(job?.employer_id || "");
+        if (!empId) continue;
+        const entry = jobCountsByEmployer.get(empId) || { total: 0, open: 0 };
+        entry.total += 1;
+        if (String(job?.status || "") === "Open") entry.open += 1;
+        jobCountsByEmployer.set(empId, entry);
+        totalJobs += 1;
+      }
+      if (jobRows.length < 1000) break;
+    }
+
     let companies = 0;
     let candidates = 0;
     for (const user of collected) {
-      if (user.type === "company") companies += 1;
-      else candidates += 1;
+      if (user.type === "company") {
+        companies += 1;
+        const stats = jobCountsByEmployer.get(user.id) || { total: 0, open: 0 };
+        user.jobsPosted = stats.total;
+        user.openJobs = stats.open;
+      } else {
+        candidates += 1;
+      }
     }
 
     return reply({
@@ -221,6 +249,7 @@ Deno.serve(async (req) => {
         total: companies + candidates,
         companies,
         candidates,
+        totalJobs,
       },
       users: collected,
     });

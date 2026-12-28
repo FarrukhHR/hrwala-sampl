@@ -1911,9 +1911,13 @@ export default function ManagementDashboard() {
                 </span>
               </div>
 
-              <div className="mgmt-users-col-head" aria-hidden="true">
+              <div
+                className={`mgmt-users-col-head${userFilter === "company" ? " is-company" : ""}`}
+                aria-hidden="true"
+              >
                 <span>Name</span>
                 <span>Email</span>
+                {userFilter === "company" && <span className="is-center">Jobs Posted</span>}
                 <span className="is-center">Type</span>
                 <span className="is-right">Registered</span>
               </div>
@@ -1952,23 +1956,49 @@ export default function ManagementDashboard() {
                 </div>
               ) : (
                 <div className="mgmt-accounts-table">
-                  {filteredDirectoryUsers.map((user) => (
-                    <article className="mgmt-user-row" key={`${user.type}-${user.id}`}>
-                      <div className="mgmt-account-email">
-                        <strong title={user.name}>{user.name}</strong>
-                        {user.city && <span>{user.city}</span>}
-                      </div>
-                      <div className="mgmt-user-email-cell" title={user.email}>
-                        {user.email}
-                      </div>
-                      <div className="mgmt-account-type-cell">
-                        <span className={`mgmt-type-badge is-${user.type}`}>
-                          {user.type === "company" ? "Company" : "Candidate"}
-                        </span>
-                      </div>
-                      <div className="mgmt-user-date-cell">{formatDate(user.createdAt)}</div>
-                    </article>
-                  ))}
+                  {filteredDirectoryUsers.map((user) => {
+                    const hasJobCount = typeof user.jobsPosted === "number";
+                    const postedCount = user.jobsPosted ?? 0;
+                    const openCount = user.openJobs ?? 0;
+                    const closedCount = Math.max(0, postedCount - openCount);
+                    const jobsTitle = hasJobCount
+                      ? postedCount > 0 && typeof user.openJobs === "number"
+                        ? `${openCount} open, ${closedCount} closed`
+                        : `${postedCount} ${postedCount === 1 ? "job" : "jobs"} posted`
+                      : "Refresh to load job count";
+                    return (
+                      <article
+                        className={`mgmt-user-row${userFilter === "company" ? " is-company" : ""}`}
+                        key={`${user.type}-${user.id}`}
+                      >
+                        <div className="mgmt-account-email">
+                          <strong title={user.name}>{user.name}</strong>
+                          {user.city && <span>{user.city}</span>}
+                        </div>
+                        <div className="mgmt-user-email-cell" title={user.email}>
+                          {user.email}
+                        </div>
+                        {userFilter === "company" && (
+                          <div className="mgmt-user-jobs-cell" title={jobsTitle}>
+                            <span className="mgmt-user-jobs-mobile-label">Jobs Posted:</span>
+                            <span
+                              className={`mgmt-jobs-count-pill${
+                                hasJobCount && postedCount > 0 ? " has-jobs" : ""
+                              }`}
+                            >
+                              {hasJobCount ? postedCount : "\u2014"}
+                            </span>
+                          </div>
+                        )}
+                        <div className="mgmt-account-type-cell">
+                          <span className={`mgmt-type-badge is-${user.type}`}>
+                            {user.type === "company" ? "Company" : "Candidate"}
+                          </span>
+                        </div>
+                        <div className="mgmt-user-date-cell">{formatDate(user.createdAt)}</div>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </div>

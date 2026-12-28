@@ -1170,6 +1170,10 @@
   font: 700 13px/1.2 DashboardPoppins, sans-serif;
 }
 
+.mgmt-users-col-head.is-company {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 115px 120px 115px;
+}
+
 .mgmt-users-col-head .is-center {
   text-align: center;
 }
@@ -1186,6 +1190,43 @@
   padding: 13px 20px;
   border-bottom: 1px solid #e9f0f8;
   transition: background-color 0.15s ease;
+}
+
+.mgmt-user-row.is-company {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) 115px 120px 115px;
+}
+
+.mgmt-user-jobs-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mgmt-user-jobs-mobile-label {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.mgmt-jobs-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #dce6f2;
+  color: #64748b;
+  font: 700 12.5px/1.2 DashboardPoppins, sans-serif;
+}
+
+.mgmt-jobs-count-pill.has-jobs {
+  background: #ebf3ff;
+  border-color: #c6dbfa;
+  color: #0144ab;
 }
 
 .mgmt-user-row:last-child {
@@ -1228,10 +1269,17 @@
     display: none;
   }
   .mgmt-account-row,
-  .mgmt-user-row {
+  .mgmt-user-row,
+  .mgmt-user-row.is-company {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 14px 16px;
+  }
+  .mgmt-user-jobs-cell {
+    justify-content: flex-start;
+  }
+  .mgmt-user-jobs-mobile-label {
+    display: inline;
   }
   .mgmt-user-filter-grid {
     grid-template-columns: minmax(0, 1fr);
