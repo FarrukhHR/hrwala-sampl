@@ -1251,11 +1251,3 @@
 .portal-login-message.is-success {
   color: #16834c;
 }
-
-
-
-.portal-login-page .portal-signup-form input[type="email"],
-.portal-login-page .portal-signup-form input[type="email"]::placeholder {
-  font-size: 12px;
-  line-height: 1.5;
-}
