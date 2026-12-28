@@ -14,7 +14,9 @@ async function preparePdfWorker(
     download = (async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const response = await fetch(url, { cache: "force-cache" });
+          const response = await fetch(url, {
+            cache: attempt === 0 ? "force-cache" : "no-store",
+          });
           if (
             response.status === 404 ||
             response.headers.get("content-type")?.includes("text/html")
@@ -105,93 +107,164 @@ export async function readCvText(
   }
   if (/\.pdf$/i.test(file.name)) {
     onProgress?.("Preparing PDF reader...");
-    const [pdfjs, workerUrl] = await Promise.all([
+    const [pdfjs, pdfBytes] = await Promise.all([
       import("pdfjs-dist/legacy/build/pdf.mjs"),
-      preparePdfWorker(pdfWorkerUrl, onProgress),
+      file.arrayBuffer().then((buf) => new Uint8Array(buf)),
     ]);
-    onProgress?.("Opening your PDF...");
-    pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-    const port = workerUrl.startsWith("blob:")
-      ? new Worker(workerUrl, { type: "module" })
-      : undefined;
-    const worker = port
-      ? new pdfjs.PDFWorker({ port } as unknown as ConstructorParameters<typeof pdfjs.PDFWorker>[0])
-      : undefined;
-    const workerFailure = port
-      ? new Promise<never>((_resolve, reject) => {
-          port.addEventListener(
-            "error",
-            () =>
-              reject(
-                new Error(
-                  "The PDF reader could not start on this device. Retry scanning or upload a DOCX CV.",
-                ),
-              ),
-            { once: true },
-          );
-          port.addEventListener(
-            "messageerror",
-            () =>
-              reject(
-                new Error("The PDF reader connection was interrupted. Please retry scanning."),
-              ),
-            { once: true },
-          );
-        })
-      : undefined;
-    const task = pdfjs.getDocument({
-      data: new Uint8Array(await file.arrayBuffer()),
-      useSystemFonts: true,
-      ...(worker ? { worker } : {}),
-    });
-    try {
-      const doc = await (workerFailure
-        ? Promise.race([task.promise, workerFailure])
-        : task.promise);
-      if (doc.numPages > 30)
-        throw new Error("Scanning supports CVs up to 30 pages. Please upload a shorter CV.");
-      const pages: string[] = [];
-      for (let n = 1; n <= doc.numPages; n++) {
-        onProgress?.(`Reading PDF page ${n} of ${doc.numPages}...`);
-        const page = await doc.getPage(n);
-        const content = await page.getTextContent();
-        let text = "",
-          y: number | undefined,
-          right: number | undefined;
-        for (const item of content.items) {
-          if (!("str" in item)) continue;
-          if (!item.str.trim() && !item.hasEOL) continue;
-          const nextY = item.transform[5];
-          const sameLine = y !== undefined && Math.abs(nextY - y) <= 3 && !text.endsWith("\n");
-          if (y !== undefined && !sameLine && !text.endsWith("\n")) text += "\n";
-          // Preserve table columns instead of joining degree, institution and year.
-          if (
-            sameLine &&
-            right !== undefined &&
-            item.str.trim() &&
-            item.transform[4] - right > Math.max(18, Math.abs(item.transform[0]) * 1.8)
-          )
-            text += " | ";
-          text += item.str + (item.hasEOL ? "\n" : " ");
-          y = nextY;
-          right = item.transform[4] + item.width;
-        }
-        pages.push(text);
-        page.cleanup();
-      }
-      const text = pages.join("\n");
-      if (text.trim().length < 20)
-        throw new Error("This CV has no readable text. Please upload a text-based PDF or DOCX CV.");
-      return text;
-    } finally {
+
+    const isDocumentError = (error: unknown) =>
+      error instanceof Error &&
+      /no readable text|up to 30 pages|password|encrypted/i.test(error.message);
+
+    async function extractWithMode(mode: "blob" | "direct" | "inline"): Promise<string> {
+      let workerUrl = "";
+      let port: Worker | undefined;
+      let worker: InstanceType<typeof pdfjs.PDFWorker> | undefined;
       try {
-        await task.destroy();
+        if (mode === "blob") {
+          workerUrl = await preparePdfWorker(pdfWorkerUrl, onProgress);
+          pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+          if (workerUrl.startsWith("blob:") && typeof Worker !== "undefined") {
+            port = new Worker(workerUrl, { type: "module" });
+            worker = new pdfjs.PDFWorker({
+              port,
+            } as unknown as ConstructorParameters<typeof pdfjs.PDFWorker>[0]);
+          }
+        } else if (mode === "direct") {
+          if (typeof window === "undefined" || typeof Worker === "undefined") {
+            throw new Error("Web Worker unavailable.");
+          }
+          const absoluteUrl = new URL(
+            import.meta.env?.DEV
+              ? pdfWorkerUrl + (pdfWorkerUrl.includes("?") ? "&" : "?") + "worker_file&type=module"
+              : pdfWorkerUrl,
+            window.location.href,
+          ).href;
+          pdfjs.GlobalWorkerOptions.workerSrc = absoluteUrl;
+          port = new Worker(absoluteUrl, { type: "module" });
+          worker = new pdfjs.PDFWorker({
+            port,
+          } as unknown as ConstructorParameters<typeof pdfjs.PDFWorker>[0]);
+        } else {
+          // In-thread fallback for devices/browsers where module Web Workers are blocked.
+          const inlineUrl =
+            typeof window === "undefined"
+              ? pdfWorkerUrl
+              : new URL(
+                  import.meta.env?.DEV
+                    ? pdfWorkerUrl +
+                        (pdfWorkerUrl.includes("?") ? "&" : "?") +
+                        "worker_file&type=module"
+                    : pdfWorkerUrl,
+                  window.location.href,
+                ).href;
+          const workerModule = await import(/* @vite-ignore */ inlineUrl);
+          (globalThis as Record<string, unknown>).pdfjsWorker = workerModule;
+          pdfjs.GlobalWorkerOptions.workerSrc = inlineUrl;
+        }
+
+        onProgress?.("Opening your PDF...");
+        const workerFailure = port
+          ? new Promise<never>((_resolve, reject) => {
+              port!.addEventListener(
+                "error",
+                () =>
+                  reject(
+                    new Error(
+                      "The PDF reader could not start on this device. Retry scanning or upload a DOCX CV.",
+                    ),
+                  ),
+                { once: true },
+              );
+              port!.addEventListener(
+                "messageerror",
+                () =>
+                  reject(
+                    new Error("The PDF reader connection was interrupted. Please retry scanning."),
+                  ),
+                { once: true },
+              );
+            })
+          : undefined;
+        const task = pdfjs.getDocument({
+          data: pdfBytes.slice(),
+          useSystemFonts: true,
+          ...(worker ? { worker } : {}),
+        });
+        try {
+          const doc = await (workerFailure
+            ? Promise.race([task.promise, workerFailure])
+            : task.promise);
+          if (doc.numPages > 30)
+            throw new Error("Scanning supports CVs up to 30 pages. Please upload a shorter CV.");
+          const pages: string[] = [];
+          for (let n = 1; n <= doc.numPages; n++) {
+            onProgress?.(`Reading PDF page ${n} of ${doc.numPages}...`);
+            const page = await doc.getPage(n);
+            try {
+              const content = await page.getTextContent();
+              let text = "",
+                y: number | undefined,
+                right: number | undefined;
+              for (const item of content.items) {
+                if (!("str" in item)) continue;
+                if (!item.str.trim() && !item.hasEOL) continue;
+                const nextY = Array.isArray(item.transform) ? item.transform[5] : 0;
+                const nextX = Array.isArray(item.transform) ? item.transform[4] : 0;
+                const fontSize = Array.isArray(item.transform) ? Math.abs(item.transform[0]) : 10;
+                const sameLine =
+                  y !== undefined && Math.abs(nextY - y) <= 3 && !text.endsWith("\n");
+                if (y !== undefined && !sameLine && !text.endsWith("\n")) text += "\n";
+                // Preserve table columns instead of joining degree, institution and year.
+                if (
+                  sameLine &&
+                  right !== undefined &&
+                  item.str.trim() &&
+                  nextX - right > Math.max(18, fontSize * 1.8)
+                )
+                  text += " | ";
+                text += item.str + (item.hasEOL ? "\n" : " ");
+                y = nextY;
+                right = nextX + (item.width || 0);
+              }
+              pages.push(text);
+            } finally {
+              page.cleanup();
+            }
+          }
+          const text = pages.join("\n");
+          if (text.trim().length < 20)
+            throw new Error(
+              "This CV has no readable text. Please upload a text-based PDF or DOCX CV.",
+            );
+          return text;
+        } finally {
+          await task.destroy().catch(() => {});
+        }
       } finally {
         worker?.destroy();
         port?.terminate();
         if (workerUrl.startsWith("blob:")) URL.revokeObjectURL(workerUrl);
       }
     }
+
+    const modes: Array<"blob" | "direct" | "inline"> =
+      typeof window === "undefined" || typeof Worker === "undefined"
+        ? ["inline"]
+        : ["blob", "direct", "inline"];
+    let lastError: unknown;
+    for (const mode of modes) {
+      try {
+        return await extractWithMode(mode);
+      } catch (error) {
+        if (isDocumentError(error)) throw error;
+        lastError = error;
+        if (mode !== "inline") onProgress?.("Switching PDF reader mode...");
+      }
+    }
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Unable to scan this PDF CV. Please retry or upload a DOCX CV.");
   }
   throw new Error(
     "Please upload a text-based PDF or DOCX CV; convert older DOC files to DOCX or PDF first.",

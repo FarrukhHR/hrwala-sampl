@@ -9,12 +9,23 @@ export async function refineCvWithAI(
 ): Promise<{ draft: CvDraft; enhanced: boolean }> {
   if (text.length > 60000 || import.meta.env.VITE_AI_CV_ENABLED === "false")
     return { draft: local, enhanced: false };
+  const controller = typeof AbortController === "function" ? new AbortController() : undefined;
+  const timeout = controller ? setTimeout(() => controller.abort(), 55000) : undefined;
+  const onAbort = () => controller?.abort();
+  if (controller) signal?.addEventListener("abort", onAbort, { once: true });
+  const hasAbortHelpers =
+    typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function";
+  const requestSignal = controller
+    ? controller.signal
+    : signal && hasAbortHelpers && typeof AbortSignal.any === "function"
+      ? AbortSignal.any([signal, AbortSignal.timeout(55000)])
+      : hasAbortHelpers
+        ? AbortSignal.timeout(55000)
+        : signal;
   try {
     const { data, error } = await supabase.functions.invoke("ai-cv-extract", {
       body: { text },
-      signal: signal
-        ? AbortSignal.any([signal, AbortSignal.timeout(55000)])
-        : AbortSignal.timeout(55000),
+      ...(requestSignal ? { signal: requestSignal } : {}),
     });
     if (error || !data?.extracted || signal?.aborted) return { draft: local, enhanced: false };
     const ai = data.extracted as CvAIExtraction;
@@ -33,5 +44,8 @@ export async function refineCvWithAI(
     return { draft: applyAiCvExtraction(local, ai), enhanced: true };
   } catch {
     return { draft: local, enhanced: false };
+  } finally {
+    if (timeout !== undefined) clearTimeout(timeout);
+    if (controller) signal?.removeEventListener("abort", onAbort);
   }
 }

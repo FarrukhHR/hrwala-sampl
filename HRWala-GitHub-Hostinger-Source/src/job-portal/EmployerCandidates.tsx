@@ -6,6 +6,7 @@ import { loadCandidateDirectoryProfile, type CandidateDirectoryRecord } from "./
 import { candidateProfileFromRecord } from "./candidate-profile-record";
 import { loadApplicationVideo } from "./application-video";
 import { applicationProfileProps } from "./application-profile";
+import type { CandidateProfileProps } from "./CandidateProfile";
 import {
   APPLICATION_STATUSES,
   APPLICATION_STATUS_META,
@@ -18,6 +19,49 @@ import { ageFromBirthDate, profileCities } from "./personal-details";
 import "./employer-candidates.css";
 import SearchableSelect from "./SearchableSelect";
 import { supabase } from "../supabase";
+
+function hasJsonArrayEntries(value?: string) {
+  if (!value) return false;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function mergeApplicationAndLiveProfile(
+  appProps: CandidateProfileProps,
+  liveProps: CandidateProfileProps,
+): CandidateProfileProps {
+  const mergedDraft: Record<string, string> = { ...appProps.draft };
+  for (const [key, value] of Object.entries(liveProps.draft)) {
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    if (!trimmed) continue;
+    if (key === "cvSections") {
+      if (hasJsonArrayEntries(value)) mergedDraft[key] = value;
+      continue;
+    }
+    mergedDraft[key] = value;
+  }
+  const pickRows = (liveRows: string[][], appRows: string[][]) =>
+    liveRows.some((row) => row.some((cell) => cell?.trim())) ? liveRows : appRows;
+  return {
+    ...appProps,
+    ...liveProps,
+    draft: mergedDraft,
+    photoUrl: liveProps.photoUrl || appProps.photoUrl,
+    videoUrl: liveProps.videoUrl || appProps.videoUrl,
+    academics: pickRows(liveProps.academics, appProps.academics),
+    certifications: pickRows(liveProps.certifications, appProps.certifications),
+    professions: pickRows(liveProps.professions, appProps.professions),
+    experiences: pickRows(liveProps.experiences, appProps.experiences),
+    expertise: pickRows(liveProps.expertise, appProps.expertise),
+    skills: pickRows(liveProps.skills, appProps.skills),
+    readOnly: true,
+    hideActions: false,
+  };
+}
 
 export type JobFilterSelection = {
   jobId?: string;
@@ -1231,54 +1275,66 @@ export default function EmployerCandidates({
 
                 <div className="ecand-modal-body">
                   {originalProfileError && <p role="status">{originalProfileError}</p>}
-                  <CandidateProfile
-                    {...(originalProfile && originalProfile.id === activeApplication.candidateId
-                      ? candidateProfileFromRecord(originalProfile)
-                      : applicationProfileProps(
-                          activeApplication,
-                          resolvePhoto(activeApplication),
-                        ))}
-                    videoUrl={
-                      originalProfile && originalProfile.id === activeApplication.candidateId
-                        ? originalProfile.videoUrl
-                        : profileVideo?.id === activeApplication.id
-                          ? profileVideo.url
-                          : applicationProfileProps(activeApplication).videoUrl
-                    }
-                    headerActions={
-                      <>
-                        <button
-                          type="button"
-                          title="Message candidate"
-                          aria-label="Message candidate"
-                          aria-expanded={messageOpen}
-                          onClick={() => {
-                            setMessageOpen((current) => !current);
-                            setMessageStatus("");
-                          }}
-                        >
-                          <svg
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            aria-hidden="true"
-                          >
-                            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z" />
-                          </svg>
-                        </button>
-                        <StatusDropdown
-                          status={activeApplication.status}
-                          candidateName={activeApplication.candidateName}
-                          onSelect={(nextStatus) =>
-                            onChangeStatus(activeApplication.id, nextStatus)
-                          }
-                        />
-                      </>
-                    }
-                  />
+                  {(() => {
+                    const appProps = applicationProfileProps(
+                      activeApplication,
+                      resolvePhoto(activeApplication),
+                    );
+                    const hasLive =
+                      originalProfile && originalProfile.id === activeApplication.candidateId;
+                    const resolvedProps = hasLive
+                      ? mergeApplicationAndLiveProfile(
+                          appProps,
+                          candidateProfileFromRecord(originalProfile),
+                        )
+                      : { ...appProps, hideActions: false };
+                    return (
+                      <CandidateProfile
+                        {...resolvedProps}
+                        hideActions={false}
+                        videoUrl={
+                          (hasLive ? originalProfile.videoUrl : undefined) ||
+                          (profileVideo?.id === activeApplication.id
+                            ? profileVideo.url
+                            : undefined) ||
+                          appProps.videoUrl
+                        }
+                        headerActions={
+                          <>
+                            <button
+                              type="button"
+                              title="Message candidate"
+                              aria-label="Message candidate"
+                              aria-expanded={messageOpen}
+                              onClick={() => {
+                                setMessageOpen((current) => !current);
+                                setMessageStatus("");
+                              }}
+                            >
+                              <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                aria-hidden="true"
+                              >
+                                <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z" />
+                              </svg>
+                            </button>
+                            <StatusDropdown
+                              status={activeApplication.status}
+                              candidateName={activeApplication.candidateName}
+                              onSelect={(nextStatus) =>
+                                onChangeStatus(activeApplication.id, nextStatus)
+                              }
+                            />
+                          </>
+                        }
+                      />
+                    );
+                  })()}
                   {profileVideo?.id === activeApplication.id && profileVideo.error && (
                     <p className="ecand-video-error" role="status">
                       {profileVideo.error}{" "}
