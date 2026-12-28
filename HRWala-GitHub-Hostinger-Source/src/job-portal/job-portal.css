@@ -5393,7 +5393,7 @@
 .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-talk,
 .jp-page .jp-hero:has(#roomi-banner-chat .is-closing) .jp-roomi-talk { visibility: hidden; }
 .jp-page .jp-hero #roomi-banner-chat {
-  inset: 20px auto 16px 44%;
+  inset: 20px auto 16px max(44%, calc(46px + 702px * var(--jp-hero-scale, 1) * .954 + 18px));
   width: 27%;
   z-index: 20;
 }
@@ -5407,10 +5407,10 @@
   animation: roomi-center-exit 240ms ease both;
 }
 @media (min-width: 1024px) {
-  .jp-page .jp-hero .jp-hero-copy { transform-origin: left center; transition: transform 420ms cubic-bezier(.2,.75,.25,1); }
-  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-hero-copy { transform: scale(.78); }
+  .jp-page .jp-hero .jp-hero-copy,
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-hero-copy { transform: none; }
   .jp-page .jp-hero .jp-roomi-banner { transition: right 420ms cubic-bezier(.2,.75,.25,1); }
-  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-banner { right: 10px; }
+  .jp-page .jp-hero:has(#roomi-banner-chat .is-open) .jp-roomi-banner { right: -110px; }
 }
 @media (max-width: 1023px) {
   .jp-page .jp-hero:has(#roomi-banner-chat .is-open),

@@ -133,10 +133,13 @@ try {
   for(let i=0;i<80;i++){ if(await evaluate('!!document.querySelector(".roomi-embedded")'))break; await sleep(100); }
   assert.equal(await evaluate('!!document.querySelector(".hrwala-ai-launch")'),false);
   const before=await evaluate('document.querySelector(".jp-roomi-banner").getBoundingClientRect().width');
+  const searchBefore=await evaluate('document.querySelector(".jp-search").getBoundingClientRect().width');
   await evaluate('document.querySelector(".jp-roomi-talk").click()');
   await sleep(550);
-  const bounds=await evaluate(`(() => { const chat=document.querySelector('.hrwala-ai-chat').getBoundingClientRect(); const copy=document.querySelector('.jp-hero-copy').getBoundingClientRect(); const banner=document.querySelector('.jp-roomi-banner').getBoundingClientRect(); return {chatLeft:chat.left,chatRight:chat.right,copyRight:copy.right,bannerRight:banner.right,bannerWidth:banner.width,pose:getComputedStyle(document.querySelector('.jp-roomi-listening')).opacity,idle:getComputedStyle(document.querySelector('.jp-roomi-idle')).opacity};})()`);
+  const bounds=await evaluate(`(() => { const chat=document.querySelector('.hrwala-ai-chat').getBoundingClientRect(); const copy=document.querySelector('.jp-search').getBoundingClientRect(); const banner=document.querySelector('.jp-roomi-banner').getBoundingClientRect(); return {chatLeft:chat.left,chatRight:chat.right,copyRight:copy.right,bannerRight:banner.right,bannerWidth:banner.width,pose:getComputedStyle(document.querySelector('.jp-roomi-listening')).opacity,idle:getComputedStyle(document.querySelector('.jp-roomi-idle')).opacity};})()`);
   assert.equal(bounds.bannerWidth,before);
+  assert.equal(await evaluate('document.querySelector(".jp-search").getBoundingClientRect().width'),searchBefore);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".jp-hero-copy")).transform'),'none');
   assert.equal(bounds.pose,'1');assert.equal(bounds.idle,'0');
   assert(bounds.chatLeft>=bounds.copyRight-1,JSON.stringify(bounds));
   assert(bounds.chatRight<bounds.bannerRight,JSON.stringify(bounds));
@@ -151,7 +154,7 @@ try {
   const mobile=await evaluate(`(() => { const chat=document.querySelector('.hrwala-ai-chat').getBoundingClientRect(); const art=document.querySelector('.jp-roomi-art').getBoundingClientRect(); const hero=document.querySelector('.jp-hero').getBoundingClientRect();return {left:chat.left,right:chat.right,top:chat.top,artBottom:art.bottom,bottom:chat.bottom,heroBottom:hero.bottom};})()`);
   assert(mobile.left>=0 && mobile.right<=390,JSON.stringify(mobile));
   assert(mobile.top>=mobile.artBottom && mobile.bottom<=mobile.heroBottom,JSON.stringify(mobile));
-  console.log('PASS Roomi banner: center chat, no copy overlap, unchanged character size, crossed-arms crossfade, close restoration and mobile stacking.');
+  console.log('PASS Roomi banner: center chat, no search overlap, original content size, unchanged character size, crossed-arms crossfade, close restoration and mobile stacking.');
 } finally {
   socket?.close();
   browser?.kill();
