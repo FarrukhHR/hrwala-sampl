@@ -176,7 +176,7 @@ try {
   assert.equal(await evaluate('!!document.querySelector(".roomi-ai-badge, .hrwala-ai-guest-note")'), false);
 
   assert.equal(await evaluate('document.querySelector(".roomi-header-identity small").textContent'), "Online");
-  assert.equal(await evaluate('document.querySelector(".roomi-header-mark img").getAttribute("src")'), "/images/roomi-profile-freckled.png");
+  assert.equal(await evaluate('document.querySelector(".roomi-header-mark img").getAttribute("src")'), "/images/roomi-profile-blue-blazer.png");
   assert.equal(
     await evaluate('document.querySelector(".hrwala-ai-chat textarea").maxLength'),
     2000,

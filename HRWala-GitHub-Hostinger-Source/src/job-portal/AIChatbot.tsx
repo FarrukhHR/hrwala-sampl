@@ -201,7 +201,7 @@ export default function AIChatbot() {
           <header>
             <div>
               <span className="roomi-header-mark" aria-hidden="true">
-                <img src="/images/roomi-profile-freckled.png" alt="" />
+                <img src="/images/roomi-profile-blue-blazer.png" alt="" />
               </span>
               <div className="roomi-header-identity">
                 <strong>Roomi</strong>
