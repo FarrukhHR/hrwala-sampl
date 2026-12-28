@@ -12784,154 +12784,161 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 				/* @__PURE__ */ jsxs("section", {
 					className: "jp-hero",
 					"aria-labelledby": "jp-hero-title",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "jp-hero-copy",
-						children: [
-							/* @__PURE__ */ jsxs("h1", {
-								id: "jp-hero-title",
-								children: [
-									/* @__PURE__ */ jsx("span", {
-										className: "jp-heading-window",
-										children: /* @__PURE__ */ jsx("span", {
-											className: `jp-slide-text${heroLeaving ? " is-leaving" : ""}`,
-											children: ["Find a Job", "Post a Job"][heroIndex % 2]
-										}, heroIndex)
-									}),
-									/* @__PURE__ */ jsx("br", {}),
-									/* @__PURE__ */ jsx("span", { children: "That Opens New Doors" })
-								]
-							}),
-							/* @__PURE__ */ jsxs("p", {
-								className: "jp-hero-subtitle",
-								children: [
-									"The Right",
-									" ",
-									/* @__PURE__ */ jsxs("span", {
-										className: "jp-word-window",
-										style: { width: wordWidth },
-										children: [/* @__PURE__ */ jsx("span", {
-											ref: wordMeasure,
-											className: "jp-word-measure",
+					children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-hero-copy",
+							children: [
+								/* @__PURE__ */ jsxs("h1", {
+									id: "jp-hero-title",
+									children: [
+										/* @__PURE__ */ jsx("span", {
+											className: "jp-heading-window",
+											children: /* @__PURE__ */ jsx("span", {
+												className: `jp-slide-text${heroLeaving ? " is-leaving" : ""}`,
+												children: ["Find a Job", "Post a Job"][heroIndex % 2]
+											}, heroIndex)
+										}),
+										/* @__PURE__ */ jsx("br", {}),
+										/* @__PURE__ */ jsx("span", { children: "That Opens New Doors" })
+									]
+								}),
+								/* @__PURE__ */ jsxs("p", {
+									className: "jp-hero-subtitle",
+									children: [
+										"The Right",
+										" ",
+										/* @__PURE__ */ jsxs("span", {
+											className: "jp-word-window",
+											style: { width: wordWidth },
+											children: [/* @__PURE__ */ jsx("span", {
+												ref: wordMeasure,
+												className: "jp-word-measure",
+												"aria-hidden": "true",
+												children: heroIndex % 2 === 0 ? "JOB" : "MAN"
+											}), /* @__PURE__ */ jsx("span", {
+												className: `jp-slide-text${heroLeaving ? " is-leaving" : ""}`,
+												children: heroIndex % 2 === 0 ? "JOB" : "MAN"
+											}, heroIndex)]
+										}),
+										" ",
+										"Changes Everything."
+									]
+								}),
+								/* @__PURE__ */ jsx("p", {
+									className: "jp-hero-description",
+									children: "Connect with leading employers and employees across Pakistan."
+								}),
+								/* @__PURE__ */ jsxs("form", {
+									className: "jp-search",
+									onSubmit: runSearch,
+									children: [
+										/* @__PURE__ */ jsx("input", {
+											ref: queryInput,
+											type: "search",
+											value: query,
+											onChange: (e) => setQuery(e.target.value),
+											placeholder: "AI-ready search: title, skill or company",
+											"aria-label": "Job title, skill or company"
+										}),
+										/* @__PURE__ */ jsx(CitySelect, {
+											value: city,
+											onChange: setCity
+										}),
+										/* @__PURE__ */ jsx("button", {
+											className: "jp-primary",
+											type: "submit",
+											children: "Search jobs"
+										})
+									]
+								}),
+								/* @__PURE__ */ jsxs("p", {
+									className: "jp-popular",
+									children: [
+										"Popular:",
+										" ",
+										[
+											"IT & Software",
+											"Banking",
+											"Sales",
+											"Remote"
+										].map((value, i) => /* @__PURE__ */ jsxs("span", { children: [i > 0 && /* @__PURE__ */ jsx("span", {
 											"aria-hidden": "true",
-											children: heroIndex % 2 === 0 ? "JOB" : "MAN"
-										}), /* @__PURE__ */ jsx("span", {
-											className: `jp-slide-text${heroLeaving ? " is-leaving" : ""}`,
-											children: heroIndex % 2 === 0 ? "JOB" : "MAN"
-										}, heroIndex)]
-									}),
-									" ",
-									"Changes Everything."
-								]
-							}),
-							/* @__PURE__ */ jsx("p", {
-								className: "jp-hero-description",
-								children: "Connect with leading employers and employees across Pakistan."
-							}),
-							/* @__PURE__ */ jsxs("form", {
-								className: "jp-search",
-								onSubmit: runSearch,
-								children: [
-									/* @__PURE__ */ jsx("input", {
-										ref: queryInput,
-										type: "search",
-										value: query,
-										onChange: (e) => setQuery(e.target.value),
-										placeholder: "AI-ready search: title, skill or company",
-										"aria-label": "Job title, skill or company"
-									}),
-									/* @__PURE__ */ jsx(CitySelect, {
-										value: city,
-										onChange: setCity
-									}),
-									/* @__PURE__ */ jsx("button", {
-										className: "jp-primary",
-										type: "submit",
-										children: "Search jobs"
-									})
-								]
-							}),
-							/* @__PURE__ */ jsxs("p", {
-								className: "jp-popular",
-								children: [
-									"Popular:",
-									" ",
-									[
-										"IT & Software",
-										"Banking",
-										"Sales",
-										"Remote"
-									].map((value, i) => /* @__PURE__ */ jsxs("span", { children: [i > 0 && /* @__PURE__ */ jsx("span", {
-										"aria-hidden": "true",
-										children: " · "
-									}), /* @__PURE__ */ jsx("button", {
-										type: "button",
-										onClick: () => value === "Remote" ? (setCity("Remote"), setQuery(""), setSearch({
-											query: "",
-											city: "Remote"
-										}), setBrowse(null), setSearched(true), scrollResults()) : quickSearch(value === "IT & Software" ? "Information Technology" : value),
-										children: value
-									})] }, value))
-								]
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "jp-hero-actions",
-								children: [
-									/* @__PURE__ */ jsx("button", {
-										type: "button",
-										className: "jp-primary",
-										onClick: () => {
-											queryInput.current?.focus();
-											queryInput.current?.scrollIntoView({
-												block: "center",
-												behavior: "smooth"
-											});
-										},
-										children: "Find a Job"
-									}),
-									/* @__PURE__ */ jsx("button", {
-										type: "button",
-										className: "jp-primary",
-										onClick: () => setModal({
-											kind: "contact",
-											subject: "Post a Job — Employer inquiry"
+											children: " · "
+										}), /* @__PURE__ */ jsx("button", {
+											type: "button",
+											onClick: () => value === "Remote" ? (setCity("Remote"), setQuery(""), setSearch({
+												query: "",
+												city: "Remote"
+											}), setBrowse(null), setSearched(true), scrollResults()) : quickSearch(value === "IT & Software" ? "Information Technology" : value),
+											children: value
+										})] }, value))
+									]
+								}),
+								/* @__PURE__ */ jsxs("div", {
+									className: "jp-hero-actions",
+									children: [
+										/* @__PURE__ */ jsx("button", {
+											type: "button",
+											className: "jp-primary",
+											onClick: () => {
+												queryInput.current?.focus();
+												queryInput.current?.scrollIntoView({
+													block: "center",
+													behavior: "smooth"
+												});
+											},
+											children: "Find a Job"
 										}),
-										children: "Post a Job"
-									}),
-									/* @__PURE__ */ jsx("button", {
-										type: "button",
-										className: "jp-primary",
-										onClick: () => setModal({
-											kind: "info",
-											title: "Coming Soon",
-											message: "This feature is coming soon."
+										/* @__PURE__ */ jsx("button", {
+											type: "button",
+											className: "jp-primary",
+											onClick: () => setModal({
+												kind: "contact",
+												subject: "Post a Job — Employer inquiry"
+											}),
+											children: "Post a Job"
 										}),
-										children: "Freelancers"
-									}),
-									/* @__PURE__ */ jsx("button", {
-										type: "button",
-										className: "jp-app-button",
-										onClick: installApp,
-										title: mobile ? "Install HRwala on your phone" : "Install HRwala on your computer",
-										children: mobile ? "Mobile App" : "Desktop App"
-									})
-								]
-							})
-						]
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "jp-hero-portrait jp-roomi-banner",
-						children: [
-							/* @__PURE__ */ jsx("div", {
+										/* @__PURE__ */ jsx("button", {
+											type: "button",
+											className: "jp-primary",
+											onClick: () => setModal({
+												kind: "info",
+												title: "Coming Soon",
+												message: "This feature is coming soon."
+											}),
+											children: "Freelancers"
+										}),
+										/* @__PURE__ */ jsx("button", {
+											type: "button",
+											className: "jp-app-button",
+											onClick: installApp,
+											title: mobile ? "Install HRwala on your phone" : "Install HRwala on your computer",
+											children: mobile ? "Mobile App" : "Desktop App"
+										})
+									]
+								})
+							]
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							className: "jp-hero-portrait jp-roomi-banner",
+							children: [/* @__PURE__ */ jsxs("div", {
 								className: "jp-roomi-art",
 								"aria-hidden": "true",
-								children: /* @__PURE__ */ jsx("img", {
+								children: [/* @__PURE__ */ jsx("img", {
+									className: "jp-roomi-idle",
 									src: "/images/hrwala-ai-assistant.png",
 									alt: "",
 									width: "1024",
 									height: "1536",
 									fetchPriority: "high"
-								})
-							}),
-							/* @__PURE__ */ jsxs("button", {
+								}), /* @__PURE__ */ jsx("img", {
+									className: "jp-roomi-listening",
+									src: "/images/roomi-listening.png",
+									alt: "",
+									width: "1024",
+									height: "1536"
+								})]
+							}), /* @__PURE__ */ jsxs("button", {
 								className: "jp-roomi-talk",
 								type: "button",
 								onClick: () => window.dispatchEvent(new CustomEvent("hrwala-open-ai")),
@@ -12958,10 +12965,10 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 										children: [/* @__PURE__ */ jsx("path", { d: "M5 12h14" }), /* @__PURE__ */ jsx("path", { d: "m13 6 6 6-6 6" })]
 									})
 								]
-							}),
-							/* @__PURE__ */ jsx("div", { id: "roomi-banner-chat" })
-						]
-					})]
+							})]
+						}),
+						/* @__PURE__ */ jsx("div", { id: "roomi-banner-chat" })
+					]
 				}),
 				/* @__PURE__ */ jsx("section", {
 					className: "jp-browse",
