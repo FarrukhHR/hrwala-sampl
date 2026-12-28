@@ -1464,7 +1464,7 @@ export default function JobPortalPage({
                 height="1536"
                 fetchPriority="high"
               />
-              <img className="jp-roomi-listening" src="/images/roomi-professional-blue-suit.png" alt="" width="1024" height="1536" />
+              <img className="jp-roomi-listening" src="/images/roomi-listening.png" alt="" width="1024" height="1536" />
             </div>
             <button
               className="jp-roomi-talk"
