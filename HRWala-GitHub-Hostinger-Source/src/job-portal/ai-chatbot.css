@@ -63,13 +63,13 @@
   min-width: 112px;
   height: 46px;
   padding: 0 25px 0 20px;
-  border: 1px solid #d8e5fa;
+  border: 1px solid #0144ab;
   border-radius: 18px 0 0 18px;
-  background: #fff;
-  color: #0144ab;
+  background: #0144ab;
+  color: #fff;
   font-family: Poppins, Arial, sans-serif;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.3px;
   box-shadow: -4px 6px 20px #12396912;
   transform: translateY(-50%);
