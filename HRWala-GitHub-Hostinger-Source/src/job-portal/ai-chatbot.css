@@ -1347,3 +1347,12 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* A single Roomi presence: the hero hands off to the floating launcher on scroll. */
+.jp-hero.roomi-is-docked .jp-roomi-art,
+.jp-hero.roomi-is-docked .jp-roomi-listening,
+.jp-hero.roomi-is-docked .jp-roomi-talk {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}

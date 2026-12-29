@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "../supabase";
 import "./ai-chatbot.css";
@@ -25,6 +25,63 @@ export default function AIChatbot() {
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);
+  const [docked, setDocked] = useState(false);
+  const embedded = !!bannerHost && !docked;
+  const flightOrigin = useRef<DOMRect | null>(null);
+  useEffect(() => {
+    if (!bannerHost) {
+      setDocked(false);
+      return;
+    }
+    const hero = bannerHost.closest<HTMLElement>(".jp-hero");
+    if (!hero) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const next = !entry.isIntersecting && entry.boundingClientRect.bottom <= 120;
+        if (next) {
+          flightOrigin.current =
+            hero.querySelector(".jp-roomi-art img")?.getBoundingClientRect() || null;
+        }
+        setDocked(next);
+      },
+      { rootMargin: "-120px 0px 0px 0px", threshold: 0 },
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [bannerHost]);
+  useEffect(() => {
+    const hero = bannerHost?.closest(".jp-hero");
+    hero?.classList.toggle("roomi-is-docked", docked);
+    return () => hero?.classList.remove("roomi-is-docked");
+  }, [bannerHost, docked]);
+  useLayoutEffect(() => {
+    if (!bannerHost || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (docked && launcher.current) {
+      const target = launcher.current.getBoundingClientRect();
+      const origin = flightOrigin.current;
+      const x = origin ? origin.left + origin.width / 2 - target.left - target.width / 2 : -70;
+      const y = origin ? origin.top + origin.height / 2 - target.top - target.height / 2 : -150;
+      launcher.current.animate(
+        [
+          { transform: `translate(${x}px, ${y}px) scale(1.7)`, opacity: 0 },
+          { opacity: 1, offset: 0.35 },
+          { transform: "translate(0, 0) scale(1)", opacity: 1 },
+        ],
+        { duration: 520, easing: "cubic-bezier(.22,.75,.25,1)" },
+      );
+    } else {
+      bannerHost
+        .closest(".jp-hero")
+        ?.querySelector(".jp-roomi-art")
+        ?.animate(
+          [
+            { opacity: 0, transform: "translateY(28px) scale(.96)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" },
+          ],
+          { duration: 380, easing: "ease-out" },
+        );
+    }
+  }, [bannerHost, docked]);
   const [closing, setClosing] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -35,12 +92,12 @@ export default function AIChatbot() {
     if (!closing) return;
     const timer = window.setTimeout(() => {
       setClosing(false);
-      if (bannerHost)
+      if (embedded)
         document.querySelector<HTMLButtonElement>(".jp-roomi-talk")?.focus({ preventScroll: true });
       else launcher.current?.focus({ preventScroll: true });
     }, 240);
     return () => window.clearTimeout(timer);
-  }, [open, closing, bannerHost]);
+  }, [open, closing, embedded]);
   function closeChat() {
     setClosing(true);
     setOpen(false);
@@ -206,7 +263,7 @@ export default function AIChatbot() {
     <div
       className={
         "hrwala-ai-widget" +
-        (bannerHost ? " roomi-embedded" : "") +
+        (embedded ? " roomi-embedded" : "") +
         (open ? " is-open" : closing ? " is-closing" : "")
       }
     >
@@ -362,7 +419,7 @@ export default function AIChatbot() {
           </form>
         </section>
       )}
-      {!bannerHost && (
+      {!embedded && (
         <button
           ref={launcher}
           className="hrwala-ai-launch"
@@ -382,6 +439,6 @@ export default function AIChatbot() {
         </button>
       )}
     </div>,
-    bannerHost || document.body,
+    embedded ? bannerHost! : document.body,
   );
 }
