@@ -55,23 +55,25 @@
 .roomi-launch-greeting {
   position: absolute;
   top: 50%;
-  right: calc(100% - 14px);
+  right: calc(100% + 10px);
   z-index: -1;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 112px;
-  height: 46px;
-  padding: 0 25px 0 20px;
+  min-width: 104px;
+  height: 44px;
+  padding: 0 22px;
   border: 1px solid #0144ab;
-  border-radius: 18px 0 0 18px;
+  border-radius: 999px;
   background: #0144ab;
   color: #fff;
   font-family: Poppins, Arial, sans-serif;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.3px;
-  box-shadow: -4px 6px 20px #12396912;
+  letter-spacing: 0;
+  box-shadow:
+    0 5px 16px #0144ab24,
+    inset 0 1px 0 #ffffff20;
   transform: translateY(-50%);
   transform-origin: right center;
   transition:
