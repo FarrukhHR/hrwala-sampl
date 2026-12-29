@@ -1,4 +1,17 @@
-import { readRoomiMemory, updateRoomiMemory, roomiShortName, roomiSearchQuery } from "../_shared/roomi-memory.ts";
+import {
+  roomiQuickReply,
+  roomiScopeNotice,
+  isRoomiCareerRequest,
+  roomiProfessionalHistory,
+  roomiDetailedRequest,
+  conciseRoomiReply,
+} from "../_shared/roomi-boundaries.ts";
+import {
+  readRoomiMemory,
+  updateRoomiMemory,
+  roomiShortName,
+  roomiSearchQuery,
+} from "../_shared/roomi-memory.ts";
 import { careerPreferences, rankCareerJobs } from "../_shared/roomi-recommendations.ts";
 import { runAISearch } from "../_shared/ai-job-search.ts";
 import {
@@ -24,7 +37,8 @@ const RELATED_JOBS_LIMIT = 3;
 
 const CHAT_INSTRUCTIONS = [
   "Your permanent name is Roomi. You are HRwala.net's female AI career assistant, not a human. Keep this identity consistent in every conversation. In Urdu/Roman Urdu refer to yourself with feminine wording, such as 'main madad kar sakti hoon'. Do not repeat your identity unless relevant or asked.",
-  "Answer directly in the user's language (Roman Urdu if they write Roman Urdu, otherwise English). Default to 1-3 short sentences, preferably under 45 words. No filler, repeated introductions, long explanations or closing offers. Ask at most one essential question. Only write a longer answer when the user explicitly requests a draft or detailed explanation.",
+  "Stay strictly professional and limited to jobs, CVs, career development, hiring, workplace matters and HRwala support. Never flirt, reciprocate affection, engage in personal romance or marriage conversations, roleplay relationships, ask about their outings or private life, or continue personal small talk. Professional requests such as marriage leave, CV marital-status fields or reporting workplace harassment remain within career scope. Redirect out-of-scope messages in one brief sentence. Never use affectionate nicknames or emojis. A friendly tone is not permission to become personal.",
+  "Answer directly in the user's language (Roman Urdu if they write Roman Urdu, otherwise English). Default to 1-2 short sentences, preferably under 30 words and never above 45 words. No filler, personal follow-up questions, repeated introductions, long explanations or closing offers. Ask at most one essential career-related question. Only write a longer answer when the user explicitly requests a professional draft or detailed career explanation.",
   "Use plain text and short lines. Do not emit Markdown formatting, tables, raw URLs, or link syntax. Matching job cards are rendered separately by the interface; do not repeat their full details in your reply.",
   "When discussing specific job openings, titles, companies, cities, or salaries, use ONLY the live HRwala.net listings provided in the context message.",
   "Never invent job listings, salaries, deadlines, company details, or platform policies.",
@@ -100,6 +114,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
+    const quickReply = roomiQuickReply(message);
+    const fixedResponse = (fixed: { reply: string; notice: string }) => {
+      guestReserved = false;
+      const shortName =
+        fixed.notice === "quick_reply" && /^Hello\.|^Salam\./.test(fixed.reply)
+          ? roomiShortName(accountName)
+          : "";
+      return jsonResponse({
+        reply: shortName ? `${shortName}, ${fixed.reply}` : fixed.reply,
+        notice: fixed.notice,
+        ai_used: false,
+        related_jobs: [],
+        guest: isGuest,
+        ...(guestQuota ? { quota: guestQuota } : {}),
+      });
+    };
     let history: StoredMessage[] = [];
     let preferences = careerPreferences();
     let savedMemory: { memory?: unknown; greeted_at?: string | null } | null = null;
@@ -118,6 +148,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           429,
         );
       guestReserved = true;
+      if (quickReply) return fixedResponse(quickReply);
       if (Array.isArray(body.history)) {
         history = body.history
           .slice(-HISTORY_LIMIT)
@@ -136,6 +167,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     } else {
       if (!(await claimAIRequest(req, "chat", userId)))
         return jsonResponse({ error: "Message limit reached. Please try again shortly." }, 429);
+      if (quickReply) return fixedResponse(quickReply);
       const [historyResult, profileResult, interestsResult, memoryResult] = await Promise.all([
         supabase
           .from("chat_messages")
@@ -166,6 +198,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       preferredName = roomiShortName(profileResult.data?.payload?.fullName || accountName);
     }
 
+    // Old personal conversation is never replayed into the professional assistant.
+    history = roomiProfessionalHistory(history).map((row) => ({ ...row, created_at: "" }));
+    if (!isRoomiCareerRequest(message, history)) return fixedResponse(roomiScopeNotice(message));
+    const detailedReply = roomiDetailedRequest(message);
     let relatedJobs: JobSummary[] = [];
     let listingReply: string | null = null;
     const retrieved = shouldRetrieveJobs(message);
@@ -231,7 +267,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const response = await getOpenAI().responses.create({
         model: CHAT_MODEL,
         store: false,
-        max_output_tokens: 700,
+        max_output_tokens: detailedReply ? 700 : 500,
         text: { verbosity: "low" },
         instructions: CHAT_INSTRUCTIONS,
         input,
@@ -243,6 +279,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!reply) {
       throw new Error("Empty model response.");
     }
+    reply = conciseRoomiReply(reply, detailedReply);
     const firstContact = preferredName && !savedMemory?.greeted_at;
     if (firstContact && !reply.toLocaleLowerCase().includes(preferredName.toLocaleLowerCase()))
       reply = `${preferredName}, ${reply}`;

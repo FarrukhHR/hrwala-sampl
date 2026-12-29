@@ -61,7 +61,7 @@ if (process.argv.includes("--authenticated")) {
   let secondUserId;
   try {
     const email = `hrwala-ai-qa-${randomUUID()}@example.invalid`;
-    const password = randomBytes(32).toString("base64url");
+    const password = "Qa9!" + randomBytes(32).toString("base64url");
     const created = await call(
       "/auth/v1/admin/users",
       {
@@ -151,8 +151,8 @@ if (process.argv.includes("--authenticated")) {
     const forgedMemory=await call('/rest/v1/hrwala_roomi_memory',{user_id:userId,memory:{search_terms:['forged']}},token);
     assert(forgedMemory.status>=400,'Clients must not forge preference memory');
     const emailB=`roomi-memory-qa-${randomUUID()}@example.invalid`;
-    const createdB=await call('/auth/v1/admin/users',{email:emailB,password:randomBytes(32).toString('base64url'),email_confirm:true,user_metadata:{role:'candidate',full_name:'Bilal Demo'}},service,true);
-    assert([200,201].includes(createdB.status));secondUserId=createdB.data.id;
+    const createdB=await call('/auth/v1/admin/users',{email:emailB,password:'Qa9!'+randomBytes(32).toString('base64url'),email_confirm:true,user_metadata:{role:'candidate',full_name:'Bilal Demo'}},service,true);
+    assert([200,201].includes(createdB.status), JSON.stringify(createdB.data));secondUserId=createdB.data.id;
     const linkB=await call('/auth/v1/admin/generate_link',{type:'magiclink',email:emailB},service,true);
     const sessionB=await call('/auth/v1/verify',{token_hash:linkB.data.hashed_token||linkB.data.properties?.hashed_token,type:'magiclink'});
     assert.equal(sessionB.status,200);const tokenB=sessionB.data.access_token;
@@ -161,7 +161,8 @@ if (process.argv.includes("--authenticated")) {
     const helloB=await call('/functions/v1/ai-chat',{message:'Hello'},tokenB);
     assert.equal(helloB.status,200,JSON.stringify(helloB.data));assert(/Bilal/i.test(helloB.data.reply));assert(!/Ayesha/i.test(helloB.data.reply));
     const memoryB=await call(`/rest/v1/hrwala_roomi_memory?user_id=eq.${secondUserId}&select=memory`,null,tokenB,false,'GET');
-    assert.deepEqual(memoryB.data[0].memory.search_terms,[]);
+    assert.deepEqual(memoryB.data,[]);
+    assert.equal(helloB.data.ai_used,false); // Fixed greetings do not create career memory.
     console.log('PASS live per-user compact memory, short-name greeting, career topics, server-only writes and two-account isolation.');
 
     console.log(`PASS live concise job cards without duplicate long listings (${Math.round(performance.now()-jobsStarted)} ms).`);
