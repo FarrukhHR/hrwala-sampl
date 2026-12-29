@@ -20,10 +20,10 @@
   width: 72px;
   height: 72px;
   padding: 0;
-  border: 1px solid #d5e4fa;
+  border: 1px solid #0144ab;
   border-radius: 50%;
   overflow: hidden;
-  background: #fff;
+  background: #0144ab;
   box-shadow: 0 7px 24px #12396924;
   cursor: pointer;
   transition:
@@ -34,7 +34,7 @@
     box-shadow 240ms ease;
 }
 .hrwala-ai-launch:hover {
-  background: #fff;
+  background: #0144ab;
   box-shadow: 0 9px 28px #12396930;
 }
 .hrwala-ai-launch img {
