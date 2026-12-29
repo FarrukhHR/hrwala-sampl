@@ -47,7 +47,7 @@ function hrwala_replace_regex(string $pattern, string $replacement, string $subj
 }
 
 function hrwala_fetch_job(string $id): ?array {
-  $cacheFile = rtrim(sys_get_temp_dir(), "/\\") . "/hrwala_job_og_" . sha1($id) . ".json";
+  $cacheFile = rtrim(sys_get_temp_dir(), "/\\") . "/hrwala_job_og_v2_" . sha1($id) . ".json";
   if (is_file($cacheFile) && (time() - @filemtime($cacheFile)) < 60) {
     $cached = @file_get_contents($cacheFile);
     if (is_string($cached)) {
@@ -62,7 +62,7 @@ function hrwala_fetch_job(string $id): ?array {
   $key = "sb_publishable_o8mNxrNvN4GtAHpSoSTrOA_X9gNe0Y_";
   $url =
     $api .
-    "/rest/v1/hrwala_jobs?select=id,status,created_at,updated_at,payload&id=eq." .
+    "/rest/v1/hrwala_jobs?select=id,status,created_at,payload&id=eq." .
     rawurlencode($id) .
     "&status=eq.Open&limit=1";
 
@@ -96,30 +96,29 @@ function hrwala_fetch_job(string $id): ?array {
   }
 
   if (!is_string($raw) || $raw === "") {
+    http_response_code(503);
+    header("Retry-After: 60");
     return null;
   }
 
   $rows = json_decode($raw, true);
-  if (!is_array($rows) || empty($rows[0]) || !is_array($rows[0])) {
+  if (!is_array($rows) || ($rows !== [] && array_keys($rows) !== range(0, count($rows) - 1))) {
+    http_response_code(503);
+    header("Retry-After: 60");
+    return null;
+  }
+  if (empty($rows[0]) || !is_array($rows[0])) {
     @file_put_contents($cacheFile, json_encode(["job" => null]), LOCK_EX);
     return null;
   }
 
   $row = $rows[0];
   $payload = is_array($row["payload"] ?? null) ? $row["payload"] : [];
-  $tz = new DateTimeZone("Asia/Karachi");
-  $today = (new DateTimeImmutable("now", $tz))->format("Y-m-d");
-  $timeline = (string) ($payload["timeline"] ?? "");
-  if ($timeline !== "" && $timeline < $today) {
-    @file_put_contents($cacheFile, json_encode(["job" => null]), LOCK_EX);
-    return null;
-  }
-
   $record = $payload;
   $record["id"] = (string) ($row["id"] ?? $id);
   $record["jobTitle"] = hrwala_clean_title((string) ($payload["jobTitle"] ?? ""));
   $record["postedAt"] = (string) ($row["created_at"] ?? "");
-  $record["updatedAt"] = (string) ($row["updated_at"] ?? $record["postedAt"]);
+  $record["updatedAt"] = (string) ($payload["updatedAt"] ?? $record["postedAt"]);
   $record["status"] = (string) ($row["status"] ?? "Open");
 
   @file_put_contents($cacheFile, json_encode(["job" => $record]), LOCK_EX);

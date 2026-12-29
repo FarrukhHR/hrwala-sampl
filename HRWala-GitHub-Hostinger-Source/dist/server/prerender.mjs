@@ -1460,7 +1460,7 @@ function jobSharePath(job) {
 		jobTitle: job.title,
 		companyName: job.company,
 		location: job.city
-	})}?share=hrwala-v4`;
+	})}?share=hrwala-v5`;
 }
 function jobShareUrl(job) {
 	const origin = typeof window === "undefined" || window.location.hostname === "hrwala.net" || window.location.hostname === "www.hrwala.net" ? "https://www.hrwala.net" : window.location.origin;

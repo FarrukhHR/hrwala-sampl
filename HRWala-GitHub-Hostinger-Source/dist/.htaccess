@@ -35,6 +35,18 @@ ErrorDocument 404 /404.html
   RewriteBase /
 
   # Job-specific previews for existing query-string share links.
+  RewriteCond %{QUERY_STRING} (^|&)job=10013291-8de0-44bb-b490-51fb64283fdb(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/chef-burak-gurme-islamabad-islamabad--10013291-8de0-44bb-b490-51fb64283fdb [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/chef-burak-gurme-islamabad-islamabad--10013291-8de0-44bb-b490-51fb64283fdb/?$ [NC]
+  RewriteRule ^jobs/[^/]+--10013291-8de0-44bb-b490-51fb64283fdb/?$ /jobs/chef-burak-gurme-islamabad-islamabad--10013291-8de0-44bb-b490-51fb64283fdb [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=18d73ae1-dbf7-4d60-a813-56bfbd18f541(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/chef-burak-gurme-islamabad-islamabad--18d73ae1-dbf7-4d60-a813-56bfbd18f541 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/chef-burak-gurme-islamabad-islamabad--18d73ae1-dbf7-4d60-a813-56bfbd18f541/?$ [NC]
+  RewriteRule ^jobs/[^/]+--18d73ae1-dbf7-4d60-a813-56bfbd18f541/?$ /jobs/chef-burak-gurme-islamabad-islamabad--18d73ae1-dbf7-4d60-a813-56bfbd18f541 [R=302,L,NE,QSD]
+
   RewriteCond %{QUERY_STRING} (^|&)job=66c6c95f-eae6-4c92-ad31-8d28b5484367(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/digital-media-broadcasting-manager-raabta-business-services-lahore--66c6c95f-eae6-4c92-ad31-8d28b5484367 [R=302,L,NE,QSD]
 

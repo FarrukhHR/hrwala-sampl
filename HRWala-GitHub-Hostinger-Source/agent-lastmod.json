@@ -116,16 +116,16 @@
     "lastmod": "2026-12-13T08:20:35.825Z"
   },
   "https://www.hrwala.net/": {
-    "hash": "4d4987a4706e79c759f71fc13acea67bd7306b59501afe4054ff3c9441001ec3",
-    "lastmod": "2026-12-29T05:36:09.014Z"
+    "hash": "6f5a901c34dec39893a7b817351961664f581777d854a9005ecfa51ca0f21327",
+    "lastmod": "2026-12-29T18:18:28.565Z"
   },
   "https://www.hrwala.net/discover": {
     "hash": "e3bcf40a2c38874f6d6a3ddad763cd89597ba6de45775a93e0f7e24dfb8812a8",
     "lastmod": "2026-12-15T16:44:20.962Z"
   },
   "https://www.hrwala.net/jobs": {
-    "hash": "b326a85d154acab39092e6aa8bdb03d6011ec8e4a41418a0481b3c9b44755aca",
-    "lastmod": "2026-12-29T05:36:09.014Z"
+    "hash": "a46d7219e51bc4320dc77a90283ed1983412d63d5c9ab10ed53663a459e23abf",
+    "lastmod": "2026-12-29T18:18:28.565Z"
   },
   "https://www.hrwala.net/about": {
     "hash": "d44f0a2ab439207a7d3c25fdbe9777d68f5b02ad1488ae545e45b166ad38b945",
@@ -634,5 +634,13 @@
   "https://www.hrwala.net/jobs/finance-officer-aangan-realtors-multan-multan--3ae7bf3e-15ee-47c2-91c4-27ec13aaa06f": {
     "hash": "3e57f48e33f0155d288bf934b6f632c55cb6d4a2f6c9d26bfe8009dab4db0432",
     "lastmod": "2026-12-29T05:36:09.016Z"
+  },
+  "https://www.hrwala.net/jobs/chef-burak-gurme-islamabad-islamabad--10013291-8de0-44bb-b490-51fb64283fdb": {
+    "hash": "54b926587568bb6aa20ab76fa2a0884319be64230f99ff0f3ae994c8306d0b5a",
+    "lastmod": "2026-12-29T18:18:28.567Z"
+  },
+  "https://www.hrwala.net/jobs/chef-burak-gurme-islamabad-islamabad--18d73ae1-dbf7-4d60-a813-56bfbd18f541": {
+    "hash": "8920e79ed30deda077f2aff3926e46e20784ba46a9e7fbda0e9fcc33378ce9dc",
+    "lastmod": "2026-12-29T18:18:28.567Z"
   }
 }
