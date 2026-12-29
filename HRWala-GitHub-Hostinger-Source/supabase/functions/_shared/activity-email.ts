@@ -1,6 +1,12 @@
+import { profileJobEmail } from "./profile-job-email.ts";
 export type ActivityEmail = {
   id: string;
-  kind: "application_received" | "application_confirmed" | "application_status" | "message";
+  kind:
+    | "application_received"
+    | "application_confirmed"
+    | "application_status"
+    | "message"
+    | "job_match";
   context: Record<string, string>;
 };
 const base = "https://www.hrwala.net";
@@ -10,6 +16,7 @@ const escape = (value: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
 export function activityEmail(event: ActivityEmail) {
+  if (event.kind === "job_match") return profileJobEmail(event.context);
   const c = event.context;
   const params = new URLSearchParams();
   let path = "/dashboard",

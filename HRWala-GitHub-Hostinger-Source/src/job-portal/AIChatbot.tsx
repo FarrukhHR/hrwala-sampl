@@ -74,7 +74,10 @@ export default function AIChatbot() {
       .getSession()
       .then(({ data }) => {
         setUserId(data.session?.user.id || "");
-        accountName.current = data.session?.user.user_metadata?.full_name || data.session?.user.user_metadata?.name || "";
+        accountName.current =
+          data.session?.user.user_metadata?.full_name ||
+          data.session?.user.user_metadata?.name ||
+          "";
         setAuthReady(true);
       })
       .catch(() => setAuthReady(true));
@@ -82,7 +85,8 @@ export default function AIChatbot() {
       request.current?.abort();
       setBusy(false);
       setUserId(session?.user.id || "");
-      accountName.current = session?.user.user_metadata?.full_name || session?.user.user_metadata?.name || "";
+      accountName.current =
+        session?.user.user_metadata?.full_name || session?.user.user_metadata?.name || "";
       setAuthReady(true);
       setHistoryFor(null);
       setPreferredName("");
@@ -111,7 +115,9 @@ export default function AIChatbot() {
         if (!active) return;
         if (!historyResult.error && historyResult.data)
           setMessages(historyResult.data.reverse() as Message[]);
-        setPreferredName(roomiShortName(profileResult.data?.payload?.fullName || accountName.current));
+        setPreferredName(
+          roomiShortName(profileResult.data?.payload?.fullName || accountName.current),
+        );
         setHistoryFor(userId);
       },
       () => {
@@ -366,15 +372,14 @@ export default function AIChatbot() {
           aria-label={open ? "Close Roomi" : "Open Roomi"}
           onClick={() => (open ? closeChat() : setOpen(true))}
         >
-          <span className="roomi-invitation">Talk to Roomi</span>
           <span className="roomi-close-icon" aria-hidden="true">
             &times;
           </span>
           <img
-            src="/images/hrwala-ai-assistant.png"
+            src="/images/roomi-profile-blue-blazer.png"
             alt=""
-            width="144"
-            height="180"
+            width="72"
+            height="72"
             draggable={false}
           />
         </button>

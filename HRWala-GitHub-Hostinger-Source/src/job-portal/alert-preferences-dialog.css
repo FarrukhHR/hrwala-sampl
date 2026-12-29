@@ -262,3 +262,24 @@
     font-size: 20px;
   }
 }
+
+.job-alert-dialog .hr-dialog-fields .job-alert-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.job-alert-dialog .job-alert-option input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  padding: 0;
+  flex: 0 0 17px;
+  accent-color: #0144ab;
+}
+.job-alert-dialog .job-alert-match-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}

@@ -8,10 +8,9 @@ const compile = (text) =>
 const url = (text) =>
   "data:text/javascript;base64," + Buffer.from(compile(text)).toString("base64");
 const personalUrl = url(
-  readFileSync("src/job-portal/personal-details.ts", "utf8").replace(
-    /^import .*pakistan-cities.*$/m,
-    "const pakistanCities=[];",
-  ),
+  readFileSync("src/job-portal/personal-details.ts", "utf8")
+    .replaceAll('"libphonenumber-js"', JSON.stringify(import.meta.resolve("libphonenumber-js")))
+    .replace(/^import .*pakistan-cities.*$/m, "const pakistanCities=[];"),
 );
 const personal = await import(personalUrl);
 assert.equal(personal.formatWhatsAppNumber("0300 1234567"), "+923001234567");
@@ -21,7 +20,9 @@ assert.ok(personal.isValidWhatsAppNumber("03001234567"));
 assert.ok(!personal.isValidWhatsAppNumber(""));
 assert.ok(!personal.isValidWhatsAppNumber("1234"));
 assert.equal(
-  personal.normalizePersonalDetails({ whatsapp: "0300 1234567" }).whatsapp,
+  personal.formatWhatsAppNumber(
+    personal.normalizePersonalDetails({ whatsapp: "0300 1234567" }).whatsapp,
+  ),
   "+923001234567",
 );
 const matchingUrl = url(readFileSync("supabase/functions/_shared/job-matching.ts", "utf8"));

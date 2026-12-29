@@ -1,3 +1,4 @@
+import { profileJobMatch } from "../../supabase/functions/_shared/profile-job-matching";
 import { visibleJobDeadline } from "./job-deadline";
 import AlertPreferences from "./AlertPreferences";
 import { loadAlertRule, defaultAlertRule, type AlertRule } from "./alert-preferences";
@@ -52,7 +53,9 @@ export default function CandidateJobs() {
     const id = new URLSearchParams(window.location.search).get("companyJob") || "";
     return id ? { jobId: id } : null;
   });
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(() =>
+    new URLSearchParams(window.location.search).get("view") === "alerts" ? 2 : 0,
+  );
   const [jobs, setJobs] = useState<Job[]>(readPrerenderJobs);
   const [saved, setSaved] = useState<Job[]>(() => {
     try {
@@ -72,6 +75,7 @@ export default function CandidateJobs() {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [dismissing, setDismissing] = useState<string[]>([]);
   const [owner, setOwner] = useState("");
+  const [alertProfile, setAlertProfile] = useState<Record<string, unknown> | null>(null);
   useEffect(() => {
     let active = true;
     const refresh = () =>
@@ -84,27 +88,49 @@ export default function CandidateJobs() {
         })
         .catch(() => {});
     refresh();
-    void supabase.auth.getUser().then(({ data: { user } }) => {
-      if (active && user) {
-        setOwner(user.id);
-        try {
-          setDismissed(
-            JSON.parse(localStorage.getItem(`hrwala-dismissed-alerts:${user.id}`) || "[]"),
-          );
-        } catch {}
-      }
-    });
-    window.addEventListener("hrwala-alert-preferences-updated", refresh);
+    const refreshProfile = () =>
+      void supabase.auth.getUser().then(({ data: { user } }) => {
+        if (active && user) {
+          setOwner(user.id);
+          void supabase
+            .from("hrwala_candidate_profiles")
+            .select("payload")
+            .eq("id", user.id)
+            .maybeSingle()
+            .then(({ data }) => {
+              if (active) setAlertProfile(data?.payload || null);
+            });
+          try {
+            setDismissed(
+              JSON.parse(localStorage.getItem(`hrwala-dismissed-alerts:${user.id}`) || "[]"),
+            );
+          } catch {}
+        }
+      });
+    refreshProfile();
+    const refreshAll = () => {
+      refresh();
+      refreshProfile();
+    };
+    window.addEventListener("hrwala-alert-preferences-updated", refreshAll);
+    window.addEventListener("hrwala-profile-updated", refreshAll);
     return () => {
       active = false;
-      window.removeEventListener("hrwala-alert-preferences-updated", refresh);
+      window.removeEventListener("hrwala-alert-preferences-updated", refreshAll);
+      window.removeEventListener("hrwala-profile-updated", refreshAll);
     };
   }, []);
   const alertJobs = jobs.filter(
     (job) =>
       !dismissed.includes(job.id) &&
       job.record &&
-      matchesAlert(job.record as unknown as Record<string, unknown>, rule),
+      matchesAlert(job.record as unknown as Record<string, unknown>, rule) &&
+      (!rule.profileBased ||
+        Boolean(
+          alertProfile &&
+          profileJobMatch(alertProfile, job.record as unknown as Record<string, unknown>).eligible,
+        )) &&
+      !applications.some((app) => app.jobId === job.id),
   );
   function dismissAlert(id: string) {
     setDismissing((current) => [...current, id]);

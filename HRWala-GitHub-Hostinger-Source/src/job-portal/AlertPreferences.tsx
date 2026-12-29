@@ -107,7 +107,7 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
             setBusy(true);
             setError("");
             try {
-              await saveAlertRule({ ...rule, enabled: true });
+              await saveAlertRule(rule);
               onClose();
             } catch (error) {
               setError(error instanceof Error ? error.message : "Could not save alerts.");
@@ -118,6 +118,34 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
         >
           <fieldset disabled={!ready || busy} style={{ border: 0, padding: 0 }}>
             <div className="hr-dialog-fields">
+              <label className="job-alert-option">
+                <input
+                  type="checkbox"
+                  checked={rule.enabled}
+                  onChange={(e) => field("enabled", e.target.checked)}
+                />{" "}
+                Enable job alerts
+              </label>
+              <label className="job-alert-option">
+                <input
+                  type="checkbox"
+                  checked={rule.email}
+                  onChange={(e) => field("email", e.target.checked)}
+                />{" "}
+                Email matching jobs
+              </label>
+              <label className="job-alert-option">
+                <input
+                  type="checkbox"
+                  checked={rule.profileBased}
+                  onChange={(e) => field("profileBased", e.target.checked)}
+                />{" "}
+                Match my skills and experience
+              </label>
+              <p className="job-alert-match-note">
+                Education is not used for profile matching. Filters below are optional for
+                profile-based alerts.
+              </p>
               {[
                 ["keywords", "Role or skills"],
                 ["country", "Country"],
@@ -170,7 +198,7 @@ export default function AlertPreferences({ onClose }: { onClose: () => void }) {
                   label="Alert frequency"
                   value={rule.frequency}
                   onChange={(value) => field("frequency", value)}
-                  options={["Daily", "Weekly"]}
+                  options={["Instant", "Daily", "Weekly"]}
                   placeholder="Choose frequency"
                   allowCustom={false}
                   required

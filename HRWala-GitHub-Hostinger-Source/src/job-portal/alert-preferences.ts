@@ -33,6 +33,7 @@ export async function saveAlertRule(rule: AlertRule) {
   if (!user) throw new Error("Sign in to save alerts.");
   if (
     rule.enabled &&
+    !rule.profileBased &&
     ![rule.keywords, rule.city, rule.country, rule.jobType, rule.minSalary, rule.maxSalary].some(
       Boolean,
     )

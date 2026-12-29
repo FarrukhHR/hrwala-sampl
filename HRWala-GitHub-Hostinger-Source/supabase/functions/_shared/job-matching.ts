@@ -86,7 +86,8 @@ export type AlertRule = {
   jobType: string;
   minSalary: string;
   maxSalary: string;
-  frequency: "Daily" | "Weekly";
+  frequency: "Instant" | "Daily" | "Weekly";
+  profileBased: boolean;
   enabled: boolean;
   email: boolean;
   whatsapp: boolean;
@@ -100,6 +101,7 @@ export const defaultAlertRule: AlertRule = {
   minSalary: "",
   maxSalary: "",
   frequency: "Daily",
+  profileBased: false,
   enabled: false,
   email: false,
   whatsapp: false,
@@ -113,14 +115,17 @@ export function normalizeAlertRule(value: unknown): AlertRule {
       typeof raw[key] === "string" ? raw[key].trim().slice(0, key === "keywords" ? 160 : 80) : "";
   for (const key of ["minSalary", "maxSalary"] as const)
     result[key] = typeof raw[key] === "string" && /^\d{1,10}$/.test(raw[key]) ? raw[key] : "";
-  for (const key of ["enabled", "email", "whatsapp"] as const) result[key] = raw[key] === true;
-  result.frequency = raw.frequency === "Weekly" ? "Weekly" : "Daily";
+  for (const key of ["enabled", "email", "whatsapp", "profileBased"] as const)
+    result[key] = raw[key] === true;
+  result.frequency =
+    raw.frequency === "Instant" ? "Instant" : raw.frequency === "Weekly" ? "Weekly" : "Daily";
   return result;
 }
 export function matchesAlert(job: Record<string, unknown>, rule: AlertRule) {
   if (!rule.enabled) return false;
   // A rule must carry an explicit targeting criterion; never silently send every job.
   if (
+    !rule.profileBased &&
     ![rule.keywords, rule.city, rule.country, rule.jobType, rule.minSalary, rule.maxSalary].some(
       Boolean,
     )

@@ -1,3 +1,4 @@
+import { processProfileJobAlerts, refreshProfileJobAlert } from "../_shared/profile-job-alerts.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { activityEmail } from "../_shared/activity-email.ts";
 const admin = createClient(
@@ -84,6 +85,12 @@ Deno.serve(async (req) => {
       error: response.ok ? undefined : String(data.name || "provider_check_failed"),
     });
   }
+  let profileMatches;
+  try {
+    profileMatches = await processProfileJobAlerts(admin);
+  } catch {
+    console.error("Profile job matching could not finish; existing activity delivery continues.");
+  }
   const { data: events, error } = await admin.rpc("hrwala_claim_activity_emails", {
     batch_size: 20,
   });
@@ -113,43 +120,52 @@ Deno.serve(async (req) => {
         !user?.email ||
         !user.email_confirmed_at ||
         (user as { deleted_at?: string }).deleted_at ||
-        (event.kind === "message"
-          ? preferences?.message_updates === false
-          : preferences?.application_updates === false)
+        (event.kind === "job_match"
+          ? false
+          : event.kind === "message"
+            ? preferences?.message_updates === false
+            : preferences?.application_updates === false)
       )
         status = "skipped";
       else {
-        const mail = activityEmail(event);
-        // Stay below the provider's request rate even when a whole batch is ready.
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        const response = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": `hrwala-activity/${event.id}`,
-          },
-          body: JSON.stringify({
-            from:
-              Deno.env.get("ACTIVITY_FROM_EMAIL") ||
-              Deno.env.get("INQUIRY_NOTIFY_FROM") ||
-              "HRwala <hello@hrwala.net>",
-            to: [user.email],
-            subject: mail.subject,
-            text: mail.text,
-            html: mail.html,
-          }),
-          signal: AbortSignal.timeout(12000),
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok || !data.id)
-          throw new Error(
-            `provider_${response.status}_${String(data.name || "send_failed")
-              .replace(/[^a-z_]/gi, "")
-              .slice(0, 60)}`,
-          );
-        providerId = data.id;
-        status = "sent";
+        if (event.kind === "job_match") {
+          const context = await refreshProfileJobAlert(admin, event);
+          if (!context) status = "skipped";
+          else event.context = context;
+        }
+        if (status !== "skipped") {
+          const mail = activityEmail(event);
+          // Stay below the provider's request rate even when a whole batch is ready.
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              "Idempotency-Key": `hrwala-activity/${event.id}`,
+            },
+            body: JSON.stringify({
+              from:
+                Deno.env.get("ACTIVITY_FROM_EMAIL") ||
+                Deno.env.get("INQUIRY_NOTIFY_FROM") ||
+                "HRwala <hello@hrwala.net>",
+              to: [user.email],
+              subject: mail.subject,
+              text: mail.text,
+              html: mail.html,
+            }),
+            signal: AbortSignal.timeout(12000),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.id)
+            throw new Error(
+              `provider_${response.status}_${String(data.name || "send_failed")
+                .replace(/[^a-z_]/gi, "")
+                .slice(0, 60)}`,
+            );
+          providerId = data.id;
+          status = "sent";
+        }
       }
     } catch (error) {
       lastError = error instanceof Error ? error.message.slice(0, 140) : "delivery_failed";
@@ -168,7 +184,17 @@ Deno.serve(async (req) => {
       .eq("id", event.id);
     if (updateError)
       return Response.json({ error: "Delivery result could not be recorded." }, { status: 500 });
+    if (event.kind === "job_match") {
+      const { error: ledgerError } = await admin
+        .from("hrwala_alert_deliveries")
+        .update({
+          status: status === "sent" ? "sent" : "failed",
+          sent_at: status === "sent" ? new Date().toISOString() : null,
+        })
+        .eq("activity_id", event.id);
+      if (ledgerError) throw new Error("Job alert delivery ledger could not be updated.");
+    }
     result[status === "sent" ? "accepted" : status === "skipped" ? "skipped" : "failed"]++;
   }
-  return Response.json(result);
+  return Response.json({ ...result, profileMatches });
 });

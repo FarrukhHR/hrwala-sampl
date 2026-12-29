@@ -6,7 +6,14 @@ const compile = (path) =>
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
 const templates = {};
-new Function("exports", compile("supabase/functions/_shared/activity-email.ts"))(templates);
+const profileTemplates = {};
+new Function("exports", compile("supabase/functions/_shared/profile-job-email.ts"))(
+  profileTemplates,
+);
+new Function("exports", "require", compile("supabase/functions/_shared/activity-email.ts"))(
+  templates,
+  () => profileTemplates,
+);
 const context = {
   applicationId: "app 1",
   jobId: "job 2",
@@ -102,7 +109,15 @@ new Function(
   compile("supabase/functions/activity-email-delivery/index.ts"),
 )(
   {},
-  (name) => (name.includes("supabase-js") ? { createClient: () => admin } : templates),
+  (name) =>
+    name.includes("supabase-js")
+      ? { createClient: () => admin }
+      : name.includes("profile-job-alerts")
+        ? {
+            processProfileJobAlerts: async () => ({}),
+            refreshProfileJobAlert: async (_admin, event) => event.context,
+          }
+        : templates,
   { env: { get: (key) => env[key] }, serve: (fn) => (handler = fn) },
   async (url, options) => {
     requests.push({ url, ...options });
