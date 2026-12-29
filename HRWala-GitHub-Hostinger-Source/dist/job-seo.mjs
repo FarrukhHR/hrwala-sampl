@@ -1,3 +1,16 @@
+// src/job-portal/job-deadline.ts
+/** Past deadlines do not close a published job. Only display current deadlines. */
+function visibleJobDeadline(value, now = /* @__PURE__ */ new Date()) {
+	if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+	const parts = new Intl.DateTimeFormat("en-CA", {
+		timeZone: "Asia/Karachi",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(now);
+	const part = (type) => parts.find((item) => item.type === type)?.value || "";
+	return value >= `${part("year")}-${part("month")}-${part("day")}` ? value : "";
+}
 // src/job-portal/job-format.ts
 function salaryPeriodFromValue(value = "") {
 	return {
@@ -85,7 +98,7 @@ function jobSchema(job) {
 		title: cleanJobTitle(job.jobTitle),
 		description,
 		datePosted: job.postedAt,
-		.../^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "") ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
+		...visibleJobDeadline(job.timeline) ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
 		hiringOrganization: {
 			"@type": "Organization",
 			name: job.companyName

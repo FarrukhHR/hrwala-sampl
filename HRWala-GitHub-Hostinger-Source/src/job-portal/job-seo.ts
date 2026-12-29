@@ -1,3 +1,4 @@
+import { visibleJobDeadline } from "./job-deadline.ts";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import { jobTypeLabel, salaryPeriodFromValue } from "./job-format.ts";
 export function cleanJobTitle(title: string) {
@@ -65,9 +66,7 @@ export function jobSchema(job: PostedJobRecord) {
     title: cleanJobTitle(job.jobTitle),
     description,
     datePosted: job.postedAt,
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "")
-      ? { validThrough: `${job.timeline}T23:59:59+05:00` }
-      : {}),
+    ...(visibleJobDeadline(job.timeline) ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {}),
     hiringOrganization: { "@type": "Organization", name: job.companyName },
     ...(job.location === "Remote"
       ? {

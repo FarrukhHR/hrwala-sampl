@@ -144,7 +144,10 @@ async function sendEmailMessage(params: {
   replyTo?: string;
 }): Promise<{ sent: boolean; skipped?: boolean; provider?: string; reason?: string }> {
   const resendKey = Deno.env.get("RESEND_API_KEY") || "";
-  const fromEmail = Deno.env.get("SUPPORT_FROM_EMAIL") || "HRwala Support <hello@hrwala.net>";
+  const fromEmail =
+    Deno.env.get("SUPPORT_FROM_EMAIL") ||
+    Deno.env.get("INQUIRY_NOTIFY_FROM") ||
+    "HRwala Support <hello@hrwala.net>";
 
   if (resendKey) {
     const res = await fetch("https://api.resend.com/emails", {

@@ -312,6 +312,25 @@ export default function EmployerDashboard() {
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
   const [chatProfileRequest, setChatProfileRequest] = useState<JobApplication | null>(null);
+  const openedEmailApplication = useRef("");
+  useEffect(() => {
+    if (activeSection !== 3 || !isProfileComplete) return;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("application");
+    const jobId = params.get("job");
+    const key = `${jobId}:${id}`;
+    if (!id || !jobId || openedEmailApplication.current === key) return;
+    // Only use applications loaded through the signed-in employer's RLS-scoped query.
+    const application = applications.find((app) => app.id === id && app.jobId === jobId);
+    if (!application) return;
+    openedEmailApplication.current = key;
+    setSelectedJobFilter({
+      jobId,
+      jobTitle: application.jobTitle,
+      jobCategory: application.jobCategory,
+    });
+    setChatProfileRequest({ ...application });
+  }, [applications, activeSection, isProfileComplete]);
   const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
@@ -345,26 +364,11 @@ export default function EmployerDashboard() {
       const complete = readEmployerDraft().profileComplete === "true";
       if (!complete && target > 0 && target < 5) {
         setActiveSection(0);
-        if (params.has("tab")) {
-          const url = new URL(window.location.href);
-          url.searchParams.delete("tab");
-          history.replaceState({}, "", url.pathname + url.search + url.hash);
-        }
         return;
       }
       setActiveSection(target);
     };
-    const initTarget = sectionFromSearch(window.location.search);
-    if (
-      !isProfileComplete &&
-      new URLSearchParams(window.location.search).has("tab") &&
-      initTarget > 0 &&
-      initTarget < 5
-    ) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("tab");
-      history.replaceState({}, "", url.pathname + url.search + url.hash);
-    }
+    if (isProfileComplete) updateSection();
     window.addEventListener("popstate", updateSection);
     return () => window.removeEventListener("popstate", updateSection);
   }, [isProfileComplete]);

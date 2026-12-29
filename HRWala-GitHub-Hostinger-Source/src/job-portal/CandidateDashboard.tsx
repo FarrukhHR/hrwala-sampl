@@ -1191,11 +1191,6 @@ export default function CandidateDashboard() {
       const target = candidateTabFromSearch(window.location.search);
       if (readDraft().profileComplete !== "true" && target > 0 && target < 4) {
         setActiveSection(0);
-        if (params.has("tab")) {
-          const url = new URL(window.location.href);
-          url.searchParams.delete("tab");
-          history.replaceState({}, "", url.pathname + url.search + url.hash);
-        }
         return;
       }
       setActiveSection(target);
@@ -1207,17 +1202,7 @@ export default function CandidateDashboard() {
         setSaveNotice("");
       }
     };
-    const initTarget = candidateTabFromSearch(window.location.search);
-    if (
-      !isProfileComplete &&
-      new URLSearchParams(window.location.search).has("tab") &&
-      initTarget > 0 &&
-      initTarget < 4
-    ) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("tab");
-      history.replaceState({}, "", url.pathname + url.search + url.hash);
-    }
+    if (isProfileComplete) updateSection();
     window.addEventListener("popstate", updateSection);
     return () => window.removeEventListener("popstate", updateSection);
   }, [isProfileComplete]);

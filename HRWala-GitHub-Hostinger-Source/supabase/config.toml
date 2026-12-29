@@ -38,3 +38,8 @@ additional_redirect_urls = [
   "https://hrwala.net/reset-password?intent=find",
   "https://hrwala.net/reset-password?intent=post",
 ]
+
+# Private scheduled activity-email worker; validates its server-only scheduler token.
+[functions.activity-email-delivery]
+verify_jwt = false
+entrypoint = "./functions/activity-email-delivery/index.ts"

@@ -1,7 +1,11 @@
+import {
+  loadActivityEmailPreferences,
+  saveActivityEmailPreferences,
+} from "./notification-preferences";
 import { requestPasswordReset } from "./password-recovery";
 import AccountSwitch from "./AccountSwitch";
 import MessagingPreferences from "./MessagingPreferences";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../supabase";
 import { signOutCurrentAccount } from "./auth-session";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
@@ -57,6 +61,29 @@ export default function EmployerSettings({
   employerEmail: string;
 }) {
   const [settings, setSettings] = useState<EmployerSettingsData>(readEmployerSettings);
+  useEffect(() => {
+    let active = true;
+    void loadActivityEmailPreferences()
+      .then((preferences) => {
+        if (!active) return;
+        if (!preferences) {
+          const current = readEmployerPrefs();
+          void saveActivityEmailPreferences({
+            application_updates: current.newApplications,
+            message_updates: current.candidateMessages,
+          }).catch(() => {});
+        } else
+          setSettings((current) => ({
+            ...current,
+            newApplications: preferences.application_updates,
+            candidateMessages: preferences.message_updates,
+          }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
@@ -66,7 +93,16 @@ export default function EmployerSettings({
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
 
   function savePatch(patch: Partial<EmployerSettingsData>, message = "Settings saved.") {
-    const next = { ...readEmployerSettings(), ...patch };
+    const next = { ...settings, ...patch };
+    if (patch.newApplications !== undefined || patch.candidateMessages !== undefined)
+      void saveActivityEmailPreferences({
+        ...(patch.newApplications !== undefined
+          ? { application_updates: patch.newApplications }
+          : {}),
+        ...(patch.candidateMessages !== undefined
+          ? { message_updates: patch.candidateMessages }
+          : {}),
+      }).catch((error) => setNotice({ error: true, text: error.message }));
     setSettings(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));

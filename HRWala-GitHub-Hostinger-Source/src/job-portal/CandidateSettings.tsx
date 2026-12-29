@@ -1,7 +1,7 @@
 import { requestPasswordReset } from "./password-recovery";
 import {
-  loadApplicationEmailPreference,
-  saveApplicationEmailPreference,
+  loadActivityEmailPreferences,
+  saveActivityEmailPreferences,
 } from "./notification-preferences";
 import { loadAlertRule, saveAlertRule } from "./alert-preferences";
 import AccountSwitch from "./AccountSwitch";
@@ -28,13 +28,21 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   const [settings, setSettings] = useState<Settings>(readSettings);
   useEffect(() => {
     let active = true;
-    void loadApplicationEmailPreference()
-      .then((enabled) => {
-        if (active) {
-          if (enabled === null)
-            void saveApplicationEmailPreference(readCandidatePrefs().application).catch(() => {});
-          else setSettings((current) => ({ ...current, application: enabled }));
-        }
+    void loadActivityEmailPreferences()
+      .then((preferences) => {
+        if (!active) return;
+        if (!preferences) {
+          const current = readCandidatePrefs();
+          void saveActivityEmailPreferences({
+            application_updates: current.application,
+            message_updates: current.messages,
+          }).catch(() => {});
+        } else
+          setSettings((current) => ({
+            ...current,
+            application: preferences.application_updates,
+            messages: preferences.message_updates,
+          }));
       })
       .catch(() => {});
     return () => {
@@ -88,10 +96,11 @@ export default function CandidateSettings({ mode }: { mode: "settings" | "privac
   }
 
   function save(next: Settings, message = "Settings saved.") {
-    if (next.application !== settings.application)
-      void saveApplicationEmailPreference(next.application).catch((error) =>
-        setNotice(error.message),
-      );
+    if (next.application !== settings.application || next.messages !== settings.messages)
+      void saveActivityEmailPreferences({
+        application_updates: next.application,
+        message_updates: next.messages,
+      }).catch((error) => setNotice(error.message));
     if (next.frequency !== settings.frequency)
       void loadAlertRule()
         .then((rule) =>

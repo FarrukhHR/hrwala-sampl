@@ -1,9 +1,9 @@
 import { t as __exportAll } from "./assets/rolldown-runtime-D3KUYPsf.js";
-import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { createClient } from "@supabase/supabase-js";
 import { Children, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js";
 import { renderToString } from "react-dom/server";
 // src/job-portal/shared-read.ts
 var reads = /* @__PURE__ */ new Map();
@@ -30,291 +30,6 @@ function sharedRead(key, load, maxAge = 0) {
 }
 function invalidateSharedReads(prefix) {
 	for (const key of reads.keys()) if (key.startsWith(prefix)) reads.delete(key);
-}
-// src/job-portal/pakistan-cities.ts
-var pakistanCities = [
-	"Abbottabad",
-	"Astore",
-	"Attock",
-	"Awaran",
-	"Badin",
-	"Bagh",
-	"Bahawalnagar",
-	"Bahawalpur",
-	"Bajaur",
-	"Bannu",
-	"Barkhan",
-	"Battagram",
-	"Bhakkar",
-	"Bhimber",
-	"Buner",
-	"Central Dir",
-	"Chagai",
-	"Chakwal",
-	"Chaman",
-	"Charsadda",
-	"Chiniot",
-	"Dadu",
-	"Darel",
-	"Dera Bugti",
-	"Dera Ghazi Khan",
-	"Dera Ismail Khan",
-	"Diamer",
-	"Duki",
-	"Faisalabad",
-	"Ghanche",
-	"Ghizer",
-	"Ghotki",
-	"Gilgit",
-	"Gujranwala",
-	"Gujrat",
-	"Gupis-Yasin",
-	"Gwadar",
-	"Hafizabad",
-	"Hangu",
-	"Haripur",
-	"Harnai",
-	"Hattian Bala",
-	"Haveli",
-	"Hub",
-	"Hunza",
-	"Hyderabad",
-	"Islamabad",
-	"Jacobabad",
-	"Jaffarabad",
-	"Jamshoro",
-	"Jhal Magsi",
-	"Jhang",
-	"Jhelum",
-	"Kachhi",
-	"Kalat",
-	"Karachi Central",
-	"Karachi East",
-	"Karachi South",
-	"Karachi West",
-	"Karak",
-	"Kashmore",
-	"Kasur",
-	"Keamari",
-	"Kech",
-	"Khairpur",
-	"Khanewal",
-	"Kharan",
-	"Kharmang",
-	"Khushab",
-	"Khuzdar",
-	"Khyber",
-	"Killa Abdullah",
-	"Killa Saifullah",
-	"Kohat",
-	"Kohlu",
-	"Kolai-Palas",
-	"Korangi",
-	"Kot Addu",
-	"Kotli",
-	"Kurram",
-	"Lahore",
-	"Lakki Marwat",
-	"Larkana",
-	"Lasbela",
-	"Layyah",
-	"Lehri",
-	"Lodhran",
-	"Loralai",
-	"Lower Chitral",
-	"Lower Dir",
-	"Lower Kohistan",
-	"Lower South Waziristan",
-	"Malakand",
-	"Malir",
-	"Mandi Bahauddin",
-	"Mansehra",
-	"Mardan",
-	"Mastung",
-	"Matiari",
-	"Mianwali",
-	"Mirpur",
-	"Mirpur Khas",
-	"Mohmand",
-	"Multan",
-	"Murree",
-	"Musakhel",
-	"Muzaffarabad",
-	"Muzaffargarh",
-	"Nagar",
-	"Nankana Sahib",
-	"Narowal",
-	"Nasirabad",
-	"Naushahro Feroze",
-	"Neelum",
-	"North Waziristan",
-	"Nowshera",
-	"Nushki",
-	"Okara",
-	"Orakzai",
-	"Pakpattan",
-	"Panjgur",
-	"Peshawar",
-	"Pishin",
-	"Poonch",
-	"Qambar Shahdadkot",
-	"Quetta",
-	"Rahim Yar Khan",
-	"Rajanpur",
-	"Rawalpindi",
-	"Roundu",
-	"Sahiwal",
-	"Sanghar",
-	"Sargodha",
-	"Shaheed Benazirabad",
-	"Shangla",
-	"Sheikhupura",
-	"Sherani",
-	"Shigar",
-	"Shikarpur",
-	"Sialkot",
-	"Sibi",
-	"Skardu",
-	"Sohbatpur",
-	"Sudhnoti",
-	"Sujawal",
-	"Sukkur",
-	"Surab",
-	"Swabi",
-	"Swat",
-	"Talagang",
-	"Tando Allahyar",
-	"Tando Muhammad Khan",
-	"Tangir",
-	"Tank",
-	"Taunsa",
-	"Tharparkar",
-	"Thatta",
-	"Toba Tek Singh",
-	"Torghar",
-	"Umerkot",
-	"Upper Chitral",
-	"Upper Dir",
-	"Upper Kohistan",
-	"Upper South Waziristan",
-	"Usta Muhammad",
-	"Vehari",
-	"Washuk",
-	"Wazirabad",
-	"Zhob",
-	"Ziarat"
-];
-// src/job-portal/personal-details.ts
-var personal_details_exports = /* @__PURE__ */ __exportAll({
-	ageFromBirthDate: () => ageFromBirthDate,
-	countryCodeForPhone: () => countryCodeForPhone,
-	displayBirthDate: () => displayBirthDate,
-	formatCNIC: () => formatCNIC,
-	formatInternationalPhone: () => formatInternationalPhone,
-	formatPhone: () => formatPhone,
-	formatWhatsAppNumber: () => formatWhatsAppNumber,
-	isValidWhatsAppNumber: () => isValidWhatsAppNumber,
-	localToday: () => localToday,
-	maritalStatusOptions: () => maritalStatusOptions,
-	normalizeBirthDate: () => normalizeBirthDate,
-	normalizePersonalDetails: () => normalizePersonalDetails,
-	profileCities: () => profileCities
-});
-var profileCities = pakistanCities;
-function formatPhone(value) {
-	let digits = value.replace(/\D/g, "");
-	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
-	digits = digits.slice(0, 11);
-	return digits.length > 4 ? digits.slice(0, 4) + " " + digits.slice(4) : digits;
-}
-function formatCNIC(value) {
-	const digits = value.replace(/\D/g, "").slice(0, 13);
-	return [
-		digits.slice(0, 5),
-		digits.slice(5, 12),
-		digits.slice(12)
-	].filter(Boolean).join("-");
-}
-function localToday() {
-	const now = /* @__PURE__ */ new Date();
-	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-function normalizeBirthDate(value) {
-	let iso = value;
-	const legacy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
-	if (legacy) iso = `${legacy[3]}-${legacy[2].padStart(2, "0")}-${legacy[1].padStart(2, "0")}`;
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
-	const [year, month, day] = iso.split("-").map(Number);
-	const date = new Date(year, month - 1, day);
-	if (year < 1900 || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
-	return iso;
-}
-function ageFromBirthDate(value, today = localToday()) {
-	const dob = normalizeBirthDate(value);
-	if (!dob || dob > today) return "";
-	const [year, month, day] = dob.split("-").map(Number);
-	const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
-	return String(currentYear - year - (currentMonth < month || currentMonth === month && currentDay < day ? 1 : 0));
-}
-function displayBirthDate(value) {
-	const iso = normalizeBirthDate(value);
-	return iso ? iso.split("-").reverse().join("/") : "";
-}
-var maritalStatusOptions = [
-	"Single",
-	"Married",
-	"Divorced",
-	"Widowed",
-	"Separated",
-	"Prefer not to say"
-];
-function normalizePersonalDetails(draft) {
-	const gender = [
-		"Male",
-		"Female",
-		"Prefer not to say"
-	].find((option) => option.toLowerCase() === (draft.gender || "").trim().toLowerCase()) || (draft.gender || "").trim();
-	const rawMarital = (draft.maritalStatus || "").trim();
-	const maritalStatus = maritalStatusOptions.find((option) => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
-	const rawDependents = (draft.dependents || "").trim();
-	const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
-	return {
-		...draft,
-		gender,
-		maritalStatus,
-		dependents,
-		...draft.whatsapp !== void 0 ? { whatsapp: formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || "PK") } : {},
-		contact: formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK"),
-		cnic: formatCNIC(draft.cnic || ""),
-		dob: normalizeBirthDate(draft.dob || ""),
-		age: ageFromBirthDate(draft.dob || "")
-	};
-}
-/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
-function formatWhatsAppNumber(value) {
-	const raw = value.trim();
-	const digits = raw.replace(/\D/g, "").slice(0, 17);
-	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
-	if (raw.startsWith("00")) return "+" + digits.slice(2);
-	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
-}
-function isValidWhatsAppNumber(value) {
-	return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
-}
-function countryCodeForPhone(value, fallback = "PK") {
-	return parsePhoneNumberFromString(value)?.country || (/^[A-Z]{2}$/.test(fallback) ? fallback : "PK");
-}
-function formatInternationalPhone(value, fallback = "PK") {
-	if (!value?.trim()) return "";
-	const raw = value.trim();
-	const fallbackCountry = /^[A-Z]{2}$/.test(fallback) ? fallback : "PK";
-	if (!raw.startsWith("+") && !raw.startsWith("00")) {
-		const localParsed = parsePhoneNumberFromString(raw, fallbackCountry);
-		if (localParsed?.isValid()) return localParsed.formatInternational();
-	}
-	const normalized = raw.startsWith("+") ? raw : raw.startsWith("00") ? `+${raw.replace(/\D/g, "").slice(2)}` : `+${getCountryCallingCode(fallbackCountry)}${raw.replace(/\D/g, "").replace(/^0+/, "")}`;
-	const parsed = parsePhoneNumberFromString(normalized);
-	return parsed ? parsed.formatInternational() : normalized;
 }
 // src/job-portal/admin-workspace.ts
 /** Runs before any auth/dashboard module. User workspace caches never touch admin storage. */
@@ -461,7 +176,6 @@ async function fetchPublicJobs() {
 				appliedAt: row.created_at,
 				postedAt: row.created_at
 			};
-			if (record.timeline && record.timeline < localToday()) continue;
 			rows.push(jobFromRecord(record, row.featured));
 		}
 		if (!data || data.length < 500) break;
@@ -1588,6 +1302,19 @@ function PublicPageHeader() {
 		})
 	});
 }
+// src/job-portal/job-deadline.ts
+/** Past deadlines do not close a published job. Only display current deadlines. */
+function visibleJobDeadline(value, now = /* @__PURE__ */ new Date()) {
+	if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+	const parts = new Intl.DateTimeFormat("en-CA", {
+		timeZone: "Asia/Karachi",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(now);
+	const part = (type) => parts.find((item) => item.type === type)?.value || "";
+	return value >= `${part("year")}-${part("month")}-${part("day")}` ? value : "";
+}
 // src/job-portal/job-format.ts
 function salaryPeriodFromValue(value = "") {
 	return {
@@ -1688,7 +1415,7 @@ function jobSchema(job) {
 		title: cleanJobTitle(job.jobTitle),
 		description,
 		datePosted: job.postedAt,
-		.../^\d{4}-\d{2}-\d{2}$/.test(job.timeline || "") ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
+		...visibleJobDeadline(job.timeline) ? { validThrough: `${job.timeline}T23:59:59+05:00` } : {},
 		hiringOrganization: {
 			"@type": "Organization",
 			name: job.companyName
@@ -2454,6 +2181,291 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 			}))
 		]
 	});
+}
+// src/job-portal/pakistan-cities.ts
+var pakistanCities = [
+	"Abbottabad",
+	"Astore",
+	"Attock",
+	"Awaran",
+	"Badin",
+	"Bagh",
+	"Bahawalnagar",
+	"Bahawalpur",
+	"Bajaur",
+	"Bannu",
+	"Barkhan",
+	"Battagram",
+	"Bhakkar",
+	"Bhimber",
+	"Buner",
+	"Central Dir",
+	"Chagai",
+	"Chakwal",
+	"Chaman",
+	"Charsadda",
+	"Chiniot",
+	"Dadu",
+	"Darel",
+	"Dera Bugti",
+	"Dera Ghazi Khan",
+	"Dera Ismail Khan",
+	"Diamer",
+	"Duki",
+	"Faisalabad",
+	"Ghanche",
+	"Ghizer",
+	"Ghotki",
+	"Gilgit",
+	"Gujranwala",
+	"Gujrat",
+	"Gupis-Yasin",
+	"Gwadar",
+	"Hafizabad",
+	"Hangu",
+	"Haripur",
+	"Harnai",
+	"Hattian Bala",
+	"Haveli",
+	"Hub",
+	"Hunza",
+	"Hyderabad",
+	"Islamabad",
+	"Jacobabad",
+	"Jaffarabad",
+	"Jamshoro",
+	"Jhal Magsi",
+	"Jhang",
+	"Jhelum",
+	"Kachhi",
+	"Kalat",
+	"Karachi Central",
+	"Karachi East",
+	"Karachi South",
+	"Karachi West",
+	"Karak",
+	"Kashmore",
+	"Kasur",
+	"Keamari",
+	"Kech",
+	"Khairpur",
+	"Khanewal",
+	"Kharan",
+	"Kharmang",
+	"Khushab",
+	"Khuzdar",
+	"Khyber",
+	"Killa Abdullah",
+	"Killa Saifullah",
+	"Kohat",
+	"Kohlu",
+	"Kolai-Palas",
+	"Korangi",
+	"Kot Addu",
+	"Kotli",
+	"Kurram",
+	"Lahore",
+	"Lakki Marwat",
+	"Larkana",
+	"Lasbela",
+	"Layyah",
+	"Lehri",
+	"Lodhran",
+	"Loralai",
+	"Lower Chitral",
+	"Lower Dir",
+	"Lower Kohistan",
+	"Lower South Waziristan",
+	"Malakand",
+	"Malir",
+	"Mandi Bahauddin",
+	"Mansehra",
+	"Mardan",
+	"Mastung",
+	"Matiari",
+	"Mianwali",
+	"Mirpur",
+	"Mirpur Khas",
+	"Mohmand",
+	"Multan",
+	"Murree",
+	"Musakhel",
+	"Muzaffarabad",
+	"Muzaffargarh",
+	"Nagar",
+	"Nankana Sahib",
+	"Narowal",
+	"Nasirabad",
+	"Naushahro Feroze",
+	"Neelum",
+	"North Waziristan",
+	"Nowshera",
+	"Nushki",
+	"Okara",
+	"Orakzai",
+	"Pakpattan",
+	"Panjgur",
+	"Peshawar",
+	"Pishin",
+	"Poonch",
+	"Qambar Shahdadkot",
+	"Quetta",
+	"Rahim Yar Khan",
+	"Rajanpur",
+	"Rawalpindi",
+	"Roundu",
+	"Sahiwal",
+	"Sanghar",
+	"Sargodha",
+	"Shaheed Benazirabad",
+	"Shangla",
+	"Sheikhupura",
+	"Sherani",
+	"Shigar",
+	"Shikarpur",
+	"Sialkot",
+	"Sibi",
+	"Skardu",
+	"Sohbatpur",
+	"Sudhnoti",
+	"Sujawal",
+	"Sukkur",
+	"Surab",
+	"Swabi",
+	"Swat",
+	"Talagang",
+	"Tando Allahyar",
+	"Tando Muhammad Khan",
+	"Tangir",
+	"Tank",
+	"Taunsa",
+	"Tharparkar",
+	"Thatta",
+	"Toba Tek Singh",
+	"Torghar",
+	"Umerkot",
+	"Upper Chitral",
+	"Upper Dir",
+	"Upper Kohistan",
+	"Upper South Waziristan",
+	"Usta Muhammad",
+	"Vehari",
+	"Washuk",
+	"Wazirabad",
+	"Zhob",
+	"Ziarat"
+];
+// src/job-portal/personal-details.ts
+var personal_details_exports = /* @__PURE__ */ __exportAll({
+	ageFromBirthDate: () => ageFromBirthDate,
+	countryCodeForPhone: () => countryCodeForPhone,
+	displayBirthDate: () => displayBirthDate,
+	formatCNIC: () => formatCNIC,
+	formatInternationalPhone: () => formatInternationalPhone,
+	formatPhone: () => formatPhone,
+	formatWhatsAppNumber: () => formatWhatsAppNumber,
+	isValidWhatsAppNumber: () => isValidWhatsAppNumber,
+	localToday: () => localToday,
+	maritalStatusOptions: () => maritalStatusOptions,
+	normalizeBirthDate: () => normalizeBirthDate,
+	normalizePersonalDetails: () => normalizePersonalDetails,
+	profileCities: () => profileCities
+});
+var profileCities = pakistanCities;
+function formatPhone(value) {
+	let digits = value.replace(/\D/g, "");
+	if (digits.startsWith("92") && digits.length >= 12) digits = "0" + digits.slice(2);
+	digits = digits.slice(0, 11);
+	return digits.length > 4 ? digits.slice(0, 4) + " " + digits.slice(4) : digits;
+}
+function formatCNIC(value) {
+	const digits = value.replace(/\D/g, "").slice(0, 13);
+	return [
+		digits.slice(0, 5),
+		digits.slice(5, 12),
+		digits.slice(12)
+	].filter(Boolean).join("-");
+}
+function localToday() {
+	const now = /* @__PURE__ */ new Date();
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+function normalizeBirthDate(value) {
+	let iso = value;
+	const legacy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+	if (legacy) iso = `${legacy[3]}-${legacy[2].padStart(2, "0")}-${legacy[1].padStart(2, "0")}`;
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+	const [year, month, day] = iso.split("-").map(Number);
+	const date = new Date(year, month - 1, day);
+	if (year < 1900 || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+	return iso;
+}
+function ageFromBirthDate(value, today = localToday()) {
+	const dob = normalizeBirthDate(value);
+	if (!dob || dob > today) return "";
+	const [year, month, day] = dob.split("-").map(Number);
+	const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
+	return String(currentYear - year - (currentMonth < month || currentMonth === month && currentDay < day ? 1 : 0));
+}
+function displayBirthDate(value) {
+	const iso = normalizeBirthDate(value);
+	return iso ? iso.split("-").reverse().join("/") : "";
+}
+var maritalStatusOptions = [
+	"Single",
+	"Married",
+	"Divorced",
+	"Widowed",
+	"Separated",
+	"Prefer not to say"
+];
+function normalizePersonalDetails(draft) {
+	const gender = [
+		"Male",
+		"Female",
+		"Prefer not to say"
+	].find((option) => option.toLowerCase() === (draft.gender || "").trim().toLowerCase()) || (draft.gender || "").trim();
+	const rawMarital = (draft.maritalStatus || "").trim();
+	const maritalStatus = maritalStatusOptions.find((option) => option.toLowerCase() === rawMarital.toLowerCase()) || rawMarital;
+	const rawDependents = (draft.dependents || "").trim();
+	const dependents = /^\d+$/.test(rawDependents) ? String(Number(rawDependents)) : rawDependents;
+	return {
+		...draft,
+		gender,
+		maritalStatus,
+		dependents,
+		...draft.whatsapp !== void 0 ? { whatsapp: formatInternationalPhone(draft.whatsapp, draft.whatsappCountry || draft.country || "PK") } : {},
+		contact: formatInternationalPhone(draft.contact || "", draft.contactCountry || draft.country || "PK"),
+		cnic: formatCNIC(draft.cnic || ""),
+		dob: normalizeBirthDate(draft.dob || ""),
+		age: ageFromBirthDate(draft.dob || "")
+	};
+}
+/** Accept international WhatsApp numbers, including local Pakistan mobile notation. */
+function formatWhatsAppNumber(value) {
+	const raw = value.trim();
+	const digits = raw.replace(/\D/g, "").slice(0, 17);
+	if (/^03\d{9}$/.test(digits)) return "+92" + digits.slice(1);
+	if (raw.startsWith("00")) return "+" + digits.slice(2);
+	return raw.startsWith("+") ? "+" + digits.slice(0, 15) : digits;
+}
+function isValidWhatsAppNumber(value) {
+	return /^\+[1-9]\d{7,14}$/.test(formatWhatsAppNumber(value));
+}
+function countryCodeForPhone(value, fallback = "PK") {
+	return parsePhoneNumberFromString(value)?.country || (/^[A-Z]{2}$/.test(fallback) ? fallback : "PK");
+}
+function formatInternationalPhone(value, fallback = "PK") {
+	if (!value?.trim()) return "";
+	const raw = value.trim();
+	const fallbackCountry = /^[A-Z]{2}$/.test(fallback) ? fallback : "PK";
+	if (!raw.startsWith("+") && !raw.startsWith("00")) {
+		const localParsed = parsePhoneNumberFromString(raw, fallbackCountry);
+		if (localParsed?.isValid()) return localParsed.formatInternational();
+	}
+	const normalized = raw.startsWith("+") ? raw : raw.startsWith("00") ? `+${raw.replace(/\D/g, "").slice(2)}` : `+${getCountryCallingCode(fallbackCountry)}${raw.replace(/\D/g, "").replace(/^0+/, "")}`;
+	const parsed = parsePhoneNumberFromString(normalized);
+	return parsed ? parsed.formatInternational() : normalized;
 }
 // src/job-portal/EmployerJobPost.tsx
 function formatJobDeadline(isoDate) {
@@ -3780,7 +3792,7 @@ function JobPreviewSheet({ job, onClose }) {
 								className: "job-summary-action",
 								children: [
 									/* @__PURE__ */ jsx("strong", { children: salaryLabel(record?.salaryRange, record?.jobType || job.type) || "Salary not disclosed" }),
-									/* @__PURE__ */ jsx("p", { children: record?.timeline ? `Apply by ${formatJobDeadline(record.timeline)}` : "Applications open" }),
+									/* @__PURE__ */ jsx("p", { children: visibleJobDeadline(record?.timeline) ? `Apply by ${formatJobDeadline(record?.timeline || "")}` : "Applications open" }),
 									/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("button", {
 										type: "button",
 										className: "jobs-primary",
@@ -4124,7 +4136,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 			if (!active) return;
 			setLoading(false);
 			setError(Boolean(error));
-			if (data && (!data.payload.timeline || data.payload.timeline >= localToday())) setJob({
+			if (data) setJob({
 				...data.payload,
 				id: data.id,
 				postedAt: data.created_at,
@@ -4173,7 +4185,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 				}) : error ? /* @__PURE__ */ jsx("p", {
 					role: "alert",
 					children: "Unable to load this job. Please try again."
-				}) : !job ? /* @__PURE__ */ jsxs("article", { children: [/* @__PURE__ */ jsx("h1", { children: "Job unavailable" }), /* @__PURE__ */ jsx("p", { children: "This job is closed, expired or no longer available." })] }) : /* @__PURE__ */ jsxs("article", { children: [
+				}) : !job ? /* @__PURE__ */ jsxs("article", { children: [/* @__PURE__ */ jsx("h1", { children: "Job unavailable" }), /* @__PURE__ */ jsx("p", { children: "This job is closed or no longer available." })] }) : /* @__PURE__ */ jsxs("article", { children: [
 					/* @__PURE__ */ jsx("h1", { children: cleanJobTitle(job.jobTitle) }),
 					/* @__PURE__ */ jsxs("p", { children: [
 						job.companyName,
@@ -4187,7 +4199,7 @@ function JobDetailPage({ path, initialJob = readPrerenderJob() }) {
 					/* @__PURE__ */ jsxs("p", { children: [
 						"Posted: ",
 						new Date(job.postedAt).toLocaleDateString("en-GB"),
-						job.timeline && ` | Apply by: ${job.timeline}`
+						visibleJobDeadline(job.timeline) && ` | Apply by: ${job.timeline}`
 					] }),
 					/* @__PURE__ */ jsx("button", {
 						className: "job-detail-apply",

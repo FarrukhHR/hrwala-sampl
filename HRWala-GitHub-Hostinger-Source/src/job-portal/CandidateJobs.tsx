@@ -1,3 +1,4 @@
+import { visibleJobDeadline } from "./job-deadline";
 import AlertPreferences from "./AlertPreferences";
 import { loadAlertRule, defaultAlertRule, type AlertRule } from "./alert-preferences";
 import { matchesAlert } from "../../supabase/functions/_shared/job-matching";
@@ -467,9 +468,9 @@ export default function CandidateJobs() {
 
                   <div className="candidate-job-date candidate-job-applied-date">
                     <span aria-label={`Applied on ${app.appliedDate}`}>{app.appliedDate}</span>
-                    {deadline && (
+                    {visibleJobDeadline(deadline) && (
                       <span className="candidate-job-deadline">
-                        Deadline: {formatJobDeadline(deadline)}
+                        Deadline: {formatJobDeadline(deadline || "")}
                       </span>
                     )}
                   </div>
@@ -565,9 +566,9 @@ export default function CandidateJobs() {
                   )}
                 </div>
 
-                {job.record?.timeline && (
+                {visibleJobDeadline(job.record?.timeline) && (
                   <p className="candidate-job-date candidate-job-deadline candidate-job-list-deadline">
-                    Deadline: {formatJobDeadline(job.record.timeline)}
+                    Deadline: {formatJobDeadline(job.record?.timeline || "")}
                   </p>
                 )}
                 <div

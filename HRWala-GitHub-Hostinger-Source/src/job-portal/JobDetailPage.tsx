@@ -8,7 +8,7 @@ import { jobShareImagePath } from "./job-sharing";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import JobPreviewSheet from "./JobPreviewSheet";
 import { jobTypeLabel, salaryLabel } from "./job-format";
-import { localToday } from "./personal-details";
+import { visibleJobDeadline } from "./job-deadline";
 import "./public-content.css";
 export default function JobDetailPage({
   path,
@@ -47,7 +47,7 @@ export default function JobDetailPage({
         if (!active) return;
         setLoading(false);
         setError(Boolean(error));
-        if (data && (!data.payload.timeline || data.payload.timeline >= localToday()))
+        if (data)
           setJob({ ...data.payload, id: data.id, postedAt: data.created_at, status: data.status });
         else if (!error) setJob(null);
       });
@@ -102,7 +102,7 @@ export default function JobDetailPage({
         ) : !job ? (
           <article>
             <h1>Job unavailable</h1>
-            <p>This job is closed, expired or no longer available.</p>
+            <p>This job is closed or no longer available.</p>
           </article>
         ) : (
           <article>
@@ -114,7 +114,7 @@ export default function JobDetailPage({
             <p>{salaryLabel(job.salaryRange, job.jobType) || "Salary not disclosed"}</p>
             <p>
               Posted: {new Date(job.postedAt).toLocaleDateString("en-GB")}
-              {job.timeline && ` | Apply by: ${job.timeline}`}
+              {visibleJobDeadline(job.timeline) && ` | Apply by: ${job.timeline}`}
             </p>
             <button className="job-detail-apply" onClick={() => void beginApply()}>
               Apply for this job

@@ -1,5 +1,4 @@
 import { sharedRead, invalidateSharedReads } from "./shared-read";
-import { localToday } from "./personal-details";
 import { supabase, authStorageKey } from "../supabase";
 import type { PostedJobRecord } from "./EmployerJobPost";
 import type { Job } from "./jobs";
@@ -188,7 +187,6 @@ async function fetchPublicJobs(): Promise<Job[]> {
         appliedAt: row.created_at,
         postedAt: row.created_at,
       } as PostedJobRecord;
-      if (record.timeline && record.timeline < localToday()) continue;
       rows.push(jobFromRecord(record, row.featured));
     }
     if (!data || data.length < 500) break;

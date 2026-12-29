@@ -1,3 +1,4 @@
+import { visibleJobDeadline } from "./job-deadline";
 import { recordInterest } from "./job-relevance";
 import { compareOptionLabels } from "./option-search";
 import { useEffect, useRef, useState } from "react";
@@ -536,8 +537,8 @@ export default function JobPreviewSheet({ job, onClose }: { job: Job; onClose: (
                       "Salary not disclosed"}
                   </strong>
                   <p>
-                    {record?.timeline
-                      ? `Apply by ${formatJobDeadline(record.timeline)}`
+                    {visibleJobDeadline(record?.timeline)
+                      ? `Apply by ${formatJobDeadline(record?.timeline || "")}`
                       : "Applications open"}
                   </p>
                   <div>
