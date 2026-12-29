@@ -1,3 +1,4 @@
+import { emailBrandHeader } from "./email-brand.ts";
 import { profileJobEmail } from "./profile-job-email.ts";
 export type ActivityEmail = {
   id: string;
@@ -28,7 +29,7 @@ export function activityEmail(event: ActivityEmail) {
     params.set("tab", "candidates");
     params.set("job", c.jobId);
     params.set("application", c.applicationId);
-    heading = "New job application";
+    heading = "New CV Received";
     intro = `${c.candidateName || "A candidate"} has applied for ${c.jobTitle} at ${c.companyName}.`;
     button = "View application";
   } else if (event.kind === "application_confirmed") {
@@ -84,6 +85,6 @@ export function activityEmail(event: ActivityEmail) {
     `${button}: ${url}`,
     "Sign in to your own HRwala account to view this activity.",
   ].join("\n\n");
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0;background:#edf4ff;font-family:Arial,sans-serif;color:#203450"><table role="presentation" width="100%"><tr><td align="center" style="padding:28px 12px"><table role="presentation" width="100%" style="max-width:580px;background:white;border:1px solid #d6e4fa;border-radius:18px"><tr><td style="padding:28px 30px"><div style="font-size:25px;font-weight:bold;color:#0144ab">HR<span style="color:#f6ac04">wala</span>.net</div><h1 style="font-size:23px;color:#0144ab;margin:24px 0 12px">${escape(heading)}</h1><p style="font-size:15px;line-height:1.7">${escape(intro)}</p>${details.length ? `<div style="padding:14px 18px;border-radius:12px;background:#f2f7ff">${details.map(([k, v]) => `<p style="font-size:14px;margin:7px 0"><strong>${escape(k)}:</strong> ${escape(v)}</p>`).join("")}</div>` : ""}<p style="margin:28px 0"><a href="${escape(url)}" style="display:inline-block;background:#0144ab;color:white;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:bold">${escape(button)}</a></p><p style="font-size:12px;line-height:1.6;color:#64748b">Sign in to your own HRwala account to view this activity. This link does not grant access to another account.</p><p style="font-size:12px;word-break:break-all"><a href="${escape(url)}" style="color:#0144ab">${escape(url)}</a></p></td></tr></table></td></tr></table></body></html>`;
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0;background:#edf4ff;font-family:Arial,sans-serif;color:#203450"><table role="presentation" width="100%"><tr><td align="center" style="padding:28px 12px"><table role="presentation" width="100%" style="max-width:580px;background:white;border:1px solid #d6e4fa;border-radius:18px"><tr><td style="padding:28px 30px">${emailBrandHeader(c.jobTitle || "")}<h1 style="font-size:23px;color:#0144ab;margin:24px 0 12px">${escape(heading)}</h1><p style="font-size:15px;line-height:1.7">${escape(intro)}</p>${details.length ? `<div style="padding:14px 18px;border-radius:12px;background:#f2f7ff">${details.map(([k, v]) => `<p style="font-size:14px;margin:7px 0"><strong>${escape(k)}:</strong> ${escape(v)}</p>`).join("")}</div>` : ""}<p style="margin:28px 0"><a href="${escape(url)}" style="display:inline-block;background:#0144ab;color:white;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:bold">${escape(button)}</a></p><p style="font-size:12px;line-height:1.6;color:#64748b">Sign in to your own HRwala account to view this activity. This link does not grant access to another account.</p><p style="font-size:12px;word-break:break-all"><a href="${escape(url)}" style="color:#0144ab">${escape(url)}</a></p></td></tr></table></td></tr></table></body></html>`;
   return { subject, text, html, url };
 }

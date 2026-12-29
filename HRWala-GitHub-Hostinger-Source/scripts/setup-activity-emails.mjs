@@ -60,7 +60,9 @@ try {
   );
   const data = await response.json();
   console.log("Email provider diagnostic:", JSON.stringify(data));
-  const verified = data.domains?.some((d) => d.name === "hrwala.net" && d.status === "verified");
+  const verified =
+    (data.provider === "smtp" && data.authenticated === true) ||
+    data.domains?.some((d) => d.name === "hrwala.net" && d.status === "verified");
   if (!response.ok || !verified) {
     const probe = await fetch(
       `https://${project}.supabase.co/functions/v1/activity-email-delivery`,

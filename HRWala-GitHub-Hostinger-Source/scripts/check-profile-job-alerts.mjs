@@ -175,7 +175,12 @@ assert.equal(result.queuedJobs, 1);
 assert.equal(queued[0].job_matches[0].id, "good");
 assert.equal(finished[0].success, true);
 const template = {};
-new Function("exports", compile("supabase/functions/_shared/profile-job-email.ts"))(template);
+const branding = {};
+new Function("exports", compile("supabase/functions/_shared/email-brand.ts"))(branding);
+new Function("exports", "require", compile("supabase/functions/_shared/profile-job-email.ts"))(
+  template,
+  () => branding,
+);
 const email = template.profileJobEmail({
   jobs: JSON.stringify([
     {

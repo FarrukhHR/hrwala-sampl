@@ -5,14 +5,17 @@ const compile = (path) =>
   ts.transpileModule(fs.readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-const templates = {};
-const profileTemplates = {};
-new Function("exports", compile("supabase/functions/_shared/profile-job-email.ts"))(
+const branding = {},
+  templates = {},
+  profileTemplates = {};
+new Function("exports", compile("supabase/functions/_shared/email-brand.ts"))(branding);
+new Function("exports", "require", compile("supabase/functions/_shared/profile-job-email.ts"))(
   profileTemplates,
+  () => branding,
 );
 new Function("exports", "require", compile("supabase/functions/_shared/activity-email.ts"))(
   templates,
-  () => profileTemplates,
+  (name) => (name.includes("email-brand") ? branding : profileTemplates),
 );
 const context = {
   applicationId: "app 1",
@@ -59,6 +62,7 @@ let handler,
   updates = [],
   requests = [];
 const env = {
+  INQUIRY_NOTIFY_FROM: "HRwala Website <inquiries@notify.hrwala.net>",
   ACTIVITY_CRON_SECRET: "private-test-token",
   RESEND_API_KEY: "test-key",
   SUPABASE_URL: "https://example.invalid",
@@ -101,6 +105,28 @@ const admin = {
           }),
         },
 };
+const smtpSent = [];
+const workerModules = (name) =>
+  name.includes("supabase-js")
+    ? { createClient: () => admin }
+    : name.includes("profile-job-alerts")
+      ? {
+          processProfileJobAlerts: async () => ({}),
+          refreshProfileJobAlert: async (_admin, event) => event.context,
+        }
+      : name.includes("nodemailer")
+        ? {
+            default: {
+              createTransport: () => ({
+                verify: async () => true,
+                sendMail: async (mail) => {
+                  smtpSent.push(mail);
+                  return { accepted: [mail.to], messageId: "smtp-test-id" };
+                },
+              }),
+            },
+          }
+        : templates;
 new Function(
   "exports",
   "require",
@@ -109,15 +135,7 @@ new Function(
   compile("supabase/functions/activity-email-delivery/index.ts"),
 )(
   {},
-  (name) =>
-    name.includes("supabase-js")
-      ? { createClient: () => admin }
-      : name.includes("profile-job-alerts")
-        ? {
-            processProfileJobAlerts: async () => ({}),
-            refreshProfileJobAlert: async (_admin, event) => event.context,
-          }
-        : templates,
+  workerModules,
   { env: { get: (key) => env[key] }, serve: (fn) => (handler = fn) },
   async (url, options) => {
     requests.push({ url, ...options });
@@ -143,6 +161,9 @@ events = [
 ];
 await run();
 assert.equal(JSON.parse(requests[0].body).to[0], "canonical@example.invalid");
+assert.equal(JSON.parse(requests[0].body).from, "HRwala <inquiries@notify.hrwala.net>");
+assert.match(JSON.parse(requests[0].body).subject, /^New CV Received/);
+assert.ok(JSON.parse(requests[0].body).html.includes("https://www.hrwala.net/assets/b7c26.png"));
 assert.equal(requests[0].headers["Idempotency-Key"], "hrwala-activity/event-1");
 assert.equal(updates.at(-1).delivery_status, "sent");
 enabled = false;
@@ -163,4 +184,29 @@ delete env.RESEND_API_KEY;
 assert.equal((await run()).status, 503);
 console.log(
   "Activity email templates and worker: correct dashboard links, escaping, verified canonical recipient, opt-out, authorization, idempotency and retries passed.",
+);
+
+env.ACTIVITY_SMTP_PASS = "test-mailbox-password";
+enabled = true;
+verified = true;
+new Function(
+  "exports",
+  "require",
+  "Deno",
+  "fetch",
+  compile("supabase/functions/activity-email-delivery/index.ts"),
+)(
+  {},
+  workerModules,
+  { env: { get: (key) => env[key] }, serve: (fn) => (handler = fn) },
+  async () => {
+    throw Error("Resend must not be used when mailbox SMTP is configured");
+  },
+);
+assert.equal((await run()).status, 200);
+assert.equal(smtpSent[0].from, "HRwala <hello@hrwala.net>");
+assert.equal(smtpSent[0].to, "canonical@example.invalid");
+assert.equal(smtpSent[0].messageId, "<hrwala-activity-event-1@hrwala.net>");
+console.log(
+  "Mailbox SMTP checks passed: hello@hrwala.net sender, HRwala display name, canonical recipient, stable Message-ID and no Resend fallback.",
 );

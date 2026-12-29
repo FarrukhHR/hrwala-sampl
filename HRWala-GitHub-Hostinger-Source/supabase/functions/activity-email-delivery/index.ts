@@ -1,3 +1,4 @@
+import nodemailer from "npm:nodemailer@10.6.4";
 import { processProfileJobAlerts, refreshProfileJobAlert } from "../_shared/profile-job-alerts.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { activityEmail } from "../_shared/activity-email.ts";
@@ -6,6 +7,20 @@ const admin = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false, autoRefreshToken: false } },
 );
+// Optional mailbox SMTP enables the requested root-domain sender without changing Auth SMTP settings.
+const smtpPassword = Deno.env.get("ACTIVITY_SMTP_PASS");
+const smtpPort = Number(Deno.env.get("ACTIVITY_SMTP_PORT") || "465");
+const smtp = smtpPassword
+  ? nodemailer.createTransport({
+      host: Deno.env.get("ACTIVITY_SMTP_HOST") || "smtp.hostinger.com",
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: Deno.env.get("ACTIVITY_SMTP_USER") || "hello@hrwala.net", pass: smtpPassword },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    })
+  : null;
 Deno.serve(async (req) => {
   const key = Deno.env.get("ACTIVITY_CRON_SECRET");
   // Scheduler token is server-only and does not grant database access.
@@ -13,18 +28,47 @@ Deno.serve(async (req) => {
     return new Response("Unauthorized", { status: 401 });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey)
+  if (!apiKey && !smtp)
     return Response.json(
       { configured: false, error: "Email provider is not configured." },
       { status: 503 },
     );
   const body = await req.json().catch(() => ({}));
-  const sender =
+  const configuredSender =
     Deno.env.get("ACTIVITY_FROM_EMAIL") ||
     Deno.env.get("INQUIRY_NOTIFY_FROM") ||
-    "HRwala <hello@hrwala.net>";
+    "hello@hrwala.net";
+  const email = smtp
+    ? "hello@hrwala.net"
+    : (configuredSender.match(/<([^<>]+)>/)?.[1] || configuredSender).trim();
+  const sender = `HRwala <${email}>`;
   const senderDomain = sender.match(/@([^>\s]+)/)?.[1] || "unknown";
-  if (body.providerProbe === true) {
+  if (
+    smtp &&
+    (body.diagnostic === true || body.providerProbe === true || body.probeHello === true)
+  ) {
+    try {
+      await smtp.verify();
+      return Response.json({
+        configured: true,
+        provider: "smtp",
+        sender: "HRwala <hello@hrwala.net>",
+        authenticated: true,
+        testSent: false,
+      });
+    } catch {
+      return Response.json(
+        {
+          configured: true,
+          provider: "smtp",
+          authenticated: false,
+          error: "smtp_verification_failed",
+        },
+        { status: 503 },
+      );
+    }
+  }
+  if (body.providerProbe === true || body.probeHello === true) {
     // Resend's documented test sink; never accepts an arbitrary test recipient.
     const mail = activityEmail({
       id: "provider-test",
@@ -41,13 +85,13 @@ Deno.serve(async (req) => {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": "hrwala-activity-configuration-test-v1",
+        "Idempotency-Key":
+          body.probeHello === true
+            ? "hrwala-activity-configuration-test-v3-hello"
+            : "hrwala-activity-configuration-test-v3-brand",
       },
       body: JSON.stringify({
-        from:
-          Deno.env.get("ACTIVITY_FROM_EMAIL") ||
-          Deno.env.get("INQUIRY_NOTIFY_FROM") ||
-          "HRwala <hello@hrwala.net>",
+        from: body.probeHello === true ? "HRwala <hello@hrwala.net>" : sender,
         to: ["delivered@resend.dev"],
         subject: mail.subject,
         html: mail.html,
@@ -137,34 +181,45 @@ Deno.serve(async (req) => {
           const mail = activityEmail(event);
           // Stay below the provider's request rate even when a whole batch is ready.
           await new Promise((resolve) => setTimeout(resolve, 600));
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${apiKey}`,
-              "Content-Type": "application/json",
-              "Idempotency-Key": `hrwala-activity/${event.id}`,
-            },
-            body: JSON.stringify({
-              from:
-                Deno.env.get("ACTIVITY_FROM_EMAIL") ||
-                Deno.env.get("INQUIRY_NOTIFY_FROM") ||
-                "HRwala <hello@hrwala.net>",
-              to: [user.email],
+          if (smtp) {
+            const sent = await smtp.sendMail({
+              from: sender,
+              to: user.email,
               subject: mail.subject,
               text: mail.text,
               html: mail.html,
-            }),
-            signal: AbortSignal.timeout(12000),
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok || !data.id)
-            throw new Error(
-              `provider_${response.status}_${String(data.name || "send_failed")
-                .replace(/[^a-z_]/gi, "")
-                .slice(0, 60)}`,
-            );
-          providerId = data.id;
-          status = "sent";
+              messageId: `<hrwala-activity-${event.id}@hrwala.net>`,
+            });
+            if (!sent.accepted?.length) throw new Error("smtp_recipient_not_accepted");
+            providerId = sent.messageId;
+            status = "sent";
+          } else {
+            const response = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+                "Content-Type": "application/json",
+                "Idempotency-Key": `hrwala-activity/${event.id}`,
+              },
+              body: JSON.stringify({
+                from: sender,
+                to: [user.email],
+                subject: mail.subject,
+                text: mail.text,
+                html: mail.html,
+              }),
+              signal: AbortSignal.timeout(12000),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.id)
+              throw new Error(
+                `provider_${response.status}_${String(data.name || "send_failed")
+                  .replace(/[^a-z_]/gi, "")
+                  .slice(0, 60)}`,
+              );
+            providerId = data.id;
+            status = "sent";
+          }
         }
       }
     } catch (error) {
