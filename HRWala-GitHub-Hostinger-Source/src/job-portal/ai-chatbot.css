@@ -1139,63 +1139,55 @@
   font-size: 10px;
 }
 
-/* Text-only starters: all four visible together. */
+/* Compact text-only actions, with no stretching to fill the conversation. */
 .hrwala-ai-widget .hrwala-ai-chat .roomi-prompts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 42px;
+  align-content: start;
+  flex: 0 0 auto;
   gap: 8px;
 }
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button,
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  flex: none;
+  width: 100%;
   min-width: 0;
   min-height: 42px;
-  height: auto;
-  padding: 10px 8px;
-  border: 1px solid #dce7f7;
-  border-radius: 11px;
+  max-height: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0 15px;
+  border: 1px solid #dce6f4;
+  border-left: 3px solid #b9cff0;
+  border-radius: 9px;
   background: #fff;
-  color: #244a7b;
-  box-shadow: none;
-  font-family: RoomiPoppins, Poppins, sans-serif;
-  font-size: 11px;
+  color: #17385f;
+  box-shadow: 0 2px 5px #12396905;
+  font-family: RoomiPoppins, Poppins, Arial, sans-serif;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  text-align: center;
+  text-align: left;
   transform: none;
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 .hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
-  border-color: #a8c4ee;
-  background: #f5f9ff;
+  background: #edf4ff;
+  border-color: #b9cff0;
+  border-left-color: #0144ab;
+  color: #0144ab;
+  transform: none;
+  box-shadow: 0 2px 5px #12396905;
 }
-
-/* Restore the straightforward one-option-per-row layout. */
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 7px;
-}
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button,
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
-  justify-content: flex-start;
-  min-height: 34px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 11px;
-  text-align: left;
-}
-
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts {
-  gap: 6px;
-}
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button,
-.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:hover:not(:disabled) {
-  min-height: 30px;
-  padding-block: 6px;
+.hrwala-ai-widget .hrwala-ai-chat .roomi-prompts button:focus-visible {
+  outline: 2px solid #0144ab;
+  outline-offset: 2px;
 }
 
 /* Nudge the portrait down so the blazer fills the lower edge cleanly inside the circle. */
