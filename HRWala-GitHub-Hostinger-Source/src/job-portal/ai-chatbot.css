@@ -55,21 +55,21 @@
 .roomi-launch-greeting {
   position: absolute;
   top: 50%;
-  right: calc(100% + 10px);
+  right: calc(100% + 14px);
   z-index: -1;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 104px;
-  height: 44px;
-  padding: 0 22px;
+  min-width: 92px;
+  height: 42px;
+  padding: 0 20px;
   border: 1px solid #0144ab;
-  border-radius: 999px;
+  border-radius: 12px;
   background: #0144ab;
   color: #fff;
   font-family: Poppins, Arial, sans-serif;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: 0;
   box-shadow:
     0 5px 16px #0144ab24,
@@ -80,6 +80,18 @@
     transform 280ms cubic-bezier(0.22, 0.8, 0.25, 1),
     opacity 180ms ease;
 }
+.roomi-launch-greeting::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: #0144ab;
+  transform: rotate(45deg);
+}
+
 .hrwala-ai-launch img {
   position: relative;
   z-index: 1;
