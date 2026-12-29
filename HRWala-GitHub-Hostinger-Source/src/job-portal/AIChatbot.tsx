@@ -372,16 +372,13 @@ export default function AIChatbot() {
           aria-label={open ? "Close Roomi" : "Open Roomi"}
           onClick={() => (open ? closeChat() : setOpen(true))}
         >
+          <span className="roomi-launch-greeting" aria-hidden="true">
+            Hello!
+          </span>
           <span className="roomi-close-icon" aria-hidden="true">
             &times;
           </span>
-          <img
-            src="/images/roomi-profile-blue-blazer.png"
-            alt=""
-            width="72"
-            height="72"
-            draggable={false}
-          />
+          <img src="/images/roomi-greeting.png" alt="" width="72" height="72" draggable={false} />
         </button>
       )}
     </div>,
