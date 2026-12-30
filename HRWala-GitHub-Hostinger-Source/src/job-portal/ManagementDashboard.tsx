@@ -1830,10 +1830,18 @@ export default function ManagementDashboard() {
                   className={`mgmt-user-filter-card${userFilter === "company" ? " is-active" : ""}`}
                   onClick={() => setUserFilter("company")}
                 >
-                  <span>Companies / Employers</span>
-                  <strong>
-                    {hasDirectoryCounts ? effectiveDirectory.stats.companies : "\u2014"}
-                  </strong>
+                  <div className="mgmt-company-job-totals">
+                    <div>
+                      <span>Companies / Employers</span>
+                      <strong>
+                        {hasDirectoryCounts ? effectiveDirectory.stats.companies : "\u2014"}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Total Jobs</span>
+                      <strong>{effectiveDirectory.stats.totalJobs ?? "\u2014"}</strong>
+                    </div>
+                  </div>
                   <small>Click to view all companies</small>
                 </button>
                 <button

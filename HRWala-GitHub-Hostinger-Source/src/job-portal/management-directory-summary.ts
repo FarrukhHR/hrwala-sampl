@@ -22,7 +22,14 @@ export function readDirectorySummary(): DirectorySummary | null {
     )
       return null;
     return {
-      stats: { total: stats.total, companies: stats.companies, candidates: stats.candidates },
+      stats: {
+        total: stats.total,
+        companies: stats.companies,
+        candidates: stats.candidates,
+        ...(Number.isSafeInteger(stats.totalJobs) && stats.totalJobs >= 0
+          ? { totalJobs: stats.totalJobs }
+          : {}),
+      },
     };
   } catch {
     return null;
@@ -35,8 +42,8 @@ export function saveDirectorySummary(
   try {
     const currentOwner = owner();
     if (!currentOwner) return null;
-    const { total, companies, candidates } = directory.stats;
-    const summary = { stats: { total, companies, candidates } };
+    const { total, companies, candidates, totalJobs } = directory.stats;
+    const summary = { stats: { total, companies, candidates, totalJobs } };
     sessionStorage.setItem(
       KEY,
       JSON.stringify({ ...summary, owner: currentOwner, savedAt: Date.now() }),

@@ -12,8 +12,7 @@ const ACCOUNTS_KEY = "hrwala-management-accounts-v1";
 const RETURN_KEY = "hrwala-management-return";
 const STORE_ENDPOINT = "/api/management-store";
 
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://tuoefnaaroqhguyuwson.supabase.co";
 const supabaseKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
@@ -164,7 +163,12 @@ export async function verifyManagerCredentials(email: string, password: string):
 export function readManagementSessionToken(): string {
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    if (raw && raw.active === true && raw.email === MANAGER_EMAIL && typeof raw.token === "string") {
+    if (
+      raw &&
+      raw.active === true &&
+      raw.email === MANAGER_EMAIL &&
+      typeof raw.token === "string"
+    ) {
       return raw.token;
     }
     return "";
@@ -247,15 +251,14 @@ async function callManagementStore<T extends { ok?: boolean; error?: string }>(
 
 function sanitizeLocalList(value: unknown): ManagedAccount[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(
-    (item): item is ManagedAccount =>
-      Boolean(
-        item &&
-          typeof item === "object" &&
-          typeof (item as ManagedAccount).email === "string" &&
-          ((item as ManagedAccount).type === "candidate" ||
-            (item as ManagedAccount).type === "company"),
-      ),
+  return value.filter((item): item is ManagedAccount =>
+    Boolean(
+      item &&
+      typeof item === "object" &&
+      typeof (item as ManagedAccount).email === "string" &&
+      ((item as ManagedAccount).type === "candidate" ||
+        (item as ManagedAccount).type === "company"),
+    ),
   );
 }
 
@@ -354,14 +357,13 @@ export function readManagedAccounts(): ManagedAccount[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is ManagedAccount =>
-        Boolean(
-          item &&
-            typeof item === "object" &&
-            typeof item.email === "string" &&
-            (item.type === "candidate" || item.type === "company"),
-        ),
+    return parsed.filter((item): item is ManagedAccount =>
+      Boolean(
+        item &&
+        typeof item === "object" &&
+        typeof item.email === "string" &&
+        (item.type === "candidate" || item.type === "company"),
+      ),
     );
   } catch {
     return [];
@@ -569,7 +571,9 @@ export async function createManagedCandidate({
     }
   }
 
-  const accessToken = data.session?.access_token ? encodeSecret(data.session.access_token) : undefined;
+  const accessToken = data.session?.access_token
+    ? encodeSecret(data.session.access_token)
+    : undefined;
   const refreshToken = data.session?.refresh_token
     ? encodeSecret(data.session.refresh_token)
     : undefined;
@@ -654,7 +658,9 @@ export async function createManagedCompany({
     throw new Error(error.message || "Could not create company account.");
   }
 
-  const accessToken = data.session?.access_token ? encodeSecret(data.session.access_token) : undefined;
+  const accessToken = data.session?.access_token
+    ? encodeSecret(data.session.access_token)
+    : undefined;
   const refreshToken = data.session?.refresh_token
     ? encodeSecret(data.session.refresh_token)
     : undefined;
@@ -740,8 +746,16 @@ export async function importManagedAccount({
       : undefined;
 
     const [employerRes, candidateRes] = await Promise.all([
-      client.from("hrwala_employer_profiles").select("id, payload").eq("id", data.user.id).maybeSingle(),
-      client.from("hrwala_candidate_profiles").select("id, payload").eq("id", data.user.id).maybeSingle(),
+      client
+        .from("hrwala_employer_profiles")
+        .select("id, payload")
+        .eq("id", data.user.id)
+        .maybeSingle(),
+      client
+        .from("hrwala_candidate_profiles")
+        .select("id, payload")
+        .eq("id", data.user.id)
+        .maybeSingle(),
     ]);
 
     const roleHint = resolveUserRole(data.user);
@@ -1233,7 +1247,7 @@ export type PortalDirectoryUser = {
 
 export type PortalUsersDirectoryResult = {
   source: "portal" | "managed";
-  stats: { total: number; companies: number; candidates: number };
+  stats: { total: number; companies: number; candidates: number; totalJobs?: number };
   users: PortalDirectoryUser[];
 };
 
@@ -1279,14 +1293,17 @@ export async function fetchPortalUsersDirectory(): Promise<PortalUsersDirectoryR
       if (response.ok) {
         const data = (await response.json().catch(() => null)) as {
           ok?: boolean;
-          stats?: { total?: number; companies?: number; candidates?: number };
+          stats?: { total?: number; companies?: number; candidates?: number; totalJobs?: number };
           users?: PortalDirectoryUser[];
         } | null;
         if (data?.ok && Array.isArray(data.users)) {
           const cleanUsers: PortalDirectoryUser[] = data.users
-            .filter(
-              (u): u is PortalDirectoryUser =>
-                Boolean(u && typeof u.email === "string" && (u.type === "company" || u.type === "candidate")),
+            .filter((u): u is PortalDirectoryUser =>
+              Boolean(
+                u &&
+                typeof u.email === "string" &&
+                (u.type === "company" || u.type === "candidate"),
+              ),
             )
             .map((u) => ({
               id: String(u.id || u.email),
@@ -1311,10 +1328,23 @@ export async function fetchPortalUsersDirectory(): Promise<PortalUsersDirectoryR
           return {
             source: "portal",
             stats: {
-              total: typeof data.stats?.total === "number" ? data.stats.total : companies + candidates,
-              companies: typeof data.stats?.companies === "number" ? data.stats.companies : companies,
+              total:
+                typeof data.stats?.total === "number" ? data.stats.total : companies + candidates,
+              companies:
+                typeof data.stats?.companies === "number" ? data.stats.companies : companies,
               candidates:
                 typeof data.stats?.candidates === "number" ? data.stats.candidates : candidates,
+              totalJobs:
+                typeof data.stats?.totalJobs === "number" && Number.isFinite(data.stats.totalJobs)
+                  ? Math.max(0, Math.floor(data.stats.totalJobs))
+                  : cleanUsers
+                        .filter((u) => u.type === "company")
+                        .every((u) => typeof u.jobsPosted === "number")
+                    ? cleanUsers.reduce(
+                        (total, u) => total + (u.type === "company" ? u.jobsPosted || 0 : 0),
+                        0,
+                      )
+                    : undefined,
             },
             users: cleanUsers,
           };

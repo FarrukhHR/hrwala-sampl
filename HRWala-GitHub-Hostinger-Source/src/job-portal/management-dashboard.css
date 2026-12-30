@@ -66,9 +66,13 @@
   padding: 0 14px;
   background: #f9fbff;
   color: #111827;
-  font: 500 14px/1.3 DashboardPoppins, sans-serif;
+  font:
+    500 14px/1.3 DashboardPoppins,
+    sans-serif;
   outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .mgmt-auth-field input:focus {
@@ -93,7 +97,9 @@
   border: 0;
   background: transparent;
   color: #0144ab;
-  font: 700 12px/1 DashboardPoppins, sans-serif;
+  font:
+    700 12px/1 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
   padding: 6px;
 }
@@ -115,7 +121,9 @@
   border-radius: 10px;
   background: #0144ab;
   color: #fff;
-  font: 700 14px/1 DashboardPoppins, sans-serif;
+  font:
+    700 14px/1 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
   margin-top: 4px;
   transition: background-color 0.16s ease;
@@ -199,7 +207,9 @@
 
 .mgmt-head h2 {
   margin: 0;
-  font: 700 28px/1.25 DashboardPoppins, sans-serif;
+  font:
+    700 28px/1.25 DashboardPoppins,
+    sans-serif;
   letter-spacing: -0.5px;
   color: #111827;
   display: flex;
@@ -209,7 +219,9 @@
 }
 
 .mgmt-total-pill {
-  font: 700 12px/1 DashboardPoppins, sans-serif;
+  font:
+    700 12px/1 DashboardPoppins,
+    sans-serif;
   padding: 6px 11px;
   border-radius: 999px;
   background: #eef4ff;
@@ -236,10 +248,15 @@
   height: 42px;
   padding: 0 20px;
   border-radius: 8px;
-  font: 700 13.5px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 13.5px/1.2 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.14s ease;
 }
 
 .mgmt-btn-primary,
@@ -354,7 +371,9 @@
   border-radius: 10px;
   background: #0144ab;
   color: #fff;
-  font: 700 13px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 13px/1.2 DashboardPoppins,
+    sans-serif;
 }
 
 .mgmt-accounts-col-head .is-center {
@@ -429,7 +448,9 @@
   min-width: 96px;
   padding: 5px 12px;
   border-radius: 999px;
-  font: 700 12px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 12px/1.2 DashboardPoppins,
+    sans-serif;
 }
 
 .mgmt-type-badge.is-company {
@@ -468,10 +489,15 @@
   border: 1px solid #fecdca;
   background: #fff;
   color: #b42318;
-  font: 700 13px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 13px/1.2 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .mgmt-delete-btn:hover:not(:disabled) {
@@ -609,9 +635,14 @@
   border-radius: 14px;
   background: #f8fbff;
   color: #0144ab;
-  font: 700 16px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 16px/1.2 DashboardPoppins,
+    sans-serif;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.16s ease;
 }
 
 .mgmt-choice-card:hover {
@@ -648,7 +679,9 @@
 }
 
 .mgmt-cv-upload input[type="file"] {
-  font: 500 12.5px/1.3 DashboardPoppins, sans-serif;
+  font:
+    500 12.5px/1.3 DashboardPoppins,
+    sans-serif;
   color: #334155;
 }
 
@@ -1018,10 +1051,14 @@
   border-radius: 999px;
   background: #0144ab;
   color: #fff;
-  font: 700 13px/1 DashboardPoppins, sans-serif;
+  font:
+    700 13px/1 DashboardPoppins,
+    sans-serif;
   box-shadow: 0 10px 26px rgba(1, 68, 171, 0.28);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .mgmt-return-fab:hover {
@@ -1049,7 +1086,11 @@
   font-family: DashboardPoppins, sans-serif;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.14s ease;
 }
 
 .mgmt-user-filter-card:hover {
@@ -1118,9 +1159,13 @@
   border-radius: 10px;
   background: #fff;
   color: #111827;
-  font: 500 13.5px/1.3 DashboardPoppins, sans-serif;
+  font:
+    500 13.5px/1.3 DashboardPoppins,
+    sans-serif;
   outline: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .mgmt-user-search-input-wrap input:focus {
@@ -1137,7 +1182,9 @@
   border-radius: 999px;
   background: #edf2f8;
   color: #475569;
-  font: 700 16px/1 DashboardPoppins, sans-serif;
+  font:
+    700 16px/1 DashboardPoppins,
+    sans-serif;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1149,7 +1196,9 @@
 }
 
 .mgmt-user-count-pill {
-  font: 700 12px/1 DashboardPoppins, sans-serif;
+  font:
+    700 12px/1 DashboardPoppins,
+    sans-serif;
   padding: 8px 13px;
   border-radius: 999px;
   background: #f3f7fd;
@@ -1167,7 +1216,9 @@
   border-radius: 10px;
   background: #0144ab;
   color: #fff;
-  font: 700 13px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 13px/1.2 DashboardPoppins,
+    sans-serif;
 }
 
 .mgmt-users-col-head.is-company {
@@ -1220,7 +1271,9 @@
   background: #f1f5f9;
   border: 1px solid #dce6f2;
   color: #64748b;
-  font: 700 12.5px/1.2 DashboardPoppins, sans-serif;
+  font:
+    700 12.5px/1.2 DashboardPoppins,
+    sans-serif;
 }
 
 .mgmt-jobs-count-pill.has-jobs {
@@ -1302,4 +1355,24 @@
   .mgmt-head h2 {
     font-size: 22px;
   }
+}
+
+.mgmt-company-job-totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  width: 100%;
+}
+.mgmt-company-job-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mgmt-company-job-totals > div + div {
+  padding-left: 18px;
+  border-left: 1px solid #cbdcf4;
+}
+.mgmt-user-filter-card.is-active .mgmt-company-job-totals > div + div {
+  border-left-color: #ffffff40;
 }

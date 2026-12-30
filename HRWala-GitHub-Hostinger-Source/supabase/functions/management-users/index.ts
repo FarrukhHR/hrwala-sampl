@@ -67,7 +67,9 @@ async function verifyManagerBearerToken(authHeader: string): Promise<boolean> {
     if (!safeEqual(sig, expectedSig)) return false;
 
     const claims = JSON.parse(new TextDecoder().decode(base64urlDecode(encoded)));
-    const sub = String(claims?.sub || "").trim().toLowerCase();
+    const sub = String(claims?.sub || "")
+      .trim()
+      .toLowerCase();
     const exp = Number(claims?.exp || 0);
     return sub === MANAGER_EMAIL && exp > Math.floor(Date.now() / 1000);
   } catch {
@@ -128,7 +130,9 @@ Deno.serve(async (req) => {
       for (const row of rows) {
         const role = String(row?.role || "");
         if (role !== "employer" && role !== "candidate") continue;
-        const email = String(row?.email || "").trim().toLowerCase();
+        const email = String(row?.email || "")
+          .trim()
+          .toLowerCase();
         if (!email) continue;
         collected.push({
           id: String(row?.id || email),
@@ -171,7 +175,9 @@ Deno.serve(async (req) => {
         const users = listData?.users || [];
         for (const u of users) {
           if ((u as { deleted_at?: string | null }).deleted_at) continue;
-          const email = String(u.email || "").trim().toLowerCase();
+          const email = String(u.email || "")
+            .trim()
+            .toLowerCase();
           if (!email || excludedEmails.has(email)) continue;
 
           const emp = empMap.get(u.id);
@@ -191,9 +197,7 @@ Deno.serve(async (req) => {
             role === "employer"
               ? String(emp?.companyName || meta.company_name || meta.full_name || email).trim()
               : String(cand?.fullName || meta.full_name || meta.name || email).trim();
-          const city = String(
-            role === "employer" ? emp?.city || "" : cand?.city || "",
-          ).trim();
+          const city = String(role === "employer" ? emp?.city || "" : cand?.city || "").trim();
 
           collected.push({
             id: u.id,
@@ -212,20 +216,23 @@ Deno.serve(async (req) => {
 
     const jobCountsByEmployer = new Map<string, { total: number; open: number }>();
     let totalJobs = 0;
-    for (let offset = 0; offset < 10000; offset += 1000) {
+    for (let offset = 0; ; offset += 1000) {
       const { data: jobRows, error: jobsError } = await service
         .from("hrwala_jobs")
         .select("id, employer_id, status")
+        .order("id")
         .range(offset, offset + 999);
-      if (jobsError || !Array.isArray(jobRows)) break;
+      if (jobsError || !Array.isArray(jobRows)) {
+        return reply({ ok: false, error: "Job counts could not be loaded. Please refresh." }, 503);
+      }
       for (const job of jobRows) {
+        totalJobs += 1;
         const empId = String(job?.employer_id || "");
         if (!empId) continue;
         const entry = jobCountsByEmployer.get(empId) || { total: 0, open: 0 };
         entry.total += 1;
         if (String(job?.status || "") === "Open") entry.open += 1;
         jobCountsByEmployer.set(empId, entry);
-        totalJobs += 1;
       }
       if (jobRows.length < 1000) break;
     }
