@@ -16,6 +16,8 @@ export default function CitySelect({
 }) {
   const cityPlaceholder = placeholder || (allowRemote ? "City or Remote" : "City");
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const searchQuery = searching ? value : "";
   const [active, setActive] = useState(-1);
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -24,24 +26,24 @@ export default function CitySelect({
   const cities = useMemo(
     () =>
       alphabeticalOptions(
-        pakistanCities.filter((city) => matchesOption(city, value)),
+        pakistanCities.filter((city) => matchesOption(city, searchQuery)),
         (city) => city,
       ),
-    [value],
+    [searchQuery],
   );
 
   const options = useMemo(() => {
     const result = [...cities.map((city) => ({ label: city, value: city }))];
 
-    if (allowRemote && matchesOption("Remote", value)) {
+    if (allowRemote && matchesOption("Remote", searchQuery)) {
       result.push({ label: "Remote", value: "Remote" });
     }
 
     const sorted = alphabeticalOptions(result, (option) => option.label);
-    if (!value.trim() || matchesOption("All cities", value))
+    if (!searchQuery.trim() || matchesOption("All cities", searchQuery))
       sorted.unshift({ label: "All cities", value: "" });
     return sorted;
-  }, [allowRemote, cities, value]);
+  }, [allowRemote, cities, searchQuery]);
 
   useEffect(() => {
     function outside(event: PointerEvent) {
@@ -66,8 +68,9 @@ export default function CitySelect({
   function select(city: string) {
     onChange(city);
     setOpen(false);
+    setSearching(false);
     setActive(-1);
-    input.current?.focus();
+    input.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -102,8 +105,21 @@ export default function CitySelect({
         aria-controls={id}
         aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}
         autoComplete="off"
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setSearching(false);
+          setOpen(true);
+          input.current?.select();
+        }}
+        onClick={() => {
+          if (!open) {
+            setSearching(false);
+            setActive(-1);
+            setOpen(true);
+            input.current?.select();
+          }
+        }}
         onChange={(event) => {
+          setSearching(true);
           onChange(event.target.value);
           setActive(-1);
           setOpen(true);
@@ -115,10 +131,12 @@ export default function CitySelect({
             setActive(-1);
           } else if (event.key === "ArrowDown") {
             event.preventDefault();
+            if (!open) setSearching(false);
             setOpen(true);
             setActive((current) => Math.min(current + 1, options.length - 1));
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
+            if (!open) setSearching(false);
             setOpen(true);
             setActive((current) => (current < 0 ? options.length - 1 : Math.max(current - 1, 0)));
           } else if (event.key === "Enter" && open && active >= 0) {
@@ -137,7 +155,8 @@ export default function CitySelect({
         aria-expanded={open}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
-          input.current?.focus();
+          input.current?.focus({ preventScroll: true });
+          setSearching(false);
           setOpen(!open);
           setActive(-1);
         }}

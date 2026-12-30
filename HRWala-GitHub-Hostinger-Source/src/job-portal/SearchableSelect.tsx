@@ -240,11 +240,19 @@ export default function SearchableSelect({
         onFocus={() => {
           if (disabled) return;
           setOpen(true);
-          if (selectionLabel) {
-            setQuery("");
-            setSearching(false);
-          } else setSearching(Boolean(query.trim()));
+          if (selectionLabel) setQuery("");
+          setSearching(false);
+          setActiveGroup(null);
           setActiveIndex(-1);
+          inputRef.current?.select();
+        }}
+        onClick={() => {
+          if (disabled || open) return;
+          setSearching(false);
+          setActiveGroup(null);
+          setActiveIndex(-1);
+          setOpen(true);
+          inputRef.current?.select();
         }}
         onChange={(event) => {
           const next = event.target.value;
@@ -296,11 +304,17 @@ export default function SearchableSelect({
             setActiveIndex(-1);
           } else if (event.key === "ArrowDown") {
             event.preventDefault();
-            if (!open) setOpen(true);
+            if (!open) {
+              setSearching(false);
+              setOpen(true);
+            }
             setActiveIndex((cur) => Math.min(cur + 1, selectableItems.length - 1));
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
-            if (!open) setOpen(true);
+            if (!open) {
+              setSearching(false);
+              setOpen(true);
+            }
             setActiveIndex((cur) => (cur < 0 ? selectableItems.length - 1 : Math.max(cur - 1, 0)));
           } else if (event.key === "Enter") {
             if (open && activeIndex >= 0 && selectableItems[activeIndex]) {
@@ -328,10 +342,8 @@ export default function SearchableSelect({
           if (disabled) return;
           const nextOpen = !open;
           if (nextOpen) inputRef.current?.focus({ preventScroll: true });
-          if (selectionLabel) {
-            setQuery(nextOpen ? "" : labelForValue(value));
-            setSearching(false);
-          } else setSearching(Boolean(query.trim()));
+          if (selectionLabel) setQuery(nextOpen ? "" : labelForValue(value));
+          setSearching(false);
           setActiveGroup(null);
           setActiveIndex(-1);
           setOpen(nextOpen);

@@ -2040,11 +2040,19 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 				onFocus: () => {
 					if (disabled) return;
 					setOpen(true);
-					if (selectionLabel) {
-						setQuery("");
-						setSearching(false);
-					} else setSearching(Boolean(query.trim()));
+					if (selectionLabel) setQuery("");
+					setSearching(false);
+					setActiveGroup(null);
 					setActiveIndex(-1);
+					inputRef.current?.select();
+				},
+				onClick: () => {
+					if (disabled || open) return;
+					setSearching(false);
+					setActiveGroup(null);
+					setActiveIndex(-1);
+					setOpen(true);
+					inputRef.current?.select();
 				},
 				onChange: (event) => {
 					const next = event.target.value;
@@ -2082,11 +2090,17 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 						setActiveIndex(-1);
 					} else if (event.key === "ArrowDown") {
 						event.preventDefault();
-						if (!open) setOpen(true);
+						if (!open) {
+							setSearching(false);
+							setOpen(true);
+						}
 						setActiveIndex((cur) => Math.min(cur + 1, selectableItems.length - 1));
 					} else if (event.key === "ArrowUp") {
 						event.preventDefault();
-						if (!open) setOpen(true);
+						if (!open) {
+							setSearching(false);
+							setOpen(true);
+						}
 						setActiveIndex((cur) => cur < 0 ? selectableItems.length - 1 : Math.max(cur - 1, 0));
 					} else if (event.key === "Enter") {
 						if (open && activeIndex >= 0 && selectableItems[activeIndex]) {
@@ -2117,10 +2131,8 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 					if (disabled) return;
 					const nextOpen = !open;
 					if (nextOpen) inputRef.current?.focus({ preventScroll: true });
-					if (selectionLabel) {
-						setQuery(nextOpen ? "" : labelForValue(value));
-						setSearching(false);
-					} else setSearching(Boolean(query.trim()));
+					if (selectionLabel) setQuery(nextOpen ? "" : labelForValue(value));
+					setSearching(false);
 					setActiveGroup(null);
 					setActiveIndex(-1);
 					setOpen(nextOpen);
@@ -11236,22 +11248,24 @@ function useCardSequence(paused) {
 function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 	const cityPlaceholder = placeholder || (allowRemote ? "City or Remote" : "City");
 	const [open, setOpen] = useState(false);
+	const [searching, setSearching] = useState(false);
+	const searchQuery = searching ? value : "";
 	const [active, setActive] = useState(-1);
 	const root = useRef(null);
 	const input = useRef(null);
 	const id = useId();
-	const cities = useMemo(() => alphabeticalOptions(pakistanCities.filter((city) => matchesOption(city, value)), (city) => city), [value]);
+	const cities = useMemo(() => alphabeticalOptions(pakistanCities.filter((city) => matchesOption(city, searchQuery)), (city) => city), [searchQuery]);
 	const options = useMemo(() => {
 		const result = [...cities.map((city) => ({
 			label: city,
 			value: city
 		}))];
-		if (allowRemote && matchesOption("Remote", value)) result.push({
+		if (allowRemote && matchesOption("Remote", searchQuery)) result.push({
 			label: "Remote",
 			value: "Remote"
 		});
 		const sorted = alphabeticalOptions(result, (option) => option.label);
-		if (!value.trim() || matchesOption("All cities", value)) sorted.unshift({
+		if (!searchQuery.trim() || matchesOption("All cities", searchQuery)) sorted.unshift({
 			label: "All cities",
 			value: ""
 		});
@@ -11259,7 +11273,7 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 	}, [
 		allowRemote,
 		cities,
-		value
+		searchQuery
 	]);
 	useEffect(() => {
 		function outside(event) {
@@ -11277,8 +11291,9 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 	function select(city) {
 		onChange(city);
 		setOpen(false);
+		setSearching(false);
 		setActive(-1);
-		input.current?.focus();
+		input.current?.focus({ preventScroll: true });
 	}
 	return /* @__PURE__ */ jsxs("div", {
 		className: "jp-city",
@@ -11310,8 +11325,21 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 				"aria-controls": id,
 				"aria-activedescendant": open && active >= 0 ? `${id}-${active}` : void 0,
 				autoComplete: "off",
-				onFocus: () => setOpen(true),
+				onFocus: () => {
+					setSearching(false);
+					setOpen(true);
+					input.current?.select();
+				},
+				onClick: () => {
+					if (!open) {
+						setSearching(false);
+						setActive(-1);
+						setOpen(true);
+						input.current?.select();
+					}
+				},
 				onChange: (event) => {
+					setSearching(true);
 					onChange(event.target.value);
 					setActive(-1);
 					setOpen(true);
@@ -11323,10 +11351,12 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 						setActive(-1);
 					} else if (event.key === "ArrowDown") {
 						event.preventDefault();
+						if (!open) setSearching(false);
 						setOpen(true);
 						setActive((current) => Math.min(current + 1, options.length - 1));
 					} else if (event.key === "ArrowUp") {
 						event.preventDefault();
+						if (!open) setSearching(false);
 						setOpen(true);
 						setActive((current) => current < 0 ? options.length - 1 : Math.max(current - 1, 0));
 					} else if (event.key === "Enter" && open && active >= 0) {
@@ -11342,7 +11372,8 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 				"aria-expanded": open,
 				onMouseDown: (event) => event.preventDefault(),
 				onClick: () => {
-					input.current?.focus();
+					input.current?.focus({ preventScroll: true });
+					setSearching(false);
 					setOpen(!open);
 					setActive(-1);
 				},
