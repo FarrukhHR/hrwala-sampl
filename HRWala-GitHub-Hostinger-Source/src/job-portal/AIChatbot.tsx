@@ -18,8 +18,19 @@ function readGuestUsage() {
 export default function AIChatbot() {
   const [open, setOpen] = useState(false);
   const [bannerHost, setBannerHost] = useState<HTMLElement | null>(null);
+  const previousBannerHost = useRef<HTMLElement | null>(null);
+  const autoOpened = useRef(false);
   useEffect(() => {
-    const findHost = () => setBannerHost(document.getElementById("roomi-banner-chat"));
+    const findHost = () => {
+      const host = document.getElementById("roomi-banner-chat");
+      if (host === previousBannerHost.current) return;
+      previousBannerHost.current = host;
+      setBannerHost(host);
+      if (host) {
+        autoOpened.current = true;
+        setOpen(true);
+      }
+    };
     findHost();
     const observer = new MutationObserver(findHost);
     observer.observe(document.body, { childList: true, subtree: true });
@@ -99,6 +110,7 @@ export default function AIChatbot() {
     return () => window.clearTimeout(timer);
   }, [open, closing, embedded]);
   function closeChat() {
+    autoOpened.current = false;
     setClosing(true);
     setOpen(false);
   }
@@ -122,6 +134,7 @@ export default function AIChatbot() {
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onOpen = (event: Event) => {
+      autoOpened.current = false;
       setOpen(true);
       if (typeof (event as CustomEvent).detail === "string")
         setDraft((event as CustomEvent).detail.slice(0, limitRef.current));
@@ -189,10 +202,13 @@ export default function AIChatbot() {
     setDraft((current) => current.slice(0, maxLength));
   }, [maxLength]);
   useEffect(() => {
-    if (open && !historyPending) input.current?.focus();
+    if (open && !historyPending && !autoOpened.current)
+      input.current?.focus({ preventScroll: true });
   }, [open, userId, historyPending]);
   useEffect(() => {
-    if (open) bottom.current?.scrollIntoView({ block: "nearest" });
+    const conversation = bottom.current?.closest<HTMLElement>(".hrwala-ai-messages");
+    if (open && conversation && (messages.length || busy))
+      conversation.scrollTop = conversation.scrollHeight;
   }, [messages, busy, open]);
   useEffect(() => {
     if (!open) return;
@@ -427,7 +443,11 @@ export default function AIChatbot() {
           aria-controls="roomi-chat"
           aria-expanded={open}
           aria-label={open ? "Close Roomi" : "Open Roomi"}
-          onClick={() => (open ? closeChat() : setOpen(true))}
+          onClick={() => {
+            autoOpened.current = false;
+            if (open) closeChat();
+            else setOpen(true);
+          }}
         >
           <span className="roomi-launch-greeting" aria-hidden="true">
             Hello!
