@@ -1,3 +1,4 @@
+import { candidatePersonalErrors } from "./candidate-personal-validation";
 import { getVerifiedAuthUser, hasStoredAuthSession } from "./auth-session";
 import { syncProfileWhatsAppToAlerts } from "./alert-preferences";
 import { loadAlertRule } from "./alert-preferences";
@@ -7,7 +8,7 @@ import { readCvSections, type CvSection } from "./cv-extra-sections";
 import { repairCvAcademicRow } from "./cv-profile-parser";
 import { setExperienceCurrent } from "./experience-current-job";
 import CountrySelect from "./CountrySelect";
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import SiteHeader from "../SiteHeader";
 import { isUnreadMessage } from "./message-read-state";
 import ThemeDatePicker from "./ThemeDatePicker";
@@ -1646,6 +1647,7 @@ export default function CandidateDashboard() {
   );
   const [saveNotice, setSaveNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [personalValidationAttempted, setPersonalValidationAttempted] = useState(false);
   const profileSaveInFlight = useRef(false);
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() =>
@@ -1775,27 +1777,51 @@ export default function CandidateDashboard() {
     };
   }, [activeSection]);
 
-  function validateStepData(stepIndex: number): string | null {
-    if (stepIndex === 0) {
-      if (!draft.fullName?.trim()) return "Please enter your full name.";
-      if (!isValidInternationalPhone(draft.contact || "")) {
-        return "Please enter a valid international contact number.";
-      }
-      if (!isValidInternationalPhone(draft.whatsapp || ""))
-        return "Please enter a valid international WhatsApp number.";
-      const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
-      if (!emailCheck.ok) return emailCheck.message;
-      if (!draft.city?.trim()) return "Please select City.";
-      if (draft.cnic?.trim() && !/^\d{5}-\d{7}-\d$/.test(formatCNIC(draft.cnic))) {
-        return "Please enter a valid 13-digit CNIC.";
-      }
-      if (!draft.gender?.trim()) return "Please select your gender.";
-      if (!draft.dob?.trim() || !ageFromBirthDate(draft.dob || "")) {
-        return "Please enter a valid date of birth.";
-      }
-      if (!photoUrl) return "Please upload your profile picture before continuing.";
-      return null;
+  const personalErrors = candidatePersonalErrors(draft, photoUrl);
+  const fieldErrors = personalValidationAttempted ? personalErrors : {};
+  useLayoutEffect(() => {
+    document
+      .querySelectorAll<HTMLElement>(".dashboard-profile [data-profile-field]")
+      .forEach((field) => {
+        const name = field.dataset.profileField || "";
+        const error = fieldErrors[name];
+        field
+          .querySelectorAll<HTMLElement>("input:not([type=hidden]), select, textarea, button")
+          .forEach((control) => {
+            if (error) {
+              control.setAttribute("aria-invalid", "true");
+              control.setAttribute("aria-describedby", `candidate-error-${name}`);
+            } else {
+              control.removeAttribute("aria-invalid");
+              if (control.getAttribute("aria-describedby") === `candidate-error-${name}`)
+                control.removeAttribute("aria-describedby");
+            }
+          });
+      });
+  }, [personalValidationAttempted, draft, photoUrl, step]);
+
+  function indicateStepError(stepIndex: number, error: string) {
+    if (stepIndex !== 0) {
+      setSaveNotice(error);
+      return;
     }
+    setPersonalValidationAttempted(true);
+    setSaveNotice("");
+    setPhotoNotice("");
+    const first = Object.keys(personalErrors)[0];
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const field = document.querySelector<HTMLElement>(`[data-profile-field="${first}"]`);
+        field?.scrollIntoView({ block: "center", behavior: "smooth" });
+        field
+          ?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea, button")
+          ?.focus({ preventScroll: true });
+      }),
+    );
+  }
+
+  function validateStepData(stepIndex: number): string | null {
+    if (stepIndex === 0) return Object.values(personalErrors)[0] || null;
     if (stepIndex === 1) {
       if (
         experiences.some(
@@ -1832,14 +1858,13 @@ export default function CandidateDashboard() {
     if (profileSaveInFlight.current || photoBusy || videoBusy) return;
     const locationError = cityError(draft.city || "") || cityError(draft.address2 || "");
     if (locationError && !options.allowIncomplete) {
-      setSaveNotice(locationError);
       setStep(0);
+      indicateStepError(0, locationError);
       return;
     }
     const stepError = options.allowIncomplete ? null : validateStepData(step);
     if (stepError) {
-      if (step === 0 && !photoUrl) setPhotoNotice(stepError);
-      else setSaveNotice(stepError);
+      indicateStepError(step, stepError);
       return;
     }
 
@@ -1849,8 +1874,7 @@ export default function CandidateDashboard() {
         if (missing) {
           setStep(i);
           sessionStorage.setItem("hrwala-onboarding-step", String(i));
-          if (i === 0 && !photoUrl) setPhotoNotice(missing);
-          else setSaveNotice(missing);
+          indicateStepError(i, missing);
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
@@ -2031,10 +2055,33 @@ export default function CandidateDashboard() {
 
   async function selectStep(index: number) {
     if (index < 0 || index >= steps.length || index === step) return;
+    const error = validateStepData(step);
+    if (error) {
+      indicateStepError(step, error);
+      return;
+    }
     await updateStep(undefined, { allowIncomplete: true, navigateTo: index });
   }
 
   function input(name: string, label: string, type = "text", placeholder = "") {
+    const field = renderProfileInput(name, label, type, placeholder);
+    const error = fieldErrors[name];
+    return cloneElement(
+      field,
+      {
+        className: `dashboard-field${error ? " has-field-error" : ""}`,
+        "data-profile-field": name,
+      },
+      field.props.children,
+      error ? (
+        <small id={`candidate-error-${name}`} className="dashboard-field-error" role="alert">
+          {error}
+        </small>
+      ) : null,
+    );
+  }
+
+  function renderProfileInput(name: string, label: string, type = "text", placeholder = "") {
     if (name === "city")
       return (
         <label className="dashboard-field">
@@ -2049,7 +2096,7 @@ export default function CandidateDashboard() {
             customLabel="city"
             onChange={(value) => setDraft((current) => ({ ...current, city: value }))}
           />
-          {cityError(draft.city || "") && (
+          {!fieldErrors.city && cityError(draft.city || "") && (
             <small role="alert" style={{ color: "#c62828" }}>
               {cityError(draft.city || "")}
             </small>
@@ -2069,7 +2116,7 @@ export default function CandidateDashboard() {
             customLabel="city 2"
             onChange={(value) => setDraft((current) => ({ ...current, address2: value }))}
           />
-          {cityError(draft.address2 || "") && (
+          {!fieldErrors.address2 && cityError(draft.address2 || "") && (
             <small role="alert" style={{ color: "#c62828" }}>
               {cityError(draft.address2 || "")}
             </small>
@@ -2464,6 +2511,7 @@ export default function CandidateDashboard() {
                 <form
                   className={`dashboard-step-form${step >= 1 && step < steps.length ? " is-academics" : ""}`}
                   onSubmit={updateStep}
+                  noValidate
                 >
                   <div
                     className={`dashboard-steps${hasCvDetails ? " has-cv-details" : ""}`}
@@ -2538,7 +2586,10 @@ export default function CandidateDashboard() {
 
                         <div className="dashboard-uploads">
                           <div className="dashboard-photo-control">
-                            <label className={`dashboard-upload${photoUrl ? " has-photo" : ""}`}>
+                            <label
+                              data-profile-field="profilePicture"
+                              className={`dashboard-upload${photoUrl ? " has-photo" : ""}${fieldErrors.profilePicture ? " has-field-error" : ""}`}
+                            >
                               <input
                                 type="file"
                                 name="profilePicture"
@@ -2576,6 +2627,15 @@ export default function CandidateDashboard() {
                                 </>
                               )}
                             </label>
+                            {fieldErrors.profilePicture && (
+                              <small
+                                id="candidate-error-profilePicture"
+                                className="dashboard-field-error"
+                                role="alert"
+                              >
+                                {fieldErrors.profilePicture}
+                              </small>
+                            )}
                             {photoUrl && (
                               <button
                                 type="button"

@@ -41,7 +41,8 @@ function setup(overrides = {}) {
     savedProfile: {},
     normalizePersonalDetails: (x) => x,
     cityError: () => "Incomplete city",
-    validateStepData: () => "Required fields missing",
+    validateStepData: () => null,
+    indicateStepError: (step, message) => (state.notice = message),
     setSaveNotice: (x) => (state.notice = x),
     setStep: (x) => (state.step = x),
     setPhotoNotice: () => {},
@@ -61,6 +62,11 @@ function setup(overrides = {}) {
   const api = new Function("env", `with(env){${code};return {selectStep,updateStep}}`)(state);
   return { state, ...api };
 }
+let blocked = setup({ validateStepData: () => "Please enter a valid WhatsApp number." });
+await blocked.selectStep(4);
+assert.equal(blocked.state.step, 0);
+assert.equal(blocked.state.cloud, undefined);
+assert.equal(blocked.state.notice, "Please enter a valid WhatsApp number.");
 let h = setup();
 await h.selectStep(4);
 assert.equal(h.state.step, 4);
@@ -112,5 +118,5 @@ assert.equal(h.state.notice, "Incomplete city");
 assert.equal(h.state.cloud, undefined);
 assert.ok(!source.includes("disabled={stepLocked}"));
 console.log(
-  "PASS: arbitrary forward/back tabs autosave incomplete drafts, completion stays explicit, failed saves retain step/draft, concurrent saves blocked, submit validation retained.",
+  "PASS: required fields block tab changes; valid current sections autosave on forward/back tabs, completion stays explicit, failed saves retain step/draft, concurrent saves blocked, submit validation retained.",
 );

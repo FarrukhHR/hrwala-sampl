@@ -4007,3 +4007,35 @@ html:has(.candidate-dashboard) {
     font-size: 15px;
   }
 }
+
+/* Show attempted validation beside the exact field, without marking untouched forms. */
+.candidate-dashboard
+  .dashboard-profile
+  .dashboard-field.has-field-error
+  input:not([type="hidden"]):not([type="file"]),
+.candidate-dashboard .dashboard-profile .dashboard-field.has-field-error select,
+.candidate-dashboard .dashboard-profile .dashboard-field.has-field-error .international-phone-field,
+.candidate-dashboard .dashboard-profile .dashboard-field.has-field-error .hr-date-trigger,
+.candidate-dashboard .dashboard-profile .dashboard-field.has-field-error .hr-date-value,
+.candidate-dashboard .dashboard-profile .dashboard-upload.has-field-error {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px #dc262612;
+}
+.candidate-dashboard
+  .dashboard-profile
+  .dashboard-field.has-field-error
+  .international-phone-field
+  input {
+  box-shadow: none;
+}
+.candidate-dashboard .dashboard-profile .dashboard-field.has-field-error > span:first-child {
+  color: #b91c1c;
+}
+.dashboard-profile .dashboard-field-error {
+  display: block;
+  margin: 5px 0 0;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+}
