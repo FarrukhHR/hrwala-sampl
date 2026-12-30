@@ -249,3 +249,21 @@ label:has(.searchable-select-menu),
     transition: none;
   }
 }
+
+.searchable-select.has-leading > input {
+  padding-left: 44px !important;
+}
+.searchable-select-leading {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0144ab;
+  pointer-events: none;
+  z-index: 1;
+}

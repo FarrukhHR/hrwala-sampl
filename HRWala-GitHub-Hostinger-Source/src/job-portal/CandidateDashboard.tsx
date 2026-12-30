@@ -1785,7 +1785,7 @@ export default function CandidateDashboard() {
         return "Please enter a valid international WhatsApp number.";
       const emailCheck = validateRoleEmailSync(draft.email || "", "candidate");
       if (!emailCheck.ok) return emailCheck.message;
-      if (!draft.city?.trim()) return "Please select Address 1.";
+      if (!draft.city?.trim()) return "Please select City.";
       if (draft.cnic?.trim() && !/^\d{5}-\d{7}-\d$/.test(formatCNIC(draft.cnic))) {
         return "Please enter a valid 13-digit CNIC.";
       }
@@ -2044,9 +2044,9 @@ export default function CandidateDashboard() {
             label={label}
             value={draft.city || ""}
             options={profileCities}
-            placeholder="Select or type address 1"
+            placeholder="Select or type city"
             required
-            customLabel="address 1"
+            customLabel="city"
             onChange={(value) => setDraft((current) => ({ ...current, city: value }))}
           />
           {cityError(draft.city || "") && (
@@ -2065,8 +2065,8 @@ export default function CandidateDashboard() {
             label={label}
             value={draft.address2 || ""}
             options={profileCities}
-            placeholder="Select or type address 2"
-            customLabel="address 2"
+            placeholder="Select or type city 2"
+            customLabel="city 2"
             onChange={(value) => setDraft((current) => ({ ...current, address2: value }))}
           />
           {cityError(draft.address2 || "") && (
@@ -2511,9 +2511,9 @@ export default function CandidateDashboard() {
                               }
                             />
                           </label>
-                          {input("city", "Address 1", "text", "Select or type address 1")}
+                          {input("city", "City", "text", "Select or type city")}
                           <label className="dashboard-field">
-                            <span>Country (Address 2)</span>
+                            <span>Country 2</span>
                             <CountrySelect
                               name="country2"
                               value={draft.country2 || ""}
@@ -2522,7 +2522,7 @@ export default function CandidateDashboard() {
                               }
                             />
                           </label>
-                          {input("address2", "Address 2", "text", "Select or type address 2")}
+                          {input("address2", "City 2", "text", "Select or type city 2")}
                           {input("cnic", "CNIC", "text", "Enter CNIC (XXXXX-XXXXXXX-X)")}
                           {input("gender", "Gender", "text", "Enter your gender")}
                           {input("dob", "Date of Birth", "text", "DD/MM/YYYY")}

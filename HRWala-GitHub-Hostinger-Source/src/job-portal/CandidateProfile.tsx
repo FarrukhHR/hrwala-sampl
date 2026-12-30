@@ -129,9 +129,9 @@ export default function CandidateProfile(props: CandidateProfileProps) {
     ],
     ["Email address", emailText],
     ["Country", draft.country],
-    ["Address 1", draft.city],
-    ["Country (Address 2)", draft.country2],
-    ["Address 2", draft.address2],
+    ["City", draft.city],
+    ["Country 2", draft.country2],
+    ["City 2", draft.address2],
     ["Gender", draft.gender],
     ["CNIC", formatCNIC(draft.cnic || "")],
     ["Date of birth", displayBirthDate(draft.dob || "")],
@@ -400,13 +400,13 @@ export default function CandidateProfile(props: CandidateProfileProps) {
                 <p className="candidate-profile-address-line">
                   {draft.city?.trim() && (
                     <span>
-                      <strong>Address 1:</strong>{" "}
+                      <strong>City:</strong>{" "}
                       {[draft.country?.trim(), draft.city.trim()].filter(Boolean).join(" · ")}
                     </span>
                   )}
                   {draft.address2?.trim() && (
                     <span>
-                      <strong>Address 2:</strong>{" "}
+                      <strong>City 2:</strong>{" "}
                       {[draft.country2?.trim(), draft.address2.trim()].filter(Boolean).join(" · ")}
                     </span>
                   )}

@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "node:http";
@@ -31,9 +31,21 @@ const server = createServer(async (req, res) => {
     const file = path.join(out, name === "/" ? "index.html" : name);
     res.setHeader(
       "Content-Type",
-      file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : "text/html",
+      file.endsWith(".js")
+        ? "text/javascript"
+        : file.endsWith(".css")
+          ? "text/css"
+          : file.endsWith(".svg")
+            ? "image/svg+xml"
+            : "text/html",
     );
-    res.end(await readFile(file));
+    let data;
+    try {
+      data = await readFile(file);
+    } catch {
+      data = await readFile(path.join(process.cwd(), "public", name));
+    }
+    res.end(data);
   } catch {
     res.statusCode = 404;
     res.end();
@@ -52,6 +64,10 @@ try {
     assert.ok(count > 200);
     assert.equal(await countries.first().innerText(), "Pakistan");
     assert.equal(await country.inputValue(), "Pakistan");
+    assert.ok((await countries.locator("img.location-country-flag").count()) > 200);
+    const selectedFlag = page.locator(".searchable-select-leading img").first();
+    await selectedFlag.evaluate((img) => img.decode());
+    assert.ok(await selectedFlag.evaluate((img) => img.naturalWidth > 0));
     await country.fill("U");
     assert.ok((await countries.allTextContents()).every((t) => t.trim().startsWith("U")));
     await country.press("Escape");
@@ -66,6 +82,10 @@ try {
     await country.press("Escape");
     const city = page.getByRole("combobox", { name: "City or Remote" });
     await city.click();
+    assert.equal(
+      await page.locator('.jp-city-icon .location-landmark[title*="Minar-e-Pakistan"]').count(),
+      1,
+    );
     assert.ok((await page.getByRole("option").count()) > 100);
     await city.fill("L");
     assert.ok(
@@ -98,6 +118,7 @@ try {
     assert.equal(await countries.count(), 2);
     await page.getByRole("textbox", { name: "Phone code", exact: true }).press("Escape");
     assert.equal(await page.getByTestId("values").innerText(), "United Kingdom|Lahore|Female|+92");
+    await page.screenshot({ path: `tmp/location-fields-${width}.png` });
     console.log(
       "PASS " +
         width +

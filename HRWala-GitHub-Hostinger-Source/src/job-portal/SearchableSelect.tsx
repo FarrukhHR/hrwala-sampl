@@ -1,3 +1,4 @@
+import { CityLandmark } from "./LocationIcons";
 import { createPortal } from "react-dom";
 import { alphabeticalOptions, matchesOption } from "./option-search";
 import {
@@ -52,6 +53,7 @@ export default function SearchableSelect({
   portalMenu = false,
   selectionLabel,
   renderOption,
+  leadingContent,
   menuMinWidth = 0,
 }: {
   value: string;
@@ -74,6 +76,7 @@ export default function SearchableSelect({
   portalMenu?: boolean;
   selectionLabel?: (value: string) => string;
   renderOption?: (option: SearchableOption) => ReactNode;
+  leadingContent?: ReactNode;
   menuMinWidth?: number;
 }) {
   const normalizedBase = useMemo(() => {
@@ -91,6 +94,8 @@ export default function SearchableSelect({
     return selectionLabel ? selectionLabel(val) : match ? match.label : val;
   };
 
+  const isCityField = /^(?:city\b|address\s*[12]$|location$)/i.test(label);
+  const leading = leadingContent ?? (isCityField && value ? <CityLandmark city={value} /> : null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(() => labelForValue(value));
   const [searching, setSearching] = useState(false);
@@ -220,9 +225,14 @@ export default function SearchableSelect({
 
   return (
     <div
-      className={`searchable-select dashboard-searchable-select${className ? ` ${className}` : ""}`}
+      className={`searchable-select dashboard-searchable-select${leading ? " has-leading" : ""}${className ? ` ${className}` : ""}`}
       ref={root}
     >
+      {leading && (
+        <span className="searchable-select-leading" aria-hidden="true">
+          {leading}
+        </span>
+      )}
       <input
         ref={inputRef}
         type="text"
@@ -421,7 +431,16 @@ export default function SearchableSelect({
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => choose(opt)}
                       >
-                        {renderOption ? renderOption(opt) : opt.label}
+                        {renderOption ? (
+                          renderOption(opt)
+                        ) : isCityField ? (
+                          <span className="location-select-option">
+                            <CityLandmark city={opt.label} />
+                            <span>{opt.label}</span>
+                          </span>
+                        ) : (
+                          opt.label
+                        )}
                       </button>
                     );
                   })}

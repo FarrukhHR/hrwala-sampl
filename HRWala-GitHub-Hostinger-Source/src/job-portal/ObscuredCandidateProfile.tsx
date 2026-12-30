@@ -98,7 +98,7 @@ export function obscureProfileMarkup(markup: string, lastName: string, photoUrl 
   const contact = doc.querySelector(".candidate-profile-contact");
   if (contact) {
     contact.replaceChildren();
-    for (const label of ["Contact", "Email", "Address 1", "Address 2"]) {
+    for (const label of ["Contact", "Email", "City", "City 2"]) {
       const line = doc.createElement("p");
       line.className = "candidate-profile-contact-line";
       const heading = doc.createElement("strong");

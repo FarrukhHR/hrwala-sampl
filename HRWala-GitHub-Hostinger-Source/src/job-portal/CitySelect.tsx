@@ -1,3 +1,4 @@
+import { CityLandmark } from "./LocationIcons";
 import { alphabeticalOptions, matchesOption } from "./option-search";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { pakistanCities } from "./pakistanCities";
@@ -84,13 +85,19 @@ export default function CitySelect({
         }
       }}
     >
-      <img
-        className="jp-city-icon"
-        src="/hrwala-job-portal/assets/imgGroup.svg"
-        alt=""
-        width="18"
-        height="22"
-      />
+      {value ? (
+        <span className="jp-city-icon">
+          <CityLandmark city={value} />
+        </span>
+      ) : (
+        <img
+          className="jp-city-icon"
+          src="/hrwala-job-portal/assets/imgGroup.svg"
+          alt=""
+          width="18"
+          height="22"
+        />
+      )}
 
       <input
         ref={input}
@@ -197,7 +204,10 @@ export default function CitySelect({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(option.value)}
               >
-                {option.label}
+                <span className="location-select-option">
+                  <CityLandmark city={option.label} />
+                  <span>{option.label}</span>
+                </span>
                 {value && value === option.value && <span aria-hidden="true">✓</span>}
               </div>
             ))}

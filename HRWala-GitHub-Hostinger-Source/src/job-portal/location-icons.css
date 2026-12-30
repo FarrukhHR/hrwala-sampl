@@ -1,0 +1,37 @@
+.location-select-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+.location-select-option > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.location-country-flag {
+  display: block;
+  width: 22px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #12396912;
+  flex-shrink: 0;
+}
+.location-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: #0144ab;
+  flex-shrink: 0;
+}
+.location-landmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.jp-city-icon .location-icon {
+  width: 20px;
+  height: 22px;
+}

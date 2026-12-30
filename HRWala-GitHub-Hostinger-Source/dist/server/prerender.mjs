@@ -1647,9 +1647,10 @@ function alphabeticalOptions(options, label) {
 	return [...options].sort((a, b) => compareOptionLabels(label(a), label(b)));
 }
 // src/job-portal/countries.ts
-var codes = "AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
+var countryCodes = "AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
 var names = new Intl.DisplayNames(["en"], { type: "region" });
-[...new Set(codes.map((code) => names.of(code) || code))];
+[...new Set(countryCodes.map((code) => names.of(code) || code))];
+new Map(countryCodes.map((code) => [(names.of(code) || code).toLowerCase(), code]));
 // src/job-portal/rich-text-year-columns.ts
 /** Align space-separated title/year rows without changing saved editor content. */
 function alignRichTextYearColumns(html) {
@@ -1889,6 +1890,84 @@ function RichResponsibilities({ html, fallback = "Not provided", alignYearColumn
 		dangerouslySetInnerHTML: { __html: normalized }
 	});
 }
+// src/job-portal/LocationIcons.tsx
+var landmarks = {
+	lahore: {
+		title: "Minar-e-Pakistan",
+		kind: "minar"
+	},
+	islamabad: {
+		title: "Faisal Mosque",
+		kind: "faisal"
+	},
+	karachi: {
+		title: "Mazar-e-Quaid",
+		kind: "mazar"
+	},
+	faisalabad: {
+		title: "Clock Tower",
+		kind: "clock"
+	},
+	bahawalpur: {
+		title: "Noor Mahal",
+		kind: "palace"
+	},
+	peshawar: {
+		title: "Mahabat Khan Mosque",
+		kind: "mosque"
+	},
+	multan: {
+		title: "Shah Rukn-e-Alam's Tomb",
+		kind: "shrine"
+	}
+};
+function CityLandmark({ city }) {
+	const name = city.trim().toLowerCase();
+	const key = Object.keys(landmarks).find((key) => name === key || name.startsWith(key + " "));
+	const landmark = key ? landmarks[key] : void 0;
+	const common = {
+		fill: "none",
+		stroke: "currentColor",
+		strokeWidth: 1.5,
+		strokeLinecap: "round",
+		strokeLinejoin: "round"
+	};
+	const drawing = landmark?.kind === "minar" ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", { d: "M5 28h22M8 25h16M11 23l3-15h4l3 15M13 15h6M12 20h8M16 3v5" }), /* @__PURE__ */ jsx("path", { d: "M11 25v3m10-3v3" })] }) : landmark?.kind === "faisal" ? /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsx("path", { d: "M4 27h24M7 25V5m18 20V5M5 7l2-4 2 4m14 0 2-4 2 4M9 25V16l7-7 7 7v9M9 16h14M12 25v-5h8v5" }) }) : landmark?.kind === "mazar" ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", { d: "M5 27h22M8 24h16V13H8v11M10 13a6 6 0 0 1 12 0M13 24v-6a3 3 0 0 1 6 0v6M16 4v3" }), /* @__PURE__ */ jsx("path", {
+		d: "M5 29h22",
+		stroke: "#f6ac04"
+	})] }) : landmark?.kind === "clock" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+		/* @__PURE__ */ jsx("path", { d: "M8 28h16M11 26V10h10v16M10 10l6-6 6 6M14 4V2h4v2M14 26v-5h4v5" }),
+		/* @__PURE__ */ jsx("circle", {
+			cx: "16",
+			cy: "14",
+			r: "3"
+		}),
+		/* @__PURE__ */ jsx("path", {
+			d: "M16 12v2l1.5 1",
+			stroke: "#f6ac04"
+		})
+	] }) : landmark?.kind === "palace" ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", { d: "M3 27h26M5 25V13h22v12M12 13V8h8v5M14 8V5h4v3M8 13V9m16 4V9M13 25v-6h6v6M8 17h2m12 0h2M8 21h2m12 0h2" }), /* @__PURE__ */ jsx("path", {
+		d: "M16 2v3",
+		stroke: "#f6ac04"
+	})] }) : landmark?.kind === "mosque" ? /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsx("path", { d: "M3 27h26M5 25V8m22 17V8M3 8l2-4 2 4m18 0 2-4 2 4M9 25V15h14v10M10 15a6 6 0 0 1 12 0M14 25v-5a2 2 0 0 1 4 0v5" }) }) : landmark?.kind === "shrine" ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", { d: "M5 28h22M9 26V16l7-3 7 3v10M11 14V9h10v5M12 9a4 4 0 0 1 8 0M14 26v-6h4v6M16 3V1" }), /* @__PURE__ */ jsx("path", {
+		d: "M10 17h12M10 19h3m6 0h3",
+		stroke: "#f6ac04"
+	})] }) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", { d: "M4 27h24M6 25V13h8v12M14 25V7h11v18M9 17h2m-2 4h2m6-10h2m3 0h1m-6 5h2m3 0h1m-6 5h2m3 0h1" }), /* @__PURE__ */ jsx("path", {
+		d: "M17 7V4h5v3",
+		stroke: "#f6ac04"
+	})] });
+	return /* @__PURE__ */ jsx("span", {
+		className: "location-landmark",
+		title: landmark ? `${city} - ${landmark.title}` : city,
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ jsx("svg", {
+			className: "location-icon",
+			viewBox: "0 0 32 32",
+			...common,
+			children: drawing
+		})
+	});
+}
 // src/job-portal/SearchableSelect.tsx
 function normalizeOptions(options) {
 	return alphabeticalOptions(options.map((opt) => typeof opt === "string" ? {
@@ -1896,7 +1975,7 @@ function normalizeOptions(options) {
 		value: opt
 	} : opt), (opt) => opt.label);
 }
-function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped, portalMenu = false, selectionLabel, renderOption, menuMinWidth = 0 }) {
+function SearchableSelect({ value, onChange, options, name, label, placeholder = "Select or type", required = false, disabled = false, allowEmptyOption, customLabel, allowCustom = true, className = "", inputClassName = "", customValidity, ariaInvalid, autoComplete = "off", grouped, portalMenu = false, selectionLabel, renderOption, leadingContent, menuMinWidth = 0 }) {
 	const normalizedBase = useMemo(() => {
 		const sorted = normalizeOptions(options);
 		if (/country/i.test(label) || autoComplete === "country-name") {
@@ -1914,6 +1993,8 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 		const match = normalizedBase.find((opt) => opt.value === val);
 		return selectionLabel ? selectionLabel(val) : match ? match.label : val;
 	};
+	const isCityField = /^(?:city\b|address\s*[12]$|location$)/i.test(label);
+	const leading = leadingContent ?? (isCityField && value ? /* @__PURE__ */ jsx(CityLandmark, { city: value }) : null);
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState(() => labelForValue(value));
 	const [searching, setSearching] = useState(false);
@@ -2020,9 +2101,14 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 		opt
 	});
 	return /* @__PURE__ */ jsxs("div", {
-		className: `searchable-select dashboard-searchable-select${className ? ` ${className}` : ""}`,
+		className: `searchable-select dashboard-searchable-select${leading ? " has-leading" : ""}${className ? ` ${className}` : ""}`,
 		ref: root,
 		children: [
+			leading && /* @__PURE__ */ jsx("span", {
+				className: "searchable-select-leading",
+				"aria-hidden": "true",
+				children: leading
+			}),
 			/* @__PURE__ */ jsx("input", {
 				ref: inputRef,
 				type: "text",
@@ -2196,7 +2282,10 @@ function SearchableSelect({ value, onChange, options, name, label, placeholder =
 							className: `${value === opt.value ? "is-selected" : ""}${activeIndex === idx ? " is-active-opt" : ""}`.trim(),
 							onMouseDown: (event) => event.preventDefault(),
 							onClick: () => choose(opt),
-							children: renderOption ? renderOption(opt) : opt.label
+							children: renderOption ? renderOption(opt) : isCityField ? /* @__PURE__ */ jsxs("span", {
+								className: "location-select-option",
+								children: [/* @__PURE__ */ jsx(CityLandmark, { city: opt.label }), /* @__PURE__ */ jsx("span", { children: opt.label })]
+							}) : opt.label
 						}, opt.value);
 					}), !filtered.length && /* @__PURE__ */ jsx("p", { children: `No matching ${activeGroup ? activeGroup.toLowerCase() : fallbackCustomKind} found` })]
 				})] })
@@ -11305,7 +11394,10 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 			}
 		},
 		children: [
-			/* @__PURE__ */ jsx("img", {
+			value ? /* @__PURE__ */ jsx("span", {
+				className: "jp-city-icon",
+				children: /* @__PURE__ */ jsx(CityLandmark, { city: value })
+			}) : /* @__PURE__ */ jsx("img", {
 				className: "jp-city-icon",
 				src: "/hrwala-job-portal/assets/imgGroup.svg",
 				alt: "",
@@ -11406,7 +11498,10 @@ function CitySelect({ value, onChange, allowRemote = true, placeholder }) {
 							className: `${active === index ? "active " : ""}${option.value === "Remote" ? "jp-remote" : ""}`,
 							onMouseDown: (event) => event.preventDefault(),
 							onClick: () => select(option.value),
-							children: [option.label, value && value === option.value && /* @__PURE__ */ jsx("span", {
+							children: [/* @__PURE__ */ jsxs("span", {
+								className: "location-select-option",
+								children: [/* @__PURE__ */ jsx(CityLandmark, { city: option.label }), /* @__PURE__ */ jsx("span", { children: option.label })]
+							}), value && value === option.value && /* @__PURE__ */ jsx("span", {
 								"aria-hidden": "true",
 								children: "✓"
 							})]
