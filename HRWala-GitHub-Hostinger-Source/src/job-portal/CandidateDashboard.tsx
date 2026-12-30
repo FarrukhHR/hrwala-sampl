@@ -1646,6 +1646,7 @@ export default function CandidateDashboard() {
   );
   const [saveNotice, setSaveNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const profileSaveInFlight = useRef(false);
   const [skillEntries, setSkillEntries] = useState<SkillEntry[]>(() => readSkills(stored));
   const [expertiseEntries, setExpertiseEntries] = useState<Expertise[]>(() =>
     readEditableExpertise(stored),
@@ -1828,9 +1829,9 @@ export default function CandidateDashboard() {
     options: { allowIncomplete?: boolean; navigateTo?: number } = {},
   ) {
     event?.preventDefault();
-    if (saving) return;
+    if (profileSaveInFlight.current || photoBusy || videoBusy) return;
     const locationError = cityError(draft.city || "") || cityError(draft.address2 || "");
-    if (locationError) {
+    if (locationError && !options.allowIncomplete) {
       setSaveNotice(locationError);
       setStep(0);
       return;
@@ -1859,7 +1860,9 @@ export default function CandidateDashboard() {
     const snapshot = normalizePersonalDetails({
       ...draft,
       profileComplete:
-        isEditingProfile || step === steps.length - 1 ? "true" : draft.profileComplete || "",
+        !options.allowIncomplete && (isEditingProfile || step === steps.length - 1)
+          ? "true"
+          : draft.profileComplete || "",
       academics: JSON.stringify(academics),
       certifications: JSON.stringify(certifications),
       experiences: JSON.stringify(experiences),
@@ -1868,6 +1871,7 @@ export default function CandidateDashboard() {
       professionEntries: JSON.stringify(professionEntries),
     });
     let resolvedPhotoUrl = photoUrl;
+    profileSaveInFlight.current = true;
     setSaving(true);
     try {
       if (pendingPhotoFile && snapshot.email) {
@@ -1890,6 +1894,7 @@ export default function CandidateDashboard() {
       setSaveNotice(
         "Your changes could not be saved. Please free up browser storage and try again.",
       );
+      profileSaveInFlight.current = false;
       setSaving(false);
       return;
     } finally {
@@ -1907,9 +1912,11 @@ export default function CandidateDashboard() {
           ? error.message
           : "Unable to save your profile online. Please try again.",
       );
+      profileSaveInFlight.current = false;
       setSaving(false);
       return;
     }
+    profileSaveInFlight.current = false;
     setSaving(false);
     if (options.navigateTo !== undefined || (!isEditingProfile && step < steps.length - 1)) {
       const nextStep = options.navigateTo ?? step + 1;
@@ -2023,18 +2030,8 @@ export default function CandidateDashboard() {
   }
 
   async function selectStep(index: number) {
-    if (index < 0 || index >= steps.length) return;
-    if (!isProfileComplete && index > firstIncompleteStep) {
-      setSaveNotice("Please complete all required fields in the current step before continuing.");
-      return;
-    }
-    if (index === step + 1) {
-      await updateStep(undefined, { allowIncomplete: true, navigateTo: index });
-      return;
-    }
-    setSaveNotice("");
-    setStep(index);
-    sessionStorage.setItem("hrwala-onboarding-step", String(index));
+    if (index < 0 || index >= steps.length || index === step) return;
+    await updateStep(undefined, { allowIncomplete: true, navigateTo: index });
   }
 
   function input(name: string, label: string, type = "text", placeholder = "") {
@@ -2474,7 +2471,6 @@ export default function CandidateDashboard() {
                     aria-label="Profile setup steps"
                   >
                     {steps.map((name, index) => {
-                      const stepLocked = !isProfileComplete && index > firstIncompleteStep;
                       const stepCompleted = index < firstIncompleteStep && index !== step;
                       return (
                         <button
@@ -2483,8 +2479,7 @@ export default function CandidateDashboard() {
                           role="tab"
                           aria-selected={index === step}
                           className={`${index === step ? "is-active" : ""}${stepCompleted ? " is-complete" : ""}`}
-                          disabled={stepLocked}
-                          title={stepLocked ? "Complete the current step first" : undefined}
+                          disabled={saving || photoBusy || videoBusy}
                           onClick={() => selectStep(index)}
                         >
                           {name}
@@ -2493,7 +2488,12 @@ export default function CandidateDashboard() {
                     })}
                   </div>
 
-                  <div className="dashboard-step-content" key={step}>
+                  <div
+                    className="dashboard-step-content"
+                    key={step}
+                    inert={saving}
+                    aria-busy={saving}
+                  >
                     {step === 0 ? (
                       <div className="dashboard-personal-layout">
                         <div className="dashboard-fields">

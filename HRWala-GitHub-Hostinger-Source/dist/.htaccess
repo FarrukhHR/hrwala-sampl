@@ -35,6 +35,18 @@ ErrorDocument 404 /404.html
   RewriteBase /
 
   # Job-specific previews for existing query-string share links.
+  RewriteCond %{QUERY_STRING} (^|&)job=cb76042f-b0b0-4fe9-b7b4-adb8c2c7a223(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/assistant-hr-manager-ramada-by-wyndham-islamabad-islamabad--cb76042f-b0b0-4fe9-b7b4-adb8c2c7a223 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/assistant-hr-manager-ramada-by-wyndham-islamabad-islamabad--cb76042f-b0b0-4fe9-b7b4-adb8c2c7a223/?$ [NC]
+  RewriteRule ^jobs/[^/]+--cb76042f-b0b0-4fe9-b7b4-adb8c2c7a223/?$ /jobs/assistant-hr-manager-ramada-by-wyndham-islamabad-islamabad--cb76042f-b0b0-4fe9-b7b4-adb8c2c7a223 [R=302,L,NE,QSD]
+
+  RewriteCond %{QUERY_STRING} (^|&)job=20b9d8c2-c54b-4b4b-9dd0-0dfb48aefa99(&|$) [NC]
+  RewriteRule ^jobs(?:\.html)?/?$ /jobs/boiler-engineer-ramada-by-wyndham-islamabad-islamabad--20b9d8c2-c54b-4b4b-9dd0-0dfb48aefa99 [R=302,L,NE,QSD]
+
+  RewriteCond %{REQUEST_URI} !^/jobs/boiler-engineer-ramada-by-wyndham-islamabad-islamabad--20b9d8c2-c54b-4b4b-9dd0-0dfb48aefa99/?$ [NC]
+  RewriteRule ^jobs/[^/]+--20b9d8c2-c54b-4b4b-9dd0-0dfb48aefa99/?$ /jobs/boiler-engineer-ramada-by-wyndham-islamabad-islamabad--20b9d8c2-c54b-4b4b-9dd0-0dfb48aefa99 [R=302,L,NE,QSD]
+
   RewriteCond %{QUERY_STRING} (^|&)job=10013291-8de0-44bb-b490-51fb64283fdb(&|$) [NC]
   RewriteRule ^jobs(?:\.html)?/?$ /jobs/chef-burak-gurme-islamabad-islamabad--10013291-8de0-44bb-b490-51fb64283fdb [R=302,L,NE,QSD]
 

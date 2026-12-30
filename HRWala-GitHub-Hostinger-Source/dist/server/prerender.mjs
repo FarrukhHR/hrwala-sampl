@@ -15439,9 +15439,9 @@ function PortalLoginPage({ initialMode = "login", initialIntent }) {
 												title: cvFile.name,
 												children: cvFile.name
 											}),
-											/* @__PURE__ */ jsx("small", {
+											cvError && /* @__PURE__ */ jsx("small", {
 												role: "status",
-												children: cvScanNotice || "Click to change"
+												children: cvScanNotice
 											})
 										] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
 											/* @__PURE__ */ jsx("img", {
