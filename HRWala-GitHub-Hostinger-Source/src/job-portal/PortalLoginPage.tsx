@@ -706,7 +706,7 @@ export default function PortalLoginPage({
                         <span className="portal-cv-filename" title={cvFile.name}>
                           {cvFile.name}
                         </span>
-                        <small role="status">{cvScanNotice || "Click to change"}</small>
+                        {cvError && <small role="status">{cvScanNotice}</small>}
                       </>
                     ) : (
                       <>
