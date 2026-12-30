@@ -1203,11 +1203,11 @@ export default function JobPortalPage({
   };
 
   const topJobCards = useMemo(
-    () => sliceJobBatch(topJobsPool, 8, cardSequence.top),
+    () => sliceJobBatch(topJobsPool, 9, cardSequence.top),
     [topJobsPool, cardSequence.top],
   );
   const featuredJobCards = useMemo(
-    () => sliceJobBatch(featuredJobsPool, 8, cardSequence.featured),
+    () => sliceJobBatch(featuredJobsPool, 9, cardSequence.featured),
     [featuredJobsPool, cardSequence.featured],
   );
   const companyCards =
