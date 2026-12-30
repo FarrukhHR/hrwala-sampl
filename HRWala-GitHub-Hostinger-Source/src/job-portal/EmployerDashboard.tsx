@@ -1,3 +1,4 @@
+import { resolveEmployerApplicationLink } from "./employer-application-link";
 import { getVerifiedAuthUser, hasStoredAuthSession } from "./auth-session";
 import { professionalCompanyOverview } from "./company-overview";
 import ResponsibilitiesEditor, { richTextToPlainText } from "./ResponsibilitiesEditor";
@@ -312,25 +313,22 @@ export default function EmployerDashboard() {
   const [selfPhotoUrl, setSelfPhotoUrl] = useState("");
   const [selectedJobFilter, setSelectedJobFilter] = useState<JobFilterSelection | null>(null);
   const [chatProfileRequest, setChatProfileRequest] = useState<JobApplication | null>(null);
+  const [applicationLinkSearch, setApplicationLinkSearch] = useState(() => window.location.search);
   const openedEmailApplication = useRef("");
   useEffect(() => {
     if (activeSection !== 3 || !isProfileComplete) return;
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get("application");
-    const jobId = params.get("job");
-    const key = `${jobId}:${id}`;
-    if (!id || !jobId || openedEmailApplication.current === key) return;
-    // Only use applications loaded through the signed-in employer's RLS-scoped query.
-    const application = applications.find((app) => app.id === id && app.jobId === jobId);
-    if (!application) return;
-    openedEmailApplication.current = key;
+    const target = resolveEmployerApplicationLink(applicationLinkSearch, applications);
+    if (!target || openedEmailApplication.current === target.key) return;
+    // The resolver only accepts applications loaded through the employer's RLS-scoped query.
+    const { application } = target;
+    openedEmailApplication.current = target.key;
     setSelectedJobFilter({
-      jobId,
+      jobId: application.jobId,
       jobTitle: application.jobTitle,
       jobCategory: application.jobCategory,
     });
     setChatProfileRequest({ ...application });
-  }, [applications, activeSection, isProfileComplete]);
+  }, [applications, activeSection, isProfileComplete, applicationLinkSearch]);
   const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [messagesUnread, setMessagesUnread] = useState(false);
   const [helpUnread, setHelpUnread] = useState(false);
@@ -358,6 +356,7 @@ export default function EmployerDashboard() {
 
   useEffect(() => {
     const updateSection = () => {
+      setApplicationLinkSearch(window.location.search);
       const params = new URLSearchParams(window.location.search);
       setHelpTicketId(params.get("ticket") || "");
       const target = sectionFromSearch(window.location.search);
