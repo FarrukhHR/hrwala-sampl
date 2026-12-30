@@ -413,16 +413,12 @@ export default function PortalLoginPage({
             "This CV has no readable text. Please upload a text-based PDF or DOCX CV.",
           );
         let extracted = parseCvText(text, profileCities, true);
-        setCvScanNotice("Checking your CV fields with AI...");
+        setCvScanNotice("Checking your CV fields...");
         const { refineCvWithAI } = await import("./cv-ai");
         const refined = await refineCvWithAI(text, extracted, aiController.signal);
         if (version !== cvReadVersion.current) return {};
         extracted = refined.draft;
-        setCvScanNotice(
-          refined.enhanced
-            ? "AI-assisted scan complete. Review your details."
-            : "Standard scan complete. AI check unavailable; review your details.",
-        );
+        setCvScanNotice("Scan complete. Review your details.");
         const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
         if (sections.length) extracted.cvSections = JSON.stringify(sections);
         if (!Object.keys(extracted).length)
@@ -436,7 +432,7 @@ export default function PortalLoginPage({
       const extracted = await scan();
       if (version !== cvReadVersion.current) return;
       cvAutofill.current = { ...extracted, cvFetched: "true" };
-      // Keep the completion notice that identifies AI-assisted or standard scanning.
+      // Keep the scan completion notice.
     } catch (error) {
       if (version === cvReadVersion.current) {
         cvAutofill.current = {};
