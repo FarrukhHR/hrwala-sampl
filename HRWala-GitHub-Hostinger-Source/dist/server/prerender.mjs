@@ -12647,8 +12647,8 @@ function JobPortalPage({ initialJobs = readPrerenderJobs() } = {}) {
 		if (slice.length < perPage) return [...slice, ...pool.slice(0, perPage - slice.length)];
 		return slice;
 	};
-	const topJobCards = useMemo(() => sliceJobBatch(topJobsPool, 8, cardSequence.top), [topJobsPool, cardSequence.top]);
-	const featuredJobCards = useMemo(() => sliceJobBatch(featuredJobsPool, 8, cardSequence.featured), [featuredJobsPool, cardSequence.featured]);
+	const topJobCards = useMemo(() => sliceJobBatch(topJobsPool, 9, cardSequence.top), [topJobsPool, cardSequence.top]);
+	const featuredJobCards = useMemo(() => sliceJobBatch(featuredJobsPool, 9, cardSequence.featured), [featuredJobsPool, cardSequence.featured]);
 	const companyCards = employerSetIndex === 0 ? employerFiles.map((n, i) => ({
 		name: employerNames[i],
 		image: asset(`imgArchVillasGoldLogoOnCrimsonBackground${n}.png`)

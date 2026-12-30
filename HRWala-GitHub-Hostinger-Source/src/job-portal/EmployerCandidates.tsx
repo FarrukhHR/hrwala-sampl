@@ -68,6 +68,7 @@ export type JobFilterSelection = {
   jobTitle: string;
   jobCategory?: string;
   newOnly?: boolean;
+  applicationIds?: string[];
 };
 
 type Props = {
@@ -177,7 +178,11 @@ function matchesAtsFilters(
         : app.jobTitle.trim().toLowerCase() !== selectedJob.jobTitle.trim().toLowerCase()
     )
       return false;
-    if (selectedJob.newOnly && app.status !== "Applied") return false;
+    if (selectedJob.newOnly) {
+      if (selectedJob.applicationIds) {
+        if (!selectedJob.applicationIds.includes(app.id)) return false;
+      } else if (app.status !== "Applied") return false;
+    }
   }
 
   const q = (val: string) => val.trim().toLowerCase();
@@ -405,6 +410,10 @@ export default function EmployerCandidates({
   onChangeStatus,
 }: Props) {
   const [filters, setFilters] = useState<AtsFilters>(emptyFilters);
+  useEffect(() => {
+    setFilters(emptyFilters);
+    setSelectedIds([]);
+  }, [selectedJob?.jobId, selectedJob?.jobTitle, selectedJob?.newOnly]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState("");

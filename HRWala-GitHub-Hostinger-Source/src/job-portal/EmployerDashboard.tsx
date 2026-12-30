@@ -1045,6 +1045,13 @@ export default function EmployerDashboard() {
       jobTitle: job.jobTitle,
       jobCategory: job.industry,
       newOnly,
+      ...(newOnly
+        ? {
+            applicationIds: applicationsRef.current
+              .filter((app) => app.jobId === job.id && app.status === "Applied")
+              .map((app) => app.id),
+          }
+        : {}),
     });
     if (activeSection !== 3) {
       const url = new URL(window.location.href);

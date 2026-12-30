@@ -348,6 +348,7 @@ type ApplicationDatabaseRow = {
 let applicationOwner = "";
 let applicationRequestVersion = 0;
 let applicationRows: JobApplication[] | undefined;
+const applicationStatusWrites = new Map<string, Promise<void>>();
 function applicationFromRow(row: ApplicationDatabaseRow): JobApplication {
   return {
     ...row.payload,
@@ -422,21 +423,44 @@ export async function loadRemoteApplications(): Promise<JobApplication[]> {
     }
     if (known && rows.length === known.length && rows.every((row, index) => row === known[index]))
       rows = known;
+    // A status write invalidates older reads before they can restore stale statuses.
+    if (applicationOwner === owner && request !== applicationRequestVersion)
+      return loadRemoteApplications();
     if (applicationOwner === owner && request === applicationRequestVersion) applicationRows = rows;
     writeCachedRemoteApplications(owner, rows);
     return rows;
   });
 }
 export async function setRemoteApplicationStatus(id: string, status: ApplicationStatus) {
-  const { data, error } = await supabase
-    .from("hrwala_job_applications")
-    .update({ status })
-    .eq("id", id)
-    .select("id");
-  if (error || !data?.length) throw new Error("Unable to update application status.");
-  window.dispatchEvent(new CustomEvent("hrwala-messages-updated"));
-  window.dispatchEvent(new CustomEvent("hrwala-applications-updated"));
+  // Keep automatic Viewed and subsequent manual changes in the user's requested order.
+  const previous = applicationStatusWrites.get(id) || Promise.resolve();
+  const operation = previous
+    .catch(() => {})
+    .then(async () => {
+      const owner = applicationOwner;
+      const { data, error } = await supabase
+        .from("hrwala_job_applications")
+        .update({ status })
+        .eq("id", id)
+        .select("id");
+      if (error || !data?.length) throw new Error("Unable to update application status.");
+      applicationRequestVersion += 1;
+      invalidateSharedReads("applications:");
+      if (owner && applicationOwner === owner && applicationRows) {
+        applicationRows = applicationRows.map((app) => (app.id === id ? { ...app, status } : app));
+        writeCachedRemoteApplications(owner, applicationRows);
+      }
+      window.dispatchEvent(new CustomEvent("hrwala-messages-updated"));
+      window.dispatchEvent(new CustomEvent("hrwala-applications-updated"));
+    });
+  applicationStatusWrites.set(id, operation);
+  const cleanup = () => {
+    if (applicationStatusWrites.get(id) === operation) applicationStatusWrites.delete(id);
+  };
+  void operation.then(cleanup, cleanup);
+  return operation;
 }
+
 export async function openApplicationCv(path: string) {
   // Open synchronously so browsers do not block the tab while the signed URL loads.
   const tab = window.open("about:blank", "_blank");
