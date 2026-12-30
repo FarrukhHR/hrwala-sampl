@@ -3,6 +3,11 @@ import { saveOAuthIntent, clearOAuthIntent } from "./auth-intent";
 import { redirectPlatformAdmin } from "./admin-api";
 import { loginManagementSession } from "./management-api";
 import { readCvText } from "./cv-text";
+import { retryCvNetwork } from "./cv-network";
+import { parseCvText } from "./cv-profile-parser";
+import { applyExecutiveProfile } from "./cv-executive-profile";
+import { extractCvSections } from "./cv-extra-sections";
+import { profileCities } from "./personal-details";
 import { completePendingAccountLink } from "./account-controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import AuthCaptcha, { captchaEnabled } from "./AuthCaptcha";
@@ -391,20 +396,14 @@ export default function PortalLoginPage({
     setCvScanNotice("Preparing CV reader...");
     try {
       const scan = async () => {
-        const [
-          text,
-          [{ parseCvText }, { applyExecutiveProfile }, { extractCvSections }, { profileCities }],
-        ] = await Promise.all([
-          readCvText(file, (message) => {
-            if (version === cvReadVersion.current) setCvScanNotice(message);
-          }),
-          Promise.all([
-            import("./cv-profile-parser"),
-            import("./cv-executive-profile"),
-            import("./cv-extra-sections"),
-            import("./personal-details"),
-          ]),
-        ]);
+        const reportProgress = (message: string) => {
+          if (version === cvReadVersion.current) setCvScanNotice(message);
+        };
+        const text = await retryCvNetwork(
+          () => readCvText(file, reportProgress),
+          reportProgress,
+          aiController.signal,
+        );
         if (version !== cvReadVersion.current) return {};
         setCvScanNotice("Matching your profile fields...");
         await new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -414,10 +413,16 @@ export default function PortalLoginPage({
           );
         let extracted = parseCvText(text, profileCities, true);
         setCvScanNotice("Checking your CV fields...");
-        const { refineCvWithAI } = await import("./cv-ai");
-        const refined = await refineCvWithAI(text, extracted, aiController.signal);
+        // Reader results are already valid; an optional module/network failure must not discard them.
+        try {
+          const { refineCvWithAI } = await import("./cv-ai");
+          const refined = await refineCvWithAI(text, extracted, aiController.signal);
+          if (version !== cvReadVersion.current) return {};
+          extracted = refined.draft;
+        } catch {
+          // Continue with the locally extracted fields when the connection is interrupted.
+        }
         if (version !== cvReadVersion.current) return {};
-        extracted = refined.draft;
         setCvScanNotice("Scan complete. Review your details.");
         const sections = applyExecutiveProfile(text, extracted, extractCvSections(text));
         if (sections.length) extracted.cvSections = JSON.stringify(sections);

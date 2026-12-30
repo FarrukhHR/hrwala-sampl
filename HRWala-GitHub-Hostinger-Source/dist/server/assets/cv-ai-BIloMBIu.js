@@ -1,5 +1,4 @@
-import { t as supabase } from "../prerender.mjs";
-import { n as normalizeCvFieldValue } from "./cv-profile-parser-C5T_q07F.js";
+import { n as supabase, t as normalizeCvFieldValue } from "../prerender.mjs";
 // src/job-portal/cv-ai-mapping.ts
 var normalize = (value) => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 function rows(value) {
